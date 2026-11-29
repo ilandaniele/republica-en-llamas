@@ -2,6 +2,13 @@
 
 Leer primero `CLAUDE.md`, después este archivo y `security_best_practices_report.md`.
 
+## 2026-11-29 — More war and neighbor cards
+
+- New `WorldCondition`: `ally:<country>` (relation >= `ALLY_RELATION` 40) and `hostile:<country>` (<= `HOSTILE_RELATION` -40). `meetsWorldCondition` uses flag and keyed handler maps.
+- New `WorldEffect.warProgressDelta` via `shiftWarProgress` (clamped -100..100, no-op without war).
+- 13 war cards in `events/worldWarExtra.ts` (`guerra_*`: arms deals, Vatican/UN mediation, bonds, propaganda, blockade, sanctions, spies, UN mission and US coalition). 15 neighbor cards in `events/worldNeighbors.ts` (`vecinos_*`: Mercosur, Hielos Continentales, papeleras, triple frontera, Bolivia, Brazil, Yacyretá, Andean tunnel, Copa América). es/en complete.
+- Verified: lint 0, type-check engine/web/api, tests engine 326 / web 830 / api 108, security, verify:content (1624 cards), web build, E2E 28.
+
 ## 2026-11-29 — World simulation (pandemic, war, crime, diplomacy, provinces)
 
 - Engine `packages/game-engine/src/world/`: `GameState.world` (optional; old saves rebuilt by `createWorld`). Ticked each turn in `advanceTurn` via `tickWorld` (diplomacy, pandemic, war, crime, provinces), seeded RNG `seed + turn * 31`.

@@ -6,6 +6,8 @@ export const PANDEMIC_SEED_INFECTED = 5_000;
 export const PANDEMIC_END_INFECTED = 500;
 export const HIGH_CRIME = 60;
 export const PROVINCE_UNREST_ALERT = 70;
+export const ALLY_RELATION = 40;
+export const HOSTILE_RELATION = -40;
 
 export const PANDEMIC_RATES: Record<PandemicPolicy, { r: number; fatigue: number }> = {
   lockdown: { r: 0.7, fatigue: 8 },
