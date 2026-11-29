@@ -22,6 +22,11 @@ export function applyWarAction(
   return { ...started, war: { ...started.war, troops: clamp(started.war.troops + troopsDelta, 0, 100) } };
 }
 
+export function shiftWarProgress(world: WorldState, delta = 0): WorldState {
+  if (!world.war || delta === 0) return world;
+  return { ...world, war: { ...world.war, progress: clamp(world.war.progress + delta, -100, 100) } };
+}
+
 function finishWar(state: GameState, outcome: 'victory' | 'defeat'): GameState {
   const s = withWorld(state, { war: null, warOutcome: outcome });
   return outcome === 'victory'

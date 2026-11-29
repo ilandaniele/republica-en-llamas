@@ -17,8 +17,10 @@ import { GUERRA_CARDS } from './guerra.js';
 import { MALVINAS_CARDS } from './malvinas.js';
 import { WORLD_PANDEMIC_CARDS } from './worldPandemic.js';
 import { WORLD_WAR_CARDS } from './worldWar.js';
+import { WORLD_WAR_EXTRA_CARDS } from './worldWarExtra.js';
 import { WORLD_DIPLOMACY_CARDS } from './worldDiplomacy.js';
 import { WORLD_SECURITY_CARDS } from './worldSecurity.js';
+import { WORLD_NEIGHBOR_CARDS } from './worldNeighbors.js';
 
 import { PARTY_CARDS } from './parties.js';
 import { PRESIDENT_STORY_CARDS } from './presidentStories.js';
@@ -62,8 +64,10 @@ export const ALL_CARDS: EventCard[] = [
   ...MALVINAS_CARDS,
   ...WORLD_PANDEMIC_CARDS,
   ...WORLD_WAR_CARDS,
+  ...WORLD_WAR_EXTRA_CARDS,
   ...WORLD_DIPLOMACY_CARDS,
   ...WORLD_SECURITY_CARDS,
+  ...WORLD_NEIGHBOR_CARDS,
 ];
 
 export const CARD_REGISTRY = new Map<string, EventCard>(ALL_CARDS.map((card) => [card.id, card]));

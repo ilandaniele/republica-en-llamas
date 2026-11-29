@@ -80,7 +80,9 @@ export type WorldCondition =
   | 'highCrime'
   | `unrest:${ProvinceId}`
   | `deal:${CountryId}`
-  | `noDeal:${CountryId}`;
+  | `noDeal:${CountryId}`
+  | `ally:${CountryId}`
+  | `hostile:${CountryId}`;
 
 export interface WorldEffect {
   startPandemic?: boolean;
@@ -90,6 +92,7 @@ export interface WorldEffect {
   injuredDelta?: number;
   warAction?: WarAction;
   troopsDelta?: number;
+  warProgressDelta?: number;
   relationDeltas?: Partial<Record<CountryId, number>>;
   tradeDeal?: CountryId;
   provinceUnrestDelta?: Partial<Record<ProvinceId, number>>;

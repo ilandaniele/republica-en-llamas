@@ -96,6 +96,14 @@ describe('war', () => {
     expect(out.warOutcome).toBe('withdrawal');
   });
 
+  it('shifts front progress within bounds only during a war', () => {
+    const base = initGame('normal', 5, 'es', 'malvinas_1982');
+    const start = base.world!.war!.progress;
+    expect(applyWorldEffect(base, { warProgressDelta: 15 }).world!.war!.progress).toBe(start + 15);
+    expect(applyWorldEffect(base, { warProgressDelta: -500 }).world!.war!.progress).toBe(-100);
+    expect(applyWorldEffect(initGame('normal', 5), { warProgressDelta: 20 }).world!.war).toBeNull();
+  });
+
   it('counts soldier casualties', () => {
     const world = runTurns(initGame('normal', 5, 'es', 'malvinas_1982'), 2).world!;
     expect(world.casualties.warDead).toBeGreaterThan(0);
@@ -132,6 +140,18 @@ describe('card conditions and effects', () => {
     expect(
       meetsWorldCondition({ ...calm!, provinces: { ...calm!.provinces, santa_fe: 90 } }, 'unrest:santa_fe'),
     ).toBe(true);
+  });
+
+  it('filters by ally and hostile relations', () => {
+    const calm = initGame('normal', 4).world!;
+    expect(meetsWorldCondition(calm, 'ally:brazil')).toBe(false);
+    expect(
+      meetsWorldCondition({ ...calm, relations: { ...calm.relations, brazil: 40 } }, 'ally:brazil'),
+    ).toBe(true);
+    expect(meetsWorldCondition(calm, 'hostile:uk')).toBe(false);
+    expect(meetsWorldCondition({ ...calm, relations: { ...calm.relations, uk: -40 } }, 'hostile:uk')).toBe(
+      true,
+    );
   });
 
   it('applies world effects through choice effects', () => {

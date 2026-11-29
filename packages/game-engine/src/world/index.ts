@@ -1,7 +1,9 @@
 import type { GameState, ScenarioId } from '../types.js';
 import { clamp, createRng } from '../utils.js';
 import {
+  ALLY_RELATION,
   HIGH_CRIME,
+  HOSTILE_RELATION,
   INITIAL_RELATIONS,
   POPULATION,
   PROVINCE_IDS,
@@ -13,7 +15,7 @@ import { adjustRelations, signTradeDeal, tickDiplomacy } from './diplomacy.js';
 import { createPandemic, tickPandemic } from './pandemic.js';
 import { adjustProvinces, tickProvinces } from './provinces.js';
 import type { CountryId, ProvinceId, WorldCondition, WorldEffect, WorldState } from './types.js';
-import { applyWarAction, createWar, tickWar } from './war.js';
+import { applyWarAction, createWar, shiftWarProgress, tickWar } from './war.js';
 
 export * from './types.js';
 export { COUNTRIES, COUNTRY_BLOC, PROVINCE_IDS, POPULATION } from './constants.js';
@@ -66,7 +68,10 @@ function applyPandemicEffect(world: WorldState, effect: WorldEffect): WorldState
 export function applyWorldEffect(state: GameState, effect: WorldEffect | undefined): GameState {
   if (!effect) return state;
   let world = applyPandemicEffect(worldOf(state), effect);
-  world = applyWarAction(world, effect.warAction, effect.troopsDelta);
+  world = shiftWarProgress(
+    applyWarAction(world, effect.warAction, effect.troopsDelta),
+    effect.warProgressDelta,
+  );
   if (effect.crimeDelta) world = { ...world, crime: clamp(world.crime + effect.crimeDelta, 0, 100) };
   if (effect.injuredDelta) {
     world = {
@@ -90,17 +95,28 @@ export function tickWorld(state: GameState): GameState {
   return tickProvinces(s);
 }
 
+const FLAG_CONDITIONS: Record<string, (w: WorldState) => boolean> = {
+  pandemic: (w) => w.pandemic !== null,
+  noPandemic: (w) => w.pandemic === null && !w.pandemicEnded,
+  war: (w) => w.war !== null,
+  noWar: (w) => w.war === null,
+  highCrime: (w) => w.crime > HIGH_CRIME,
+};
+
+const KEYED_CONDITIONS: Record<string, (w: WorldState, id: string) => boolean> = {
+  unrest: (w, id) => w.provinces[id as ProvinceId] > PROVINCE_UNREST_ALERT,
+  deal: (w, id) => w.tradeDeals.includes(id as CountryId),
+  noDeal: (w, id) => !w.tradeDeals.includes(id as CountryId),
+  ally: (w, id) => w.relations[id as CountryId] >= ALLY_RELATION,
+  hostile: (w, id) => w.relations[id as CountryId] <= HOSTILE_RELATION,
+};
+
 export function meetsWorldCondition(world: WorldState | undefined, condition: WorldCondition): boolean {
   const w = world ?? createWorld();
-  if (condition === 'pandemic') return w.pandemic !== null;
-  if (condition === 'noPandemic') return w.pandemic === null && !w.pandemicEnded;
-  if (condition === 'war') return w.war !== null;
-  if (condition === 'noWar') return w.war === null;
-  if (condition === 'highCrime') return w.crime > HIGH_CRIME;
+  const flag = FLAG_CONDITIONS[condition];
+  if (flag) return flag(w);
   const [kind, id] = condition.split(':') as [string, string];
-  if (kind === 'unrest') return w.provinces[id as ProvinceId] > PROVINCE_UNREST_ALERT;
-  if (kind === 'deal') return w.tradeDeals.includes(id as CountryId);
-  return !w.tradeDeals.includes(id as CountryId);
+  return KEYED_CONDITIONS[kind]?.(w, id) ?? false;
 }
 
 export interface PopulationSummary {
