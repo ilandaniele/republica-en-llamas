@@ -15,6 +15,10 @@ import { CONSPIRACION_CARDS } from './conspiraciones.js';
 import { GEOPOLITICAL_CARDS } from './geopolitical.js';
 import { GUERRA_CARDS } from './guerra.js';
 import { MALVINAS_CARDS } from './malvinas.js';
+import { WORLD_PANDEMIC_CARDS } from './worldPandemic.js';
+import { WORLD_WAR_CARDS } from './worldWar.js';
+import { WORLD_DIPLOMACY_CARDS } from './worldDiplomacy.js';
+import { WORLD_SECURITY_CARDS } from './worldSecurity.js';
 
 import { PARTY_CARDS } from './parties.js';
 import { PRESIDENT_STORY_CARDS } from './presidentStories.js';
@@ -23,6 +27,7 @@ import { createStoryMatcher } from './storyRequirements.js';
 import { partyForPresident } from '../parties.js';
 import { DEBATE_CARDS } from '../debate.js';
 import { CAREER_CARDS } from './career.js';
+import { meetsWorldCondition } from '../world/index.js';
 
 const DIFFICULTY_ORDER: Difficulty[] = ['easy', 'normal', 'hard', 'crisis'];
 
@@ -55,6 +60,10 @@ export const ALL_CARDS: EventCard[] = [
   ...GEOPOLITICAL_CARDS,
   ...GUERRA_CARDS,
   ...MALVINAS_CARDS,
+  ...WORLD_PANDEMIC_CARDS,
+  ...WORLD_WAR_CARDS,
+  ...WORLD_DIPLOMACY_CARDS,
+  ...WORLD_SECURITY_CARDS,
 ];
 
 export const CARD_REGISTRY = new Map<string, EventCard>(ALL_CARDS.map((card) => [card.id, card]));
@@ -167,6 +176,7 @@ function meetsRequirements(
   if (card.requiredCrisis !== undefined && !activeCrisisTypes.has(card.requiredCrisis)) return false;
   if (card.category === 'crisis' && card.requiredCrisis === undefined) return false;
   if (!isCharacterCardEligible(card, state)) return false;
+  if (card.requiredWorld && !meetsWorldCondition(state.world, card.requiredWorld)) return false;
   return Boolean(card.characterId) || hasRequiredFlags(card, state);
 }
 

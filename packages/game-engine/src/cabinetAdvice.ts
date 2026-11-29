@@ -1,4 +1,4 @@
-import type { CharacterId, ChoiceEffect, EventCard, RecurringCharacter } from './types.js';
+import type { CharacterId, ChoiceEffect, EventCard, NumericEffectKey, RecurringCharacter } from './types.js';
 
 export interface CabinetAdvice {
   characterId: CharacterId;
@@ -7,7 +7,7 @@ export interface CabinetAdvice {
   choiceIndex: number;
 }
 
-type Priorities = Partial<Record<keyof ChoiceEffect, number>>;
+type Priorities = Partial<Record<NumericEffectKey, number>>;
 
 const PRIORITIES: Record<CharacterId, Priorities> = {
   ministro: { inflationDelta: -1, deficitDelta: -1, marketConfidenceDelta: 1, foreignReservesDelta: 0.5 },
@@ -19,7 +19,7 @@ const PRIORITIES: Record<CharacterId, Priorities> = {
 
 function scoreFor(priorities: Priorities, effects: ChoiceEffect): number {
   return Object.entries(priorities).reduce(
-    (sum, [field, weight]) => sum + weight * (effects[field as keyof ChoiceEffect] ?? 0),
+    (sum, [field, weight]) => sum + weight * (effects[field as NumericEffectKey] ?? 0),
     0,
   );
 }

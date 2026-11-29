@@ -1,4 +1,4 @@
-import type { ChoiceEffect, EventCard } from '../types.js';
+import type { ChoiceEffect, EventCard, NumericEffectKey } from '../types.js';
 import { STORY_PROFILES } from './presidentStoryData.js';
 import { EXPANSION_TOPICS } from './expansionTopics.js';
 import { EXPANSION_AGENDAS } from './expansionAgendas.js';
@@ -23,7 +23,7 @@ const NEGOTIATE = {
 
 function combineEffects(base: ChoiceEffect, adjustment: ChoiceEffect): ChoiceEffect {
   const result = { ...base };
-  for (const key of Object.keys(adjustment) as (keyof ChoiceEffect)[]) {
+  for (const key of Object.keys(adjustment) as NumericEffectKey[]) {
     result[key] = (result[key] ?? 0) + (adjustment[key] ?? 0);
   }
   return result;

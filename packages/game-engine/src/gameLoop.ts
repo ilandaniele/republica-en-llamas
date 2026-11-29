@@ -29,6 +29,7 @@ import { SCENARIO_OPENING_SHOCKS } from './scenarioShocks.js';
 import { tickMediaEffects } from './media.js';
 import { drawCard, getCard, CARD_REGISTRY } from './events/index.js';
 import { createRng, clamp, generateId } from './utils.js';
+import { applyWorldEffect, createWorld, tickWorld } from './world/index.js';
 import { presidentStartingEffects } from './presidents.js';
 import { getDebateRound, isDebateCard, resolveDebateReply } from './debate.js';
 import { calculateElectionResult } from './congress.js';
@@ -120,6 +121,7 @@ export function initGame(
     scenarioArcPhase: 0,
     deflationStreakTurns: 0,
     positiveStreak: 0,
+    world: createWorld(scenarioId),
   };
   return careerStart ? createCareer(state, careerStart) : state;
 }
@@ -235,9 +237,6 @@ const SCENARIO_MECHANICS: Partial<Record<ScenarioId, (s: GameState) => GameState
           popularity: clamp(s.political.popularity - 40, 0, 100),
         })
       : s,
-  // Popularity surge while war continues, then collapse
-  malvinas_1982: (s) =>
-    withPolitical(s, { popularity: clamp(s.political.popularity + (s.turn <= 3 ? 20 : -15), 0, 100) }),
   // Motosierra: each turn cuts deficit but hits popularity
   libertad_avanza_2023: (s) =>
     withPolitical(withEconomic(s, { publicDeficit: clamp(s.economic.publicDeficit - 1.5, 0, 100) }), {
@@ -265,12 +264,6 @@ const SCENARIO_MECHANICS: Partial<Record<ScenarioId, (s: GameState) => GameState
     withEconomic(s, {
       foreignReserves: clamp(s.economic.foreignReserves - 1.5, 0, 100),
       currencyStrength: clamp(s.economic.currencyStrength - 1, 0, 100),
-    }),
-  // Emergency aid widens the deficit while the economy slowly reopens
-  pandemia_2020: (s) =>
-    withEconomic(s, {
-      publicDeficit: clamp(s.economic.publicDeficit + 1, 0, 100),
-      gdpGrowth: clamp(s.economic.gdpGrowth + 0.3, -10, 10),
     }),
 };
 
@@ -411,6 +404,7 @@ export function advanceTurn(state: GameState): GameState {
   s = applyInflation(s);
   const macroBreakdown = s.lastInflationBreakdown!;
   s = applyScenarioMechanics(s);
+  s = tickWorld(s);
   s = {
     ...s,
     lastInflationBreakdown: {
@@ -613,6 +607,10 @@ export function applyChoiceEffects(state: GameState, effects: ChoiceEffect): Gam
 }
 
 function applyEffects(state: GameState, effects: ChoiceEffect): GameState {
+  return applyWorldEffect(applyNationalEffects(state, effects), effects.world);
+}
+
+function applyNationalEffects(state: GameState, effects: ChoiceEffect): GameState {
   const mod = DIFFICULTY_MODIFIERS[state.difficulty] ?? DIFFICULTY_MODIFIERS['normal']!;
   const m = mod.negativeEffectMultiplier;
   // Scale bad outcomes: negative deltas on "higher is better" vars, positive on "lower is better" vars

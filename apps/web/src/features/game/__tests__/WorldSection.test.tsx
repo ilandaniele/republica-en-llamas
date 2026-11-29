@@ -1,0 +1,34 @@
+import { afterEach, describe, expect, it } from 'vitest';
+import { cleanup, render, screen } from '@testing-library/react';
+import { applyWorldEffect, initGame } from '@republica/game-engine';
+import { WorldSection } from '../variables/world/WorldSection.js';
+
+afterEach(cleanup);
+
+describe('WorldSection', () => {
+  it('renders nothing for saves without a world', () => {
+    const { container } = render(<WorldSection world={undefined} />);
+    expect(container.firstChild).toBeNull();
+  });
+
+  it('shows population counters and hides pandemic and war when calm', () => {
+    render(<WorldSection world={initGame('normal', 1).world} />);
+    expect(screen.getByText(/Contagiados/)).toBeTruthy();
+    expect(screen.queryByText(/Pandemia/)).toBeNull();
+    expect(screen.queryByRole('progressbar', { name: 'Avance en el frente' })).toBeNull();
+  });
+
+  it('shows pandemic policy and province cases during the pandemic scenario', () => {
+    render(<WorldSection world={initGame('normal', 1, 'es', 'pandemia_2020').world} />);
+    expect(screen.getByText('Cuarentena estricta')).toBeTruthy();
+    expect(screen.getByText('Tucumán')).toBeTruthy();
+  });
+
+  it('shows the war front and trade deals', () => {
+    const state = applyWorldEffect(initGame('normal', 1, 'es', 'malvinas_1982'), { tradeDeal: 'china' });
+    render(<WorldSection world={state.world} />);
+    expect(screen.getByText(/Frente Malvinas/)).toBeTruthy();
+    expect(screen.getByRole('progressbar', { name: 'Avance en el frente' })).toBeTruthy();
+    expect(screen.getByText('Eje oriental')).toBeTruthy();
+  });
+});

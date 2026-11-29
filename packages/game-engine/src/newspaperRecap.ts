@@ -1,5 +1,5 @@
 import { CARD_REGISTRY } from './events/index.js';
-import type { ChoiceEffect, TurnEvent } from './types.js';
+import type { ChoiceEffect, NumericEffectKey, TurnEvent } from './types.js';
 
 export interface KeyDecision {
   turn: number;
@@ -9,7 +9,7 @@ export interface KeyDecision {
   impact: number;
 }
 
-const IMPACT_FIELDS: (keyof ChoiceEffect)[] = [
+const IMPACT_FIELDS: NumericEffectKey[] = [
   'popularityDelta',
   'stabilityDelta',
   'inflationDelta',

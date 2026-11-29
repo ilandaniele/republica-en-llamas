@@ -6,6 +6,7 @@ import { useFlashMap } from './variables/useFlashMap.js';
 import { PoliticalSection } from './variables/PoliticalSection.js';
 import { EconomicSection } from './variables/EconomicSection.js';
 import { CongressSection } from './variables/CongressSection.js';
+import { WorldSection } from './variables/world/WorldSection.js';
 
 interface Props {
   state: GameState;
@@ -82,6 +83,7 @@ export function VariablesPanel({ state }: Props) {
         flashMap={flashMap}
       />
       <CongressSection congress={congress} />
+      <WorldSection world={state.world} />
       <TemperatureBox state={state} />
       <TurnScore turn={state.turn} score={state.score} />
     </div>

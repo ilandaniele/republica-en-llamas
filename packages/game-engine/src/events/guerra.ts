@@ -24,6 +24,7 @@ export const GUERRA_CARDS: EventCard[] = [
           stabilityDelta: 8,
           foreignReservesDelta: -15,
           marketConfidenceDelta: -8,
+          world: { warAction: 'start_foreign', relationDeltas: { usa: 10, russia: -10 } },
         },
         // memoryFlagAdded is set on the CARD when this card is drawn via choice A.
         // We can't do per-choice flags in the current model, so we use card-level flag

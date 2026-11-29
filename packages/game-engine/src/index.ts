@@ -1,4 +1,5 @@
 // Public API for @republica/game-engine
+export * from './world/index.js';
 export {
   CAREER_START_OFFICES,
   CAREER_LABELS,
