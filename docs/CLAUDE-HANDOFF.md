@@ -2,6 +2,17 @@
 
 Leer primero `CLAUDE.md`, después este archivo y `security_best_practices_report.md`.
 
+## 2026-11-29 — World simulation (pandemic, war, crime, diplomacy, provinces)
+
+- Engine `packages/game-engine/src/world/`: `GameState.world` (optional; old saves rebuilt by `createWorld`). Ticked each turn in `advanceTurn` via `tickWorld` (diplomacy, pandemic, war, crime, provinces), seeded RNG `seed + turn * 31`.
+- Pandemic: policies lockdown / targeted / open / chaos change spread, deaths, GDP, deficit, fatigue and crime. Hospital overload raises fatality. Vaccine deal (one per run, any country). One outbreak per run. `pandemia_2020` starts in lockdown and replaces its old `SCENARIO_MECHANICS`.
+- War: fronts malvinas / foreign, troops in thousands, progress -100..100, soldier deaths and injuries, deficit and reserve cost. `malvinas_1982` starts the war. `guerra_001_a` starts a foreign mission.
+- Crime 0-100 drifts with unemployment, poverty and pandemic chaos; counts deaths and injuries. Provinces (6) have unrest with local pressure; cases per province via `provinceCases`.
+- Diplomacy: 13 countries in 3 blocs (west, neighbors, east). Trade deals pay reserves, GDP and confidence each turn and hurt rival blocs. `dominantBloc` for alignment.
+- Cards: `ChoiceEffect.world` (`WorldEffect`) and `EventCard.requiredWorld` (`WorldCondition`). 37 cards in `events/worldPandemic.ts`, `worldWar.ts`, `worldDiplomacy.ts`, `worldSecurity.ts`. Law cards must not use `world` effects (`mergeEffects` is numeric only, see `NumericEffectKey`).
+- Web: `features/game/variables/world/WorldSection.tsx` (population counters, crime meter, pandemic block, war block, diplomacy block) under Congress in `VariablesPanel`.
+- Verification (local): lint 0 errors 0 warnings, type-check engine/web/api, tests engine 324, web 834, api 108, test:security, verify:content, web build, E2E 28. Balance notes in the world tests; tune in `world/constants.ts`.
+
 ## 2026-11-28 — Kicillof and Grabois art regenerated
 
 - The 18 images in `art/new-candidates.json` were regenerated with Codex and reimported (same ids, manifest unchanged). Raw PNGs now sit in `art/raw/`, so `pixel-art.py import` no longer reports them as missing. `cr_president_kicillof` lost its black background and is transparent now; both sprites have no magenta pixels.

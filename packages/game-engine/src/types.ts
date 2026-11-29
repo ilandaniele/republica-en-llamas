@@ -154,7 +154,10 @@ export interface ChoiceEffect {
   governmentSeatsDelta?: number;
   lawsPassedDelta?: number;
   emergencyDecreeDelta?: number;
+  world?: import('./world/types.js').WorldEffect;
 }
+
+export type NumericEffectKey = Exclude<keyof ChoiceEffect, 'world'>;
 
 export interface Choice {
   id: string;
@@ -194,6 +197,7 @@ export interface EventCard {
    *  Its draw weight is NOT adjusted by the state-aware category multiplier — it can appear
    *  regardless of how well or badly the domestic game is going. */
   isExogenous?: boolean;
+  requiredWorld?: import('./world/types.js').WorldCondition;
 }
 
 export interface TurnEvent {
@@ -256,6 +260,8 @@ export interface GameState {
   lameDuckMode?: boolean;
   /** Turns remaining in lame-duck mode before election_loss game over. */
   lameDuckTurnsRemaining?: number;
+  /** Pandemic, crime, war, diplomacy and provinces simulation. Missing on saves made before it existed. */
+  world?: import('./world/types.js').WorldState;
 }
 
 export interface VoteResult {

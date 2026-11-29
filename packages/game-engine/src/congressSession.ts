@@ -1,4 +1,4 @@
-import type { ChoiceEffect, GameState } from './types.js';
+import type { ChoiceEffect, GameState, NumericEffectKey } from './types.js';
 import { createRng } from './utils.js';
 
 export type CongressActionId = 'radical' | 'presupuesto' | 'cadena' | 'gobernadores' | 'decreto';
@@ -73,10 +73,10 @@ export const SWING_LEGISLATORS: Record<SwingLegislatorId, ChoiceEffect> = {
 export const LAW_CHOICE = { passed: 0, rejected: 1, decree: 2 } as const;
 
 function mergeEffects(a: ChoiceEffect, b: ChoiceEffect): ChoiceEffect {
-  const keys = new Set([...Object.keys(a), ...Object.keys(b)]) as Set<keyof ChoiceEffect>;
+  const keys = new Set([...Object.keys(a), ...Object.keys(b)]) as Set<NumericEffectKey>;
   const result: ChoiceEffect = {};
   for (const key of keys) {
-    result[key] = ((a[key] as number) ?? 0) + ((b[key] as number) ?? 0);
+    result[key] = (a[key] ?? 0) + (b[key] ?? 0);
   }
   return result;
 }
