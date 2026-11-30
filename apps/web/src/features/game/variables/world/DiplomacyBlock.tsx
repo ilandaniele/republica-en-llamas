@@ -1,7 +1,19 @@
 import { dominantBloc, type CountryId, type WorldState } from '@republica/game-engine';
+import { DiplomaticCardList } from './DiplomaticCardList.js';
 import { BLOC_LABELS, COUNTRY_LABELS } from './labels.js';
 
-const KEY_COUNTRIES: CountryId[] = ['usa', 'china', 'brazil', 'eu', 'venezuela', 'russia'];
+const KEY_COUNTRIES: CountryId[] = [
+  'usa',
+  'china',
+  'brazil',
+  'eu',
+  'venezuela',
+  'russia',
+  'chile',
+  'uruguay',
+  'paraguay',
+  'bolivia',
+];
 
 function relationTone(value: number): string {
   if (value <= -40) return 'text-crimson-400';
@@ -40,6 +52,7 @@ export function DiplomacyBlock({ world }: { world: WorldState }) {
           </span>
         </p>
       )}
+      <DiplomaticCardList world={world} />
     </div>
   );
 }

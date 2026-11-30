@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { advanceTurn, applyChoiceEffects, initGame } from '../gameLoop.js';
 import type { GameState } from '../types.js';
+import { diplomaticCardStatus } from '../events/diplomaticCards.js';
 import {
   applyWorldEffect,
   dominantBloc,
@@ -164,5 +165,16 @@ describe('card conditions and effects', () => {
     const summary = populationSummary(world);
     expect(summary.dead).toBeGreaterThan(0);
     expect(summary.healthy + summary.infected + summary.dead + summary.injured).toBe(46_000_000);
+  });
+});
+
+describe('diplomatic cards', () => {
+  it('lists relation-gated cards and unlocks them with the relation', () => {
+    const calm = initGame('normal', 4).world!;
+    const locked = diplomaticCardStatus(calm);
+    expect(locked.map((s) => s.card.id)).toContain('vecinos_tunel_andino');
+    expect(locked.every((s) => !s.unlocked)).toBe(true);
+    const allied = diplomaticCardStatus({ ...calm, relations: { ...calm.relations, chile: 50 } });
+    expect(allied.find((s) => s.card.id === 'vecinos_tunel_andino')?.unlocked).toBe(true);
   });
 });

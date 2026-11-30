@@ -31,4 +31,14 @@ describe('WorldSection', () => {
     expect(screen.getByRole('progressbar', { name: 'Avance en el frente' })).toBeTruthy();
     expect(screen.getByText('Eje oriental')).toBeTruthy();
   });
+
+  it('shows neighbors and relation-gated cards with their requirement', () => {
+    const allied = applyWorldEffect(initGame('normal', 1), { relationDeltas: { chile: 30 } });
+    render(<WorldSection world={allied.world} />);
+    expect(screen.getByText('Bolivia')).toBeTruthy();
+    const list = screen.getByRole('list', { name: 'Cartas diplomáticas' });
+    expect(list.textContent).toContain('Aliado de Chile');
+    expect(list.textContent).toContain('✓');
+    expect(list.textContent).toContain('🔒');
+  });
 });
