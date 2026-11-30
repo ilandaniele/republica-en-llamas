@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, configure, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { LazyMotion, domAnimation } from 'framer-motion';
 import { replayRun } from '@republica/game-engine';
@@ -53,86 +53,79 @@ beforeEach(async () => {
   await initI18n();
 });
 
+configure({ asyncUtilTimeout: 10000 });
+
 afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
 });
 
-describe('local playable review', () => {
+describe('local playable review', { timeout: 30000 }, () => {
   it('ends a corrupt local administration without showing a presidential ending', async () => {
     mountGame();
-    fireEvent.click(await screen.findByRole('button', { name: 'CARRERA' }, { timeout: 10000 }));
+    fireEvent.click(await screen.findByRole('button', { name: 'CARRERA' }));
     fireEvent.click(screen.getByRole('button', { name: /Nueva Partida|Jugar como invitado/i }));
-    fireEvent.click(await screen.findByRole('button', { name: /Asumir como/ }, { timeout: 10000 }));
-    await screen.findByRole('progressbar', { name: 'Gestión' }, { timeout: 5000 });
+    fireEvent.click(await screen.findByRole('button', { name: /Asumir como/ }));
+    await screen.findByRole('progressbar', { name: 'Gestión' });
     const isOver = () => Boolean(useGameStore.getState().gameState?.gameOverReason);
     while (!isOver()) {
       const confirm = screen.getByRole('button', { name: 'Confirmar decisión' });
       fireEvent.click(confirm.closest('section')!.querySelectorAll('[aria-pressed]')[3]!);
       fireEvent.click(confirm);
-      if (!isOver())
-        fireEvent.click(
-          await screen.findByRole('button', { name: 'Continuar la carrera' }, { timeout: 10000 }),
-        );
+      if (!isOver()) fireEvent.click(await screen.findByRole('button', { name: 'Continuar la carrera' }));
     }
     expect(await screen.findByRole('heading', { name: 'FIN DE ESTA CARRERA' })).toBeTruthy();
     expect(useGameStore.getState().gameState?.gameOverReason).toBe('impeachment');
     expect(screen.queryByText('Termómetro nacional')).toBeNull();
     expect(useGameStore.getState().runTicketId).toBeNull();
-  }, 30000);
+  });
 
   it.each([
     ['mayor', 'Intendente'],
     ['governor', 'Gobernador'],
     ['minister', 'Ministro nacional'],
-  ] as const)(
-    'starts, saves and resumes a career from %s',
-    async (office, label) => {
-      const apiFetch = vi.spyOn(globalThis, 'fetch');
-      const view = mountGame();
-      fireEvent.click(await screen.findByRole('button', { name: 'CARRERA' }, { timeout: 10000 }));
-      fireEvent.click(screen.getByRole('button', { name: label }));
-      fireEvent.click(screen.getByRole('button', { name: /^Fácil/ }));
-      fireEvent.click(screen.getByRole('button', { name: /Nueva Partida|Jugar como invitado/i }));
-      fireEvent.click(
-        await screen.findByRole('button', { name: /Javier Milei.*La Motosierra/ }, { timeout: 10000 }),
-      );
-      expect(screen.queryByRole('button', { name: /Crisis Express/ })).toBeNull();
-      fireEvent.click(screen.getByRole('button', { name: /Asumir como Javier Milei/ }));
-      await screen.findByRole('progressbar', { name: 'Gestión' }, { timeout: 5000 });
-      expect(useGameStore.getState().runConfig?.careerStart).toBe(office);
-      expect(useGameStore.getState().gameState?.career?.office).toBe(office);
-      expect(useGameStore.getState().runTicketId).toBeNull();
-      expect(screen.queryByText('Termómetro nacional')).toBeNull();
-      fireEvent.click(screen.getByRole('button', { name: /Acordar la implementación/ }));
-      fireEvent.click(screen.getByRole('button', { name: 'Confirmar decisión' }));
-      const resume = await screen.findByRole('button', { name: 'Continuar la carrera' }, { timeout: 10000 });
-      await waitFor(() => expect(resume).toHaveFocus());
-      fireEvent.click(resume);
-      const committed = useGameStore.getState();
-      expect(committed.decisions).toHaveLength(1);
-      expect(committed.gameState).toEqual(replayRun(committed.runConfig!, committed.decisions));
-      view.unmount();
-      await act(async () => {
-        await useGameStore.persist.rehydrate();
-      });
-      mountGame();
-      await screen.findByRole('progressbar', { name: 'Gestión' }, { timeout: 5000 });
-      expect(useGameStore.getState().gameState).toEqual(committed.gameState);
-      expect(useGameStore.getState().gameState?.career?.officeTurn).toBe(2);
-      expect(apiFetch).not.toHaveBeenCalledWith(expect.stringContaining('/api/'), expect.anything());
-      apiFetch.mockRestore();
-    },
-    30000,
-  );
+  ] as const)('starts, saves and resumes a career from %s', async (office, label) => {
+    const apiFetch = vi.spyOn(globalThis, 'fetch');
+    const view = mountGame();
+    fireEvent.click(await screen.findByRole('button', { name: 'CARRERA' }));
+    fireEvent.click(screen.getByRole('button', { name: label }));
+    fireEvent.click(screen.getByRole('button', { name: /^Fácil/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Nueva Partida|Jugar como invitado/i }));
+    fireEvent.click(await screen.findByRole('button', { name: /Javier Milei.*La Motosierra/ }));
+    expect(screen.queryByRole('button', { name: /Crisis Express/ })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: /Asumir como Javier Milei/ }));
+    await screen.findByRole('progressbar', { name: 'Gestión' });
+    expect(useGameStore.getState().runConfig?.careerStart).toBe(office);
+    expect(useGameStore.getState().gameState?.career?.office).toBe(office);
+    expect(useGameStore.getState().runTicketId).toBeNull();
+    expect(screen.queryByText('Termómetro nacional')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: /Acordar la implementación/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Confirmar decisión' }));
+    const resume = await screen.findByRole('button', { name: 'Continuar la carrera' });
+    await waitFor(() => expect(resume).toHaveFocus());
+    fireEvent.click(resume);
+    const committed = useGameStore.getState();
+    expect(committed.decisions).toHaveLength(1);
+    expect(committed.gameState).toEqual(replayRun(committed.runConfig!, committed.decisions));
+    view.unmount();
+    await act(async () => {
+      await useGameStore.persist.rehydrate();
+    });
+    mountGame();
+    await screen.findByRole('progressbar', { name: 'Gestión' });
+    expect(useGameStore.getState().gameState).toEqual(committed.gameState);
+    expect(useGameStore.getState().gameState?.career?.officeTurn).toBe(2);
+    expect(apiFetch).not.toHaveBeenCalledWith(expect.stringContaining('/api/'), expect.anything());
+    apiFetch.mockRestore();
+  });
 
   it('plays the full local career and hands over to the presidential interface', async () => {
     mountGame();
-    fireEvent.click(await screen.findByRole('button', { name: 'CARRERA' }, { timeout: 10000 }));
+    fireEvent.click(await screen.findByRole('button', { name: 'CARRERA' }));
     fireEvent.click(screen.getByRole('button', { name: /Nueva Partida|Jugar como invitado/i }));
     fireEvent.click(await screen.findByRole('button', { name: /Sergio Massa.*El Candidato/ }));
     fireEvent.click(screen.getByRole('button', { name: /Asumir como Sergio Massa/ }));
-    await screen.findByRole('progressbar', { name: 'Gestión' }, { timeout: 5000 });
+    await screen.findByRole('progressbar', { name: 'Gestión' });
     while (useGameStore.getState().gameState?.career?.office !== 'president') {
       const store = useGameStore.getState();
       const promotion = store.currentCard!.id.endsWith('_promotion');
@@ -156,7 +149,7 @@ describe('local playable review', () => {
       replayRun(useGameStore.getState().runConfig!, useGameStore.getState().decisions),
     );
     expect(screen.getByText('Termómetro nacional')).toBeTruthy();
-  }, 30000);
+  });
   it('opens the isolated debate from home without starting or submitting a run', async () => {
     const apiFetch = vi.spyOn(globalThis, 'fetch');
     const stateBefore = useGameStore.getState().gameState;
@@ -192,27 +185,17 @@ describe('local playable review', () => {
     ).toBeTruthy();
     expect(screen.getByRole('button', { name: /Asumir como Axel Kicillof/i })).toBeTruthy();
     expect(useGameStore.getState().gameState?.presidentId).toBe('populista');
-  }, 30000);
+  });
 
   it('starts from home, chooses a new president, confirms a decision, and resumes the same run', async () => {
     const apiFetch = vi.spyOn(globalThis, 'fetch');
     const view = mountGame();
-    const start = await screen.findByRole(
-      'button',
-      { name: /Nueva Partida|Jugar como invitado/i },
-      { timeout: 10000 },
-    );
+    const start = await screen.findByRole('button', { name: /Nueva Partida|Jugar como invitado/i });
     fireEvent.click(start);
-    const kicillof = await screen.findByRole(
-      'button',
-      { name: /Axel Kicillof.*La gestión federal/i },
-      { timeout: 10000 },
-    );
+    const kicillof = await screen.findByRole('button', { name: /Axel Kicillof.*La gestión federal/i });
     fireEvent.click(kicillof);
     fireEvent.click(screen.getByRole('button', { name: /Asumir como Axel Kicillof/i }));
-    await waitFor(() => expect(document.querySelectorAll('.pixel-choice-card').length).toBeGreaterThan(0), {
-      timeout: 10000,
-    });
+    await waitFor(() => expect(document.querySelectorAll('.pixel-choice-card').length).toBeGreaterThan(0));
     expect(useGameStore.getState().gameState?.presidentId).toBe('kicillof');
     expect(useGameStore.getState().runTicketId).toBeNull();
     fireEvent.click(document.querySelector('.pixel-choice-card')!);
@@ -227,13 +210,11 @@ describe('local playable review', () => {
       await useGameStore.persist.rehydrate();
     });
     mountGame();
-    await waitFor(() => expect(document.querySelectorAll('.pixel-choice-card').length).toBeGreaterThan(0), {
-      timeout: 10000,
-    });
+    await waitFor(() => expect(document.querySelectorAll('.pixel-choice-card').length).toBeGreaterThan(0));
     expect(useGameStore.getState().decisions).toHaveLength(1);
     expect(useGameStore.getState().gameState).toEqual(committed.gameState);
     expect(screen.getByText(/VERSIÓN DE PRUEBA/)).toBeTruthy();
     expect(apiFetch).not.toHaveBeenCalledWith(expect.stringContaining('/api/'), expect.anything());
     apiFetch.mockRestore();
-  }, 30000);
+  });
 });
