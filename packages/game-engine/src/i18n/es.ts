@@ -2441,4 +2441,132 @@ export const es: Record<string, string> = {
     'Grupos de personas arrasan comercios mientras los precios suben y la policía no da abasto. Los comerciantes piden orden.',
   'event.seguridad_saqueos.choice_a': 'Reprimir con fuerzas federales',
   'event.seguridad_saqueos.choice_b': 'Repartir ayuda alimentaria urgente',
+
+  'event.cri_debt_004.title': '¡DEFAULT DECLARADO: EL MUNDO NOS MIRA!',
+  'event.cri_debt_004.body':
+    'Vence el bono y la caja está vacía. Los bancos de inversión ya redactaron el comunicado. Falta que vos hables primero.',
+  'event.cri_debt_004.choice_a': 'Declarar el default con cadena nacional y discurso patriótico',
+  'event.cri_debt_004.choice_b': 'Pagar el vencimiento con las reservas que quedan',
+  'event.cri_debt_004.choice_c': 'Pedir 30 días de prórroga a los bonistas',
+  'event.cri_debt_004.choice_d': 'Pagar con emisión y rezar para que no se note',
+
+  'event.cri_debt_005.title': '¡LOS BUITRES EMBARGAN UNA FRAGATA!',
+  'event.cri_debt_005.body':
+    'Un juez de Ghana ordena retener la fragata insignia de la Armada en pleno puerto. Los fondos holdout piden el pago completo, con intereses y con moño.',
+  'event.cri_debt_005.choice_a': 'Pagarles a los buitres lo que piden',
+  'event.cri_debt_005.choice_b': 'Desconocer el fallo y gritar soberanía',
+  'event.cri_debt_005.choice_c': 'Mandar un ejército de abogados a Accra',
+  'event.cri_debt_005.choice_d': 'Organizar una colecta nacional para rescatar la fragata',
+
+  'event.cri_debt_006.title': '¡CANJE DE DEUDA: EL MINISTRO PROMETE ALIVIO!',
+  'event.cri_debt_006.body':
+    'Economía arma un canje para patear vencimientos. Los acreedores quieren letra chica; el ministro, aplausos. Alguien va a pagar la diferencia.',
+  'event.cri_debt_006.choice_a': 'Canje voluntario con bonos a plazos larguísimos',
+  'event.cri_debt_006.choice_b': 'Canje compulsivo por ley, aunque se enojen los fondos',
+  'event.cri_debt_006.choice_c': 'Canje con cupón atado al crecimiento del PBI',
+  'event.cri_debt_006.choice_d': 'Patear los vencimientos para el próximo gobierno',
+
+  'event.cri_debt_007.title': '¡MEGACANJE 2.0: COMISIONES DE MILLONES!',
+  'event.cri_debt_007.body':
+    'Un banco amigo ofrece reestructurar todo el paquete a cambio de honorarios que marean. El diario ya consiguió el contrato.',
+  'event.cri_debt_007.choice_a': 'Firmar con el banco amigo y cruzar los dedos',
+  'event.cri_debt_007.choice_b': 'Cancelar todo y denunciar las comisiones',
+  'event.cri_debt_007.choice_c': 'Llamar a licitación transparente y esperar',
+  'event.cri_debt_007.choice_d': 'Ejecutarlo a medias con un estudio de la familia',
+
+  'event.cri_debt_008.title': '¡CEPO CAMBIARIO: NADIE COMPRA DÓLARES!',
+  'event.cri_debt_008.body':
+    'Las reservas se desangran y la brecha con el blue ya es un cañón. Los economistas se pelean en la tele; vos tenés que decidir con qué cepo seguir.',
+  'event.cri_debt_008.choice_a': 'Endurecer el cepo y cerrar todas las canillas',
+  'event.cri_debt_008.choice_b': 'Liberar el cepo de golpe y que sea lo que Dios quiera',
+  'event.cri_debt_008.choice_c': 'Cupo de 200 dólares por persona y recargo en la tarjeta',
+  'event.cri_debt_008.choice_d': 'Hacerse el distraído con el blue y las cuevas',
+
+  'event.cri_debt_009.title': '¡CORRIDA BANCARIA: COLAS HASTA LA PLAZA!',
+  'event.cri_debt_009.body':
+    'Los ahorristas hacen fila desde la madrugada. Los gerentes bajan las persianas por dentro. Todo el mundo recuerda diciembre de 2001.',
+  'event.cri_debt_009.choice_a': 'Corralito: limitar retiros para frenar la sangría',
+  'event.cri_debt_009.choice_b': 'Garantizar todos los depósitos con emisión',
+  'event.cri_debt_009.choice_c': 'Feriado bancario de tres días por "mantenimiento de sistemas"',
+  'event.cri_debt_009.choice_d': 'Salvataje de bancos con ayuda del FMI',
+
+  'event.cri_debt_010.title': '¡RIESGO PAÍS RÉCORD: 3.000 PUNTOS!',
+  'event.cri_debt_010.body':
+    'El riesgo país marca un récord y los tuiteros ya lo comparan con tu edad. Nadie nos presta ni para el colectivo.',
+  'event.cri_debt_010.choice_a': 'Ajuste fiscal exprés para calmar a los mercados',
+  'event.cri_debt_010.choice_b': 'Decir que el riesgo país es un invento de los mercados',
+  'event.cri_debt_010.choice_c': 'Gira por Wall Street con traje y sonrisa',
+  'event.cri_debt_010.choice_d': 'Recomprar bonos con reservas para bajar la tasa',
+
+  'event.cri_debt_011.title': '¡PROVINCIAS EN DEFAULT: NO PAGAN LOS BONOS!',
+  'event.cri_debt_011.body':
+    'Tres gobernadores avisan que no hay plata para los bonos provinciales y que "Nación tiene que hacerse cargo". El gobernador de turno sonríe en la foto.',
+  'event.cri_debt_011.choice_a': 'Rescate nacional con fondos del Tesoro',
+  'event.cri_debt_011.choice_b': 'Dejar que las provincias se arreglen solas',
+  'event.cri_debt_011.choice_c': 'Adelantar coparticipación a cambio de votos en el Congreso',
+  'event.cri_debt_011.choice_d': 'Garantizar los bonos con regalías futuras',
+
+  'event.cri_hyper_004.title': '¡REMARCADORES: LOS PRECIOS CAMBIAN DOS VECES POR DÍA!',
+  'event.cri_hyper_004.body':
+    'Los empleados del súper corren con la etiquetadora y el precio de la leche sube mientras la ponés en el changuito. La gente ya compra sin mirar.',
+  'event.cri_hyper_004.choice_a': 'Multar a las cadenas por remarcar',
+  'event.cri_hyper_004.choice_b': 'Acuerdo de precios congelados por 60 días con las cadenas',
+  'event.cri_hyper_004.choice_c': 'Ajuste monetario duro: tasas por las nubes',
+  'event.cri_hyper_004.choice_d': 'Dejar que el mercado ajuste y llamarlo sinceramiento',
+
+  'event.cri_hyper_005.title': '¡LAS PROVINCIAS IMPRIMEN SU PROPIA MONEDA!',
+  'event.cri_hyper_005.body':
+    'Tres provincias pagan sueldos con bonos que ellas mismas imprimen. Los kioscos los aceptan, los bancos no. La plata se parece cada vez más al Monopoly.',
+  'event.cri_hyper_005.choice_a': 'Prohibir las cuasimonedas por decreto',
+  'event.cri_hyper_005.choice_b': 'Tolerarlas y mirar para otro lado',
+  'event.cri_hyper_005.choice_c': 'Aceptarlas para pagar impuestos federales',
+  'event.cri_hyper_005.choice_d': 'Rescatarlas con un fondo de emergencia nacional',
+
+  'event.cri_hyper_006.title': '¡SAQUEOS A SUPERMERCADOS: ARDE EL CONURBANO!',
+  'event.cri_hyper_006.body':
+    'Colas de desesperados se llevan las góndolas enteras. Los comerciantes bajan las persianas y los intendentes te llaman cada diez minutos.',
+  'event.cri_hyper_006.choice_a': 'Mandar fuerzas federales a los barrios',
+  'event.cri_hyper_006.choice_b': 'Repartir bolsones de comida ya mismo',
+  'event.cri_hyper_006.choice_c': 'Decir que no hay saqueos sino "compras desesperadas"',
+  'event.cri_hyper_006.choice_d': 'Mesa de diálogo con intendentes y supermercadistas',
+
+  'event.cri_hyper_007.title': '¡PROYECTO PARA DOLARIZAR: BORREMOS EL PESO!',
+  'event.cri_hyper_007.body':
+    'Un diputado presenta un proyecto para eliminar el peso. La gente aplaude en los comentarios, los economistas lloran en los canales y el Banco Central cierra la persiana.',
+  'event.cri_hyper_007.choice_a': 'Apoyar la dolarización total sin anestesia',
+  'event.cri_hyper_007.choice_b': 'Rechazarla y defender el peso hasta el final',
+  'event.cri_hyper_007.choice_c': 'Caja de conversión con tope de emisión',
+  'event.cri_hyper_007.choice_d': 'Llamar a una consulta popular para repartir la culpa',
+
+  'event.cri_hyper_008.title': '¡LE QUITAMOS SEIS CEROS A LA MONEDA!',
+  'event.cri_hyper_008.body':
+    'El billete de un millón ya no alcanza ni para el pan. La Casa de Moneda propone volver a empezar con nuevo nombre, nuevo prócer y menos ceros.',
+  'event.cri_hyper_008.choice_a': 'Nueva moneda sin seis ceros y emisión congelada',
+  'event.cri_hyper_008.choice_b': 'Rebautizarla con un prócer y mucho marketing',
+  'event.cri_hyper_008.choice_c': 'Quitar ceros solo en billetes y emitir de más',
+  'event.cri_hyper_008.choice_d': 'Seguir con billetes de mayor denominación',
+
+  'event.cri_hyper_009.title': '¡PRECIOS MÁXIMOS: EL ESTADO FIJA LA CANASTA!',
+  'event.cri_hyper_009.body':
+    'La góndola se vacía más rápido que el discurso. Los inspectores recorren los súper con planilla mientras los productos desaparecen.',
+  'event.cri_hyper_009.choice_a': 'Congelar 300 productos con inspectores en cada súper',
+  'event.cri_hyper_009.choice_b': 'Acuerdo con las 20 empresas más grandes',
+  'event.cri_hyper_009.choice_c': 'Cerrar las exportaciones de alimentos',
+  'event.cri_hyper_009.choice_d': 'Levantar los controles y confiar en la oferta y demanda',
+
+  'event.cri_hyper_010.title': '¡CLUBES DE TRUEQUE: EL NUEVO MERCADO DEL BARRIO!',
+  'event.cri_hyper_010.body':
+    'Un kilo de pan por una hora de plomería, una gallina por un corte de pelo. La economía vuelve a la Edad Media y los clubes se llenan.',
+  'event.cri_hyper_010.choice_a': 'Reconocer los clubes y darles monotributo social',
+  'event.cri_hyper_010.choice_b': 'Reprimir el trueque y cobrarle impuestos',
+  'event.cri_hyper_010.choice_c': 'Ignorarlos y apostar todo a estabilizar la moneda',
+  'event.cri_hyper_010.choice_d': 'Pagar parte de los sueldos públicos en vales de trueque',
+
+  'event.cri_hyper_011.title': '¡LOS SINDICATOS EXIGEN INDEXACIÓN SALARIAL!',
+  'event.cri_hyper_011.body':
+    'La CGT amenaza con paro general si los sueldos no se ajustan por inflación todos los meses. Los empresarios responden que así la inflación nunca baja.',
+  'event.cri_hyper_011.choice_a': 'Ceder la indexación mensual y que sea lo que Dios quiera',
+  'event.cri_hyper_011.choice_b': 'Imponer un tope paritario a todos los gremios',
+  'event.cri_hyper_011.choice_c': 'Bono fijo en negro, no remunerativo',
+  'event.cri_hyper_011.choice_d': 'Pacto social con la CGT y los empresarios',
 };
