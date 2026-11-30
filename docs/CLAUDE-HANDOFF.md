@@ -2,6 +2,12 @@
 
 Leer primero `CLAUDE.md`, después este archivo y `security_best_practices_report.md`.
 
+## 2026-11-30 — playtestFlow flake
+
+- `playtestFlow.test.tsx` had many `findBy*`/`waitFor` calls on the Testing Library 1 s default after lazy-route transitions, and the debate test ran on the vitest 5 s default. Under full-suite load they could time out.
+- File now calls `configure({ asyncUtilTimeout: 10000 })` and sets `{ timeout: 30000 }` on the `describe`; per-call and per-test timeouts removed.
+- Verified: lint 0, web type-check, web suite 833 passed in 5 full runs (2 of them with engine and api suites running in parallel). Original failure could not be reproduced locally, so stability is evidence, not proof.
+
 ## 2026-11-29 — Collapsible card lists
 
 - `WorldCardList` uses native `<details>`/`<summary>`, collapsed by default, with unlocked/total count in the summary.
