@@ -1729,4 +1729,132 @@ export const en: Record<string, string> = {
     'Crowds ransack stores as prices rise and police are stretched thin. Shopkeepers demand order.',
   'event.seguridad_saqueos.choice_a': 'Crack down with federal forces',
   'event.seguridad_saqueos.choice_b': 'Distribute urgent food aid',
+
+  'event.cri_debt_004.title': 'CRISIS: DEFAULT DECLARED',
+  'event.cri_debt_004.body':
+    'The bond is due and the vault is empty. Investment banks already drafted the press release. You just have to speak first.',
+  'event.cri_debt_004.choice_a': 'Declare default on national television with a patriotic speech',
+  'event.cri_debt_004.choice_b': 'Pay the maturity with whatever reserves are left',
+  'event.cri_debt_004.choice_c': 'Ask bondholders for a 30-day extension',
+  'event.cri_debt_004.choice_d': 'Pay by printing money and hope nobody notices',
+
+  'event.cri_debt_005.title': 'CRISIS: VULTURE FUNDS SEIZE A FRIGATE',
+  'event.cri_debt_005.body':
+    'A judge in Ghana orders the navy flagship held at port. The holdout funds want full payment, with interest and a bow on top.',
+  'event.cri_debt_005.choice_a': 'Pay the vultures what they ask',
+  'event.cri_debt_005.choice_b': 'Ignore the ruling and shout sovereignty',
+  'event.cri_debt_005.choice_c': 'Send an army of lawyers to Accra',
+  'event.cri_debt_005.choice_d': 'Launch a national fundraiser to free the frigate',
+
+  'event.cri_debt_006.title': 'CRISIS: DEBT SWAP, THE MINISTER PROMISES RELIEF',
+  'event.cri_debt_006.body':
+    'The Economy Ministry builds a swap to push out maturities. Creditors want fine print; the minister wants applause. Someone pays the difference.',
+  'event.cri_debt_006.choice_a': 'Voluntary swap into very long-dated bonds',
+  'event.cri_debt_006.choice_b': 'Compulsory swap by law, whatever the funds think',
+  'event.cri_debt_006.choice_c': 'Swap with a coupon tied to GDP growth',
+  'event.cri_debt_006.choice_d': 'Kick the maturities down to the next government',
+
+  'event.cri_debt_007.title': 'CRISIS: MEGASWAP 2.0, MILLION-DOLLAR FEES',
+  'event.cri_debt_007.body':
+    'A friendly bank offers to restructure the whole package for dizzying fees. The newspaper already has the contract.',
+  'event.cri_debt_007.choice_a': 'Sign with the friendly bank and cross your fingers',
+  'event.cri_debt_007.choice_b': 'Cancel everything and denounce the fees',
+  'event.cri_debt_007.choice_c': 'Call a transparent tender and wait',
+  'event.cri_debt_007.choice_d': 'Run it halfway with a family-owned law firm',
+
+  'event.cri_debt_008.title': 'CRISIS: FX CONTROLS, NOBODY CAN BUY DOLLARS',
+  'event.cri_debt_008.body':
+    'Reserves bleed out and the gap with the blue dollar is a canyon. Economists brawl on TV; you pick which controls to keep.',
+  'event.cri_debt_008.choice_a': 'Tighten the controls and shut every tap',
+  'event.cri_debt_008.choice_b': 'Lift the controls overnight and let fate decide',
+  'event.cri_debt_008.choice_c': '200 dollar monthly cap and a surcharge on cards',
+  'event.cri_debt_008.choice_d': 'Look the other way on the blue dollar and the street dealers',
+
+  'event.cri_debt_009.title': 'CRISIS: BANK RUN, LINES TO THE PLAZA',
+  'event.cri_debt_009.body':
+    'Savers queue from dawn. Branch managers lower the shutters from the inside. Everybody remembers December 2001.',
+  'event.cri_debt_009.choice_a': 'Corralito: cap withdrawals to stop the bleeding',
+  'event.cri_debt_009.choice_b': 'Guarantee every deposit by printing money',
+  'event.cri_debt_009.choice_c': 'Three-day bank holiday for "systems maintenance"',
+  'event.cri_debt_009.choice_d': 'Bank bailout with help from the IMF',
+
+  'event.cri_debt_010.title': 'CRISIS: RECORD COUNTRY RISK, 3,000 POINTS',
+  'event.cri_debt_010.body':
+    'Country risk hits a record and tweeters compare it to your age. Nobody will lend us bus fare.',
+  'event.cri_debt_010.choice_a': 'Express fiscal adjustment to soothe the markets',
+  'event.cri_debt_010.choice_b': 'Call country risk a made-up market invention',
+  'event.cri_debt_010.choice_c': 'Wall Street roadshow with a suit and a smile',
+  'event.cri_debt_010.choice_d': 'Buy back bonds with reserves to push yields down',
+
+  'event.cri_debt_011.title': 'CRISIS: PROVINCES IN DEFAULT, BONDS UNPAID',
+  'event.cri_debt_011.body':
+    'Three governors announce there is no money for provincial bonds and that "the Nation must step in". The governor smiles in the photo.',
+  'event.cri_debt_011.choice_a': 'National bailout with Treasury funds',
+  'event.cri_debt_011.choice_b': 'Let the provinces fend for themselves',
+  'event.cri_debt_011.choice_c': 'Advance revenue sharing in exchange for votes in Congress',
+  'event.cri_debt_011.choice_d': 'Back the bonds with future royalties',
+
+  'event.cri_hyper_004.title': 'CRISIS: REPRICERS, PRICES CHANGE TWICE A DAY',
+  'event.cri_hyper_004.body':
+    'Supermarket clerks sprint with the label gun and the milk price rises while you drop it in the cart. People now buy without looking.',
+  'event.cri_hyper_004.choice_a': 'Fine the chains for repricing',
+  'event.cri_hyper_004.choice_b': '60-day frozen-price deal with the chains',
+  'event.cri_hyper_004.choice_c': 'Hard monetary squeeze: sky-high interest rates',
+  'event.cri_hyper_004.choice_d': 'Let the market adjust and call it "a reality check"',
+
+  'event.cri_hyper_005.title': 'CRISIS: PROVINCES PRINT THEIR OWN MONEY',
+  'event.cri_hyper_005.body':
+    'Three provinces pay wages with bonds they print themselves. Corner shops take them, banks do not. Money looks more like Monopoly every day.',
+  'event.cri_hyper_005.choice_a': 'Ban quasi-currencies by decree',
+  'event.cri_hyper_005.choice_b': 'Tolerate them and look away',
+  'event.cri_hyper_005.choice_c': 'Accept them for federal taxes',
+  'event.cri_hyper_005.choice_d': 'Bail them out with a national emergency fund',
+
+  'event.cri_hyper_006.title': 'CRISIS: SUPERMARKET LOOTING, THE SUBURBS BURN',
+  'event.cri_hyper_006.body':
+    'Lines of desperate people strip entire aisles. Shopkeepers pull down shutters and mayors call you every ten minutes.',
+  'event.cri_hyper_006.choice_a': 'Send federal forces into the neighborhoods',
+  'event.cri_hyper_006.choice_b': 'Hand out food parcels right now',
+  'event.cri_hyper_006.choice_c': 'Claim it is not looting but "desperate shopping"',
+  'event.cri_hyper_006.choice_d': 'Dialogue table with mayors and supermarket owners',
+
+  'event.cri_hyper_007.title': 'CRISIS: DOLLARIZATION BILL, ERASE THE PESO',
+  'event.cri_hyper_007.body':
+    'A congressman files a bill to abolish the peso. Commenters cheer, economists weep on TV, and the Central Bank lowers its shutter.',
+  'event.cri_hyper_007.choice_a': 'Back full dollarization without anesthesia',
+  'event.cri_hyper_007.choice_b': 'Reject it and defend the peso to the end',
+  'event.cri_hyper_007.choice_c': 'Currency board with a cap on issuance',
+  'event.cri_hyper_007.choice_d': 'Call a referendum to spread the blame',
+
+  'event.cri_hyper_008.title': 'CRISIS: SIX ZEROS CHOPPED OFF THE CURRENCY',
+  'event.cri_hyper_008.body':
+    'A million-peso bill no longer buys bread. The Mint proposes starting over with a new name, a new national hero and fewer zeros.',
+  'event.cri_hyper_008.choice_a': 'New currency minus six zeros and frozen issuance',
+  'event.cri_hyper_008.choice_b': 'Rename it with a national hero and plenty of marketing',
+  'event.cri_hyper_008.choice_c': 'Cut zeros only on banknotes and print extra',
+  'event.cri_hyper_008.choice_d': 'Keep printing higher-denomination bills',
+
+  'event.cri_hyper_009.title': 'CRISIS: PRICE CEILINGS, THE STATE SETS THE BASKET',
+  'event.cri_hyper_009.body':
+    'Shelves empty faster than the speech. Inspectors tour supermarkets with clipboards while products vanish.',
+  'event.cri_hyper_009.choice_a': 'Freeze 300 products with inspectors in every supermarket',
+  'event.cri_hyper_009.choice_b': 'Deal with the 20 biggest companies',
+  'event.cri_hyper_009.choice_c': 'Shut down food exports',
+  'event.cri_hyper_009.choice_d': 'Lift the controls and trust supply and demand',
+
+  'event.cri_hyper_010.title': 'CRISIS: BARTER CLUBS, THE NEIGHBORHOOD MARKET',
+  'event.cri_hyper_010.body':
+    'A loaf of bread for an hour of plumbing, a hen for a haircut. The economy slides back to the Middle Ages and the clubs fill up.',
+  'event.cri_hyper_010.choice_a': 'Recognize the clubs and grant them social tax status',
+  'event.cri_hyper_010.choice_b': 'Crack down on barter and tax it',
+  'event.cri_hyper_010.choice_c': 'Ignore them and bet everything on stabilizing the currency',
+  'event.cri_hyper_010.choice_d': 'Pay part of public wages in barter vouchers',
+
+  'event.cri_hyper_011.title': 'CRISIS: UNIONS DEMAND WAGE INDEXATION',
+  'event.cri_hyper_011.body':
+    'The CGT threatens a general strike unless wages track inflation every month. Business owners reply that this way inflation never falls.',
+  'event.cri_hyper_011.choice_a': 'Give in to monthly indexation and hope for the best',
+  'event.cri_hyper_011.choice_b': 'Impose a wage cap on every union',
+  'event.cri_hyper_011.choice_c': 'Fixed non-salary bonus',
+  'event.cri_hyper_011.choice_d': 'Social pact with the CGT and business owners',
 };

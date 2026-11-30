@@ -2,6 +2,12 @@
 
 Leer primero `CLAUDE.md`, después este archivo y `security_best_practices_report.md`.
 
+## 2026-11-30 — Economic crisis cards
+
+- `events/crisis/economic.ts` exports `ECONOMIC_CRISIS_CARDS`, spread at the end of `CRISIS_CARDS`. 8 `debtCrisis` (`cri_debt_004`..`011`: default, holdouts seize a frigate, debt swap, megacanje fees, cepo, bank run, country risk, provincial bonds) and 8 `hyperinflationSpiral` (`cri_hyper_004`..`011`: daily repricing, quasi-currencies, looting, dollarization bill, new currency, price ceilings, barter clubs, wage indexation). Previously each crisis had 3 cards.
+- i18n es/en; `__tests__/economicCrisisCards.test.ts` checks counts, ALL_CARDS inclusion, unique ids, 4 choices and keys. A one-off script confirmed no choice dominates another.
+- Verified: lint 0, type-check engine/web/api, tests engine 334 / web 833 / api 108, security 15, verify:content 1640 cards, build. Local E2E blocked: the wrangler runtime crashes on start on main too (many workerd processes from other sessions on this machine); CI does not run E2E.
+
 ## 2026-11-30 — playtestFlow flake
 
 - `playtestFlow.test.tsx` had many `findBy*`/`waitFor` calls on the Testing Library 1 s default after lazy-route transitions, and the debate test ran on the vitest 5 s default. Under full-suite load they could time out.

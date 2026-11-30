@@ -1,4 +1,5 @@
 import type { EventCard } from '../../types.js';
+import { ECONOMIC_CRISIS_CARDS } from './economic.js';
 
 export const CRISIS_CARDS: EventCard[] = [
   // ─── Debt Crisis cards ────────────────────────────────────────────────────
@@ -491,4 +492,5 @@ export const CRISIS_CARDS: EventCard[] = [
       },
     ],
   },
+  ...ECONOMIC_CRISIS_CARDS,
 ];
