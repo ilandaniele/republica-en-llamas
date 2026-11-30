@@ -1,5 +1,11 @@
-import { dominantBloc, type CountryId, type WorldState } from '@republica/game-engine';
-import { DiplomaticCardList } from './DiplomaticCardList.js';
+import {
+  diplomaticCardStatus,
+  dominantBloc,
+  warCardStatus,
+  type CountryId,
+  type WorldState,
+} from '@republica/game-engine';
+import { WorldCardList } from './WorldCardList.js';
 import { BLOC_LABELS, COUNTRY_LABELS } from './labels.js';
 
 const KEY_COUNTRIES: CountryId[] = [
@@ -52,7 +58,8 @@ export function DiplomacyBlock({ world }: { world: WorldState }) {
           </span>
         </p>
       )}
-      <DiplomaticCardList world={world} />
+      <WorldCardList title="🃏 Cartas diplomáticas" statuses={diplomaticCardStatus(world)} />
+      <WorldCardList title="⚔ Cartas de guerra" statuses={warCardStatus(world)} />
     </div>
   );
 }

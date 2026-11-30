@@ -2,6 +2,12 @@
 
 Leer primero `CLAUDE.md`, después este archivo y `security_best_practices_report.md`.
 
+## 2026-11-29 — War cards in the diplomacy panel
+
+- `events/worldCardStatus.ts` (renamed from `diplomaticCards.ts`): `diplomaticCardStatus` and `warCardStatus` return `WorldCardStatus[]`. War list = `worldWarExtra` cards gated by `war`/`noWar`.
+- Web `WorldCardList` (renamed from `DiplomaticCardList`) takes `title` and `statuses`; `DiplomacyBlock` renders diplomatic and war lists.
+- Verified: lint 0, type-check, tests engine 328 / web 832 / api 108, security, verify:content, build, E2E 28.
+
 ## 2026-11-29 — Diplomatic cards in the diplomacy panel
 
 - Engine `diplomaticCardStatus(world)` (`events/diplomaticCards.ts`): neighbor and war-extra cards gated by `ally:`/`hostile:`/`deal:` with `unlocked` flag.
