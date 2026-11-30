@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { applyWorldEffect, initGame } from '@republica/game-engine';
 import { WorldSection } from '../variables/world/WorldSection.js';
 
@@ -48,5 +48,15 @@ describe('WorldSection', () => {
     expect(list.textContent).toContain('En guerra');
     expect(list.textContent).toContain('Sin guerra');
     expect(list.textContent).toContain('✓');
+  });
+
+  it('collapses card lists until the summary is clicked', () => {
+    render(<WorldSection world={initGame('normal', 1).world} />);
+    const summary = screen.getByText(/Cartas de guerra/, { selector: 'summary span' });
+    const details = summary.closest('details')!;
+    expect(details.open).toBe(false);
+    expect(details.textContent).toContain('2/13');
+    fireEvent.click(details.querySelector('summary')!);
+    expect(details.open).toBe(true);
   });
 });

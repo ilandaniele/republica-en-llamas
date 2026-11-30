@@ -25,10 +25,18 @@ interface WorldCardListProps {
 
 export function WorldCardList({ title, statuses }: WorldCardListProps) {
   const { t } = useTranslation();
+  const unlockedCount = statuses.filter((status) => status.unlocked).length;
   return (
-    <div className="space-y-0.5">
-      <p className="text-smoke-300">{title}</p>
-      <ul aria-label={title}>
+    <details className="group">
+      <summary className="flex cursor-pointer list-none justify-between text-smoke-300 [&::-webkit-details-marker]:hidden">
+        <span>
+          <span className="inline-block transition-transform group-open:rotate-90">▸</span> {title}
+        </span>
+        <span className="tabular-nums text-smoke-400">
+          {unlockedCount}/{statuses.length}
+        </span>
+      </summary>
+      <ul aria-label={title} className="mt-0.5 space-y-0.5">
         {statuses.map(({ card, unlocked }) => (
           <li key={card.id} className="flex justify-between gap-2">
             <span className={unlocked ? 'text-emerald-400' : 'text-smoke-400'}>
@@ -40,6 +48,6 @@ export function WorldCardList({ title, statuses }: WorldCardListProps) {
           </li>
         ))}
       </ul>
-    </div>
+    </details>
   );
 }

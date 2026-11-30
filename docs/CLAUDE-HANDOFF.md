@@ -2,6 +2,11 @@
 
 Leer primero `CLAUDE.md`, después este archivo y `security_best_practices_report.md`.
 
+## 2026-11-29 — Collapsible card lists
+
+- `WorldCardList` uses native `<details>`/`<summary>`, collapsed by default, with unlocked/total count in the summary.
+- Verified: lint 0, type-check, tests engine 328 / web 833 / api 108, security, verify:content, build, E2E 28. `playtestFlow.test.tsx` timed out once under full-suite load, passed alone and on rerun.
+
 ## 2026-11-29 — War cards in the diplomacy panel
 
 - `events/worldCardStatus.ts` (renamed from `diplomaticCards.ts`): `diplomaticCardStatus` and `warCardStatus` return `WorldCardStatus[]`. War list = `worldWarExtra` cards gated by `war`/`noWar`.
