@@ -2,6 +2,12 @@
 
 Leer primero `CLAUDE.md`, después este archivo y `security_best_practices_report.md`.
 
+## 2026-11-29 — Diplomatic cards in the diplomacy panel
+
+- Engine `diplomaticCardStatus(world)` (`events/diplomaticCards.ts`): neighbor and war-extra cards gated by `ally:`/`hostile:`/`deal:` with `unlocked` flag.
+- Web `DiplomacyBlock` now lists Chile, Uruguay, Paraguay and Bolivia, plus `DiplomaticCardList` (🔒/✓, card title, requirement).
+- Verified: lint 0, type-check, tests engine 327 / web 831 / api 108, security, verify:content, build, E2E 28.
+
 ## 2026-11-29 — More war and neighbor cards
 
 - New `WorldCondition`: `ally:<country>` (relation >= `ALLY_RELATION` 40) and `hostile:<country>` (<= `HOSTILE_RELATION` -40). `meetsWorldCondition` uses flag and keyed handler maps.

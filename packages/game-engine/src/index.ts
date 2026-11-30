@@ -77,6 +77,8 @@ export {
   applyChoiceEffects,
 } from './gameLoop.js';
 export { ALL_CARDS, CARD_REGISTRY, getCard, drawCard } from './events/index.js';
+export { diplomaticCardStatus } from './events/diplomaticCards.js';
+export type { DiplomaticCardStatus } from './events/diplomaticCards.js';
 export type { EntitlementId, EntitlementProduct } from './entitlements.js';
 export {
   ENTITLEMENT_PRODUCTS,
