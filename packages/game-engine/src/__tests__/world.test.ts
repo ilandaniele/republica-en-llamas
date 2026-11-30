@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { advanceTurn, applyChoiceEffects, initGame } from '../gameLoop.js';
 import type { GameState } from '../types.js';
-import { diplomaticCardStatus } from '../events/diplomaticCards.js';
+import { diplomaticCardStatus, warCardStatus } from '../events/worldCardStatus.js';
 import {
   applyWorldEffect,
   dominantBloc,
@@ -176,5 +176,15 @@ describe('diplomatic cards', () => {
     expect(locked.every((s) => !s.unlocked)).toBe(true);
     const allied = diplomaticCardStatus({ ...calm, relations: { ...calm.relations, chile: 50 } });
     expect(allied.find((s) => s.card.id === 'vecinos_tunel_andino')?.unlocked).toBe(true);
+  });
+
+  it('unlocks war cards by war state', () => {
+    const peace = warCardStatus(initGame('normal', 4).world!);
+    const atWar = warCardStatus(initGame('normal', 4, 'es', 'malvinas_1982').world!);
+    const unlockedIn = (list: typeof peace, id: string) => list.find((s) => s.card.id === id)?.unlocked;
+    expect(unlockedIn(peace, 'guerra_vaticano')).toBe(false);
+    expect(unlockedIn(atWar, 'guerra_vaticano')).toBe(true);
+    expect(unlockedIn(peace, 'guerra_mision_paz_onu')).toBe(true);
+    expect(unlockedIn(atWar, 'guerra_mision_paz_onu')).toBe(false);
   });
 });

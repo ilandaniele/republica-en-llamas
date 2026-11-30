@@ -36,9 +36,17 @@ describe('WorldSection', () => {
     const allied = applyWorldEffect(initGame('normal', 1), { relationDeltas: { chile: 30 } });
     render(<WorldSection world={allied.world} />);
     expect(screen.getByText('Bolivia')).toBeTruthy();
-    const list = screen.getByRole('list', { name: 'Cartas diplomáticas' });
+    const list = screen.getByRole('list', { name: /Cartas diplomáticas/ });
     expect(list.textContent).toContain('Aliado de Chile');
     expect(list.textContent).toContain('✓');
     expect(list.textContent).toContain('🔒');
+  });
+
+  it('shows war cards unlocked during a war', () => {
+    render(<WorldSection world={initGame('normal', 1, 'es', 'malvinas_1982').world} />);
+    const list = screen.getByRole('list', { name: /Cartas de guerra/ });
+    expect(list.textContent).toContain('En guerra');
+    expect(list.textContent).toContain('Sin guerra');
+    expect(list.textContent).toContain('✓');
   });
 });
