@@ -2,6 +2,12 @@
 
 Leer primero `CLAUDE.md`, después este archivo y `security_best_practices_report.md`.
 
+## 2026-12-02 — Dependabot review
+
+- Merged #111 (15 minor/patch: vite, wrangler, better-auth, eslint, react-query, i18next, posthog-js...) after full local verify incl. E2E 28/28; merged #112 (`@babel/core` patch, mobile). Both deployed; `/api/health` ok.
+- Closed #113 (`react-native-safe-area-context` 5) and #114 (`posthog-react-native` 4): Expo SDK 51 pins the old majors; do with an Expo migration.
+- Closed #115 (`@vitest/coverage-v8` 5): needs vitest 5, otherwise `npm run test:coverage` fails. CI does not run coverage, so it would have merged green.
+
 ## 2026-11-30 — Economic crisis cards
 
 - `events/crisis/economic.ts` exports `ECONOMIC_CRISIS_CARDS`, spread at the end of `CRISIS_CARDS`. 8 `debtCrisis` (`cri_debt_004`..`011`: default, holdouts seize a frigate, debt swap, megacanje fees, cepo, bank run, country risk, provincial bonds) and 8 `hyperinflationSpiral` (`cri_hyper_004`..`011`: daily repricing, quasi-currencies, looting, dollarization bill, new currency, price ceilings, barter clubs, wage indexation). Previously each crisis had 3 cards.
