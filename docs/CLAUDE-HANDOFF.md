@@ -5,7 +5,7 @@ Leer primero `CLAUDE.md`, después este archivo y `security_best_practices_repor
 ## 2026-12-02 — vitest 5 (web, engine)
 
 - `vitest` and `@vitest/coverage-v8` 5.1.2 in `apps/web` and `packages/game-engine`. `apps/api` stays on vitest 4: `@cloudflare/vitest-pool-workers` 0.23.0 (latest) peers `vitest ^4.1.0`. Move api when the pool supports 5.
-- Two vitest majors hoist as: root `vitest` 4 (api), nested 5 in web/engine. Root `@testing-library/jest-dom/vitest` imports root vitest 4, which broke `rejects.toThrow` in web. `apps/web/src/test/setup.ts` now calls `expect.extend(matchers)` with web's own vitest; types in `apps/web/src/test/jest-dom.d.ts`.
+- Two vitest majors hoist as: root `vitest` 4 (api), nested 5 in web/engine. Root `@testing-library/jest-dom/vitest` imports root vitest 4, which broke `rejects.toThrow` in web. `apps/web/src/test/setup.ts` now calls `expect.extend(matchers)` with web's own vitest; types in `apps/web/src/test/jestDomMatchers.ts`.
 - Verified: lint, type-check x3, tests 334/833/108, `test:coverage`, `test:security`, `verify:content`, build, E2E 28/28.
 
 ## 2026-12-02 — Dependabot review
