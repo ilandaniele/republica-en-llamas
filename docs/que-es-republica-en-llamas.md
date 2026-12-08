@@ -3,6 +3,7 @@
 Documento de producto, actualizado al 8 de diciembre de 2026. Describe la app tal como está en `main`.
 
 - Versión en vivo: https://republica-en-llamas.ilandaniele.workers.dev
+- Cómo usar la app: sección 10. Upsells: sección 11. Venta por Impultienda: sección 12.
 - Datos técnicos de detalle: `README.md` y `docs/CLAUDE-HANDOFF.md`
 
 ---
@@ -282,6 +283,165 @@ Para estos países conviene evaluar, a futuro, un **"pack de su país"**: presid
 
 ---
 
-## 10. Pitch de 30 segundos
+## 10. Instructivo: cómo usar la app
+
+### 10.1 Entrar
+
+1. Abrí https://republica-en-llamas.ilandaniele.workers.dev desde el navegador de la computadora o del celular.
+2. En la pantalla de inicio elegí cómo entrar:
+   - **Jugar como invitado:** entrás al toque, sin datos. Sirve para probar, pero si borrás el navegador perdés el progreso.
+   - **Registrarse:** con nombre de usuario, email y contraseña. Guarda compras, historial y ranking.
+   - **Iniciar sesión:** si ya tenés cuenta. También se puede entrar con Google si está habilitado.
+3. Si querés tenerla como app en el celular, usá "Agregar a pantalla de inicio" en el menú del navegador.
+
+### 10.2 Arrancar una partida
+
+1. Tocá **Nueva Partida**.
+2. Elegí la **dificultad**:
+   - **Fácil:** para aprender.
+   - **Normal:** la experiencia estándar.
+   - **Difícil:** se recomienda después de la primera partida.
+   - **Crisis:** el modo más duro.
+3. Elegí el **presidente**. Cada uno tiene un lema, una prioridad (por ejemplo "Inversión privada y apertura" o "Derechos laborales y crédito público") e indicadores iniciales distintos. Los que tienen candado se desbloquean con un pack.
+4. Otras opciones desde el inicio:
+   - **Desafío diario:** la misma partida para todos ese día.
+   - **Escenario histórico:** 1989, 2001, Malvinas y otros.
+   - **Carrera política:** arrancás como intendente, gobernador o ministro.
+
+### 10.3 Jugar un turno
+
+En la primera partida aparece un tutorial de 4 pasos con el botón **SIGUIENTE ▶**.
+
+1. **Leé el panel de variables.** Está a la izquierda en la computadora y arriba en el celular. Cuidá popularidad, estabilidad, inflación, déficit, reservas y confianza.
+2. **Leé la carta del centro.** Tiene la situación del turno y entre 2 y 4 opciones.
+3. **Mirá qué aconseja el gabinete.** Puede servir, pero no siempre acierta.
+4. **Elegí una opción.** Podés tocarla o usar las teclas **A, B, C, D** en la computadora.
+5. **Fijate el resultado.** Las flechas muestran qué subió y qué bajó. Algunos efectos se ven recién en turnos posteriores.
+6. **Atendé las alertas.** Si aparece una **alerta de crisis** con cuenta regresiva, priorizá las decisiones que bajen ese riesgo antes de que el contador llegue a cero.
+7. **Negociá en el Congreso.** Cuando hay una sesión, elegí cómo conseguir los votos: acuerdo, concesión, decreto o coalición.
+8. **Encará las elecciones.** Del turno 36 al 40 hay campaña y debate, en el que elegís cómo responder a cada rival, y después la noche electoral con el mapa.
+
+### 10.4 Al terminar
+
+- Vas a ver tu **puntaje**, la portada de **La Gaceta** y el análisis de qué salió mal.
+- Botones disponibles:
+  - **Guardar** en el ranking (requiere cuenta).
+  - **Compartir** la imagen del resultado.
+  - **Jugar de nuevo.**
+- En **Historial** quedan tus partidas y logros, y en **Ranking** el global y el diario.
+
+### 10.5 Comprar un pack
+
+1. Tocá el candado de un presidente o modo, o el aviso de límite diario de partidas.
+2. Elegí el producto. Se abre el pago seguro y, al volver, el contenido queda desbloqueado en tu cuenta.
+3. Las compras se asocian a la cuenta. Si jugaste como invitado, conviene registrarte antes de comprar.
+
+### 10.6 Consejos para durar más
+
+- No financies todo con déficit: la inflación llega dos o tres turnos después.
+- La popularidad se recupera más rápido que la confianza de los mercados.
+- Los decretos salvan una semana, pero restan 75 puntos cada uno y suman riesgo de juicio político.
+- Antes del turno 36 llevá la popularidad arriba de 45, o vas a perder la elección.
+
+---
+
+## 11. Ventas dentro de la app: upsells post compra
+
+**Punto de partida.** Hoy la app ya ofrece "Acceso Total" cuando se alcanza el límite de 3 partidas diarias gratis, y vende packs sueltos. Las ideas de abajo apuntan a quien **ya compró algo**: es el usuario con más probabilidad de volver a comprar.
+
+### 11.1 Reglas para que no moleste ni rompa el juego
+
+1. **Nunca en medio de un turno.** Las ofertas aparecen solo al terminar la partida, en el inicio o al tocar un candado.
+2. **Una oferta por pantalla**, que se pueda cerrar con un toque.
+3. **Nada que dé ventaja en el ranking**, o el ranking pierde valor. Se vende contenido, modos y cosméticos, no puntos.
+4. **Precio y oferta los decide el servidor**, igual que hoy.
+5. **Medir cada oferta** con PostHog (`track*` en `lib/analytics.ts`): cuántas veces se vio, cuántos tocaron y cuántos compraron.
+
+### 11.2 Ideas, ordenadas por esfuerzo y retorno
+
+| # | Upsell | Cuándo aparece | Precio sugerido | Esfuerzo |
+|---|---|---|---|---|
+| 1 | **Upgrade a Acceso Total pagando la diferencia.** Quien compró un pack suelto paga solo lo que falta (por ejemplo, USD 3,00 si ya tiene el Pack Presidentes). | Pantalla de "¡Gracias por tu compra!" y en el inicio | Diferencia contra USD 5,99 | Bajo |
+| 2 | **Oferta contextual al perder.** Si perdiste por hiperinflación, se ofrece "Reviví Hiperinflación 89" (Escenarios Históricos). Si perdiste la elección, "Probá con otro presidente" (Pack Presidentes). | Fin de partida | Precio del pack | Bajo |
+| 3 | **Prueba de un presidente pago.** Una partida gratis con un presidente bloqueado y, al terminar, "Desbloquealo para siempre". | Selección de presidente | USD 2,99 | Bajo |
+| 4 | **Regalar a un amigo.** Comprás un código de Acceso Total o de un pack para regalar. Aprovecha que el juego se comparte entre amigos. | Después de compartir el resultado | Igual al pack | Medio, porque requiere códigos canjeables (sección 12) |
+| 5 | **Cosméticos.** Temas visuales de La Gaceta, dorsos de carta, marcos para la imagen que se comparte, banda presidencial pixel-art. No afectan el juego. | Fin de partida y perfil | USD 0,99 a 1,99 | Medio |
+| 6 | **Pack Actualidad.** Cartas nuevas sobre las noticias del mes: elecciones, dólar, FMI. Es el contenido con más ganas de compartirse. | Inicio ("Nuevo: …") | USD 0,99 por pack o pase anual de USD 4,99 | Medio y continuo, porque hay que escribir cartas |
+| 7 | **Packs de país.** México, Chile, Colombia y otros, con sus presidentes y crisis sobre el mismo motor (ver sección 8). | Inicio y fin de partida | USD 2,99 por país | Alto |
+| 8 | **Licencia para el aula.** Un docente compra N códigos para sus alumnos, con escenarios históricos y una guía didáctica. | Web y tienda, no dentro de la partida | USD 15 a 30 por curso | Medio |
+| 9 | **Merchandising físico.** Portadas de La Gaceta impresas con tu partida, stickers pixel-art, remeras con frases de las cartas. Encaja muy bien con una tienda online (sección 12). | Fin de partida ("Imprimí tu portada") | Según el producto | Medio, porque hay que coordinar con impresión y envío |
+| 10 | **Propina al desarrollador.** "Bancá el proyecto" con un monto libre a cambio de un sello de colaborador en el perfil. | Perfil y créditos | Libre | Bajo |
+
+### 11.3 Por dónde empezar
+
+Las ideas **1, 2 y 3** usan productos que ya existen y solo agregan pantallas y reglas de cuándo mostrarlas. Después siguen la **4** (regalos) y la **9** (merch), que salen solas si se suma la tienda de la sección 12.
+
+---
+
+## 12. Vender con checkout en Impultienda
+
+**Supuesto.** Impultienda se toma como una plataforma de tienda online con su propio checkout. No pude confirmar en la web qué funciones tiene, así que hay que revisar los puntos marcados con ⚠️ en su panel o en su soporte.
+
+### 12.1 Por qué sumar una tienda externa
+
+- **Cobro en pesos y medios locales.** Tarjetas argentinas, cuotas, transferencia y, si Impultienda lo ofrece, Mercado Pago. Es lo que hoy falta, porque Stripe no cubre bien Argentina.
+- **Canal de venta propio.** Se puede promocionar en redes con link directo a la tienda, sin depender de las tiendas de apps (que se quedan con 15-30 %).
+- **Productos que la app no puede vender sola:** regalos, licencias para el aula y merch físico.
+
+### 12.2 Cómo funciona el circuito
+
+```
+Comprador ──► Tienda en Impultienda ──► paga en su checkout
+                                           │
+                          ┌────────────────┴────────────────┐
+              Opción A: código de activación     Opción B: aviso automático (webhook)
+                          │                                 │
+              recibe por email un código        Impultienda avisa a /api con
+              RLL-XXXX-XXXX                     el pedido y el email del comprador
+                          │                                 │
+              en la app: Perfil ►               el servidor busca la cuenta
+              "Canjear código"                  con ese email y le da el pack
+                          └────────────────┬────────────────┘
+                                           ▼
+                       El servidor valida y guarda el permiso (entitlement)
+                       en la cuenta. Se desbloquea el contenido.
+```
+
+**Opción A, códigos de activación (recomendada para empezar):**
+1. Se generan lotes de códigos únicos por producto, por ejemplo 500 de Acceso Total, y se cargan en Impultienda como **producto digital** ⚠️ (confirmar que permita entregar un código distinto en cada venta).
+2. El comprador recibe su código por email.
+3. En la app, dentro de **Perfil ► Canjear código**, lo ingresa. El servidor valida que exista y no esté usado, lo marca como usado y otorga el permiso.
+4. Ventajas: funciona con cualquier tienda y sirve tanto para regalos (idea 4) como para licencias del aula (idea 8).
+
+**Opción B, webhook automático:**
+1. Impultienda avisa a la API de cada pedido pagado ⚠️ (confirmar que tenga webhooks o notificaciones por API).
+2. El servidor verifica la firma del aviso, busca la cuenta con el email de la compra y otorga el permiso.
+3. Ventaja: el comprador no tiene que copiar nada. Desventaja: el email de la tienda tiene que coincidir con el de la cuenta del juego.
+
+### 12.3 Qué hay que construir
+
+Esto queda propuesto; no está implementado.
+
+- **Base de datos:** una migración nueva con una tabla de códigos (código guardado como hash, producto, usado por, fecha) y su índice.
+- **API:** `POST /api/redeem` con sesión obligatoria y límite de intentos, para frenar a quien prueba códigos al azar. Para la opción B, además, `POST /api/webhooks/impultienda` con verificación de firma.
+- **Web:** pantalla "Canjear código" en el perfil y un link "Comprar en la tienda" junto a los productos.
+- **Tests:** canje válido, código ya usado, código inexistente, límite de intentos y webhook con firma inválida.
+- **Script interno** para generar lotes de códigos.
+
+### 12.4 Productos sugeridos para cargar en la tienda
+
+| Producto en Impultienda | Entrega | Precio sugerido en Argentina |
+|---|---|---|
+| Acceso Total | Código | Equivalente a USD 2-3 en pesos |
+| Pack Presidentes | Código | Equivalente a USD 1,5 |
+| Regalo: Acceso Total | Código, con email para regalar | Igual a Acceso Total |
+| Licencia Aula (30 alumnos) | 30 códigos + guía PDF | A definir |
+| Portada de La Gaceta impresa / stickers | Producto físico con envío | Según costo de impresión |
+
+Los precios en pesos son orientativos. Hay que definirlos según comisiones, impuestos y tipo de cambio del momento.
+
+---
+
+## 13. Pitch de 30 segundos
 
 > **"¿Te animás a gobernar la Argentina?"** Sos presidente y cada carta es una crisis: el dólar se dispara, el FMI te llama, el Congreso se rebela y la calle arde. Decidí rápido, sobreviví 50 turnos, ganá el debate y las elecciones, y compará tu gestión en el ranking. Son más de 1.600 cartas, 12 presidentes, 10 momentos históricos y un desafío nuevo cada día. Gratis para empezar, en el navegador y en el celular.
