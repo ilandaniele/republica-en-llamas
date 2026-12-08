@@ -2,6 +2,10 @@
 
 Leer primero `CLAUDE.md`, después este archivo y `security_best_practices_report.md`.
 
+## 2026-12-08 — Product overview doc
+
+- Added `docs/que-es-republica-en-llamas.md` (Spanish): what the app is, modes, detailed mechanics, monetization, audience, target countries and pre-sale risks. Docs only; no code changes.
+
 ## 2026-12-02 — vitest 5 (web, engine)
 
 - `vitest` and `@vitest/coverage-v8` 5.1.2 in `apps/web` and `packages/game-engine`. `apps/api` stays on vitest 4: `@cloudflare/vitest-pool-workers` 0.23.0 (latest) peers `vitest ^4.1.0`. Move api when the pool supports 5.
