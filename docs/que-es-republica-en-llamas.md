@@ -3,7 +3,7 @@
 Documento de producto, actualizado al 8 de diciembre de 2026. Describe la app tal como está en `main`.
 
 - Versión en vivo: https://republica-en-llamas.ilandaniele.workers.dev
-- Cómo usar la app: sección 10. Upsells: sección 11. Venta por Impultienda: sección 12.
+- Cómo usar la app: [instructivo-republica-en-llamas.md](instructivo-republica-en-llamas.md). Upsells: sección 10. Venta por Impultienda: sección 11.
 - Datos técnicos de detalle: `README.md` y `docs/CLAUDE-HANDOFF.md`
 
 ---
@@ -283,69 +283,7 @@ Para estos países conviene evaluar, a futuro, un **"pack de su país"**: presid
 
 ---
 
-## 10. Instructivo: cómo usar la app
-
-### 10.1 Entrar
-
-1. Abrí https://republica-en-llamas.ilandaniele.workers.dev desde el navegador de la computadora o del celular.
-2. En la pantalla de inicio elegí cómo entrar:
-   - **Jugar como invitado:** entrás al toque, sin datos. Sirve para probar, pero si borrás el navegador perdés el progreso.
-   - **Registrarse:** con nombre de usuario, email y contraseña. Guarda compras, historial y ranking.
-   - **Iniciar sesión:** si ya tenés cuenta. También se puede entrar con Google si está habilitado.
-3. Si querés tenerla como app en el celular, usá "Agregar a pantalla de inicio" en el menú del navegador.
-
-### 10.2 Arrancar una partida
-
-1. Tocá **Nueva Partida**.
-2. Elegí la **dificultad**:
-   - **Fácil:** para aprender.
-   - **Normal:** la experiencia estándar.
-   - **Difícil:** se recomienda después de la primera partida.
-   - **Crisis:** el modo más duro.
-3. Elegí el **presidente**. Cada uno tiene un lema, una prioridad (por ejemplo "Inversión privada y apertura" o "Derechos laborales y crédito público") e indicadores iniciales distintos. Los que tienen candado se desbloquean con un pack.
-4. Otras opciones desde el inicio:
-   - **Desafío diario:** la misma partida para todos ese día.
-   - **Escenario histórico:** 1989, 2001, Malvinas y otros.
-   - **Carrera política:** arrancás como intendente, gobernador o ministro.
-
-### 10.3 Jugar un turno
-
-En la primera partida aparece un tutorial de 4 pasos con el botón **SIGUIENTE ▶**.
-
-1. **Leé el panel de variables.** Está a la izquierda en la computadora y arriba en el celular. Cuidá popularidad, estabilidad, inflación, déficit, reservas y confianza.
-2. **Leé la carta del centro.** Tiene la situación del turno y entre 2 y 4 opciones.
-3. **Mirá qué aconseja el gabinete.** Puede servir, pero no siempre acierta.
-4. **Elegí una opción.** Podés tocarla o usar las teclas **A, B, C, D** en la computadora.
-5. **Fijate el resultado.** Las flechas muestran qué subió y qué bajó. Algunos efectos se ven recién en turnos posteriores.
-6. **Atendé las alertas.** Si aparece una **alerta de crisis** con cuenta regresiva, priorizá las decisiones que bajen ese riesgo antes de que el contador llegue a cero.
-7. **Negociá en el Congreso.** Cuando hay una sesión, elegí cómo conseguir los votos: acuerdo, concesión, decreto o coalición.
-8. **Encará las elecciones.** Del turno 36 al 40 hay campaña y debate, en el que elegís cómo responder a cada rival, y después la noche electoral con el mapa.
-
-### 10.4 Al terminar
-
-- Vas a ver tu **puntaje**, la portada de **La Gaceta** y el análisis de qué salió mal.
-- Botones disponibles:
-  - **Guardar** en el ranking (requiere cuenta).
-  - **Compartir** la imagen del resultado.
-  - **Jugar de nuevo.**
-- En **Historial** quedan tus partidas y logros, y en **Ranking** el global y el diario.
-
-### 10.5 Comprar un pack
-
-1. Tocá el candado de un presidente o modo, o el aviso de límite diario de partidas.
-2. Elegí el producto. Se abre el pago seguro y, al volver, el contenido queda desbloqueado en tu cuenta.
-3. Las compras se asocian a la cuenta. Si jugaste como invitado, conviene registrarte antes de comprar.
-
-### 10.6 Consejos para durar más
-
-- No financies todo con déficit: la inflación llega dos o tres turnos después.
-- La popularidad se recupera más rápido que la confianza de los mercados.
-- Los decretos salvan una semana, pero restan 75 puntos cada uno y suman riesgo de juicio político.
-- Antes del turno 36 llevá la popularidad arriba de 45, o vas a perder la elección.
-
----
-
-## 11. Ventas dentro de la app: upsells post compra
+## 10. Ventas dentro de la app: upsells post compra
 
 **Punto de partida.** Hoy la app ya ofrece "Acceso Total" cuando se alcanza el límite de 3 partidas diarias gratis, y vende packs sueltos. Las ideas de abajo apuntan a quien **ya compró algo**: es el usuario con más probabilidad de volver a comprar.
 
@@ -364,21 +302,21 @@ En la primera partida aparece un tutorial de 4 pasos con el botón **SIGUIENTE �
 | 1 | **Upgrade a Acceso Total pagando la diferencia.** Quien compró un pack suelto paga solo lo que falta (por ejemplo, USD 3,00 si ya tiene el Pack Presidentes). | Pantalla de "¡Gracias por tu compra!" y en el inicio | Diferencia contra USD 5,99 | Bajo |
 | 2 | **Oferta contextual al perder.** Si perdiste por hiperinflación, se ofrece "Reviví Hiperinflación 89" (Escenarios Históricos). Si perdiste la elección, "Probá con otro presidente" (Pack Presidentes). | Fin de partida | Precio del pack | Bajo |
 | 3 | **Prueba de un presidente pago.** Una partida gratis con un presidente bloqueado y, al terminar, "Desbloquealo para siempre". | Selección de presidente | USD 2,99 | Bajo |
-| 4 | **Regalar a un amigo.** Comprás un código de Acceso Total o de un pack para regalar. Aprovecha que el juego se comparte entre amigos. | Después de compartir el resultado | Igual al pack | Medio, porque requiere códigos canjeables (sección 12) |
+| 4 | **Regalar a un amigo.** Comprás un código de Acceso Total o de un pack para regalar. Aprovecha que el juego se comparte entre amigos. | Después de compartir el resultado | Igual al pack | Medio, porque requiere códigos canjeables (sección 11) |
 | 5 | **Cosméticos.** Temas visuales de La Gaceta, dorsos de carta, marcos para la imagen que se comparte, banda presidencial pixel-art. No afectan el juego. | Fin de partida y perfil | USD 0,99 a 1,99 | Medio |
 | 6 | **Pack Actualidad.** Cartas nuevas sobre las noticias del mes: elecciones, dólar, FMI. Es el contenido con más ganas de compartirse. | Inicio ("Nuevo: …") | USD 0,99 por pack o pase anual de USD 4,99 | Medio y continuo, porque hay que escribir cartas |
 | 7 | **Packs de país.** México, Chile, Colombia y otros, con sus presidentes y crisis sobre el mismo motor (ver sección 8). | Inicio y fin de partida | USD 2,99 por país | Alto |
 | 8 | **Licencia para el aula.** Un docente compra N códigos para sus alumnos, con escenarios históricos y una guía didáctica. | Web y tienda, no dentro de la partida | USD 15 a 30 por curso | Medio |
-| 9 | **Merchandising físico.** Portadas de La Gaceta impresas con tu partida, stickers pixel-art, remeras con frases de las cartas. Encaja muy bien con una tienda online (sección 12). | Fin de partida ("Imprimí tu portada") | Según el producto | Medio, porque hay que coordinar con impresión y envío |
+| 9 | **Merchandising físico.** Portadas de La Gaceta impresas con tu partida, stickers pixel-art, remeras con frases de las cartas. Encaja muy bien con una tienda online (sección 11). | Fin de partida ("Imprimí tu portada") | Según el producto | Medio, porque hay que coordinar con impresión y envío |
 | 10 | **Propina al desarrollador.** "Bancá el proyecto" con un monto libre a cambio de un sello de colaborador en el perfil. | Perfil y créditos | Libre | Bajo |
 
 ### 11.3 Por dónde empezar
 
-Las ideas **1, 2 y 3** usan productos que ya existen y solo agregan pantallas y reglas de cuándo mostrarlas. Después siguen la **4** (regalos) y la **9** (merch), que salen solas si se suma la tienda de la sección 12.
+Las ideas **1, 2 y 3** usan productos que ya existen y solo agregan pantallas y reglas de cuándo mostrarlas. Después siguen la **4** (regalos) y la **9** (merch), que salen solas si se suma la tienda de la sección 11.
 
 ---
 
-## 12. Vender con checkout en Impultienda
+## 11. Vender con checkout en Impultienda
 
 **Supuesto.** Impultienda se toma como una plataforma de tienda online con su propio checkout. No pude confirmar en la web qué funciones tiene, así que hay que revisar los puntos marcados con ⚠️ en su panel o en su soporte.
 
@@ -442,6 +380,6 @@ Los precios en pesos son orientativos. Hay que definirlos según comisiones, imp
 
 ---
 
-## 13. Pitch de 30 segundos
+## 12. Pitch de 30 segundos
 
 > **"¿Te animás a gobernar la Argentina?"** Sos presidente y cada carta es una crisis: el dólar se dispara, el FMI te llama, el Congreso se rebela y la calle arde. Decidí rápido, sobreviví 50 turnos, ganá el debate y las elecciones, y compará tu gestión en el ranking. Son más de 1.600 cartas, 12 presidentes, 10 momentos históricos y un desafío nuevo cada día. Gratis para empezar, en el navegador y en el celular.
