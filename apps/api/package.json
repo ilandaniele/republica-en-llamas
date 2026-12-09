@@ -15,15 +15,15 @@
   },
   "dependencies": {
     "@republica/game-engine": "*",
-    "better-auth": "1.7.28",
+    "better-auth": "1.7.29",
     "stripe": "^23.2.0"
   },
   "devDependencies": {
     "@cloudflare/vitest-pool-workers": "^0.23.0",
-    "@cloudflare/workers-types": "^5.20261128.1",
+    "@cloudflare/workers-types": "^5.20261203.1",
     "@vitest/coverage-v8": "^4.1.12",
     "typescript": "^5.4.5",
     "vitest": "^4.1.11",
-    "wrangler": "^4.169.0"
+    "wrangler": "^4.171.0"
   }
 }

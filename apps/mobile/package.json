@@ -14,7 +14,7 @@
   },
   "dependencies": {
     "@republica/game-engine": "*",
-    "@tanstack/react-query": "^5.108.4",
+    "@tanstack/react-query": "^5.108.6",
     "expo": "~51.0.0",
     "expo-router": "~3.5.0",
     "expo-secure-store": "~13.0.0",
