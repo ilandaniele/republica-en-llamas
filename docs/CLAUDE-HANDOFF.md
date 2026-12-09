@@ -2,6 +2,20 @@
 
 Leer primero `CLAUDE.md`, después este archivo y `security_best_practices_report.md`.
 
+## 2026-12-09 — Crisis card art pack and GPT prompts
+
+- `art/crisis-art-pack.json` + `art/CRISIS-ART-PACK.md`: 25 scene specs for crisis cards without hand-made art. `CRISIS_ART` in `dedicatedArt.ts` wires them; each card keeps fallback art until its `event_<id>` is in the manifest (`crisisArt.test.ts`).
+- `scripts/pixel-art.py` reads the new pack and now center-crops scenes to the grid aspect (`ImageOps.fit`), so 3:2 GPT images no longer get squashed.
+- `art/GPT-PROMPTS-PENDIENTES.md`: 30 ready-to-paste prompts (5 El Cepo + 25 crisis). Pending: user generates images into `art/raw/`, then run the import.
+
+## 2026-12-09 — Redeem codes for Impultienda sales
+
+- User chose Impultienda only (no Whop). Built option A from `docs/que-es-republica-en-llamas.md` section 11: one-time codes sold as digital products.
+- Migration `0006_redeem_codes.sql` (`code_hash` PK = SHA-256 of normalized code, `batch` index). `POST /api/redeem` (`routes/redeem.ts`): registered account only, rate limit `redeem: 5/min`, one D1 batch claims the code and grants the entitlement; refuses (code stays unused) if the player already owns it or `full_access`. Tests: `redeem.test.ts`.
+- Code format `RLL-XXXX-XXXX-XXXX` (32-char alphabet, 60 bits) in `src/redeemCode.ts`. Generator: `npm run codes --workspace=apps/api -- <entitlement> <count> <batch>` writes `codes/<batch>.csv` (upload to Impultienda) and `codes/<batch>.sql` (load with `wrangler d1 execute republica-en-llamas --remote --file codes/<batch>.sql`). `/codes/` is gitignored: codes are secret.
+- Web: `RedeemCodeForm` in Profile; invalidates the entitlements query on success.
+- Stripe checkout untouched. Pending: Impultienda store URL for a "Comprar" link, product setup in Impultienda, first code batch load (remote DB, needs user OK), migration deploy.
+
 ## 2026-12-09 — Scenario El Cepo (2011-2015)
 
 - New `ScenarioId` `cepo_2011` (`mode_historical`): Cristina Fernández de Kirchner's second term. Config, calendar (Nov 2011, 2 turns/month), arc, shocks `shock_cepo_restriccion` and `shock_cepo_buitres`, per-turn mechanic in `gameLoop.ts` (reserves -1, inflation +0.5), relations override in `world/index.ts`, 4 cards `hist_cepo_001..004` (currency controls, YPF, media law, Griesa ruling), es/en texts.

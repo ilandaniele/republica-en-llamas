@@ -8,6 +8,7 @@ export const USER_LIMITS = {
   'submit-run': 15,
   'create-checkout': 5,
   'update-profile': 5,
+  redeem: 5,
 } as const;
 
 export type LimitedAction = keyof typeof USER_LIMITS;

@@ -8,6 +8,7 @@
     "deploy": "wrangler deploy",
     "type-check": "tsc --noEmit",
     "test": "vitest run",
+    "codes": "tsx scripts/generate-codes.ts",
     "db:migrate": "wrangler d1 migrations apply republica-en-llamas --remote",
     "db:migrate:local": "wrangler d1 migrations apply republica-en-llamas --local",
     "test:integration": "vitest run --config vitest.integration.config.ts"

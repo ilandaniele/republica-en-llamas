@@ -358,7 +358,7 @@ Comprador ──► Tienda en Impultienda ──► paga en su checkout
 
 ### 12.3 Qué hay que construir
 
-Esto queda propuesto; no está implementado.
+La opción A ya está implementada (diciembre 2026): tabla `redeem_codes`, `POST /api/redeem`, pantalla "Canjear código" en Perfil y el script `npm run codes --workspace=apps/api`. La opción B sigue pendiente.
 
 - **Base de datos:** una migración nueva con una tabla de códigos (código guardado como hash, producto, usado por, fecha) y su índice.
 - **API:** `POST /api/redeem` con sesión obligatoria y límite de intentos, para frenar a quien prueba códigos al azar. Para la opción B, además, `POST /api/webhooks/impultienda` con verificación de firma.
