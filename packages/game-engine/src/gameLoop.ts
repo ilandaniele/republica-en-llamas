@@ -265,6 +265,12 @@ const SCENARIO_MECHANICS: Partial<Record<ScenarioId, (s: GameState) => GameState
       foreignReserves: clamp(s.economic.foreignReserves - 1.5, 0, 100),
       currencyStrength: clamp(s.economic.currencyStrength - 1, 0, 100),
     }),
+  // The blue-dollar gap leaks reserves and feeds inflation every turn
+  cepo_2011: (s) =>
+    withEconomic(s, {
+      foreignReserves: clamp(s.economic.foreignReserves - 1, 0, 100),
+      inflation: clamp(s.economic.inflation + 0.5, -20, 200),
+    }),
 };
 
 function applyScenarioMechanics(state: GameState): GameState {

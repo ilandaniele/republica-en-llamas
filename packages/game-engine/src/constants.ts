@@ -382,6 +382,23 @@ export const HISTORICAL_SCENARIOS: Record<ScenarioId, HistoricalScenarioConfig> 
     governmentSeats: 245,
     oppositionSeats: 215,
   },
+  cepo_2011: {
+    labelKey: 'scenario.cepo_2011.label',
+    periodKey: 'scenario.cepo_2011.period',
+    descriptionKey: 'scenario.cepo_2011.description',
+    entitlementRequired: 'mode_historical',
+    popularity: 60,
+    socialStability: 55,
+    mediaCredibility: 35,
+    inflation: 25,
+    publicDeficit: 45,
+    marketConfidence: 35,
+    currencyStrength: 40,
+    foreignReserves: 45,
+    gdpGrowth: 2.0,
+    governmentSeats: 270,
+    oppositionSeats: 190,
+  },
 };
 
 // ─── Scenario calendars (start date + turn pacing) ────────────────────────────
@@ -400,6 +417,7 @@ export const SCENARIO_CALENDARS: Record<ScenarioId, ScenarioCalendar> = {
   crisis_campo_2008: { startMonth: 3, startYear: 2008, turnsPerMonth: 2 },
   corrida_2018: { startMonth: 4, startYear: 2018, turnsPerMonth: 2 },
   pandemia_2020: { startMonth: 3, startYear: 2020, turnsPerMonth: 2 },
+  cepo_2011: { startMonth: 11, startYear: 2011, turnsPerMonth: 2 },
 };
 
 // ─── Scenario narrative arcs ──────────────────────────────────────────────────
@@ -471,6 +489,11 @@ export const SCENARIO_ARCS: Partial<Record<ScenarioId, ScenarioArcPhase[]>> = {
     { maxTurn: 5, weightedCategories: ['social' as CardCategory, 'crisis' as CardCategory] },
     { maxTurn: 14, weightedCategories: ['economic' as CardCategory, 'social' as CardCategory] },
     { maxTurn: 50, weightedCategories: ['political' as CardCategory, 'economic' as CardCategory] },
+  ],
+  cepo_2011: [
+    { maxTurn: 5, weightedCategories: ['economic' as CardCategory, 'political' as CardCategory] },
+    { maxTurn: 14, weightedCategories: ['political' as CardCategory, 'social' as CardCategory] },
+    { maxTurn: 50, weightedCategories: ['international' as CardCategory, 'economic' as CardCategory] },
   ],
 };
 

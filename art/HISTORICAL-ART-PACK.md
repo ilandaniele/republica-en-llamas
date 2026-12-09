@@ -1,6 +1,6 @@
 # Historical scenario art
 
-38 scenes: one cover for each of the four 2026-11-26 scenarios and one per `hist_*` card. Source specs: `historical-art-pack.json`. `prompts.json` and `PROMPTS.md` remain unchanged.
+43 scenes: one cover for each of the four 2026-11-26 scenarios and for `cepo_2011` (2026-12-09), and one per `hist_*` card. Source specs: `historical-art-pack.json`. `prompts.json` and `PROMPTS.md` remain unchanged.
 
 Save each image as `art/raw/<id>.png`, then import from the repo root:
 
@@ -40,6 +40,14 @@ Size: 1536x864
 
 ```text
 Authentic 16-bit pixel art in the style of a SNES / Sega Genesis game. Visible square pixels, hard edges, no anti-aliasing, no blur, limited palette of about 32 colors, flat colors with 1-pixel dark outlines. Satirical Argentine political video game. Absolutely no text, letters, numbers, logos or watermarks anywhere. Wide 16:9 game scene, readable at small size, strong silhouette, one clear focal point in the center third. Argentina during the 2020 lockdown: an empty Buenos Aires avenue with the obelisk in the distance, a lone masked delivery rider, closed shop shutters, neighbours applauding health workers from balconies at night.
+```
+
+## scenario_cepo_2011
+
+Size: 1536x864
+
+```text
+Authentic 16-bit pixel art in the style of a SNES / Sega Genesis game. Visible square pixels, hard edges, no anti-aliasing, no blur, limited palette of about 32 colors, flat colors with 1-pixel dark outlines. Satirical Argentine political video game. Absolutely no text, letters, numbers, logos or watermarks anywhere. Wide 16:9 game scene, readable at small size, strong silhouette, one clear focal point in the center third. Argentina during the 2011-2015 currency controls: a narrow downtown Buenos Aires pedestrian street at dusk, street touts whispering to passers-by in front of a shuttered exchange house, a giant padlock and chain wrapped around a vault-shaped bank, a big screen in a shop window showing only two diverging abstract bars, tense cynical mood.
 ```
 
 ## event_hist_hiper_001
@@ -312,4 +320,36 @@ Size: 1536x864
 
 ```text
 Authentic 16-bit pixel art in the style of a SNES / Sega Genesis game. Visible square pixels, hard edges, no anti-aliasing, no blur, limited palette of about 32 colors, flat colors with 1-pixel dark outlines. Satirical Argentine political video game. Absolutely no text, letters, numbers, logos or watermarks anywhere. Wide 16:9 game scene, readable at small size, strong silhouette, one clear focal point in the center third. Argentina, 2024 diplomatic summit: an Argentine president embracing a foreign ally on a stage between two flags, protesters and worried diplomats in the background.
+```
+
+## event_hist_cepo_001
+
+Size: 1536x864
+
+```text
+Authentic 16-bit pixel art in the style of a SNES / Sega Genesis game. Visible square pixels, hard edges, no anti-aliasing, no blur, limited palette of about 32 colors, flat colors with 1-pixel dark outlines. Satirical Argentine political video game. Absolutely no text, letters, numbers, logos or watermarks anywhere. Wide 16:9 game scene, readable at small size, strong silhouette, one clear focal point in the center third. Argentina, 2011: a tax agency clerk behind a counter stamping a big red rejection on a dollar request form, a frustrated saver holding a passport, a giant padlock on the counter cash drawer.
+```
+
+## event_hist_cepo_002
+
+Size: 1536x864
+
+```text
+Authentic 16-bit pixel art in the style of a SNES / Sega Genesis game. Visible square pixels, hard edges, no anti-aliasing, no blur, limited palette of about 32 colors, flat colors with 1-pixel dark outlines. Satirical Argentine political video game. Absolutely no text, letters, numbers, logos or watermarks anywhere. Wide 16:9 game scene, readable at small size, strong silhouette, one clear focal point in the center third. Argentina, 2012: oil workers raising a light-blue and white flag over a refinery tower, a foreign executive in a suit leaving with an empty briefcase, flare stacks burning at sunset.
+```
+
+## event_hist_cepo_003
+
+Size: 1536x864
+
+```text
+Authentic 16-bit pixel art in the style of a SNES / Sega Genesis game. Visible square pixels, hard edges, no anti-aliasing, no blur, limited palette of about 32 colors, flat colors with 1-pixel dark outlines. Satirical Argentine political video game. Absolutely no text, letters, numbers, logos or watermarks anywhere. Wide 16:9 game scene, readable at small size, strong silhouette, one clear focal point in the center third. Argentina, 2013: a courtroom face-off between government officials and a huge media building with antennas and screens, cameras and microphones pointed at both sides, papers flying.
+```
+
+## event_hist_cepo_004
+
+Size: 1536x864
+
+```text
+Authentic 16-bit pixel art in the style of a SNES / Sega Genesis game. Visible square pixels, hard edges, no anti-aliasing, no blur, limited palette of about 32 colors, flat colors with 1-pixel dark outlines. Satirical Argentine political video game. Absolutely no text, letters, numbers, logos or watermarks anywhere. Wide 16:9 game scene, readable at small size, strong silhouette, one clear focal point in the center third. Argentina, 2014: a New York courthouse with columns, vultures perched on its roof holding bond papers, an Argentine delegation walking down the steps under storm clouds.
 ```

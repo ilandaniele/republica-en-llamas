@@ -27,6 +27,7 @@ const SCENARIO_RELATIONS: Partial<Record<ScenarioId, Partial<Record<CountryId, n
   libertad_avanza_2023: { usa: 35, uk: 10, china: -15, venezuela: -40, cuba: -30 },
   malvinas_1982: { uk: -80, usa: -25, eu: -20, russia: 10 },
   conflicto_iran_2024: { iran: -30, usa: 10 },
+  cepo_2011: { venezuela: 35, china: 20, usa: -20 },
 };
 
 export function createWorld(scenarioId?: ScenarioId): WorldState {

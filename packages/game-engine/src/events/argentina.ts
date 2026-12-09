@@ -1370,6 +1370,123 @@ export const ARGENTINA_CARDS: EventCard[] = [
       },
     ],
   },
+
+  // ── El Cepo ──
+  {
+    id: 'hist_cepo_001',
+    category: 'economic',
+    titleKey: 'event.hist_cepo_001.title',
+    bodyKey: 'event.hist_cepo_001.body',
+    weight: 10,
+    minTurn: 1,
+    maxTurn: 5,
+    requiredFlags: ['scenario_cepo_2011'],
+    choices: [
+      {
+        id: 'hist_cepo_001_a',
+        textKey: 'event.hist_cepo_001.choice_a',
+        effects: {
+          foreignReservesDelta: 10,
+          marketConfidenceDelta: -15,
+          popularityDelta: -5,
+          inflationDelta: 3,
+        },
+      },
+      {
+        id: 'hist_cepo_001_b',
+        textKey: 'event.hist_cepo_001.choice_b',
+        effects: {
+          currencyStrengthDelta: -20,
+          inflationDelta: 10,
+          marketConfidenceDelta: 15,
+          popularityDelta: -10,
+        },
+      },
+      {
+        id: 'hist_cepo_001_c',
+        textKey: 'event.hist_cepo_001.choice_c',
+        effects: { foreignReservesDelta: -5, popularityDelta: 5, deficitDelta: -3 },
+      },
+    ],
+  },
+  {
+    id: 'hist_cepo_002',
+    category: 'economic',
+    titleKey: 'event.hist_cepo_002.title',
+    bodyKey: 'event.hist_cepo_002.body',
+    weight: 9,
+    minTurn: 2,
+    requiredFlags: ['scenario_cepo_2011'],
+    choices: [
+      {
+        id: 'hist_cepo_002_a',
+        textKey: 'event.hist_cepo_002.choice_a',
+        effects: { popularityDelta: 10, marketConfidenceDelta: -15, deficitDelta: 3 },
+      },
+      {
+        id: 'hist_cepo_002_b',
+        textKey: 'event.hist_cepo_002.choice_b',
+        effects: { marketConfidenceDelta: 5, popularityDelta: -5 },
+      },
+      {
+        id: 'hist_cepo_002_c',
+        textKey: 'event.hist_cepo_002.choice_c',
+        effects: { foreignReservesDelta: -10, deficitDelta: 5, popularityDelta: 5 },
+      },
+    ],
+  },
+  {
+    id: 'hist_cepo_003',
+    category: 'political',
+    titleKey: 'event.hist_cepo_003.title',
+    bodyKey: 'event.hist_cepo_003.body',
+    weight: 8,
+    minTurn: 4,
+    requiredFlags: ['scenario_cepo_2011'],
+    choices: [
+      {
+        id: 'hist_cepo_003_a',
+        textKey: 'event.hist_cepo_003.choice_a',
+        effects: { mediaCredibilityDelta: -15, popularityDelta: 5, stabilityDelta: -5 },
+      },
+      {
+        id: 'hist_cepo_003_b',
+        textKey: 'event.hist_cepo_003.choice_b',
+        effects: { mediaCredibilityDelta: 5, popularityDelta: -5 },
+      },
+      {
+        id: 'hist_cepo_003_c',
+        textKey: 'event.hist_cepo_003.choice_c',
+        effects: { deficitDelta: 3, mediaCredibilityDelta: -10, popularityDelta: 3 },
+      },
+    ],
+  },
+  {
+    id: 'hist_cepo_004',
+    category: 'international',
+    titleKey: 'event.hist_cepo_004.title',
+    bodyKey: 'event.hist_cepo_004.body',
+    weight: 8,
+    minTurn: 8,
+    requiredFlags: ['scenario_cepo_2011'],
+    choices: [
+      {
+        id: 'hist_cepo_004_a',
+        textKey: 'event.hist_cepo_004.choice_a',
+        effects: { foreignReservesDelta: -15, marketConfidenceDelta: 15, popularityDelta: -10 },
+      },
+      {
+        id: 'hist_cepo_004_b',
+        textKey: 'event.hist_cepo_004.choice_b',
+        effects: { popularityDelta: 10, marketConfidenceDelta: -20, foreignReservesDelta: -5 },
+      },
+      {
+        id: 'hist_cepo_004_c',
+        textKey: 'event.hist_cepo_004.choice_c',
+        effects: { marketConfidenceDelta: -10, popularityDelta: 5, mediaCredibilityDelta: -5 },
+      },
+    ],
+  },
   {
     id: 'hist_lla_001',
     category: 'economic',

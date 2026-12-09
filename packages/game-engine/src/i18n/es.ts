@@ -1368,6 +1368,8 @@ export const es: Record<string, string> = {
   'shock.corr.sequia': 'Sequía Récord',
   'shock.pand.cuarentena': 'Cuarentena Estricta',
   'shock.pand.vacunas': 'Escasez de Vacunas',
+  'shock.cepo.restriccion': 'Cepo Cambiario',
+  'shock.cepo.buitres': 'Fallo de los Fondos Buitre',
   'shock.ucrania.invasion': 'Invasión de Ucrania',
   'shock.ucrania.energia': 'Crisis Energética',
   'shock.iran.petroleo': 'Petróleo por las Nubes',
@@ -1753,6 +1755,40 @@ export const es: Record<string, string> = {
   'event.hist_pand_003.choice_a': 'Echar al ministro de Salud de inmediato',
   'event.hist_pand_003.choice_b': 'Defender al ministro: fue un error administrativo',
   'event.hist_pand_003.choice_c': 'Ordenar una auditoría independiente',
+
+  // ── Scenario: El Cepo ──
+  'scenario.cepo_2011.label': 'El Cepo',
+  'scenario.cepo_2011.period': '2011–2015',
+  'scenario.cepo_2011.description':
+    'Reelecta con el 54%, el gobierno cierra la compra de dólares. Nace el blue, la brecha se dispara y un juez de Nueva York pone a los fondos buitre en la puerta.',
+
+  'event.hist_cepo_001.title': 'EL CEPO: COMPRAR DÓLARES REQUIERE PERMISO DE AFIP',
+  'event.hist_cepo_001.body':
+    'Para frenar la fuga, la AFIP debe autorizar cada compra de dólares. En la City aparece el dólar blue y la brecha cambiaria crece todas las semanas.',
+  'event.hist_cepo_001.choice_a': 'Endurecer el cepo y trabar importaciones',
+  'event.hist_cepo_001.choice_b': 'Liberar el cambio y devaluar',
+  'event.hist_cepo_001.choice_c': 'Habilitar el dólar ahorro con recargo',
+
+  'event.hist_cepo_002.title': 'YPF: EXPROPIAR EL 51% DE REPSOL',
+  'event.hist_cepo_002.body':
+    'El déficit energético se come las reservas. El gobierno acusa a Repsol de vaciar YPF y evalúa recuperar el control de la petrolera.',
+  'event.hist_cepo_002.choice_a': 'Expropiar el 51% de las acciones',
+  'event.hist_cepo_002.choice_b': 'Exigir más inversión sin expropiar',
+  'event.hist_cepo_002.choice_c': 'Importar más energía y sostener los subsidios',
+
+  'event.hist_cepo_003.title': 'LEY DE MEDIOS: LA BATALLA CON EL GRUPO',
+  'event.hist_cepo_003.body':
+    'La Corte debe decidir si el mayor multimedio del país se desinvierte. Unos hablan de censura, otros de democratizar la palabra.',
+  'event.hist_cepo_003.choice_a': 'Exigir la desinversión inmediata',
+  'event.hist_cepo_003.choice_b': 'Negociar un plan de adecuación voluntario',
+  'event.hist_cepo_003.choice_c': 'Financiar medios afines con pauta oficial',
+
+  'event.hist_cepo_004.title': 'FALLO GRIESA: PATRIA O BUITRES',
+  'event.hist_cepo_004.body':
+    'Un juez de Nueva York ordena pagar el 100% a los holdouts antes que a los bonistas reestructurados. Sin acuerdo, el país cae en default técnico.',
+  'event.hist_cepo_004.choice_a': 'Pagarle a los holdouts',
+  'event.hist_cepo_004.choice_b': 'No pagar: patria o buitres',
+  'event.hist_cepo_004.choice_c': 'Mudar la sede de pago a Buenos Aires',
 
   'event.hist_lla_001.title': 'LA MOTOSIERRA: DNU 70/2023',
   'event.hist_lla_001.body':
