@@ -669,6 +669,8 @@ export const en: Record<string, string> = {
   'shock.corr.sequia': 'Record Drought',
   'shock.pand.cuarentena': 'Strict Lockdown',
   'shock.pand.vacunas': 'Vaccine Shortage',
+  'shock.cepo.restriccion': 'Currency Controls',
+  'shock.cepo.buitres': 'Holdout Ruling',
   'shock.ucrania.invasion': 'Invasion of Ukraine',
   'shock.ucrania.energia': 'Energy Crisis',
   'shock.iran.petroleo': 'Oil Price Spike',
@@ -1054,6 +1056,40 @@ export const en: Record<string, string> = {
   'event.hist_pand_003.choice_a': 'Fire the health minister immediately',
   'event.hist_pand_003.choice_b': 'Defend the minister as an administrative error',
   'event.hist_pand_003.choice_c': 'Order an independent audit',
+
+  // ── Scenario: The Currency Clamp ──
+  'scenario.cepo_2011.label': 'The Currency Clamp',
+  'scenario.cepo_2011.period': '2011–2015',
+  'scenario.cepo_2011.description':
+    'Re-elected with 54%, the government shuts down dollar purchases. A black-market dollar is born, the gap soars and a New York judge puts the holdouts at the door.',
+
+  'event.hist_cepo_001.title': 'THE CLAMP: BUYING DOLLARS NEEDS TAX AGENCY APPROVAL',
+  'event.hist_cepo_001.body':
+    "To stop capital flight, the tax agency must approve every dollar purchase. A black-market 'blue' dollar appears and the gap widens every week.",
+  'event.hist_cepo_001.choice_a': 'Tighten the controls and block imports',
+  'event.hist_cepo_001.choice_b': 'Free the exchange rate and devalue',
+  'event.hist_cepo_001.choice_c': 'Allow savings dollars with a surcharge',
+
+  'event.hist_cepo_002.title': "YPF: EXPROPRIATE REPSOL'S 51%",
+  'event.hist_cepo_002.body':
+    'The energy deficit eats into reserves. The government accuses Repsol of draining YPF and weighs taking back control of the oil company.',
+  'event.hist_cepo_002.choice_a': 'Expropriate 51% of the shares',
+  'event.hist_cepo_002.choice_b': 'Demand more investment without expropriating',
+  'event.hist_cepo_002.choice_c': 'Import more energy and keep the subsidies',
+
+  'event.hist_cepo_003.title': 'MEDIA LAW: THE WAR WITH THE MEDIA GROUP',
+  'event.hist_cepo_003.body':
+    "The Supreme Court must decide whether the country's largest media group has to divest. Some call it censorship, others call it democratizing speech.",
+  'event.hist_cepo_003.choice_a': 'Demand immediate divestment',
+  'event.hist_cepo_003.choice_b': 'Negotiate a voluntary compliance plan',
+  'event.hist_cepo_003.choice_c': 'Fund friendly outlets with state advertising',
+
+  'event.hist_cepo_004.title': 'GRIESA RULING: HOMELAND OR VULTURES',
+  'event.hist_cepo_004.body':
+    'A New York judge orders full payment to holdouts before restructured bondholders. Without a deal, the country falls into technical default.',
+  'event.hist_cepo_004.choice_a': 'Pay the holdouts',
+  'event.hist_cepo_004.choice_b': 'Refuse to pay: homeland or vultures',
+  'event.hist_cepo_004.choice_c': 'Move the payment venue to Buenos Aires',
 
   'event.hist_lla_001.title': 'THE CHAINSAW DECREE',
   'event.hist_lla_001.body':

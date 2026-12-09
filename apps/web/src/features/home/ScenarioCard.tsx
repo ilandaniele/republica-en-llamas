@@ -33,6 +33,7 @@ const ERA_ACCENT: Record<string, string> = {
   crisis_campo_2008: '#2e7d32',
   corrida_2018: '#CC2200',
   pandemia_2020: '#00897b',
+  cepo_2011: '#1565c0',
 };
 
 export function ScenarioCard({ id, label, period, description, locked, index, onClick }: Props) {

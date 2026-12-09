@@ -2,6 +2,12 @@
 
 Leer primero `CLAUDE.md`, después este archivo y `security_best_practices_report.md`.
 
+## 2026-12-09 — Scenario El Cepo (2011-2015)
+
+- New `ScenarioId` `cepo_2011` (`mode_historical`): Cristina Fernández de Kirchner's second term. Config, calendar (Nov 2011, 2 turns/month), arc, shocks `shock_cepo_restriccion` and `shock_cepo_buitres`, per-turn mechanic in `gameLoop.ts` (reserves -1, inflation +0.5), relations override in `world/index.ts`, 4 cards `hist_cepo_001..004` (currency controls, YPF, media law, Griesa ruling), es/en texts.
+- Web: `SCENARIO_IMAGES.cepo_2011 = 'eco_reserves'` (existing art), `ERA_ACCENT` blue. Art specs for `scenario_cepo_2011` and the 4 cards added to `art/historical-art-pack.json` and `HISTORICAL-ART-PACK.md` (not generated; paid, ask first). `historicalArt.test.ts` now expects 38 historical cards.
+- Docs: product overview lists 14 scenarios.
+
 ## 2026-12-08 — Product overview doc
 
 - Added `docs/que-es-republica-en-llamas.md` (Spanish): what the app is, modes, detailed mechanics, monetization, audience, target countries and pre-sale risks. Docs only; no code changes.
