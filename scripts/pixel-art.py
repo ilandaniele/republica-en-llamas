@@ -69,10 +69,10 @@ def write_prompts(assets: dict[str, dict]) -> None:
 
 
 def pixelate(source: Path, target: Path, grid: list[int], colors: int = PALETTE_COLORS) -> None:
-    from PIL import Image
+    from PIL import Image, ImageOps
 
     image = Image.open(source).convert("RGB")
-    small = image.resize(tuple(grid), Image.Resampling.BOX)
+    small = ImageOps.fit(image, tuple(grid), Image.Resampling.BOX)
     small = small.quantize(colors=colors, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE)
     big = small.convert("RGB").resize((grid[0] * UPSCALE, grid[1] * UPSCALE), Image.Resampling.NEAREST)
     big.save(target, "WEBP", lossless=True)
@@ -155,7 +155,7 @@ def main() -> None:
     if command == "prompts":
         write_prompts(assets)
     elif command == "import":
-        for filename in ("extra-scenes.json", "event-scenes-100.json", "extra-characters.json", "extra-presidents.json", "president-scenes.json", "diorama-animation-pack.json", "plaza-life-pack.json", "riot-response-pack.json", "new-candidates.json", "context-corrections.json", "historical-art-pack.json"):
+        for filename in ("extra-scenes.json", "event-scenes-100.json", "extra-characters.json", "extra-presidents.json", "president-scenes.json", "diorama-animation-pack.json", "plaza-life-pack.json", "riot-response-pack.json", "new-candidates.json", "context-corrections.json", "historical-art-pack.json", "crisis-art-pack.json"):
             extra_scenes = ROOT / "art" / filename
             if extra_scenes.exists():
                 assets.update(json.loads(extra_scenes.read_text(encoding="utf-8")))

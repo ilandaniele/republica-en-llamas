@@ -9,6 +9,9 @@ import { ProfileHeader } from './profile/ProfileHeader.js';
 import { ProfileStats } from './profile/ProfileStats.js';
 import { RecentRunsList } from './profile/RecentRunsList.js';
 import { LogoutModal } from './profile/LogoutModal.js';
+import { RedeemCodeForm } from './profile/RedeemCodeForm.js';
+import { ApiError, apiSend } from '../../lib/api.js';
+import { entitlementsQuery } from '../../hooks/useEntitlements.js';
 import { translateAuthError } from '../../lib/auth.js';
 
 function NoSession({ onBack }: { onBack: () => void }) {
@@ -48,6 +51,17 @@ export default function ProfileScreen() {
     return null;
   };
 
+  const redeemCode = async (code: string) => {
+    try {
+      await apiSend('redeem', { code });
+    } catch (error) {
+      if (error instanceof ApiError && error.status === 429) return 'Demasiados intentos. Esperá un minuto.';
+      return error instanceof ApiError ? error.message : 'No se pudo canjear. Intentá nuevamente.';
+    }
+    await queryClient.invalidateQueries({ queryKey: entitlementsQuery(user.id).queryKey });
+    return null;
+  };
+
   const handleLogout = async () => {
     await signOut();
     setUserId(null);
@@ -72,6 +86,7 @@ export default function ProfileScreen() {
           onLogoutClick={() => setShowLogoutModal(true)}
         />
         <ProfileStats recentRuns={recentRuns} totalRuns={runsPage?.total ?? 0} personalBest={personalBest} />
+        <RedeemCodeForm onRedeem={redeemCode} />
         <RecentRunsList runs={recentRuns} loading={loadingRuns} />
       </div>
       <LogoutModal
