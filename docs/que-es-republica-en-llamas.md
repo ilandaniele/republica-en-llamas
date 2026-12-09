@@ -29,7 +29,7 @@ La estética es pixel-art retro (fuente Pixelify Sans), con sonido, vibración e
 | **Mandato clásico** | 50 turnos como presidente. Sobrevivir y terminar con buen puntaje. | Gratis |
 | **Dificultades** | Fácil, Normal y Difícil son gratis. "Crisis" es el modo más duro. | Fácil, Normal y Difícil gratis |
 | **Crisis Express** | Partida corta que termina en el turno 15. Pensada para jugar en el colectivo. | Pago (USD 1,99) |
-| **Escenarios históricos** | 10 escenarios: Rodrigazo 1975, Malvinas 1982, Primavera 1983, Hiperinflación 1989, Convertibilidad, Corralito 2001, Boom kirchnerista, Guerra de Ucrania 2022, La Libertad Avanza 2023 y Conflicto con Irán 2024. | Pago (USD 1,99) |
+| **Escenarios históricos** | 13 escenarios: Rodrigazo 1975, Malvinas 1982, Primavera 1983, Hiperinflación 1989, Convertibilidad, Corralito 2001, Viento de cola (2003-2007), Guerra del campo 2008, Corrida cambiaria 2018, Cuarentena 2020, Guerra de Ucrania 2022, La Libertad Avanza 2023 y Conflicto con Irán 2024. | Pago (USD 1,99) |
 | **Desafío diario** | Todos los jugadores juegan la misma partida del día, con la misma semilla, y compiten en ranking. | Gratis |
 | **Carrera política** | Empezás como intendente, gobernador o ministro y tenés que subir hasta presidente. | Gratis. Se guarda en el dispositivo y no entra al ranking. |
 | **Debate y elecciones** | Entre los turnos 36 y 40 hay campaña, debate presidencial contra 3 rivales y una noche electoral con mapa. | Incluido en el mandato |
@@ -157,7 +157,7 @@ Hay dos rankings separados: el global y el del desafío diario.
 
 - Unas **1.640 cartas** de evento, todas en español y en inglés.
 - **355 ilustraciones** pixel-art.
-- 12 presidentes, 10 escenarios históricos, 4 dificultades y desafío diario.
+- 12 presidentes, 13 escenarios históricos, 4 dificultades y desafío diario.
 - Accesibilidad: movimiento reducido y control completo por teclado.
 
 ---
@@ -172,7 +172,7 @@ El modelo es **freemium**: se puede jugar gratis y las expansiones se compran un
 | Pack Presidentes | USD 2,99 | Los 9 presidentes restantes |
 | Pack Oposición | USD 1,99 | Figuras de la oposición |
 | Crisis Express | USD 1,99 | Modo rápido de 15 turnos |
-| Escenarios Históricos | USD 1,99 | Los 10 escenarios |
+| Escenarios Históricos | USD 1,99 | Los 13 escenarios |
 | Sin Publicidad | USD 2,99 | Saca los anuncios |
 | **Acceso Total** | **USD 5,99** | Todo lo anterior |
 
@@ -382,4 +382,4 @@ Los precios en pesos son orientativos. Hay que definirlos según comisiones, imp
 
 ## 12. Pitch de 30 segundos
 
-> **"¿Te animás a gobernar la Argentina?"** Sos presidente y cada carta es una crisis: el dólar se dispara, el FMI te llama, el Congreso se rebela y la calle arde. Decidí rápido, sobreviví 50 turnos, ganá el debate y las elecciones, y compará tu gestión en el ranking. Son más de 1.600 cartas, 12 presidentes, 10 momentos históricos y un desafío nuevo cada día. Gratis para empezar, en el navegador y en el celular.
+> **"¿Te animás a gobernar la Argentina?"** Sos presidente y cada carta es una crisis: el dólar se dispara, el FMI te llama, el Congreso se rebela y la calle arde. Decidí rápido, sobreviví 50 turnos, ganá el debate y las elecciones, y compará tu gestión en el ranking. Son más de 1.600 cartas, 12 presidentes, 13 momentos históricos y un desafío nuevo cada día. Gratis para empezar, en el navegador y en el celular.
