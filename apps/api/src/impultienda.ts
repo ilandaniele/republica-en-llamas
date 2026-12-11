@@ -4,6 +4,7 @@ import { codeFromBytes } from './redeemCode.js';
 export const APPROVED_EVENT = 'order.approved';
 export const REVOKING_EVENTS = ['order.refunded', 'order.chargeback'];
 export const TEST_ORDER_PREFIX = 'TEST-';
+export const GAME_PRODUCT_ID = '5739a385-e482-4580-9738-529b8f21dde9';
 
 const MAX_SIGNATURE_AGE_SECONDS = 300;
 const MAX_EMAIL_LENGTH = 254;
@@ -16,6 +17,7 @@ export interface StoreEvent {
   orderId: string;
   orderNumber: number;
   email: string;
+  includesGame: boolean;
 }
 
 function hmacKey(secret: string, usage: 'sign' | 'verify'): Promise<CryptoKey> {
@@ -71,10 +73,12 @@ export function emailHash(email: string): Promise<string> {
 
 export function parseStoreEvent(value: unknown): StoreEvent | null {
   if (!isRecord(value) || typeof value.event !== 'string' || !isRecord(value.data)) return null;
-  const { order_id: orderId, order_number, customer } = value.data;
+  const { order_id: orderId, order_number, customer, items } = value.data;
   const email = isRecord(customer) ? normalizeEmail(customer.email) : null;
   const orderNumber = normalizeOrderNumber(order_number);
   if (typeof orderId !== 'string' || !orderId || orderId.length > 128 || !email || orderNumber === null)
     return null;
-  return { event: value.event, test: value.test === true, orderId, orderNumber, email };
+  const includesGame =
+    Array.isArray(items) && items.some((item) => isRecord(item) && item.product_id === GAME_PRODUCT_ID);
+  return { event: value.event, test: value.test === true, orderId, orderNumber, email, includesGame };
 }

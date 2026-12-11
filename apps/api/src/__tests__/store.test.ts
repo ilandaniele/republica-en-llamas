@@ -3,7 +3,7 @@ import type { Auth } from '../auth.js';
 import type { RouteContext } from '../context.js';
 import type { Env } from '../env.js';
 import { errorResponse } from '../http.js';
-import { orderCode } from '../impultienda.js';
+import { GAME_PRODUCT_ID, orderCode } from '../impultienda.js';
 import { claimCode, impultiendaWebhook } from '../routes/store.js';
 import { redeemCode } from '../routes/redeem.js';
 import { createTestDb } from './d1.js';
@@ -30,11 +30,21 @@ async function sign(timestamp: string, body: string, secret = SECRET): Promise<s
   return Array.from(new Uint8Array(mac), (byte) => byte.toString(16).padStart(2, '0')).join('');
 }
 
-function event(name: string, orderId = 'ord-1', extra: Record<string, unknown> = {}) {
+function event(
+  name: string,
+  orderId = 'ord-1',
+  extra: Record<string, unknown> = {},
+  productId = GAME_PRODUCT_ID,
+) {
   return {
     event: name,
     ...extra,
-    data: { order_id: orderId, order_number: 1042, customer: { email: 'Buyer@Example.test ' }, items: [] },
+    data: {
+      order_id: orderId,
+      order_number: 1042,
+      customer: { email: 'Buyer@Example.test ' },
+      items: [{ product_id: productId }],
+    },
   };
 }
 
@@ -128,6 +138,12 @@ describe('impultienda store delivery', () => {
       ok: true,
       test: true,
     });
+    expect((await claim('buyer@example.test', '1042')).status).toBe(404);
+  });
+
+  it('ignores orders from other stores of the same account', async () => {
+    const response = await webhook(event('order.approved', 'ord-3', {}, 'other-product'));
+    expect(await response.json()).toEqual({ ok: true, ignored: true });
     expect((await claim('buyer@example.test', '1042')).status).toBe(404);
   });
 
