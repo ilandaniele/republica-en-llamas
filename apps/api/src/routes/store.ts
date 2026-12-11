@@ -89,6 +89,7 @@ export async function impultiendaWebhook(ctx: RouteContext): Promise<Response> {
   }
   if (!event) throw new RequestError(400, 'Invalid body');
   if (event.test || event.orderId.startsWith(TEST_ORDER_PREFIX)) return json({ ok: true, test: true });
+  if (!event.includesGame) return json({ ok: true, ignored: true });
   if (event.event === APPROVED_EVENT) return issueCode(ctx, event);
   if (REVOKING_EVENTS.includes(event.event)) return revokeCode(ctx, event.orderId);
   return json({ ok: true, ignored: event.event });
