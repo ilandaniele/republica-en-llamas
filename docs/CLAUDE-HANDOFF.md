@@ -14,7 +14,8 @@ Leer primero `CLAUDE.md`, después este archivo y `security_best_practices_repor
 - `POST /api/webhooks/impultienda` (`routes/store.ts`, `impultienda.ts`): verifies `X-Impultienda-Signature` (HMAC-SHA256 of `${timestamp}.${body}`, 300 s window). `order.approved` issues one `full_access` code (batch `impultienda`); `order.refunded` / `order.chargeback` revoke it and the entitlement it granted. `TEST-` / `test: true` orders are ignored. Impultienda webhooks are account-wide (Focus Tycoon and Lanzador stores share them), so orders without `GAME_PRODUCT_ID` in `items[].product_id` are ignored.
 - The code is derived (`HMAC(IMPULTIENDA_WEBHOOK_SECRET, "order:<id>")`), never stored in clear. **Rotating the secret makes old orders unclaimable** through the claim page (already redeemed codes keep working).
 - Buyers get their code at `GET/POST /api/store/claim` (email + order number, 10/min per IP). Migration `0007_store_orders.sql` adds `store_orders` and `redeem_codes.revoked_at`.
-- Setup pending (user): webhook endpoint in Impultienda panel, then `npx wrangler secret put IMPULTIENDA_WEBHOOK_SECRET` in `apps/api`; MercadoPago connection. Without the secret the webhook answers 503.
+- Store configured (2026-12-10): price AR$ 9.900 (USD 5.99 at BNA 1655), custom-HTML landing without fake urgency, AI bonuses/upsells deleted, checkout buyers bar off, guarantee 10 days, product delivery = external link to `/api/store/claim`, webhook endpoint scoped to the store (approved/refunded/chargeback). Production redeem verified with a fictitious test account using the last row of `full-access-1.csv` (now spent); second redeem rejected.
+- Setup pending (user): `npx wrangler secret put IMPULTIENDA_WEBHOOK_SECRET` in `apps/api` (until then the webhook answers 503), MercadoPago connection, webhook "Probar", cancel the Plan Max trial before it auto-charges if unwanted. Steps in `docs/guia-venta-impultienda.md`.
 
 ## 2026-12-10 — First code batch, crisis art complete
 
