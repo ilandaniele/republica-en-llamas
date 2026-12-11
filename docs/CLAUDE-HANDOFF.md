@@ -8,6 +8,14 @@ Leer primero `CLAUDE.md`, después este archivo y `security_best_practices_repor
 - `scripts/pixel-art.py` reads the new pack and now center-crops scenes to the grid aspect (`ImageOps.fit`), so 3:2 GPT images no longer get squashed.
 - `art/GPT-PROMPTS-PENDIENTES.md`: 30 ready-to-paste prompts (5 El Cepo + 25 crisis). Pending: user generates images into `art/raw/`, then run the import.
 
+## 2026-12-10 — Impultienda automatic code delivery
+
+- Store: https://republica-en-llamas.impultienda.ar (single product, Acceso Total). Web links to it via `apps/web/src/lib/store.ts` (`RedeemCodeForm`, `PaywallModal`).
+- `POST /api/webhooks/impultienda` (`routes/store.ts`, `impultienda.ts`): verifies `X-Impultienda-Signature` (HMAC-SHA256 of `${timestamp}.${body}`, 300 s window). `order.approved` issues one `full_access` code (batch `impultienda`); `order.refunded` / `order.chargeback` revoke it and the entitlement it granted. `TEST-` / `test: true` orders are ignored.
+- The code is derived (`HMAC(IMPULTIENDA_WEBHOOK_SECRET, "order:<id>")`), never stored in clear. **Rotating the secret makes old orders unclaimable** through the claim page (already redeemed codes keep working).
+- Buyers get their code at `GET/POST /api/store/claim` (email + order number, 10/min per IP). Migration `0007_store_orders.sql` adds `store_orders` and `redeem_codes.revoked_at`.
+- Setup pending (user): webhook endpoint in Impultienda panel, then `npx wrangler secret put IMPULTIENDA_WEBHOOK_SECRET` in `apps/api`; MercadoPago connection. Without the secret the webhook answers 503.
+
 ## 2026-12-10 — First code batch, crisis art complete
 
 - Remote D1: batch `full-access-1` loaded (500 `full_access` codes, all unused). The CSV lives only in local `codes/` (gitignored); losing it means generating a new batch.

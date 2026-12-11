@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import type { FormEvent } from 'react';
+import { STORE_URL } from '../../../lib/store.js';
 
 interface RedeemCodeFormProps {
   onRedeem: (code: string) => Promise<string | null>;
@@ -28,7 +29,10 @@ export function RedeemCodeForm({ onRedeem }: RedeemCodeFormProps) {
     <form onSubmit={(event) => void submit(event)} className="pixel-border mb-6 bg-navy-800 p-6">
       <h2 className="mb-1 font-serif text-lg font-bold text-smoke-100">Canjear código</h2>
       <p className="mb-3 font-mono text-xs text-smoke-500">
-        Ingresá el código que recibiste por email al comprar.
+        Ingresá el código que recibiste al comprar.{' '}
+        <a href={STORE_URL} target="_blank" rel="noreferrer" className="text-gold-400 underline">
+          Comprar Acceso Total
+        </a>
       </p>
       <div className="flex gap-2">
         <input

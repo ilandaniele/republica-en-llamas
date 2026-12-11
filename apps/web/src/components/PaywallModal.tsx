@@ -5,6 +5,7 @@ import type { EntitlementId } from '@republica/game-engine';
 import { BuyButton } from './BuyButton.js';
 import { Modal } from './Modal.js';
 import { getFeatureFlag, trackExperimentStarted, trackPaywallShown } from '../lib/analytics.js';
+import { STORE_URL } from '../lib/store.js';
 
 interface Props {
   entitlement: EntitlementId;
@@ -91,6 +92,15 @@ export function PaywallModal({ entitlement, triggerPoint, onClose }: Props) {
               />
             </div>
           )}
+
+          <a
+            href={STORE_URL}
+            target="_blank"
+            rel="noreferrer"
+            className="mt-3 block text-center font-mono text-xs text-gold-400 underline"
+          >
+            Pagar con MercadoPago en la tienda
+          </a>
 
           <button
             onClick={onClose}

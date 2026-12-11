@@ -5,14 +5,14 @@ import { enforceUserRateLimit } from '../rateLimit.js';
 import { hashCode, normalizeCode } from '../redeemCode.js';
 
 const CLAIM_SQL = `update redeem_codes set redeemed_by = ?1, redeemed_at = ?2
-  where code_hash = ?3 and redeemed_by is null
+  where code_hash = ?3 and redeemed_by is null and revoked_at is null
   and not exists (
     select 1 from user_entitlements
     where user_id = ?1 and entitlement in (redeem_codes.entitlement, 'full_access')
   )
   returning entitlement`;
 
-const GRANT_SQL = `insert into user_entitlements (id, user_id, entitlement, platform, purchased_at)
+const GRANT_SQL = `insert or ignore into user_entitlements (id, user_id, entitlement, platform, purchased_at)
   select ?1, ?2, entitlement, 'web', ?3 from redeem_codes
   where code_hash = ?4 and redeemed_by = ?2 and redeemed_at = ?3`;
 
