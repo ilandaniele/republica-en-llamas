@@ -23,20 +23,21 @@ No tengo acceso a tu panel. Los nombres exactos de los menús pueden variar; bus
    - **Precio:** el que definas. Como referencia, en la app el Acceso Total vale USD 5,99; para Argentina el doc de producto sugiere el equivalente a USD 2-3 en pesos.
    - **Descripción:** usá el texto del Prompt C de abajo.
    - **Imagen:** `apps/web/public/illustrations/scenario_cepo_2011.webp`, o una captura del juego.
-4. En la sección de **códigos, licencias o stock digital**, subí el CSV.
-   - Si pide una lista sin encabezado, borrá la primera línea (`code`).
-   - Si pide pegar los códigos, abrí el CSV con el Bloc de notas, copiá desde la línea 2 y pegá.
-5. **Mensaje post-compra** (lo que recibe el comprador junto al código):
+4. **No subas el CSV.** El juego genera el código solo: cuando Impultienda confirma el pago, avisa al juego por webhook y el juego crea un código único para esa orden.
+5. **Webhook** (Configuración > Webhooks > Agregar endpoint):
+   - URL: `https://republica-en-llamas.ilandaniele.workers.dev/api/webhooks/impultienda`
+   - Eventos: **Pago confirmado**, **Reembolso**, **Contracargo**.
+   - Copiá el *secreto de firma* y cargalo en el Worker (no lo pegues en ningún chat):
+     `cd apps/api` y después `npx wrangler secret put IMPULTIENDA_WEBHOOK_SECRET`.
+   - No cambies ese secreto después: si lo rotás, las órdenes viejas ya no pueden pedir su código.
+6. **Mensaje post-compra / contenido del producto:**
 
-   > ¡Gracias por tu compra! Tu código: {código}
-   > 1. Entrá a https://republica-en-llamas.ilandaniele.workers.dev
-   > 2. Creá una cuenta o iniciá sesión (no sirve en modo invitado).
-   > 3. Andá a **Perfil** y luego a **Canjear código**, pegá el código y tocá **Canjear**.
-   > El código es de un solo uso y queda asociado a tu cuenta.
+   > ¡Gracias por tu compra! Pedí tu código en https://republica-en-llamas.ilandaniele.workers.dev/api/store/claim con el email de la compra y el número de orden.
+   > Después entrá al juego, iniciá sesión, andá a **Perfil** > **Canjear código**, pegalo y tocá **Canjear**.
 
-6. Guardá y publicá el producto. Copiá el link del producto y pasámelo: así agrego el botón "Comprar" dentro del juego.
+7. Si hay reembolso o contracargo, el juego revoca el código y el acceso automáticamente.
 
-**Si Impultienda NO entrega un código distinto por venta,** avisame antes de publicar. Hay dos alternativas: entregarlos a mano por mail, o usar webhooks si Impultienda los tiene. La segunda la programo yo.
+Los 500 códigos del CSV quedan como reserva para entregas a mano (sorteos, soporte).
 
 ## Paso 3. Probar el circuito completo (10 minutos)
 
@@ -44,8 +45,8 @@ No tengo acceso a tu panel. Los nombres exactos de los menús pueden variar; bus
 2. Andá a **Perfil**, luego a **Canjear código**, y pegá **un** código del CSV, por ejemplo el último.
 3. Tiene que aparecer "¡Listo! Ya tenés el contenido desbloqueado" y los packs se desbloquean.
 4. Probá ese mismo código de nuevo: tiene que decir "Código inválido, ya usado…".
-5. Sacá ese código del stock de Impultienda, porque ya está gastado.
-6. Ideal: hacé una compra real chica (o con cupón al 100%) para ver que el mail llegue con el código.
+5. Anotá en tu CSV que ese código ya está gastado.
+6. Ideal: hacé una compra real chica (o con cupón al 100%) y pedí el código en la página de reclamo.
 
 ## Paso 4. Generar las 22 imágenes que faltan (Codex o ChatGPT)
 

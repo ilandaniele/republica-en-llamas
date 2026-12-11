@@ -7,8 +7,13 @@ const PREFIX = 'RLL';
 const VALID_BODY = new RegExp(`^[${ALPHABET}]{${CODE_LENGTH}}$`);
 
 export function generateCode(): string {
-  const bytes = crypto.getRandomValues(new Uint8Array(CODE_LENGTH));
-  const body = Array.from(bytes, (byte) => ALPHABET[byte % ALPHABET.length]).join('');
+  return codeFromBytes(crypto.getRandomValues(new Uint8Array(CODE_LENGTH)));
+}
+
+export function codeFromBytes(bytes: Uint8Array): string {
+  const body = Array.from(bytes.subarray(0, CODE_LENGTH), (byte) => ALPHABET[byte % ALPHABET.length]).join(
+    '',
+  );
   const groups = body.match(new RegExp(`.{${GROUP}}`, 'g')) ?? [];
   return [PREFIX, ...groups].join('-');
 }

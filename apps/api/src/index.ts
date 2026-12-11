@@ -16,6 +16,7 @@ import { listAchievements } from './routes/achievements.js';
 import { leaderboard } from './routes/leaderboard.js';
 import { createCheckout, stripeWebhook } from './routes/payments.js';
 import { redeemCode } from './routes/redeem.js';
+import { claimCode, claimForm, impultiendaWebhook, WEBHOOK_MAX_BYTES } from './routes/store.js';
 import { getEntitlements, getProfile, updateProfile, usernameAvailable } from './routes/profile.js';
 import { listRuns, startRun, submitRun } from './routes/runs.js';
 
@@ -33,6 +34,9 @@ const ROUTES: Record<string, Route> = {
   'POST /api/create-checkout': { handler: createCheckout, ipLimited: true },
   'POST /api/redeem': { handler: redeemCode, ipLimited: true },
   'POST /api/stripe-webhook': { handler: stripeWebhook, maxBytes: 262_144 },
+  'POST /api/webhooks/impultienda': { handler: impultiendaWebhook, maxBytes: WEBHOOK_MAX_BYTES },
+  'GET /api/store/claim': { handler: claimForm, ipLimited: true },
+  'POST /api/store/claim': { handler: claimCode },
   'GET /api/leaderboard': { handler: leaderboard, ipLimited: true },
   'GET /api/username-available': { handler: usernameAvailable, ipLimited: true },
   'GET /api/profile': { handler: getProfile, ipLimited: true },
