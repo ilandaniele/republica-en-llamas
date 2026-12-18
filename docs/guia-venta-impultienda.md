@@ -10,13 +10,13 @@ Estado al 18/12/2026. Tienda: https://republica-en-llamas.impultienda.ar
 - **Landing:** HTML propio (Contenido > HTML propio), sin urgencia ni prueba social falsas. Se borraron los bonos y upsells que generó la IA.
 - **Checkout:** sin la barra "X personas están comprando"; garantía en 10 días (botón de arrepentimiento).
 - **Webhook:** endpoint de la tienda República en Llamas a `https://republica-en-llamas.ilandaniele.workers.dev/api/webhooks/impultienda`, eventos Pago confirmado, Reembolso y Contracargo. Secreto `IMPULTIENDA_WEBHOOK_SECRET` cargado; el evento de prueba responde 200 `{"ok":true,"test":true}`. No rotes el secreto: las órdenes viejas dejarían de poder pedir su código.
+- **Prueba punta a punta (18/12/2026):** evento firmado de venta simulada desde Impultienda (Probar > "Enviar como venta real", producto real, email ficticio, orden `#999999`): el webhook respondió `{"ok":true,"issued":true}`, la página de canje mostró el código y una cuenta ficticia nueva lo canjeó (`full_access`); el segundo canje fue rechazado. Los cupones de Impultienda llegan como máximo al 90%, así que una compra gratis no es posible.
 - **Canje probado en producción:** una cuenta de prueba ficticia canjeó la **última fila** de `full-access-1.csv` (ya gastada) y obtuvo `full_access`; el segundo canje fue rechazado.
 
 ## Te falta a vos
 
-1. **Compra real (opcional).** Una compra real o con cupón al 100% y pedir el código en la página de canje.
-2. **Plan.** La prueba del Plan Max se cobra sola al terminar (43 días desde el 10/12/2026). Cancelala antes si no la querés.
-3. **Devoluciones.** La landing promete 10 días de arrepentimiento. Si reembolsás desde Impultienda, el código y el acceso se revocan solos.
+1. **Plan.** La prueba del Plan Max se cobra sola al terminar (43 días desde el 10/12/2026). Cancelala antes si no la querés.
+2. **Devoluciones.** La landing promete 10 días de arrepentimiento. Si reembolsás desde Impultienda, el código y el acceso se revocan solos.
 
 Los 499 códigos restantes del CSV quedan como reserva para entregas a mano (sorteos, soporte). El CSV está en `C:\Users\Ilan\Documents\republica-en-llamas-codes-backup\`; no lo subas a ningún lado.
 
