@@ -1,4 +1,5 @@
 import { ExtrudeGeometry, Shape, Vector2, Vector3 } from 'three';
+import { CAPITAL } from '@republica/game-engine';
 import type { ConquestState } from '@republica/game-engine';
 import { CONQUEST_MAP, MAP_PROVINCES } from '../palette.js';
 
@@ -7,6 +8,7 @@ export const WORLD_SCALE = 0.02;
 export const MAP_HALF_WIDTH = (CONQUEST_MAP.width * WORLD_SCALE) / 2;
 export const MAP_HALF_DEPTH = (CONQUEST_MAP.height * WORLD_SCALE) / 2;
 export const SELECTED_LIFT = 0.22;
+export const BADGE_HEIGHT = 0.42;
 
 const BASE_HEIGHT = 0.1;
 const POPULATION_HEIGHT = 0.3;
@@ -76,4 +78,14 @@ export function anchor3d(id: string, height: number): Vector3 {
   const { cx, cy } = MAP_PROVINCES.get(id)!;
   const [x, z] = toWorld(cx, cy);
   return new Vector3(x, height, z);
+}
+
+/** CABA is too small for its army, so its troops stand offshore on the Rio de la Plata. */
+export const CAPITAL_CALLOUT_SVG = { x: 326, y: 317 };
+export const CALLOUT_HEIGHT = 0.04;
+
+export function troopAnchor(id: string, height: number): Vector3 {
+  if (id !== CAPITAL) return anchor3d(id, height);
+  const [x, z] = toWorld(CAPITAL_CALLOUT_SVG.x, CAPITAL_CALLOUT_SVG.y);
+  return new Vector3(x, CALLOUT_HEIGHT, z);
 }
