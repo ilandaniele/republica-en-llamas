@@ -81,7 +81,7 @@ const SMOKE_SOURCES: Partial<Record<string, readonly [number, number][]>> = {
   int_trade: [[165, 65]],
   int_aid: [[70, 60]],
   int_guerra_ucrania: [[240, 75]],
-  int_conflicto_iran: [[270, 80]],
+  int_conflicto_iran: [[220, 150]],
   arg_campo: [
     [60, 110],
     [240, 110],

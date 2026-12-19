@@ -2,6 +2,13 @@
 
 Leer primero `CLAUDE.md`, después este archivo y `security_best_practices_report.md`.
 
+## 2026-12-18 — Art fixes with local tools (crops + Blender pipeline)
+
+- Generic fallback scenes no longer show a real president: `int_imf`, `pol_scandal`, `eco_dollar_blue`, `pol_veto`, `int_war`, `int_conflicto_iran`, `guerra_nuke_threat`, `crisis_impeachment`, `arg_fmi_negocio` are crops of their own art (`art/blender/recompose.py`, reads sources from git `5aab812`, 1920×1080 kept). `event_malvinas_004` is cropped to the war-room table (no sinking ship). `int_conflicto_iran` smoke source moved to match.
+- `cr_graves` (diorama, magnicidio / nuclear outcomes) is now a candle vigil rendered in Blender (`art/blender/render_pixel.py vigil --like cr_graves`); SVG fallback renamed `VigilFallback`. File name and size unchanged.
+- `scripts/pixel_core.py`: quantize at full size, then most-frequent colour per cell (no BOX averaging); `scripts/pixel-art.py` uses it. Blender kit uses two-tone toon materials in STYLE-GUIDE colours plus 1-px outline.
+- Contact sheet: `art/raw/art-fixes-2026-12-contact-sheet.png`. A Blender Malvinas memorial scene was rejected (flat, worse than the crop).
+- Still open: many dedicated `event_*` cards also show Milei (e.g. `event_char_min_002`, `event_con_006`, `event_soc_005`, `event_arg_007`); `event_hist_mal_001` combat landing; `char_gobernadora` looks male. Need a real generator.
 ## 2026-12-18 — Inflation no longer a one-way ratchet
 
 - `inflation.ts`: expectations act in both directions (no `gap > 0` guard). A choice whose scaled `inflationDelta + deficitDelta` is negative sets `disinflationAnchorTurns = 3` (optional `GameState` field); while anchored, fundamentals pull at half strength and upward expectations are off. Decremented in `applyInflation`.
