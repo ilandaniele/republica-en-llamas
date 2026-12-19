@@ -15,6 +15,12 @@ Leer primero `CLAUDE.md`, después este archivo y `security_best_practices_repor
 - Cards in `events/presidentialSecurity.ts`, text in `i18n/security.ts`. New `EventCard` fields: `repeatable` (drawn again after the 6-turn cooldown), `maxSecurity`, `isAttack`. `sec_custodia` (security < 70) and `sec_gabinete_plan` (< 60) raise security for budget, popularity or credibility. `sec_threat_warning` appears when security < 25.
 - Four fictional attacks (`sec_atentado_plaza|planta|cumbre|caravana`, minTurn 8). Weight × `attackWeightMultiplier` (low security, high crime). After the choice, `resolveAttack` uses security plus seeded jitter of ±5: 50 or more foils the attack, under 12 kills the president (`assassinated`), and anything between wounds the president. Death needs the warning card first; otherwise the result is wounded. Replays stay deterministic.
 - Web: meter in `PoliticalSection` (`meter.presidentialSecurity`), attack headline in the turn transition, `assassinated` copy in `gameOverCopy.ts` and `getOutcomeMood.ts`. `trackGameOver` already sends the reason.
+## 2026-12-18 — Art audit, style guide, free-tool regeneration attempt
+
+- `art/STYLE-GUIDE.md`: audit findings plus one visual direction (palette, pixel density, outlines, framing per type, satire tone, no text, no literal tragedies) and prompt templates.
+- `art/REGEN-PROMPTS-2026-12.md`: ready prompts with seeds for 10 scenarios, 18 portraits and the 40 most frequent scenes (by summed card weight).
+- Free generators failed: anonymous Pollinations serves only `sana` (watermark, 1 image every 45 s, FLUX needs a key) and the FLUX.1-schnell HF Space ran out of anonymous quota after 3 images, all worse than current art. 0 images replaced; manifest unchanged. Details: `art/raw/GENERATION-REPORT-2026-12.md`.
+- Pending (owner): approve a generator, then fix `int_imf`, `pol_scandal`, `eco_dollar_blue` (show Milei for every president) and `event_malvinas_004` first.
 
 ## 2026-12-09 — Crisis card art pack and GPT prompts
 
