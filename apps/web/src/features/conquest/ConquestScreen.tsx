@@ -10,7 +10,7 @@ import { MapLegend } from './MapLegend.js';
 import { ProvincePanel } from './ProvincePanel.js';
 import { BackLink } from './BackLink.js';
 import { useConquestStore } from './conquestStore.js';
-import { ConquestMap } from './map/ConquestMap.js';
+import { ConquestMapView } from './map/ConquestMapView.js';
 import './conquest.css';
 
 function ConquestGame() {
@@ -26,7 +26,7 @@ function ConquestGame() {
       <ConquestHud game={game} />
       <div className="conquest-layout">
         <div className="conquest-map-column">
-          <ConquestMap game={game} selected={selected} onSelect={select} />
+          <ConquestMapView game={game} selected={selected} onSelect={select} />
           <MapLegend game={game} />
         </div>
         <div className="conquest-side">

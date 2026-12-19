@@ -1,41 +1,10 @@
-import type { ConquestForce, ConquestState } from '@republica/game-engine';
+import type { ConquestState } from '@republica/game-engine';
 import { anchorOf } from '../palette.js';
 import { ARROW_COLORS, arrowId } from './mapIds.js';
-import type { ArrowKind } from './mapIds.js';
+import { FORCE_BADGE, warArrows } from './warMarks.js';
+import type { WarArrow } from './warMarks.js';
 
-const FORCE_BADGE: Record<ConquestForce, { fill: string; text: string }> = {
-  state: { fill: '#0f2035', text: '#f5d020' },
-  rebels: { fill: '#2a0c0c', text: '#ffb8b8' },
-  foreign: { fill: '#1d1d1d', text: '#e0e0e0' },
-  resistance: { fill: '#3a2a05', text: '#fbe98e' },
-};
-
-interface Arrow {
-  key: string;
-  from: string;
-  to: string;
-  kind: ArrowKind;
-}
-
-function arrowsFor(game: ConquestState, selected: string | null, commanded: readonly string[]): Arrow[] {
-  const battles: Arrow[] = game.log.flatMap((entry, index) =>
-    entry.kind === 'battle' && entry.turn >= game.turn - 1
-      ? [{ key: `battle-${index}`, from: entry.from, to: entry.to, kind: entry.won ? 'won' : 'held' }]
-      : [],
-  );
-  const moves: Arrow[] =
-    selected && commanded.includes(selected) && game.provinces[selected]!.troops > 1
-      ? game.provinces[selected]!.adjacent.map((to) => ({
-          key: `move-${to}`,
-          from: selected,
-          to,
-          kind: 'move',
-        }))
-      : [];
-  return [...battles, ...moves];
-}
-
-function ArrowLine({ arrow, k }: { arrow: Arrow; k: number }) {
+function ArrowLine({ arrow, k }: { arrow: WarArrow; k: number }) {
   const from = anchorOf(arrow.from);
   const to = anchorOf(arrow.to);
   const dx = to.cx - from.cx;
@@ -72,7 +41,7 @@ export function WarOverlay({
 }) {
   return (
     <g className="conquest-war-overlay" pointerEvents="none" aria-hidden="true">
-      {arrowsFor(game, selected, commanded).map((arrow) => (
+      {warArrows(game, selected, commanded).map((arrow) => (
         <ArrowLine key={arrow.key} arrow={arrow} k={k} />
       ))}
       {Object.values(game.provinces).map((province) => {

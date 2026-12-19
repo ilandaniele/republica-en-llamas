@@ -5,8 +5,10 @@ import { CAPITAL, commandedProvinces } from '@republica/game-engine';
 import type { ConquestProvince, ConquestState } from '@republica/game-engine';
 import { CAPITAL_INSET, CONQUEST_MAP, MAP_PROVINCES, partyFill } from '../palette.js';
 import { partyName, provinceName } from '../labels.js';
+import { MapControls } from './MapControls.js';
 import { MapDefs } from './MapDefs.js';
 import { FOREIGN_PATTERN_ID, REBELS_PATTERN_ID } from './mapIds.js';
+import { ProvincePicker } from './ProvincePicker.js';
 import { WarOverlay } from './WarOverlay.js';
 import { useMapViewport } from './useMapViewport.js';
 
@@ -105,63 +107,6 @@ const ProvinceShapes = memo(function ProvinceShapes({
     </>
   );
 });
-
-function MapControls({
-  onZoomIn,
-  onZoomOut,
-  onReset,
-}: {
-  onZoomIn: () => void;
-  onZoomOut: () => void;
-  onReset: () => void;
-}) {
-  const { t } = useTranslation();
-  const buttons = [
-    { label: t('conquest.map.zoomIn'), glyph: 'M7 2v10M2 7h10', onClick: onZoomIn },
-    { label: t('conquest.map.zoomOut'), glyph: 'M2 7h10', onClick: onZoomOut },
-    { label: t('conquest.map.reset'), glyph: 'M2 5V2h3M12 5V2H9M2 9v3h3M12 9v3H9', onClick: onReset },
-  ];
-  return (
-    <div className="conquest-map-controls">
-      {buttons.map(({ label, glyph, onClick }) => (
-        <button
-          key={label}
-          type="button"
-          className="conquest-icon-button"
-          onClick={onClick}
-          aria-label={label}
-          title={label}
-        >
-          <svg viewBox="0 0 14 14" width="14" height="14" aria-hidden="true">
-            <path d={glyph} stroke="currentColor" strokeWidth="1.6" fill="none" strokeLinecap="square" />
-          </svg>
-        </button>
-      ))}
-    </div>
-  );
-}
-
-function ProvincePicker({ selected, onSelect }: { selected: string | null; onSelect: (id: string) => void }) {
-  const { t } = useTranslation();
-  const options = [...CONQUEST_MAP.provinces].sort((a, b) =>
-    provinceName(a.id).localeCompare(provinceName(b.id)),
-  );
-  return (
-    <label className="conquest-picker">
-      <span className="sr-only">{t('conquest.map.select')}</span>
-      <select value={selected ?? ''} onChange={(event) => onSelect(event.target.value)}>
-        <option value="" disabled>
-          {t('conquest.map.select')}
-        </option>
-        {options.map(({ id }) => (
-          <option key={id} value={id}>
-            {provinceName(id)}
-          </option>
-        ))}
-      </select>
-    </label>
-  );
-}
 
 /** Interactive SVG map of the 24 jurisdictions with zoom, pan, keyboard selection and the war overlay. */
 export function ConquestMap({ game, selected, onSelect }: ConquestMapProps) {
