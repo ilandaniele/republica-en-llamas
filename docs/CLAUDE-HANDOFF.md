@@ -2,6 +2,13 @@
 
 Leer primero `CLAUDE.md`, después este archivo y `security_best_practices_report.md`.
 
+## 2026-12-18 — Art audit, style guide, free-tool regeneration attempt
+
+- `art/STYLE-GUIDE.md`: audit findings plus one visual direction (palette, pixel density, outlines, framing per type, satire tone, no text, no literal tragedies) and prompt templates.
+- `art/REGEN-PROMPTS-2026-12.md`: ready prompts with seeds for 10 scenarios, 18 portraits and the 40 most frequent scenes (by summed card weight).
+- Free generators failed: anonymous Pollinations serves only `sana` (watermark, 1 image every 45 s, FLUX needs a key) and the FLUX.1-schnell HF Space ran out of anonymous quota after 3 images, all worse than current art. 0 images replaced; manifest unchanged. Details: `art/raw/GENERATION-REPORT-2026-12.md`.
+- Pending (owner): approve a generator, then fix `int_imf`, `pol_scandal`, `eco_dollar_blue` (show Milei for every president) and `event_malvinas_004` first.
+
 ## 2026-12-09 — Crisis card art pack and GPT prompts
 
 - `art/crisis-art-pack.json` + `art/CRISIS-ART-PACK.md`: 25 scene specs for crisis cards without hand-made art. `CRISIS_ART` in `dedicatedArt.ts` wires them; each card keeps fallback art until its `event_<id>` is in the manifest (`crisisArt.test.ts`).
