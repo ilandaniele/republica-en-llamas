@@ -1,7 +1,9 @@
 import { useState } from 'react';
 import type { FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useNavigate } from 'react-router';
 import { CONQUEST_PROVINCE_IDS } from '@republica/game-engine';
+import { prefetchOnIntent } from '../../app/routes.js';
 import { BackLink } from './BackLink.js';
 import { useConquestStore } from './conquestStore.js';
 import { provinceName } from './labels.js';
@@ -12,6 +14,7 @@ const PROVINCES = [...CONQUEST_PROVINCE_IDS].sort((a, b) => provinceName(a).loca
 export function ConquestSetup() {
   const { t } = useTranslation();
   const start = useConquestStore((s) => s.start);
+  const navigate = useNavigate();
   const [playerName, setPlayerName] = useState('');
   const [home, setHome] = useState('14');
   const [warMode, setWarMode] = useState(false);
@@ -67,6 +70,14 @@ export function ConquestSetup() {
         </button>
         <p className="conquest-muted">{t('conquest.localOnly')}</p>
       </form>
+      <button
+        type="button"
+        className="conquest-button conquest-online-link"
+        onClick={() => navigate('/conquista/online')}
+        {...prefetchOnIntent('conquestOnline')}
+      >
+        {t('conquest.online.menu')}
+      </button>
     </div>
   );
 }

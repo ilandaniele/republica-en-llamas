@@ -26,3 +26,4 @@ export {
 export type { AiPartyId } from './constants.js';
 export { CONQUEST_ADJACENCY } from './adjacency.js';
 export type * from './types.js';
+export * from './multiplayer/index.js';

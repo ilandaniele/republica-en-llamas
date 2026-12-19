@@ -18,7 +18,7 @@ export function nextOffice(office: ConquestOffice): ConquestOffice | null {
   return OFFICE_LADDER[OFFICE_LADDER.indexOf(office) + 1] ?? null;
 }
 
-export function isElectionTurn(state: ConquestState): boolean {
+export function isElectionTurn(state: Pick<ConquestState, 'turn' | 'electionEvery'>): boolean {
   return state.turn % state.electionEvery === 0;
 }
 
@@ -70,7 +70,8 @@ export function projectElection(state: ConquestState, office: ConquestOffice): E
   return { won, share: Math.round(share * 10) / 10, rival: Math.round(rival * 10) / 10 };
 }
 
-function contest(state: ConquestState, office: ConquestOffice): [ElectionOutcome, ConquestState] {
+/** Election-day result for one candidate: the projection plus a seeded swing and the rivals' final push. */
+export function contest(state: ConquestState, office: ConquestOffice): [ElectionOutcome, ConquestState] {
   const [rng, next] = stepRng(state);
   const projected = projectElection(state, office);
   const share = Math.max(0, projected.share + rollBetween(rng, -6, 6));

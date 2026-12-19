@@ -1,0 +1,174 @@
+import { useTranslation } from 'react-i18next';
+import { AI_PARTIES, CONQUEST_PARTY_COLORS, CONQUEST_PROVINCE_IDS } from '@republica/game-engine';
+import type { AiPartyId, ConquestRoomMember, ConquestRoomView } from '@republica/game-engine';
+import { useTransientValue } from '../../../hooks/useTransientValue.js';
+import { BackLink } from '../BackLink.js';
+import { provinceName } from '../labels.js';
+import { LeaveRoomButton } from './LeaveRoomButton.js';
+import { formatRoomCode } from './onlineApi.js';
+import { OnlineNotice } from './OnlineNotice.js';
+import { useOnlineStore } from './onlineStore.js';
+
+const PROVINCES = [...CONQUEST_PROVINCE_IDS].sort((a, b) => provinceName(a).localeCompare(provinceName(b)));
+
+function inviteUrl(code: string): string {
+  return `${window.location.origin}/conquista/online?code=${code}`;
+}
+
+function ShareCode({ code }: { code: string }) {
+  const { t } = useTranslation();
+  const [copied, flashCopied] = useTransientValue(false);
+  const text = `${t('conquest.online.shareText', { code: formatRoomCode(code) })} ${inviteUrl(code)}`;
+  const copy = () => {
+    void navigator.clipboard?.writeText(text).then(() => flashCopied(true, 2000));
+  };
+  return (
+    <div className="online-code" aria-label={t('conquest.online.code')}>
+      <p className="online-code-value tabular-nums">{formatRoomCode(code)}</p>
+      <p className="conquest-muted">{t('conquest.online.shareHint')}</p>
+      <div className="online-code-actions">
+        <button type="button" className="conquest-button" onClick={copy}>
+          <span role="status">{copied ? t('conquest.online.copied') : t('conquest.online.copy')}</span>
+        </button>
+        {typeof navigator.share === 'function' && (
+          <button
+            type="button"
+            className="conquest-button"
+            onClick={() => void navigator.share({ text, url: inviteUrl(code) }).catch(() => {})}
+          >
+            {t('conquest.online.share')}
+          </button>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function MemberRow({ member, room }: { member: ConquestRoomMember; room: ConquestRoomView }) {
+  const { t } = useTranslation();
+  const isHost = member.seat === room.host;
+  return (
+    <li className="online-member" data-ready={member.ready || isHost} data-online={member.online}>
+      <span
+        className="conquest-swatch"
+        style={{ background: member.party ? CONQUEST_PARTY_COLORS[member.party] : 'transparent' }}
+        aria-hidden="true"
+      />
+      <span className="online-member-name">
+        {member.name}{' '}
+        {member.seat === room.you && <span className="conquest-muted">{t('conquest.online.you')}</span>}
+      </span>
+      <span className="online-member-meta">
+        {member.party ? t(`conquest.party.${member.party}`) : ''} · {provinceName(member.home)}
+      </span>
+      <span className="online-member-state">
+        {isHost
+          ? t('conquest.online.host')
+          : member.ready
+            ? t('conquest.online.ready')
+            : t('conquest.online.waitingPlayer')}
+      </span>
+    </li>
+  );
+}
+
+function MySettings({ room, me }: { room: ConquestRoomView; me: ConquestRoomMember }) {
+  const { t } = useTranslation();
+  const operate = useOnlineStore((s) => s.operate);
+  const busy = useOnlineStore((s) => s.busy);
+  const taken = new Set(room.members.filter((member) => member !== me).map((member) => member.party));
+  const parties = AI_PARTIES.filter((party) => !taken.has(party));
+  const update = (body: { party?: AiPartyId; home?: string; ready?: boolean }) =>
+    void operate({ op: 'lobby', body });
+  return (
+    <fieldset className="online-card online-settings" disabled={busy}>
+      <label className="conquest-field">
+        <span>{t('conquest.online.party')}</span>
+        <select
+          value={me.party ?? ''}
+          onChange={(event) => update({ party: event.target.value as AiPartyId })}
+        >
+          {parties.map((party) => (
+            <option key={party} value={party}>
+              {t(`conquest.party.${party}`)}
+            </option>
+          ))}
+        </select>
+      </label>
+      <label className="conquest-field">
+        <span>{t('conquest.online.home')}</span>
+        <select value={me.home} onChange={(event) => update({ home: event.target.value })}>
+          {PROVINCES.map((id) => (
+            <option key={id} value={id}>
+              {provinceName(id)}
+            </option>
+          ))}
+        </select>
+      </label>
+      {me.seat !== room.host && (
+        <label className="conquest-toggle">
+          <input
+            type="checkbox"
+            checked={me.ready}
+            onChange={(event) => update({ ready: event.target.checked })}
+          />
+          <span>{t('conquest.online.readyToggle')}</span>
+        </label>
+      )}
+    </fieldset>
+  );
+}
+
+function StartButton({ room }: { room: ConquestRoomView }) {
+  const { t } = useTranslation();
+  const operate = useOnlineStore((s) => s.operate);
+  const busy = useOnlineStore((s) => s.busy);
+  const canStart =
+    room.members.length >= 2 && room.members.every((member) => member.seat === room.host || member.ready);
+  return (
+    <div className="online-start">
+      <button
+        type="button"
+        className="conquest-button conquest-setup-start"
+        data-tone="primary"
+        disabled={busy || !canStart}
+        aria-describedby="online-start-hint"
+        onClick={() => void operate({ op: 'start' })}
+      >
+        {t('conquest.online.start')}
+      </button>
+      <p id="online-start-hint" className="conquest-muted">
+        {t('conquest.online.startHint')}
+      </p>
+    </div>
+  );
+}
+
+/** Waiting room: share the code, pick a party colour and a home province, ready up, host starts. */
+export function OnlineLobby({ room }: { room: ConquestRoomView }) {
+  const { t } = useTranslation();
+  const me = room.members.find((member) => member.seat === room.you)!;
+  return (
+    <div className="conquest-setup online-lobby">
+      <BackLink />
+      <h1 className="conquest-setup-title">
+        {t('conquest.online.room', { code: formatRoomCode(room.code) })}
+      </h1>
+      <OnlineNotice />
+      <ShareCode code={room.code} />
+      <section aria-labelledby="online-players-title">
+        <h2 id="online-players-title" className="conquest-panel-heading">
+          {t('conquest.online.players', { count: room.members.length, max: room.maxPlayers })}
+        </h2>
+        <ul className="online-members">
+          {room.members.map((member) => (
+            <MemberRow key={member.seat} member={member} room={room} />
+          ))}
+        </ul>
+      </section>
+      <MySettings room={room} me={me} />
+      {room.you === room.host && <StartButton room={room} />}
+      <LeaveRoomButton />
+    </div>
+  );
+}

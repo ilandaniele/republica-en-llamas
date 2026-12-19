@@ -12,7 +12,9 @@ import {
   withSecurityHeaders,
 } from './http.js';
 import { enforceIpRateLimit } from './rateLimit.js';
+import { ROOM_LIMITS } from './conquest/limits.js';
 import { listAchievements } from './routes/achievements.js';
+import { conquestRooms, isConquestRoomPath } from './routes/conquestRooms.js';
 import { leaderboard } from './routes/leaderboard.js';
 import { createCheckout, stripeWebhook } from './routes/payments.js';
 import { redeemCode } from './routes/redeem.js';
@@ -24,6 +26,7 @@ interface Route {
   handler: (ctx: RouteContext) => Promise<Response>;
   maxBytes?: number;
   ipLimited?: boolean;
+  ipBucket?: string;
 }
 
 const DEFAULT_MAX_BYTES = 4096;
@@ -46,6 +49,17 @@ const ROUTES: Record<string, Route> = {
   'GET /api/entitlements': { handler: getEntitlements, ipLimited: true },
   'GET /api/health': { handler: health },
 };
+
+const CONQUEST_ROOM_ROUTE: Route = {
+  handler: conquestRooms,
+  maxBytes: ROOM_LIMITS.bodyBytes,
+  ipLimited: true,
+  ipBucket: 'conquest-rooms',
+};
+
+function findRoute(method: string, pathname: string): Route | undefined {
+  return ROUTES[`${method} ${pathname}`] ?? (isConquestRoomPath(pathname) ? CONQUEST_ROOM_ROUTE : undefined);
+}
 
 const MAX_AUTH_PATH_LENGTH = 64;
 const SESSION_PATH = '/api/auth/get-session';
@@ -72,13 +86,13 @@ async function handleApi(request: Request, env: Env, url: URL): Promise<Response
   try {
     if (url.pathname.startsWith('/api/auth/')) return await handleAuth(request, env, url);
 
-    const route = ROUTES[`${request.method} ${url.pathname}`];
+    const route = findRoute(request.method, url.pathname);
     if (!route) return json({ error: 'Not found' }, 404);
     if (request.method !== 'GET') {
       assertAllowedWriteOrigin(request, env);
       checkContentLength(request, route.maxBytes ?? DEFAULT_MAX_BYTES);
     }
-    if (route.ipLimited) await enforceIpRateLimit(env.DB, request, url.pathname);
+    if (route.ipLimited) await enforceIpRateLimit(env.DB, request, route.ipBucket ?? url.pathname);
     return await route.handler({
       env,
       request,
@@ -97,6 +111,8 @@ async function serveHashedAsset(request: Request, env: Env): Promise<Response> {
   const isSpaShell = response.headers.get('Content-Type')?.startsWith('text/html') ?? false;
   return isSpaShell ? withSecurityHeaders(new Response('Not found', { status: 404 })) : response;
 }
+
+export { ConquestRoom } from './conquest/ConquestRoom.js';
 
 export default {
   async fetch(request: Request, env: Env, ctx?: ExecutionContext): Promise<Response> {

@@ -9,6 +9,9 @@ export const USER_LIMITS = {
   'create-checkout': 5,
   'update-profile': 5,
   redeem: 5,
+  'conquest-create': 5,
+  'conquest-join': 20,
+  'conquest-command': 60,
 } as const;
 
 export type LimitedAction = keyof typeof USER_LIMITS;
