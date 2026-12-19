@@ -1,0 +1,199 @@
+import { json } from '../http.js';
+import type { Env } from '../env.js';
+import { ROOM_LIMITS, randomSeed } from './limits.js';
+import { advanceOnDeadline, applyRoomCommand, findMember } from './room.js';
+import { parseSocketCommand } from './schema.js';
+import { RoomError } from './types.js';
+import type { RoomCommand, RoomRecord } from './types.js';
+import { roomView } from './view.js';
+
+export const ROOM_USER_HEADER = 'X-Conquest-User';
+const ROOM_KEY = 'room';
+const OPEN = 1;
+const POLICY_VIOLATION = 1008;
+
+interface SocketAttachment {
+  userId: string;
+  windowStart: number;
+  count: number;
+}
+
+export interface RoomCommandRequest {
+  userId: string;
+  command: RoomCommand;
+}
+
+function errorJson(error: unknown): Response {
+  if (error instanceof RoomError) return json({ error: error.code }, error.status);
+  console.error({ event: 'conquest_room_failed', message: error instanceof Error ? error.message : '' });
+  return json({ error: 'internal' }, 500);
+}
+
+/**
+ * One online Conquest match. Holds the authoritative room record in SQLite-backed storage,
+ * applies commands with the engine and pushes each member their own view over hibernating sockets.
+ * Only the Worker can reach it, and it sets the user id from the verified session.
+ */
+export class ConquestRoom implements DurableObject {
+  constructor(
+    private readonly ctx: DurableObjectState,
+    _env: Env,
+  ) {
+    ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair('ping', 'pong'));
+  }
+
+  async fetch(request: Request): Promise<Response> {
+    const { pathname } = new URL(request.url);
+    if (pathname === '/ws') return this.acceptSocket(request);
+    if (pathname === '/command' && request.method === 'POST') {
+      const { userId, command } = (await request.json()) as RoomCommandRequest;
+      try {
+        const room = await this.run(userId, command);
+        return json(room ? roomView(room, userId, this.online(), Date.now()) : { closed: true });
+      } catch (error) {
+        return errorJson(error);
+      }
+    }
+    return json({ error: 'not_found' }, 404);
+  }
+
+  async webSocketMessage(ws: WebSocket, message: string | ArrayBuffer): Promise<void> {
+    const attachment = ws.deserializeAttachment() as SocketAttachment;
+    if (typeof message !== 'string' || message.length > ROOM_LIMITS.messageBytes) {
+      ws.close(POLICY_VIOLATION, 'message_too_large');
+      return;
+    }
+    if (!this.allowMessage(ws, attachment)) {
+      ws.send(JSON.stringify({ type: 'error', error: 'rate_limited' }));
+      return;
+    }
+    const command = parseSocketCommand(message);
+    if (!command) {
+      ws.send(JSON.stringify({ type: 'error', error: 'bad_message' }));
+      return;
+    }
+    try {
+      const room = await this.run(attachment.userId, command);
+      if (command.type === 'get' && room) this.sendView(ws, room);
+    } catch (error) {
+      ws.send(JSON.stringify({ type: 'error', error: error instanceof RoomError ? error.code : 'internal' }));
+    }
+  }
+
+  async webSocketClose(ws: WebSocket, code: number, reason: string): Promise<void> {
+    try {
+      ws.close(code, reason);
+    } catch {
+      // Already closed by the runtime.
+    }
+    const room = await this.load();
+    if (room) this.broadcast(room);
+  }
+
+  async alarm(): Promise<void> {
+    const room = await this.load();
+    if (!room) return;
+    const now = Date.now();
+    if (room.status === 'playing') {
+      await this.save(advanceOnDeadline(room, now));
+      return;
+    }
+    const ttl = room.status === 'lobby' ? ROOM_LIMITS.lobbyTtlMs : ROOM_LIMITS.finishedTtlMs;
+    if (now >= room.updatedAt + ttl) await this.close();
+    else await this.ctx.storage.setAlarm(room.updatedAt + ttl);
+  }
+
+  private async acceptSocket(request: Request): Promise<Response> {
+    const userId = request.headers.get(ROOM_USER_HEADER);
+    const room = await this.load();
+    if (!room) return json({ error: 'room_not_found' }, 404);
+    if (!userId || !findMember(room, userId)) return json({ error: 'not_member' }, 403);
+    if (request.headers.get('Upgrade')?.toLowerCase() !== 'websocket')
+      return json({ error: 'upgrade_required' }, 426);
+    this.trimSockets(userId);
+    const { 0: client, 1: server } = new WebSocketPair();
+    this.ctx.acceptWebSocket(server, [userId]);
+    server.serializeAttachment({ userId, windowStart: Date.now(), count: 0 } satisfies SocketAttachment);
+    this.broadcast(room);
+    return new Response(null, { status: 101, webSocket: client });
+  }
+
+  /** Keeps the newest sockets per user and per room so one client cannot pile them up. */
+  private trimSockets(userId: string): void {
+    const own = this.ctx.getWebSockets(userId);
+    const all = this.ctx.getWebSockets();
+    const excess = [
+      ...own.slice(0, Math.max(0, own.length - ROOM_LIMITS.socketsPerUser + 1)),
+      ...all.slice(0, Math.max(0, all.length - ROOM_LIMITS.socketsPerRoom + 1)),
+    ];
+    for (const ws of new Set(excess)) ws.close(POLICY_VIOLATION, 'too_many_sockets');
+  }
+
+  private allowMessage(ws: WebSocket, attachment: SocketAttachment): boolean {
+    const now = Date.now();
+    const fresh = now - attachment.windowStart >= ROOM_LIMITS.messageWindowMs;
+    const next = fresh
+      ? { ...attachment, windowStart: now, count: 1 }
+      : { ...attachment, count: attachment.count + 1 };
+    ws.serializeAttachment(next);
+    if (next.count > ROOM_LIMITS.messagesPerWindow * 3) ws.close(POLICY_VIOLATION, 'rate_limited');
+    return next.count <= ROOM_LIMITS.messagesPerWindow;
+  }
+
+  private async run(userId: string, command: RoomCommand): Promise<RoomRecord | null> {
+    const current = await this.load();
+    const next = applyRoomCommand(current, userId, command, { now: Date.now(), seed: randomSeed() });
+    if (next === current) return current;
+    if (next) await this.save(next);
+    else await this.close();
+    return next;
+  }
+
+  private async load(): Promise<RoomRecord | null> {
+    return (await this.ctx.storage.get<RoomRecord>(ROOM_KEY)) ?? null;
+  }
+
+  private async save(room: RoomRecord): Promise<void> {
+    await this.ctx.storage.put(ROOM_KEY, room);
+    await this.ctx.storage.setAlarm(this.wakeAt(room));
+    this.broadcast(room);
+  }
+
+  private wakeAt(room: RoomRecord): number {
+    if (room.status === 'playing' && room.deadline !== null) return room.deadline;
+    const ttl = room.status === 'lobby' ? ROOM_LIMITS.lobbyTtlMs : ROOM_LIMITS.finishedTtlMs;
+    return room.updatedAt + ttl;
+  }
+
+  private async close(): Promise<void> {
+    for (const ws of this.ctx.getWebSockets()) ws.close(1000, 'room_closed');
+    await this.ctx.storage.deleteAlarm();
+    await this.ctx.storage.deleteAll();
+  }
+
+  private openSockets(): WebSocket[] {
+    return this.ctx.getWebSockets().filter((ws) => ws.readyState === OPEN);
+  }
+
+  private online(): Set<string> {
+    return new Set(this.openSockets().map((ws) => (ws.deserializeAttachment() as SocketAttachment).userId));
+  }
+
+  private sendView(ws: WebSocket, room: RoomRecord, online = this.online()): void {
+    const { userId } = ws.deserializeAttachment() as SocketAttachment;
+    if (!findMember(room, userId)) {
+      ws.close(1000, 'not_member');
+      return;
+    }
+    try {
+      ws.send(JSON.stringify({ type: 'room', room: roomView(room, userId, online, Date.now()) }));
+    } catch {
+      // The runtime reports the closed socket through webSocketClose.
+    }
+  }
+
+  private broadcast(room: RoomRecord): void {
+    const online = this.online();
+    for (const ws of this.openSockets()) this.sendView(ws, room, online);
+  }
+}

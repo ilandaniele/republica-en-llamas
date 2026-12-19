@@ -1,0 +1,104 @@
+import { useLayoutEffect, useMemo, useRef } from 'react';
+import { useFrame, useThree } from '@react-three/fiber';
+import { QuadraticBezierCurve3, Quaternion, TubeGeometry, Vector3 } from 'three';
+import type { Mesh } from 'three';
+import { ARROW_COLORS } from '../map/mapIds.js';
+import type { WarArrow } from '../map/warMarks.js';
+import { SELECTED_LIFT, anchor3d } from './geometry.js';
+import { useDisposable } from './resources.js';
+
+const SEGMENTS = 32;
+const RADIAL = 6;
+const DRAW_SECONDS = 0.45;
+const ENDPOINT_INSET = 0.14;
+const UP = new Vector3(0, 1, 0);
+
+interface ArcProps {
+  arrow: WarArrow;
+  fromHeight: number;
+  toHeight: number;
+  reducedMotion: boolean;
+}
+
+function arcPath(fromId: string, toId: string, fromHeight: number, toHeight: number) {
+  const from = anchor3d(fromId, fromHeight);
+  const to = anchor3d(toId, toHeight);
+  const start = from.clone().lerp(to, ENDPOINT_INSET);
+  const end = from.clone().lerp(to, 1 - ENDPOINT_INSET);
+  const mid = start.clone().lerp(end, 0.5);
+  mid.y = Math.max(start.y, end.y) + 0.2 + start.distanceTo(end) * 0.2;
+  const curve = new QuadraticBezierCurve3(start, mid, end);
+  const head = new Quaternion().setFromUnitVectors(UP, curve.getTangent(1));
+  return { curve, tip: curve.getPoint(1), head };
+}
+
+/** An arc that draws itself from origin to target once, then holds still so the frameloop can rest. */
+function Arc({ arrow, fromHeight, toHeight, reducedMotion }: ArcProps) {
+  const { curve, tip, head } = useMemo(
+    () => arcPath(arrow.from, arrow.to, fromHeight, toHeight),
+    [arrow.from, arrow.to, fromHeight, toHeight],
+  );
+  const geometry = useDisposable(useMemo(() => new TubeGeometry(curve, SEGMENTS, 0.022, RADIAL), [curve]));
+  const headRef = useRef<Mesh>(null);
+  const progress = useRef(0);
+  const invalidate = useThree((state) => state.invalidate);
+  const color = ARROW_COLORS[arrow.kind];
+
+  useLayoutEffect(() => {
+    progress.current = reducedMotion ? 1 : 0;
+    invalidate();
+  }, [geometry, reducedMotion, invalidate]);
+
+  useFrame((_, delta) => {
+    if (progress.current >= 1 && headRef.current!.visible) return;
+    progress.current = Math.min(1, progress.current + Math.min(delta, 1 / 30) / DRAW_SECONDS);
+    const eased = 1 - (1 - progress.current) ** 3;
+    geometry.setDrawRange(0, Math.ceil(eased * SEGMENTS) * RADIAL * 6);
+    headRef.current!.visible = progress.current >= 1;
+    invalidate();
+  });
+
+  return (
+    <group>
+      <mesh geometry={geometry}>
+        <meshBasicMaterial
+          color={color}
+          transparent
+          opacity={arrow.kind === 'move' ? 0.85 : 1}
+          toneMapped={false}
+        />
+      </mesh>
+      <mesh ref={headRef} position={tip} quaternion={head} visible={false}>
+        <coneGeometry args={[0.065, 0.17, 8]} />
+        <meshBasicMaterial color={color} toneMapped={false} />
+      </mesh>
+    </group>
+  );
+}
+
+export function WarArcs({
+  arrows,
+  heights,
+  selected,
+  reducedMotion,
+}: {
+  arrows: WarArrow[];
+  heights: Record<string, number>;
+  selected: string | null;
+  reducedMotion: boolean;
+}) {
+  const heightOf = (id: string) => heights[id]! + (id === selected ? SELECTED_LIFT : 0);
+  return (
+    <>
+      {arrows.map((arrow) => (
+        <Arc
+          key={`${arrow.key}-${arrow.from}`}
+          arrow={arrow}
+          fromHeight={heightOf(arrow.from)}
+          toHeight={heightOf(arrow.to)}
+          reducedMotion={reducedMotion}
+        />
+      ))}
+    </>
+  );
+}

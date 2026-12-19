@@ -21,6 +21,8 @@ export const routeLoaders = {
   login: () => import('../features/auth/LoginScreen.js'),
   passwordReset: () => import('../features/auth/PasswordResetScreen.js'),
   profile: () => import('../features/auth/ProfileScreen.js'),
+  conquest: () => import('../features/conquest/ConquestScreen.js'),
+  conquestOnline: () => import('../features/conquest/online/OnlineScreen.js'),
 };
 
 export type RouteName = keyof typeof routeLoaders;
@@ -38,6 +40,8 @@ export const screens = {
   LoginScreen: lazy(routeLoaders.login),
   PasswordResetScreen: lazy(routeLoaders.passwordReset),
   ProfileScreen: lazy(routeLoaders.profile),
+  ConquestScreen: lazy(routeLoaders.conquest),
+  ConquestOnlineScreen: lazy(routeLoaders.conquestOnline),
 };
 
 export function prefetchRoute(name: RouteName) {

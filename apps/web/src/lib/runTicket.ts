@@ -21,7 +21,7 @@ export type RunTicketResult =
 const LOCAL_ONLY: RunTicketResult = { ticket: null, error: null };
 
 // Guests get an anonymous session so their seed is server-issued too; offline games keep a local seed.
-async function ensureSession(): Promise<boolean> {
+export async function ensureSession(): Promise<boolean> {
   const { data: session } = await authClient.getSession();
   if (session) return true;
   const { data, error } = await authClient.signIn.anonymous();

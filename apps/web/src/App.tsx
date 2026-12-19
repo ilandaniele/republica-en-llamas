@@ -22,6 +22,8 @@ const {
   LoginScreen,
   PasswordResetScreen,
   ProfileScreen,
+  ConquestScreen,
+  ConquestOnlineScreen,
 } = screens;
 
 function LoadingSpinner() {
@@ -112,6 +114,8 @@ export default function App() {
               <Route path="/login" element={<LoginScreen />} />
               <Route path="/reset-password" element={<PasswordResetScreen />} />
               <Route path="/profile" element={<ProfileScreen />} />
+              <Route path="/conquista" element={<ConquestScreen />} />
+              <Route path="/conquista/online" element={<ConquestOnlineScreen />} />
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
           </Suspense>

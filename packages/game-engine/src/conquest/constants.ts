@@ -1,0 +1,151 @@
+import { ELECTION_DISTRICTS } from '../electionNight.js';
+import type { ConquestOffice, ConquestPartyId } from './types.js';
+
+export type AiPartyId = Exclude<ConquestPartyId, 'player'>;
+
+export const AI_PARTIES: readonly AiPartyId[] = [
+  'libertarios',
+  'pj',
+  'ucr',
+  'pro',
+  'izquierda',
+  'provinciales',
+];
+export const CONQUEST_PARTIES: readonly ConquestPartyId[] = [...AI_PARTIES, 'player'];
+
+export const PARTY_COLORS: Record<AiPartyId, string> = {
+  libertarios: '#8b5cf6',
+  pj: '#3b82f6',
+  ucr: '#e5484d',
+  pro: '#facc15',
+  izquierda: '#9f1239',
+  provinciales: '#22c55e',
+};
+
+export const PLAYER_PARTY_COLORS = ['#f97316', '#14b8a6', '#ec4899', '#a3e635', '#e2e8f0'] as const;
+
+export const CAPITAL = '02';
+export const CONQUEST_PROVINCE_IDS: readonly string[] = ELECTION_DISTRICTS.map(([id]) => id);
+
+const SHORT_NAMES: Record<string, string> = { '02': 'CABA', '94': 'Tierra del Fuego' };
+
+export function conquestProvinceName(id: string): string {
+  return SHORT_NAMES[id] ?? ELECTION_DISTRICTS.find(([districtId]) => districtId === id)?.[1] ?? id;
+}
+
+export const BASE_SUPPORT: Record<ConquestPartyId, number> = {
+  libertarios: 24,
+  pj: 25,
+  ucr: 14,
+  pro: 14,
+  izquierda: 8,
+  provinciales: 15,
+  player: 0,
+};
+
+// Fictional regional strongholds for the game map; not electoral data.
+export const STRONGHOLDS: Record<string, AiPartyId> = {
+  '02': 'pro',
+  '06': 'pj',
+  '10': 'pj',
+  '14': 'libertarios',
+  '18': 'ucr',
+  '22': 'pj',
+  '26': 'provinciales',
+  '30': 'pro',
+  '34': 'pj',
+  '38': 'ucr',
+  '42': 'pj',
+  '46': 'pj',
+  '50': 'ucr',
+  '54': 'provinciales',
+  '58': 'provinciales',
+  '62': 'provinciales',
+  '66': 'provinciales',
+  '70': 'provinciales',
+  '74': 'pj',
+  '78': 'izquierda',
+  '82': 'ucr',
+  '86': 'pj',
+  '90': 'pj',
+  '94': 'libertarios',
+};
+
+export const BORDER_PROVINCES: readonly string[] = ['34', '38', '50', '54', '58', '66', '78', '94'];
+
+export const OFFICE_LADDER: readonly ConquestOffice[] = [
+  'civilian',
+  'concejal',
+  'intendente',
+  'diputado',
+  'gobernador',
+  'presidente',
+];
+
+export const OFFICE_POINTS: Record<ConquestOffice, number> = {
+  civilian: 0,
+  concejal: 1,
+  intendente: 2,
+  diputado: 3,
+  gobernador: 5,
+  presidente: 10,
+};
+
+export const RENOWN_REQUIRED: Record<ConquestOffice, number> = {
+  civilian: 0,
+  concejal: 5,
+  intendente: 18,
+  diputado: 32,
+  gobernador: 45,
+  presidente: 60,
+};
+
+/** Renown above an office's requirement needed to carry an established party's full vote. */
+export const NOMINATION_MARGIN = 30;
+
+/** Support the player's party loses each turn in office: governing wears you down. */
+export const OFFICE_WEAR = 1;
+
+/** Minimum vote share for proportional seats; plurality offices use 0. */
+export const SEAT_THRESHOLD: Partial<Record<ConquestOffice, number>> = { concejal: 10, diputado: 18 };
+
+/** Security lost each turn from public exposure in office. */
+export const EXPOSURE: Record<ConquestOffice, number> = {
+  civilian: 0,
+  concejal: 0,
+  intendente: 1,
+  diputado: 1,
+  gobernador: 2,
+  presidente: 3,
+};
+
+export const CONQUEST_DEFAULTS = {
+  turnLimit: 40,
+  electionEvery: 4,
+  actionPoints: 2,
+  funds: 40,
+  security: 50,
+} as const;
+
+export const COSTS = {
+  foundParty: 30,
+  alliance: 20,
+  campaign: 10,
+  security: 20,
+  train: 10,
+  supplies: 15,
+} as const;
+
+export const MAX_ALLIES = 2;
+export const SECURITY_HIRE_GAIN = 25;
+export const ASSASSINATION_THRESHOLD = 15;
+export const ASSASSINATION_CHANCE = 0.6;
+export const TROOPS_PER_TRAINING = 3;
+export const SUPPLIES_PER_DEVELOPMENT = 20;
+export const SUPPLIES_PER_BATTLE = 5;
+export const MAX_BATTLE_CLASHES = 6;
+export const MAX_HOSTILE_TROOPS = 12;
+export const REBELLION_UNREST = 45;
+export const COUP_UNREST = 55;
+/** In war mode the whole country runs hotter. */
+export const WAR_UNREST_PRESSURE = 15;

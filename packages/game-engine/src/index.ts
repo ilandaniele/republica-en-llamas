@@ -165,3 +165,4 @@ export {
   MAX_RANKED_RUN_DECISIONS,
 } from './runValidation.js';
 export { canonicalPresident, isPresidentId, PRESIDENT_IDS, PRESIDENT_LABELS } from './presidents.js';
+export * from './conquest/index.js';

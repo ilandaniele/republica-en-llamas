@@ -1,0 +1,93 @@
+import { clamp } from '../utils.js';
+import {
+  AI_PARTIES,
+  CONQUEST_DEFAULTS,
+  EXPOSURE,
+  OFFICE_LADDER,
+  OFFICE_POINTS,
+  OFFICE_WEAR,
+  WAR_UNREST_PRESSURE,
+} from './constants.js';
+import { holdElections, isElectionTurn } from './elections.js';
+import { drawConquestEvent } from './events.js';
+import { rollBetween, shiftSupport, stepRng } from './support.js';
+import { checkUprising, runHostileForces, settleResistance } from './war.js';
+import type { ConquestProvince, ConquestState } from './types.js';
+
+/** Points earned this turn: only while holding office; founding your own party pays 50% more. */
+export function turnPoints(state: ConquestState): number {
+  const { status, office, party } = state.player;
+  if (status !== 'active') return 0;
+  const points = OFFICE_POINTS[office];
+  return party === 'player' ? points + Math.floor(points / 2) : points;
+}
+
+export function payOffice(state: ConquestState): ConquestState {
+  const { player } = state;
+  const inOffice = player.status === 'active' && player.office !== 'civilian';
+  const rank = OFFICE_LADDER.indexOf(player.office);
+  return {
+    ...state,
+    score: state.score + turnPoints(state),
+    player: {
+      ...player,
+      funds: player.funds + (inOffice ? rank * 2 : 0),
+      renown: clamp(player.renown + (inOffice ? 1 : 0), 0, 100),
+      security: Math.max(0, player.security - EXPOSURE[player.office]),
+    },
+  };
+}
+
+/** Governing wears the player's party down: locally, or everywhere once president. */
+export function wearOffice(state: ConquestState): ConquestState {
+  const { status, office, party, home } = state.player;
+  if (status !== 'active' || office === 'civilian' || !party) return state;
+  const worn = office === 'presidente' ? Object.keys(state.provinces) : [home];
+  const provinces = { ...state.provinces };
+  for (const id of worn) {
+    provinces[id] = { ...provinces[id]!, support: shiftSupport(provinces[id]!.support, party, -OFFICE_WEAR) };
+  }
+  return { ...state, provinces };
+}
+
+function driftProvince(province: ConquestProvince, rng: () => number, pressure: number): ConquestProvince {
+  const target = province.baseUnrest + pressure;
+  const unrest = clamp(province.unrest + (target - province.unrest) * 0.1 + rollBetween(rng, -3, 4), 0, 100);
+  const party = AI_PARTIES[Math.floor(rng() * AI_PARTIES.length)]!;
+  let support = shiftSupport(province.support, party, rollBetween(rng, -1, 2));
+  if (unrest > 60) support = shiftSupport(support, province.governor, -1);
+  return { ...province, unrest, support };
+}
+
+export function drift(state: ConquestState): ConquestState {
+  const [rng, next] = stepRng(state);
+  const provinces = Object.fromEntries(
+    Object.keys(state.provinces)
+      .sort()
+      .map((id) => [id, driftProvince(state.provinces[id]!, rng, state.warMode ? WAR_UNREST_PRESSURE : 0)]),
+  );
+  return { ...next, provinces };
+}
+
+function finishIfDone(state: ConquestState): ConquestState {
+  if (state.isOver || state.turn <= state.turnLimit) return state;
+  const status =
+    state.player.status === 'active' || state.player.status === 'resistance'
+      ? 'finished'
+      : state.player.status;
+  return { ...state, turn: state.turnLimit, isOver: true, player: { ...state.player, status } };
+}
+
+/**
+ * Closes the turn: scoring and pay, provincial drift, hostile forces, elections,
+ * uprising and resistance checks, then the next event card. Requires the pending event resolved.
+ */
+export function endConquestTurn(state: ConquestState): ConquestState {
+  if (state.isOver || state.pendingEvent) return state;
+  let next = drift(wearOffice(payOffice(state)));
+  if (next.warMode) next = checkUprising(runHostileForces(next));
+  next = { ...next, turn: next.turn + 1, actionPoints: CONQUEST_DEFAULTS.actionPoints };
+  if (isElectionTurn(next)) next = holdElections(next);
+  next = finishIfDone(settleResistance(next));
+  return next.isOver ? next : drawConquestEvent(next);
+}
