@@ -1,0 +1,514 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import type { Auth } from '../auth.js';
+import { ConquestRoom, ROOM_USER_HEADER } from '../conquest/ConquestRoom.js';
+import { ROOM_CODE_LENGTH, ROOM_LIMITS, isRoomCode, newRoomCode } from '../conquest/limits.js';
+import { advanceOnDeadline, applyRoomCommand } from '../conquest/room.js';
+import { cleanName, parseCreateRoom, parseRoomCommand, parseSocketCommand } from '../conquest/schema.js';
+import { RoomError } from '../conquest/types.js';
+import type { RoomCommand, RoomRecord } from '../conquest/types.js';
+import type { RoomView } from '../conquest/view.js';
+import { roomView } from '../conquest/view.js';
+import type { RouteContext } from '../context.js';
+import type { Env } from '../env.js';
+import { errorResponse } from '../http.js';
+import { conquestRooms } from '../routes/conquestRooms.js';
+import { createTestDb } from './d1.js';
+
+const WEB_URL = 'https://game.test';
+const CODE = 'ABCDEFGHJK';
+const HOME = '50';
+
+let now = 1_000_000;
+const clock = (seed = 42) => ({ now, seed });
+
+function run(room: RoomRecord | null, userId: string, command: RoomCommand, seed?: number): RoomRecord {
+  const next = applyRoomCommand(room, userId, command, clock(seed));
+  if (!next) throw new Error('room closed');
+  return next;
+}
+
+function expectRoomError(action: () => unknown, code: string) {
+  try {
+    action();
+  } catch (error) {
+    expect(error).toBeInstanceOf(RoomError);
+    expect((error as RoomError).code).toBe(code);
+    return;
+  }
+  throw new Error(`Expected ${code}`);
+}
+
+function lobbyOf(...users: string[]): RoomRecord {
+  let room = run(null, users[0]!, {
+    type: 'create',
+    code: CODE,
+    name: 'Host',
+    maxPlayers: 3,
+    turnSeconds: 60,
+    turnLimit: 8,
+  });
+  for (const user of users.slice(1)) room = run(room, user, { type: 'join', name: user });
+  return room;
+}
+
+function startedRoom(): RoomRecord {
+  let room = lobbyOf('alice', 'bob');
+  room = run(room, 'bob', { type: 'lobby', ready: true, home: HOME });
+  return run(room, 'alice', { type: 'start' });
+}
+
+describe('room codes and schema', () => {
+  it('issues unguessable codes from a look-alike-free alphabet', () => {
+    const codes = new Set(Array.from({ length: 200 }, newRoomCode));
+    expect(codes.size).toBe(200);
+    for (const code of codes) expect(isRoomCode(code)).toBe(true);
+    expect(newRoomCode()).toHaveLength(ROOM_CODE_LENGTH);
+    for (const bad of ['abcdefghjk', 'ABCDEFGHJ', 'ABCDEFGHJ0', 'ABCDEFGHJKL', 42, '../ABCDEFG'])
+      expect(isRoomCode(bad)).toBe(false);
+  });
+
+  it('cleans display names', () => {
+    expect(cleanName('  Rocío\u0000 ​ Benítez  ')).toBe('Rocío Benítez');
+    expect(cleanName('x'.repeat(50))).toHaveLength(ROOM_LIMITS.nameLength);
+    expect(cleanName('\u0007')).toBeNull();
+    expect(cleanName(12)).toBeNull();
+  });
+
+  it('validates create options and lobby changes', () => {
+    expect(parseCreateRoom({ name: 'Ana' })).toEqual({
+      name: 'Ana',
+      maxPlayers: 6,
+      turnSeconds: 120,
+      turnLimit: 20,
+    });
+    for (const body of [
+      { name: 'Ana', maxPlayers: 7 },
+      { name: 'Ana', maxPlayers: 1 },
+      { name: 'Ana', turnSeconds: 5 },
+      { name: 'Ana', turnLimit: 2.5 },
+      { name: '' },
+      [],
+    ])
+      expect(parseCreateRoom(body)).toBeNull();
+    expect(parseRoomCommand('lobby', { party: 'pj', ready: true, userId: 'evil' })).toEqual({
+      type: 'lobby',
+      party: 'pj',
+      ready: true,
+    });
+    expect(parseRoomCommand('lobby', {})).toBeNull();
+    expect(parseRoomCommand('lobby', { party: 'player' })).toBeNull();
+    expect(parseRoomCommand('lobby', { home: '99' })).toBeNull();
+    expect(parseRoomCommand('plan', { actions: [{ type: 'train_troops', province: HOME }] })).toBeNull();
+  });
+
+  it('accepts only in-game commands over the socket', () => {
+    expect(parseSocketCommand('{"type":"end_turn"}')).toEqual({ type: 'end_turn' });
+    expect(parseSocketCommand(JSON.stringify({ type: 'plan', actions: [{ type: 'fundraise' }] }))).toEqual({
+      type: 'plan',
+      actions: [{ type: 'fundraise' }],
+    });
+    for (const raw of ['{"type":"start"}', '{"type":"leave"}', '{"type":"join","name":"x"}', 'nope', '[]'])
+      expect(parseSocketCommand(raw)).toBeNull();
+  });
+});
+
+describe('room lobby', () => {
+  it('seats joiners with free parties and caps the room', () => {
+    const room = lobbyOf('alice', 'bob', 'carol');
+    expect(room.members.map((member) => [member.seat, member.party])).toEqual([
+      ['s1', 'libertarios'],
+      ['s2', 'pj'],
+      ['s3', 'ucr'],
+    ]);
+    expect(run(room, 'bob', { type: 'join', name: 'again' })).toBe(room);
+    expectRoomError(() => run(room, 'dave', { type: 'join', name: 'Dave' }), 'room_full');
+    expectRoomError(() => applyRoomCommand(null, 'x', { type: 'get' }, clock()), 'room_not_found');
+    expectRoomError(
+      () =>
+        run(room, 'x', {
+          type: 'create',
+          code: CODE,
+          name: 'x',
+          maxPlayers: 2,
+          turnSeconds: 60,
+          turnLimit: 8,
+        }),
+      'room_exists',
+    );
+  });
+
+  it('keeps parties unique and only lets the host start once everyone is ready', () => {
+    let room = lobbyOf('alice', 'bob');
+    expectRoomError(() => run(room, 'bob', { type: 'lobby', party: 'libertarios' }), 'party_taken');
+    expectRoomError(() => run(room, 'mallory', { type: 'lobby', ready: true }), 'not_member');
+    expectRoomError(() => run(room, 'bob', { type: 'start' }), 'not_host');
+    expectRoomError(() => run(room, 'alice', { type: 'start' }), 'not_ready');
+    expectRoomError(() => run(lobbyOf('alice'), 'alice', { type: 'start' }), 'too_few_players');
+    room = run(room, 'bob', { type: 'lobby', ready: true, party: 'pro', home: HOME });
+    room = run(room, 'alice', { type: 'start' }, 7);
+    expect(room.status).toBe('playing');
+    expect(room.deadline).toBe(now + 60_000);
+    expect(room.match!.seats.map((seat) => seat.career.party)).toEqual(['libertarios', 'pro']);
+    expectRoomError(() => run(room, 'carol', { type: 'join', name: 'Carol' }), 'game_started');
+  });
+
+  it('hands the host over when the host leaves and closes an empty lobby', () => {
+    const room = run(lobbyOf('alice', 'bob'), 'alice', { type: 'leave' });
+    expect(room.host).toBe('s2');
+    expect(applyRoomCommand(room, 'bob', { type: 'leave' }, clock())).toBeNull();
+  });
+});
+
+describe('room turns', () => {
+  it('rejects invalid plans with the engine reason', () => {
+    const room = startedRoom();
+    expectRoomError(
+      () => run(room, 'alice', { type: 'plan', actions: [{ type: 'campaign', province: '02' }] }),
+      'plan:needs_candidacy',
+    );
+    expectRoomError(
+      () => run(room, 'bob', { type: 'plan', actions: [{ type: 'alliance', party: 'libertarios' }] }),
+      'plan:party_taken',
+    );
+  });
+
+  it('waits for every active seat, then resolves the round once', () => {
+    let room = startedRoom();
+    room = run(room, 'alice', { type: 'plan', actions: [{ type: 'fundraise' }] });
+    room = run(room, 'alice', { type: 'end_turn' });
+    expect(room.match!.turn).toBe(1);
+    expect(room.submitted).toEqual(['s1']);
+    expectRoomError(() => run(room, 'alice', { type: 'end_turn' }), 'already_submitted');
+    now += 5_000;
+    room = run(room, 'bob', { type: 'end_turn', actions: [{ type: 'militate', province: HOME }] });
+    expect(room.match!.turn).toBe(2);
+    expect(room.submitted).toEqual([]);
+    expect(room.plans).toEqual({});
+    expect(room.deadline).toBe(now + 60_000);
+    expect(room.match!.seats[0]!.career.funds).toBeGreaterThan(40);
+  });
+
+  it('auto-passes seats that miss the timer', () => {
+    let room = run(startedRoom(), 'alice', { type: 'end_turn', actions: [{ type: 'fundraise' }] });
+    expect(advanceOnDeadline(room, room.deadline! - 1)).toBe(room);
+    room = advanceOnDeadline(room, room.deadline!);
+    expect(room.match!.turn).toBe(2);
+    expect(room.match!.seats[1]!.idleRounds).toBe(1);
+  });
+
+  it('lets a player leave mid-game without blocking the round', () => {
+    let room = run(startedRoom(), 'alice', { type: 'end_turn' });
+    room = run(room, 'bob', { type: 'leave' });
+    expect(room.match!.seats[1]!.left).toBe(true);
+    expect(room.match!.turn).toBe(2);
+    expect(room.members).toHaveLength(2);
+  });
+
+  it('finishes at the turn limit', () => {
+    let room = startedRoom();
+    while (room.status === 'playing') room = advanceOnDeadline(room, room.deadline!);
+    expect(room.status).toBe('finished');
+    expect(room.deadline).toBeNull();
+    expect(room.match!.isOver).toBe(true);
+  });
+});
+
+describe('roomView', () => {
+  it('hides user ids, the seed and other seats’ plans', () => {
+    let room = startedRoom();
+    room = run(room, 'alice', { type: 'plan', actions: [{ type: 'fundraise' }] });
+    room = run(room, 'bob', { type: 'plan', actions: [{ type: 'hire_security' }] });
+    const view = roomView(room, 'bob', new Set(['alice']), now);
+    const raw = JSON.stringify(view);
+    expect(raw).not.toContain('alice');
+    expect(view.match!.seed).toBe(0);
+    expect(view.plan).toEqual([{ type: 'hire_security' }]);
+    expect(view.you).toBe('s2');
+    expect(view.members.map((member) => member.online)).toEqual([true, false]);
+  });
+});
+
+class FakeSocket {
+  sent: unknown[] = [];
+  readyState = 1;
+  closed: { code: number; reason: string } | null = null;
+  private attachment: unknown = null;
+  send(message: string) {
+    this.sent.push(JSON.parse(message));
+  }
+  close(code: number, reason: string) {
+    this.readyState = 3;
+    this.closed = { code, reason };
+  }
+  serializeAttachment(value: unknown) {
+    this.attachment = structuredClone(value);
+  }
+  deserializeAttachment() {
+    return this.attachment;
+  }
+  lastRoom(): RoomView {
+    const last = [...this.sent].reverse().find((message) => (message as { type: string }).type === 'room');
+    return (last as { room: RoomView }).room;
+  }
+}
+
+function fakeRoomObject() {
+  const store = new Map<string, unknown>();
+  const sockets: { ws: FakeSocket; tags: string[] }[] = [];
+  let alarm: number | null = null;
+  const state = {
+    storage: {
+      get: async (key: string) => structuredClone(store.get(key)),
+      put: async (key: string, value: unknown) => void store.set(key, structuredClone(value)),
+      deleteAll: async () => store.clear(),
+      setAlarm: async (time: number) => void (alarm = time),
+      deleteAlarm: async () => void (alarm = null),
+    },
+    acceptWebSocket: (ws: FakeSocket, tags: string[]) => sockets.push({ ws, tags }),
+    getWebSockets: (tag?: string) =>
+      sockets
+        .filter((entry) => entry.ws.readyState !== 3 && (!tag || entry.tags.includes(tag)))
+        .map((entry) => entry.ws),
+    setWebSocketAutoResponse: () => {},
+  };
+  const room = new ConquestRoom(state as unknown as DurableObjectState, {} as Env);
+  const command = async (userId: string, command: RoomCommand) => {
+    const response = await room.fetch(
+      new Request('https://conquest-room/command', {
+        method: 'POST',
+        body: JSON.stringify({ userId, command }),
+      }),
+    );
+    return { status: response.status, body: (await response.json()) as RoomView & { error?: string } };
+  };
+  const attach = (userId: string) => {
+    const ws = new FakeSocket();
+    ws.serializeAttachment({ userId, windowStart: Date.now(), count: 0 });
+    sockets.push({ ws, tags: [userId] });
+    return ws;
+  };
+  const message = (ws: FakeSocket, body: unknown) =>
+    room.webSocketMessage(ws as unknown as WebSocket, typeof body === 'string' ? body : JSON.stringify(body));
+  return { room, store, sockets, command, attach, message, alarm: () => alarm };
+}
+
+describe('ConquestRoom durable object', () => {
+  beforeEach(() => {
+    vi.stubGlobal('WebSocketRequestResponsePair', class {});
+  });
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.useRealTimers();
+  });
+
+  async function startedObject() {
+    const object = fakeRoomObject();
+    await object.command('alice', {
+      type: 'create',
+      code: CODE,
+      name: 'Alice',
+      maxPlayers: 4,
+      turnSeconds: 60,
+      turnLimit: 8,
+    });
+    await object.command('bob', { type: 'join', name: 'Bob' });
+    await object.command('bob', { type: 'lobby', ready: true });
+    const alice = object.attach('alice');
+    const bob = object.attach('bob');
+    await object.command('alice', { type: 'start' });
+    return { ...object, alice, bob };
+  }
+
+  it('stores the room, answers members only and schedules the lobby cleanup', async () => {
+    const object = fakeRoomObject();
+    const created = await object.command('alice', {
+      type: 'create',
+      code: CODE,
+      name: 'Alice',
+      maxPlayers: 2,
+      turnSeconds: 60,
+      turnLimit: 8,
+    });
+    expect(created.status).toBe(200);
+    expect(created.body.code).toBe(CODE);
+    expect(object.alarm()).toBeGreaterThan(Date.now());
+    expect((await object.command('mallory', { type: 'get' })).status).toBe(403);
+    expect(
+      (
+        await object.command('alice', {
+          type: 'create',
+          code: CODE,
+          name: 'x',
+          maxPlayers: 2,
+          turnSeconds: 60,
+          turnLimit: 8,
+        })
+      ).status,
+    ).toBe(409);
+  });
+
+  it('pushes every member their own view and sets the turn alarm', async () => {
+    const { alice, bob, alarm } = await startedObject();
+    expect(alice.lastRoom().you).toBe('s1');
+    expect(bob.lastRoom().you).toBe('s2');
+    expect(bob.lastRoom().status).toBe('playing');
+    expect(alarm()).toBe(bob.lastRoom().deadline);
+  });
+
+  it('runs plans and end of turn over the socket and resolves the round', async () => {
+    const { alice, bob, message } = await startedObject();
+    await message(alice, { type: 'plan', actions: [{ type: 'fundraise' }] });
+    expect(alice.lastRoom().plan).toEqual([{ type: 'fundraise' }]);
+    expect(bob.lastRoom().plan).toEqual([]);
+    await message(alice, { type: 'end_turn' });
+    expect(bob.lastRoom().members[0]!.submitted).toBe(true);
+    await message(bob, { type: 'end_turn', actions: [] });
+    expect(alice.lastRoom().match!.turn).toBe(2);
+    await message(bob, { type: 'plan', actions: [{ type: 'campaign', province: '02' }] });
+    expect(bob.sent.at(-1)).toEqual({ type: 'error', error: 'plan:needs_candidacy' });
+    await message(bob, { type: 'start' });
+    expect(bob.sent.at(-1)).toEqual({ type: 'error', error: 'bad_message' });
+  });
+
+  it('closes oversized messages and throttles floods', async () => {
+    const { alice, bob, message } = await startedObject();
+    await message(alice, 'x'.repeat(ROOM_LIMITS.messageBytes + 1));
+    expect(alice.closed?.reason).toBe('message_too_large');
+    for (let i = 0; i < ROOM_LIMITS.messagesPerWindow + 1; i++) await message(bob, { type: 'get' });
+    expect(bob.sent.at(-1)).toEqual({ type: 'error', error: 'rate_limited' });
+    for (let i = 0; i < ROOM_LIMITS.messagesPerWindow * 2; i++) await message(bob, { type: 'get' });
+    expect(bob.closed?.reason).toBe('rate_limited');
+  });
+
+  it('refuses sockets for strangers and missing rooms before upgrading', async () => {
+    const object = fakeRoomObject();
+    const socket = (user: string) =>
+      object.room.fetch(
+        new Request('https://conquest-room/ws', {
+          headers: { Upgrade: 'websocket', [ROOM_USER_HEADER]: user },
+        }),
+      );
+    expect((await socket('alice')).status).toBe(404);
+    await object.command('alice', {
+      type: 'create',
+      code: CODE,
+      name: 'Alice',
+      maxPlayers: 2,
+      turnSeconds: 60,
+      turnLimit: 8,
+    });
+    expect((await socket('mallory')).status).toBe(403);
+  });
+
+  it('auto-passes on the turn alarm and deletes stale lobbies', async () => {
+    vi.useFakeTimers();
+    const { room, alice } = await startedObject();
+    vi.setSystemTime(alice.lastRoom().deadline!);
+    await room.alarm();
+    expect(alice.lastRoom().match!.turn).toBe(2);
+
+    const lobby = fakeRoomObject();
+    await lobby.command('alice', {
+      type: 'create',
+      code: CODE,
+      name: 'Alice',
+      maxPlayers: 2,
+      turnSeconds: 60,
+      turnLimit: 8,
+    });
+    const socket = lobby.attach('alice');
+    vi.setSystemTime(Date.now() + ROOM_LIMITS.lobbyTtlMs);
+    await lobby.room.alarm();
+    expect(lobby.store.size).toBe(0);
+    expect(socket.closed?.reason).toBe('room_closed');
+  });
+});
+
+describe('conquest room routes', () => {
+  let env: Env;
+  let forwarded: Request[];
+  const objects = new Map<string, ReturnType<typeof fakeRoomObject>>();
+
+  beforeEach(() => {
+    vi.stubGlobal('WebSocketRequestResponsePair', class {});
+    forwarded = [];
+    objects.clear();
+    const namespace = {
+      idFromName: (name: string) => ({ name }),
+      get: (id: { name: string }) => ({
+        fetch: async (input: string, init?: RequestInit) => {
+          const request = new Request(input, init);
+          forwarded.push(request.clone());
+          if (new URL(request.url).pathname === '/ws') return new Response('upgraded');
+          if (!objects.has(id.name)) objects.set(id.name, fakeRoomObject());
+          return objects.get(id.name)!.room.fetch(request);
+        },
+      }),
+    };
+    env = {
+      DB: createTestDb(),
+      ASSETS: {} as Fetcher,
+      BETTER_AUTH_SECRET: 'test-secret-with-enough-entropy-0123456789abcdef',
+      WEB_URL,
+      CONQUEST_ROOMS: namespace as unknown as DurableObjectNamespace,
+    };
+  });
+  afterEach(() => vi.unstubAllGlobals());
+
+  function call(path: string, user: string | null, init: RequestInit = {}) {
+    const request = new Request(`${WEB_URL}/api/conquest/rooms${path}`, {
+      ...init,
+      headers: { 'content-type': 'application/json', origin: WEB_URL, ...init.headers },
+    });
+    const session = user ? { user: { id: user, isAnonymous: true } } : null;
+    const auth = { api: { getSession: async () => session } } as unknown as Auth;
+    const ctx: RouteContext = { env, request, url: new URL(request.url), auth };
+    return conquestRooms(ctx).catch(errorResponse);
+  }
+
+  const post = (path: string, user: string | null, body: unknown) =>
+    call(path, user, { method: 'POST', body: JSON.stringify(body) });
+
+  it('creates a room for a guest session and joins by code', async () => {
+    expect((await post('', null, { name: 'Ana' })).status).toBe(401);
+    const created = await post('', 'guest-1', { name: 'Ana', maxPlayers: 2 });
+    expect(created.status).toBe(200);
+    const { code } = (await created.json()) as RoomView;
+    expect(isRoomCode(code)).toBe(true);
+    const joined = await post(`/${code}/join`, 'guest-2', { name: 'Beto' });
+    expect(((await joined.json()) as RoomView).you).toBe('s2');
+    expect((await call(`/${code}`, 'guest-2')).status).toBe(200);
+    expect((await call(`/${code}`, 'guest-3')).status).toBe(403);
+  });
+
+  it('never lets the body pick the acting user', async () => {
+    const { code } = (await (await post('', 'host', { name: 'Ana' })).json()) as RoomView;
+    await post(`/${code}/lobby`, 'host', { party: 'pro', userId: 'someone-else' });
+    const body = (await forwarded.at(-1)!.json()) as { userId: string; command: RoomCommand };
+    expect(body).toEqual({ userId: 'host', command: { type: 'lobby', party: 'pro' } });
+  });
+
+  it('rejects unknown paths, bad codes and malformed bodies', async () => {
+    expect((await call('/not-a-code', 'u')).status).toBe(404);
+    expect((await call(`/${CODE}/extra/path`, 'u')).status).toBe(404);
+    expect((await post(`/${CODE}/explode`, 'u', {})).status).toBe(404);
+    expect((await post(`/${CODE}/actions`, 'u', { actions: 'all' })).status).toBe(400);
+    expect((await post('', 'u', { name: 'Ana', maxPlayers: 99 })).status).toBe(400);
+    expect((await post(`/${CODE}/join`, 'u', { name: 'Ana' })).status).toBe(404);
+  });
+
+  it('rate limits room creation per user', async () => {
+    for (let i = 0; i < 5; i++) expect((await post('', 'spammer', { name: 'Ana' })).status).toBe(200);
+    expect((await post('', 'spammer', { name: 'Ana' })).status).toBe(429);
+  });
+
+  it('checks the origin on socket upgrades and overwrites a spoofed user header', async () => {
+    const ws = (headers: Record<string, string>) => call(`/${CODE}/ws`, 'alice', { headers });
+    expect((await ws({ origin: 'https://evil.test', upgrade: 'websocket' })).status).toBe(403);
+    expect((await ws({ upgrade: 'websocket', origin: '' })).status).toBe(403);
+    expect((await ws({})).status).toBe(426);
+    const response = await ws({ upgrade: 'websocket', [ROOM_USER_HEADER]: 'bob' });
+    expect(await response.text()).toBe('upgraded');
+    expect(forwarded.at(-1)!.headers.get(ROOM_USER_HEADER)).toBe('alice');
+  });
+});
