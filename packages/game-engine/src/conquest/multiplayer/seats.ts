@@ -1,6 +1,6 @@
 import { CONQUEST_DEFAULTS } from '../constants.js';
 import type { AiPartyId } from '../constants.js';
-import type { ConquestState } from '../types.js';
+import type { ConquestLogEntry, ConquestProvince, ConquestState, PlayerParty } from '../types.js';
 import { MATCH_ACTIONS_PER_ROUND, MATCH_LOG_LIMIT } from './constants.js';
 import type { ConquestMatch, ConquestMatchLogEntry, ConquestSeat } from './types.js';
 
@@ -8,12 +8,38 @@ export function findSeat(match: ConquestMatch, seatId: string): ConquestSeat | u
   return match.seats.find((seat) => seat.id === seatId);
 }
 
+/** Still in the race: not gone and either free or fighting on in the resistance. */
 export function isSeatActive(seat: ConquestSeat): boolean {
-  return !seat.left && seat.career.status === 'active';
+  return !seat.left && (seat.career.status === 'active' || seat.career.status === 'resistance');
 }
 
 export function takenParties(match: ConquestMatch): AiPartyId[] {
   return match.seats.map((seat) => seat.career.party);
+}
+
+/** Names and colours of lobby-founded parties, keyed by the slot each one replaced. */
+export function customParties(match: ConquestMatch): Partial<Record<AiPartyId, PlayerParty>> {
+  return Object.fromEntries(
+    match.seats.flatMap((seat) => (seat.founded ? [[seat.career.party, seat.founded]] : [])),
+  );
+}
+
+/** Recent battles in the solo log shape, so the solo war overlay can draw them. */
+function battleLog(match: ConquestMatch): ConquestLogEntry[] {
+  return match.log.flatMap((entry) =>
+    entry.kind === 'battle'
+      ? [
+          {
+            turn: entry.turn,
+            kind: 'battle' as const,
+            from: entry.from,
+            to: entry.to,
+            attacker: entry.attacker.force,
+            won: entry.won,
+          },
+        ]
+      : [],
+  );
 }
 
 /**
@@ -34,14 +60,15 @@ export function seatView(
     turn: match.turn,
     turnLimit: match.turnLimit,
     electionEvery: match.electionEvery,
-    warMode: false,
+    warMode: !!match.war,
     actionPoints: Math.min(actionPoints, CONQUEST_DEFAULTS.actionPoints),
     score: seat.score,
     provinces: match.provinces,
     player: seat.career,
     playerParty: null,
+    customParties: customParties(match),
     pendingEvent: null,
-    log: [],
+    log: battleLog(match),
     isOver: match.isOver,
   };
 }
@@ -60,6 +87,26 @@ export function absorbView(match: ConquestMatch, seatId: string, view: ConquestS
 
 export function absorbWorld(match: ConquestMatch, view: Pick<ConquestState, 'provinces' | 'rngStep'>) {
   return { ...match, provinces: view.provinces, rngStep: view.rngStep };
+}
+
+export function updateSeat(
+  match: ConquestMatch,
+  seatId: string,
+  update: (seat: ConquestSeat) => Partial<ConquestSeat>,
+): ConquestMatch {
+  return {
+    ...match,
+    seats: match.seats.map((seat) => (seat.id === seatId ? { ...seat, ...update(seat) } : seat)),
+  };
+}
+
+export function updateProvince(
+  match: ConquestMatch,
+  id: string,
+  update: (province: ConquestProvince) => Partial<ConquestProvince>,
+): ConquestMatch {
+  const province = match.provinces[id]!;
+  return { ...match, provinces: { ...match.provinces, [id]: { ...province, ...update(province) } } };
 }
 
 export function appendLog(match: ConquestMatch, ...entries: ConquestMatchLogEntry[]): ConquestMatch {

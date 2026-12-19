@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { AI_PARTIES, CONQUEST_PARTY_COLORS, CONQUEST_PROVINCE_IDS } from '@republica/game-engine';
+import { AI_PARTIES, CONQUEST_PROVINCE_IDS } from '@republica/game-engine';
 import type { AiPartyId, ConquestRoomMember, ConquestRoomView } from '@republica/game-engine';
 import { useTransientValue } from '../../../hooks/useTransientValue.js';
 import { BackLink } from '../BackLink.js';
@@ -7,7 +7,11 @@ import { provinceName } from '../labels.js';
 import { LeaveRoomButton } from './LeaveRoomButton.js';
 import { formatRoomCode } from './onlineApi.js';
 import { OnlineNotice } from './OnlineNotice.js';
+import { FoundParty } from './FoundParty.js';
+import type { LobbyUpdate } from './FoundParty.js';
+import { homesClash, identityColor, identityName } from './onlineLabels.js';
 import { useOnlineStore } from './onlineStore.js';
+import { RoomRules } from './RoomRules.js';
 
 const PROVINCES = [...CONQUEST_PROVINCE_IDS].sort((a, b) => provinceName(a).localeCompare(provinceName(b)));
 
@@ -49,17 +53,13 @@ function MemberRow({ member, room }: { member: ConquestRoomMember; room: Conques
   const isHost = member.seat === room.host;
   return (
     <li className="online-member" data-ready={member.ready || isHost} data-online={member.online}>
-      <span
-        className="conquest-swatch"
-        style={{ background: member.party ? CONQUEST_PARTY_COLORS[member.party] : 'transparent' }}
-        aria-hidden="true"
-      />
+      <span className="conquest-swatch" style={{ background: identityColor(member) }} aria-hidden="true" />
       <span className="online-member-name">
         {member.name}{' '}
         {member.seat === room.you && <span className="conquest-muted">{t('conquest.online.you')}</span>}
       </span>
       <span className="online-member-meta">
-        {member.party ? t(`conquest.party.${member.party}`) : ''} · {provinceName(member.home)}
+        {identityName(t, member)} · {provinceName(member.home)}
       </span>
       <span className="online-member-state">
         {isHost
@@ -78,8 +78,7 @@ function MySettings({ room, me }: { room: ConquestRoomView; me: ConquestRoomMemb
   const busy = useOnlineStore((s) => s.busy);
   const taken = new Set(room.members.filter((member) => member !== me).map((member) => member.party));
   const parties = AI_PARTIES.filter((party) => !taken.has(party));
-  const update = (body: { party?: AiPartyId; home?: string; ready?: boolean }) =>
-    void operate({ op: 'lobby', body });
+  const update = (body: LobbyUpdate) => void operate({ op: 'lobby', body });
   return (
     <fieldset className="online-card online-settings" disabled={busy}>
       <label className="conquest-field">
@@ -105,6 +104,7 @@ function MySettings({ room, me }: { room: ConquestRoomView; me: ConquestRoomMemb
           ))}
         </select>
       </label>
+      <FoundParty room={room} me={me} update={update} />
       {me.seat !== room.host && (
         <label className="conquest-toggle">
           <input
@@ -124,7 +124,9 @@ function StartButton({ room }: { room: ConquestRoomView }) {
   const operate = useOnlineStore((s) => s.operate);
   const busy = useOnlineStore((s) => s.busy);
   const canStart =
-    room.members.length >= 2 && room.members.every((member) => member.seat === room.host || member.ready);
+    room.members.length >= 2 &&
+    room.members.every((member) => member.seat === room.host || member.ready) &&
+    !homesClash(room);
   return (
     <div className="online-start">
       <button
@@ -144,7 +146,7 @@ function StartButton({ room }: { room: ConquestRoomView }) {
   );
 }
 
-/** Waiting room: share the code, pick a party colour and a home province, ready up, host starts. */
+/** Waiting room: share the code, set the rules, pick or found a party and a home, ready up, host starts. */
 export function OnlineLobby({ room }: { room: ConquestRoomView }) {
   const { t } = useTranslation();
   const me = room.members.find((member) => member.seat === room.you)!;
@@ -166,6 +168,7 @@ export function OnlineLobby({ room }: { room: ConquestRoomView }) {
           ))}
         </ul>
       </section>
+      <RoomRules room={room} />
       <MySettings room={room} me={me} />
       {room.you === room.host && <StartButton room={room} />}
       <LeaveRoomButton />

@@ -3,11 +3,19 @@ import {
   CAPITAL,
   conquestPlanError,
   createConquestMatch,
+  eventChoiceError,
+  foundedPartyKey,
   isRoundReady,
   leaveConquestMatch,
   resolveConquestRound,
 } from '@republica/game-engine';
-import type { AiPartyId, ConquestMatch, ConquestMatchAction } from '@republica/game-engine';
+import type {
+  AiPartyId,
+  ConquestMatch,
+  ConquestMatchAction,
+  EventChoice,
+  PlayerParty,
+} from '@republica/game-engine';
 import { ROOM_LIMITS } from './limits.js';
 import { RoomError } from './types.js';
 import type { RoomClock, RoomCommand, RoomMember, RoomRecord } from './types.js';
@@ -38,7 +46,15 @@ function freeParty(room: RoomRecord): AiPartyId | null {
 }
 
 function newMember(room: RoomRecord, userId: string, name: string): RoomMember {
-  return { userId, seat: freeSeat(room), name, party: freeParty(room), home: CAPITAL, ready: false };
+  return {
+    userId,
+    seat: freeSeat(room),
+    name,
+    party: freeParty(room),
+    founded: null,
+    home: CAPITAL,
+    ready: false,
+  };
 }
 
 function createRoom(command: Command<'create'>, userId: string, now: number): RoomRecord {
@@ -48,11 +64,14 @@ function createRoom(command: Command<'create'>, userId: string, now: number): Ro
     maxPlayers: command.maxPlayers,
     turnSeconds: command.turnSeconds,
     turnLimit: command.turnLimit,
+    warMode: false,
+    events: false,
     status: 'lobby',
     members: [],
     match: null,
     plans: {},
     submitted: [],
+    choices: {},
     deadline: null,
     updatedAt: now,
   };
@@ -73,13 +92,39 @@ function updateMember(room: RoomRecord, seat: string, update: Partial<RoomMember
   };
 }
 
+/** Host-only room options; changing them asks everyone to confirm Ready again. */
+function setOptions(
+  room: RoomRecord,
+  member: RoomMember,
+  options: Pick<Command<'lobby'>, 'warMode' | 'events'>,
+): RoomRecord {
+  if (options.warMode === undefined && options.events === undefined) return room;
+  if (member.seat !== room.host) throw new RoomError(403, 'not_host');
+  const warMode = options.warMode ?? !!room.warMode;
+  const events = options.events ?? !!room.events;
+  if (warMode === !!room.warMode && events === !!room.events) return room;
+  const members = room.members.map((other) =>
+    other.seat === room.host ? other : { ...other, ready: false },
+  );
+  return { ...room, warMode, events, members };
+}
+
+function assertFoundedFree(room: RoomRecord, member: RoomMember, founded: PlayerParty | null): void {
+  if (!founded) return;
+  const others = room.members.flatMap((other) => (other !== member && other.founded ? [other.founded] : []));
+  if (others.some((other) => foundedPartyKey(other) === foundedPartyKey(founded)))
+    throw new RoomError(409, 'party_name_taken');
+  if (others.some((other) => other.color === founded.color)) throw new RoomError(409, 'color_taken');
+}
+
 function lobby(room: RoomRecord, userId: string, command: Command<'lobby'>): RoomRecord {
   requireStatus(room, 'lobby');
   const member = requireMember(room, userId);
-  const { type: _type, ...update } = command;
+  const { type: _type, warMode: _warMode, events: _events, ...update } = command;
   if (update.party && room.members.some((other) => other !== member && other.party === update.party))
     throw new RoomError(409, 'party_taken');
-  return updateMember(room, member.seat, update);
+  if (update.founded !== undefined) assertFoundedFree(room, member, update.founded);
+  return updateMember(setOptions(room, member, command), member.seat, update);
 }
 
 function start(room: RoomRecord, userId: string, clock: RoomClock): RoomRecord {
@@ -88,15 +133,28 @@ function start(room: RoomRecord, userId: string, clock: RoomClock): RoomRecord {
   if (room.members.length < ROOM_LIMITS.players.min) throw new RoomError(409, 'too_few_players');
   if (room.members.some((member) => member.seat !== room.host && !member.ready))
     throw new RoomError(409, 'not_ready');
-  const seats = room.members.map(({ seat, name, home, party }) => ({ id: seat, name, home, party: party! }));
-  const match = createConquestMatch(clock.seed, { seats, turnLimit: room.turnLimit });
+  const homes = new Set(room.members.map((member) => member.home));
+  if (room.warMode && homes.size !== room.members.length) throw new RoomError(409, 'same_home');
+  const seats = room.members.map(({ seat, name, home, party, founded }) => ({
+    id: seat,
+    name,
+    home,
+    party: party!,
+    founded: founded ?? null,
+  }));
+  const match = createConquestMatch(clock.seed, {
+    seats,
+    turnLimit: room.turnLimit,
+    warMode: !!room.warMode,
+    events: !!room.events,
+  });
   return { ...room, status: 'playing', match, deadline: clock.now + room.turnSeconds * 1000 };
 }
 
 function resolveRound(room: RoomRecord, now: number): RoomRecord {
   const plans = Object.fromEntries(room.submitted.map((seat) => [seat, room.plans[seat] ?? []]));
-  const match = resolveConquestRound(room.match!, plans);
-  return settle({ ...room, match, plans: {}, submitted: [] }, now);
+  const match = resolveConquestRound(room.match!, plans, room.choices ?? {});
+  return settle({ ...room, match, plans: {}, submitted: [], choices: {} }, now);
 }
 
 function settle(room: RoomRecord, now: number): RoomRecord {
@@ -110,8 +168,13 @@ function resolveIfReady(room: RoomRecord, now: number): RoomRecord {
     : settle(room, now);
 }
 
-function checkedPlan(match: ConquestMatch, seat: string, actions: ConquestMatchAction[]) {
-  const error = conquestPlanError(match, seat, actions);
+function checkedPlan(
+  match: ConquestMatch,
+  seat: string,
+  actions: ConquestMatchAction[],
+  choice: EventChoice | undefined,
+) {
+  const error = conquestPlanError(match, seat, actions, choice);
   if (error) throw new RoomError(422, `plan:${error.error}`);
   return actions;
 }
@@ -120,8 +183,19 @@ function plan(room: RoomRecord, userId: string, actions: ConquestMatchAction[] |
   requireStatus(room, 'playing');
   const { seat } = requireMember(room, userId);
   if (room.submitted.includes(seat)) throw new RoomError(409, 'already_submitted');
-  const planned = checkedPlan(room.match!, seat, actions ?? room.plans[seat] ?? []);
+  const planned = checkedPlan(room.match!, seat, actions ?? room.plans[seat] ?? [], room.choices?.[seat]);
   return { ...room, plans: { ...room.plans, [seat]: planned } };
+}
+
+/** Answers this round's event card; the stored plan must still hold after the answer's effects. */
+function chooseEvent(room: RoomRecord, userId: string, choice: EventChoice): RoomRecord {
+  requireStatus(room, 'playing');
+  const { seat } = requireMember(room, userId);
+  if (room.submitted.includes(seat)) throw new RoomError(409, 'already_submitted');
+  const error = eventChoiceError(room.match!, seat, choice);
+  if (error) throw new RoomError(422, `event:${error}`);
+  checkedPlan(room.match!, seat, room.plans[seat] ?? [], choice);
+  return { ...room, choices: { ...room.choices, [seat]: choice } };
 }
 
 function endTurn(room: RoomRecord, userId: string, command: Command<'end_turn'>, now: number): RoomRecord {
@@ -134,9 +208,10 @@ function leave(room: RoomRecord, userId: string, now: number): RoomRecord | null
   const { seat } = requireMember(room, userId);
   if (room.status === 'playing') {
     const { [seat]: _dropped, ...plans } = room.plans;
+    const { [seat]: _choice, ...choices } = room.choices ?? {};
     const match = leaveConquestMatch(room.match!, seat);
     const submitted = room.submitted.filter((id) => id !== seat);
-    return resolveIfReady({ ...room, match, plans, submitted }, now);
+    return resolveIfReady({ ...room, match, plans, choices, submitted }, now);
   }
   const members = room.members.filter((member) => member.seat !== seat);
   if (!members.length) return null;
@@ -162,6 +237,8 @@ function mutate(room: RoomRecord, userId: string, command: RoomCommand, clock: R
       return plan(room, userId, command.actions);
     case 'end_turn':
       return endTurn(room, userId, command, clock.now);
+    case 'event':
+      return chooseEvent(room, userId, command.choice);
     case 'leave':
       return leave(room, userId, clock.now);
     default:

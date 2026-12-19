@@ -1,6 +1,14 @@
 import type { AiPartyId } from '../constants.js';
 import type { ConquestActionError } from '../rules.js';
-import type { ConquestAction, ConquestOffice, ConquestPlayer, ConquestProvince } from '../types.js';
+import type {
+  ConquestAction,
+  ConquestForce,
+  ConquestOffice,
+  ConquestPlayer,
+  ConquestProvince,
+  PendingConquestEvent,
+  PlayerParty,
+} from '../types.js';
 
 export const MATCH_ACTION_TYPES = [
   'militate',
@@ -9,15 +17,27 @@ export const MATCH_ACTION_TYPES = [
   'campaign',
   'run_for_office',
   'hire_security',
+  'train_troops',
+  'develop_supplies',
+  'move_troops',
 ] as const;
+
+export const MATCH_WAR_ACTION_TYPES = ['train_troops', 'develop_supplies', 'move_troops'] as const;
 
 export type ConquestMatchActionType = (typeof MATCH_ACTION_TYPES)[number];
 
-/** Online matches play the political career only: parties are picked in the lobby and war mode is off. */
+/** Online plans: the political career plus, when the room enables it, war. Parties are set in the lobby. */
 export type ConquestMatchAction = Extract<ConquestAction, { type: ConquestMatchActionType }>;
+
+export type ConquestMatchWarAction = Extract<
+  ConquestMatchAction,
+  { type: (typeof MATCH_WAR_ACTION_TYPES)[number] }
+>;
 
 export type ConquestMatchError =
   ConquestActionError | 'not_seated' | 'seat_inactive' | 'too_many_actions' | 'bad_action' | 'party_taken';
+
+export type EventChoice = 0 | 1;
 
 export interface ConquestSeat {
   id: string;
@@ -26,6 +46,16 @@ export interface ConquestSeat {
   /** Consecutive rounds closed without a submission; at MATCH_AFK_ROUNDS the seat stops blocking rounds. */
   idleRounds: number;
   left: boolean;
+  /** Party founded in the lobby, drawn over the `career.party` slot it replaced. */
+  founded?: PlayerParty | null;
+  /** This round's event card; only its owner sees it until it is resolved. */
+  event?: PendingConquestEvent | null;
+}
+
+/** Who fought: a seat's army or one of the shared forces. */
+export interface BattleSideRef {
+  force: ConquestForce;
+  seat: string | null;
 }
 
 export type ConquestMatchLogEntry =
@@ -45,7 +75,22 @@ export type ConquestMatchLogEntry =
       action: ConquestMatchActionType;
       error: ConquestMatchError;
     }
-  | { turn: number; kind: 'assassinated' | 'left'; seat: string };
+  | {
+      turn: number;
+      kind: 'battle';
+      from: string;
+      to: string;
+      attacker: BattleSideRef;
+      defender: BattleSideRef;
+      won: boolean;
+    }
+  | { turn: number; kind: 'event'; seat: string; cardId: string; province: string; choice: EventChoice }
+  | { turn: number; kind: 'assassinated' | 'left' | 'uprising' | 'restored' | 'eliminated'; seat: string };
+
+/** War state: which seat's army holds each province; unlisted provinces belong to the shared forces. */
+export interface ConquestMatchWar {
+  holders: Record<string, string>;
+}
 
 export interface ConquestMatch {
   version: 1;
@@ -59,6 +104,10 @@ export interface ConquestMatch {
   log: ConquestMatchLogEntry[];
   isOver: boolean;
   winners: string[];
+  /** Null (or missing in rooms created before war online) when the room plays without war. */
+  war?: ConquestMatchWar | null;
+  /** Each seat draws an event card at the end of every round. */
+  events?: boolean;
 }
 
 export interface ConquestSeatOptions {
@@ -66,15 +115,21 @@ export interface ConquestSeatOptions {
   name: string;
   home: string;
   party: AiPartyId;
+  founded?: PlayerParty | null;
 }
 
 export interface ConquestMatchOptions {
   seats: readonly ConquestSeatOptions[];
   turnLimit?: number;
+  warMode?: boolean;
+  events?: boolean;
 }
 
 /** Actions a seat submits for one round, at most MATCH_ACTIONS_PER_ROUND. */
 export type ConquestPlans = Readonly<Record<string, readonly ConquestMatchAction[]>>;
+
+/** Answers to this round's event cards; seats without one get the default answer. */
+export type ConquestEventChoices = Readonly<Record<string, EventChoice>>;
 
 export type ConquestRoomStatus = 'lobby' | 'playing' | 'finished';
 
@@ -82,6 +137,7 @@ export interface ConquestRoomMember {
   seat: string;
   name: string;
   party: AiPartyId | null;
+  founded: PlayerParty | null;
   home: string;
   ready: boolean;
   online: boolean;
@@ -95,11 +151,15 @@ export interface ConquestRoomView {
   maxPlayers: number;
   turnSeconds: number;
   turnLimit: number;
+  warMode: boolean;
+  events: boolean;
   host: string;
   you: string;
   members: ConquestRoomMember[];
   match: ConquestMatch | null;
   plan: ConquestMatchAction[];
+  /** Your answer to this round's event card, if you picked one. */
+  choice: EventChoice | null;
   deadline: number | null;
   now: number;
 }

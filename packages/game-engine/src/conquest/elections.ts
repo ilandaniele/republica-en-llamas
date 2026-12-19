@@ -27,12 +27,18 @@ export function turnsUntilElection(state: ConquestState): number {
   return remainder === 0 ? 0 : state.electionEvery - remainder;
 }
 
+/** A party the player founded: the solo `player` slot, or an online slot replaced in the lobby. */
+export function foundedOwnParty(state: ConquestState): boolean {
+  const { party } = state.player;
+  return party === 'player' || (party !== null && !!state.customParties?.[party]);
+}
+
 /**
  * Inside an established party the player only carries its vote once well known;
  * a self-founded party is fully theirs from day one.
  */
 export function nominationPull(state: ConquestState, office: ConquestOffice): number {
-  if (state.player.party === 'player') return 1;
+  if (foundedOwnParty(state)) return 1;
   return Math.min(1, state.player.renown / (RENOWN_REQUIRED[office] + NOMINATION_MARGIN));
 }
 

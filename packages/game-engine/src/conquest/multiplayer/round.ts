@@ -6,7 +6,15 @@ import { MATCH_ACTIONS_PER_ROUND, MATCH_AFK_ROUNDS, MATCH_ATTACK_CHANCE } from '
 import { holdMatchElections } from './elections.js';
 import { applySeatAction } from './plan.js';
 import { absorbView, absorbWorld, appendLog, findSeat, isSeatActive, seatView } from './seats.js';
-import type { ConquestMatch, ConquestMatchLogEntry, ConquestPlans, ConquestSeat } from './types.js';
+import { drawRoundEvents, resolveRoundEvents } from './events.js';
+import type {
+  ConquestEventChoices,
+  ConquestMatch,
+  ConquestMatchLogEntry,
+  ConquestPlans,
+  ConquestSeat,
+} from './types.js';
+import { runMatchHostiles, settleWar, toppleLostCapitals } from './war.js';
 
 /** Seats the round waits for: active and not away for MATCH_AFK_ROUNDS rounds in a row. */
 export function isSeatAwaited(seat: ConquestSeat): boolean {
@@ -71,6 +79,7 @@ function attackExposed(match: ConquestMatch): ConquestMatch {
   const seats = next.seats.map((seat) => {
     const exposed =
       isSeatActive(seat) &&
+      seat.career.status === 'active' &&
       seat.career.office !== 'civilian' &&
       seat.career.security < ASSASSINATION_THRESHOLD;
     if (!exposed || rng() >= MATCH_ATTACK_CHANCE * ASSASSINATION_CHANCE) return seat;
@@ -88,15 +97,22 @@ export function finishMatchIfDone(match: ConquestMatch): ConquestMatch {
 }
 
 /**
- * Closes a round: submitted plans in seeded order (missing plans pass), office pay and wear,
- * provincial drift, elections every few turns, attacks, and the final count at the turn limit.
+ * Closes a round: event answers (missing ones take the default), submitted plans in seeded order
+ * (missing plans pass), office pay and wear, provincial drift, rebel and foreign forces and coups
+ * in war rooms, elections every few turns, attacks, the final count at the turn limit, and the
+ * next round's event cards.
  */
-export function resolveConquestRound(match: ConquestMatch, plans: ConquestPlans): ConquestMatch {
+export function resolveConquestRound(
+  match: ConquestMatch,
+  plans: ConquestPlans,
+  choices: ConquestEventChoices = {},
+): ConquestMatch {
   if (match.isOver) return match;
-  let next = payAndWear(trackIdle(playPlans(match, plans), plans));
-  next = { ...driftWorld(next), turn: next.turn + 1 };
+  let next = playPlans(resolveRoundEvents(match, choices), plans);
+  next = driftWorld(payAndWear(trackIdle(next, plans)));
+  next = { ...settleWar(toppleLostCapitals(runMatchHostiles(next))), turn: next.turn + 1 };
   if (isElectionTurn(next)) next = holdMatchElections(next);
-  return finishMatchIfDone(attackExposed(next));
+  return drawRoundEvents(finishMatchIfDone(settleWar(attackExposed(next))));
 }
 
 /** A seat leaves for good: it vacates office, keeps its points and never blocks a round again. */
@@ -108,5 +124,6 @@ export function leaveConquestMatch(match: ConquestMatch, seatId: string): Conque
       ? { ...entry, left: true, career: { ...entry.career, office: 'civilian' as const, candidacy: null } }
       : entry,
   );
-  return finishMatchIfDone(appendLog({ ...match, seats }, { turn: match.turn, kind: 'left', seat: seatId }));
+  const left = appendLog({ ...match, seats }, { turn: match.turn, kind: 'left', seat: seatId });
+  return finishMatchIfDone(settleWar(left));
 }

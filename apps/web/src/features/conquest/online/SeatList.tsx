@@ -1,19 +1,35 @@
 import { useTranslation } from 'react-i18next';
-import { CONQUEST_PARTY_COLORS, MATCH_AFK_ROUNDS } from '@republica/game-engine';
-import type { ConquestRoomMember, ConquestRoomView, ConquestSeat } from '@republica/game-engine';
+import { MATCH_AFK_ROUNDS, armyTroops } from '@republica/game-engine';
+import type {
+  ConquestMatch,
+  ConquestRoomMember,
+  ConquestRoomView,
+  ConquestSeat,
+} from '@republica/game-engine';
 import { officeName } from '../labels.js';
+import type { Translate } from '../labels.js';
+import { identityColor } from './onlineLabels.js';
 
-type SeatState = 'left' | 'dead' | 'offline' | 'away' | 'submitted' | 'thinking';
+type SeatState = 'left' | 'dead' | 'eliminated' | 'offline' | 'away' | 'submitted' | 'thinking';
 
 function seatState(seat: ConquestSeat, member: ConquestRoomMember): SeatState {
   if (seat.left) return 'left';
-  if (seat.career.status === 'dead') return 'dead';
+  if (seat.career.status === 'dead' || seat.career.status === 'eliminated') return seat.career.status;
   if (!member.online) return 'offline';
   if (member.submitted) return 'submitted';
   return seat.idleRounds >= MATCH_AFK_ROUNDS ? 'away' : 'thinking';
 }
 
-/** Every player at a glance: party colour, office, points and whether their turn is in. */
+function seatMeta(t: Translate, match: ConquestMatch, seat: ConquestSeat): string {
+  const role =
+    seat.career.status === 'resistance'
+      ? t('conquest.online.status.resistance')
+      : officeName(t, seat.career.office);
+  if (!match.war) return role;
+  return `${role} · ${t('conquest.online.troops', { count: armyTroops(match, seat.id) })}`;
+}
+
+/** Every player at a glance: party colour, office or army, points and whether their turn is in. */
 export function SeatList({ room }: { room: ConquestRoomView }) {
   const { t } = useTranslation();
   const match = room.match!;
@@ -31,14 +47,14 @@ export function SeatList({ room }: { room: ConquestRoomView }) {
             <li key={seat.id} className="online-member" data-state={state} data-you={seat.id === room.you}>
               <span
                 className="conquest-swatch"
-                style={{ background: CONQUEST_PARTY_COLORS[seat.career.party] }}
+                style={{ background: identityColor({ party: seat.career.party, founded: seat.founded }) }}
                 aria-hidden="true"
               />
               <span className="online-member-name">
                 {member.name}{' '}
                 {seat.id === room.you && <span className="conquest-muted">{t('conquest.online.you')}</span>}
               </span>
-              <span className="online-member-meta">{officeName(t, seat.career.office)}</span>
+              <span className="online-member-meta">{seatMeta(t, match, seat)}</span>
               <span className="online-member-score tabular-nums">
                 {t('conquest.online.points', { points: seat.score })}
               </span>

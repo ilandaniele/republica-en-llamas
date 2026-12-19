@@ -8,7 +8,7 @@ import {
   OFFICE_WEAR,
   WAR_UNREST_PRESSURE,
 } from './constants.js';
-import { holdElections, isElectionTurn } from './elections.js';
+import { foundedOwnParty, holdElections, isElectionTurn } from './elections.js';
 import { drawConquestEvent } from './events.js';
 import { rollBetween, shiftSupport, stepRng } from './support.js';
 import { checkUprising, runHostileForces, settleResistance } from './war.js';
@@ -16,10 +16,10 @@ import type { ConquestProvince, ConquestState } from './types.js';
 
 /** Points earned this turn: only while holding office; founding your own party pays 50% more. */
 export function turnPoints(state: ConquestState): number {
-  const { status, office, party } = state.player;
+  const { status, office } = state.player;
   if (status !== 'active') return 0;
   const points = OFFICE_POINTS[office];
-  return party === 'player' ? points + Math.floor(points / 2) : points;
+  return foundedOwnParty(state) ? points + Math.floor(points / 2) : points;
 }
 
 export function payOffice(state: ConquestState): ConquestState {

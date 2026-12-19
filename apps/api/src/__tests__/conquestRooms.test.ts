@@ -98,7 +98,36 @@ describe('room codes and schema', () => {
     expect(parseRoomCommand('lobby', {})).toBeNull();
     expect(parseRoomCommand('lobby', { party: 'player' })).toBeNull();
     expect(parseRoomCommand('lobby', { home: '99' })).toBeNull();
-    expect(parseRoomCommand('plan', { actions: [{ type: 'train_troops', province: HOME }] })).toBeNull();
+    expect(parseRoomCommand('plan', { actions: [{ type: 'train_troops', province: '99' }] })).toBeNull();
+    expect(
+      parseRoomCommand('plan', { actions: [{ type: 'found_party', name: 'X', color: '#f97316' }] }),
+    ).toBeNull();
+  });
+
+  it('validates host options, founded parties and event answers', () => {
+    expect(parseRoomCommand('lobby', { warMode: true, events: false })).toEqual({
+      type: 'lobby',
+      warMode: true,
+      events: false,
+    });
+    expect(parseRoomCommand('lobby', { founded: { name: ' Frente  Sur ', color: '#f97316', x: 1 } })).toEqual(
+      {
+        type: 'lobby',
+        founded: { name: 'Frente Sur', color: '#f97316' },
+      },
+    );
+    expect(parseRoomCommand('lobby', { founded: null })).toEqual({ type: 'lobby', founded: null });
+    for (const body of [
+      { warMode: 'yes' },
+      { events: 1 },
+      { founded: { name: '<b>x</b>', color: '#f97316' } },
+      { founded: { name: 'Frente Sur', color: 'red' } },
+      { founded: 'Frente Sur' },
+    ])
+      expect(parseRoomCommand('lobby', body)).toBeNull();
+    expect(parseRoomCommand('event', { choice: 1 })).toEqual({ type: 'event', choice: 1 });
+    expect(parseRoomCommand('event', { choice: 2 })).toBeNull();
+    expect(parseSocketCommand('{"type":"event","choice":0}')).toEqual({ type: 'event', choice: 0 });
   });
 
   it('accepts only in-game commands over the socket', () => {
@@ -225,6 +254,87 @@ describe('roomView', () => {
     expect(view.plan).toEqual([{ type: 'hire_security' }]);
     expect(view.you).toBe('s2');
     expect(view.members.map((member) => member.online)).toEqual([true, false]);
+  });
+});
+
+const FOUNDED = { name: 'Frente Sur', color: '#f97316' };
+
+function warRoom(options: { events?: boolean } = {}): RoomRecord {
+  let room = lobbyOf('alice', 'bob');
+  room = run(room, 'alice', { type: 'lobby', warMode: true, events: options.events ?? false, home: '70' });
+  room = run(room, 'bob', { type: 'lobby', ready: true, home: HOME });
+  return run(room, 'alice', { type: 'start' });
+}
+
+describe('war, events and founded parties online', () => {
+  it('lets only the host set options and asks everyone to ready up again', () => {
+    let room = run(lobbyOf('alice', 'bob'), 'bob', { type: 'lobby', ready: true });
+    expectRoomError(() => run(room, 'bob', { type: 'lobby', warMode: true }), 'not_host');
+    room = run(room, 'alice', { type: 'lobby', warMode: true, events: true });
+    expect(room).toMatchObject({ warMode: true, events: true });
+    expect(room.members[1]!.ready).toBe(false);
+    expect(run(room, 'alice', { type: 'lobby', warMode: true })).toEqual(room);
+  });
+
+  it('needs different homes for war and starts every army at home', () => {
+    let room = run(lobbyOf('alice', 'bob'), 'alice', { type: 'lobby', warMode: true });
+    room = run(room, 'bob', { type: 'lobby', ready: true });
+    expectRoomError(() => run(room, 'alice', { type: 'start' }), 'same_home');
+    const started = warRoom();
+    expect(started.match!.war).toEqual({ holders: { '70': 's1', [HOME]: 's2' } });
+  });
+
+  it('keeps founded party names and colours unique and plays them', () => {
+    let room = run(lobbyOf('alice', 'bob'), 'alice', { type: 'lobby', founded: FOUNDED });
+    expectRoomError(
+      () => run(room, 'bob', { type: 'lobby', founded: { name: 'frente  sur', color: '#14b8a6' } }),
+      'party_name_taken',
+    );
+    expectRoomError(
+      () => run(room, 'bob', { type: 'lobby', founded: { ...FOUNDED, name: 'Otro' } }),
+      'color_taken',
+    );
+    room = run(room, 'bob', { type: 'lobby', founded: { name: 'Otro', color: '#14b8a6' }, ready: true });
+    room = run(room, 'alice', { type: 'start' });
+    expect(room.match!.seats.map((seat) => seat.founded?.name)).toEqual(['Frente Sur', 'Otro']);
+    expect(roomView(room, 'bob', new Set(), now).members[0]!.founded).toEqual(FOUNDED);
+  });
+
+  it('runs war orders through the plan and resolves them in the round', () => {
+    let room = warRoom();
+    room = run(room, 'alice', { type: 'end_turn', actions: [{ type: 'train_troops', province: '70' }] });
+    expectRoomError(
+      () => run(room, 'bob', { type: 'plan', actions: [{ type: 'train_troops', province: '70' }] }),
+      'plan:not_commanded',
+    );
+    const troops = room.match!.provinces['70']!.troops;
+    room = run(room, 'bob', { type: 'end_turn', actions: [{ type: 'develop_supplies' }] });
+    expect(room.match!.provinces['70']!.troops).toBe(troops + 3);
+    expect(room.match!.seats[1]!.career.supplies).toBe(20);
+  });
+
+  it('takes event answers until the turn is sent, hides other cards and defaults missing answers', () => {
+    let room = warRoom({ events: true });
+    room = advanceOnDeadline(room, room.deadline!);
+    expect(room.match!.seats.every((seat) => seat.event)).toBe(true);
+    const bobView = roomView(room, 'bob', new Set(), now);
+    expect(bobView.match!.seats[0]!.event).toBeNull();
+    expect(bobView.match!.seats[1]!.event).toEqual(room.match!.seats[1]!.event);
+    room = run(room, 'alice', { type: 'event', choice: 1 });
+    expect(roomView(room, 'alice', new Set(), now).choice).toBe(1);
+    expect(roomView(room, 'bob', new Set(), now).choice).toBeNull();
+    room = run(room, 'alice', { type: 'end_turn' });
+    expectRoomError(() => run(room, 'alice', { type: 'event', choice: 0 }), 'already_submitted');
+    room = run(room, 'bob', { type: 'end_turn' });
+    expect(room.choices).toEqual({});
+    const answers = room.match!.log.filter((entry) => entry.kind === 'event');
+    expect(answers.map((entry) => entry.kind === 'event' && entry.seat)).toEqual(['s1', 's2']);
+  });
+
+  it('refuses event answers without a card', () => {
+    const room = warRoom();
+    expectRoomError(() => run(room, 'alice', { type: 'event', choice: 0 }), 'event:no_event');
+    expectRoomError(() => run(lobbyOf('alice', 'bob'), 'alice', { type: 'event', choice: 0 }), 'not_playing');
   });
 });
 
@@ -495,6 +605,15 @@ describe('conquest room routes', () => {
     expect((await post(`/${CODE}/actions`, 'u', { actions: 'all' })).status).toBe(400);
     expect((await post('', 'u', { name: 'Ana', maxPlayers: 99 })).status).toBe(400);
     expect((await post(`/${CODE}/join`, 'u', { name: 'Ana' })).status).toBe(404);
+    expect((await post(`/${CODE}/event`, 'u', { choice: 'a' })).status).toBe(400);
+  });
+
+  it('routes event answers to the room with the session user', async () => {
+    const { code } = (await (await post('', 'host', { name: 'Ana' })).json()) as RoomView;
+    const answered = await post(`/${code}/event`, 'host', { choice: 1, userId: 'other' });
+    expect(answered.status).toBe(409);
+    const body = (await forwarded.at(-1)!.json()) as { userId: string; command: RoomCommand };
+    expect(body).toEqual({ userId: 'host', command: { type: 'event', choice: 1 } });
   });
 
   it('rate limits room creation per user', async () => {

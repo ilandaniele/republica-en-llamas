@@ -55,11 +55,32 @@ function lobbyView(overrides: Partial<ConquestRoomView> = {}): ConquestRoomView 
     host: 's1',
     you: 's1',
     members: [
-      { seat: 's1', name: 'Ana', party: 'pj', home: '02', ready: false, online: true, submitted: false },
-      { seat: 's2', name: 'Beto', party: 'ucr', home: '50', ready: false, online: true, submitted: false },
+      {
+        seat: 's1',
+        name: 'Ana',
+        party: 'pj',
+        founded: null,
+        home: '02',
+        ready: false,
+        online: true,
+        submitted: false,
+      },
+      {
+        seat: 's2',
+        name: 'Beto',
+        party: 'ucr',
+        founded: null,
+        home: '50',
+        ready: false,
+        online: true,
+        submitted: false,
+      },
     ],
+    warMode: false,
+    events: false,
     match: null,
     plan: [],
+    choice: null,
     deadline: null,
     now: Date.now(),
     ...overrides,
@@ -79,6 +100,18 @@ function playingView(overrides: Partial<ConquestRoomView> = {}): ConquestRoomVie
     deadline: Date.now() + 90_000,
     ...overrides,
   });
+}
+
+function warView(overrides: Partial<ConquestRoomView> = {}): ConquestRoomView {
+  const match = createConquestMatch(9, {
+    seats: [
+      { id: 's1', name: 'Ana', home: '50', party: 'pj' },
+      { id: 's2', name: 'Beto', home: '70', party: 'ucr' },
+    ],
+    warMode: true,
+    events: true,
+  });
+  return playingView({ warMode: true, events: true, match: { ...match, seed: 0 }, ...overrides });
 }
 
 const fetchMock = vi.fn();
@@ -249,5 +282,100 @@ describe('online match', () => {
     show(view);
     mount();
     expect(screen.getByRole('dialog', { name: 'Ganó Beto' })).toBeInTheDocument();
+  });
+});
+
+describe('online rules and founded parties', () => {
+  it('lets the host switch war mode and events, and warns about shared homes', async () => {
+    show(lobbyView({ members: lobbyView().members.map((member) => ({ ...member, ready: true })) }));
+    mount();
+    reply(lobbyView({ warMode: true }));
+    await act(async () => fireEvent.click(screen.getByLabelText('Modo guerra')));
+    expect(fetchMock.mock.calls[0]![0]).toBe(`/api/conquest/rooms/${CODE}/lobby`);
+    expect(JSON.parse(fetchMock.mock.calls[0]![1].body)).toEqual({ warMode: true });
+
+    const sameHome = lobbyView({ warMode: true });
+    sameHome.members = sameHome.members.map((member) => ({ ...member, home: '50', ready: true }));
+    show(sameHome);
+    expect(screen.getByRole('button', { name: 'Empezar partida' })).toBeDisabled();
+    expect(screen.getByText(/cada jugador necesita otra provincia/)).toBeInTheDocument();
+  });
+
+  it('shows guests the rules read-only', () => {
+    show(lobbyView({ you: 's2', events: true }));
+    mount();
+    expect(screen.queryByLabelText('Modo guerra')).not.toBeInTheDocument();
+    expect(screen.getByText('Modo guerra: no')).toBeInTheDocument();
+    expect(screen.getByText('Cartas de evento: sí')).toBeInTheDocument();
+  });
+
+  it('founds a party with a validated name and a free colour', async () => {
+    const view = lobbyView({ you: 's2' });
+    view.members[0]!.founded = { name: 'Frente Sur', color: '#f97316' };
+    show(view);
+    mount();
+    expect(screen.getByText(/Frente Sur/)).toBeInTheDocument();
+    fireEvent.click(screen.getByLabelText('Fundar mi propio partido'));
+    expect(screen.getByLabelText('Color 1')).toBeDisabled();
+    const found = screen.getByRole('button', { name: 'Fundar partido' });
+    fireEvent.change(screen.getByLabelText('Nombre del partido'), { target: { value: '<b>' } });
+    expect(found).toBeDisabled();
+    fireEvent.change(screen.getByLabelText('Nombre del partido'), { target: { value: 'Movimiento Norte' } });
+    reply(view);
+    await act(async () => fireEvent.click(found));
+    expect(JSON.parse(fetchMock.mock.calls[0]![1].body)).toEqual({
+      founded: { name: 'Movimiento Norte', color: '#14b8a6' },
+    });
+  });
+});
+
+describe('online war and events', () => {
+  it('plans troop orders for the provinces you command and shows rival armies', async () => {
+    const socket = await enterRoom(warView());
+    fireEvent.click(screen.getByRole('button', { name: /Entrenar tropas en Mendoza/ }));
+    expect(JSON.parse(socket.sent.at(-1)!)).toEqual({
+      type: 'plan',
+      actions: [{ type: 'train_troops', province: '50' }],
+    });
+    expect(screen.getByRole('button', { name: /Desarrollar medicamentos/ })).toBeEnabled();
+    expect(screen.getByRole('group', { name: 'Mover tropas' })).toBeInTheDocument();
+    expect(document.querySelectorAll('[data-army="true"]')).toHaveLength(2);
+    expect(screen.getAllByText(/tropas/).length).toBeGreaterThan(0);
+  });
+
+  it('opens your secret event card, sends the answer and keeps it changeable', async () => {
+    const view = warView();
+    view.match!.seats[0]!.event = { cardId: 'donor', province: '50' };
+    view.match!.seats[1]!.event = null;
+    const socket = await enterRoom(view);
+    const dialog = screen.getByRole('dialog', { name: 'Un empresario quiere "colaborar"' });
+    expect(within(dialog).getByText(/Cierra en/)).toBeInTheDocument();
+    fireEvent.click(within(dialog).getByRole('button', { name: /Aceptar el sobre/ }));
+    expect(JSON.parse(socket.sent.at(-1)!)).toEqual({ type: 'event', choice: 0 });
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(screen.getByText('Respondiste: Aceptar el sobre')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Cambiar respuesta' }));
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+  });
+
+  it('tells the battle story in the chronicle', () => {
+    const view = warView();
+    view.match!.seats.forEach((seat) => (seat.event = null));
+    view.match!.log = [
+      {
+        turn: 1,
+        kind: 'battle',
+        from: '50',
+        to: '70',
+        attacker: { force: 'state', seat: 's1' },
+        defender: { force: 'state', seat: 's2' },
+        won: true,
+      },
+      { turn: 1, kind: 'uprising', seat: 's2' },
+    ];
+    show(view);
+    mount();
+    expect(screen.getByText(/Ana tomó San Juan desde Mendoza/)).toBeInTheDocument();
+    expect(screen.getByText(/Beto fue derrocado/)).toBeInTheDocument();
   });
 });
