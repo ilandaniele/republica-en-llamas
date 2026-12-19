@@ -1,4 +1,4 @@
-import type { ConquestMatchAction, ConquestRoomView } from '@republica/game-engine';
+import type { ConquestMatchAction, ConquestRoomView, EventChoice, PlayerParty } from '@republica/game-engine';
 import { ApiError, apiGet, apiSend } from '../../../lib/api.js';
 import { ensureSession } from '../../../lib/runTicket.js';
 
@@ -58,7 +58,18 @@ export function getRoom(code: string): Promise<ConquestRoomView> {
 export type RoomOperation =
   | { op: 'leave' }
   | { op: 'start' }
-  | { op: 'lobby'; body: { party?: string; home?: string; ready?: boolean } }
+  | {
+      op: 'lobby';
+      body: {
+        party?: string;
+        home?: string;
+        ready?: boolean;
+        founded?: PlayerParty | null;
+        warMode?: boolean;
+        events?: boolean;
+      };
+    }
+  | { op: 'event'; body: { choice: EventChoice } }
   | { op: 'actions'; body: { actions: ConquestMatchAction[] } }
   | { op: 'end-turn'; body: { actions: ConquestMatchAction[] } };
 

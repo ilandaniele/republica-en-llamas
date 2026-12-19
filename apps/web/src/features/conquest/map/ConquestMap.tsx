@@ -16,6 +16,10 @@ interface ConquestMapProps {
   game: ConquestState;
   selected: string | null;
   onSelect: (id: string) => void;
+  /** Provinces whose troops you move; defaults to the solo rules. */
+  commanded?: readonly string[];
+  /** Online war: province id to the colour of the player whose army holds it. */
+  armyColors?: Readonly<Record<string, string>>;
 }
 
 const FORCE_PATTERN: Partial<Record<ConquestProvince['force'], string>> = {
@@ -109,7 +113,7 @@ const ProvinceShapes = memo(function ProvinceShapes({
 });
 
 /** Interactive SVG map of the 24 jurisdictions with zoom, pan, keyboard selection and the war overlay. */
-export function ConquestMap({ game, selected, onSelect }: ConquestMapProps) {
+export function ConquestMap({ game, selected, onSelect, commanded, armyColors }: ConquestMapProps) {
   const { t } = useTranslation();
   const { view, svgRef, handlers, wasGesture, zoomTo, zoomIn, zoomOut, reset } = useMapViewport(
     CONQUEST_MAP.width,
@@ -142,8 +146,9 @@ export function ConquestMap({ game, selected, onSelect }: ConquestMapProps) {
           <WarOverlay
             game={game}
             selected={selected}
-            commanded={commandedProvinces(game)}
+            commanded={commanded ?? commandedProvinces(game)}
             k={view.w / CONQUEST_MAP.width}
+            {...(armyColors && { armyColors })}
           />
         )}
       </svg>

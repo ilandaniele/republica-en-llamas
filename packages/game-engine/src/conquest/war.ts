@@ -52,7 +52,7 @@ function isEnemy(attacker: ConquestForce, defender: ConquestForce): boolean {
   return true;
 }
 
-function defenderModifier(province: ConquestProvince): number {
+export function defenderModifier(province: ConquestProvince): number {
   return 1 + (province.force === 'rebels' && province.unrest >= 60 ? 1 : 0);
 }
 
@@ -103,7 +103,7 @@ export function advanceTroops(state: ConquestState, from: string, to: string, am
   };
 }
 
-function hostileTurn(state: ConquestState, id: string): ConquestState {
+export function hostileTurn(state: ConquestState, id: string): ConquestState {
   const province = state.provinces[id]!;
   if (!HOSTILE.includes(province.force)) return state;
   const grows = province.force === 'foreign' || province.unrest >= 50;

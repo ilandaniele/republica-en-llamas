@@ -82,6 +82,8 @@ export interface ConquestState {
   provinces: Record<string, ConquestProvince>;
   player: ConquestPlayer;
   playerParty: PlayerParty | null;
+  /** Online only: parties founded in the lobby, each drawn over the established party slot it replaced. */
+  customParties?: Partial<Record<Exclude<ConquestPartyId, 'player'>, PlayerParty>>;
   pendingEvent: PendingConquestEvent | null;
   log: ConquestLogEntry[];
   isOver: boolean;

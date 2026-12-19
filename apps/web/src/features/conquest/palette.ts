@@ -17,14 +17,17 @@ export const UCR_PATTERN_ID = 'conquest-ucr-stripes';
 /** UCR is drawn with red-and-white stripes in every map view. */
 export const STRIPED_PARTY: ConquestPartyId = 'ucr';
 
-export function partyColor(party: ConquestPartyId, game: Pick<ConquestState, 'playerParty'>): string {
+type PartyColors = Pick<ConquestState, 'playerParty' | 'customParties'>;
+
+export function partyColor(party: ConquestPartyId, game: PartyColors): string {
   if (party === 'player') return game.playerParty?.color ?? '#e2e8f0';
-  return CONQUEST_PARTY_COLORS[party];
+  return game.customParties?.[party]?.color ?? CONQUEST_PARTY_COLORS[party];
 }
 
 /** Map fill: UCR keeps its red-and-white identity as stripes so it never reads as the Left's red. */
-export function partyFill(party: ConquestPartyId, game: Pick<ConquestState, 'playerParty'>): string {
-  return party === STRIPED_PARTY ? `url(#${UCR_PATTERN_ID})` : partyColor(party, game);
+export function partyFill(party: ConquestPartyId, game: PartyColors): string {
+  const founded = party !== 'player' && game.customParties?.[party];
+  return party === STRIPED_PARTY && !founded ? `url(#${UCR_PATTERN_ID})` : partyColor(party, game);
 }
 
 /** CABA is a few map units wide, so it also gets a larger selectable callout over the river. */

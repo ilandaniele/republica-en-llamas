@@ -30,7 +30,7 @@ function boostSupport(state: ConquestState, province: string, min: number, max: 
   });
 }
 
-function applyCareerAction(state: ConquestState, action: ConquestAction): ConquestState {
+export function applyCareerAction(state: ConquestState, action: ConquestAction): ConquestState {
   const { player } = state;
   switch (action.type) {
     case 'join_party':

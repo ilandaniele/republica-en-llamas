@@ -33,11 +33,14 @@ export function WarOverlay({
   selected,
   commanded,
   k,
+  armyColors = {},
 }: {
   game: ConquestState;
   selected: string | null;
   commanded: readonly string[];
   k: number;
+  /** Online: a player's army is outlined in that player's party colour. */
+  armyColors?: Readonly<Record<string, string>>;
 }) {
   return (
     <g className="conquest-war-overlay" pointerEvents="none" aria-hidden="true">
@@ -47,6 +50,7 @@ export function WarOverlay({
       {Object.values(game.provinces).map((province) => {
         const anchor = anchorOf(province.id);
         const badge = FORCE_BADGE[province.force];
+        const army = armyColors[province.id];
         return (
           <g
             key={province.id}
@@ -60,8 +64,9 @@ export function WarOverlay({
               height={12}
               rx={2}
               fill={badge.fill}
-              stroke={badge.text}
-              strokeWidth={0.8}
+              stroke={army ?? badge.text}
+              strokeWidth={army ? 1.8 : 0.8}
+              data-army={army ? 'true' : undefined}
             />
             <text y={3.2} textAnchor="middle" fontSize={8.5} fill={badge.text} className="tabular-nums">
               {province.troops}

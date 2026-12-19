@@ -1,9 +1,9 @@
 import { useTranslation } from 'react-i18next';
-import { CONQUEST_PARTY_COLORS, matchStandings } from '@republica/game-engine';
+import { matchStandings } from '@republica/game-engine';
 import type { ConquestRoomView } from '@republica/game-engine';
 import { officeName } from '../labels.js';
 import { useOnlineStore } from './onlineStore.js';
-import { seatName } from './onlineLabels.js';
+import { identityColor, seatName } from './onlineLabels.js';
 
 /** Final count: winners by points, full standings, and a way back to a new room. */
 export function OnlineEnd({ room }: { room: ConquestRoomView }) {
@@ -29,7 +29,7 @@ export function OnlineEnd({ room }: { room: ConquestRoomView }) {
             <li key={seat.id} className="online-member" data-you={seat.id === room.you}>
               <span
                 className="conquest-swatch"
-                style={{ background: CONQUEST_PARTY_COLORS[seat.career.party] }}
+                style={{ background: identityColor({ party: seat.career.party, founded: seat.founded }) }}
                 aria-hidden="true"
               />
               <span className="online-member-name">{seatName(room, seat.id)}</span>

@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import type { ConquestMatchAction, ConquestRoomView } from '@republica/game-engine';
+import type { ConquestMatchAction, ConquestRoomView, EventChoice } from '@republica/game-engine';
 import { ApiError } from '../../../lib/api.js';
 import { browserStorage } from '../../../lib/browserStorage.js';
 import { createRoom, getRoom, joinRoom, roomErrorCode, sendRoomOperation } from './onlineApi.js';
@@ -21,6 +21,8 @@ interface OnlineStore {
   resume: () => Promise<void>;
   operate: (operation: RoomOperation) => Promise<void>;
   setPlan: (actions: ConquestMatchAction[]) => void;
+  /** Answers this round's event card; it can change until the turn is sent. */
+  chooseEvent: (choice: EventChoice) => void;
   endTurn: () => void;
   leave: () => Promise<void>;
   /** Leaves the screen but keeps the room saved, so coming back reconnects. */
@@ -83,15 +85,19 @@ export const useOnlineStore = create<OnlineStore>((set, get) => {
     }
   };
 
-  const sendTurn = (type: 'plan' | 'end_turn', actions: ConquestMatchAction[]) => {
+  const sendInGame = (message: object, operation: RoomOperation) => {
     const room = get().room;
     if (!room) return;
     set({ error: null });
-    if (socket?.send({ type, actions })) return;
-    const operation: RoomOperation =
-      type === 'plan' ? { op: 'actions', body: { actions } } : { op: 'end-turn', body: { actions } };
+    if (socket?.send(message)) return;
     void request(() => sendRoomOperation(room.code, operation));
   };
+
+  const sendTurn = (type: 'plan' | 'end_turn', actions: ConquestMatchAction[]) =>
+    sendInGame(
+      { type, actions },
+      type === 'plan' ? { op: 'actions', body: { actions } } : { op: 'end-turn', body: { actions } },
+    );
 
   return {
     room: null,
@@ -118,6 +124,11 @@ export const useOnlineStore = create<OnlineStore>((set, get) => {
       const room = get().room;
       if (room) set({ room: { ...room, plan: actions } });
       sendTurn('plan', actions);
+    },
+    chooseEvent: (choice) => {
+      const room = get().room;
+      if (room) set({ room: { ...room, choice } });
+      sendInGame({ type: 'event', choice }, { op: 'event', body: { choice } });
     },
     endTurn: () => sendTurn('end_turn', get().room?.plan ?? []),
     leave: async () => {
