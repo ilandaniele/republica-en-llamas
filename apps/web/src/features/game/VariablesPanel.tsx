@@ -7,6 +7,7 @@ import { PoliticalSection } from './variables/PoliticalSection.js';
 import { EconomicSection } from './variables/EconomicSection.js';
 import { CongressSection } from './variables/CongressSection.js';
 import { WorldSection } from './variables/world/WorldSection.js';
+import { CollapsibleSection } from './variables/CollapsibleSection.js';
 
 interface Props {
   state: GameState;
@@ -75,15 +76,25 @@ export function VariablesPanel({ state }: Props) {
 
       <CasaRosadaScene state={state} />
 
-      <PoliticalSection political={political} prevSnapshot={prevSnapshot} flashMap={flashMap} />
-      <EconomicSection
-        economic={economic}
-        breakdown={state.lastInflationBreakdown}
-        prevSnapshot={prevSnapshot}
-        flashMap={flashMap}
-      />
-      <CongressSection congress={congress} />
-      <WorldSection world={state.world} />
+      <CollapsibleSection storageKey="political" title="Política">
+        <PoliticalSection political={political} prevSnapshot={prevSnapshot} flashMap={flashMap} />
+      </CollapsibleSection>
+      <CollapsibleSection storageKey="economic" title="Economía">
+        <EconomicSection
+          economic={economic}
+          breakdown={state.lastInflationBreakdown}
+          prevSnapshot={prevSnapshot}
+          flashMap={flashMap}
+        />
+      </CollapsibleSection>
+      <CollapsibleSection storageKey="congress" title="Congreso">
+        <CongressSection congress={congress} />
+      </CollapsibleSection>
+      {state.world && (
+        <CollapsibleSection storageKey="world" title="País y mundo">
+          <WorldSection world={state.world} />
+        </CollapsibleSection>
+      )}
       <TemperatureBox state={state} />
       <TurnScore turn={state.turn} score={state.score} />
     </div>

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { m } from 'framer-motion';
+import { getMeterLevel } from './meterLevel.js';
 
 export type FlashDir = 'up' | 'down' | null;
 
@@ -14,7 +15,7 @@ interface MeterProps {
   flashDir?: FlashDir | undefined;
 }
 
-function TrendArrow({
+export function TrendArrow({
   current,
   prev,
   inverse = false,
@@ -79,13 +80,7 @@ function AnimatedNumber({ value, inverse = false }: { value: number; inverse?: b
 }
 
 export function Meter({ label, value, prevValue, max = 100, icon, inverse = false, flashDir }: MeterProps) {
-  const pct = Math.max(0, Math.min(100, (value / max) * 100));
-  const isWarning = inverse ? pct > 70 : pct < 30;
-  const isCritical = inverse ? pct > 85 : pct < 15;
-  const isDanger = inverse ? pct > 75 : pct < 25;
-
-  // Pixel bar color class
-  const barFillClass = isCritical ? 'bar-critical' : isWarning ? 'bar-warning' : 'bar-good';
+  const { pct, isCritical, isDanger, barFillClass } = getMeterLevel(value, max, inverse);
   const flashClass =
     flashDir === 'up' ? 'animate-bar-flash-up' : flashDir === 'down' ? 'animate-bar-flash-down' : '';
 
