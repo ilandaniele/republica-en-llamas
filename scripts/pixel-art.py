@@ -4,9 +4,10 @@ Usage (from repo root):
     uvx --with pillow python scripts/pixel-art.py prompts          # rewrite art/PROMPTS.md from art/prompts.json
     uvx --with pillow python scripts/pixel-art.py import [ids...]  # pixelate art/raw/<id>.png into the web app
 
-Import downsamples each raw image to its grid, quantizes it to a small palette,
-scales it back up with nearest neighbour, writes apps/web/public/illustrations/<id>.webp
-and points apps/web/src/assets/image-manifest.json at the local file.
+Import quantizes each raw image to a small palette at full size, downsamples it to
+its grid by taking the most frequent colour per cell (no blending), scales it back
+up with nearest neighbour, writes apps/web/public/illustrations/<id>.webp and
+points apps/web/src/assets/image-manifest.json at the local file.
 Transparent groups (sprites) are drawn on flat magenta: import keys the magenta out,
 crops to the sprite and fits it inside its grid.
 """
@@ -14,6 +15,8 @@ crops to the sprite and fits it inside its grid.
 import json
 import sys
 from pathlib import Path
+
+import pixel_core
 
 ROOT = Path(__file__).resolve().parent.parent
 CONFIG = ROOT / "art" / "prompts.json"
@@ -27,7 +30,6 @@ SCENE_MIN_GRID = (480, 270)
 DIORAMA_PALETTE_COLORS = 64
 UPSCALE = 4
 ID_PREFIX = {"presidents": "portrait_", "characters": "char_", "diorama": "cr_"}
-ALPHA_THRESHOLD = 128
 
 
 def build_assets(config: dict) -> dict[str, dict]:
@@ -69,12 +71,10 @@ def write_prompts(assets: dict[str, dict]) -> None:
 
 
 def pixelate(source: Path, target: Path, grid: list[int], colors: int = PALETTE_COLORS) -> None:
-    from PIL import Image, ImageOps
+    from PIL import Image
 
-    image = Image.open(source).convert("RGB")
-    small = ImageOps.fit(image, tuple(grid), Image.Resampling.BOX)
-    small = small.quantize(colors=colors, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE)
-    big = small.convert("RGB").resize((grid[0] * UPSCALE, grid[1] * UPSCALE), Image.Resampling.NEAREST)
+    small = pixel_core.pixelate_scene(Image.open(source), tuple(grid), colors)
+    big = pixel_core.upscale(small, (grid[0] * UPSCALE, grid[1] * UPSCALE))
     big.save(target, "WEBP", lossless=True)
 
 
@@ -89,17 +89,6 @@ def magenta_mask(image):
     return ImageChops.multiply(red_excess, blue_excess)
 
 
-def unpremultiply(color, alpha):
-    from PIL import Image
-
-    rgb = color.tobytes()
-    out = bytearray(len(rgb))
-    for pixel, opacity in enumerate(alpha.tobytes()):
-        for channel in range(pixel * 3, pixel * 3 + 3):
-            out[channel] = min(255, rgb[channel] * 255 // opacity) if opacity else 0
-    return Image.frombytes("RGB", color.size, bytes(out))
-
-
 def pixelate_sprite(source: Path, target: Path, grid: list[int], colors: int = PALETTE_COLORS) -> None:
     from PIL import Image, ImageChops
 
@@ -111,15 +100,8 @@ def pixelate_sprite(source: Path, target: Path, grid: list[int], colors: int = P
     image, alpha = image.crop(bbox), alpha.crop(bbox)
     scale = min(grid[0] / image.width, grid[1] / image.height)
     size = (max(1, round(image.width * scale)), max(1, round(image.height * scale)))
-    black = Image.new("RGB", image.size)
-    color = Image.composite(image, black, alpha).resize(size, Image.Resampling.BOX)
-    small_alpha = alpha.resize(size, Image.Resampling.BOX)
-    color = unpremultiply(color, small_alpha)
-    color = color.quantize(colors=colors, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE)
-    small_alpha = small_alpha.point(lambda value: 255 if value >= ALPHA_THRESHOLD else 0)
-    sprite = color.convert("RGB")
-    sprite.putalpha(small_alpha)
-    big = sprite.resize((size[0] * UPSCALE, size[1] * UPSCALE), Image.Resampling.NEAREST)
+    sprite = pixel_core.pixelate_sprite(image, alpha, size, colors)
+    big = pixel_core.upscale(sprite, (size[0] * UPSCALE, size[1] * UPSCALE))
     big.save(target, "WEBP", lossless=True, exact=True)
 
 

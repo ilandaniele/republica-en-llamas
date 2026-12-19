@@ -42,16 +42,16 @@ export function MushroomFallback() {
   );
 }
 
-const GRAVES = [36, 50, 64, 92, 106, 120];
+const CANDLES = [36, 50, 64, 92, 106, 120];
 
-export function GravesFallback() {
+export function VigilFallback() {
   return (
     <g>
-      {GRAVES.map((x) => (
+      {px(28, 82, 104, 2, '#8C8C9A')}
+      {CANDLES.map((x) => (
         <g key={x}>
-          {px(x, 74, 4, 8, '#9AA3AD')}
-          {px(x - 1, 76, 6, 2, '#9AA3AD')}
-          {px(x - 2, 82, 8, 2, '#4A3B2A')}
+          {px(x, 76, 3, 6, '#F4F1E8')}
+          {px(x + 1, 74, 1, 2, '#F6B40E')}
         </g>
       ))}
     </g>
