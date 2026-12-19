@@ -1,0 +1,250 @@
+import { clamp } from '../utils.js';
+import {
+  ASSASSINATION_CHANCE,
+  ASSASSINATION_THRESHOLD,
+  BORDER_PROVINCES,
+  CAPITAL,
+  COUP_UNREST,
+  EXPOSURE,
+  REBELLION_UNREST,
+} from './constants.js';
+import { rollBetween, shiftSupport, stepRng, withProvince } from './support.js';
+import { startResistance } from './war.js';
+import type { ConquestEventChoice, ConquestState, PendingConquestEvent } from './types.js';
+
+interface ConquestCard {
+  id: string;
+  weight: (state: ConquestState) => number;
+  target: (state: ConquestState, rng: () => number) => string | null;
+  onDraw?: (
+    state: ConquestState,
+    province: string,
+    rng: () => number,
+  ) => [ConquestState, PendingConquestEvent['outcome']];
+  choices: readonly [ConquestEventChoice, ConquestEventChoice];
+}
+
+const home = (state: ConquestState) => state.player.home;
+const always = () => 1;
+const isLeader = (state: ConquestState) =>
+  state.player.status === 'active' && ['gobernador', 'presidente'].includes(state.player.office);
+
+function pick<T>(items: readonly T[], rng: () => number): T | null {
+  return items.length ? items[Math.floor(rng() * items.length)]! : null;
+}
+
+function stateProvinces(state: ConquestState, filter: (unrest: number, id: string) => boolean): string[] {
+  return Object.values(state.provinces)
+    .filter((p) => p.force === 'state' && filter(p.unrest, p.id))
+    .map((p) => p.id);
+}
+
+function raiseUnrest(amount: number): NonNullable<ConquestCard['onDraw']> {
+  return (state, province) => [
+    withProvince(state, province, (p) => ({ unrest: clamp(p.unrest + amount, 0, 100) })),
+    undefined,
+  ];
+}
+
+function attack(
+  state: ConquestState,
+  _province: string,
+  rng: () => number,
+): [ConquestState, PendingConquestEvent['outcome']] {
+  if (state.player.security < ASSASSINATION_THRESHOLD && rng() < ASSASSINATION_CHANCE) {
+    return [
+      {
+        ...state,
+        player: { ...state.player, status: 'dead' },
+        isOver: true,
+        log: [...state.log, { turn: state.turn, kind: 'assassinated' }],
+      },
+      'killed',
+    ];
+  }
+  return [
+    { ...state, player: { ...state.player, security: Math.max(0, state.player.security - 10) } },
+    'survived',
+  ];
+}
+
+function revolt(state: ConquestState, province: string): [ConquestState, PendingConquestEvent['outcome']] {
+  const next = withProvince(state, province, (p) => ({
+    force: 'rebels',
+    troops: Math.max(3, 2 + Math.floor(p.unrest / 20)),
+  }));
+  return [next, undefined];
+}
+
+function foreignIncursion(
+  state: ConquestState,
+  province: string,
+  rng: () => number,
+): [ConquestState, PendingConquestEvent['outcome']] {
+  return [
+    withProvince(state, province, () => ({ force: 'foreign', troops: rollBetween(rng, 4, 6) })),
+    undefined,
+  ];
+}
+
+export const CONQUEST_CARDS: readonly ConquestCard[] = [
+  {
+    id: 'protest',
+    weight: always,
+    target: home,
+    onDraw: raiseUnrest(10),
+    choices: [
+      { unrest: -12, funds: -8 },
+      { support: -3, renown: 1 },
+    ],
+  },
+  { id: 'donor', weight: always, target: home, choices: [{ funds: 20, renown: -3 }, { renown: 2 }] },
+  {
+    id: 'scandal',
+    weight: (s) => (s.player.office === 'civilian' ? 0.3 : 1),
+    target: home,
+    choices: [{ funds: -15 }, { renown: -5, support: -3 }],
+  },
+  {
+    id: 'media',
+    weight: always,
+    target: home,
+    choices: [
+      { renown: 5, funds: -5 },
+      { renown: 3, security: -5 },
+    ],
+  },
+  {
+    id: 'union',
+    weight: always,
+    target: home,
+    choices: [
+      { support: 4, funds: -10 },
+      { unrest: 8, funds: 5 },
+    ],
+  },
+  {
+    id: 'flood',
+    weight: always,
+    target: home,
+    onDraw: raiseUnrest(6),
+    choices: [{ funds: -12, support: 5, unrest: -8 }, { support: -4 }],
+  },
+  {
+    id: 'defector',
+    weight: (s) => (s.player.party ? 1 : 0),
+    target: home,
+    choices: [{ support: 5, funds: -10 }, { renown: 1 }],
+  },
+  { id: 'harvest', weight: always, target: home, choices: [{ funds: 10 }, { support: 3 }] },
+  {
+    id: 'threat',
+    weight: (s) =>
+      EXPOSURE[s.player.office] * 0.4 + (s.player.security < 30 && s.player.office !== 'civilian' ? 1.2 : 0),
+    target: home,
+    onDraw: attack,
+    choices: [
+      { funds: -20, security: 30 },
+      { renown: 4, security: -5 },
+    ],
+  },
+  {
+    id: 'rebellion',
+    weight: (s) =>
+      s.warMode && isLeader(s) && stateProvinces(s, (u) => u >= REBELLION_UNREST).length ? 1.2 : 0,
+    target: (s, rng) =>
+      pick(
+        stateProvinces(s, (u) => u >= REBELLION_UNREST),
+        rng,
+      ),
+    onDraw: revolt,
+    choices: [{ funds: -15, unrest: -15 }, { renown: 3 }],
+  },
+  {
+    id: 'incursion',
+    weight: (s) => (s.warMode && isLeader(s) ? 0.6 : 0),
+    target: (s, rng) =>
+      pick(
+        stateProvinces(s, (_, id) => BORDER_PROVINCES.includes(id)),
+        rng,
+      ),
+    onDraw: foreignIncursion,
+    choices: [
+      { funds: -10, renown: 3 },
+      { renown: 5, security: -5 },
+    ],
+  },
+  {
+    id: 'coup',
+    weight: (s) =>
+      s.warMode &&
+      s.player.status === 'active' &&
+      s.player.office === 'presidente' &&
+      s.provinces[CAPITAL]!.unrest >= COUP_UNREST
+        ? 1
+        : 0,
+    target: () => CAPITAL,
+    onDraw: (state) => [startResistance(state), 'uprising'],
+    choices: [{ renown: 5 }, { funds: 10 }],
+  },
+];
+
+export function getConquestCard(id: string): ConquestCard {
+  const card = CONQUEST_CARDS.find((candidate) => candidate.id === id);
+  if (!card) throw new Error(`Unknown conquest card: ${id}`);
+  return card;
+}
+
+/** Applies a card's immediate effect and leaves it pending for the player's response. */
+export function triggerConquestEvent(state: ConquestState, cardId: string, province?: string): ConquestState {
+  const card = getConquestCard(cardId);
+  const [rng, next] = stepRng(state);
+  const target = province ?? card.target(state, rng) ?? state.player.home;
+  const [drawn, outcome] = card.onDraw ? card.onDraw(next, target, rng) : [next, undefined];
+  return {
+    ...drawn,
+    pendingEvent: { cardId, province: target, ...(outcome ? { outcome } : {}) },
+    log: [...drawn.log, { turn: state.turn, kind: 'event', cardId, province: target }],
+  };
+}
+
+export function drawConquestEvent(state: ConquestState): ConquestState {
+  const [rng, next] = stepRng(state);
+  const eligible = CONQUEST_CARDS.map((card) => ({ card, weight: card.weight(state) })).filter(
+    ({ card, weight }) => weight > 0 && card.target(state, () => 0) !== null,
+  );
+  const total = eligible.reduce((sum, { weight }) => sum + weight, 0);
+  let roll = rng() * total;
+  const chosen = eligible.find(({ weight }) => (roll -= weight) < 0) ?? eligible.at(-1)!;
+  return triggerConquestEvent(next, chosen.card.id);
+}
+
+export function canChooseEventOption(state: ConquestState, choice: 0 | 1): boolean {
+  const pending = state.pendingEvent;
+  if (!pending || state.isOver) return false;
+  const cost = getConquestCard(pending.cardId).choices[choice].funds ?? 0;
+  return state.player.funds + Math.min(0, cost) >= 0;
+}
+
+export function resolveConquestEvent(state: ConquestState, choice: 0 | 1): ConquestState {
+  const pending = state.pendingEvent!;
+  const effect = getConquestCard(pending.cardId).choices[choice];
+  const { player } = state;
+  let next: ConquestState = {
+    ...state,
+    pendingEvent: null,
+    player: {
+      ...player,
+      funds: Math.max(0, player.funds + (effect.funds ?? 0)),
+      renown: clamp(player.renown + (effect.renown ?? 0), 0, 100),
+      security: clamp(player.security + (effect.security ?? 0), 0, 100),
+      supplies: clamp(player.supplies + (effect.supplies ?? 0), 0, 100),
+    },
+  };
+  next = withProvince(next, pending.province, (p) => ({
+    unrest: clamp(p.unrest + (effect.unrest ?? 0), 0, 100),
+    support:
+      effect.support && player.party ? shiftSupport(p.support, player.party, effect.support) : p.support,
+  }));
+  return next;
+}
