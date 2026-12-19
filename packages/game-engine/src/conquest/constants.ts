@@ -34,11 +34,11 @@ export function conquestProvinceName(id: string): string {
 }
 
 export const BASE_SUPPORT: Record<ConquestPartyId, number> = {
-  libertarios: 22,
-  pj: 28,
+  libertarios: 24,
+  pj: 25,
   ucr: 14,
   pro: 14,
-  izquierda: 7,
+  izquierda: 8,
   provinciales: 15,
   player: 0,
 };

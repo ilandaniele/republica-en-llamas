@@ -26,6 +26,9 @@ export function shiftSupport(support: Support, party: ConquestPartyId, delta: nu
     if (id === party) next[id] = round1(target);
     else next[id] = round1(othersTotal > 0 ? (support[id] * remaining) / othersTotal : 0);
   }
+  const largest = supportLeader(next, [party]);
+  const drift = CONQUEST_PARTIES.reduce((sum, id) => sum + next[id], 0) - 100;
+  next[largest] = round1(next[largest] - drift);
   return next;
 }
 

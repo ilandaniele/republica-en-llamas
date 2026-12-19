@@ -13,6 +13,8 @@ export const CONQUEST_ES: Record<string, string> = {
   'conquest.setup.start': 'Empezar la carrera',
   'conquest.setup.continue': 'Continuar partida — turno {{turn}}',
   'conquest.back': 'Volver al menú',
+  'conquest.abandon': 'Abandonar partida',
+  'conquest.abandonConfirm': '¿Abandonar? Se borra el guardado.',
 
   'conquest.party.libertarios': 'Libertarios',
   'conquest.party.pj': 'PJ',
@@ -229,6 +231,8 @@ export const CONQUEST_EN: Record<string, string> = {
   'conquest.setup.start': 'Start the career',
   'conquest.setup.continue': 'Continue game — turn {{turn}}',
   'conquest.back': 'Back to menu',
+  'conquest.abandon': 'Abandon game',
+  'conquest.abandonConfirm': 'Abandon? The save will be deleted.',
 
   'conquest.party.libertarios': 'Libertarians',
   'conquest.party.pj': 'PJ',
