@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import type { GameState } from '@republica/game-engine';
 import type { VarSnapshot } from '../../../stores/gameStore.js';
 import { Meter } from './Meter.js';
@@ -10,6 +11,7 @@ interface PoliticalSectionProps {
 }
 
 export function PoliticalSection({ political, prevSnapshot, flashMap }: PoliticalSectionProps) {
+  const { t } = useTranslation();
   return (
     <div className="space-y-3">
       <p className="uppercase text-smoke-300">Política</p>
@@ -35,6 +37,14 @@ export function PoliticalSection({ political, prevSnapshot, flashMap }: Politica
         color="bg-purple-500"
         icon="📺"
       />
+      {political.presidentialSecurity !== undefined && (
+        <Meter
+          label={t('meter.presidentialSecurity')}
+          value={political.presidentialSecurity}
+          color="bg-celeste-500"
+          icon="🛡"
+        />
+      )}
       <div className="flex justify-between">
         <span className="text-smoke-300">Decretos de emergencia</span>
         <span className={political.emergencyDecreesUsed > 2 ? 'text-crimson-400' : 'text-smoke-200'}>

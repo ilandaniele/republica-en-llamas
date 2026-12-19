@@ -20,7 +20,8 @@ import {
   SCENARIO_ARCS,
   GAME_OVER,
 } from './constants.js';
-import { calculateInflationBreakdown } from './inflation.js';
+import { calculateInflationBreakdown, DISINFLATION_ANCHOR_TURNS } from './inflation.js';
+import { applyDeficitDrift } from './fiscal.js';
 import { calculateScore } from './scoring.js';
 import { detectCrises, tickCrises } from './crises.js';
 import { checkGameOver } from './gameOver.js';
@@ -33,6 +34,7 @@ import { applyWorldEffect, createWorld, tickWorld } from './world/index.js';
 import { presidentStartingEffects } from './presidents.js';
 import { getDebateRound, isDebateCard, resolveDebateReply } from './debate.js';
 import { calculateElectionResult } from './congress.js';
+import { applySecurityEffect, resolveAttack, STARTING_SECURITY, tickSecurity } from './security.js';
 import {
   advanceCareerTurn,
   applyCareerChoice,
@@ -84,6 +86,7 @@ export function initGame(
       mediaCredibility: clamp(stats.mediaCredibility + (effects.mediaCredibilityDelta ?? 0), 0, 100),
       emergencyDecreesUsed: 0,
       popularityLowStreak: 0,
+      presidentialSecurity: STARTING_SECURITY[difficulty],
     },
     economic: {
       inflation: stats.inflation,
@@ -378,7 +381,18 @@ export function applyChoice(state: GameState, cardId: string, choiceIndex: numbe
     history: [...s.history, event],
   };
 
-  return s;
+  return card.isAttack ? applyAttackOutcome(s, cardId) : s;
+}
+
+function applyAttackOutcome(state: GameState, cardId: string): GameState {
+  const { outcome, effects } = resolveAttack(state);
+  const s: GameState = {
+    ...applyEffects(state, effects),
+    lastAttack: { cardId, turn: state.turn, outcome },
+  };
+  return outcome === 'killed'
+    ? { ...s, isGameOver: true, gameOverReason: 'assassinated', score: calculateScore(s) }
+    : s;
 }
 
 function applyCharacterMemory(
@@ -408,9 +422,10 @@ export function advanceTurn(state: GameState): GameState {
   let s: GameState = tickCrises(tickMediaEffects(current));
   s = tickCongress(s);
   s = applyInflation(s);
+  s = applyDeficitDrift(s);
   const macroBreakdown = s.lastInflationBreakdown!;
   s = applyScenarioMechanics(s);
-  s = tickWorld(s);
+  s = tickSecurity(tickWorld(s));
   s = {
     ...s,
     lastInflationBreakdown: {
@@ -463,7 +478,12 @@ function tickCongress(s: GameState): GameState {
 // Applies the new inflation and keeps its breakdown for the UI
 function applyInflation(s: GameState): GameState {
   const breakdown = calculateInflationBreakdown(s);
-  return { ...withEconomic(s, { inflation: breakdown.newInflation }), lastInflationBreakdown: breakdown };
+  const anchorTurns = Math.max(0, (s.disinflationAnchorTurns ?? 0) - 1);
+  return {
+    ...withEconomic(s, { inflation: breakdown.newInflation }),
+    lastInflationBreakdown: breakdown,
+    ...(s.disinflationAnchorTurns !== undefined ? { disinflationAnchorTurns: anchorTurns } : {}),
+  };
 }
 
 function applyShockEffects(state: GameState): GameState {
@@ -565,6 +585,9 @@ export function drawNextCard(state: GameState): ReturnType<typeof drawCard> {
     if (elCard) return elCard;
   }
 
+  const retreated = state.congress.consultaBonus && CARD_REGISTRY.get(state.congress.consultaBonus.lawId);
+  if (retreated) return retreated;
+
   // Every CONGRESS_SESSION_INTERVAL turns, force a rotating session law card
   if (state.turn > 1 && state.turn % CONGRESS_SESSION_INTERVAL === 0) {
     const lawIndex = Math.floor((state.turn - 1) / CONGRESS_SESSION_INTERVAL) % 5;
@@ -613,7 +636,10 @@ export function applyChoiceEffects(state: GameState, effects: ChoiceEffect): Gam
 }
 
 function applyEffects(state: GameState, effects: ChoiceEffect): GameState {
-  return applyWorldEffect(applyNationalEffects(state, effects), effects.world);
+  return applyWorldEffect(
+    applySecurityEffect(applyNationalEffects(state, effects), effects.securityDelta),
+    effects.world,
+  );
 }
 
 function applyNationalEffects(state: GameState, effects: ChoiceEffect): GameState {
@@ -621,7 +647,10 @@ function applyNationalEffects(state: GameState, effects: ChoiceEffect): GameStat
   const m = mod.negativeEffectMultiplier;
   // Scale bad outcomes: negative deltas on "higher is better" vars, positive on "lower is better" vars
   const scaleNeg = (v: number | undefined) => (!v ? 0 : v < 0 ? v * m : v);
-  const scalePos = (v: number | undefined) => (!v ? 0 : v > 0 ? v * m : v);
+  // Price and fiscal moves are more volatile on harder modes in both directions; easy only softens rises.
+  const scaleMacro = (v: number | undefined) => (!v ? 0 : v * (v > 0 ? m : Math.max(1, m)));
+  const inflationDelta = scaleMacro(effects.inflationDelta);
+  const deficitDelta = scaleMacro(effects.deficitDelta);
 
   // Kirchnerismo Boom: multiply positive economic effects by 1.5 for turns 1-8
   const kirchBoost = state.activeScenario === 'kirchnerismo_boom' && state.turn <= 8 ? 1.5 : 1.0;
@@ -635,6 +664,7 @@ function applyNationalEffects(state: GameState, effects: ChoiceEffect): GameStat
     ...(effects.inflationDelta
       ? { pendingInflationBase: state.pendingInflationBase ?? state.economic.inflation }
       : {}),
+    ...(inflationDelta + deficitDelta < 0 ? { disinflationAnchorTurns: DISINFLATION_ANCHOR_TURNS } : {}),
     political: {
       ...state.political,
       popularity: clamp(state.political.popularity + scaleNeg(effects.popularityDelta), 0, 100),
@@ -648,8 +678,8 @@ function applyNationalEffects(state: GameState, effects: ChoiceEffect): GameStat
     },
     economic: {
       ...state.economic,
-      inflation: clamp(state.economic.inflation + scalePos(effects.inflationDelta), -20, 200),
-      publicDeficit: clamp(state.economic.publicDeficit + scalePos(effects.deficitDelta), 0, 100),
+      inflation: clamp(state.economic.inflation + inflationDelta, -20, 200),
+      publicDeficit: clamp(state.economic.publicDeficit + deficitDelta, 0, 100),
       marketConfidence: clamp(
         state.economic.marketConfidence + kirchPos(scaleNeg(effects.marketConfidenceDelta)),
         0,

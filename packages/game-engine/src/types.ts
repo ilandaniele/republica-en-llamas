@@ -70,7 +70,8 @@ export type GameOverReason =
   | 'election_loss'
   | 'deflation_spiral'
   | 'nuclear_annihilation'
-  | 'military_defeat';
+  | 'military_defeat'
+  | 'assassinated';
 
 export interface PoliticalVars {
   popularity: number; // 0-100
@@ -78,6 +79,8 @@ export interface PoliticalVars {
   mediaCredibility: number; // 0-100
   emergencyDecreesUsed: number; // 0+
   popularityLowStreak: number; // consecutive turns below 5
+  /** 0-100 personal protection of the president. Missing on saves made before it existed. */
+  presidentialSecurity?: number;
 }
 
 export interface EconomicVars {
@@ -97,6 +100,25 @@ export interface CongressState {
   independentSupportBonus: number; // 0-100%
   lawsPassedThisRun: number; // 0+
   pendingVote: PendingVote | null;
+  consultaBonus?: ConsultaBonus;
+}
+
+export interface ConsultaBonus {
+  lawId: string;
+  votes: number;
+}
+
+export type ChamberId = 'diputados' | 'senado';
+export type LawMajority = 'simple' | 'absolute' | 'twoThirds';
+export type LawTopic = 'penal' | 'tributaria' | 'electoral';
+export type LawInitiative = 'executive' | 'opposition';
+
+export interface LawProfile {
+  majority?: LawMajority;
+  topic?: LawTopic;
+  controversial?: boolean;
+  initiative?: LawInitiative;
+  origin?: ChamberId;
 }
 
 export interface PendingVote {
@@ -155,6 +177,7 @@ export interface ChoiceEffect {
   governmentSeatsDelta?: number;
   lawsPassedDelta?: number;
   emergencyDecreeDelta?: number;
+  securityDelta?: number;
   world?: import('./world/types.js').WorldEffect;
 }
 
@@ -194,11 +217,18 @@ export interface EventCard {
   lifelineFor?: string[]; // variable names this card helps recover
   // Congressional session
   isLaw?: boolean; // triggers congressional minigame instead of normal choice UI
+  law?: LawProfile;
   /** When true, this event originates from external forces (foreign wars, pandemics, IMF pressure).
    *  Its draw weight is NOT adjusted by the state-aware category multiplier — it can appear
    *  regardless of how well or badly the domestic game is going. */
   isExogenous?: boolean;
   requiredWorld?: import('./world/types.js').WorldCondition;
+  /** Can be drawn again after its cooldown instead of once per run. */
+  repeatable?: boolean;
+  /** Only drawn while presidential security is below this value. */
+  maxSecurity?: number;
+  /** Attack on the president: weight follows the threat and the outcome depends on security. */
+  isAttack?: boolean;
 }
 
 export interface TurnEvent {
@@ -255,6 +285,8 @@ export interface GameState {
   scenarioArcPhase: number;
   /** Consecutive turns with inflation below -10 (deflationary spiral tracker). */
   deflationStreakTurns: number;
+  /** Turns left in which a credible disinflation choice dampens inflationary pressure. */
+  disinflationAnchorTurns?: number;
   /** Consecutive turns with no metrics going red (popularity, stability, confidence, reserves up; inflation, deficit down). */
   positiveStreak: number;
   /** True after losing presidential election — enters survival/lame-duck mode. */
@@ -263,18 +295,8 @@ export interface GameState {
   lameDuckTurnsRemaining?: number;
   /** Pandemic, crime, war, diplomacy and provinces simulation. Missing on saves made before it existed. */
   world?: import('./world/types.js').WorldState;
-}
-
-export interface VoteResult {
-  passed: boolean;
-  governmentVotes: number;
-  independentVotes: number;
-  totalVotes: number;
-  requiredVotes: number;
-  bribeOccurred: boolean;
-  bribedVotes: number;
-  abstentionCount: number;
-  defectionCount: number;
+  /** Most recent attack on the president, for the turn report. */
+  lastAttack?: { cardId: string; turn: number; outcome: import('./security.js').AttackOutcome };
 }
 
 export interface NegotiationResult {

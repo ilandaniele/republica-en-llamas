@@ -1,10 +1,11 @@
 import { GAME_OVER, HISTORICAL_SCENARIOS } from './constants.js';
-import { CONGRESS_ACTIONS, CONGRESS_ACTION_POINTS } from './congressSession.js';
+import { CONGRESS_ACTIONS, CONGRESS_ACTION_POINTS, type LawResponse } from './congressSession.js';
 import { isPresidentId } from './presidents.js';
 import { isCareerStartOffice } from './career.js';
 import type { RunConfig, TurnDecision } from './run.js';
 
 export const MAX_RUN_DECISIONS = 200;
+const LAW_RESPONSES: LawResponse[] = ['promulgate', 'veto', 'consulta'];
 export const MAX_RANKED_RUN_DECISIONS = GAME_OVER.MAX_TURNS + GAME_OVER.LAME_DUCK_TURNS;
 
 export function isRecord(value: unknown): value is Record<string, unknown> {
@@ -40,18 +41,12 @@ export function isRunConfig(value: unknown): value is RunConfig {
   );
 }
 
-export function isTurnDecision(value: unknown): value is TurnDecision {
-  if (!isRecord(value) || typeof value.cardId !== 'string' || value.cardId.length > 160) return false;
-  if (value.kind === 'timeout') return true;
-  if (value.kind === 'choice')
-    return (
-      Number.isSafeInteger(value.choiceIndex) &&
-      (value.choiceIndex as number) >= 0 &&
-      (value.choiceIndex as number) < 4
-    );
-  if (value.kind !== 'congress' || !isRecord(value.decisions)) return false;
-  const { actions, swingChoices } = value.decisions;
+function isCongressDecisions(value: unknown): boolean {
+  if (!isRecord(value)) return false;
+  const { actions, swingChoices, withdraw, response } = value;
   return (
+    (withdraw === undefined || typeof withdraw === 'boolean') &&
+    (response === undefined || LAW_RESPONSES.includes(response as LawResponse)) &&
     Array.isArray(actions) &&
     actions.length <= CONGRESS_ACTION_POINTS + 1 &&
     actions.every((action) => typeof action === 'string' && Object.hasOwn(CONGRESS_ACTIONS, action)) &&
@@ -61,17 +56,34 @@ export function isTurnDecision(value: unknown): value is TurnDecision {
   );
 }
 
+export function isTurnDecision(value: unknown): value is TurnDecision {
+  if (!isRecord(value) || typeof value.cardId !== 'string' || value.cardId.length > 160) return false;
+  if (value.kind === 'timeout') return true;
+  if (value.kind === 'choice')
+    return (
+      Number.isSafeInteger(value.choiceIndex) &&
+      (value.choiceIndex as number) >= 0 &&
+      (value.choiceIndex as number) < 4
+    );
+  return value.kind === 'congress' && isCongressDecisions(value.decisions);
+}
+
 export function normalizeDecision(decision: TurnDecision): TurnDecision {
   const { cardId } = decision;
   switch (decision.kind) {
     case 'choice':
       return { kind: 'choice', cardId, choiceIndex: decision.choiceIndex };
     case 'congress': {
-      const { actions, swingChoices } = decision.decisions;
+      const { actions, swingChoices, withdraw, response } = decision.decisions;
       return {
         kind: 'congress',
         cardId,
-        decisions: { actions: [...actions], swingChoices: [...swingChoices] },
+        decisions: {
+          actions: [...actions],
+          swingChoices: [...swingChoices],
+          ...(withdraw ? { withdraw } : {}),
+          ...(response ? { response } : {}),
+        },
       };
     }
     case 'timeout':

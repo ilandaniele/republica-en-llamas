@@ -35,6 +35,7 @@ const OUTCOME_MOODS: Record<GameOverReason, Partial<CasaRosadaMood> & { label: s
     label: 'BUENOS AIRES BORRADA DEL MAPA',
   },
   military_defeat: { sky: 'night', ruins: true, fire: true, jets: true, label: 'DERROTA MILITAR' },
+  assassinated: { sky: 'night', crowd: 2, police: true, graves: true, label: 'MAGNICIDIO' },
 };
 
 export function getOutcomeMood(reason: GameOverReason): CasaRosadaMood {

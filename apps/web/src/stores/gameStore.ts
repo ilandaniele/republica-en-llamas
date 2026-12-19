@@ -2,6 +2,7 @@ import { shockLabel } from '../lib/shockLabel.js';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 import type {
+  AttackOutcome,
   GameState,
   Difficulty,
   Language,
@@ -171,6 +172,12 @@ const CATEGORY_HOOKS: Record<string, string[]> = {
   ],
 };
 
+const ATTACK_HEADLINES: Record<AttackOutcome, string> = {
+  foiled: '🛡 ATENTADO FRUSTRADO: LA CUSTODIA REACCIONA A TIEMPO',
+  wounded: '🚨 ATENTADO: EL PRESIDENTE, HERIDO Y TRASLADADO',
+  killed: '🚨 MAGNICIDIO: EL PRESIDENTE MUERE EN UN ATENTADO',
+};
+
 function buildTransitionData(
   before: GameState,
   after: GameState,
@@ -196,7 +203,10 @@ function buildTransitionData(
   const hookPool = CATEGORY_HOOKS[cat] ?? CATEGORY_HOOKS['political']!;
 
   let headline: string;
-  if (newShockName) {
+  const attack = after.lastAttack?.turn === before.turn ? after.lastAttack : undefined;
+  if (attack) {
+    headline = ATTACK_HEADLINES[attack.outcome];
+  } else if (newShockName) {
     headline = `💥 SHOCK EXTERNO: ${shockLabel(newShockName)}`;
   } else {
     headline = headlinePool[(after.turn + choiceIndex) % headlinePool.length]!;

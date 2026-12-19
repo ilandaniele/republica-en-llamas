@@ -1,4 +1,4 @@
-import { resolveCongressSession } from './congressSession.js';
+import { applyCongressOutcome, resolveCongressSession } from './congressSession.js';
 import type { CongressDecisions } from './congressSession.js';
 import { advanceTurn, applyChoice, applyChoiceEffects, drawNextCard, initGame } from './gameLoop.js';
 import { calculateScore } from './scoring.js';
@@ -123,9 +123,15 @@ export function resolveTurn(
     }
     case 'congress': {
       if (!card.isLaw) throw new Error(`Card ${card.id} is not a law`);
-      const { choiceIndex, effects } = resolveCongressSession(state, decision.decisions);
-      const withNegotiation = Object.keys(effects).length > 0 ? applyChoiceEffects(state, effects) : state;
-      return applyScoredChoice(withNegotiation, card.id, choiceIndex, crisisExpress);
+      const outcome = resolveCongressSession(state, card, decision.decisions);
+      const withEffects =
+        Object.keys(outcome.effects).length > 0 ? applyChoiceEffects(state, outcome.effects) : state;
+      return applyScoredChoice(
+        applyCongressOutcome(withEffects, outcome),
+        card.id,
+        outcome.choiceIndex,
+        crisisExpress,
+      );
     }
     case 'timeout':
       return applyScoredChoice(

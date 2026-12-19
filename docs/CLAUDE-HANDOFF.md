@@ -2,6 +2,34 @@
 
 Leer primero `CLAUDE.md`, después este archivo y `security_best_practices_report.md`.
 
+## 2026-12-18 — Inflation no longer a one-way ratchet
+
+- `inflation.ts`: expectations act in both directions (no `gap > 0` guard). A choice whose scaled `inflationDelta + deficitDelta` is negative sets `disinflationAnchorTurns = 3` (optional `GameState` field); while anchored, fundamentals pull at half strength and upward expectations are off. Decremented in `applyInflation`.
+- `fiscal.ts` (`applyDeficitDrift`): deficit above 30 shrinks 5% of the excess per turn, after inflation in `advanceTurn`.
+- `gameLoop.ts`: inflation/deficit deltas scale by the difficulty multiplier in both directions on hard/crisis; easy still only softens rises.
+- `shocks.ts`: disinflationary shocks `record_harvest`, `oil_price_drop`, `dollar_inflows` (es/en i18n + `shockLabel.ts`).
+- `inflationSimulation.test.ts`: 5 seeds, 20 turns. Normal orthodox 12 → 6.8 (was 10.3), populist 12 → 30.3 (was 43.7); hard orthodox 22 → 13.0 vs populist 42.3 (was 17.9 vs 67.9); 1989 stays ≥ 80 for 4 turns. Rule changes alter replays of older saved runs.
+## 2026-12-18 — Presidential security and attacks (expansion plan, phase 1 item 7)
+
+- `packages/game-engine/src/security.ts`: `political.presidentialSecurity` (0-100, optional for old saves; read it with `presidentialSecurityOf`). Starts 75/65/55/45 by difficulty and decays each turn in `advanceTurn` when popularity < 30, crime > 50 or stability < 40. `ChoiceEffect.securityDelta` (negative deltas scale with difficulty).
+- Cards in `events/presidentialSecurity.ts`, text in `i18n/security.ts`. New `EventCard` fields: `repeatable` (drawn again after the 6-turn cooldown), `maxSecurity`, `isAttack`. `sec_custodia` (security < 70) and `sec_gabinete_plan` (< 60) raise security for budget, popularity or credibility. `sec_threat_warning` appears when security < 25.
+- Four fictional attacks (`sec_atentado_plaza|planta|cumbre|caravana`, minTurn 8). Weight × `attackWeightMultiplier` (low security, high crime). After the choice, `resolveAttack` uses security plus seeded jitter of ±5: 50 or more foils the attack, under 12 kills the president (`assassinated`), and anything between wounds the president. Death needs the warning card first; otherwise the result is wounded. Replays stay deterministic.
+- Web: meter in `PoliticalSection` (`meter.presidentialSecurity`), attack headline in the turn transition, `assassinated` copy in `gameOverCopy.ts` and `getOutcomeMood.ts`. `trackGameOver` already sends the reason.
+## 2026-12-18 — Art audit, style guide, free-tool regeneration attempt
+
+- `art/STYLE-GUIDE.md`: audit findings plus one visual direction (palette, pixel density, outlines, framing per type, satire tone, no text, no literal tragedies) and prompt templates.
+- `art/REGEN-PROMPTS-2026-12.md`: ready prompts with seeds for 10 scenarios, 18 portraits and the 40 most frequent scenes (by summed card weight).
+- Free generators failed: anonymous Pollinations serves only `sana` (watermark, 1 image every 45 s, FLUX needs a key) and the FLUX.1-schnell HF Space ran out of anonymous quota after 3 images, all worse than current art. 0 images replaced; manifest unchanged. Details: `art/raw/GENERATION-REPORT-2026-12.md`.
+- Pending (owner): approve a generator, then fix `int_imf`, `pol_scandal`, `eco_dollar_blue` (show Milei for every president) and `event_malvinas_004` first.
+## 2026-12-18 — Realistic Congress (plan-expansion Fase 1, items 1-4)
+
+- Engine `legislature.ts`: two chambers (Diputados 257/quorum 129, Senado 72/quorum 37). Bloc seats (oficialismo, independientes, oposición dialoguista, oposición dura) are derived proportionally from the existing 538-scale `CongressState` shares, so scenario/difficulty balance and every `governmentSeatsDelta` card keep working. `TOTAL_SEATS` is now only that share scale; majorities no longer use it.
+- Per bloc: seeded absences that rise with low popularity/stability and open crises (oficialismo most), loyalty/defections (unpopular or `controversial` laws, weak president), soft opposition votes yes when you are popular. If the other blocs cannot reach quorum, the blocking bloc walks out (hard opposition on executive bills, oficialismo on opposition bills) and the session falls. Abstentions count as present and as no. Legacy `calculateVote` and its tests removed (logic folded in).
+- Law cards: optional `law` profile (`majority` simple/absolute/twoThirds, `topic` penal/tributaria/electoral forbids DNU, `controversial`, `initiative`, `origin` chamber). Executive laws gain a shared 4th choice (withdraw, `LAW_CHOICE.withdrawn`). New: `law_009` (constitutional reform, two thirds), `opp_law_001`/`opp_law_002` (opposition bills: `OPPOSITION_LAW_CHOICE` enacted/vetoed/rejected).
+- `CongressDecisions` adds `withdraw?` and `response?` (`promulgate`/`veto`/`consulta`); `resolveCongressSession(state, card, decisions)` now takes the card. Veto override needs two thirds of present in both chambers (seeded). Consulta popular after a defeat: stability cost, win chance from popularity; a win stores `congress.consultaBonus` and the law is forced next turn with +15 votes; a loss costs popularity. Old replays without the new fields still validate (defaults: push, promulgate).
+- i18n in `packages/game-engine/src/i18n/congress.ts` (es + en): `event.<id>.explain` for every law, new cards, `congress.*` UI strings and `effect.*` labels. Web: briefing (Qué cambia + pass/fail preview + chamber composition), withdraw/DNU-forbidden, per-chamber hemicycle (257 and 72 dots) with tabs, results table (presentes, ausentes, sí, no, abstenciones, quórum, umbral), veto/consulta panel.
+- Verified: lint 0 errors, type-check web + engine, engine 344 tests, web 929, api 121, `test:security`. Not verified in a browser. SwingPanel and the negotiation action texts are still Spanish-only data (pre-existing).
+
 ## 2026-12-09 — Crisis card art pack and GPT prompts
 
 - `art/crisis-art-pack.json` + `art/CRISIS-ART-PACK.md`: 25 scene specs for crisis cards without hand-made art. `CRISIS_ART` in `dedicatedArt.ts` wires them; each card keeps fallback art until its `event_<id>` is in the manifest (`crisisArt.test.ts`).

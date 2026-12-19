@@ -1,10 +1,17 @@
 import { useState, useMemo, useCallback, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { resolveCongressSession } from '@republica/game-engine';
-import type { EventCard, GameState, CongressDecisions, SwingChoice } from '@republica/game-engine';
+import { chamberBlocs, resolveCongressSession } from '@republica/game-engine';
+import type {
+  ChamberId,
+  EventCard,
+  GameState,
+  CongressDecisions,
+  LawResponse,
+  SwingChoice,
+} from '@republica/game-engine';
 import { SWING_POOL } from './congress/congressData.js';
 import type { Phase, NEG_ACTIONS } from './congress/congressData.js';
-import { computeSeats } from './congress/computeSeats.js';
+import { computeSeats, seatStatuses } from './congress/computeSeats.js';
 import { useCongressVote } from './congress/useCongressVote.js';
 import { NegotiationPanel } from './congress/NegotiationPanel.js';
 import { VotingPanel } from './congress/VotingPanel.js';
@@ -21,10 +28,10 @@ interface Props {
 export function CongressSession({ card, gameState, onComplete }: Props) {
   const { t } = useTranslation();
   const congress = gameState.congress;
-  const { governmentSeats, oppositionSeats, independentSeats } = congress;
 
   const [phase, setPhase] = useState<Phase>('negotiation');
   const [decisions, setDecisions] = useState<CongressDecisions>({ actions: [], swingChoices: [] });
+  const [responded, setResponded] = useState(false);
   const phaseRef = useRef<Phase>('negotiation');
   const decisionsRef = useRef(decisions);
   const completedRef = useRef(false);
@@ -36,10 +43,13 @@ export function CongressSession({ card, gameState, onComplete }: Props) {
     decisionsRef.current = next;
     setDecisions(next);
   }, []);
+  const resolve = useCallback(
+    (next: CongressDecisions) => resolveCongressSession(gameState, card, next),
+    [gameState, card],
+  );
 
-  const outcome = useMemo(() => resolveCongressSession(gameState, decisions), [gameState, decisions]);
-  const total = outcome.totalSeats;
-  const required = outcome.requiredVotes;
+  const outcome = useMemo(() => resolve(decisions), [resolve, decisions]);
+  const [viewChamber, setViewChamber] = useState<ChamberId>(card.law?.origin ?? 'diputados');
   const swingSens = useMemo(
     () => outcome.swingCandidates.flatMap((id) => SWING_POOL.filter((sen) => sen.id === id)),
     [outcome.swingCandidates],
@@ -47,10 +57,11 @@ export function CongressSession({ card, gameState, onComplete }: Props) {
   const swingIdx = decisions.swingChoices.length;
 
   const seats = useMemo(
-    () => computeSeats({ governmentSeats, oppositionSeats, independentSeats }),
-    [governmentSeats, oppositionSeats, independentSeats],
+    () => computeSeats(chamberBlocs(congress, viewChamber), viewChamber),
+    [congress, viewChamber],
   );
-  const { seatVotes, startVoting, finishVoting } = useCongressVote(seats, outcome.independentYesPercent);
+  const { seatVotes, startVoting, finishVoting } = useCongressVote();
+  const viewTally = outcome.chambers.find((c) => c.chamber === viewChamber);
 
   const handleAction = useCallback(
     (action: (typeof NEG_ACTIONS)[number]) => {
@@ -58,21 +69,35 @@ export function CongressSession({ card, gameState, onComplete }: Props) {
       if (
         phaseRef.current !== 'negotiation' ||
         current.actions.includes(action.id) ||
-        resolveCongressSession(gameState, current).actionPointsLeft <= 0
+        resolve(current).actionPointsLeft <= 0
       )
         return;
       changeDecisions({ ...current, actions: [...current.actions, action.id] });
       if (action.isDecree) changePhase('result');
     },
-    [gameState, changeDecisions, changePhase],
+    [resolve, changeDecisions, changePhase],
   );
+
+  const handleWithdraw = useCallback(() => {
+    if (phaseRef.current !== 'negotiation') return;
+    changeDecisions({ ...decisionsRef.current, withdraw: true });
+    changePhase('result');
+  }, [changeDecisions, changePhase]);
 
   const handleVote = useCallback(() => {
     if (phaseRef.current !== 'negotiation') return;
-    const hasSwing = resolveCongressSession(gameState, decisionsRef.current).swingCandidates.length > 0;
+    const projected = resolve(decisionsRef.current);
+    const chamber = projected.swingChamber ?? projected.chambers.at(-1)!.chamber;
+    const chamberSeats = computeSeats(chamberBlocs(congress, chamber), chamber);
+    const statuses = seatStatuses(
+      chamberSeats,
+      projected.chambers.find((c) => c.chamber === chamber),
+    );
+    const hasSwing = projected.swingCandidates.length > 0;
+    setViewChamber(chamber);
     changePhase('voting');
-    startVoting(() => changePhase(hasSwing ? 'swing' : 'result'));
-  }, [startVoting, gameState, changePhase]);
+    startVoting(chamberSeats, statuses, () => changePhase(hasSwing ? 'swing' : 'result'));
+  }, [resolve, congress, changePhase, startVoting]);
 
   const handleSwingChoice = useCallback(
     (choice: SwingChoice) => {
@@ -89,15 +114,24 @@ export function CongressSession({ card, gameState, onComplete }: Props) {
     [swingSens, swingIdx, changeDecisions, changePhase],
   );
 
+  const handleRespond = useCallback(
+    (response: LawResponse | null) => {
+      if (phaseRef.current !== 'result' || responded) return;
+      if (response) changeDecisions({ ...decisionsRef.current, response });
+      setResponded(true);
+    },
+    [responded, changeDecisions],
+  );
+
   const currentSwing = swingSens[swingIdx];
+  const swingTally = outcome.chambers.find((c) => c.chamber === outcome.swingChamber);
+  const awaitingResponse = outcome.responses.length > 0 && !responded;
 
   return (
     <div className="congress-session event-card border-l-4 border-l-[#1a237e]">
-      <div
-        className={`mb-3 flex items-center gap-2 font-mono text-xs font-bold uppercase tracking-widest text-blue-400`}
-      >
+      <div className="mb-3 flex items-center gap-2 font-mono text-xs font-bold uppercase tracking-widest text-blue-400">
         <span className="text-base">🏛</span>
-        <span>SESIÓN PARLAMENTARIA</span>
+        <span>{t('congress.header')}</span>
       </div>
 
       <div key={phase === 'swing' ? `swing-${swingIdx}` : phase}>
@@ -105,34 +139,29 @@ export function CongressSession({ card, gameState, onComplete }: Props) {
           <NegotiationPanel
             card={card}
             congress={congress}
-            projectedYes={outcome.votingYes}
-            projectedNo={total - outcome.votingYes}
-            required={required}
-            actionPoints={outcome.actionPointsLeft}
+            outcome={outcome}
             actionsUsed={decisions.actions}
             onAction={handleAction}
             onVote={handleVote}
+            onWithdraw={handleWithdraw}
           />
         )}
-        {phase === 'voting' && (
+        {phase === 'voting' && viewTally && (
           <VotingPanel
             title={t(card.titleKey)}
+            chamber={viewChamber}
             seats={seats}
             seatVotes={seatVotes}
-            required={required}
-            total={total}
-            finalYes={outcome.votingYes}
+            required={viewTally.required}
             onFinish={finishVoting}
           />
         )}
-        {phase === 'swing' && currentSwing && (
+        {phase === 'swing' && currentSwing && swingTally && (
           <SwingPanel
             sen={currentSwing}
             swingIdx={swingIdx}
             swingCount={swingSens.length}
-            finalYes={outcome.finalYes}
-            total={total}
-            required={required}
+            tally={swingTally}
             seats={seats}
             seatVotes={seatVotes}
             onChoice={handleSwingChoice}
@@ -141,14 +170,13 @@ export function CongressSession({ card, gameState, onComplete }: Props) {
         {phase === 'result' && (
           <ResultPanel
             card={card}
-            finalYes={outcome.finalYes}
-            total={total}
-            required={required}
-            usedDecree={outcome.usedDecree}
-            lawPassed={outcome.passed}
-            choiceIndex={outcome.choiceIndex}
+            congress={congress}
+            outcome={outcome}
+            popularity={gameState.political.popularity}
+            awaitingResponse={awaitingResponse}
+            onRespond={handleRespond}
             onContinue={() => {
-              if (phaseRef.current !== 'result' || completedRef.current) return;
+              if (phaseRef.current !== 'result' || completedRef.current || awaitingResponse) return;
               completedRef.current = true;
               onComplete(decisionsRef.current);
             }}

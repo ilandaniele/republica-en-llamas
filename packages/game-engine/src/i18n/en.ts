@@ -1,17 +1,21 @@
 import { PRESIDENT_STORY_EN } from '../events/presidentStories.js';
 import { PRESIDENT_EXPANSION_EN } from '../events/presidentExpansion.js';
 import { DEBATE_EN } from './debate.js';
+import { CONGRESS_EN } from './congress.js';
 import { ELECTION_EN } from './election.js';
 import { CAREER_EN } from './career.js';
+import { SECURITY_EN } from './security.js';
 import { RUN_SAVE_EN } from './runSave.js';
 import { LEGACY_EVENTS_EN } from './legacyEvents.js';
 
 export const en: Record<string, string> = {
   ...CAREER_EN,
+  ...SECURITY_EN,
   ...RUN_SAVE_EN,
   ...LEGACY_EVENTS_EN,
   ...ELECTION_EN,
   ...DEBATE_EN,
+  ...CONGRESS_EN,
   ...PRESIDENT_STORY_EN,
   ...PRESIDENT_EXPANSION_EN,
   'event.geo_002.choice_c': 'Fund integration with provinces and civil organizations',
@@ -32,6 +36,9 @@ export const en: Record<string, string> = {
   'shock.naturalDisaster': 'Natural Disaster',
   'shock.techBoom': 'Tech Boom',
   'shock.foreignInvestment': 'Massive Foreign Investment',
+  'shock.recordHarvest': 'Record Harvest',
+  'shock.oilPriceDrop': 'Oil Price Collapse',
+  'shock.dollarInflows': 'Wave of Dollar Inflows',
 
   // ─── Political cards ───────────────────────────────────────────────────────
   'event.pol_001.title': 'Corruption Scandal',
