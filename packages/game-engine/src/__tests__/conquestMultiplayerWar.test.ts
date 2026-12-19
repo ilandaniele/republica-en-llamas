@@ -252,14 +252,15 @@ describe('rebels, coups and the resistance', () => {
     expect(restored!.log).toContainEqual(expect.objectContaining({ kind: 'restored', seat: 's1' }));
   });
 
-  it('eliminates a resistance seat left without provinces and releases fallen armies', () => {
+  it('eliminates a resistance seat left without provinces; a leaving seat�s army goes to the AI', () => {
     let match = editSeat(warMatch(), 's1', { status: 'resistance' });
     match = withHolders(match, { [HOME_2]: 's2' });
     const next = resolveConquestRound(match, { s1: [], s2: [] });
     expect(seat(next, 's1').career.status).toBe('eliminated');
     expect(next.log).toContainEqual(expect.objectContaining({ kind: 'eliminated', seat: 's1' }));
     const gone = leaveConquestMatch(next, 's2');
-    expect(gone.war?.holders).toEqual({});
+    expect(gone.war?.holders).toEqual({ [HOME_2]: 's2' });
+    expect(seat(gone, 's2').ai).toBe(true);
   });
 
   it('turns a dead resistance seat’s cells into rebels', () => {

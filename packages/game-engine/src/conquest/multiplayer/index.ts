@@ -7,8 +7,18 @@ export {
   leaveConquestMatch,
   resolveConquestRound,
 } from './round.js';
-export { customParties, findSeat, isSeatActive, matchStandings, seatView, takenParties } from './seats.js';
-export { armyTroops, commandedBy, provinceHolder } from './war.js';
+export {
+  customParties,
+  findSeat,
+  isSeatActive,
+  isSeatPlayed,
+  matchStandings,
+  seatView,
+  takenParties,
+} from './seats.js';
+export { CONQUEST_AI_POLICIES, planSeatAi } from './ai.js';
+export type { ConquestAiPolicy } from './ai.js';
+export { armyTroops, commandedBy, conqueredProvinces, provinceHolder } from './war.js';
 export { defaultEventChoice, eventChoiceError, seatEventView } from './events.js';
 export {
   MIN_PARTY_NAME,

@@ -6,7 +6,7 @@ import { Color, MathUtils, MeshStandardMaterial } from 'three';
 import type { Group } from 'three';
 import { CAPITAL } from '@republica/game-engine';
 import type { ConquestProvince } from '@republica/game-engine';
-import { SELECTED_LIFT, anchor3d, provinceGeometry, provinceOutlines } from './geometry.js';
+import { SELECTED_LIFT, anchor3d, provinceGeometry, provinceOutlines, troopAnchor } from './geometry.js';
 import { CapitalMarker } from './CapitalMarker.js';
 import { TroopMarkers } from './TroopMarkers.js';
 import { useDisposable } from './resources.js';
@@ -26,6 +26,7 @@ export interface ProvinceBlockProps {
   hovered: boolean;
   own: boolean;
   warMode: boolean;
+  showCount: boolean;
   reducedMotion: boolean;
   resources: MapResources;
   onSelect: (id: string) => void;
@@ -79,7 +80,8 @@ function useLift(target: number, reducedMotion: boolean) {
 }
 
 export function ProvinceBlock(props: ProvinceBlockProps) {
-  const { province, height, selected, own, warMode, reducedMotion, resources, onSelect, onHover } = props;
+  const { province, height, selected, own, warMode, showCount, reducedMotion, resources, onSelect, onHover } =
+    props;
   const { id } = province;
   const geometry = useDisposable(useMemo(() => provinceGeometry(id, height), [id, height]));
   const outlines = useMemo(
@@ -87,6 +89,7 @@ export function ProvinceBlock(props: ProvinceBlockProps) {
     [id, height, selected, own],
   );
   const anchor = useMemo(() => anchor3d(id, height), [id, height]);
+  const troopBase = useMemo(() => troopAnchor(id, height), [id, height]);
   const materials = useProvinceMaterials({ ...props, stripes: resources.stripes });
   const group = useLift(selected ? SELECTED_LIFT : 0, reducedMotion);
 
@@ -113,8 +116,16 @@ export function ProvinceBlock(props: ProvinceBlockProps) {
           lineWidth={selected ? 3 : 2}
         />
       ))}
-      {id === CAPITAL && <CapitalMarker base={anchor} />}
-      {warMode && <TroopMarkers province={province} base={anchor} resources={resources} />}
+      {id === CAPITAL && <CapitalMarker base={anchor} callout={warMode ? troopBase : null} />}
+      {warMode && (
+        <TroopMarkers
+          province={province}
+          base={troopBase}
+          resources={resources}
+          showCount={showCount}
+          reducedMotion={reducedMotion}
+        />
+      )}
     </group>
   );
 }

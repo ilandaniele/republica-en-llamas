@@ -9,3 +9,7 @@ export const MATCH_AFK_ROUNDS = 2;
 /** Chance per round that an attack is attempted against an exposed office holder. */
 export const MATCH_ATTACK_CHANCE = 0.2;
 export const MATCH_LOG_LIMIT = 80;
+/** War rooms: points each election day for every province a seat's army holds beyond its home. */
+export const MATCH_HOLD_POINTS = 3;
+/** War rooms: extra defence roll for unheld state provinces against a seat's army. */
+export const MATCH_GARRISON_BONUS = 1;

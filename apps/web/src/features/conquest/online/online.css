@@ -131,6 +131,7 @@
 
 .online-member[data-state='offline'],
 .online-member[data-state='left'],
+.online-member[data-state='ai'],
 .online-member[data-state='dead'] {
   opacity: 0.6;
 }
