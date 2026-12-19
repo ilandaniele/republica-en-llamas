@@ -255,6 +255,8 @@ export interface GameState {
   scenarioArcPhase: number;
   /** Consecutive turns with inflation below -10 (deflationary spiral tracker). */
   deflationStreakTurns: number;
+  /** Turns left in which a credible disinflation choice dampens inflationary pressure. */
+  disinflationAnchorTurns?: number;
   /** Consecutive turns with no metrics going red (popularity, stability, confidence, reserves up; inflation, deficit down). */
   positiveStreak: number;
   /** True after losing presidential election — enters survival/lame-duck mode. */
