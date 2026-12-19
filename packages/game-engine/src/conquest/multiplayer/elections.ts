@@ -29,7 +29,7 @@ function castBallots(match: ConquestMatch): [Ballot[], ConquestMatch] {
   let next = match;
   for (const seat of match.seats) {
     const { candidacy, office } = seat.career;
-    if (!isSeatActive(seat) || (!candidacy && office === 'civilian')) continue;
+    if (!isSeatActive(seat) || seat.ai || (!candidacy && office === 'civilian')) continue;
     const contested = candidacy ?? office;
     const [outcome, view] = contest(seatView(next, seat.id), contested);
     next = { ...next, rngStep: view.rngStep };
@@ -67,12 +67,16 @@ function updateGovernors(match: ConquestMatch): ConquestMatch {
   return { ...match, provinces };
 }
 
-/** Election day for every player: candidacies and re-elections, then clashes for single-holder seats. */
+/**
+ * Election day for every player: candidacies and re-elections, then clashes for single-holder seats.
+ * Seats run by the AI never stand: an office they kept falls vacant.
+ */
 export function holdMatchElections(match: ConquestMatch): ConquestMatch {
   const [cast, next] = castBallots(match);
   const ballots = settleSharedSeats(cast);
   const seats = next.seats.map((seat) => {
     const ballot = ballots.find((entry) => entry.seat.id === seat.id);
+    if (seat.ai) return { ...seat, career: { ...seat.career, office: 'civilian' as const, candidacy: null } };
     if (!ballot) return seat;
     const office = ballot.outcome.won ? ballot.office : 'civilian';
     return { ...seat, career: { ...seat.career, office, candidacy: null } };

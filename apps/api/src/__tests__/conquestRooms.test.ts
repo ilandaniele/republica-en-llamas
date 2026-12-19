@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { MATCH_AFK_ROUNDS } from '@republica/game-engine';
 import type { Auth } from '../auth.js';
 import { ConquestRoom, ROOM_USER_HEADER } from '../conquest/ConquestRoom.js';
 import { ROOM_CODE_LENGTH, ROOM_LIMITS, isRoomCode, newRoomCode } from '../conquest/limits.js';
@@ -228,9 +229,24 @@ describe('room turns', () => {
   it('lets a player leave mid-game without blocking the round', () => {
     let room = run(startedRoom(), 'alice', { type: 'end_turn' });
     room = run(room, 'bob', { type: 'leave' });
-    expect(room.match!.seats[1]!.left).toBe(true);
+    expect(room.match!.seats[1]).toMatchObject({ left: true, ai: true });
     expect(room.match!.turn).toBe(2);
     expect(room.members).toHaveLength(2);
+    expectRoomError(() => run(room, 'bob', { type: 'plan', actions: [] }), 'plan:seat_inactive');
+  });
+
+  it('hands a seat that misses the timer too often to the AI until its player plans again', () => {
+    let room = startedRoom();
+    for (let round = 0; round < MATCH_AFK_ROUNDS; round++) {
+      room = run(room, 'alice', { type: 'end_turn' });
+      room = advanceOnDeadline(room, room.deadline!);
+    }
+    expect(room.match!.seats[1]).toMatchObject({ ai: true, left: false });
+    room = run(room, 'alice', { type: 'end_turn' });
+    expect(room.submitted).toEqual([]);
+    room = run(room, 'bob', { type: 'end_turn' });
+    room = run(room, 'alice', { type: 'end_turn' });
+    expect(room.match!.seats[1]).toMatchObject({ ai: false, idleRounds: 0 });
   });
 
   it('finishes at the turn limit', () => {

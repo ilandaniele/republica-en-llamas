@@ -12,6 +12,7 @@ import type { CameraRigHandle } from './CameraRig.js';
 import { SELECTED_LIFT, anchor3d, provinceHeights } from './geometry.js';
 import { ProvinceBlock } from './ProvinceBlock.js';
 import { useMapResources } from './resources.js';
+import { useTroopLabels } from './useTroopLabels.js';
 import { WarArcs } from './WarArcs.js';
 
 const TABLE = '#08121f';
@@ -34,6 +35,7 @@ export function MapScene({ game, selected, onSelect, rig }: MapSceneProps) {
   const [finePointer] = useState(hasFinePointer);
   const [hovered, setHovered] = useState<string | null>(null);
   const resources = useMapResources();
+  const labels = useTroopLabels(game, heights, selected, hovered);
   useCursor(hovered !== null);
 
   const focus = useMemo(
@@ -83,6 +85,7 @@ export function MapScene({ game, selected, onSelect, rig }: MapSceneProps) {
           hovered={hovered === province.id}
           own={game.player.home === province.id || province.governor === 'player'}
           warMode={game.warMode}
+          showCount={labels.has(province.id)}
           reducedMotion={reducedMotion}
           resources={resources}
           onSelect={onSelect}

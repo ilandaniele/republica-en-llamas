@@ -2,10 +2,26 @@ import { ASSASSINATION_CHANCE, ASSASSINATION_THRESHOLD } from '../constants.js';
 import { isElectionTurn } from '../elections.js';
 import { stepRng } from '../support.js';
 import { drift, payOffice, wearOffice } from '../turn.js';
-import { MATCH_ACTIONS_PER_ROUND, MATCH_AFK_ROUNDS, MATCH_ATTACK_CHANCE } from './constants.js';
+import { planSeatAi } from './ai.js';
+import {
+  MATCH_ACTIONS_PER_ROUND,
+  MATCH_AFK_ROUNDS,
+  MATCH_ATTACK_CHANCE,
+  MATCH_HOLD_POINTS,
+} from './constants.js';
 import { holdMatchElections } from './elections.js';
 import { applySeatAction } from './plan.js';
-import { absorbView, absorbWorld, appendLog, findSeat, isSeatActive, seatView } from './seats.js';
+import {
+  absorbView,
+  absorbWorld,
+  appendLog,
+  findSeat,
+  isSeatActive,
+  isSeatGone,
+  isSeatPlayed,
+  seatView,
+  updateSeat,
+} from './seats.js';
 import { drawRoundEvents, resolveRoundEvents } from './events.js';
 import type {
   ConquestEventChoices,
@@ -14,11 +30,11 @@ import type {
   ConquestPlans,
   ConquestSeat,
 } from './types.js';
-import { runMatchHostiles, settleWar, toppleLostCapitals } from './war.js';
+import { conqueredProvinces, runMatchHostiles, settleWar, toppleLostCapitals } from './war.js';
 
-/** Seats the round waits for: active and not away for MATCH_AFK_ROUNDS rounds in a row. */
+/** Seats the round waits for: played by a person who has not been away MATCH_AFK_ROUNDS rounds in a row. */
 export function isSeatAwaited(seat: ConquestSeat): boolean {
-  return isSeatActive(seat) && seat.idleRounds < MATCH_AFK_ROUNDS;
+  return isSeatPlayed(seat) && !seat.ai && seat.idleRounds < MATCH_AFK_ROUNDS;
 }
 
 export function isRoundReady(match: ConquestMatch, submitted: readonly string[]): boolean {
@@ -33,6 +49,18 @@ function seededOrder(match: ConquestMatch): [string[], ConquestMatch] {
     [order[i], order[j]] = [order[j]!, order[i]!];
   }
   return [order, next];
+}
+
+const submittedBy = (plans: ConquestPlans, seat: ConquestSeat) => !seat.left && Object.hasOwn(plans, seat.id);
+
+/** What each seat plays this round: its player's plan, or the caretaker AI's for seats it runs. */
+function roundPlans(match: ConquestMatch, plans: ConquestPlans): ConquestPlans {
+  return Object.fromEntries(
+    match.seats.flatMap((seat) => {
+      if (submittedBy(plans, seat)) return [[seat.id, plans[seat.id]!]];
+      return seat.ai && isSeatActive(seat) ? [[seat.id, planSeatAi(match, seat.id)]] : [];
+    }),
+  );
 }
 
 /** Plans run one action slot at a time, seats in a seeded order, so nobody always moves first. */
@@ -52,18 +80,44 @@ function playPlans(match: ConquestMatch, plans: ConquestPlans): ConquestMatch {
   return next;
 }
 
+/**
+ * Counts missed rounds. A seat away MATCH_AFK_ROUNDS in a row is handed to the caretaker AI;
+ * its player takes it back by submitting a plan again.
+ */
 function trackIdle(match: ConquestMatch, plans: ConquestPlans): ConquestMatch {
-  const seats = match.seats.map((seat) => ({
-    ...seat,
-    idleRounds: Object.hasOwn(plans, seat.id) ? 0 : seat.idleRounds + 1,
-  }));
-  return { ...match, seats };
+  const entries: ConquestMatchLogEntry[] = [];
+  const seats = match.seats.map((seat) => {
+    if (submittedBy(plans, seat)) {
+      if (seat.ai) entries.push({ turn: match.turn, kind: 'ai_return', seat: seat.id });
+      return { ...seat, idleRounds: 0, ai: false };
+    }
+    const idleRounds = seat.idleRounds + 1;
+    if (seat.ai || !isSeatActive(seat) || idleRounds < MATCH_AFK_ROUNDS) return { ...seat, idleRounds };
+    entries.push({ turn: match.turn, kind: 'ai_takeover', seat: seat.id });
+    return { ...seat, idleRounds, ai: true };
+  });
+  return appendLog({ ...match, seats }, ...entries);
 }
 
+/** Office pay and wear; seats run by the AI keep their points frozen. */
 function payAndWear(match: ConquestMatch): ConquestMatch {
+  return match.seats.reduce((next, seat) => {
+    if (isSeatGone(seat)) return next;
+    const paid = absorbView(next, seat.id, wearOffice(payOffice(seatView(next, seat.id))));
+    return seat.ai ? updateSeat(paid, seat.id, () => ({ score: seat.score })) : paid;
+  }, match);
+}
+
+/** War rooms count territory on election day: points for each province an army took. */
+function scoreHoldings(match: ConquestMatch): ConquestMatch {
+  if (!match.war) return match;
   return match.seats.reduce(
     (next, seat) =>
-      seat.left ? next : absorbView(next, seat.id, wearOffice(payOffice(seatView(next, seat.id)))),
+      seat.ai || !isSeatActive(seat)
+        ? next
+        : updateSeat(next, seat.id, (current) => ({
+            score: current.score + conqueredProvinces(next, seat.id) * MATCH_HOLD_POINTS,
+          })),
     match,
   );
 }
@@ -90,7 +144,7 @@ function attackExposed(match: ConquestMatch): ConquestMatch {
 }
 
 export function finishMatchIfDone(match: ConquestMatch): ConquestMatch {
-  if (match.isOver || (match.turn <= match.turnLimit && match.seats.some(isSeatActive))) return match;
+  if (match.isOver || (match.turn <= match.turnLimit && match.seats.some(isSeatPlayed))) return match;
   const best = Math.max(...match.seats.map((seat) => seat.score));
   const winners = best > 0 ? match.seats.filter((seat) => seat.score === best).map((seat) => seat.id) : [];
   return { ...match, turn: Math.min(match.turn, match.turnLimit), isOver: true, winners };
@@ -108,20 +162,24 @@ export function resolveConquestRound(
   choices: ConquestEventChoices = {},
 ): ConquestMatch {
   if (match.isOver) return match;
-  let next = playPlans(resolveRoundEvents(match, choices), plans);
+  const answered = resolveRoundEvents(match, choices);
+  let next = playPlans(answered, roundPlans(answered, plans));
   next = driftWorld(payAndWear(trackIdle(next, plans)));
   next = { ...settleWar(toppleLostCapitals(runMatchHostiles(next))), turn: next.turn + 1 };
-  if (isElectionTurn(next)) next = holdMatchElections(next);
+  if (isElectionTurn(next)) next = scoreHoldings(holdMatchElections(next));
   return drawRoundEvents(finishMatchIfDone(settleWar(attackExposed(next))));
 }
 
-/** A seat leaves for good: it vacates office, keeps its points and never blocks a round again. */
+/**
+ * A seat leaves for good: the caretaker AI takes over its party and armies, its points freeze,
+ * it keeps any office until the next election and it never blocks a round again.
+ */
 export function leaveConquestMatch(match: ConquestMatch, seatId: string): ConquestMatch {
   const seat = findSeat(match, seatId);
   if (!seat || seat.left || match.isOver) return match;
   const seats = match.seats.map((entry) =>
     entry.id === seatId
-      ? { ...entry, left: true, career: { ...entry.career, office: 'civilian' as const, candidacy: null } }
+      ? { ...entry, left: true, ai: true, career: { ...entry.career, candidacy: null } }
       : entry,
   );
   const left = appendLog({ ...match, seats }, { turn: match.turn, kind: 'left', seat: seatId });

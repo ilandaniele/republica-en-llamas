@@ -10,6 +10,7 @@ import type { ConquestActionError } from '../rules.js';
 import { stepRng } from '../support.js';
 import type { ConquestForce, ConquestProvince } from '../types.js';
 import { defenderModifier, hostileTurn, resolveBattle } from '../war.js';
+import { MATCH_GARRISON_BONUS } from './constants.js';
 import { MATCH_WAR_ACTION_TYPES } from './types.js';
 import type {
   ConquestMatch,
@@ -23,6 +24,7 @@ import {
   appendLog,
   findSeat,
   isSeatActive,
+  isSeatGone,
   seatView,
   updateProvince,
   updateSeat,
@@ -67,6 +69,13 @@ export function commandedBy(match: ConquestMatch, seatId: string): string[] {
     .sort();
 }
 
+/** Provinces a seat's army took beyond its home: each pays MATCH_HOLD_POINTS a round. */
+export function conqueredProvinces(match: ConquestMatch, seatId: string): number {
+  const home = findSeat(match, seatId)?.career.home;
+  return Object.entries(match.war?.holders ?? {}).filter(([id, holder]) => holder === seatId && id !== home)
+    .length;
+}
+
 /** Troops each seat's army holds, for the scoreboard. */
 export function armyTroops(match: ConquestMatch, seatId: string): number {
   return Object.entries(match.war?.holders ?? {})
@@ -107,10 +116,21 @@ export function seatWarError(
   }
 }
 
-function isFriendly(match: ConquestMatch, seatId: string, force: SeatForce, id: string): boolean {
+/**
+ * Friendly ground: the seat's own provinces, plus the unheld state provinces it leads in office.
+ * Any other unheld province is a local garrison that a seat's army can fight and claim.
+ */
+export function isFriendly(match: ConquestMatch, seatId: string, force: SeatForce, id: string): boolean {
   const holder = provinceHolder(match, id);
   if (holder) return holder === seatId;
-  return force === 'state' && match.provinces[id]!.force === 'state';
+  return (
+    force === 'state' && match.provinces[id]!.force === 'state' && commandedBy(match, seatId).includes(id)
+  );
+}
+
+/** Unheld state provinces defend their own ground: a local garrison fights harder than an army. */
+function garrisonBonus(match: ConquestMatch, id: string): number {
+  return !provinceHolder(match, id) && match.provinces[id]!.force === 'state' ? MATCH_GARRISON_BONUS : 0;
 }
 
 /**
@@ -138,7 +158,7 @@ function advanceSeatTroops(
   const result = resolveBattle(
     rng,
     { troops: amount, modifier: supplyBonus + (amount > target.troops * 2 ? 1 : 0) },
-    { troops: target.troops, modifier: defenderModifier(target) },
+    { troops: target.troops, modifier: defenderModifier(target) + garrisonBonus(match, to) },
   );
   let next = updateProvince(rolled, from, (p) => ({
     troops: p.troops - amount + (result.attackerWon ? 0 : result.attackerLeft),
@@ -317,7 +337,7 @@ export function settleWar(match: ConquestMatch): ConquestMatch {
   if (!match.war) return match;
   let next = releaseFallen(match);
   for (const seat of next.seats) {
-    if (seat.left || seat.career.status !== 'resistance') continue;
+    if (isSeatGone(seat) || seat.career.status !== 'resistance') continue;
     if (provinceHolder(next, CAPITAL) === seat.id) next = restore(next, seat.id);
     else if (!commandedBy(next, seat.id).length) next = releaseFallen(eliminate(next, seat.id));
   }

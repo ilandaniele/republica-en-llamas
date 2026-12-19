@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next';
+import { MATCH_AFK_ROUNDS } from '@republica/game-engine';
 import type {
   BattleSideRef,
   ConquestMatchLogEntry,
@@ -45,7 +46,7 @@ function entryText(t: Translate, entry: ConquestMatchLogEntry, room: ConquestRoo
         card: t(`conquest.card.${entry.cardId}.title`, { province: provinceName(entry.province) }),
       });
     default:
-      return t(`conquest.online.log.${entry.kind}`, { name });
+      return t(`conquest.online.log.${entry.kind}`, { name, rounds: MATCH_AFK_ROUNDS });
   }
 }
 

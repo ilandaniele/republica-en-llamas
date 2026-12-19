@@ -1,24 +1,44 @@
+import { useMemo } from 'react';
+import { Line } from '@react-three/drei';
 import type { Vector3 } from 'three';
 
 const STONE = '#f1ead8';
-const SHAFT_HEIGHT = 0.5;
+const PLINTH = '#1b2e47';
+const LEADER = '#9fb3c8';
+const SHAFT_HEIGHT = 0.3;
+const SHAFT_WIDTH = 0.022;
+const CALLOUT_RADIUS = 0.19;
 
-/** The Obelisco marks the capital and gives the tiny CABA block a target large enough to tap. */
-export function CapitalMarker({ base }: { base: Vector3 }) {
+/** The Obelisco fits inside the tiny CABA block; its army stands on an offshore callout tied back by a leader line. */
+export function CapitalMarker({ base, callout }: { base: Vector3; callout: Vector3 | null }) {
+  const leader = useMemo(() => {
+    if (!callout) return null;
+    const edge = callout.clone().lerp(base, CALLOUT_RADIUS / callout.distanceTo(base));
+    edge.y = callout.y;
+    return [base.clone().setY(base.y + 0.004), edge];
+  }, [base, callout]);
+
   return (
-    <group position={base}>
-      <mesh position={[0, SHAFT_HEIGHT / 2, 0]}>
-        <boxGeometry args={[0.05, SHAFT_HEIGHT, 0.05]} />
-        <meshStandardMaterial color={STONE} roughness={0.7} />
-      </mesh>
-      <mesh position={[0, SHAFT_HEIGHT + 0.03, 0]} rotation={[0, Math.PI / 4, 0]}>
-        <coneGeometry args={[0.036, 0.06, 4]} />
-        <meshStandardMaterial color={STONE} roughness={0.7} />
-      </mesh>
-      <mesh position={[0, 0.01, 0]}>
-        <cylinderGeometry args={[0.12, 0.12, 0.02, 16]} />
-        <meshStandardMaterial color="#0b1626" roughness={0.9} />
-      </mesh>
-    </group>
+    <>
+      <group position={base}>
+        <mesh position={[0, SHAFT_HEIGHT / 2, 0]}>
+          <boxGeometry args={[SHAFT_WIDTH, SHAFT_HEIGHT, SHAFT_WIDTH]} />
+          <meshStandardMaterial color={STONE} roughness={0.7} />
+        </mesh>
+        <mesh position={[0, SHAFT_HEIGHT + 0.014, 0]} rotation={[0, Math.PI / 4, 0]}>
+          <coneGeometry args={[SHAFT_WIDTH * 0.72, 0.028, 4]} />
+          <meshStandardMaterial color={STONE} roughness={0.7} />
+        </mesh>
+      </group>
+      {callout && leader && (
+        <>
+          <Line points={leader} color={LEADER} lineWidth={1.25} transparent opacity={0.8} />
+          <mesh position={[callout.x, callout.y / 2, callout.z]}>
+            <cylinderGeometry args={[CALLOUT_RADIUS, CALLOUT_RADIUS, callout.y, 24]} />
+            <meshStandardMaterial color={PLINTH} roughness={0.9} />
+          </mesh>
+        </>
+      )}
+    </>
   );
 }

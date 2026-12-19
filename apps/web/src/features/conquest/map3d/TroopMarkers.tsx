@@ -5,12 +5,12 @@ import { Object3D } from 'three';
 import type { InstancedMesh, Vector3 } from 'three';
 import type { ConquestProvince } from '@republica/game-engine';
 import { FORCE_BADGE } from '../map/warMarks.js';
+import { BADGE_HEIGHT } from './geometry.js';
 import type { MapResources } from './resources.js';
 
 /** Up to six pawns stand for the army; the badge carries the exact count. */
 const MAX_PAWNS = 6;
 const PAWN_RING = 0.11;
-const BADGE_HEIGHT = 0.42;
 
 const placer = new Object3D();
 
@@ -18,10 +18,14 @@ export function TroopMarkers({
   province,
   base,
   resources,
+  showCount,
+  reducedMotion,
 }: {
   province: ConquestProvince;
   base: Vector3;
   resources: MapResources;
+  showCount: boolean;
+  reducedMotion: boolean;
 }) {
   const pawns = useRef<InstancedMesh>(null);
   const invalidate = useThree((state) => state.invalidate);
@@ -41,7 +45,7 @@ export function TroopMarkers({
     mesh.instanceMatrix.needsUpdate = true;
     mesh.computeBoundingSphere();
     invalidate();
-  }, [count, province.force, invalidate]);
+  }, [count, province.force, resources, invalidate]);
 
   return (
     <group position={base}>
@@ -53,7 +57,14 @@ export function TroopMarkers({
       <Html position={[0, BADGE_HEIGHT, 0]} center zIndexRange={[20, 0]} style={{ pointerEvents: 'none' }}>
         <span
           className="conquest-3d-badge"
-          style={{ background: badge.fill, color: badge.text, borderColor: badge.text }}
+          style={{
+            background: badge.fill,
+            color: badge.text,
+            borderColor: badge.text,
+            opacity: showCount ? 1 : 0,
+            transition: reducedMotion ? 'none' : 'opacity 160ms cubic-bezier(0.23, 1, 0.32, 1)',
+          }}
+          data-visible={showCount}
           data-troops={province.id}
           aria-hidden="true"
         >
