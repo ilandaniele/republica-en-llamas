@@ -1,8 +1,8 @@
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { LazyMotion, domAnimation } from 'framer-motion';
 import {
-  ALL_CARDS,
+  getCard,
   initGame,
   resolveCongressSession,
   replayRun,
@@ -11,6 +11,7 @@ import {
   endTurn,
   getSafestChoiceIndex,
   type CongressDecisions,
+  type GameState,
   type TurnDecision,
 } from '@republica/game-engine';
 import { CongressSession } from '../../CongressSession.js';
@@ -28,29 +29,44 @@ vi.mock('../../../../lib/analytics.js', async (original) => ({
   trackCongressSession: vi.fn(),
 }));
 
-const card = ALL_CARDS.find((card) => card.id === 'law_001')!;
-function chamber(governmentSeats: number) {
+const NONE: CongressDecisions = { actions: [], swingChoices: [] };
+
+function stateWith(governmentSeats: number, popularity = 50): GameState {
   const state = initGame('normal', 42, 'es', undefined, 'populista');
   return {
     ...state,
+    political: { ...state.political, popularity },
     congress: {
       ...state.congress,
       governmentSeats,
-      oppositionSeats: 538 - governmentSeats - 58,
-      independentSeats: 58,
+      oppositionSeats: 450 - governmentSeats,
+      independentSeats: 88,
       independentSupportBonus: 0,
     },
   };
 }
-function renderSession(governmentSeats: number) {
-  const state = chamber(governmentSeats);
+
+function renderSession(state: GameState, cardId = 'law_003') {
   const done = vi.fn();
   render(
     <LazyMotion features={domAnimation}>
-      <CongressSession card={card} gameState={state} presidentId="populista" onComplete={done} />
+      <CongressSession card={getCard(cardId)} gameState={state} presidentId="populista" onComplete={done} />
     </LazyMotion>,
   );
-  return { state, done };
+  return done;
+}
+
+function callVote() {
+  fireEvent.click(screen.getByRole('button', { name: /llamar a votar|Ver la votación/ }));
+  act(() => vi.advanceTimersByTime(3000));
+}
+
+function continueGoverning() {
+  const next = screen.getByRole('button', { name: /Continuar con el gobierno/ });
+  act(() => {
+    fireEvent.click(next);
+    fireEvent.click(next);
+  });
 }
 
 beforeEach(async () => {
@@ -62,69 +78,119 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
+describe('Congress session briefing', () => {
+  it('explains the law and previews passing and failing effects with translated labels', () => {
+    renderSession(stateWith(240));
+    expect(screen.getByText('Qué cambia')).toBeTruthy();
+    expect(screen.getByText(/Sube el presupuesto de las universidades/)).toBeTruthy();
+    expect(screen.getByText('Si se aprueba')).toBeTruthy();
+    expect(screen.getByText('Si se rechaza')).toBeTruthy();
+    expect(screen.getAllByText(/Popularidad/).length).toBeGreaterThan(0);
+    expect(screen.getByText(/Mayoría simple de presentes/)).toBeTruthy();
+  });
+
+  it('blocks the DNU for criminal-law bills', () => {
+    renderSession(stateWith(240), 'law_008');
+    expect(screen.getByRole('button', { name: /Amenazar con decreto/ })).toBeDisabled();
+    expect(screen.getByText(/prohíbe los DNU/)).toBeTruthy();
+  });
+});
+
 describe('Congress session flow', () => {
-  it.each([
-    [280, 'LEY APROBADA'],
-    [210, 'LEY RECHAZADA'],
-  ])('counts a chamber with %i government seats and commits only on continue', (governmentSeats, title) => {
-    const { done } = renderSession(governmentSeats as number);
-    const vote = screen.getByRole('button', { name: /Llamar a votar/ });
-    act(() => {
-      fireEvent.click(vote);
-      fireEvent.click(vote);
-    });
-    expect(screen.getByText('Hemiciclo en vivo')).toBeTruthy();
+  it('votes, shows per-chamber results and commits only once on continue', () => {
+    const state = stateWith(330, 70);
+    const expected = resolveCongressSession(state, getCard('law_003'), NONE);
+    expect(expected.status).toBe('passed');
+    const done = renderSession(state);
+    fireEvent.click(screen.getByRole('button', { name: /llamar a votar/ }));
+    expect(screen.getByText(/Hemiciclo en vivo/)).toBeTruthy();
     expect(done).not.toHaveBeenCalled();
     act(() => vi.advanceTimersByTime(3000));
-    expect(screen.getByText(title)).toBeTruthy();
-    const next = screen.getByRole('button', { name: /Continuar con el gobierno/ });
-    act(() => {
-      fireEvent.click(next);
-      fireEvent.click(next);
-    });
-    expect(done).toHaveBeenCalledExactlyOnceWith({ actions: [], swingChoices: [] });
+    expect(screen.getByText('LEY APROBADA')).toBeTruthy();
+    for (const tally of expected.chambers) {
+      const row = within(screen.getByTestId(`chamber-${tally.chamber}`));
+      expect(row.getByText(String(tally.present))).toBeTruthy();
+      expect(row.getByText(String(tally.required))).toBeTruthy();
+    }
+    continueGoverning();
+    expect(done).toHaveBeenCalledExactlyOnceWith(NONE);
   });
 
-  it('ends the visual tally with the exact engine count and negotiates all three swing votes', () => {
-    const { state, done } = renderSession(269);
-    fireEvent.click(screen.getByRole('button', { name: /Llamar a votar/ }));
-    act(() => vi.advanceTimersByTime(2432));
-    expect(screen.getByText('SÍ: 269')).toBeTruthy();
-    expect(screen.getByText('NO: 269')).toBeTruthy();
-    act(() => vi.advanceTimersByTime(300));
-    fireEvent.click(screen.getByRole('button', { name: /Acepto la demanda/ }));
-    fireEvent.click(screen.getByRole('button', { name: /Me niego/ }));
-    fireEvent.click(screen.getByRole('button', { name: /Dejarlo decidir solo/ }));
-    const decisions: CongressDecisions = { actions: [], swingChoices: ['accept', 'refuse', 'decide'] };
-    const expected = resolveCongressSession(state, decisions);
-    expect(screen.getByText(expected.passed ? 'LEY APROBADA' : 'LEY RECHAZADA')).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: /Continuar con el gobierno/ }));
-    expect(done).toHaveBeenCalledExactlyOnceWith(decisions);
+  it('offers a consulta popular after a defeat and records the choice', () => {
+    const state = stateWith(120);
+    const done = renderSession(state);
+    callVote();
+    expect(screen.getByText('LEY RECHAZADA')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /Continuar con el gobierno/ })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: /Convocar a consulta popular/ }));
+    const expected = resolveCongressSession(state, getCard('law_003'), { ...NONE, response: 'consulta' });
+    expect(
+      screen.getByText(expected.consulta!.won ? /La consulta respaldó/ : /le dio la espalda/),
+    ).toBeTruthy();
+    continueGoverning();
+    expect(done).toHaveBeenCalledExactlyOnceWith({ ...NONE, response: 'consulta' });
   });
 
-  it('skips the visual animation without skipping a close-vote negotiation', () => {
-    renderSession(269);
-    fireEvent.click(screen.getByRole('button', { name: /Llamar a votar/ }));
-    fireEvent.click(screen.getByRole('button', { name: /Completar recuento/ }));
-    expect(screen.getByRole('button', { name: /Acepto la demanda/ })).toBeTruthy();
-    expect(screen.queryByText('Hemiciclo en vivo')).toBeNull();
+  it('accepts a defeat without a consulta', () => {
+    const done = renderSession(stateWith(120));
+    callVote();
+    fireEvent.click(screen.getByRole('button', { name: /Aceptar el resultado/ }));
+    continueGoverning();
+    expect(done).toHaveBeenCalledExactlyOnceWith(NONE);
+  });
+
+  it('withdraws the bill without a vote', () => {
+    const done = renderSession(stateWith(240));
+    fireEvent.click(screen.getByRole('button', { name: /Retirar el proyecto/ }));
+    expect(screen.getByText('PROYECTO RETIRADO')).toBeTruthy();
+    continueGoverning();
+    expect(done).toHaveBeenCalledExactlyOnceWith({ ...NONE, withdraw: true });
   });
 
   it('completes a decree immediately and disables it when negotiation points are exhausted', () => {
-    const { done } = renderSession(210);
+    const done = renderSession(stateWith(210));
     fireEvent.click(screen.getByRole('button', { name: /Amenazar con decreto/ }));
     expect(screen.getByText('DECRETO DE NECESIDAD Y URGENCIA')).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: /Continuar con el gobierno/ }));
+    continueGoverning();
     expect(done).toHaveBeenCalledExactlyOnceWith({ actions: ['decreto'], swingChoices: [] });
     cleanup();
-    renderSession(210);
+    renderSession(stateWith(210));
     for (const name of [/Llamar al bloque radical/, /Ofrecer partida presupuestaria/, /Cadena nacional/]) {
       fireEvent.click(screen.getByRole('button', { name }));
     }
     expect(screen.getByRole('button', { name: /Amenazar con decreto/ })).toBeDisabled();
-    fireEvent.click(screen.getByRole('button', { name: /Llamar a votar/ }));
+  });
+
+  it('negotiates the three swing votes of a close session', () => {
+    const state = [180, 190, 200, 210, 220, 230, 240, 250, 260]
+      .map((government) => stateWith(government))
+      .find((candidate) => resolveCongressSession(candidate, getCard('law_003'), NONE).swingChamber)!;
+    const done = renderSession(state);
+    fireEvent.click(screen.getByRole('button', { name: /llamar a votar/ }));
     fireEvent.click(screen.getByRole('button', { name: /Completar recuento/ }));
-    expect(screen.getByRole('button', { name: /Continuar con el gobierno/ })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: /Acepto la demanda/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Me niego/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Dejarlo decidir solo/ }));
+    const decisions: CongressDecisions = { actions: [], swingChoices: ['accept', 'refuse', 'decide'] };
+    const expected = resolveCongressSession(state, getCard('law_003'), decisions);
+    if (expected.responses.length > 0)
+      fireEvent.click(screen.getByRole('button', { name: /Aceptar el resultado/ }));
+    continueGoverning();
+    expect(done).toHaveBeenCalledExactlyOnceWith(decisions);
+  });
+
+  it('lets the president veto an opposition law', () => {
+    const state = stateWith(240, 20);
+    const done = renderSession(state, 'opp_law_001');
+    expect(screen.getByText('Proyecto impulsado por la oposición')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /Retirar el proyecto/ })).toBeNull();
+    callVote();
+    expect(screen.getByText('EL CONGRESO SANCIONÓ LA LEY')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: /Vetar/ }));
+    expect(screen.getByText('VETO TOTAL: LA LEY NO RIGE')).toBeTruthy();
+    expect(screen.getByText(/Insistencia del Congreso/)).toBeTruthy();
+    continueGoverning();
+    expect(done).toHaveBeenCalledExactlyOnceWith({ ...NONE, response: 'veto' });
   });
 
   it('saves one congressional decision, advances one turn and resumes from replay', () => {
@@ -137,12 +203,14 @@ describe('Congress session flow', () => {
     let state = initGame(config.difficulty, config.seed, config.language, undefined, config.presidentId);
     const decisions: TurnDecision[] = [];
     let law = drawNextCard(state);
-    while (!state.isGameOver && !law.isLaw && decisions.length < 50) {
-      const decision: TurnDecision = {
-        kind: 'choice',
-        cardId: law.id,
-        choiceIndex: getSafestChoiceIndex(law),
-      };
+    while (
+      !state.isGameOver &&
+      (!law.isLaw || law.law?.initiative === 'opposition') &&
+      decisions.length < 50
+    ) {
+      const decision: TurnDecision = law.isLaw
+        ? { kind: 'congress', cardId: law.id, decisions: NONE }
+        : { kind: 'choice', cardId: law.id, choiceIndex: getSafestChoiceIndex(law) };
       decisions.push(decision);
       state = endTurn(resolveTurn(state, law, decision).state);
       law = drawNextCard(state);
@@ -163,15 +231,15 @@ describe('Congress session flow', () => {
         <CardArea gameState={state} />
       </LazyMotion>,
     );
-    fireEvent.click(screen.getByRole('button', { name: /Llamar a votar/ }));
-    fireEvent.click(screen.getByRole('button', { name: /Completar recuento/ }));
-    for (let index = 0; index < 3; index++) {
-      const accept = screen.queryByRole('button', { name: /Acepto la demanda/ });
-      if (accept) fireEvent.click(accept);
-    }
-    fireEvent.click(screen.getByRole('button', { name: /Continuar con el gobierno/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Retirar el proyecto/ }));
+    continueGoverning();
     const committed = useGameStore.getState();
     expect(committed.decisions).toHaveLength(decisions.length + 1);
+    expect(committed.decisions.at(-1)).toEqual({
+      kind: 'congress',
+      cardId: law.id,
+      decisions: { ...NONE, withdraw: true },
+    });
     expect(committed.gameState?.turn).toBe(state.turn + 1);
     expect(committed.showTransition).toBe(true);
     expect(committed.gameState).toEqual(replayRun(config, committed.decisions));

@@ -1,6 +1,7 @@
 import { PRESIDENT_STORY_ES } from '../events/presidentStories.js';
 import { PRESIDENT_EXPANSION_ES } from '../events/presidentExpansion.js';
 import { DEBATE_ES } from './debate.js';
+import { CONGRESS_ES } from './congress.js';
 import { ELECTION_ES } from './election.js';
 import { CAREER_ES } from './career.js';
 import { SECURITY_ES } from './security.js';
@@ -12,6 +13,7 @@ export const es: Record<string, string> = {
   ...RUN_SAVE_ES,
   ...ELECTION_ES,
   ...DEBATE_ES,
+  ...CONGRESS_ES,
   ...PRESIDENT_STORY_ES,
   ...PRESIDENT_EXPANSION_ES,
   // ─── Difficulty ────────────────────────────────────────────────────────────

@@ -31,8 +31,8 @@ export type {
   EventCard,
   Choice,
   ChoiceEffect,
+  NumericEffectKey,
   TurnEvent,
-  VoteResult,
   NegotiationResult,
   GameOverResult,
   DifficultyPreset,
@@ -48,6 +48,12 @@ export type {
   ScenarioId,
   HistoricalScenarioConfig,
   ScenarioCalendar,
+  ChamberId,
+  ConsultaBonus,
+  LawInitiative,
+  LawMajority,
+  LawProfile,
+  LawTopic,
 } from './types.js';
 
 export {
@@ -62,7 +68,7 @@ export {
 export type { DifficultyModifiers } from './constants.js';
 
 export { calculateInflation, calculateInflationBreakdown } from './inflation.js';
-export { calculateVote, applyNegotiation, calculateElectionResult } from './congress.js';
+export { applyNegotiation, calculateElectionResult } from './congress.js';
 export { applyMediaSpin } from './media.js';
 export { calculateScore } from './scoring.js';
 export { detectCrises, isCrisisResolved } from './crises.js';
@@ -101,13 +107,26 @@ export {
   CONGRESS_ACTION_POINTS,
   SWING_LEGISLATORS,
   LAW_CHOICE,
+  OPPOSITION_LAW_CHOICE,
+  CONSULTA_COST,
+  CONSULTA_DEFEAT,
+  VETO_OVERRIDE_COST,
+  isDecreeAllowed,
+  consultaWinChance,
+  lawInitiative,
+  mergeEffects,
 } from './congressSession.js';
+export { CHAMBERS, BLOC_IDS, chamberBlocs } from './legislature.js';
+export type { BlocId, BlocTally, ChamberBlocs, ChamberTally } from './legislature.js';
 export type {
   CongressActionId,
   SwingLegislatorId,
   SwingChoice,
   CongressDecisions,
   CongressOutcome,
+  ConsultaResult,
+  LawResponse,
+  SessionStatus,
 } from './congressSession.js';
 export { getAnibalLine } from './anibal.js';
 export {

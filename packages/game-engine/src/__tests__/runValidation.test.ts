@@ -57,6 +57,21 @@ describe('run data validation', () => {
         decisions: { actions: Array(10).fill('cadena'), swingChoices: [] },
       }),
     ).toBe(false);
+    for (const extra of [{ withdraw: 'yes' }, { response: 'abdicate' }])
+      expect(
+        isTurnDecision({
+          kind: 'congress',
+          cardId: 'law_001',
+          decisions: { actions: [], swingChoices: [], ...extra },
+        }),
+      ).toBe(false);
+    expect(
+      isTurnDecision({
+        kind: 'congress',
+        cardId: 'law_001',
+        decisions: { actions: [], swingChoices: [], withdraw: true, response: 'veto' },
+      }),
+    ).toBe(true);
     expect(() => replayRun({ seed: 42, difficulty: 'unknown' } as unknown as RunConfig, [])).toThrow(
       'Invalid run data',
     );

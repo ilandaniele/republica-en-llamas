@@ -23,30 +23,19 @@ interface RunningVote {
   onFinished: () => void;
 }
 
-function buildVoteSchedule(seats: Seat[], independentYesPercent: number): ScheduledVote[] {
-  const opposition = seats.filter((seat) => seat.bloc === 'hardOpposition' || seat.bloc === 'proOpposition');
-  const independents = seats.filter((seat) => seat.bloc === 'independent');
-  const government = seats.filter((seat) => seat.bloc === 'government');
-  const yesCount = Math.round(
-    (independents.length * Math.max(0, Math.min(100, independentYesPercent))) / 100,
-  );
-  const statuses: VoteStatus[] = independents.map((_, index) => (index < yesCount ? 'yes' : 'no'));
-  for (let i = statuses.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [statuses[i], statuses[j]] = [statuses[j]!, statuses[i]!];
-  }
-  const order = [...opposition, ...independents, ...government];
-  let independentIndex = 0;
+const BLOC_ORDER: Seat['bloc'][] = ['hardOpposition', 'softOpposition', 'independent', 'government'];
+
+function buildVoteSchedule(seats: Seat[], statuses: VoteStatus[]): ScheduledVote[] {
+  const order = BLOC_ORDER.flatMap((bloc) => seats.filter((seat) => seat.bloc === bloc));
   return order.map((seat, index) => ({
     seatIndex: seat.index,
-    status:
-      seat.bloc === 'government' ? 'yes' : seat.bloc === 'independent' ? statuses[independentIndex++]! : 'no',
+    status: statuses[seat.index] ?? 'absent',
     delay: (index * VOTING_MS) / Math.max(1, order.length - 1),
   }));
 }
 
-export function useCongressVote(seats: Seat[], independentYesPercent: number) {
-  const [seatVotes, setSeatVotes] = useState<VoteStatus[]>(() => seats.map(() => 'pending'));
+export function useCongressVote() {
+  const [seatVotes, setSeatVotes] = useState<VoteStatus[]>([]);
   const runningRef = useRef<RunningVote | null>(null);
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const { playVoteTick } = useSounds();
@@ -75,10 +64,10 @@ export function useCongressVote(seats: Seat[], independentYesPercent: number) {
   }, [cancelVoting]);
 
   const startVoting = useCallback(
-    (onFinished: () => void) => {
+    (seats: Seat[], statuses: VoteStatus[], onFinished: () => void) => {
       if (runningRef.current) return;
       const running: RunningVote = {
-        schedule: buildVoteSchedule(seats, independentYesPercent),
+        schedule: buildVoteSchedule(seats, statuses),
         votes: seats.map(() => 'pending'),
         index: 0,
         startedAt: performance.now(),
@@ -109,7 +98,7 @@ export function useCongressVote(seats: Seat[], independentYesPercent: number) {
         if (elapsed >= VOTING_MS + RESULT_PAUSE_MS) finishVoting();
       }, FRAME_MS);
     },
-    [seats, independentYesPercent, reducedMotion, finishVoting],
+    [reducedMotion, finishVoting],
   );
 
   return { seatVotes, startVoting, finishVoting };
