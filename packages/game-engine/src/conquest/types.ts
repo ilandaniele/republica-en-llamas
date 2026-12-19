@@ -1,0 +1,114 @@
+export type ConquestPartyId = 'libertarios' | 'pj' | 'ucr' | 'pro' | 'izquierda' | 'provinciales' | 'player';
+
+export type ConquestOffice =
+  'civilian' | 'concejal' | 'intendente' | 'diputado' | 'gobernador' | 'presidente';
+
+export type ConquestForce = 'state' | 'rebels' | 'foreign' | 'resistance';
+
+export type ConquestStatus = 'active' | 'resistance' | 'dead' | 'eliminated' | 'finished';
+
+export interface ConquestProvince {
+  id: string;
+  weight: number;
+  adjacent: readonly string[];
+  governor: ConquestPartyId;
+  support: Record<ConquestPartyId, number>;
+  unrest: number;
+  baseUnrest: number;
+  force: ConquestForce;
+  troops: number;
+}
+
+export interface PlayerParty {
+  name: string;
+  color: string;
+}
+
+export interface ConquestPlayer {
+  name: string;
+  home: string;
+  party: ConquestPartyId | null;
+  office: ConquestOffice;
+  candidacy: ConquestOffice | null;
+  allies: ConquestPartyId[];
+  funds: number;
+  renown: number;
+  security: number;
+  supplies: number;
+  status: ConquestStatus;
+}
+
+export interface ConquestEventChoice {
+  funds?: number;
+  renown?: number;
+  security?: number;
+  support?: number;
+  unrest?: number;
+  supplies?: number;
+}
+
+export interface PendingConquestEvent {
+  cardId: string;
+  province: string;
+  /** Effects that already happened when the card was drawn, shown to the player. */
+  outcome?: 'survived' | 'killed' | 'uprising';
+}
+
+export type ConquestLogEntry =
+  | { turn: number; kind: 'election'; office: ConquestOffice; won: boolean; share: number; rival: number }
+  | { turn: number; kind: 'reelection'; office: ConquestOffice; won: boolean; share: number; rival: number }
+  | { turn: number; kind: 'battle'; from: string; to: string; attacker: ConquestForce; won: boolean }
+  | { turn: number; kind: 'event'; cardId: string; province: string }
+  | { turn: number; kind: 'uprising' | 'restored' | 'assassinated' };
+
+export interface ConquestOptions {
+  playerName: string;
+  home: string;
+  warMode?: boolean;
+  turnLimit?: number;
+  electionEvery?: number;
+}
+
+export interface ConquestState {
+  version: 1;
+  seed: number;
+  rngStep: number;
+  turn: number;
+  turnLimit: number;
+  electionEvery: number;
+  warMode: boolean;
+  actionPoints: number;
+  score: number;
+  provinces: Record<string, ConquestProvince>;
+  player: ConquestPlayer;
+  playerParty: PlayerParty | null;
+  pendingEvent: PendingConquestEvent | null;
+  log: ConquestLogEntry[];
+  isOver: boolean;
+}
+
+export type ConquestAction =
+  | { type: 'join_party'; party: Exclude<ConquestPartyId, 'player'> }
+  | { type: 'found_party'; name: string; color: string }
+  | { type: 'militate'; province: string }
+  | { type: 'fundraise' }
+  | { type: 'alliance'; party: Exclude<ConquestPartyId, 'player'> }
+  | { type: 'campaign'; province: string }
+  | { type: 'run_for_office' }
+  | { type: 'hire_security' }
+  | { type: 'train_troops'; province: string }
+  | { type: 'develop_supplies' }
+  | { type: 'move_troops'; from: string; to: string; amount: number }
+  | { type: 'resolve_event'; choice: 0 | 1 };
+
+export interface BattleSide {
+  troops: number;
+  modifier: number;
+}
+
+export interface BattleResult {
+  attackerLeft: number;
+  defenderLeft: number;
+  clashes: { attackerRoll: number; defenderRoll: number }[];
+  attackerWon: boolean;
+}

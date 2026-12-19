@@ -1,0 +1,108 @@
+import { clamp } from '../utils.js';
+import {
+  COSTS,
+  OFFICE_LADDER,
+  SECURITY_HIRE_GAIN,
+  SUPPLIES_PER_DEVELOPMENT,
+  TROOPS_PER_TRAINING,
+} from './constants.js';
+import { nextOffice } from './elections.js';
+import { resolveConquestEvent } from './events.js';
+import { conquestActionError } from './rules.js';
+import { rollBetween, shiftSupport, stepRng, withProvince } from './support.js';
+import { advanceTroops, commandedProvinces, settleResistance } from './war.js';
+import type { ConquestAction, ConquestPlayer, ConquestState } from './types.js';
+
+function updatePlayer(state: ConquestState, update: Partial<ConquestPlayer>): ConquestState {
+  return { ...state, player: { ...state.player, ...update } };
+}
+
+function gainRenown(state: ConquestState, amount: number): number {
+  return clamp(state.player.renown + amount, 0, 100);
+}
+
+function boostSupport(state: ConquestState, province: string, min: number, max: number): ConquestState {
+  const [rng, next] = stepRng(state);
+  const party = state.player.party!;
+  return withProvince(next, province, (p) => {
+    const saturation = Math.max(0.25, 1 - p.support[party] / 50);
+    return { support: shiftSupport(p.support, party, rollBetween(rng, min, max) * saturation) };
+  });
+}
+
+function applyCareerAction(state: ConquestState, action: ConquestAction): ConquestState {
+  const { player } = state;
+  switch (action.type) {
+    case 'join_party':
+      return updatePlayer(state, { party: action.party, renown: gainRenown(state, 3) });
+    case 'found_party': {
+      const founded = updatePlayer(
+        { ...state, playerParty: { name: action.name.trim(), color: action.color } },
+        { party: 'player', funds: player.funds - COSTS.foundParty, renown: gainRenown(state, 2) },
+      );
+      return withProvince(founded, player.home, (p) => ({ support: shiftSupport(p.support, 'player', 6) }));
+    }
+    case 'militate':
+      return updatePlayer(boostSupport(state, action.province, 2, 4), { renown: gainRenown(state, 2) });
+    case 'campaign':
+      return updatePlayer(boostSupport(state, action.province, 4, 7), {
+        renown: gainRenown(state, 3),
+        funds: player.funds - COSTS.campaign,
+      });
+    case 'fundraise': {
+      const [rng, next] = stepRng(state);
+      const rank = OFFICE_LADDER.indexOf(player.office);
+      return updatePlayer(next, { funds: player.funds + 8 + rank * 3 + rollBetween(rng, 0, 4) });
+    }
+    case 'alliance':
+      return updatePlayer(state, {
+        allies: [...player.allies, action.party],
+        funds: player.funds - COSTS.alliance,
+      });
+    case 'run_for_office':
+      return updatePlayer(state, { candidacy: nextOffice(player.office) });
+    case 'hire_security':
+      return updatePlayer(state, {
+        security: clamp(player.security + SECURITY_HIRE_GAIN, 0, 100),
+        funds: player.funds - COSTS.security,
+      });
+    default:
+      return state;
+  }
+}
+
+function applyWarAction(state: ConquestState, action: ConquestAction): ConquestState {
+  const { player } = state;
+  switch (action.type) {
+    case 'train_troops':
+      return updatePlayer(
+        withProvince(state, action.province, (p) => ({ troops: p.troops + TROOPS_PER_TRAINING })),
+        { funds: player.funds - COSTS.train },
+      );
+    case 'develop_supplies': {
+      const calmed = commandedProvinces(state).reduce(
+        (next, id) => withProvince(next, id, (p) => ({ unrest: clamp(p.unrest - 5, 0, 100) })),
+        state,
+      );
+      return updatePlayer(calmed, {
+        supplies: clamp(player.supplies + SUPPLIES_PER_DEVELOPMENT, 0, 100),
+        funds: player.funds - COSTS.supplies,
+      });
+    }
+    case 'move_troops':
+      return advanceTroops(state, action.from, action.to, action.amount);
+    default:
+      return applyCareerAction(state, action);
+  }
+}
+
+/**
+ * Applies one player action. Invalid actions return the same state object;
+ * use conquestActionError to explain why.
+ */
+export function applyConquestAction(state: ConquestState, action: ConquestAction): ConquestState {
+  if (conquestActionError(state, action)) return state;
+  if (action.type === 'resolve_event') return resolveConquestEvent(state, action.choice);
+  const next = applyWarAction(state, action);
+  return settleResistance({ ...next, actionPoints: next.actionPoints - 1 });
+}

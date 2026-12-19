@@ -6,10 +6,12 @@ import { ELECTION_ES } from './election.js';
 import { CAREER_ES } from './career.js';
 import { SECURITY_ES } from './security.js';
 import { RUN_SAVE_ES } from './runSave.js';
+import { CONQUEST_ES } from './conquest.js';
 
 export const es: Record<string, string> = {
   ...CAREER_ES,
   ...SECURITY_ES,
+  ...CONQUEST_ES,
   ...RUN_SAVE_ES,
   ...ELECTION_ES,
   ...DEBATE_ES,

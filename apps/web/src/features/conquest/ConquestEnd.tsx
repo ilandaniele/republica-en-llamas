@@ -1,0 +1,51 @@
+import { useRef } from 'react';
+import { useTranslation } from 'react-i18next';
+import { useNavigate } from 'react-router';
+import type { ConquestState } from '@republica/game-engine';
+import { Modal } from '../../components/Modal.js';
+import { useConquestStore } from './conquestStore.js';
+import { officeName } from './labels.js';
+
+/** Closing screen for the end of the term, an assassination or a fallen resistance. */
+export function ConquestEnd({ game }: { game: ConquestState }) {
+  const { t } = useTranslation();
+  const navigate = useNavigate();
+  const abandon = useConquestStore((s) => s.abandon);
+  const restartRef = useRef<HTMLButtonElement>(null);
+  const status =
+    game.player.status === 'dead' || game.player.status === 'eliminated' ? game.player.status : 'finished';
+  const lastOffice = [...game.log].reverse().find((entry) => entry.kind === 'election' && entry.won);
+  return (
+    <div className="conquest-backdrop">
+      <Modal
+        className="conquest-dialog conquest-end"
+        aria-labelledby="conquest-end-title"
+        initialFocusRef={restartRef}
+      >
+        <h2 id="conquest-end-title" className="conquest-dialog-title" data-status={status}>
+          {t(`conquest.end.${status}`)}
+        </h2>
+        <p className="conquest-end-score tabular-nums">{t('conquest.end.score', { score: game.score })}</p>
+        <p className="conquest-muted">
+          {t('conquest.end.office', {
+            office: officeName(t, lastOffice?.kind === 'election' ? lastOffice.office : game.player.office),
+          })}
+        </p>
+        <div className="conquest-dialog-actions">
+          <button type="button" className="conquest-button" onClick={() => navigate('/')}>
+            {t('conquest.back')}
+          </button>
+          <button
+            ref={restartRef}
+            type="button"
+            className="conquest-button"
+            data-tone="primary"
+            onClick={abandon}
+          >
+            {t('conquest.end.restart')}
+          </button>
+        </div>
+      </Modal>
+    </div>
+  );
+}
