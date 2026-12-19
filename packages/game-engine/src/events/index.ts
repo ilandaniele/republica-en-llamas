@@ -21,6 +21,7 @@ import { WORLD_WAR_EXTRA_CARDS } from './worldWarExtra.js';
 import { WORLD_DIPLOMACY_CARDS } from './worldDiplomacy.js';
 import { WORLD_SECURITY_CARDS } from './worldSecurity.js';
 import { WORLD_NEIGHBOR_CARDS } from './worldNeighbors.js';
+import { PRESIDENTIAL_SECURITY_CARDS } from './presidentialSecurity.js';
 
 import { PARTY_CARDS } from './parties.js';
 import { PRESIDENT_STORY_CARDS } from './presidentStories.js';
@@ -30,6 +31,7 @@ import { partyForPresident } from '../parties.js';
 import { DEBATE_CARDS } from '../debate.js';
 import { CAREER_CARDS } from './career.js';
 import { meetsWorldCondition } from '../world/index.js';
+import { attackWeightMultiplier, meetsSecurityCondition } from '../security.js';
 
 const DIFFICULTY_ORDER: Difficulty[] = ['easy', 'normal', 'hard', 'crisis'];
 
@@ -68,6 +70,7 @@ export const ALL_CARDS: EventCard[] = [
   ...WORLD_DIPLOMACY_CARDS,
   ...WORLD_SECURITY_CARDS,
   ...WORLD_NEIGHBOR_CARDS,
+  ...PRESIDENTIAL_SECURITY_CARDS,
 ];
 
 export const CARD_REGISTRY = new Map<string, EventCard>(ALL_CARDS.map((card) => [card.id, card]));
@@ -176,7 +179,8 @@ function meetsRequirements(
 ): boolean {
   if (card.careerOffice) return false;
   if (card.requiredParty && card.requiredParty !== partyForPresident(state.presidentId)) return false;
-  if (drawnIds.has(card.id)) return false;
+  if (drawnIds.has(card.id) && !card.repeatable) return false;
+  if (!meetsSecurityCondition(card, state)) return false;
   if (card.requiredCrisis !== undefined && !activeCrisisTypes.has(card.requiredCrisis)) return false;
   if (card.category === 'crisis' && card.requiredCrisis === undefined) return false;
   if (!isCharacterCardEligible(card, state)) return false;
@@ -223,6 +227,7 @@ export function drawCard(state: GameState, rng: () => number, forceLifeline = fa
       (c) =>
         c.category !== 'crisis' &&
         !c.careerOffice &&
+        !c.isAttack &&
         matchesStory(c) &&
         (!c.requiredParty || c.requiredParty === partyForPresident(state.presidentId)) &&
         (c.minTurn === undefined || state.turn >= c.minTurn),
@@ -254,6 +259,7 @@ export function drawCard(state: GameState, rng: () => number, forceLifeline = fa
     // State-aware: shift category weights based on current game health
     // (exogenous, lifeline, and crisis cards are never modified)
     w *= stateAwareMultiplier(econHealth, polHealth, card);
+    if (card.isAttack) w *= attackWeightMultiplier(state);
     // Narrative arc boost: 3× weight for categories matching current scenario phase
     if (state.activeScenario) {
       const arcs = SCENARIO_ARCS[state.activeScenario];

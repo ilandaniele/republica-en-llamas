@@ -18,12 +18,10 @@ const GAME_OVER_TO_VARIABLE: Record<GameOverReason, keyof import('./types.js').C
   deflation_spiral: 'inflationDelta',
   nuclear_annihilation: null,
   military_defeat: null,
+  assassinated: 'securityDelta',
 };
 
-export function getFatalDecision(
-  history: TurnEvent[],
-  reason: GameOverReason
-): FatalDecision | null {
+export function getFatalDecision(history: TurnEvent[], reason: GameOverReason): FatalDecision | null {
   if (reason === 'term_complete' || history.length === 0) return null;
 
   const variable = GAME_OVER_TO_VARIABLE[reason];

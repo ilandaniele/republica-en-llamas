@@ -10,6 +10,7 @@ export const HEADLINES: Record<string, string> = {
   term_complete: '¡MANDATO CUMPLIDO! LA REPÚBLICA SOBREVIVE',
   nuclear_annihilation: 'ANIQUILACIÓN NUCLEAR — LA REPÚBLICA ES CENIZA',
   military_defeat: 'DERROTA MILITAR — LAS MALVINAS SIGUEN SIENDO MALVINENSES',
+  assassinated: 'MAGNICIDIO: EL PRESIDENTE MUERE EN UN ATENTADO',
 };
 
 export const SUB_HEADLINES: Record<string, string> = {
@@ -25,6 +26,8 @@ export const SUB_HEADLINES: Record<string, string> = {
     'Buenos Aires fue borrada del mapa. Tu decisión de ignorar el ultimatum nuclear costó millones de vidas.',
   military_defeat:
     'La flota fue hundida. Los marines británicos ondean la Union Jack sobre Port Stanley. El sueño soberano tendrá que esperar.',
+  assassinated:
+    'La custodia estaba desarmada y las alertas se ignoraron. El atentado terminó con el presidente y con el gobierno.',
 };
 
 export const DIFFICULTY_LABELS: Record<string, string> = {
@@ -60,6 +63,7 @@ const REASON_LABELS: Record<string, string> = {
   term_complete: 'mandato completo',
   nuclear_annihilation: 'aniquilación nuclear',
   military_defeat: 'derrota militar',
+  assassinated: 'magnicidio',
 };
 
 export interface Medal {

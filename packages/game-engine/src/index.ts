@@ -67,6 +67,8 @@ export { applyMediaSpin } from './media.js';
 export { calculateScore } from './scoring.js';
 export { detectCrises, isCrisisResolved } from './crises.js';
 export { checkGameOver } from './gameOver.js';
+export { presidentialSecurityOf, SECURITY_CRITICAL } from './security.js';
+export type { AttackOutcome } from './security.js';
 export { rollInternationalShock } from './shocks.js';
 export {
   initGame,

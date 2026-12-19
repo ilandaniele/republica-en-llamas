@@ -70,7 +70,8 @@ export type GameOverReason =
   | 'election_loss'
   | 'deflation_spiral'
   | 'nuclear_annihilation'
-  | 'military_defeat';
+  | 'military_defeat'
+  | 'assassinated';
 
 export interface PoliticalVars {
   popularity: number; // 0-100
@@ -78,6 +79,8 @@ export interface PoliticalVars {
   mediaCredibility: number; // 0-100
   emergencyDecreesUsed: number; // 0+
   popularityLowStreak: number; // consecutive turns below 5
+  /** 0-100 personal protection of the president. Missing on saves made before it existed. */
+  presidentialSecurity?: number;
 }
 
 export interface EconomicVars {
@@ -155,6 +158,7 @@ export interface ChoiceEffect {
   governmentSeatsDelta?: number;
   lawsPassedDelta?: number;
   emergencyDecreeDelta?: number;
+  securityDelta?: number;
   world?: import('./world/types.js').WorldEffect;
 }
 
@@ -199,6 +203,12 @@ export interface EventCard {
    *  regardless of how well or badly the domestic game is going. */
   isExogenous?: boolean;
   requiredWorld?: import('./world/types.js').WorldCondition;
+  /** Can be drawn again after its cooldown instead of once per run. */
+  repeatable?: boolean;
+  /** Only drawn while presidential security is below this value. */
+  maxSecurity?: number;
+  /** Attack on the president: weight follows the threat and the outcome depends on security. */
+  isAttack?: boolean;
 }
 
 export interface TurnEvent {
@@ -263,6 +273,8 @@ export interface GameState {
   lameDuckTurnsRemaining?: number;
   /** Pandemic, crime, war, diplomacy and provinces simulation. Missing on saves made before it existed. */
   world?: import('./world/types.js').WorldState;
+  /** Most recent attack on the president, for the turn report. */
+  lastAttack?: { cardId: string; turn: number; outcome: import('./security.js').AttackOutcome };
 }
 
 export interface VoteResult {

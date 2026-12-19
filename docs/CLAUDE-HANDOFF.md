@@ -2,6 +2,13 @@
 
 Leer primero `CLAUDE.md`, después este archivo y `security_best_practices_report.md`.
 
+## 2026-12-18 — Presidential security and attacks (expansion plan, phase 1 item 7)
+
+- `packages/game-engine/src/security.ts`: `political.presidentialSecurity` (0-100, optional for old saves; read it with `presidentialSecurityOf`). Starts 75/65/55/45 by difficulty and decays each turn in `advanceTurn` when popularity < 30, crime > 50 or stability < 40. `ChoiceEffect.securityDelta` (negative deltas scale with difficulty).
+- Cards in `events/presidentialSecurity.ts`, text in `i18n/security.ts`. New `EventCard` fields: `repeatable` (drawn again after the 6-turn cooldown), `maxSecurity`, `isAttack`. `sec_custodia` (security < 70) and `sec_gabinete_plan` (< 60) raise security for budget, popularity or credibility. `sec_threat_warning` appears when security < 25.
+- Four fictional attacks (`sec_atentado_plaza|planta|cumbre|caravana`, minTurn 8). Weight × `attackWeightMultiplier` (low security, high crime). After the choice, `resolveAttack` uses security plus seeded jitter of ±5: 50 or more foils the attack, under 12 kills the president (`assassinated`), and anything between wounds the president. Death needs the warning card first; otherwise the result is wounded. Replays stay deterministic.
+- Web: meter in `PoliticalSection` (`meter.presidentialSecurity`), attack headline in the turn transition, `assassinated` copy in `gameOverCopy.ts` and `getOutcomeMood.ts`. `trackGameOver` already sends the reason.
+
 ## 2026-12-09 — Crisis card art pack and GPT prompts
 
 - `art/crisis-art-pack.json` + `art/CRISIS-ART-PACK.md`: 25 scene specs for crisis cards without hand-made art. `CRISIS_ART` in `dedicatedArt.ts` wires them; each card keeps fallback art until its `event_<id>` is in the manifest (`crisisArt.test.ts`).
