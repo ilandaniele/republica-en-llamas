@@ -97,6 +97,25 @@ export interface CongressState {
   independentSupportBonus: number; // 0-100%
   lawsPassedThisRun: number; // 0+
   pendingVote: PendingVote | null;
+  consultaBonus?: ConsultaBonus;
+}
+
+export interface ConsultaBonus {
+  lawId: string;
+  votes: number;
+}
+
+export type ChamberId = 'diputados' | 'senado';
+export type LawMajority = 'simple' | 'absolute' | 'twoThirds';
+export type LawTopic = 'penal' | 'tributaria' | 'electoral';
+export type LawInitiative = 'executive' | 'opposition';
+
+export interface LawProfile {
+  majority?: LawMajority;
+  topic?: LawTopic;
+  controversial?: boolean;
+  initiative?: LawInitiative;
+  origin?: ChamberId;
 }
 
 export interface PendingVote {
@@ -194,6 +213,7 @@ export interface EventCard {
   lifelineFor?: string[]; // variable names this card helps recover
   // Congressional session
   isLaw?: boolean; // triggers congressional minigame instead of normal choice UI
+  law?: LawProfile;
   /** When true, this event originates from external forces (foreign wars, pandemics, IMF pressure).
    *  Its draw weight is NOT adjusted by the state-aware category multiplier — it can appear
    *  regardless of how well or badly the domestic game is going. */
@@ -263,18 +283,6 @@ export interface GameState {
   lameDuckTurnsRemaining?: number;
   /** Pandemic, crime, war, diplomacy and provinces simulation. Missing on saves made before it existed. */
   world?: import('./world/types.js').WorldState;
-}
-
-export interface VoteResult {
-  passed: boolean;
-  governmentVotes: number;
-  independentVotes: number;
-  totalVotes: number;
-  requiredVotes: number;
-  bribeOccurred: boolean;
-  bribedVotes: number;
-  abstentionCount: number;
-  defectionCount: number;
 }
 
 export interface NegotiationResult {

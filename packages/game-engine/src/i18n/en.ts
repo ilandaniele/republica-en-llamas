@@ -1,6 +1,7 @@
 import { PRESIDENT_STORY_EN } from '../events/presidentStories.js';
 import { PRESIDENT_EXPANSION_EN } from '../events/presidentExpansion.js';
 import { DEBATE_EN } from './debate.js';
+import { CONGRESS_EN } from './congress.js';
 import { ELECTION_EN } from './election.js';
 import { CAREER_EN } from './career.js';
 import { RUN_SAVE_EN } from './runSave.js';
@@ -12,6 +13,7 @@ export const en: Record<string, string> = {
   ...LEGACY_EVENTS_EN,
   ...ELECTION_EN,
   ...DEBATE_EN,
+  ...CONGRESS_EN,
   ...PRESIDENT_STORY_EN,
   ...PRESIDENT_EXPANSION_EN,
   'event.geo_002.choice_c': 'Fund integration with provinces and civil organizations',

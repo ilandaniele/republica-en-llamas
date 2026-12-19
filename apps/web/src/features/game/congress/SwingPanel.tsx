@@ -1,5 +1,5 @@
 import { m } from 'framer-motion';
-import type { SwingChoice } from '@republica/game-engine';
+import type { ChamberTally, SwingChoice } from '@republica/game-engine';
 import type { Seat, SwingSen, VoteStatus } from './congressData.js';
 import { Hemicycle } from './Hemicycle.js';
 
@@ -7,9 +7,7 @@ interface SwingPanelProps {
   sen: SwingSen;
   swingIdx: number;
   swingCount: number;
-  finalYes: number;
-  total: number;
-  required: number;
+  tally: ChamberTally;
   seats: Seat[];
   seatVotes: VoteStatus[];
   onChoice: (choice: SwingChoice) => void;
@@ -19,9 +17,7 @@ export function SwingPanel({
   sen,
   swingIdx,
   swingCount,
-  finalYes,
-  total,
-  required,
+  tally,
   seats,
   seatVotes,
   onChoice,
@@ -34,14 +30,20 @@ export function SwingPanel({
       exit={{ opacity: 0, scale: 0.9 }}
       className="space-y-4"
     >
-      <Hemicycle seats={seats} seatVotes={seatVotes} required={required} live={false} />
+      <Hemicycle
+        chamber={tally.chamber}
+        seats={seats}
+        seatVotes={seatVotes}
+        required={tally.required}
+        live={false}
+      />
 
       {/* Current count */}
       <div className="text-center font-mono text-sm">
-        <span className="text-emerald-400">{finalYes} SÍ</span>
+        <span className="text-emerald-400">{tally.yes} SÍ</span>
         <span className="mx-2 text-smoke-600">—</span>
-        <span className="text-crimson-400">{total - finalYes} NO</span>
-        <span className="ml-3 text-xs text-smoke-500">({required} para mayoría)</span>
+        <span className="text-crimson-400">{tally.no + tally.abstain} NO</span>
+        <span className="ml-3 text-xs text-smoke-500">({tally.required} para aprobar)</span>
       </div>
 
       {/* Senator card */}
@@ -76,7 +78,7 @@ export function SwingPanel({
           </button>
           <button
             onClick={() => onChoice('refuse')}
-            className="bg-crimson-900/40 text-crimson-200 flex w-full items-center justify-between rounded-lg border border-crimson-700 px-4 py-2 text-left font-mono text-sm transition-colors hover:bg-crimson-800/40"
+            className="flex w-full items-center justify-between rounded-lg border border-crimson-700 bg-crimson-900/40 px-4 py-2 text-left font-mono text-sm text-crimson-200 transition-colors hover:bg-crimson-800/40"
           >
             <span>❌ Me niego</span>
             <span className="text-xs text-crimson-400">−1 voto</span>

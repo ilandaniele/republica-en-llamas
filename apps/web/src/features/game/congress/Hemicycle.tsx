@@ -1,19 +1,21 @@
 import { memo } from 'react';
-import { CX, CY, ROW_RADII } from './congressData.js';
-import { seatColor } from './congressData.js';
+import { useTranslation } from 'react-i18next';
+import type { ChamberId } from '@republica/game-engine';
+import { CHAMBER_LAYOUTS, CX, CY, seatColor } from './congressData.js';
 import type { Seat, VoteStatus } from './congressData.js';
 
 interface HemicycleProps {
+  chamber: ChamberId;
   seats: Seat[];
   seatVotes: VoteStatus[];
   required: number;
   live: boolean;
 }
 
-function ArcGuides() {
+function ArcGuides({ chamber }: { chamber: ChamberId }) {
   return (
     <>
-      {ROW_RADII.map((r) => (
+      {CHAMBER_LAYOUTS[chamber].radii.map((r) => (
         <path
           key={r}
           d={`M ${CX - r} ${CY} A ${r} ${r} 0 0 1 ${CX + r} ${CY}`}
@@ -45,20 +47,33 @@ function ChoriVendor() {
   );
 }
 
-const SeatDot = memo(function SeatDot({ seat, vote, live }: { seat: Seat; vote: VoteStatus; live: boolean }) {
+const SeatDot = memo(function SeatDot({
+  seat,
+  vote,
+  live,
+  radius,
+}: {
+  seat: Seat;
+  vote: VoteStatus;
+  live: boolean;
+  radius: number;
+}) {
   return (
     <circle
       cx={seat.x}
       cy={seat.y}
-      r={5}
+      r={radius}
       fill={seatColor(seat, vote)}
+      stroke={vote === 'absent' ? '#475569' : undefined}
       opacity={vote === 'pending' ? (live ? 0.5 : 0.4) : 1}
       style={live ? { transition: 'fill 0.15s ease, opacity 0.15s ease' } : undefined}
     />
   );
 });
 
-export function Hemicycle({ seats, seatVotes, required, live }: HemicycleProps) {
+export function Hemicycle({ chamber, seats, seatVotes, required, live }: HemicycleProps) {
+  const { t } = useTranslation();
+  const radius = chamber === 'senado' ? 9 : 5;
   return (
     <div className="w-full overflow-hidden rounded-lg border border-navy-700 bg-navy-900">
       <svg
@@ -66,14 +81,20 @@ export function Hemicycle({ seats, seatVotes, required, live }: HemicycleProps) 
         className="h-auto w-full"
         style={{ display: 'block', maxHeight: live ? '340px' : '200px' }}
       >
-        {live && <ArcGuides />}
+        {live && <ArcGuides chamber={chamber} />}
         {seats.map((seat) => (
-          <SeatDot key={seat.index} seat={seat} vote={seatVotes[seat.index] ?? 'pending'} live={live} />
+          <SeatDot
+            key={seat.index}
+            seat={seat}
+            vote={seatVotes[seat.index] ?? 'pending'}
+            live={live}
+            radius={radius}
+          />
         ))}
         {live && (
           <>
             <text x={CX} y={CY + 16} textAnchor="middle" fill="#64748b" fontSize="10" fontFamily="monospace">
-              {required} votos para mayoría
+              {t('congress.requiredMarker', { count: required })}
             </text>
             <ChoriVendor />
           </>

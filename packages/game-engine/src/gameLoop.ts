@@ -565,6 +565,9 @@ export function drawNextCard(state: GameState): ReturnType<typeof drawCard> {
     if (elCard) return elCard;
   }
 
+  const retreated = state.congress.consultaBonus && CARD_REGISTRY.get(state.congress.consultaBonus.lawId);
+  if (retreated) return retreated;
+
   // Every CONGRESS_SESSION_INTERVAL turns, force a rotating session law card
   if (state.turn > 1 && state.turn % CONGRESS_SESSION_INTERVAL === 0) {
     const lawIndex = Math.floor((state.turn - 1) / CONGRESS_SESSION_INTERVAL) % 5;

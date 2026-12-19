@@ -2,6 +2,15 @@
 
 Leer primero `CLAUDE.md`, después este archivo y `security_best_practices_report.md`.
 
+## 2026-12-18 — Realistic Congress (plan-expansion Fase 1, items 1-4)
+
+- Engine `legislature.ts`: two chambers (Diputados 257/quorum 129, Senado 72/quorum 37). Bloc seats (oficialismo, independientes, oposición dialoguista, oposición dura) are derived proportionally from the existing 538-scale `CongressState` shares, so scenario/difficulty balance and every `governmentSeatsDelta` card keep working. `TOTAL_SEATS` is now only that share scale; majorities no longer use it.
+- Per bloc: seeded absences that rise with low popularity/stability and open crises (oficialismo most), loyalty/defections (unpopular or `controversial` laws, weak president), soft opposition votes yes when you are popular. If the other blocs cannot reach quorum, the blocking bloc walks out (hard opposition on executive bills, oficialismo on opposition bills) and the session falls. Abstentions count as present and as no. Legacy `calculateVote` and its tests removed (logic folded in).
+- Law cards: optional `law` profile (`majority` simple/absolute/twoThirds, `topic` penal/tributaria/electoral forbids DNU, `controversial`, `initiative`, `origin` chamber). Executive laws gain a shared 4th choice (withdraw, `LAW_CHOICE.withdrawn`). New: `law_009` (constitutional reform, two thirds), `opp_law_001`/`opp_law_002` (opposition bills: `OPPOSITION_LAW_CHOICE` enacted/vetoed/rejected).
+- `CongressDecisions` adds `withdraw?` and `response?` (`promulgate`/`veto`/`consulta`); `resolveCongressSession(state, card, decisions)` now takes the card. Veto override needs two thirds of present in both chambers (seeded). Consulta popular after a defeat: stability cost, win chance from popularity; a win stores `congress.consultaBonus` and the law is forced next turn with +15 votes; a loss costs popularity. Old replays without the new fields still validate (defaults: push, promulgate).
+- i18n in `packages/game-engine/src/i18n/congress.ts` (es + en): `event.<id>.explain` for every law, new cards, `congress.*` UI strings and `effect.*` labels. Web: briefing (Qué cambia + pass/fail preview + chamber composition), withdraw/DNU-forbidden, per-chamber hemicycle (257 and 72 dots) with tabs, results table (presentes, ausentes, sí, no, abstenciones, quórum, umbral), veto/consulta panel.
+- Verified: lint 0 errors, type-check web + engine, engine 344 tests, web 929, api 121, `test:security`. Not verified in a browser. SwingPanel and the negotiation action texts are still Spanish-only data (pre-existing).
+
 ## 2026-12-09 — Crisis card art pack and GPT prompts
 
 - `art/crisis-art-pack.json` + `art/CRISIS-ART-PACK.md`: 25 scene specs for crisis cards without hand-made art. `CRISIS_ART` in `dedicatedArt.ts` wires them; each card keeps fallback art until its `event_<id>` is in the manifest (`crisisArt.test.ts`).
