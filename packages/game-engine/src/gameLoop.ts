@@ -34,6 +34,7 @@ import { applyWorldEffect, createWorld, tickWorld } from './world/index.js';
 import { presidentStartingEffects } from './presidents.js';
 import { getDebateRound, isDebateCard, resolveDebateReply } from './debate.js';
 import { calculateElectionResult } from './congress.js';
+import { applySecurityEffect, resolveAttack, STARTING_SECURITY, tickSecurity } from './security.js';
 import {
   advanceCareerTurn,
   applyCareerChoice,
@@ -85,6 +86,7 @@ export function initGame(
       mediaCredibility: clamp(stats.mediaCredibility + (effects.mediaCredibilityDelta ?? 0), 0, 100),
       emergencyDecreesUsed: 0,
       popularityLowStreak: 0,
+      presidentialSecurity: STARTING_SECURITY[difficulty],
     },
     economic: {
       inflation: stats.inflation,
@@ -379,7 +381,18 @@ export function applyChoice(state: GameState, cardId: string, choiceIndex: numbe
     history: [...s.history, event],
   };
 
-  return s;
+  return card.isAttack ? applyAttackOutcome(s, cardId) : s;
+}
+
+function applyAttackOutcome(state: GameState, cardId: string): GameState {
+  const { outcome, effects } = resolveAttack(state);
+  const s: GameState = {
+    ...applyEffects(state, effects),
+    lastAttack: { cardId, turn: state.turn, outcome },
+  };
+  return outcome === 'killed'
+    ? { ...s, isGameOver: true, gameOverReason: 'assassinated', score: calculateScore(s) }
+    : s;
 }
 
 function applyCharacterMemory(
@@ -412,7 +425,7 @@ export function advanceTurn(state: GameState): GameState {
   s = applyDeficitDrift(s);
   const macroBreakdown = s.lastInflationBreakdown!;
   s = applyScenarioMechanics(s);
-  s = tickWorld(s);
+  s = tickSecurity(tickWorld(s));
   s = {
     ...s,
     lastInflationBreakdown: {
@@ -620,7 +633,10 @@ export function applyChoiceEffects(state: GameState, effects: ChoiceEffect): Gam
 }
 
 function applyEffects(state: GameState, effects: ChoiceEffect): GameState {
-  return applyWorldEffect(applyNationalEffects(state, effects), effects.world);
+  return applyWorldEffect(
+    applySecurityEffect(applyNationalEffects(state, effects), effects.securityDelta),
+    effects.world,
+  );
 }
 
 function applyNationalEffects(state: GameState, effects: ChoiceEffect): GameState {
