@@ -1,31 +1,8 @@
-import type { AiPartyId, ConquestMatch, ConquestMatchAction } from '@republica/game-engine';
+import type { ConquestRoomView } from '@republica/game-engine';
 import { findMember } from './room.js';
-import type { RoomRecord, RoomStatus } from './types.js';
+import type { RoomRecord } from './types.js';
 
-export interface RoomMemberView {
-  seat: string;
-  name: string;
-  party: AiPartyId | null;
-  home: string;
-  ready: boolean;
-  online: boolean;
-  submitted: boolean;
-}
-
-export interface RoomView {
-  code: string;
-  status: RoomStatus;
-  maxPlayers: number;
-  turnSeconds: number;
-  turnLimit: number;
-  host: string;
-  you: string;
-  members: RoomMemberView[];
-  match: ConquestMatch | null;
-  plan: ConquestMatchAction[];
-  deadline: number | null;
-  now: number;
-}
+export type RoomView = ConquestRoomView;
 
 /**
  * What one member may see: no user ids, no other seat's pending plan,

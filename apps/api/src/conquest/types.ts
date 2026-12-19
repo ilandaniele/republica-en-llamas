@@ -1,6 +1,11 @@
-import type { AiPartyId, ConquestMatch, ConquestMatchAction } from '@republica/game-engine';
+import type {
+  AiPartyId,
+  ConquestMatch,
+  ConquestMatchAction,
+  ConquestRoomStatus,
+} from '@republica/game-engine';
 
-export type RoomStatus = 'lobby' | 'playing' | 'finished';
+export type RoomStatus = ConquestRoomStatus;
 
 export interface RoomMember {
   userId: string;

@@ -46,6 +46,11 @@
   font-size: 1.05rem;
 }
 
+.conquest-button.conquest-online-link {
+  justify-content: center;
+  margin-top: 24px;
+}
+
 .conquest-field {
   display: grid;
   gap: 6px;

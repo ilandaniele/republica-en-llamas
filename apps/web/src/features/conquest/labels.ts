@@ -1,8 +1,8 @@
 import type { useTranslation } from 'react-i18next';
 import { RENOWN_REQUIRED, conquestProvinceName, nextOffice } from '@republica/game-engine';
 import type {
-  ConquestActionError,
   ConquestEventChoice,
+  ConquestMatchError,
   ConquestOffice,
   ConquestPartyId,
   ConquestState,
@@ -26,7 +26,7 @@ export function officeName(t: Translate, office: ConquestOffice) {
   return t(`conquest.office.${office}`);
 }
 
-export function errorText(t: Translate, error: ConquestActionError, game: ConquestState) {
+export function errorText(t: Translate, error: ConquestMatchError, game: ConquestState) {
   const target = nextOffice(game.player.office);
   return t(`conquest.error.${error}`, { renown: target ? RENOWN_REQUIRED[target] : 0 });
 }

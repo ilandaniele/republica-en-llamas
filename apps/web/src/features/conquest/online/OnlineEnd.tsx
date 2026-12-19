@@ -1,0 +1,49 @@
+import { useTranslation } from 'react-i18next';
+import { CONQUEST_PARTY_COLORS, matchStandings } from '@republica/game-engine';
+import type { ConquestRoomView } from '@republica/game-engine';
+import { officeName } from '../labels.js';
+import { useOnlineStore } from './onlineStore.js';
+import { seatName } from './onlineLabels.js';
+
+/** Final count: winners by points, full standings, and a way back to a new room. */
+export function OnlineEnd({ room }: { room: ConquestRoomView }) {
+  const { t } = useTranslation();
+  const exit = useOnlineStore((s) => s.exit);
+  const match = room.match!;
+  const names = match.winners.map((seat) => seatName(room, seat)).join(', ');
+  const title = match.winners.includes(room.you)
+    ? t('conquest.online.youWon')
+    : names
+      ? t('conquest.online.winners', { names })
+      : t('conquest.online.noWinner');
+  return (
+    <div className="conquest-backdrop">
+      <div className="conquest-dialog" role="dialog" aria-modal="true" aria-labelledby="online-end-title">
+        <p className="conquest-muted">{t('conquest.online.finished')}</p>
+        <h2 id="online-end-title" className="conquest-panel-title">
+          {title}
+        </h2>
+        <h3 className="conquest-panel-heading">{t('conquest.online.standings')}</h3>
+        <ol className="online-members">
+          {matchStandings(match).map((seat) => (
+            <li key={seat.id} className="online-member" data-you={seat.id === room.you}>
+              <span
+                className="conquest-swatch"
+                style={{ background: CONQUEST_PARTY_COLORS[seat.career.party] }}
+                aria-hidden="true"
+              />
+              <span className="online-member-name">{seatName(room, seat.id)}</span>
+              <span className="online-member-meta">{officeName(t, seat.career.office)}</span>
+              <span className="online-member-score tabular-nums">
+                {t('conquest.online.points', { points: seat.score })}
+              </span>
+            </li>
+          ))}
+        </ol>
+        <button type="button" className="conquest-button" data-tone="primary" onClick={exit}>
+          {t('conquest.online.newRoom')}
+        </button>
+      </div>
+    </div>
+  );
+}

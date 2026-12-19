@@ -75,3 +75,33 @@ export interface ConquestMatchOptions {
 
 /** Actions a seat submits for one round, at most MATCH_ACTIONS_PER_ROUND. */
 export type ConquestPlans = Readonly<Record<string, readonly ConquestMatchAction[]>>;
+
+export type ConquestRoomStatus = 'lobby' | 'playing' | 'finished';
+
+export interface ConquestRoomMember {
+  seat: string;
+  name: string;
+  party: AiPartyId | null;
+  home: string;
+  ready: boolean;
+  online: boolean;
+  submitted: boolean;
+}
+
+/** What the server sends one member of an online room; `you` is that member's seat. */
+export interface ConquestRoomView {
+  code: string;
+  status: ConquestRoomStatus;
+  maxPlayers: number;
+  turnSeconds: number;
+  turnLimit: number;
+  host: string;
+  you: string;
+  members: ConquestRoomMember[];
+  match: ConquestMatch | null;
+  plan: ConquestMatchAction[];
+  deadline: number | null;
+  now: number;
+}
+
+export type ConquestRoomMessage = { type: 'room'; room: ConquestRoomView } | { type: 'error'; error: string };
