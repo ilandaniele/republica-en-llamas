@@ -2,6 +2,13 @@
 
 Leer primero `CLAUDE.md`, después este archivo y `security_best_practices_report.md`.
 
+## 2026-12-18 — Modo Conquista v1 (single player, `/conquista`)
+
+- Engine: `packages/game-engine/src/conquest/` (pure, seeded via `stepRng`, replayable). API `createConquestGame(seed, options)`, `applyConquestAction`, `endConquestTurn`; invalid actions return the same state and `conquestActionError` explains why. 24 provinces with support %, unrest, governor, force, troops. Career civil → concejal → intendente → diputado → gobernador → presidente via elections every 4 turns; points only while in office. Security below 15 makes assassination cards lethal (60%). War mode (opt-in): train troops, supplies, move armies, d10 battles, rebels/foreign AI, coups put the player in resistance until the capital is retaken. 30 tests in `conquest.test.ts`.
+- Map: `scripts/build-conquest-map.mjs` derives `apps/web/src/assets/argentina-conquest-map.json` (simplified SVG paths) and `conquest/adjacency.ts` from the IGN GeoJSON. Rerun after changing the geometry.
+- Web: `apps/web/src/features/conquest/` (store saved to `localStorage` key `conquest.save.v1`, never sent to the leaderboard; SVG map with wheel/drag/pinch zoom and keyboard-focusable provinces, side panel / bottom sheet under 1024px, HUD, action bar, event modal, war overlay, legend, two-step abandon). Route `/conquista` lazy in `routes.ts`, button in `HomeScreen`. i18n keys `conquest.*` in `i18n/conquest.ts`. UI tests in `features/conquest/__tests__/ConquestScreen.test.tsx`.
+- Later: multiplayer (Durable Objects), 3D map (needs Three.js approval), smarter AI, more cards, art.
+
 ## 2026-12-09 — Crisis card art pack and GPT prompts
 
 - `art/crisis-art-pack.json` + `art/CRISIS-ART-PACK.md`: 25 scene specs for crisis cards without hand-made art. `CRISIS_ART` in `dedicatedArt.ts` wires them; each card keeps fallback art until its `event_<id>` is in the manifest (`crisisArt.test.ts`).
