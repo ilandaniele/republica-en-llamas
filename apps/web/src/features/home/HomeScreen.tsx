@@ -23,6 +23,7 @@ import { CareerSetup } from './CareerSetup.js';
 import { trackGameStarted } from '../../lib/analytics.js';
 import { usePrefetchLeaderboard } from '../../hooks/useLeaderboard.js';
 import { isPlaytestMode } from '../../lib/playtest.js';
+import { prefetchOnIntent } from '../../app/routes.js';
 
 gsap.registerPlugin(useGSAP);
 
@@ -513,6 +514,14 @@ export default function HomeScreen() {
                   </m.button>
                 )}
 
+                <button
+                  type="button"
+                  onClick={() => navigate('/conquista')}
+                  {...prefetchOnIntent('conquest')}
+                  className="w-full rounded-lg border-2 border-celeste-dark bg-navy-800 px-8 py-3 font-serif font-bold text-celeste-light transition-colors hover:bg-navy-700"
+                >
+                  {t('conquest.menu')}
+                </button>
                 <button
                   onClick={() => navigate('/leaderboard')}
                   onMouseEnter={prefetchLeaderboard}
