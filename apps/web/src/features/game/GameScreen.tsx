@@ -29,6 +29,10 @@ import { useChoiceHotkeys } from './screen/useChoiceHotkeys.js';
 import { GameHeader } from './screen/GameHeader.js';
 import { CardArea } from './screen/CardArea.js';
 import { ActiveShocks, EasterEggOverlays, MilestoneToast } from './screen/GameOverlays.js';
+import { IndicatorsSummaryBar } from './variables/IndicatorsSummaryBar.js';
+import { usePersistentToggle } from '../../hooks/usePersistentToggle.js';
+
+const INDICATORS_PANEL_ID = 'indicators-panel';
 
 function isAnyVariableBelowTen(gameState: GameState): boolean {
   return [
@@ -86,6 +90,7 @@ function PresidentialGameScreen() {
   const timeoutSelection = useGameStore((s) => s.timeoutSelection);
   const { t } = useTranslation();
   const [showDiary, setShowDiary] = useState(false);
+  const [indicatorsOpen, toggleIndicators] = usePersistentToggle('indicators.panelOpen', false);
   const tutorialComplete = useGameStore((s) => s.tutorialComplete);
   const [showMidGamePaywall, closeMidGamePaywall] = useMidGamePaywall(gameState?.turn);
   const controlsPaused = [isAnimating, showTransition, showDiary, showMidGamePaywall, !tutorialComplete].some(
@@ -157,9 +162,16 @@ function PresidentialGameScreen() {
           <TensionMeter state={gameState} />
         </div>
 
-        {/* Main layout: mobile = card on top, indicators below; desktop = sidebar left */}
-        <div className="game-layout flex flex-col-reverse gap-4 lg:grid lg:grid-cols-[340px_minmax(0,1fr)] xl:grid-cols-[380px_minmax(0,1fr)]">
-          <aside>
+        <IndicatorsSummaryBar
+          state={gameState}
+          open={indicatorsOpen}
+          controlsId={INDICATORS_PANEL_ID}
+          onToggle={toggleIndicators}
+        />
+
+        {/* Main layout: mobile = collapsible indicators above the card; desktop = sidebar left */}
+        <div className="game-layout flex flex-col gap-4 lg:grid lg:grid-cols-[340px_minmax(0,1fr)] xl:grid-cols-[380px_minmax(0,1fr)]">
+          <aside id={INDICATORS_PANEL_ID} className={indicatorsOpen ? undefined : 'max-lg:hidden'}>
             <VariablesPanel state={gameState} />
           </aside>
           <div className="min-w-0">

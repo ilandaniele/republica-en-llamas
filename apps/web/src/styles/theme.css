@@ -75,7 +75,7 @@ html.reduce-motion *::after {
 
   html {
     height: 100%;
-    overflow-x: hidden;
+    overflow-x: clip;
   }
 
   body {
@@ -84,7 +84,7 @@ html.reduce-motion *::after {
     line-height: 1.5;
     background-color: var(--celeste-dark);
     min-height: 100dvh;
-    overflow-x: hidden;
+    overflow-x: clip;
     font-synthesis: none;
   }
 

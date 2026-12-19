@@ -148,7 +148,7 @@ describe('local playable review', { timeout: 30000 }, () => {
     expect(useGameStore.getState().gameState).toEqual(
       replayRun(useGameStore.getState().runConfig!, useGameStore.getState().decisions),
     );
-    expect(screen.getByText('Termómetro nacional')).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Termómetro nacional' })).toBeTruthy();
   });
   it('opens the isolated debate from home without starting or submitting a run', async () => {
     const apiFetch = vi.spyOn(globalThis, 'fetch');
