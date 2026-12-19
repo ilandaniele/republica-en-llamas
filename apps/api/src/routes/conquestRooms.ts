@@ -18,6 +18,7 @@ const OPERATIONS: Readonly<Record<string, RoomOperation>> = {
   start: 'start',
   actions: 'plan',
   'end-turn': 'end_turn',
+  event: 'event',
 };
 
 export function isConquestRoomPath(pathname: string): boolean {
@@ -85,7 +86,7 @@ function routeOperation(method: string, action: string | undefined): RoomOperati
 
 /**
  * /api/conquest/rooms: POST creates a room; /:code is GET (state), /:code/ws (socket) and
- * POST /:code/{join,leave,lobby,start,actions,end-turn}. The session user id is the only identity
+ * POST /:code/{join,leave,lobby,start,actions,end-turn,event}. The session user id is the only identity
  * passed to the room; membership and every game rule are checked inside it.
  */
 export async function conquestRooms(ctx: RouteContext): Promise<Response> {

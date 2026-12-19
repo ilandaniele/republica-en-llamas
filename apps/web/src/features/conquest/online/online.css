@@ -223,3 +223,45 @@
 .online-error .conquest-icon-button {
   flex: none;
 }
+
+.online-rule {
+  font-size: 0.9rem;
+  color: var(--cq-muted);
+}
+
+.online-rule[data-on='true'] {
+  color: var(--cq-ink);
+}
+
+.online-found,
+.online-found-form {
+  display: grid;
+  gap: 10px;
+}
+
+.online-found-form .conquest-colors {
+  margin-top: 0;
+}
+
+.online-found-form [data-invalid='true'] {
+  color: #ffb3a3;
+}
+
+.online-event {
+  display: grid;
+  gap: 8px;
+  border-color: var(--gold);
+}
+
+.online-event-name {
+  font-weight: 700;
+  color: var(--cq-ink);
+}
+
+.online-event [data-chosen='true'] {
+  color: #8be0a8;
+}
+
+.conquest-event .online-timer {
+  justify-self: start;
+}

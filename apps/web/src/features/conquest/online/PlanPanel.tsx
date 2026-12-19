@@ -5,9 +5,12 @@ import {
   CONQUEST_COSTS,
   MATCH_ACTIONS_PER_ROUND,
   conquestPlanError,
+  findSeat,
+  isSeatActive,
   nextOffice,
 } from '@republica/game-engine';
 import type { AiPartyId, ConquestMatchAction, ConquestRoomView, ConquestState } from '@republica/game-engine';
+import { MoveTroops } from '../MoveTroops.js';
 import { errorText, partyName } from '../labels.js';
 import { useOnlineStore } from './onlineStore.js';
 import { planActionLabel } from './onlineLabels.js';
@@ -24,17 +27,20 @@ function PlanButton({
   game,
   action,
   cost,
-}: PlanContext & { action: ConquestMatchAction; cost?: number }) {
+  tone = 'default',
+}: PlanContext & { action: ConquestMatchAction; cost?: number; tone?: 'default' | 'war' }) {
   const { t } = useTranslation();
   const setPlan = useOnlineStore((s) => s.setPlan);
   const reasonId = useId();
-  const error = conquestPlanError(room.match!, room.you, [...room.plan, action])?.error;
+  const choice = room.choice ?? undefined;
+  const error = conquestPlanError(room.match!, room.you, [...room.plan, action], choice)?.error;
   const showReason = error && !QUIET_ERRORS.has(error);
   return (
     <div className="conquest-action">
       <button
         type="button"
         className="conquest-button"
+        data-tone={tone}
         disabled={!!error}
         aria-describedby={showReason ? reasonId : undefined}
         onClick={() => setPlan([...room.plan, action])}
@@ -82,6 +88,38 @@ function AlliancePicker({ room, game }: PlanContext) {
   );
 }
 
+/** Orders for your troops: training and moves from the selected province, and supplies. */
+function WarOrders({ room, game, selected, commanded }: PlanContext & WarContext) {
+  const province = selected && commanded.includes(selected) ? game.provinces[selected]! : null;
+  return (
+    <>
+      {province && (
+        <PlanButton
+          room={room}
+          game={game}
+          action={{ type: 'train_troops', province: province.id }}
+          cost={CONQUEST_COSTS.train}
+          tone="war"
+        />
+      )}
+      {province && province.troops > 1 && (
+        <MoveTroops key={province.id} game={game} province={province}>
+          {(action) => <PlanButton room={room} game={game} action={action} tone="war" />}
+        </MoveTroops>
+      )}
+      {commanded.length > 0 && (
+        <PlanButton
+          room={room}
+          game={game}
+          action={{ type: 'develop_supplies' }}
+          cost={CONQUEST_COSTS.supplies}
+          tone="war"
+        />
+      )}
+    </>
+  );
+}
+
 function PlannedList({ room, game }: PlanContext) {
   const { t } = useTranslation();
   const setPlan = useOnlineStore((s) => s.setPlan);
@@ -117,10 +155,9 @@ function PlannedList({ room, game }: PlanContext) {
 function TurnSubmit({ room }: { room: ConquestRoomView }) {
   const { t } = useTranslation();
   const endTurn = useOnlineStore((s) => s.endTurn);
-  const waiting = room.members.filter((member) => {
-    const seat = room.match!.seats.find((entry) => entry.id === member.seat)!;
-    return !member.submitted && !seat.left && seat.career.status === 'active';
-  }).length;
+  const waiting = room.members.filter(
+    (member) => !member.submitted && isSeatActive(findSeat(room.match!, member.seat)!),
+  ).length;
   const submitted = room.members.find((member) => member.seat === room.you)!.submitted;
   if (submitted)
     return (
@@ -135,12 +172,16 @@ function TurnSubmit({ room }: { room: ConquestRoomView }) {
   );
 }
 
+interface WarContext {
+  selected: string | null;
+  commanded: readonly string[];
+}
+
 /** Builds this turn's plan: up to two actions, checked by the engine before they reach the server. */
-export function PlanPanel({ room, game, selected }: PlanContext & { selected: string | null }) {
+export function PlanPanel({ room, game, selected, commanded }: PlanContext & WarContext) {
   const { t } = useTranslation();
   const target = nextOffice(game.player.office);
-  const active =
-    game.player.status === 'active' && !room.match!.seats.find((seat) => seat.id === room.you)!.left;
+  const active = isSeatActive(findSeat(room.match!, room.you)!);
   const submitted = room.members.find((member) => member.seat === room.you)!.submitted;
   const open = active && !submitted && !room.match!.isOver;
   return (
@@ -167,10 +208,12 @@ export function PlanPanel({ room, game, selected }: PlanContext & { selected: st
               )}
             </>
           ) : (
-            <p className="conquest-muted">{t('conquest.online.selectProvince')}</p>
+            <p className="conquest-muted">
+              {t(game.warMode ? 'conquest.online.selectProvinceWar' : 'conquest.online.selectProvince')}
+            </p>
           )}
           <PlanButton room={room} game={game} action={{ type: 'fundraise' }} />
-          {target && !game.player.candidacy && (
+          {target && !game.player.candidacy && game.player.status === 'active' && (
             <PlanButton room={room} game={game} action={{ type: 'run_for_office' }} />
           )}
           <PlanButton
@@ -180,6 +223,7 @@ export function PlanPanel({ room, game, selected }: PlanContext & { selected: st
             cost={CONQUEST_COSTS.security}
           />
           <AlliancePicker room={room} game={game} />
+          {game.warMode && <WarOrders room={room} game={game} selected={selected} commanded={commanded} />}
         </div>
       )}
       {active && !room.match!.isOver && <TurnSubmit room={room} />}

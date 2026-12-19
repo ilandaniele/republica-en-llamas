@@ -19,7 +19,10 @@ export function MapLegend({ game }: { game: ConquestState }) {
           <li key={party}>
             <span
               className="conquest-swatch"
-              style={{ background: party === 'ucr' ? UCR_SWATCH : partyColor(party, game) }}
+              style={{
+                background:
+                  party === 'ucr' && !game.customParties?.ucr ? UCR_SWATCH : partyColor(party, game),
+              }}
               aria-hidden="true"
             />
             {partyName(t, party, game)}

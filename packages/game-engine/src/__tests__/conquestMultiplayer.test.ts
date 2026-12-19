@@ -133,12 +133,15 @@ describe('action schema', () => {
     expect(parseConquestMatchAction({ type: 'fundraise', x: 1 })).toEqual({ type: 'fundraise' });
   });
 
-  it('rejects war, party and malformed actions', () => {
+  it('rejects party, event and malformed actions', () => {
     for (const value of [
       null,
       [],
       'fundraise',
-      { type: 'train_troops', province: HOME },
+      { type: 'train_troops', province: '99' },
+      { type: 'move_troops', from: HOME, to: '66', amount: 0 },
+      { type: 'move_troops', from: HOME, to: '66', amount: 1.5 },
+      { type: 'move_troops', from: HOME, to: '66', amount: 999 },
       { type: 'found_party', name: 'X', color: '#f97316' },
       { type: 'join_party', party: 'pj' },
       { type: 'militate', province: '99' },

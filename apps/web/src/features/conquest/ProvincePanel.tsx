@@ -1,8 +1,8 @@
-import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { CONQUEST_COSTS, CONQUEST_PARTIES, commandedProvinces } from '@republica/game-engine';
 import type { ConquestProvince, ConquestState } from '@republica/game-engine';
 import { ActionButton } from './ActionButton.js';
+import { MoveTroops } from './MoveTroops.js';
 import { partyName, provinceName } from './labels.js';
 import { partyColor } from './palette.js';
 
@@ -66,49 +66,6 @@ function Meter({
   );
 }
 
-function MoveTroops({ game, province }: { game: ConquestState; province: ConquestProvince }) {
-  const { t } = useTranslation();
-  const [target, setTarget] = useState(province.adjacent[0]!);
-  const available = Math.max(1, province.troops - 1);
-  const [amount, setAmount] = useState<number | null>(null);
-  const safeAmount = Math.min(amount ?? available, available);
-  return (
-    <fieldset className="conquest-move">
-      <legend>{t('conquest.action.move')}</legend>
-      <label>
-        <span>{t('conquest.panel.moveTo')}</span>
-        <select value={target} onChange={(event) => setTarget(event.target.value)}>
-          {province.adjacent.map((id) => (
-            <option key={id} value={id}>
-              {provinceName(id)} · {t(`conquest.force.${game.provinces[id]!.force}`)} ·{' '}
-              {game.provinces[id]!.troops}
-            </option>
-          ))}
-        </select>
-      </label>
-      <label>
-        <span>
-          {t('conquest.panel.amount')}: <strong className="tabular-nums">{safeAmount}</strong>
-        </span>
-        <input
-          type="range"
-          min={1}
-          max={available}
-          value={safeAmount}
-          onChange={(event) => setAmount(Number(event.target.value))}
-        />
-      </label>
-      <ActionButton
-        game={game}
-        action={{ type: 'move_troops', from: province.id, to: target, amount: safeAmount }}
-        tone="war"
-      >
-        {t('conquest.action.move')}
-      </ActionButton>
-    </fieldset>
-  );
-}
-
 function ProvinceActions({ game, province }: { game: ConquestState; province: ConquestProvince }) {
   const { t } = useTranslation();
   const commanded = commandedProvinces(game).includes(province.id);
@@ -136,7 +93,15 @@ function ProvinceActions({ game, province }: { game: ConquestState; province: Co
           {t('conquest.action.train')}
         </ActionButton>
       )}
-      {commanded && province.troops > 1 && <MoveTroops key={province.id} game={game} province={province} />}
+      {commanded && province.troops > 1 && (
+        <MoveTroops key={province.id} game={game} province={province}>
+          {(action) => (
+            <ActionButton game={game} action={action} tone="war">
+              {t('conquest.action.move')}
+            </ActionButton>
+          )}
+        </MoveTroops>
+      )}
     </div>
   );
 }

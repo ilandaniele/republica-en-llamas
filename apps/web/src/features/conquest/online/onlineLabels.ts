@@ -1,9 +1,12 @@
-import { nextOffice } from '@republica/game-engine';
+import { CONQUEST_PARTY_COLORS, findSeat, nextOffice } from '@republica/game-engine';
 import type {
+  AiPartyId,
+  ConquestMatch,
   ConquestMatchAction,
   ConquestMatchError,
   ConquestRoomView,
   ConquestState,
+  PlayerParty,
 } from '@republica/game-engine';
 import { errorText, officeName, partyName, provinceName } from '../labels.js';
 import type { Translate } from '../labels.js';
@@ -24,15 +27,56 @@ export function planActionLabel(t: Translate, action: ConquestMatchAction, game:
       return t('conquest.online.militateIn', { province: provinceName(action.province) });
     case 'campaign':
       return t('conquest.online.campaignIn', { province: provinceName(action.province) });
+    case 'train_troops':
+      return t('conquest.online.trainIn', { province: provinceName(action.province) });
+    case 'develop_supplies':
+      return t('conquest.action.supplies');
+    case 'move_troops':
+      return t('conquest.online.moveTroops', {
+        amount: action.amount,
+        from: provinceName(action.from),
+        to: provinceName(action.to),
+      });
   }
 }
 
-/** Server codes: `plan:<engine error>` reuses the solo game's explanations, the rest are room errors. */
+/** Server codes: `plan:` and `event:` reuse the solo game's explanations, the rest are room errors. */
 export function roomErrorText(t: Translate, code: string, game: ConquestState | null): string {
-  if (code.startsWith('plan:') && game) return errorText(t, code.slice(5) as ConquestMatchError, game);
+  const [scope, reason] = code.split(':');
+  if ((scope === 'plan' || scope === 'event') && reason && game)
+    return errorText(t, reason as ConquestMatchError, game);
   return t(`conquest.online.error.${code}`, { defaultValue: t('conquest.online.error.generic') });
+}
+
+/** War rooms give each player the army of their home province, so homes must differ. */
+export function homesClash(room: ConquestRoomView): boolean {
+  return room.warMode && new Set(room.members.map((member) => member.home)).size < room.members.length;
 }
 
 export function seatName(room: ConquestRoomView, seat: string): string {
   return room.members.find((member) => member.seat === seat)?.name ?? seat;
+}
+
+interface PartyIdentity {
+  party: AiPartyId | null;
+  founded?: PlayerParty | null | undefined;
+}
+
+/** A seat's colour: the party it founded in the lobby, or the established party it plays. */
+export function identityColor({ party, founded }: PartyIdentity): string {
+  return founded?.color ?? (party ? CONQUEST_PARTY_COLORS[party] : 'transparent');
+}
+
+export function identityName(t: Translate, { party, founded }: PartyIdentity): string {
+  return founded?.name ?? (party ? t(`conquest.party.${party}`) : '');
+}
+
+/** Province id to the colour of the seat whose army holds it, for the war overlay. */
+export function armyColors(match: ConquestMatch): Record<string, string> {
+  return Object.fromEntries(
+    Object.entries(match.war?.holders ?? {}).map(([id, seatId]) => {
+      const seat = findSeat(match, seatId)!;
+      return [id, identityColor({ party: seat.career.party, founded: seat.founded })];
+    }),
+  );
 }
