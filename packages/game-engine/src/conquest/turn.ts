@@ -22,7 +22,7 @@ export function turnPoints(state: ConquestState): number {
   return party === 'player' ? points + Math.floor(points / 2) : points;
 }
 
-function payOffice(state: ConquestState): ConquestState {
+export function payOffice(state: ConquestState): ConquestState {
   const { player } = state;
   const inOffice = player.status === 'active' && player.office !== 'civilian';
   const rank = OFFICE_LADDER.indexOf(player.office);
@@ -39,7 +39,7 @@ function payOffice(state: ConquestState): ConquestState {
 }
 
 /** Governing wears the player's party down: locally, or everywhere once president. */
-function wearOffice(state: ConquestState): ConquestState {
+export function wearOffice(state: ConquestState): ConquestState {
   const { status, office, party, home } = state.player;
   if (status !== 'active' || office === 'civilian' || !party) return state;
   const worn = office === 'presidente' ? Object.keys(state.provinces) : [home];
@@ -59,7 +59,7 @@ function driftProvince(province: ConquestProvince, rng: () => number, pressure: 
   return { ...province, unrest, support };
 }
 
-function drift(state: ConquestState): ConquestState {
+export function drift(state: ConquestState): ConquestState {
   const [rng, next] = stepRng(state);
   const provinces = Object.fromEntries(
     Object.keys(state.provinces)

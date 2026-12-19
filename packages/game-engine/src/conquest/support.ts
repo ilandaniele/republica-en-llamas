@@ -7,7 +7,7 @@ type Support = Record<ConquestPartyId, number>;
 const round1 = (value: number) => Math.round(value * 10) / 10;
 
 /** Fresh generator for one engine step; the step counter keeps saved games replayable. */
-export function stepRng(state: ConquestState): [() => number, ConquestState] {
+export function stepRng<S extends Pick<ConquestState, 'seed' | 'rngStep'>>(state: S): [() => number, S] {
   const seed = (Math.imul(state.seed, 31) + Math.imul(state.rngStep + 1, 0x9e3779b1)) >>> 0;
   return [createRng(seed), { ...state, rngStep: state.rngStep + 1 }];
 }
