@@ -32,7 +32,10 @@ export function OnlineEnd({ room }: { room: ConquestRoomView }) {
                 style={{ background: identityColor({ party: seat.career.party, founded: seat.founded }) }}
                 aria-hidden="true"
               />
-              <span className="online-member-name">{seatName(room, seat.id)}</span>
+              <span className="online-member-name">
+                {seatName(room, seat.id)}{' '}
+                {seat.ai && <span className="conquest-muted">{t('conquest.online.status.ai')}</span>}
+              </span>
               <span className="online-member-meta">{officeName(t, seat.career.office)}</span>
               <span className="online-member-score tabular-nums">
                 {t('conquest.online.points', { points: seat.score })}

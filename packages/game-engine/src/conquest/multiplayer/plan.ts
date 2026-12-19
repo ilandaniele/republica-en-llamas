@@ -11,7 +11,7 @@ function seatError(match: ConquestMatch, seatId: string): ConquestMatchError | n
   const seat = findSeat(match, seatId);
   if (!seat) return 'not_seated';
   if (match.isOver) return 'game_over';
-  return isSeatActive(seat) ? null : 'seat_inactive';
+  return isSeatActive(seat) && !seat.left ? null : 'seat_inactive';
 }
 
 /** Why a seat cannot take this action as its `used`-th action of the round, or null. */

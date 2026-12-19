@@ -46,6 +46,8 @@ export interface ConquestSeat {
   /** Consecutive rounds closed without a submission; at MATCH_AFK_ROUNDS the seat stops blocking rounds. */
   idleRounds: number;
   left: boolean;
+  /** Played by the caretaker AI after the player left or went away; its points are frozen meanwhile. */
+  ai?: boolean;
   /** Party founded in the lobby, drawn over the `career.party` slot it replaced. */
   founded?: PlayerParty | null;
   /** This round's event card; only its owner sees it until it is resolved. */
@@ -85,7 +87,11 @@ export type ConquestMatchLogEntry =
       won: boolean;
     }
   | { turn: number; kind: 'event'; seat: string; cardId: string; province: string; choice: EventChoice }
-  | { turn: number; kind: 'assassinated' | 'left' | 'uprising' | 'restored' | 'eliminated'; seat: string };
+  | {
+      turn: number;
+      kind: 'assassinated' | 'left' | 'uprising' | 'restored' | 'eliminated' | 'ai_takeover' | 'ai_return';
+      seat: string;
+    };
 
 /** War state: which seat's army holds each province; unlisted provinces belong to the shared forces. */
 export interface ConquestMatchWar {

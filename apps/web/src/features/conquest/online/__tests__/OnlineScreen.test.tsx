@@ -378,4 +378,16 @@ describe('online war and events', () => {
     expect(screen.getByText(/Ana tomó San Juan desde Mendoza/)).toBeInTheDocument();
     expect(screen.getByText(/Beto fue derrocado/)).toBeInTheDocument();
   });
+
+  it('marks seats the AI took over in the standings and the chronicle', () => {
+    const view = warView();
+    view.match!.seats.forEach((seat) => (seat.event = null));
+    view.match!.seats[1] = { ...view.match!.seats[1]!, ai: true, idleRounds: 2 };
+    view.match!.log = [{ turn: 2, kind: 'ai_takeover', seat: 's2' }];
+    show(view);
+    mount();
+    const beto = screen.getAllByText('Beto').at(-1)!.closest('li')!;
+    expect(within(beto).getByText('IA')).toBeInTheDocument();
+    expect(screen.getByText(/Beto no jugó 2 rondas; la IA lo reemplaza/)).toBeInTheDocument();
+  });
 });
