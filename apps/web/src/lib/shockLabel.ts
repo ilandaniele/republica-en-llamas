@@ -9,6 +9,9 @@ const SHOCK_NAMES_ES: Record<string, string> = {
   'shock.naturalDisaster': 'DESASTRE NATURAL',
   'shock.techBoom': 'BOOM TECNOLÓGICO',
   'shock.foreignInvestment': 'INVERSIÓN EXTRANJERA',
+  'shock.recordHarvest': 'COSECHA RÉCORD',
+  'shock.oilPriceDrop': 'BAJA DEL PETRÓLEO',
+  'shock.dollarInflows': 'LLUVIA DE DÓLARES',
 };
 
 export function shockLabel(name: string): string {

@@ -32,6 +32,9 @@ export const en: Record<string, string> = {
   'shock.naturalDisaster': 'Natural Disaster',
   'shock.techBoom': 'Tech Boom',
   'shock.foreignInvestment': 'Massive Foreign Investment',
+  'shock.recordHarvest': 'Record Harvest',
+  'shock.oilPriceDrop': 'Oil Price Collapse',
+  'shock.dollarInflows': 'Wave of Dollar Inflows',
 
   // ─── Political cards ───────────────────────────────────────────────────────
   'event.pol_001.title': 'Corruption Scandal',

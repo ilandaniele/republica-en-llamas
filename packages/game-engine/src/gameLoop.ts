@@ -20,7 +20,8 @@ import {
   SCENARIO_ARCS,
   GAME_OVER,
 } from './constants.js';
-import { calculateInflationBreakdown } from './inflation.js';
+import { calculateInflationBreakdown, DISINFLATION_ANCHOR_TURNS } from './inflation.js';
+import { applyDeficitDrift } from './fiscal.js';
 import { calculateScore } from './scoring.js';
 import { detectCrises, tickCrises } from './crises.js';
 import { checkGameOver } from './gameOver.js';
@@ -408,6 +409,7 @@ export function advanceTurn(state: GameState): GameState {
   let s: GameState = tickCrises(tickMediaEffects(current));
   s = tickCongress(s);
   s = applyInflation(s);
+  s = applyDeficitDrift(s);
   const macroBreakdown = s.lastInflationBreakdown!;
   s = applyScenarioMechanics(s);
   s = tickWorld(s);
@@ -463,7 +465,12 @@ function tickCongress(s: GameState): GameState {
 // Applies the new inflation and keeps its breakdown for the UI
 function applyInflation(s: GameState): GameState {
   const breakdown = calculateInflationBreakdown(s);
-  return { ...withEconomic(s, { inflation: breakdown.newInflation }), lastInflationBreakdown: breakdown };
+  const anchorTurns = Math.max(0, (s.disinflationAnchorTurns ?? 0) - 1);
+  return {
+    ...withEconomic(s, { inflation: breakdown.newInflation }),
+    lastInflationBreakdown: breakdown,
+    ...(s.disinflationAnchorTurns !== undefined ? { disinflationAnchorTurns: anchorTurns } : {}),
+  };
 }
 
 function applyShockEffects(state: GameState): GameState {
@@ -621,7 +628,10 @@ function applyNationalEffects(state: GameState, effects: ChoiceEffect): GameStat
   const m = mod.negativeEffectMultiplier;
   // Scale bad outcomes: negative deltas on "higher is better" vars, positive on "lower is better" vars
   const scaleNeg = (v: number | undefined) => (!v ? 0 : v < 0 ? v * m : v);
-  const scalePos = (v: number | undefined) => (!v ? 0 : v > 0 ? v * m : v);
+  // Price and fiscal moves are more volatile on harder modes in both directions; easy only softens rises.
+  const scaleMacro = (v: number | undefined) => (!v ? 0 : v * (v > 0 ? m : Math.max(1, m)));
+  const inflationDelta = scaleMacro(effects.inflationDelta);
+  const deficitDelta = scaleMacro(effects.deficitDelta);
 
   // Kirchnerismo Boom: multiply positive economic effects by 1.5 for turns 1-8
   const kirchBoost = state.activeScenario === 'kirchnerismo_boom' && state.turn <= 8 ? 1.5 : 1.0;
@@ -635,6 +645,7 @@ function applyNationalEffects(state: GameState, effects: ChoiceEffect): GameStat
     ...(effects.inflationDelta
       ? { pendingInflationBase: state.pendingInflationBase ?? state.economic.inflation }
       : {}),
+    ...(inflationDelta + deficitDelta < 0 ? { disinflationAnchorTurns: DISINFLATION_ANCHOR_TURNS } : {}),
     political: {
       ...state.political,
       popularity: clamp(state.political.popularity + scaleNeg(effects.popularityDelta), 0, 100),
@@ -648,8 +659,8 @@ function applyNationalEffects(state: GameState, effects: ChoiceEffect): GameStat
     },
     economic: {
       ...state.economic,
-      inflation: clamp(state.economic.inflation + scalePos(effects.inflationDelta), -20, 200),
-      publicDeficit: clamp(state.economic.publicDeficit + scalePos(effects.deficitDelta), 0, 100),
+      inflation: clamp(state.economic.inflation + inflationDelta, -20, 200),
+      publicDeficit: clamp(state.economic.publicDeficit + deficitDelta, 0, 100),
       marketConfidence: clamp(
         state.economic.marketConfidence + kirchPos(scaleNeg(effects.marketConfidenceDelta)),
         0,

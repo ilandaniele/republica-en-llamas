@@ -2,6 +2,14 @@
 
 Leer primero `CLAUDE.md`, después este archivo y `security_best_practices_report.md`.
 
+## 2026-12-18 — Inflation no longer a one-way ratchet
+
+- `inflation.ts`: expectations act in both directions (no `gap > 0` guard). A choice whose scaled `inflationDelta + deficitDelta` is negative sets `disinflationAnchorTurns = 3` (optional `GameState` field); while anchored, fundamentals pull at half strength and upward expectations are off. Decremented in `applyInflation`.
+- `fiscal.ts` (`applyDeficitDrift`): deficit above 30 shrinks 5% of the excess per turn, after inflation in `advanceTurn`.
+- `gameLoop.ts`: inflation/deficit deltas scale by the difficulty multiplier in both directions on hard/crisis; easy still only softens rises.
+- `shocks.ts`: disinflationary shocks `record_harvest`, `oil_price_drop`, `dollar_inflows` (es/en i18n + `shockLabel.ts`).
+- `inflationSimulation.test.ts`: 5 seeds, 20 turns. Normal orthodox 12 → 6.8 (was 10.3), populist 12 → 30.3 (was 43.7); hard orthodox 22 → 13.0 vs populist 42.3 (was 17.9 vs 67.9); 1989 stays ≥ 80 for 4 turns. Rule changes alter replays of older saved runs.
+
 ## 2026-12-09 — Crisis card art pack and GPT prompts
 
 - `art/crisis-art-pack.json` + `art/CRISIS-ART-PACK.md`: 25 scene specs for crisis cards without hand-made art. `CRISIS_ART` in `dedicatedArt.ts` wires them; each card keeps fallback art until its `event_<id>` is in the manifest (`crisisArt.test.ts`).
