@@ -49,6 +49,17 @@ describe('Conquest mode screen', () => {
     expect(loadConquestSave()?.player).toMatchObject({ name: 'Rocío', home: '50' });
   });
 
+  it('keeps the map visible on narrow screens when a game starts', () => {
+    vi.stubGlobal('matchMedia', () => ({ matches: false }));
+    mount();
+    fireEvent.change(screen.getByLabelText('Provincia de origen'), { target: { value: '50' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Empezar la carrera' }));
+
+    expect(screen.getByRole('heading', { name: 'Turno 1 de 40' })).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Mendoza' })).not.toBeInTheDocument();
+    vi.unstubAllGlobals();
+  });
+
   it('selects provinces by click, keyboard and the picker', () => {
     loadGame(createConquestGame(3, { playerName: 'Ana', home: '14' }));
     const { container } = mount();

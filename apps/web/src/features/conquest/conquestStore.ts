@@ -9,6 +9,12 @@ import type { ConquestAction, ConquestOptions, ConquestState } from '@republica/
 import { browserStorage } from '../../lib/browserStorage.js';
 import { trackGameStarted } from '../../lib/analytics.js';
 
+const SIDE_PANEL_QUERY = '(min-width: 1024px)';
+
+function isSidePanelLayout(): boolean {
+  return typeof window.matchMedia !== 'function' || window.matchMedia(SIDE_PANEL_QUERY).matches;
+}
+
 export const CONQUEST_SAVE_KEY = 'conquest.save.v1';
 
 function isConquestSave(value: unknown): value is ConquestState {
@@ -62,7 +68,7 @@ export const useConquestStore = create<ConquestStore>((set, get) => {
         mode: 'conquest',
       });
       update(createConquestGame(seed, options));
-      set({ selected: options.home });
+      set({ selected: isSidePanelLayout() ? options.home : null });
     },
     act: (action) => {
       const { game } = get();
