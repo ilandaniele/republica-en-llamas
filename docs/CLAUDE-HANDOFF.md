@@ -7,7 +7,7 @@ Leer primero `CLAUDE.md`, después este archivo y `security_best_practices_repor
 - Production (`republica-en-llamas.ilandaniele.workers.dev`), with owner permission to create guest accounts: scripted 2-player online match with war mode on; leaving player handed to AI (`ai:true`), armies kept, match advanced to turn 5, seed hidden (0).
 - Full scripted war + events check on production (19 checks) passed: host-only rules, bad party name 400, armies at home, PvP battle logged, private event cards, socket answers, default answer, live socket pushes.
 - AI takeover also checked in a browser against local `wrangler dev` ("IA" badge, chronicle line). Leave logs `left`; `ai_takeover` is only for 2 missed rounds.
-- 3D map checked on production at 375×812 with touch emulation (built-in browser): loads, drag rotates/pans, zoom works, no console errors. Not yet tested on a physical phone.
+- 3D map checked on production at 375×812 with touch emulation (built-in browser): loads, drag rotates/pans, zoom works, no console errors. Not yet tested on a physical phone. Synthetic two-finger touch pinch on the 3D canvas zooms; the 3D container has `touch-action: none`. On screens below 1024 px a new solo game no longer opens the province sheet over the map (`conquestStore.start`).
 - Anonymous sign-in is limited to 10 per hour per IP (`auth.ts` customRules); scripted tests hit it quickly.
 
 ## 2026-12-19 — Conquista: mapa 3D sin amontonar, IA de reemplazo online, balance de guerra por simulación
