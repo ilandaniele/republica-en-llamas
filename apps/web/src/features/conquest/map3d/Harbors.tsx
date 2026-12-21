@@ -25,7 +25,12 @@ export function Harbors() {
       {spots.map(({ position, heading }, index) => (
         <group key={index} position={position} rotation={[0, heading, 0]} scale={SHIP_SCALE}>
           {models ? (
-            <mesh geometry={models.geometry.ship} material={models.material} scale={1} raycast={() => null} />
+            <mesh
+              geometry={models.geometry.ship}
+              material={models.material}
+              scale={0.75}
+              raycast={() => null}
+            />
           ) : (
             <>
               <mesh geometry={hull} material={wood} raycast={() => null} />

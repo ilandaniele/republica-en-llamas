@@ -52,11 +52,11 @@ async function loadModels(): Promise<MapModels | null> {
         MapModelName,
         BufferGeometry
       >,
-      material: new MeshStandardMaterial({ vertexColors: true, roughness: 0.85, flatShading: true }),
+      material: new MeshStandardMaterial({ vertexColors: true, roughness: 0.85 }),
       forceMaterials: Object.fromEntries(
         Object.entries(FORCE_BADGE).map(([force, { text }]) => [
           force,
-          new MeshStandardMaterial({ vertexColors: true, color: text, roughness: 0.7, flatShading: true }),
+          new MeshStandardMaterial({ vertexColors: true, color: text, roughness: 0.7 }),
         ]),
       ) as Record<ConquestForce, MeshStandardMaterial>,
     };
