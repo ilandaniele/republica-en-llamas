@@ -1,4 +1,6 @@
+import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
+import { presidentialCard } from '@republica/game-engine';
 import { AbandonButton } from './AbandonButton.js';
 import { ActionBar } from './ActionBar.js';
 import { ConquestEnd } from './ConquestEnd.js';
@@ -11,6 +13,8 @@ import { ProvincePanel } from './ProvincePanel.js';
 import { BackLink } from './BackLink.js';
 import { useConquestStore } from './conquestStore.js';
 import { ConquestMapView } from './map/ConquestMapView.js';
+import { PresidencyStrip } from './presidency/PresidencyStrip.js';
+import { PresidentialCardModal } from './presidency/PresidentialCardModal.js';
 import './conquest.css';
 
 function ConquestGame() {
@@ -18,12 +22,14 @@ function ConquestGame() {
   const game = useConquestStore((s) => s.game)!;
   const selected = useConquestStore((s) => s.selected);
   const select = useConquestStore((s) => s.select);
+  const nationalCard = useMemo(() => presidentialCard(game), [game]);
   return (
     <div className="conquest-screen">
       <div className="conquest-topbar">
         <BackLink />
       </div>
       <ConquestHud game={game} />
+      {game.presidency && <PresidencyStrip game={game.presidency.game} />}
       <div className="conquest-layout">
         <div className="conquest-map-column">
           <ConquestMapView game={game} selected={selected} onSelect={select} />
@@ -41,6 +47,9 @@ function ConquestGame() {
         </div>
       </div>
       {game.pendingEvent && !game.isOver && <EventCardModal game={game} />}
+      {nationalCard && !game.pendingEvent && !game.isOver && (
+        <PresidentialCardModal key={nationalCard.id} card={nationalCard} game={game.presidency!.game} />
+      )}
       {game.isOver && <ConquestEnd game={game} />}
     </div>
   );

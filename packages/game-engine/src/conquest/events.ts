@@ -8,6 +8,7 @@ import {
   EXPOSURE,
   REBELLION_UNREST,
 } from './constants.js';
+import { scenarioEventBias } from './scenarios.js';
 import { rollBetween, shiftSupport, stepRng, withProvince } from './support.js';
 import { startResistance } from './war.js';
 import type { ConquestEventChoice, ConquestState, PendingConquestEvent } from './types.js';
@@ -28,6 +29,18 @@ const home = (state: ConquestState) => state.player.home;
 const always = () => 1;
 const isLeader = (state: ConquestState) =>
   state.player.status === 'active' && ['gobernador', 'presidente'].includes(state.player.office);
+
+/** Grassroots cards: frequent on the street and in local seats, rare once in high office. */
+const GRASSROOTS_WEIGHT: Record<ConquestState['player']['office'], number> = {
+  civilian: 1.4,
+  concejal: 1.2,
+  intendente: 0.9,
+  diputado: 0.6,
+  gobernador: 0.3,
+  presidente: 0.15,
+};
+const grassroots = (state: ConquestState) => GRASSROOTS_WEIGHT[state.player.office];
+const grassrootsInParty = (state: ConquestState) => (state.player.party ? grassroots(state) : 0);
 
 function pick<T>(items: readonly T[], rng: () => number): T | null {
   return items.length ? items[Math.floor(rng() * items.length)]! : null;
@@ -87,7 +100,72 @@ function foreignIncursion(
   ];
 }
 
+const GRASSROOTS_CARDS: readonly ConquestCard[] = [
+  {
+    id: 'student_march',
+    weight: grassroots,
+    target: home,
+    onDraw: raiseUnrest(4),
+    choices: [
+      { renown: 4, security: -4 },
+      { funds: -5, support: 3 },
+    ],
+  },
+  {
+    id: 'union_assembly',
+    weight: grassroots,
+    target: home,
+    choices: [
+      { renown: 3, support: 2, funds: -4 },
+      { funds: 6, renown: -2 },
+    ],
+  },
+  {
+    id: 'club_board',
+    weight: grassroots,
+    target: home,
+    choices: [{ funds: -8, renown: 5, support: 2 }, { renown: 2 }],
+  },
+  {
+    id: 'radio_interview',
+    weight: grassroots,
+    target: home,
+    choices: [{ renown: 4 }, { renown: 6, support: -2 }],
+  },
+  {
+    id: 'soup_kitchen',
+    weight: grassroots,
+    target: home,
+    choices: [
+      { funds: -10, support: 4, unrest: -5 },
+      { renown: 2, unrest: 3 },
+    ],
+  },
+  {
+    id: 'viral_clip',
+    weight: grassroots,
+    target: home,
+    choices: [
+      { renown: 5, security: -3 },
+      { funds: -4, renown: 2 },
+    ],
+  },
+  {
+    id: 'council_gossip',
+    weight: grassrootsInParty,
+    target: home,
+    choices: [{ funds: -6 }, { renown: -3, support: -2 }],
+  },
+  {
+    id: 'folk_festival',
+    weight: grassroots,
+    target: home,
+    choices: [{ funds: -6, support: 3, renown: 2 }, { funds: 8 }],
+  },
+];
+
 export const CONQUEST_CARDS: readonly ConquestCard[] = [
+  ...GRASSROOTS_CARDS,
   {
     id: 'protest',
     weight: always,
@@ -189,6 +267,8 @@ export const CONQUEST_CARDS: readonly ConquestCard[] = [
   },
 ];
 
+export const GRASSROOTS_CARD_IDS: readonly string[] = GRASSROOTS_CARDS.map((card) => card.id);
+
 export function getConquestCard(id: string): ConquestCard {
   const card = CONQUEST_CARDS.find((candidate) => candidate.id === id);
   if (!card) throw new Error(`Unknown conquest card: ${id}`);
@@ -210,9 +290,10 @@ export function triggerConquestEvent(state: ConquestState, cardId: string, provi
 
 export function drawConquestEvent(state: ConquestState): ConquestState {
   const [rng, next] = stepRng(state);
-  const eligible = CONQUEST_CARDS.map((card) => ({ card, weight: card.weight(state) })).filter(
-    ({ card, weight }) => weight > 0 && card.target(state, () => 0) !== null,
-  );
+  const eligible = CONQUEST_CARDS.map((card) => ({
+    card,
+    weight: card.weight(state) * scenarioEventBias(state, card.id),
+  })).filter(({ card, weight }) => weight > 0 && card.target(state, () => 0) !== null);
   const total = eligible.reduce((sum, { weight }) => sum + weight, 0);
   let roll = rng() * total;
   const chosen = eligible.find(({ weight }) => (roll -= weight) < 0) ?? eligible.at(-1)!;

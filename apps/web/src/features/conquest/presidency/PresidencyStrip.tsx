@@ -1,0 +1,62 @@
+import { useTranslation } from 'react-i18next';
+import { PRESIDENCY_GOOD_APPROVAL, presidencyFeedback } from '@republica/game-engine';
+import type { GameState } from '@republica/game-engine';
+
+interface Indicator {
+  key: string;
+  value: string;
+  alert: boolean;
+}
+
+const round = (value: number) => Math.round(value);
+
+function indicators(game: GameState): Indicator[] {
+  const { political, economic, congress } = game;
+  const seats = congress.governmentSeats + congress.oppositionSeats + congress.independentSeats;
+  return [
+    { key: 'approval', value: `${round(political.popularity)}%`, alert: political.popularity < 30 },
+    { key: 'inflation', value: `${round(economic.inflation)}%`, alert: economic.inflation > 60 },
+    { key: 'stability', value: `${round(political.socialStability)}`, alert: political.socialStability < 30 },
+    { key: 'markets', value: `${round(economic.marketConfidence)}`, alert: economic.marketConfidence < 25 },
+    { key: 'reserves', value: `${round(economic.foreignReserves)}`, alert: economic.foreignReserves < 15 },
+    {
+      key: 'congress',
+      value: `${round((congress.governmentSeats / (seats || 1)) * 100)}%`,
+      alert: congress.governmentSeats * 3 < seats,
+    },
+  ];
+}
+
+const signed = (value: number) => (value > 0 ? `+${value}` : `${value}`);
+
+/** The classic national variables, compact, while the player governs the country. */
+export function PresidencyStrip({ game }: { game: GameState }) {
+  const { t } = useTranslation();
+  const { supportDelta, bonus } = presidencyFeedback(game);
+  return (
+    <section className="conquest-presidency" aria-labelledby="conquest-presidency-title">
+      <h2 id="conquest-presidency-title" className="conquest-presidency-title">
+        {t('conquest.presidency.title')}
+      </h2>
+      <dl className="conquest-presidency-stats">
+        {indicators(game).map(({ key, value, alert }) => (
+          <div key={key} className="conquest-presidency-stat" data-alert={alert}>
+            <dt>{t(`conquest.presidency.${key}`)}</dt>
+            <dd className="tabular-nums">{value}</dd>
+          </div>
+        ))}
+      </dl>
+      <p className="conquest-presidency-feedback">
+        <span data-tone={supportDelta < 0 ? 'bad' : supportDelta > 0 ? 'good' : undefined}>
+          {t('conquest.presidency.support', { value: signed(supportDelta) })}
+        </span>
+        {' · '}
+        {bonus > 0
+          ? t('conquest.presidency.bonus', { bonus })
+          : t('conquest.presidency.noBonus', { threshold: PRESIDENCY_GOOD_APPROVAL })}
+        {' · '}
+        {t('conquest.presidency.risk')}
+      </p>
+    </section>
+  );
+}

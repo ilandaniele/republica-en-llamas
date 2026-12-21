@@ -7,7 +7,13 @@ import { initI18n } from '../../../lib/i18n.js';
 import ConquestScreen from '../ConquestScreen.js';
 import { CONQUEST_SAVE_KEY, loadConquestSave, useConquestStore } from '../conquestStore.js';
 
+vi.mock('@gsap/react', () => ({ useGSAP: vi.fn() }));
 vi.mock('../../../lib/analytics.js', () => ({ trackGameStarted: vi.fn() }));
+
+const entitlements = vi.hoisted(() => ({ owned: [] as string[] }));
+vi.mock('../../../hooks/useEntitlements.js', () => ({
+  useEntitlements: () => ({ hasEntitlement: (id: string) => entitlements.owned.includes(id) }),
+}));
 
 function mount() {
   return render(
@@ -32,6 +38,7 @@ beforeEach(async () => {
   document.documentElement.classList.add('reduce-motion');
   await initI18n();
   useConquestStore.setState({ game: null, selected: null });
+  entitlements.owned = [];
 });
 
 afterEach(cleanup);
@@ -47,6 +54,32 @@ describe('Conquest mode screen', () => {
     expect(container.querySelectorAll('[data-province]')).toHaveLength(24);
     expect(screen.getByRole('heading', { name: 'Mendoza' })).toBeInTheDocument();
     expect(loadConquestSave()?.player).toMatchObject({ name: 'Rocío', home: '50' });
+  });
+
+  it('shows paid scenarios locked without the entitlement', () => {
+    mount();
+    const origin = screen.getByLabelText('Punto de partida');
+    const option = within(origin).getByRole('option', { name: '1989 · La Hiperinflación · bloqueado' });
+    expect(option).toBeDisabled();
+    fireEvent.change(origin, { target: { value: 'hiperinflacion_1989' } });
+    expect(screen.getByRole('button', { name: 'Empezar la carrera' })).toBeDisabled();
+    expect(useConquestStore.getState().game).toBeNull();
+  });
+
+  it('starts as the historical president of an owned scenario', () => {
+    entitlements.owned = ['mode_historical'];
+    mount();
+    fireEvent.change(screen.getByLabelText('Punto de partida'), { target: { value: 'convertibilidad' } });
+    expect(screen.getByRole('option', { name: '2023 · La Motosierra · bloqueado' })).toBeDisabled();
+    fireEvent.click(screen.getByLabelText(/Presidente: Carlos Menem/));
+    expect(screen.queryByLabelText('Tu nombre')).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Empezar la carrera' }));
+
+    expect(screen.getByText('1991 · La Convertibilidad')).toBeInTheDocument();
+    expect(loadConquestSave()).toMatchObject({
+      scenarioId: 'convertibilidad',
+      player: { name: 'Carlos Menem', office: 'presidente', party: 'pj', home: '02' },
+    });
   });
 
   it('keeps the map visible on narrow screens when a game starts', () => {

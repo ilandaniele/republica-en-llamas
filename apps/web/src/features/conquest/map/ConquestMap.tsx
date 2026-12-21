@@ -7,10 +7,12 @@ import { CAPITAL_INSET, CONQUEST_MAP, MAP_PROVINCES, partyFill } from '../palett
 import { partyName, provinceName } from '../labels.js';
 import { MapControls } from './MapControls.js';
 import { MapDefs } from './MapDefs.js';
+import { MapBasemap, MapRelief } from './MapTerrain.js';
 import { FOREIGN_PATTERN_ID, REBELS_PATTERN_ID } from './mapIds.js';
 import { ProvincePicker } from './ProvincePicker.js';
 import { WarOverlay } from './WarOverlay.js';
 import { useMapViewport } from './useMapViewport.js';
+import { useTerrainImages } from './terrainImages.js';
 
 interface ConquestMapProps {
   game: ConquestState;
@@ -112,6 +114,23 @@ const ProvinceShapes = memo(function ProvinceShapes({
   );
 });
 
+/** Home and selection outlines stay crisp above the relief shading. */
+function ProvinceHighlights({ home, selected }: { home: string; selected: string | null }) {
+  return (
+    <g pointerEvents="none" aria-hidden="true">
+      <path d={MAP_PROVINCES.get(home)!.d} className="conquest-highlight" vectorEffect="non-scaling-stroke" />
+      {selected && selected !== CAPITAL && (
+        <path
+          d={MAP_PROVINCES.get(selected)!.d}
+          className="conquest-highlight"
+          data-selected="true"
+          vectorEffect="non-scaling-stroke"
+        />
+      )}
+    </g>
+  );
+}
+
 /** Interactive SVG map of the 24 jurisdictions with zoom, pan, keyboard selection and the war overlay. */
 export function ConquestMap({ game, selected, onSelect, commanded, armyColors }: ConquestMapProps) {
   const { t } = useTranslation();
@@ -119,6 +138,8 @@ export function ConquestMap({ game, selected, onSelect, commanded, armyColors }:
     CONQUEST_MAP.width,
     CONQUEST_MAP.height,
   );
+  const terrain = useTerrainImages();
+  const k = view.w / CONQUEST_MAP.width;
 
   useEffect(() => {
     if (selected) zoomTo(MAP_PROVINCES.get(selected)!.bbox);
@@ -141,13 +162,16 @@ export function ConquestMap({ game, selected, onSelect, commanded, armyColors }:
         {...handlers}
       >
         <MapDefs />
+        <MapBasemap images={terrain} />
         <ProvinceShapes game={game} selected={selected} onActivate={activate} />
+        <MapRelief images={terrain} k={k} />
+        <ProvinceHighlights home={game.player.home} selected={selected} />
         {game.warMode && (
           <WarOverlay
             game={game}
             selected={selected}
             commanded={commanded ?? commandedProvinces(game)}
-            k={view.w / CONQUEST_MAP.width}
+            k={k}
             {...(armyColors && { armyColors })}
           />
         )}

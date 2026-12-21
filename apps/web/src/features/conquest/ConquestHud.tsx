@@ -2,6 +2,8 @@ import { useTranslation } from 'react-i18next';
 import {
   ASSASSINATION_THRESHOLD,
   CONQUEST_DEFAULTS,
+  HISTORICAL_SCENARIOS,
+  conquestYear,
   projectElection,
   turnPoints,
   turnsUntilElection,
@@ -48,12 +50,18 @@ export function ConquestHud({ game }: { game: ConquestState }) {
   const { player } = game;
   const lowSecurity = player.security < ASSASSINATION_THRESHOLD;
   const points = turnPoints(game);
+  const year = conquestYear(game);
   return (
     <header className="conquest-hud">
       <div className="conquest-hud-top">
         <h1 className="conquest-hud-title">
           {t('conquest.hud.turn', { turn: game.turn, limit: game.turnLimit })}
         </h1>
+        {game.scenarioId && year !== null && (
+          <p className="conquest-hud-era">
+            {t('conquest.hud.era', { year, label: t(HISTORICAL_SCENARIOS[game.scenarioId].labelKey) })}
+          </p>
+        )}
         <p className="conquest-hud-identity">
           {player.party && (
             <span

@@ -29,6 +29,11 @@ function describe(t: Translate, entry: ConquestLogEntry): string {
         turn: entry.turn,
         title: t(`conquest.card.${entry.cardId}.title`, { province: provinceName(entry.province) }),
       });
+    case 'ousted':
+      return t('conquest.log.ousted', {
+        turn: entry.turn,
+        headline: t(`gameover.${entry.reason}.headline`),
+      });
     default:
       return t(`conquest.log.${entry.kind}`, { turn: entry.turn });
   }

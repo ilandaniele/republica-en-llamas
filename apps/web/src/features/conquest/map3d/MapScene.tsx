@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import type { Ref } from 'react';
-import { Grid, OrbitControls, useCursor } from '@react-three/drei';
+import { OrbitControls, useCursor } from '@react-three/drei';
 import { commandedProvinces } from '@republica/game-engine';
 import type { ConquestState } from '@republica/game-engine';
 import { STRIPED_PARTY, partyColor } from '../palette.js';
@@ -10,12 +10,13 @@ import { HOME_TARGET, MAX_DISTANCE, MIN_DISTANCE } from './camera.js';
 import { CameraRig } from './CameraRig.js';
 import type { CameraRigHandle } from './CameraRig.js';
 import { SELECTED_LIFT, anchor3d, provinceHeights } from './geometry.js';
+import { Landscape } from './Landscape.js';
 import { ProvinceBlock } from './ProvinceBlock.js';
 import { useMapResources } from './resources.js';
+import { SEA_DEEP, Sea } from './Sea.js';
 import { useTroopLabels } from './useTroopLabels.js';
 import { WarArcs } from './WarArcs.js';
 
-const TABLE = '#08121f';
 const HOME_TARGET_TUPLE = HOME_TARGET.toArray();
 
 function hasFinePointer(): boolean {
@@ -46,22 +47,12 @@ export function MapScene({ game, selected, onSelect, rig }: MapSceneProps) {
 
   return (
     <>
-      <color attach="background" args={[TABLE]} />
-      <fog attach="fog" args={[TABLE, 22, 44]} />
-      <hemisphereLight args={['#e4ecff', '#0b1626', 1.1]} />
-      <directionalLight position={[5, 14, 9]} intensity={1.9} />
-      <Grid
-        infiniteGrid
-        position={[0, -0.003, 0]}
-        cellSize={0.48}
-        cellThickness={0.6}
-        cellColor="#12233a"
-        sectionSize={2.4}
-        sectionThickness={1}
-        sectionColor="#1c3250"
-        fadeDistance={40}
-        fadeStrength={1.4}
-      />
+      <color attach="background" args={[SEA_DEEP]} />
+      <fog attach="fog" args={[SEA_DEEP, 20, 42]} />
+      <hemisphereLight args={['#dce6f5', '#1b2433', 0.95]} />
+      <directionalLight position={[-7, 11, -6]} intensity={2.3} color="#fff0db" />
+      <Sea relief={resources.relief} reducedMotion={reducedMotion} />
+      <Landscape relief={resources.relief} />
       <OrbitControls
         makeDefault
         target={HOME_TARGET_TUPLE}

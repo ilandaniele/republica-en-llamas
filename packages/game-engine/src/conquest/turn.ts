@@ -10,16 +10,20 @@ import {
 } from './constants.js';
 import { foundedOwnParty, holdElections, isElectionTurn } from './elections.js';
 import { drawConquestEvent } from './events.js';
+import { drawPresidentialCard, presidencyBonus, runNationalTurn, syncPresidency } from './presidency.js';
 import { rollBetween, shiftSupport, stepRng } from './support.js';
 import { checkUprising, runHostileForces, settleResistance } from './war.js';
 import type { ConquestProvince, ConquestState } from './types.js';
 
-/** Points earned this turn: only while holding office; founding your own party pays 50% more. */
+/**
+ * Points earned this turn: only while holding office; founding your own party pays 50% more
+ * and a well-approved national government adds a bonus.
+ */
 export function turnPoints(state: ConquestState): number {
   const { status, office } = state.player;
   if (status !== 'active') return 0;
   const points = OFFICE_POINTS[office];
-  return foundedOwnParty(state) ? points + Math.floor(points / 2) : points;
+  return (foundedOwnParty(state) ? points + Math.floor(points / 2) : points) + presidencyBonus(state);
 }
 
 export function payOffice(state: ConquestState): ConquestState {
@@ -79,15 +83,16 @@ function finishIfDone(state: ConquestState): ConquestState {
 }
 
 /**
- * Closes the turn: scoring and pay, provincial drift, hostile forces, elections,
- * uprising and resistance checks, then the next event card. Requires the pending event resolved.
+ * Closes the turn: the national government while president, scoring and pay, provincial drift,
+ * hostile forces, elections, uprising and resistance checks, then the next event card (and the
+ * president's classic card). Requires both pending cards answered.
  */
 export function endConquestTurn(state: ConquestState): ConquestState {
-  if (state.isOver || state.pendingEvent) return state;
-  let next = drift(wearOffice(payOffice(state)));
+  if (state.isOver || state.pendingEvent || state.presidency?.cardId) return state;
+  let next = drift(wearOffice(payOffice(runNationalTurn(state))));
   if (next.warMode) next = checkUprising(runHostileForces(next));
   next = { ...next, turn: next.turn + 1, actionPoints: CONQUEST_DEFAULTS.actionPoints };
   if (isElectionTurn(next)) next = holdElections(next);
-  next = finishIfDone(settleResistance(next));
-  return next.isOver ? next : drawConquestEvent(next);
+  next = syncPresidency(finishIfDone(settleResistance(next)));
+  return next.isOver ? next : drawPresidentialCard(drawConquestEvent(next));
 }

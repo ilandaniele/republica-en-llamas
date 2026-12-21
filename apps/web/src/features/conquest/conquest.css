@@ -110,6 +110,43 @@
   gap: 4px;
 }
 
+.conquest-start-as {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.conquest-start-as legend {
+  margin-bottom: 6px;
+  padding: 0;
+  color: var(--cq-muted);
+  font-size: 0.9rem;
+}
+
+.conquest-start-as .conquest-toggle {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  transition: border-color 150ms ease;
+}
+
+.conquest-start-as .conquest-toggle:has(input:checked) {
+  border-color: var(--gold);
+}
+
+.conquest-start-as .conquest-toggle:has(input:focus-visible) {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+
+.conquest-hud-era {
+  color: var(--cq-ink);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
 .conquest-muted {
   color: var(--cq-muted);
   font-size: 0.85rem;
@@ -342,10 +379,7 @@
 .conquest-map {
   position: relative;
   border: 2px solid var(--cq-line);
-  background:
-    linear-gradient(rgb(116 172 223 / 0.05) 1px, transparent 1px) 0 0 / 24px 24px,
-    linear-gradient(90deg, rgb(116 172 223 / 0.05) 1px, transparent 1px) 0 0 / 24px 24px,
-    #08121f;
+  background: radial-gradient(ellipse at 55% 45%, #0b1a2b 0%, #08121f 70%);
 }
 
 .conquest-map-svg {
@@ -361,8 +395,8 @@
 }
 
 .conquest-province path[role='button'] {
-  stroke: #08121f;
-  stroke-width: 1;
+  stroke: rgb(8 18 31 / 0.7);
+  stroke-width: 0.8;
   cursor: pointer;
   transition: fill 320ms var(--cq-ease-out);
 }
@@ -394,6 +428,70 @@
   stroke: var(--cq-muted);
   stroke-width: 1;
   stroke-dasharray: 2 2;
+}
+
+/* Map terrain: sea floor, neighbours, hillshade, rivers and place names (map/MapTerrain.tsx). */
+.conquest-terrain {
+  image-rendering: auto;
+  animation: conquest-terrain-in 420ms var(--cq-ease-out);
+}
+
+@keyframes conquest-terrain-in {
+  from {
+    opacity: 0;
+  }
+}
+
+.conquest-neighbours {
+  fill: #232c2b;
+  stroke: #3d4a49;
+  stroke-width: 0.8;
+  stroke-linejoin: round;
+}
+
+.conquest-river {
+  fill: none;
+  stroke: #5fa3cc;
+  stroke-width: 0.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-opacity: 0.85;
+}
+
+.conquest-river[data-major='true'] {
+  stroke-width: 1.6;
+}
+
+.conquest-geo-label {
+  font-family: var(--font-readable);
+  letter-spacing: 0.18em;
+  text-anchor: middle;
+  dominant-baseline: middle;
+  fill: #93a59f;
+  fill-opacity: 0.75;
+  user-select: none;
+}
+
+.conquest-geo-label[data-kind='sea'] {
+  fill: #6f9cc0;
+  letter-spacing: 0.32em;
+}
+
+.conquest-geo-label[data-kind='islands'] {
+  fill: #c9d4e0;
+  letter-spacing: 0.08em;
+}
+
+.conquest-highlight {
+  fill: none;
+  stroke: #e8edf4;
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+
+.conquest-highlight[data-selected='true'] {
+  stroke: var(--gold);
+  stroke-width: 3;
 }
 
 .conquest-war-overlay text {
@@ -838,6 +936,9 @@
     transition: opacity 150ms ease;
     transform: none;
   }
+  .conquest-terrain {
+    animation: none;
+  }
 }
 
 /* 2D / 3D map switch and the lazily loaded 3D table. */
@@ -943,4 +1044,115 @@
   text-align: center;
   box-shadow: 0 2px 6px rgb(0 0 0 / 0.45);
   user-select: none;
+}
+
+/* National government while president: classic indicators and the presidential card. */
+.conquest-presidency {
+  max-width: 80rem;
+  margin: -4px auto 12px;
+  padding: 10px 12px;
+  border: 2px solid var(--gold-dark);
+  background: rgb(26 20 8 / 0.85);
+}
+
+.conquest-presidency-title {
+  font-size: 0.8rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+
+.conquest-presidency-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(4.75rem, 1fr));
+  gap: 6px;
+  margin: 8px 0 6px;
+}
+
+.conquest-presidency-stat {
+  padding: 4px 6px;
+  border: 1px solid var(--cq-line);
+  background: var(--cq-surface);
+}
+
+.conquest-presidency-stat dt {
+  font-size: 0.68rem;
+  color: var(--cq-muted);
+}
+
+.conquest-presidency-stat dd {
+  font-size: 1rem;
+}
+
+.conquest-presidency-stat[data-alert='true'] {
+  border-color: var(--crisis-red);
+  color: #ffb3a3;
+}
+
+.conquest-presidency-feedback {
+  font-size: 0.8rem;
+  color: var(--cq-muted);
+}
+
+.conquest-presidency-feedback [data-tone='good'] {
+  color: #8be0a8;
+}
+
+.conquest-presidency-feedback [data-tone='bad'] {
+  color: #f0a58f;
+}
+
+.conquest-backdrop-scroll {
+  overflow-y: auto;
+  align-items: start;
+}
+
+.conquest-presidential {
+  display: grid;
+  gap: 8px;
+  width: min(46rem, 100%);
+  margin: auto;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+.conquest-presidential-label {
+  justify-self: start;
+  padding: 2px 8px;
+  background: var(--gold);
+  color: #111;
+  font-size: 0.75rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.conquest-presidential-law {
+  display: grid;
+  gap: 12px;
+  padding: 18px;
+  border: 2px solid var(--gold-dark);
+  background: var(--cq-raised);
+  color: var(--cq-ink);
+}
+
+.conquest-3d-place {
+  display: block;
+  font: 0.72rem/1 var(--font-readable);
+  letter-spacing: 0.18em;
+  white-space: nowrap;
+  color: #a9b8ad;
+  opacity: 0.8;
+  text-shadow: 0 1px 3px rgb(0 0 0 / 0.8);
+  pointer-events: none;
+  user-select: none;
+}
+
+.conquest-3d-place[data-kind='sea'] {
+  color: #7fa9c9;
+  letter-spacing: 0.3em;
+}
+
+.conquest-3d-place[data-kind='islands'] {
+  color: #d5dee8;
+  font-size: 0.65rem;
+  letter-spacing: 0.06em;
 }
