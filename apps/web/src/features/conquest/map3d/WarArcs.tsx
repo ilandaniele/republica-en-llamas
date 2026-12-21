@@ -14,6 +14,7 @@ const ENDPOINT_INSET = 0.14;
 const UP = new Vector3(0, 1, 0);
 const MARCH_SECONDS = 2.6;
 const MARCH_LIFT = 0.03;
+const MARCH_SCALE = 1.8;
 
 interface ArcProps {
   arrow: WarArrow;
@@ -83,10 +84,10 @@ function Arc({ arrow, fromHeight, toHeight, reducedMotion }: ArcProps) {
         <meshBasicMaterial color={color} toneMapped={false} />
       </mesh>
       {!reducedMotion && (
-        <group ref={marcher} visible={false}>
+        <group ref={marcher} visible={false} scale={MARCH_SCALE}>
           <mesh position={[0, 0.05, 0]}>
             <capsuleGeometry args={[0.035, 0.06, 2, 8]} />
-            <meshStandardMaterial color="#2a2f38" roughness={0.6} />
+            <meshStandardMaterial color="#5b6472" roughness={0.6} />
           </mesh>
           <mesh position={[0.05, 0.16, 0]}>
             <planeGeometry args={[0.09, 0.055]} />
