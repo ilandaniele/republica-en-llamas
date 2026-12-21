@@ -123,3 +123,44 @@ export const TURMOIL_UNREST = 65;
 export function inTurmoil(province: ConquestProvince): boolean {
   return province.force !== 'state' || province.unrest >= TURMOIL_UNREST;
 }
+
+/** Main Atlantic ports (lon, lat): Buenos Aires, Mar del Plata, Bahía Blanca, Madryn, Comodoro, Gallegos, Ushuaia. */
+const PORTS: readonly Point[] = [
+  [-58.3, -34.6],
+  [-57.55, -38.0],
+  [-62.27, -38.72],
+  [-65.03, -42.77],
+  [-67.48, -45.86],
+  [-69.2, -51.62],
+  [-68.3, -54.8],
+];
+const PORT_SEARCH_RADIUS = 24;
+const PORT_OFFSHORE = 3;
+
+/** Nearest open water to a port, a little offshore so moored ships clear the coast. */
+function anchorage(port: Point): Point | null {
+  const terrain = getTerrain();
+  const [px, py] = project(...port);
+  for (let radius = 2; radius <= PORT_SEARCH_RADIUS; radius += 2) {
+    for (let step = 0; step < 16; step++) {
+      const angle = (step / 16) * Math.PI * 2;
+      const x = px + Math.cos(angle) * radius;
+      const y = py + Math.sin(angle) * radius;
+      const offshore = px + Math.cos(angle) * (radius + PORT_OFFSHORE);
+      const offshoreY = py + Math.sin(angle) * (radius + PORT_OFFSHORE);
+      if (!landAt(terrain, x, y) && !landAt(terrain, offshore, offshoreY)) return [offshore, offshoreY];
+    }
+  }
+  return null;
+}
+
+/** World positions of ships moored off each port, at sea level, facing away from the coast. */
+export function harborSpots(): { position: Vector3; heading: number }[] {
+  return PORTS.flatMap((port) => {
+    const spot = anchorage(port);
+    if (!spot) return [];
+    const [x, z] = toWorld(...spot);
+    const [cx, cz] = toWorld(...project(...port));
+    return [{ position: new Vector3(x, 0, z), heading: Math.atan2(x - cx, z - cz) }];
+  });
+}
