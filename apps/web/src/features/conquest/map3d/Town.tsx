@@ -6,7 +6,11 @@ import { cityAnchor } from './campaign.js';
 import type { MapResources } from './resources.js';
 
 const MIN_HOUSES = 3;
-const MAX_HOUSES = 11;
+const MAX_HOUSES = 17;
+/** Provinces heavier than this grow a tall centre: one tower per step above it. */
+const TOWER_FROM = 0.3;
+const TOWER_STEP = 0.1;
+const TOWER_HEIGHT = 2.6;
 const KEEP_HEIGHT = 0.17;
 const FLAG_WIDTH = 0.13;
 /** Board-game scale: towns read at the default camera distance. */
@@ -16,7 +20,7 @@ const TOWN_LIFT = 0.03;
 
 const placer = new Object3D();
 
-function houseLayout(count: number): { x: number; z: number; scale: number; turn: number }[] {
+function houseLayout(count: number, towers: number) {
   return Array.from({ length: count }, (_, index) => {
     const angle = index * 2.399963;
     const radius = 0.07 * Math.sqrt(index + 1.5);
@@ -25,6 +29,7 @@ function houseLayout(count: number): { x: number; z: number; scale: number; turn
       z: Math.sin(angle) * radius,
       scale: 0.8 + ((index * 37) % 5) * 0.08,
       turn: (index * 53) % 90,
+      height: index < towers ? TOWER_HEIGHT : 1,
     };
   });
 }
@@ -48,15 +53,16 @@ export function Town({
   const roofs = useRef<InstancedMesh>(null);
   const invalidate = useThree((state) => state.invalidate);
   const base = useMemo(() => cityAnchor(id).setY(cityAnchor(id).y + TOWN_LIFT), [id]);
-  const count = Math.round(MIN_HOUSES + size * (MAX_HOUSES - MIN_HOUSES));
+  const count = Math.round(MIN_HOUSES + Math.sqrt(size) * (MAX_HOUSES - MIN_HOUSES));
+  const towers = Math.max(0, Math.round((size - TOWER_FROM) / TOWER_STEP));
   const banner = useMemo(() => new Color(color), [color]);
 
   useLayoutEffect(() => {
-    const layout = houseLayout(count);
-    layout.forEach(({ x, z, scale, turn }, index) => {
+    const layout = houseLayout(count, towers);
+    layout.forEach(({ x, z, scale, turn, height }, index) => {
       placer.position.set(x, 0, z);
       placer.rotation.set(0, (turn * Math.PI) / 180, 0);
-      placer.scale.setScalar(scale);
+      placer.scale.set(scale, scale * height, scale);
       placer.updateMatrix();
       walls.current!.setMatrixAt(index, placer.matrix);
       roofs.current!.setMatrixAt(index, placer.matrix);
@@ -67,7 +73,7 @@ export function Town({
       mesh.computeBoundingSphere();
     }
     invalidate();
-  }, [count, invalidate]);
+  }, [count, towers, invalidate]);
 
   return (
     <group position={base} scale={TOWN_SCALE}>

@@ -66,7 +66,7 @@ export function withRelief<T extends Material>(
   material: T,
   relief: ReliefUniforms,
   snow = 0.55,
-  biome = 0.3,
+  biome = 0.4,
 ): T {
   material.onBeforeCompile = (shader: WebGLProgramParametersWithUniforms) => {
     Object.assign(shader.uniforms, relief, { uReliefSnow: { value: snow }, uBiomeMix: { value: biome } });
@@ -87,9 +87,9 @@ export function withRelief<T extends Material>(
 vec4 relief = texture2D(uRelief, vReliefUv);
 vec4 biome = texture2D(uBiome, vReliefUv);
 diffuseColor.rgb = mix(diffuseColor.rgb, biome.rgb, uBiomeMix * biome.a);
-float reliefSnow = smoothstep(0.56, 0.8, relief.g) * uReliefSnow;
+float reliefSnow = smoothstep(0.42, 0.66, relief.g) * uReliefSnow;
 diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.93, 0.95, 1.0), reliefSnow);
-diffuseColor.rgb *= clamp(1.0 + (relief.r * 2.0 - 1.0) * 1.1, 0.25, 1.6);`,
+diffuseColor.rgb *= clamp(1.0 + (relief.r * 2.0 - 1.0) * 1.3, 0.22, 1.7);`,
       );
   };
   material.customProgramCacheKey = () => `relief-${snow}-${biome}`;

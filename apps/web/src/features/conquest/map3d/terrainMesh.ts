@@ -5,8 +5,8 @@ import { getTerrain, sampleElevation } from '../map/terrain.js';
 import { delaunay } from './delaunay.js';
 import { WORLD_SCALE, toWorld } from './world.js';
 
-/** Metres to world units: about 15x vertical exaggeration so the Andes read from the strategy camera. */
-const VERTICAL_SCALE = 0.075 / 1000;
+/** Metres to world units: about 20x vertical exaggeration so the Andes read from the strategy camera. */
+const VERTICAL_SCALE = 0.1 / 1000;
 export const LAND_BASE = 0.03;
 const NORMAL_STEP = 1.5;
 
