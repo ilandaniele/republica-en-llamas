@@ -6,6 +6,7 @@ import {
   MAX_TREES,
   TURMOIL_UNREST,
   cityPoint,
+  harborSpots,
   inTurmoil,
   roadPaths,
   treeDensity,
@@ -47,5 +48,11 @@ describe('3D campaign map layers', () => {
     expect(inTurmoil({ ...calm, unrest: TURMOIL_UNREST })).toBe(true);
     expect(inTurmoil({ ...calm, force: 'rebels' })).toBe(true);
     expect(inTurmoil({ ...calm, force: 'foreign' })).toBe(true);
+  });
+
+  it('moors a ship at sea off every Atlantic port', () => {
+    const spots = harborSpots();
+    expect(spots).toHaveLength(7);
+    for (const { position } of spots) expect(position.y).toBe(0);
   });
 });

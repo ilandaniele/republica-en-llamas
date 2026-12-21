@@ -11,6 +11,7 @@ import { CameraRig } from './CameraRig.js';
 import type { CameraRigHandle } from './CameraRig.js';
 import { SELECTED_LIFT, anchor3d, provinceHeights } from './geometry.js';
 import { Forests } from './Forests.js';
+import { Harbors } from './Harbors.js';
 import { Landscape } from './Landscape.js';
 import { ProvinceBlock } from './ProvinceBlock.js';
 import { Roads } from './Roads.js';
@@ -58,6 +59,7 @@ export function MapScene({ game, selected, onSelect, rig }: MapSceneProps) {
       <Landscape relief={resources.relief} />
       <Forests />
       <Roads />
+      <Harbors />
       <OrbitControls
         makeDefault
         target={HOME_TARGET_TUPLE}
