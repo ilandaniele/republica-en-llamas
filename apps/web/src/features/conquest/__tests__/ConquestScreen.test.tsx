@@ -7,6 +7,7 @@ import { initI18n } from '../../../lib/i18n.js';
 import ConquestScreen from '../ConquestScreen.js';
 import { CONQUEST_SAVE_KEY, loadConquestSave, useConquestStore } from '../conquestStore.js';
 
+vi.mock('@gsap/react', () => ({ useGSAP: vi.fn() }));
 vi.mock('../../../lib/analytics.js', () => ({ trackGameStarted: vi.fn() }));
 
 const entitlements = vi.hoisted(() => ({ owned: [] as string[] }));

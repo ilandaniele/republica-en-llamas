@@ -379,10 +379,7 @@
 .conquest-map {
   position: relative;
   border: 2px solid var(--cq-line);
-  background:
-    linear-gradient(rgb(116 172 223 / 0.05) 1px, transparent 1px) 0 0 / 24px 24px,
-    linear-gradient(90deg, rgb(116 172 223 / 0.05) 1px, transparent 1px) 0 0 / 24px 24px,
-    #08121f;
+  background: radial-gradient(ellipse at 55% 45%, #0b1a2b 0%, #08121f 70%);
 }
 
 .conquest-map-svg {
@@ -398,8 +395,8 @@
 }
 
 .conquest-province path[role='button'] {
-  stroke: #08121f;
-  stroke-width: 1;
+  stroke: rgb(8 18 31 / 0.7);
+  stroke-width: 0.8;
   cursor: pointer;
   transition: fill 320ms var(--cq-ease-out);
 }
@@ -431,6 +428,70 @@
   stroke: var(--cq-muted);
   stroke-width: 1;
   stroke-dasharray: 2 2;
+}
+
+/* Map terrain: sea floor, neighbours, hillshade, rivers and place names (map/MapTerrain.tsx). */
+.conquest-terrain {
+  image-rendering: auto;
+  animation: conquest-terrain-in 420ms var(--cq-ease-out);
+}
+
+@keyframes conquest-terrain-in {
+  from {
+    opacity: 0;
+  }
+}
+
+.conquest-neighbours {
+  fill: #232c2b;
+  stroke: #3d4a49;
+  stroke-width: 0.8;
+  stroke-linejoin: round;
+}
+
+.conquest-river {
+  fill: none;
+  stroke: #5fa3cc;
+  stroke-width: 0.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-opacity: 0.85;
+}
+
+.conquest-river[data-major='true'] {
+  stroke-width: 1.6;
+}
+
+.conquest-geo-label {
+  font-family: var(--font-readable);
+  letter-spacing: 0.18em;
+  text-anchor: middle;
+  dominant-baseline: middle;
+  fill: #93a59f;
+  fill-opacity: 0.75;
+  user-select: none;
+}
+
+.conquest-geo-label[data-kind='sea'] {
+  fill: #6f9cc0;
+  letter-spacing: 0.32em;
+}
+
+.conquest-geo-label[data-kind='islands'] {
+  fill: #c9d4e0;
+  letter-spacing: 0.08em;
+}
+
+.conquest-highlight {
+  fill: none;
+  stroke: #e8edf4;
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+
+.conquest-highlight[data-selected='true'] {
+  stroke: var(--gold);
+  stroke-width: 3;
 }
 
 .conquest-war-overlay text {
@@ -875,6 +936,9 @@
     transition: opacity 150ms ease;
     transform: none;
   }
+  .conquest-terrain {
+    animation: none;
+  }
 }
 
 /* 2D / 3D map switch and the lazily loaded 3D table. */
@@ -1068,4 +1132,27 @@
   border: 2px solid var(--gold-dark);
   background: var(--cq-raised);
   color: var(--cq-ink);
+}
+
+.conquest-3d-place {
+  display: block;
+  font: 0.72rem/1 var(--font-readable);
+  letter-spacing: 0.18em;
+  white-space: nowrap;
+  color: #a9b8ad;
+  opacity: 0.8;
+  text-shadow: 0 1px 3px rgb(0 0 0 / 0.8);
+  pointer-events: none;
+  user-select: none;
+}
+
+.conquest-3d-place[data-kind='sea'] {
+  color: #7fa9c9;
+  letter-spacing: 0.3em;
+}
+
+.conquest-3d-place[data-kind='islands'] {
+  color: #d5dee8;
+  font-size: 0.65rem;
+  letter-spacing: 0.06em;
 }

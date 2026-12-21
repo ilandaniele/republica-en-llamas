@@ -7,6 +7,7 @@ import type { Group } from 'three';
 import { CAPITAL } from '@republica/game-engine';
 import type { ConquestProvince } from '@republica/game-engine';
 import { SELECTED_LIFT, anchor3d, provinceGeometry, provinceOutlines, troopAnchor } from './geometry.js';
+import { withRelief } from './relief.js';
 import { CapitalMarker } from './CapitalMarker.js';
 import { TroopMarkers } from './TroopMarkers.js';
 import { useDisposable } from './resources.js';
@@ -38,26 +39,30 @@ function useProvinceMaterials({
   striped,
   selected,
   hovered,
-  stripes,
-}: Pick<ProvinceBlockProps, 'color' | 'striped' | 'selected' | 'hovered'> & {
-  stripes: MapResources['stripes'];
-}) {
+  resources,
+}: Pick<ProvinceBlockProps, 'color' | 'striped' | 'selected' | 'hovered' | 'resources'>) {
   const cap = useDisposable(
     useMemo(
       () =>
-        new MeshStandardMaterial({
-          roughness: 0.82,
-          color: striped ? '#ffffff' : color,
-          map: striped ? stripes : null,
-          emissive: selected ? GOLD : '#ffffff',
-          emissiveIntensity: selected ? 0.22 : hovered ? 0.1 : 0,
-        }),
-      [color, striped, selected, hovered, stripes],
+        withRelief(
+          new MeshStandardMaterial({
+            roughness: 0.92,
+            color: striped ? '#ffffff' : color,
+            map: striped ? resources.stripes : null,
+            emissive: selected ? GOLD : '#ffffff',
+            emissiveIntensity: selected ? 0.16 : hovered ? 0.08 : 0,
+            polygonOffset: true,
+            polygonOffsetFactor: 1,
+            polygonOffsetUnits: 1,
+          }),
+          resources.relief,
+        ),
+      [color, striped, selected, hovered, resources],
     ),
   );
   const side = useDisposable(
     useMemo(
-      () => new MeshStandardMaterial({ roughness: 0.95, color: new Color(color).multiplyScalar(0.5) }),
+      () => new MeshStandardMaterial({ roughness: 1, color: new Color(color).multiplyScalar(0.35) }),
       [color],
     ),
   );
@@ -83,14 +88,11 @@ export function ProvinceBlock(props: ProvinceBlockProps) {
   const { province, height, selected, own, warMode, showCount, reducedMotion, resources, onSelect, onHover } =
     props;
   const { id } = province;
-  const geometry = useDisposable(useMemo(() => provinceGeometry(id, height), [id, height]));
-  const outlines = useMemo(
-    () => (selected || own ? provinceOutlines(id, height) : []),
-    [id, height, selected, own],
-  );
+  const geometry = useDisposable(useMemo(() => provinceGeometry(id), [id]));
+  const outlines = useMemo(() => (selected || own ? provinceOutlines(id) : []), [id, selected, own]);
   const anchor = useMemo(() => anchor3d(id, height), [id, height]);
   const troopBase = useMemo(() => troopAnchor(id, height), [id, height]);
-  const materials = useProvinceMaterials({ ...props, stripes: resources.stripes });
+  const materials = useProvinceMaterials(props);
   const group = useLift(selected ? SELECTED_LIFT : 0, reducedMotion);
 
   const select = (event: ThreeEvent<MouseEvent>) => {
