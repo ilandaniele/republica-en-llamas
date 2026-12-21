@@ -625,3 +625,9 @@ La revisión visual real en navegador y los servicios publicados siguen pendient
 - `map/terrainImages.ts` `biomeColor(lon, lat, elevation)` tints the relief layer by region (Chaco/Misiones forest, Pampa grass, Cuyo scrub, Puna, Patagonian steppe, Andean forest) at 30% under the hillshade, over party colours and neighbours. Test in `mapTerrain.test.ts`.
 - 1982 balance fixed: the junta's governors forced a provincial lead everywhere (`leadForGovernor`), so its vote share was ignored. New `ConquestScenario.appointedGovernors` skips that for 1982; junta vote 26%. Keep-office now passive 27%, sensible 74% (was 33%/86%).
 - 3D map shares the biome tint: `relief.ts` builds a `uBiome` sRGB texture from `terrainBiome`; `withRelief(material, relief, snow, biome)` mixes it (0.3 provinces, 0.85 neighbours).
+
+## 2026-12-21 — 3D campaign map layers
+
+- `map3d/campaign.ts`: provincial capital coordinates, land-only roads between `CONQUEST_ADJACENCY` neighbours, biome `treeDensity` and evenly thinned `treeSpots` (cap 1400).
+- `Town.tsx` (houses scale with province weight, keep with the governing party's banner, inside the lifting province group; CABA keeps the Obelisco), `Forests.tsx` (one instanced mesh), `Roads.tsx` (dashed dirt roads), army banner in `TroopMarkers.tsx`. Test `mapCampaign.test.ts`.
+- Verified: 1982 played locally as Galtieri with a local `full_access` test account (local D1 only); 10 turns played on the Android emulator against production (real taps, 60 fps).
