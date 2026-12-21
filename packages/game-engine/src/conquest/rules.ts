@@ -2,7 +2,7 @@ import { AI_PARTIES, COSTS, MAX_ALLIES, PLAYER_PARTY_COLORS, RENOWN_REQUIRED } f
 import { nextOffice } from './elections.js';
 import { canChooseEventOption } from './events.js';
 import { presidentialDecisionError } from './presidency.js';
-import { commandedProvinces } from './war.js';
+import { civilWarStrongholds, commandedProvinces, troopCommandLimit } from './war.js';
 import type { AiPartyId } from './constants.js';
 import type { ConquestAction, ConquestState } from './types.js';
 
@@ -27,7 +27,8 @@ export type ConquestActionError =
   | 'not_adjacent'
   | 'bad_amount'
   | 'no_presidency'
-  | 'bad_decision';
+  | 'bad_decision'
+  | 'no_stronghold';
 
 export const MAX_PARTY_NAME = 24;
 
@@ -93,6 +94,14 @@ function campaignError(state: ConquestState, action: ConquestAction): ConquestAc
   }
 }
 
+function civilWarError(state: ConquestState): ConquestActionError | null {
+  if (!state.warMode) return 'war_disabled';
+  if (state.player.status !== 'active') return 'not_active';
+  if (!state.player.party) return 'needs_party';
+  if (state.player.office === 'presidente') return 'top_office';
+  return civilWarStrongholds(state).length ? null : 'no_stronghold';
+}
+
 function warError(state: ConquestState, action: ConquestAction): ConquestActionError | null {
   const commanded = commandedProvinces(state);
   switch (action.type) {
@@ -108,11 +117,13 @@ function warError(state: ConquestState, action: ConquestAction): ConquestActionE
       if (!state.warMode) return 'war_disabled';
       if (!commanded.includes(action.from)) return 'not_commanded';
       if (!state.provinces[action.from]!.adjacent.includes(action.to)) return 'not_adjacent';
-      const available = state.provinces[action.from]!.troops - 1;
+      const available = Math.min(state.provinces[action.from]!.troops - 1, troopCommandLimit(state));
       return Number.isInteger(action.amount) && action.amount >= 1 && action.amount <= available
         ? null
         : 'bad_amount';
     }
+    case 'civil_war':
+      return civilWarError(state);
     default:
       return null;
   }

@@ -82,6 +82,16 @@ export const OFFICE_LADDER: readonly ConquestOffice[] = [
   'presidente',
 ];
 
+/** Troops the player may send in one move from their home province, growing with the office held. */
+export const TROOP_COMMAND: Record<ConquestOffice, number> = {
+  civilian: 0,
+  concejal: 1,
+  intendente: 2,
+  diputado: 3,
+  gobernador: Number.POSITIVE_INFINITY,
+  presidente: Number.POSITIVE_INFINITY,
+};
+
 export const OFFICE_POINTS: Record<ConquestOffice, number> = {
   civilian: 0,
   concejal: 1,

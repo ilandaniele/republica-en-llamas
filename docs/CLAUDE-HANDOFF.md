@@ -634,3 +634,9 @@ La revisión visual real en navegador y los servicios publicados siguen pendient
 - Turmoil: `map3d/Turmoil.tsx` draws a fire with drifting smoke beside the capital of every province held by rebels, invaders or the resistance, or with unrest >= `TURMOIL_UNREST` (65, `inTurmoil` in `campaign.ts`). Smoke drifts only when motion is allowed.
 - Scenario coverage checked: all 14 `ScenarioId`s (1975 to 2024) are in `CONQUEST_SCENARIOS`; the `Record<ScenarioId, …>` type enforces it.
 - Marching armies: each 3D war arc (`WarArcs.tsx`) sends a small soldier with a banner in the arrow's colour along the curve on a loop once drawn (hidden under reduced motion). Note: the hidden in-app browser pane throttles WebGL frames; verify 3D motion on the emulator or a visible pane.
+
+## 2026-12-21 — Command grows with office, civil war
+
+- `TROOP_COMMAND` (engine `constants.ts`): concejal 1, intendente 2, diputado 3 troops per move from the home province; governor and president unlimited. `commandedProvinces`, `playerForce` and `troopCommandLimit` follow it; the web move slider caps at the limit.
+- `civil_war` action: a party below the presidency with provinces outside the capital (`civilWarStrongholds`) splits the country. Those provinces become `resistance`, the player leads them, the loyal state army now counterattacks each turn (`hostileForces`), and taking the capital makes the player president via `settleResistance`. Single-player only: the online action whitelist does not include it.
+- Verified locally: diputado move slider max 3, civil war with 9 PJ provinces, state counterattacks on the next turn.

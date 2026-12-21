@@ -61,7 +61,7 @@ export type ConquestLogEntry =
   | { turn: number; kind: 'reelection'; office: ConquestOffice; won: boolean; share: number; rival: number }
   | { turn: number; kind: 'battle'; from: string; to: string; attacker: ConquestForce; won: boolean }
   | { turn: number; kind: 'event'; cardId: string; province: string }
-  | { turn: number; kind: 'uprising' | 'restored' | 'assassinated' }
+  | { turn: number; kind: 'uprising' | 'restored' | 'assassinated' | 'civil_war' }
   | { turn: number; kind: 'ousted'; reason: GameOverReason };
 
 /** An answer to the president's classic card: an option, or how to handle a bill in Congress. */
@@ -126,6 +126,7 @@ export type ConquestAction =
   | { type: 'train_troops'; province: string }
   | { type: 'develop_supplies' }
   | { type: 'move_troops'; from: string; to: string; amount: number }
+  | { type: 'civil_war' }
   | { type: 'resolve_event'; choice: 0 | 1 }
   | { type: 'presidential_decision'; decision: PresidentialDecision };
 

@@ -6,6 +6,7 @@ import {
   CONQUEST_PARTIES,
   CONQUEST_PROVINCE_IDS,
   applyConquestAction,
+  civilWarStrongholds,
   commandedProvinces,
   conquestActionError,
   createConquestGame,
@@ -315,6 +316,80 @@ describe('conquest war mode', () => {
     for (const id of state.provinces['70']!.adjacent) state = withProvince(state, id, { troops: 1 });
     const next = endConquestTurn(state);
     expect(next.log.some((entry) => entry.kind === 'battle' && entry.attacker === 'rebels')).toBe(true);
+  });
+});
+
+describe('conquest command by office', () => {
+  const official = (office: ConquestPlayer['office']) =>
+    withProvince(withPlayer(newGame({ warMode: true }), { party: 'pj', office }), HOME, { troops: 8 });
+
+  it('lets a local official move a few troops from home, more as the office grows', () => {
+    expect(commandedProvinces(official('civilian'))).toEqual([]);
+    expect(commandedProvinces(official('concejal'))).toEqual([HOME]);
+    const move = (amount: number) => ({ type: 'move_troops', from: HOME, to: '70', amount }) as const;
+    expect(conquestActionError(official('concejal'), move(1))).toBeNull();
+    expect(conquestActionError(official('concejal'), move(2))).toBe('bad_amount');
+    expect(conquestActionError(official('diputado'), move(3))).toBeNull();
+    expect(conquestActionError(official('diputado'), move(4))).toBe('bad_amount');
+    expect(conquestActionError(official('gobernador'), move(7))).toBeNull();
+  });
+});
+
+describe('conquest civil war', () => {
+  const rebelLeader = () => {
+    let state = withPlayer(newGame({ warMode: true }), { party: 'pj', office: 'diputado' });
+    for (const id of ['70', HOME]) state = withProvince(state, id, { governor: 'pj' });
+    return withProvince(state, CAPITAL, { governor: 'pj' });
+  };
+
+  it('needs a party that governs some province outside the capital', () => {
+    const civilian = newGame({ warMode: true });
+    expect(conquestActionError(civilian, { type: 'civil_war' })).toBe('needs_party');
+    let orphan = withPlayer(civilian, { party: 'izquierda' });
+    for (const p of Object.values(orphan.provinces)) {
+      if (p.governor === 'izquierda') orphan = withProvince(orphan, p.id, { governor: 'ucr' });
+    }
+    expect(conquestActionError(orphan, { type: 'civil_war' })).toBe('no_stronghold');
+    expect(
+      conquestActionError(withPlayer(rebelLeader(), { office: 'presidente' }), { type: 'civil_war' }),
+    ).toBe('top_office');
+  });
+
+  it('splits the country: the party provinces rise and the player leads them', () => {
+    const state = rebelLeader();
+    const strongholds = civilWarStrongholds(state);
+    expect(strongholds).not.toContain(CAPITAL);
+    const war = applyConquestAction(state, { type: 'civil_war' });
+    expect(war.player.status).toBe('resistance');
+    for (const id of strongholds) expect(war.provinces[id]!.force).toBe('resistance');
+    expect(war.provinces[CAPITAL]!.force).toBe('state');
+    expect(commandedProvinces(war).sort()).toEqual([...strongholds].sort());
+    expect(war.log.at(-1)).toMatchObject({ kind: 'civil_war' });
+  });
+
+  it('has the loyal army strike back and crowns the player on taking the capital', () => {
+    let war = applyConquestAction(rebelLeader(), { type: 'civil_war' });
+    const loyal = Object.values(war.provinces).find(
+      (p) => p.force === 'state' && p.adjacent.some((id) => war.provinces[id]!.force === 'resistance'),
+    )!;
+    war = withProvince(war, loyal.id, { troops: 12 });
+    for (const id of loyal.adjacent)
+      if (war.provinces[id]!.force === 'resistance') war = withProvince(war, id, { troops: 1 });
+    const next = endConquestTurn(war);
+    expect(next.log.some((entry) => entry.kind === 'battle' && entry.attacker === 'state')).toBe(true);
+
+    const neighbour = war.provinces[CAPITAL]!.adjacent[0]!;
+    let assault = withProvince(war, neighbour, { force: 'resistance', troops: 30 });
+    assault = withProvince(assault, CAPITAL, { troops: 1 });
+    assault = withPlayer(assault, { supplies: 100 });
+    const won = applyConquestAction(assault, {
+      type: 'move_troops',
+      from: neighbour,
+      to: CAPITAL,
+      amount: 29,
+    });
+    expect(won.provinces[CAPITAL]!.force).toBe('state');
+    expect(won.player).toMatchObject({ status: 'active', office: 'presidente' });
   });
 });
 

@@ -1,6 +1,12 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { AI_PARTIES, CONQUEST_COSTS, nextOffice } from '@republica/game-engine';
+import {
+  AI_PARTIES,
+  CONQUEST_COSTS,
+  civilWarStrongholds,
+  commandedProvinces,
+  nextOffice,
+} from '@republica/game-engine';
 import type { AiPartyId, ConquestState } from '@republica/game-engine';
 import { ActionButton } from './ActionButton.js';
 import { PartyDialog } from './PartyDialog.js';
@@ -33,15 +39,25 @@ function AllianceAction({ game }: { game: ConquestState }) {
   );
 }
 
+/** Lets a party below the presidency split the country and march on the capital. */
+function CivilWarAction({ game }: { game: ConquestState }) {
+  const { t } = useTranslation();
+  const { party, status, office } = game.player;
+  if (!game.warMode || !party || status !== 'active' || office === 'presidente') return null;
+  return (
+    <ActionButton game={game} action={{ type: 'civil_war' }} tone="war">
+      {t('conquest.action.civilWar', { count: civilWarStrongholds(game).length })}
+    </ActionButton>
+  );
+}
+
 /** Career, security and war actions that do not depend on the selected province, plus ending the turn. */
 export function ActionBar({ game }: { game: ConquestState }) {
   const { t } = useTranslation();
   const endTurn = useConquestStore((s) => s.endTurn);
   const [choosingParty, setChoosingParty] = useState(false);
   const target = nextOffice(game.player.office);
-  const leads =
-    game.warMode &&
-    (game.player.status === 'resistance' || ['gobernador', 'presidente'].includes(game.player.office));
+  const leads = commandedProvinces(game).length > 0;
   return (
     <section className="conquest-actionbar" aria-label={t('conquest.hud.actions')}>
       <div className="conquest-actionbar-grid">
@@ -76,6 +92,7 @@ export function ActionBar({ game }: { game: ConquestState }) {
             {t('conquest.action.supplies')}
           </ActionButton>
         )}
+        <CivilWarAction game={game} />
         {game.player.party && game.player.allies.length < 2 && <AllianceAction game={game} />}
       </div>
       <button

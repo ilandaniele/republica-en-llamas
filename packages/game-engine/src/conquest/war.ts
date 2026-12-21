@@ -1,8 +1,19 @@
-import { CAPITAL, MAX_BATTLE_CLASHES, MAX_HOSTILE_TROOPS, SUPPLIES_PER_BATTLE } from './constants.js';
+import {
+  CAPITAL,
+  MAX_BATTLE_CLASHES,
+  MAX_HOSTILE_TROOPS,
+  SUPPLIES_PER_BATTLE,
+  TROOP_COMMAND,
+} from './constants.js';
 import { stepRng, withProvince } from './support.js';
 import type { BattleResult, BattleSide, ConquestForce, ConquestProvince, ConquestState } from './types.js';
 
 const HOSTILE: readonly ConquestForce[] = ['rebels', 'foreign'];
+
+/** Forces the game moves on its own; in a civil war the loyal state army fights back too. */
+function hostileForces(state: ConquestState): readonly ConquestForce[] {
+  return state.player.status === 'resistance' ? [...HOSTILE, 'state'] : HOSTILE;
+}
 
 /**
  * Up to six clashes of d10 + modifier. The higher roll inflicts one loss per three points of
@@ -31,7 +42,7 @@ export function resolveBattle(rng: () => number, attacker: BattleSide, defender:
 export function playerForce(state: ConquestState): ConquestForce | null {
   if (state.player.status === 'resistance') return 'resistance';
   if (state.player.status !== 'active') return null;
-  return state.player.office === 'presidente' || state.player.office === 'gobernador' ? 'state' : null;
+  return TROOP_COMMAND[state.player.office] > 0 ? 'state' : null;
 }
 
 export function commandedProvinces(state: ConquestState): string[] {
@@ -41,8 +52,35 @@ export function commandedProvinces(state: ConquestState): string[] {
   if (status === 'resistance') return all.filter((p) => p.force === 'resistance').map((p) => p.id);
   if (status !== 'active') return [];
   if (office === 'presidente') return all.filter((p) => p.force === 'state').map((p) => p.id);
-  if (office === 'gobernador' && state.provinces[home]!.force === 'state') return [home];
+  if (TROOP_COMMAND[office] > 0 && state.provinces[home]!.force === 'state') return [home];
   return [];
+}
+
+/** Most troops the player may send in one move: a few as a local official, any number from governor up. */
+export function troopCommandLimit(state: ConquestState): number {
+  return state.player.status === 'resistance' ? Number.POSITIVE_INFINITY : TROOP_COMMAND[state.player.office];
+}
+
+/** Provinces the player's party governs outside the capital: the ones that break away in a civil war. */
+export function civilWarStrongholds(state: ConquestState): string[] {
+  const { party } = state.player;
+  if (!party) return [];
+  return Object.values(state.provinces)
+    .filter((p) => p.governor === party && p.id !== CAPITAL && p.force === 'state')
+    .map((p) => p.id);
+}
+
+/** The player's party splits the country: its provinces rise against the state and march on the capital. */
+export function declareCivilWar(state: ConquestState): ConquestState {
+  const seceded = civilWarStrongholds(state).reduce(
+    (next, id) => withProvince(next, id, (p) => ({ force: 'resistance', troops: Math.max(3, p.troops) })),
+    state,
+  );
+  return {
+    ...seceded,
+    player: { ...seceded.player, status: 'resistance', candidacy: null },
+    log: [...seceded.log, { turn: state.turn, kind: 'civil_war' }],
+  };
 }
 
 function isEnemy(attacker: ConquestForce, defender: ConquestForce): boolean {
@@ -105,7 +143,7 @@ export function advanceTroops(state: ConquestState, from: string, to: string, am
 
 export function hostileTurn(state: ConquestState, id: string): ConquestState {
   const province = state.provinces[id]!;
-  if (!HOSTILE.includes(province.force)) return state;
+  if (!hostileForces(state).includes(province.force)) return state;
   const grows = province.force === 'foreign' || province.unrest >= 50;
   let next = grows
     ? withProvince(state, id, (p) => ({ troops: Math.min(MAX_HOSTILE_TROOPS, p.troops + 1) }))
@@ -124,7 +162,7 @@ export function hostileTurn(state: ConquestState, id: string): ConquestState {
 /** Rebel and foreign forces recruit and strike their weakest enemy neighbour. */
 export function runHostileForces(state: ConquestState): ConquestState {
   const hostileIds = Object.values(state.provinces)
-    .filter((p) => HOSTILE.includes(p.force))
+    .filter((p) => hostileForces(state).includes(p.force))
     .map((p) => p.id)
     .sort();
   return hostileIds.reduce(hostileTurn, state);
