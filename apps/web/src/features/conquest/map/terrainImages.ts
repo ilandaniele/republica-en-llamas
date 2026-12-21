@@ -66,17 +66,23 @@ function over(base: Rgb, baseAlpha: number, top: Rgb, topAlpha: number): [Rgb, n
 }
 
 /** Translucent biome tint, hillshade and snow laid over the party colours: the land reads as a physical atlas. */
-export function reliefPixels({ cols, land, shade, elevation }: Terrain): Uint8ClampedArray<ArrayBuffer> {
-  const pixels = new Uint8ClampedArray(land.length * 4);
+/** Biome colour of one terrain raster cell. */
+export function terrainBiome({ cols, elevation }: Terrain, i: number): Rgb {
   const step = TERRAIN_BOUNDS.width / cols;
+  const [lon, lat] = unproject(
+    TERRAIN_BOUNDS.x + ((i % cols) + 0.5) * step,
+    TERRAIN_BOUNDS.y + (Math.floor(i / cols) + 0.5) * step,
+  );
+  return biomeColor(lon, lat, elevation[i]!);
+}
+
+export function reliefPixels(terrain: Terrain): Uint8ClampedArray<ArrayBuffer> {
+  const { land, shade, elevation } = terrain;
+  const pixels = new Uint8ClampedArray(land.length * 4);
   for (let i = 0; i < land.length; i++) {
     if (!land[i]) continue;
     const s = shade[i]!;
     const e = elevation[i]!;
-    const [lon, lat] = unproject(
-      TERRAIN_BOUNDS.x + ((i % cols) + 0.5) * step,
-      TERRAIN_BOUNDS.y + (Math.floor(i / cols) + 0.5) * step,
-    );
     const snow = smoothstep(3800, 5600, e) * 0.5;
     const [top, topAlpha]: [Rgb, number] =
       s < 0
@@ -84,7 +90,7 @@ export function reliefPixels({ cols, land, shade, elevation }: Terrain): Uint8Cl
         : snow > 0
           ? [SNOW, Math.min(0.75, snow + s)]
           : [LIGHT, Math.min(0.32, s * 1.5)];
-    const [color, alpha] = over(biomeColor(lon, lat, e), BIOME_ALPHA, top, topAlpha);
+    const [color, alpha] = over(terrainBiome(terrain, i), BIOME_ALPHA, top, topAlpha);
     write(pixels, i, color, alpha);
   }
   return pixels;
