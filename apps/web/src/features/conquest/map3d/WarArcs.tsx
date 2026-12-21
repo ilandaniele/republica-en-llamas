@@ -1,7 +1,7 @@
 import { useLayoutEffect, useMemo, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import { QuadraticBezierCurve3, Quaternion, TubeGeometry, Vector3 } from 'three';
-import type { Mesh } from 'three';
+import type { Group, Mesh } from 'three';
 import { ARROW_COLORS } from '../map/mapIds.js';
 import type { WarArrow } from '../map/warMarks.js';
 import { SELECTED_LIFT, anchor3d } from './geometry.js';
@@ -12,6 +12,8 @@ const RADIAL = 6;
 const DRAW_SECONDS = 0.45;
 const ENDPOINT_INSET = 0.14;
 const UP = new Vector3(0, 1, 0);
+const MARCH_SECONDS = 2.6;
+const MARCH_LIFT = 0.03;
 
 interface ArcProps {
   arrow: WarArrow;
@@ -40,7 +42,9 @@ function Arc({ arrow, fromHeight, toHeight, reducedMotion }: ArcProps) {
   );
   const geometry = useDisposable(useMemo(() => new TubeGeometry(curve, SEGMENTS, 0.022, RADIAL), [curve]));
   const headRef = useRef<Mesh>(null);
+  const marcher = useRef<Group>(null);
   const progress = useRef(0);
+  const march = useRef(0);
   const invalidate = useThree((state) => state.invalidate);
   const color = ARROW_COLORS[arrow.kind];
 
@@ -50,6 +54,12 @@ function Arc({ arrow, fromHeight, toHeight, reducedMotion }: ArcProps) {
   }, [geometry, reducedMotion, invalidate]);
 
   useFrame((_, delta) => {
+    if (marcher.current && progress.current >= 1) {
+      march.current = (march.current + delta / MARCH_SECONDS) % 1;
+      curve.getPoint(march.current, marcher.current.position);
+      marcher.current.position.y += MARCH_LIFT;
+      marcher.current.visible = true;
+    }
     if (progress.current >= 1 && headRef.current!.visible) return;
     progress.current = Math.min(1, progress.current + Math.min(delta, 1 / 30) / DRAW_SECONDS);
     const eased = 1 - (1 - progress.current) ** 3;
@@ -72,6 +82,22 @@ function Arc({ arrow, fromHeight, toHeight, reducedMotion }: ArcProps) {
         <coneGeometry args={[0.065, 0.17, 8]} />
         <meshBasicMaterial color={color} toneMapped={false} />
       </mesh>
+      {!reducedMotion && (
+        <group ref={marcher} visible={false}>
+          <mesh position={[0, 0.05, 0]}>
+            <capsuleGeometry args={[0.035, 0.06, 2, 8]} />
+            <meshStandardMaterial color="#2a2f38" roughness={0.6} />
+          </mesh>
+          <mesh position={[0.05, 0.16, 0]}>
+            <planeGeometry args={[0.09, 0.055]} />
+            <meshBasicMaterial color={color} side={2} toneMapped={false} />
+          </mesh>
+          <mesh position={[0.005, 0.12, 0]}>
+            <cylinderGeometry args={[0.005, 0.005, 0.15, 4]} />
+            <meshStandardMaterial color="#d9c9a0" />
+          </mesh>
+        </group>
+      )}
     </group>
   );
 }
