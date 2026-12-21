@@ -1,0 +1,117 @@
+import { Vector3 } from 'three';
+import { CAPITAL, CONQUEST_ADJACENCY } from '@republica/game-engine';
+import { project, unproject } from '../map/geography.js';
+import type { Point } from '../map/rings.js';
+import { TERRAIN_BOUNDS, getTerrain, landAt, sampleElevation } from '../map/terrain.js';
+import { drape, terrainY } from './terrainMesh.js';
+import { toWorld } from './world.js';
+
+/** Provincial capitals (lon, lat); CABA keeps its Obelisco instead of a town. */
+const CAPITAL_CITIES: Record<string, Point> = {
+  '02': [-58.38, -34.6],
+  '06': [-57.95, -34.92],
+  '10': [-65.78, -28.47],
+  '14': [-64.18, -31.42],
+  '18': [-58.83, -27.47],
+  '22': [-59.2, -27.3],
+  '26': [-65.1, -43.3],
+  '30': [-60.52, -31.73],
+  '34': [-58.18, -26.18],
+  '38': [-65.3, -24.19],
+  '42': [-64.29, -36.62],
+  '46': [-66.85, -29.41],
+  '50': [-68.83, -32.89],
+  '54': [-55.9, -27.37],
+  '58': [-68.06, -38.95],
+  '62': [-63.0, -40.81],
+  '66': [-65.41, -24.78],
+  '70': [-68.54, -31.54],
+  '74': [-66.34, -33.3],
+  '78': [-69.6, -51.6],
+  '82': [-60.7, -31.63],
+  '86': [-64.26, -27.79],
+  '90': [-65.22, -26.82],
+  '94': [-68.3, -54.8],
+};
+
+const ROAD_LIFT = 0.006;
+
+/** SVG point of a province's capital city. */
+export function cityPoint(id: string): Point {
+  return project(...CAPITAL_CITIES[id]!);
+}
+
+/** World position of the capital city, on the ground of its province before any lift. */
+export function cityAnchor(id: string): Vector3 {
+  const [x, y] = cityPoint(id);
+  const [wx, wz] = toWorld(x, y);
+  return new Vector3(wx, terrainY(x, y), wz);
+}
+
+function overLand(from: Point, to: Point): boolean {
+  const terrain = getTerrain();
+  const steps = Math.ceil(Math.hypot(to[0] - from[0], to[1] - from[1]) / 3);
+  for (let step = 0; step <= steps; step++) {
+    const t = step / steps;
+    if (!landAt(terrain, from[0] + (to[0] - from[0]) * t, from[1] + (to[1] - from[1]) * t)) return false;
+  }
+  return true;
+}
+
+/** One road per pair of neighbouring provinces, capital to capital over land, draped over the relief. */
+export function roadPaths(): Vector3[][] {
+  const roads: Vector3[][] = [];
+  for (const [id, neighbours] of Object.entries(CONQUEST_ADJACENCY)) {
+    for (const other of neighbours) {
+      if (other <= id || id === CAPITAL || other === CAPITAL) continue;
+      if (!CAPITAL_CITIES[id] || !CAPITAL_CITIES[other]) continue;
+      const from = cityPoint(id);
+      const to = cityPoint(other);
+      if (overLand(from, to)) roads.push(drape([from, to], ROAD_LIFT, 2));
+    }
+  }
+  return roads;
+}
+
+const smoothstep = (edge0: number, edge1: number, x: number) => {
+  const t = Math.min(1, Math.max(0, (x - edge0) / (edge1 - edge0)));
+  return t * t * (3 - 2 * t);
+};
+
+/** Chance of a tree per lattice cell: thick Chaco, Yungas and Misiones forest, Andean-Patagonian woods, Pampa groves. */
+export function treeDensity(lon: number, lat: number, elevation: number): number {
+  if (elevation > 2600) return 0;
+  const northEast = smoothstep(-31, -28, lat) * smoothstep(-64, -61, lon);
+  const yungas = smoothstep(-28, -26, lat) * smoothstep(-66.5, -65.5, lon) * smoothstep(2200, 900, elevation);
+  const andean = smoothstep(-38, -40, lat) * smoothstep(-70.8, -71.6, lon);
+  const pampa = smoothstep(-39, -36, lat) * smoothstep(-31, -33, lat) * smoothstep(-64, -62, lon) * 0.05;
+  return Math.min(0.9, Math.max(northEast * 0.55, yungas * 0.7, andean * 0.8, pampa));
+}
+
+function hash(a: number, b: number): number {
+  const value = Math.sin(a * 127.1 + b * 311.7) * 43758.5453;
+  return value - Math.floor(value);
+}
+
+const TREE_SPACING = 6;
+export const MAX_TREES = 1400;
+
+/** Deterministic tree spots in SVG units, densest where the biome is forest, thinned evenly to the cap. */
+export function treeSpots(): Point[] {
+  const terrain = getTerrain();
+  const spots: Point[] = [];
+  for (let y = TERRAIN_BOUNDS.y; y < TERRAIN_BOUNDS.y + TERRAIN_BOUNDS.height; y += TREE_SPACING) {
+    for (let x = TERRAIN_BOUNDS.x; x < TERRAIN_BOUNDS.x + TERRAIN_BOUNDS.width; x += TREE_SPACING) {
+      const px = x + (hash(x, y) - 0.5) * TREE_SPACING;
+      const py = y + (hash(y, x) - 0.5) * TREE_SPACING;
+      if (!landAt(terrain, px, py)) continue;
+      const [lon, lat] = unproject(px, py);
+      if (hash(px, py) < treeDensity(lon, lat, sampleElevation(terrain, px, py))) spots.push([px, py]);
+    }
+  }
+  const stride = Math.max(1, spots.length / MAX_TREES);
+  return Array.from(
+    { length: Math.min(MAX_TREES, spots.length) },
+    (_, index) => spots[Math.floor(index * stride)]!,
+  );
+}

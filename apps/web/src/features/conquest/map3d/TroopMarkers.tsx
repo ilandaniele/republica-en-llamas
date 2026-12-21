@@ -11,6 +11,8 @@ import type { MapResources } from './resources.js';
 /** Up to six pawns stand for the army; the badge carries the exact count. */
 const MAX_PAWNS = 6;
 const PAWN_RING = 0.11;
+const POLE_HEIGHT = 0.3;
+const FLAG = [0.12, 0.075] as const;
 
 const placer = new Object3D();
 
@@ -54,6 +56,13 @@ export function TroopMarkers({
         args={[resources.pawn, resources.pawnMaterials[province.force], MAX_PAWNS]}
         dispose={null}
       />
+      <mesh position={[0, POLE_HEIGHT / 2, 0]} material={resources.pawnMaterials[province.force]}>
+        <cylinderGeometry args={[0.006, 0.006, POLE_HEIGHT, 5]} />
+      </mesh>
+      <mesh position={[FLAG[0] / 2, POLE_HEIGHT - FLAG[1] / 2, 0]}>
+        <planeGeometry args={FLAG} />
+        <meshBasicMaterial color={badge.fill} side={2} />
+      </mesh>
       <Html position={[0, BADGE_HEIGHT, 0]} center zIndexRange={[20, 0]} style={{ pointerEvents: 'none' }}>
         <span
           className="conquest-3d-badge"

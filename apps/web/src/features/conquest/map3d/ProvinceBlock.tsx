@@ -10,6 +10,7 @@ import { SELECTED_LIFT, anchor3d, provinceGeometry, provinceOutlines, troopAncho
 import { withRelief } from './relief.js';
 import { CapitalMarker } from './CapitalMarker.js';
 import { TroopMarkers } from './TroopMarkers.js';
+import { Town } from './Town.js';
 import { useDisposable } from './resources.js';
 import type { MapResources } from './resources.js';
 
@@ -26,6 +27,8 @@ export interface ProvinceBlockProps {
   selected: boolean;
   hovered: boolean;
   own: boolean;
+  /** Province weight relative to the heaviest one, 0 to 1: how big its capital town is. */
+  size: number;
   warMode: boolean;
   showCount: boolean;
   reducedMotion: boolean;
@@ -85,8 +88,20 @@ function useLift(target: number, reducedMotion: boolean) {
 }
 
 export function ProvinceBlock(props: ProvinceBlockProps) {
-  const { province, height, selected, own, warMode, showCount, reducedMotion, resources, onSelect, onHover } =
-    props;
+  const {
+    province,
+    height,
+    selected,
+    own,
+    size,
+    color,
+    warMode,
+    showCount,
+    reducedMotion,
+    resources,
+    onSelect,
+    onHover,
+  } = props;
   const { id } = province;
   const geometry = useDisposable(useMemo(() => provinceGeometry(id), [id]));
   const outlines = useMemo(() => (selected || own ? provinceOutlines(id) : []), [id, selected, own]);
@@ -118,7 +133,11 @@ export function ProvinceBlock(props: ProvinceBlockProps) {
           lineWidth={selected ? 3 : 2}
         />
       ))}
-      {id === CAPITAL && <CapitalMarker base={anchor} callout={warMode ? troopBase : null} />}
+      {id === CAPITAL ? (
+        <CapitalMarker base={anchor} callout={warMode ? troopBase : null} />
+      ) : (
+        <Town id={id} size={size} color={color} resources={resources} />
+      )}
       {warMode && (
         <TroopMarkers
           province={province}
