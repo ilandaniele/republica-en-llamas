@@ -2,6 +2,16 @@
 
 Leer primero `CLAUDE.md`, después este archivo y `security_best_practices_report.md`.
 
+## 2026-12-20 — Conquista: arrancar en un escenario histórico y como presidente
+
+- Engine `conquest/scenarios.ts`: `CONQUEST_SCENARIOS` (una entrada por cada `ScenarioId`, 14): presidente de la época (nombre, partido, aliados), voto nacional por partido (partidos que no existían en 0; libertarios débiles antes de 2021, PRO 0 antes de 2003), gobernador por provincia, unrest extra y `eventBias` por carta. Datos aproximados y plausibles, no electorales. 1982: la Junta Militar se dibuja sobre el slot `libertarios` (`customParties`); un civil no puede afiliarse a un slot dibujado (`joinError` en `rules.ts`).
+- `ConquestOptions.scenarioId` / `startAs: 'civilian' | 'president'`; `ConquestState.scenarioId` (opcional, saves viejos OK). `createConquestGame` pinta soporte de la época (+16 al gobernador histórico, que siempre lidera la provincia) y rechaza ids desconocidos. Con `president`: nombre histórico, su partido, `office: 'presidente'`, home CABA, `SCENARIO_PRESIDENT_START` (fondos 60, renombre 75, seguridad 70); mismas reglas de cargo (`top_office`, reelección cada 4 turnos, comanda todas las provincias en guerra). Sin escenario la partida es idéntica a antes (misma secuencia de RNG).
+- `conquestYear(state)` (cada turno = medio año) y `scenarioEventBias(state, cardId)` (multiplicador, 1 por defecto). **Pendiente del agente de eventos:** multiplicar `card.weight(state)` por `scenarioEventBias` en `drawConquestEvent` (`events.ts`, no tocado aquí).
+- Web: `ScenarioPicker.tsx` en `ConquestSetup` (select "Carrera libre — hoy" + escenarios por año, bloqueados con `hasEntitlement(entitlementRequired)` como el modo clásico; botón deshabilitado si está bloqueado), radios civil/presidente; como presidente se ocultan nombre y provincia. HUD muestra «1991 · La Convertibilidad». i18n es+en `conquest.setup.*`, `conquest.hud.era`.
+- Balance (100 seeds, presidente pasivo hasta la 1ª elección): retiene 0 % en 1989, 2001, 2023, 2024; 14 % 2018; 86 % 1983; ~100 % en eras PJ. Refleja la historia pero las eras PJ son fáciles; ajustar si hace falta.
+- Online sin cambios: los 14 escenarios son pagos y la sala (DO) no tiene chequeo de entitlements; agregarlo requiere pasar entitlements del Worker al lobby.
+- Verificado: lint 0, type-check engine+web, engine 520 tests (nuevo `conquestScenarios.test.ts`: 14 escenarios × civil/presidente, determinismo, 12 turnos con guerra), web 980, build web. Visto en navegador a 375 px (setup, bloqueados, radios); flujo presidente sólo por test (sin cuenta con entitlements).
+
 ## 2026-12-19 — Production verification of Conquest online and 3D (owner-approved)
 
 - Production (`republica-en-llamas.ilandaniele.workers.dev`), with owner permission to create guest accounts: scripted 2-player online match with war mode on; leaving player handed to AI (`ai:true`), armies kept, match advanced to turn 5, seed hidden (0).

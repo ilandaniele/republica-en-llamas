@@ -2,6 +2,7 @@ import { AI_PARTIES, COSTS, MAX_ALLIES, PLAYER_PARTY_COLORS, RENOWN_REQUIRED } f
 import { nextOffice } from './elections.js';
 import { canChooseEventOption } from './events.js';
 import { commandedProvinces } from './war.js';
+import type { AiPartyId } from './constants.js';
 import type { ConquestAction, ConquestState } from './types.js';
 
 export type ConquestActionError =
@@ -38,12 +39,16 @@ function needFunds(state: ConquestState, cost: number): ConquestActionError | nu
   return state.player.funds < cost ? 'needs_funds' : null;
 }
 
+/** Only established parties can be joined, not one drawn over a slot (a founded party or the 1982 junta). */
+function joinError(state: ConquestState, party: AiPartyId): ConquestActionError | null {
+  return AI_PARTIES.includes(party) && !state.customParties?.[party] ? null : 'bad_party';
+}
+
 function partyError(state: ConquestState, action: ConquestAction): ConquestActionError | null {
   const { party, allies } = state.player;
   switch (action.type) {
     case 'join_party':
-      if (party) return 'has_party';
-      return AI_PARTIES.includes(action.party) ? null : 'bad_party';
+      return party ? 'has_party' : joinError(state, action.party);
     case 'found_party': {
       if (party) return 'has_party';
       const name = action.name.trim();

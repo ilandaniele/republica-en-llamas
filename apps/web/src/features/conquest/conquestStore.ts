@@ -67,8 +67,9 @@ export const useConquestStore = create<ConquestStore>((set, get) => {
         president: 'none',
         mode: 'conquest',
       });
-      update(createConquestGame(seed, options));
-      set({ selected: isSidePanelLayout() ? options.home : null });
+      const game = createConquestGame(seed, options);
+      update(game);
+      set({ selected: isSidePanelLayout() ? game.player.home : null });
     },
     act: (action) => {
       const { game } = get();

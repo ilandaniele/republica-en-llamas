@@ -1,3 +1,5 @@
+import type { ScenarioId } from '../types.js';
+
 export type ConquestPartyId = 'libertarios' | 'pj' | 'ucr' | 'pro' | 'izquierda' | 'provinciales' | 'player';
 
 export type ConquestOffice =
@@ -67,7 +69,13 @@ export interface ConquestOptions {
   warMode?: boolean;
   turnLimit?: number;
   electionEvery?: number;
+  /** Start in a classic-mode historical scenario: its year, governors and party strength. */
+  scenarioId?: ScenarioId;
+  /** With a scenario, 'president' starts as that era's sitting president. */
+  startAs?: ConquestStart;
 }
+
+export type ConquestStart = 'civilian' | 'president';
 
 export interface ConquestState {
   version: 1;
@@ -84,6 +92,8 @@ export interface ConquestState {
   playerParty: PlayerParty | null;
   /** Online only: parties founded in the lobby, each drawn over the established party slot it replaced. */
   customParties?: Partial<Record<Exclude<ConquestPartyId, 'player'>, PlayerParty>>;
+  /** Set when the game started from a historical scenario. */
+  scenarioId?: ScenarioId;
   pendingEvent: PendingConquestEvent | null;
   log: ConquestLogEntry[];
   isOver: boolean;
