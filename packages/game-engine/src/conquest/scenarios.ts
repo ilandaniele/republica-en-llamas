@@ -11,6 +11,8 @@ export interface ConquestScenario {
   support: Record<AiPartyId, number>;
   /** Party of each province's governor (or appointed head) at the time. */
   governors: Record<string, AiPartyId>;
+  /** Governors were appointed, not elected: they hold office without leading the vote. */
+  appointedGovernors?: boolean;
   /** Extra starting unrest everywhere: how hot the country was. */
   unrest: number;
   /** Era-specific parties drawn over an established slot (e.g. the 1982 military junta). */
@@ -59,8 +61,9 @@ export const CONQUEST_SCENARIOS: Record<ScenarioId, ConquestScenario> = {
   },
   malvinas_1982: {
     president: { name: 'Leopoldo Galtieri', party: 'libertarios', allies: [] },
-    support: vote({ pj: 38, ucr: 29, libertarios: 14, provinciales: 12, izquierda: 7 }),
+    support: vote({ pj: 32, ucr: 23, libertarios: 26, provinciales: 12, izquierda: 7 }),
     governors: govern('libertarios', {}),
+    appointedGovernors: true,
     unrest: 5,
     customParties: { libertarios: { name: 'Junta Militar', color: '#64748b' } },
     eventBias: { incursion: 3, coup: 1.6, rebellion: 1.4, protest: 1.3, media: 1.2, harvest: 0.6 },

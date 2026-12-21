@@ -61,13 +61,13 @@ function leadForGovernor(support: Support, governor: AiPartyId): Support {
   );
 }
 
-/** The era's national vote, nudged for the historical governor, who always leads the province. */
+/** The era's national vote, nudged for the historical governor, who leads the province unless appointed. */
 function scenarioSupport(scenario: ConquestScenario, governor: AiPartyId, rng: () => number): Support {
   let support: Support = shiftSupport({ ...scenario.support, player: 0 }, governor, SCENARIO_GOVERNOR_BONUS);
   for (const party of AI_PARTIES) {
     if (scenario.support[party] > 0) support = shiftSupport(support, party, rollBetween(rng, -5, 5));
   }
-  return leadForGovernor(support, governor);
+  return scenario.appointedGovernors ? support : leadForGovernor(support, governor);
 }
 
 function createProvince(

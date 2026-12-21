@@ -91,7 +91,9 @@ describe('conquest scenario starts', () => {
         expect(conquestYear(state)).toBe(SCENARIO_CALENDARS[scenarioId].startYear);
         for (const [id, province] of Object.entries(state.provinces)) {
           expect(province.governor, id).toBe(scenario.governors[id]);
-          const rivals = CONQUEST_PARTIES.filter((party) => party !== province.governor);
+          const rivals = scenario.appointedGovernors
+            ? []
+            : CONQUEST_PARTIES.filter((party) => party !== province.governor);
           for (const rival of rivals) {
             expect(province.support[province.governor], `${id} ${rival}`).toBeGreaterThan(
               province.support[rival],
@@ -169,6 +171,14 @@ describe('conquest scenario rules', () => {
     expect(civilian.customParties?.libertarios?.name).toBe('Junta Militar');
     expect(conquestActionError(civilian, { type: 'join_party', party: 'libertarios' })).toBe('bad_party');
     expect(conquestActionError(civilian, { type: 'join_party', party: 'pj' })).toBeNull();
+  });
+
+  it('lets the 1982 appointed junta governors trail the vote', () => {
+    const state = scenarioGame('malvinas_1982', 'civilian');
+    const trailing = Object.values(state.provinces).filter(
+      (province) => province.support.libertarios < province.support.pj,
+    );
+    expect(trailing.length).toBeGreaterThan(0);
   });
 
   it('starts the president in office, unable to climb further', () => {

@@ -623,4 +623,4 @@ La revisión visual real en navegador y los servicios publicados siguen pendient
 ## 2026-12-21 — 2D map biome tint
 
 - `map/terrainImages.ts` `biomeColor(lon, lat, elevation)` tints the relief layer by region (Chaco/Misiones forest, Pampa grass, Cuyo scrub, Puna, Patagonian steppe, Andean forest) at 30% under the hillshade, over party colours and neighbours. Test in `mapTerrain.test.ts`.
-- 1982 sensible keep-office stays at 86%: vote share, unrest, event bias and president renown do not move it (no election happens in the simulated window; only the classic Malvinas approval does). Fixing it means retuning classic Malvinas; left as is.
+- 1982 balance fixed: the junta's governors forced a provincial lead everywhere (`leadForGovernor`), so its vote share was ignored. New `ConquestScenario.appointedGovernors` skips that for 1982; junta vote 26%. Keep-office now passive 27%, sensible 74% (was 33%/86%).
