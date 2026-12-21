@@ -37,6 +37,8 @@ const WORLD_PROVINCE_CODES: Record<string, ProvinceId> = {
 type Support = Record<ConquestPartyId, number>;
 
 const STRONGHOLD_BONUS = 16;
+/** Historical governors lead their province, only modestly above the era's national vote. */
+const SCENARIO_GOVERNOR_BONUS = 4;
 
 function initialSupport(id: string, rng: () => number): Support {
   let support = { ...BASE_SUPPORT };
@@ -45,15 +47,27 @@ function initialSupport(id: string, rng: () => number): Support {
   return support;
 }
 
-/** The era's national vote, boosted for the historical governor, who always leads the province. */
+const tenths = (value: number) => Math.round(value * 10) / 10;
+
+/** A governor behind the leader meets them halfway and edges past; repeated until no party is ahead. */
+function leadForGovernor(support: Support, governor: AiPartyId): Support {
+  const rival = supportLeader(support, [governor]);
+  const gap = support[rival] - support[governor];
+  if (gap < 0) return support;
+  const lift = Math.ceil((gap + 1) * 5) / 10;
+  return leadForGovernor(
+    { ...support, [governor]: tenths(support[governor] + lift), [rival]: tenths(support[rival] - lift) },
+    governor,
+  );
+}
+
+/** The era's national vote, nudged for the historical governor, who always leads the province. */
 function scenarioSupport(scenario: ConquestScenario, governor: AiPartyId, rng: () => number): Support {
-  let support: Support = shiftSupport({ ...scenario.support, player: 0 }, governor, STRONGHOLD_BONUS);
+  let support: Support = shiftSupport({ ...scenario.support, player: 0 }, governor, SCENARIO_GOVERNOR_BONUS);
   for (const party of AI_PARTIES) {
     if (scenario.support[party] > 0) support = shiftSupport(support, party, rollBetween(rng, -5, 5));
   }
-  const rival = supportLeader(support, [governor]);
-  const gap = support[rival] - support[governor];
-  return gap >= 0 ? shiftSupport(support, governor, gap + 1) : support;
+  return leadForGovernor(support, governor);
 }
 
 function createProvince(
