@@ -4,6 +4,7 @@ import { ConeGeometry, IcosahedronGeometry, MeshBasicMaterial, Vector3 } from 't
 import type { Group } from 'three';
 import { useDisposable } from './resources.js';
 import { cityAnchor } from './campaign.js';
+import { useMapModels } from './models.js';
 
 const PUFFS = 7;
 const RISE = 1;
@@ -12,6 +13,7 @@ const OFFSET = new Vector3(0.16, 0.02, 0.1);
 
 /** A fire beside the capital with a column of smoke drifting up from it. */
 export function Turmoil({ id, reducedMotion }: { id: string; reducedMotion: boolean }) {
+  const models = useMapModels();
   const puffs = useRef<Group>(null);
   const base = useMemo(() => cityAnchor(id).add(OFFSET), [id]);
   const puff = useDisposable(useMemo(() => new IcosahedronGeometry(0.08, 1), []));
@@ -35,6 +37,16 @@ export function Turmoil({ id, reducedMotion }: { id: string; reducedMotion: bool
   return (
     <group position={base} raycast={() => null}>
       <mesh geometry={flame} material={fire} raycast={() => null} />
+      {models && (
+        <mesh
+          geometry={models.geometry.barricade}
+          material={models.material}
+          position={[-0.1, 0, 0.06]}
+          rotation={[0, 0.5, 0]}
+          scale={1.6}
+          raycast={() => null}
+        />
+      )}
       <group ref={puffs}>
         {Array.from({ length: PUFFS }, (_, index) => {
           const y = 0.1 + (index / PUFFS) * (RISE - 0.1);

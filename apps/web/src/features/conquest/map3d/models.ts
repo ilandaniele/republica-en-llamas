@@ -1,10 +1,26 @@
 import { useEffect, useState } from 'react';
 import { MeshStandardMaterial } from 'three';
+import type { ConquestForce } from '@republica/game-engine';
+import { FORCE_BADGE } from '../map/warMarks.js';
 import type { BufferGeometry, Mesh } from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 
 /** Low-poly props built in Blender by `art/blender/map_models.py`; each is one vertex-coloured mesh. */
-const MODEL_NAMES = ['house', 'tower', 'keep', 'pine', 'ship', 'soldier'] as const;
+const MODEL_NAMES = [
+  'house',
+  'tower',
+  'keep',
+  'pine',
+  'broadleaf',
+  'ship',
+  'soldier',
+  'infantry',
+  'obelisk',
+  'windmill',
+  'oil_pump',
+  'cannon',
+  'barricade',
+] as const;
 
 export type MapModelName = (typeof MODEL_NAMES)[number];
 
@@ -12,6 +28,8 @@ export interface MapModels {
   geometry: Record<MapModelName, BufferGeometry>;
   /** One material for every model: colours come from the vertices, tinted per instance. */
   material: MeshStandardMaterial;
+  /** The infantry pawn's greys tinted with each force's badge colour. */
+  forceMaterials: Record<ConquestForce, MeshStandardMaterial>;
 }
 
 let pending: Promise<MapModels | null> | null = null;
@@ -35,6 +53,12 @@ async function loadModels(): Promise<MapModels | null> {
         BufferGeometry
       >,
       material: new MeshStandardMaterial({ vertexColors: true, roughness: 0.85, flatShading: true }),
+      forceMaterials: Object.fromEntries(
+        Object.entries(FORCE_BADGE).map(([force, { text }]) => [
+          force,
+          new MeshStandardMaterial({ vertexColors: true, color: text, roughness: 0.7, flatShading: true }),
+        ]),
+      ) as Record<ConquestForce, MeshStandardMaterial>,
     };
   } catch {
     return null;
