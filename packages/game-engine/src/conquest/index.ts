@@ -1,4 +1,6 @@
 export { createConquestGame, isConquestProvince } from './setup.js';
+export { CONQUEST_SCENARIOS, conquestYear, isScenarioId, scenarioEventBias } from './scenarios.js';
+export type { ConquestScenario } from './scenarios.js';
 export { applyConquestAction } from './actions.js';
 export { endConquestTurn, turnPoints } from './turn.js';
 export { conquestActionError, reachableProvinces, MAX_PARTY_NAME } from './rules.js';
@@ -38,6 +40,7 @@ export {
   PARTY_COLORS as CONQUEST_PARTY_COLORS,
   PLAYER_PARTY_COLORS,
   RENOWN_REQUIRED,
+  SCENARIO_PRESIDENT_START,
   conquestProvinceName,
 } from './constants.js';
 export type { AiPartyId } from './constants.js';

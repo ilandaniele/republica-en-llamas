@@ -127,6 +127,9 @@ export const CONQUEST_DEFAULTS = {
   security: 50,
 } as const;
 
+/** A historical president starts known, funded and guarded, but must still win re-election. */
+export const SCENARIO_PRESIDENT_START = { funds: 60, renown: 75, security: 70 } as const;
+
 export const COSTS = {
   foundParty: 30,
   alliance: 20,

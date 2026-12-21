@@ -90,7 +90,7 @@ function dropPresidency(state: ConquestState): ConquestState {
 
 function startPresidency(state: ConquestState): ConquestState {
   const [rng, next] = stepRng(state);
-  const game = initGame(PRESIDENCY_DIFFICULTY, Math.floor(rng() * 2 ** 31));
+  const game = initGame(PRESIDENCY_DIFFICULTY, Math.floor(rng() * 2 ** 31), 'es', state.scenarioId);
   return { ...next, presidency: { game, cardId: null, since: state.turn } };
 }
 

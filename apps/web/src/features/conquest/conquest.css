@@ -110,6 +110,43 @@
   gap: 4px;
 }
 
+.conquest-start-as {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.conquest-start-as legend {
+  margin-bottom: 6px;
+  padding: 0;
+  color: var(--cq-muted);
+  font-size: 0.9rem;
+}
+
+.conquest-start-as .conquest-toggle {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  transition: border-color 150ms ease;
+}
+
+.conquest-start-as .conquest-toggle:has(input:checked) {
+  border-color: var(--gold);
+}
+
+.conquest-start-as .conquest-toggle:has(input:focus-visible) {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+
+.conquest-hud-era {
+  color: var(--cq-ink);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
 .conquest-muted {
   color: var(--cq-muted);
   font-size: 0.85rem;

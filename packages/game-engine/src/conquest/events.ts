@@ -8,6 +8,7 @@ import {
   EXPOSURE,
   REBELLION_UNREST,
 } from './constants.js';
+import { scenarioEventBias } from './scenarios.js';
 import { rollBetween, shiftSupport, stepRng, withProvince } from './support.js';
 import { startResistance } from './war.js';
 import type { ConquestEventChoice, ConquestState, PendingConquestEvent } from './types.js';
@@ -289,9 +290,10 @@ export function triggerConquestEvent(state: ConquestState, cardId: string, provi
 
 export function drawConquestEvent(state: ConquestState): ConquestState {
   const [rng, next] = stepRng(state);
-  const eligible = CONQUEST_CARDS.map((card) => ({ card, weight: card.weight(state) })).filter(
-    ({ card, weight }) => weight > 0 && card.target(state, () => 0) !== null,
-  );
+  const eligible = CONQUEST_CARDS.map((card) => ({
+    card,
+    weight: card.weight(state) * scenarioEventBias(state, card.id),
+  })).filter(({ card, weight }) => weight > 0 && card.target(state, () => 0) !== null);
   const total = eligible.reduce((sum, { weight }) => sum + weight, 0);
   let roll = rng() * total;
   const chosen = eligible.find(({ weight }) => (roll -= weight) < 0) ?? eligible.at(-1)!;
