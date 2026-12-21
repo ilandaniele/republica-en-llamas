@@ -1,6 +1,7 @@
 import { AI_PARTIES, COSTS, MAX_ALLIES, PLAYER_PARTY_COLORS, RENOWN_REQUIRED } from './constants.js';
 import { nextOffice } from './elections.js';
 import { canChooseEventOption } from './events.js';
+import { presidentialDecisionError } from './presidency.js';
 import { commandedProvinces } from './war.js';
 import type { ConquestAction, ConquestState } from './types.js';
 
@@ -23,7 +24,9 @@ export type ConquestActionError =
   | 'war_disabled'
   | 'not_commanded'
   | 'not_adjacent'
-  | 'bad_amount';
+  | 'bad_amount'
+  | 'no_presidency'
+  | 'bad_decision';
 
 export const MAX_PARTY_NAME = 24;
 
@@ -117,6 +120,7 @@ export function conquestActionError(
 ): ConquestActionError | null {
   if (state.isOver) return 'game_over';
   if (action.type === 'resolve_event') return canChooseEventOption(state, action.choice) ? null : 'no_event';
+  if (action.type === 'presidential_decision') return presidentialDecisionError(state, action.decision);
   if (state.pendingEvent) return 'event_pending';
   if (state.actionPoints <= 0) return 'no_action_points';
   if (action.type === 'hire_security') return needFunds(state, COSTS.security);

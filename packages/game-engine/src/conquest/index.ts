@@ -5,7 +5,24 @@ export { conquestActionError, reachableProvinces, MAX_PARTY_NAME } from './rules
 export type { ConquestActionError } from './rules.js';
 export { isElectionTurn, nextOffice, projectElection, turnsUntilElection } from './elections.js';
 export type { ElectionOutcome } from './elections.js';
-export { CONQUEST_CARDS, canChooseEventOption, getConquestCard, triggerConquestEvent } from './events.js';
+export {
+  CONQUEST_CARDS,
+  GRASSROOTS_CARD_IDS,
+  canChooseEventOption,
+  getConquestCard,
+  triggerConquestEvent,
+} from './events.js';
+export {
+  OUSTER_RENOWN_LOSS,
+  OUSTER_SUPPORT_LOSS,
+  PRESIDENCY_APPROVAL_BONUS,
+  PRESIDENCY_GOOD_APPROVAL,
+  holdsPresidency,
+  presidencyFeedback,
+  presidentialCard,
+  syncPresidency,
+} from './presidency.js';
+export type { PresidencyFeedback } from './presidency.js';
 export { commandedProvinces, playerForce, resolveBattle, startResistance } from './war.js';
 export { stepRng } from './support.js';
 export {

@@ -8,6 +8,7 @@ import {
 } from './constants.js';
 import { nextOffice } from './elections.js';
 import { resolveConquestEvent } from './events.js';
+import { resolvePresidentialDecision } from './presidency.js';
 import { conquestActionError } from './rules.js';
 import { rollBetween, shiftSupport, stepRng, withProvince } from './support.js';
 import { advanceTroops, commandedProvinces, settleResistance } from './war.js';
@@ -103,6 +104,7 @@ function applyWarAction(state: ConquestState, action: ConquestAction): ConquestS
 export function applyConquestAction(state: ConquestState, action: ConquestAction): ConquestState {
   if (conquestActionError(state, action)) return state;
   if (action.type === 'resolve_event') return resolveConquestEvent(state, action.choice);
+  if (action.type === 'presidential_decision') return resolvePresidentialDecision(state, action.decision);
   const next = applyWarAction(state, action);
   return settleResistance({ ...next, actionPoints: next.actionPoints - 1 });
 }

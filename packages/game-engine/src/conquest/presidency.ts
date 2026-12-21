@@ -1,0 +1,162 @@
+import { drawNextCard, initGame } from '../gameLoop.js';
+import { endTurn, resolveTurn } from '../run.js';
+import type { TurnDecision } from '../run.js';
+import type { EventCard, GameState } from '../types.js';
+import { clamp } from '../utils.js';
+import { shiftSupport, stepRng } from './support.js';
+import type { ConquestState, PresidentialDecision } from './types.js';
+
+export const PRESIDENCY_DIFFICULTY = 'normal';
+/** Approval at or above this pays PRESIDENCY_APPROVAL_BONUS extra points per turn. */
+export const PRESIDENCY_GOOD_APPROVAL = 55;
+export const PRESIDENCY_APPROVAL_BONUS = 4;
+/** Each full step of approval away from 50 moves the party one point in every province. */
+const APPROVAL_STEP = 12;
+const MAX_SUPPORT_SWING = 3;
+export const OUSTER_SUPPORT_LOSS = 6;
+export const OUSTER_RENOWN_LOSS = 10;
+
+export interface PresidencyFeedback {
+  approval: number;
+  supportDelta: number;
+  bonus: number;
+}
+
+export function holdsPresidency(state: ConquestState): boolean {
+  return state.player.status === 'active' && state.player.office === 'presidente';
+}
+
+/** How the national government's approval feeds back into the race each turn. */
+export function presidencyFeedback(game: GameState): PresidencyFeedback {
+  const approval = Math.round(game.political.popularity);
+  const supportDelta = clamp(
+    Math.trunc((approval - 50) / APPROVAL_STEP),
+    -MAX_SUPPORT_SWING,
+    MAX_SUPPORT_SWING,
+  );
+  return {
+    approval,
+    supportDelta,
+    bonus: approval >= PRESIDENCY_GOOD_APPROVAL ? PRESIDENCY_APPROVAL_BONUS : 0,
+  };
+}
+
+export function presidencyBonus(state: ConquestState): number {
+  return state.presidency && holdsPresidency(state) ? presidencyFeedback(state.presidency.game).bonus : 0;
+}
+
+/** The classic card waiting for the president this turn, or null. */
+export function presidentialCard(state: ConquestState): EventCard | null {
+  const presidency = state.presidency;
+  if (!presidency?.cardId || presidency.game.isGameOver) return null;
+  const card = drawNextCard(presidency.game);
+  return card.id === presidency.cardId ? card : null;
+}
+
+function toTurnDecision(card: EventCard, decision: PresidentialDecision): TurnDecision | null {
+  if ('choice' in decision) {
+    if (card.isLaw || !card.choices[decision.choice]) return null;
+    return { kind: 'choice', cardId: card.id, choiceIndex: decision.choice };
+  }
+  if (!card.isLaw) return null;
+  const withdraw = decision.congress === 'withdraw';
+  if (withdraw && card.law?.initiative === 'opposition') return null;
+  return { kind: 'congress', cardId: card.id, decisions: { actions: [], swingChoices: [], withdraw } };
+}
+
+export function presidentialDecisionError(
+  state: ConquestState,
+  decision: PresidentialDecision,
+): 'no_presidency' | 'bad_decision' | null {
+  const card = holdsPresidency(state) ? presidentialCard(state) : null;
+  if (!card) return 'no_presidency';
+  return toTurnDecision(card, decision) ? null : 'bad_decision';
+}
+
+/** Answers this turn's classic card through the classic decision pipeline. */
+export function resolvePresidentialDecision(
+  state: ConquestState,
+  decision: PresidentialDecision,
+): ConquestState {
+  const card = presidentialCard(state)!;
+  const { state: game } = resolveTurn(state.presidency!.game, card, toTurnDecision(card, decision)!);
+  return { ...state, presidency: { ...state.presidency!, game, cardId: null } };
+}
+
+function dropPresidency(state: ConquestState): ConquestState {
+  const { presidency: _dropped, ...rest } = state;
+  return rest;
+}
+
+function startPresidency(state: ConquestState): ConquestState {
+  const [rng, next] = stepRng(state);
+  const game = initGame(PRESIDENCY_DIFFICULTY, Math.floor(rng() * 2 ** 31));
+  return { ...next, presidency: { game, cardId: null, since: state.turn } };
+}
+
+/** Creates the national government when the player takes office and drops it when they leave. */
+export function syncPresidency(state: ConquestState): ConquestState {
+  const holds = holdsPresidency(state);
+  if (holds && !state.presidency) return startPresidency(state);
+  if (!holds && state.presidency) return dropPresidency(state);
+  return state;
+}
+
+/** Leaves the next classic card pending for the president. */
+export function drawPresidentialCard(state: ConquestState): ConquestState {
+  const presidency = state.presidency;
+  if (!presidency || !holdsPresidency(state) || presidency.game.isGameOver) return state;
+  return { ...state, presidency: { ...presidency, cardId: drawNextCard(presidency.game).id } };
+}
+
+function shiftPartyEverywhere(state: ConquestState, delta: number): ConquestState {
+  const party = state.player.party;
+  if (!party || delta === 0) return state;
+  const provinces = Object.fromEntries(
+    Object.entries(state.provinces).map(([id, p]) => [
+      id,
+      { ...p, support: shiftSupport(p.support, party, delta) },
+    ]),
+  );
+  return { ...state, provinces };
+}
+
+function oust(state: ConquestState, game: GameState): ConquestState {
+  const shaken = shiftPartyEverywhere(state, -OUSTER_SUPPORT_LOSS);
+  return dropPresidency({
+    ...shaken,
+    player: {
+      ...shaken.player,
+      office: 'civilian',
+      candidacy: null,
+      renown: clamp(shaken.player.renown - OUSTER_RENOWN_LOSS, 0, 100),
+    },
+    log: [...shaken.log, { turn: state.turn, kind: 'ousted', reason: game.gameOverReason ?? 'impeachment' }],
+  });
+}
+
+function assassinate(state: ConquestState): ConquestState {
+  return dropPresidency({
+    ...state,
+    player: { ...state.player, status: 'dead' },
+    isOver: true,
+    log: [...state.log, { turn: state.turn, kind: 'assassinated' }],
+  });
+}
+
+/**
+ * Closes the national turn: the classic game advances, approval moves the player's party in every
+ * province, and a classic game over forces the player out of office
+ * (or kills them, when the classic president is assassinated).
+ */
+export function runNationalTurn(state: ConquestState): ConquestState {
+  if (!state.presidency) return state;
+  if (!holdsPresidency(state)) return dropPresidency(state);
+  const game = endTurn(state.presidency.game);
+  if (game.isGameOver) {
+    if (game.gameOverReason === 'term_complete') return dropPresidency(state);
+    return game.gameOverReason === 'assassinated' ? assassinate(state) : oust(state, game);
+  }
+  const advanced = { ...state, presidency: { ...state.presidency, game, cardId: null } };
+  return shiftPartyEverywhere(advanced, presidencyFeedback(game).supportDelta);
+}

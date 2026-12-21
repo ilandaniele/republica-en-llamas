@@ -1,3 +1,5 @@
+import type { GameOverReason, GameState } from '../types.js';
+
 export type ConquestPartyId = 'libertarios' | 'pj' | 'ucr' | 'pro' | 'izquierda' | 'provinciales' | 'player';
 
 export type ConquestOffice =
@@ -59,7 +61,20 @@ export type ConquestLogEntry =
   | { turn: number; kind: 'reelection'; office: ConquestOffice; won: boolean; share: number; rival: number }
   | { turn: number; kind: 'battle'; from: string; to: string; attacker: ConquestForce; won: boolean }
   | { turn: number; kind: 'event'; cardId: string; province: string }
-  | { turn: number; kind: 'uprising' | 'restored' | 'assassinated' };
+  | { turn: number; kind: 'uprising' | 'restored' | 'assassinated' }
+  | { turn: number; kind: 'ousted'; reason: GameOverReason };
+
+/** An answer to the president's classic card: an option, or how to handle a bill in Congress. */
+export type PresidentialDecision = { choice: number } | { congress: 'vote' | 'withdraw' };
+
+/** The classic national government run while the player is president. */
+export interface ConquestPresidency {
+  game: GameState;
+  /** The classic card waiting for an answer this turn. */
+  cardId: string | null;
+  /** Conquest turn the term started. */
+  since: number;
+}
 
 export interface ConquestOptions {
   playerName: string;
@@ -85,6 +100,8 @@ export interface ConquestState {
   /** Online only: parties founded in the lobby, each drawn over the established party slot it replaced. */
   customParties?: Partial<Record<Exclude<ConquestPartyId, 'player'>, PlayerParty>>;
   pendingEvent: PendingConquestEvent | null;
+  /** Present only while the player is president. */
+  presidency?: ConquestPresidency;
   log: ConquestLogEntry[];
   isOver: boolean;
 }
@@ -101,7 +118,8 @@ export type ConquestAction =
   | { type: 'train_troops'; province: string }
   | { type: 'develop_supplies' }
   | { type: 'move_troops'; from: string; to: string; amount: number }
-  | { type: 'resolve_event'; choice: 0 | 1 };
+  | { type: 'resolve_event'; choice: 0 | 1 }
+  | { type: 'presidential_decision'; decision: PresidentialDecision };
 
 export interface BattleSide {
   troops: number;
