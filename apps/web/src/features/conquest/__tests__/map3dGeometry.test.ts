@@ -24,18 +24,20 @@ describe('3D map geometry', () => {
     expect(toWorld(200, 415)).toEqual([0, 0]);
   });
 
-  it('extrudes every province upward to its height', () => {
-    const geometry = provinceGeometry('14', 0.3);
+  it('drapes every province over the terrain with cliffs below sea level', () => {
+    const geometry = provinceGeometry('14');
     geometry.computeBoundingBox();
-    expect(geometry.boundingBox!.min.y).toBeCloseTo(0);
-    expect(geometry.boundingBox!.max.y).toBeCloseTo(0.3);
+    expect(geometry.boundingBox!.min.y).toBeCloseTo(-0.08);
+    expect(geometry.boundingBox!.max.y).toBeGreaterThan(0.05);
+    expect(geometry.groups).toHaveLength(2);
     geometry.dispose();
   });
 
-  it('makes the most populated province the tallest', () => {
+  it('stands troops on the ground: the Andes provinces sit higher than the Pampa', () => {
     const heights = provinceHeights(createConquestGame(1, { playerName: 'Ana', home: '14' }));
     expect(Object.keys(heights)).toHaveLength(24);
-    expect(Math.max(...Object.values(heights))).toBe(heights['06']);
-    expect(heights['94']).toBeLessThan(heights['14']!);
+    expect(heights['38']).toBeGreaterThan(heights['06']!);
+    expect(heights['50']).toBeGreaterThan(heights['82']!);
+    expect(Math.min(...Object.values(heights))).toBeGreaterThan(0);
   });
 });

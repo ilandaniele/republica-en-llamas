@@ -9,6 +9,8 @@ import {
 } from 'three';
 import type { ConquestForce } from '@republica/game-engine';
 import { FORCE_BADGE } from '../map/warMarks.js';
+import { createRelief } from './relief.js';
+import type { ReliefUniforms } from './relief.js';
 
 interface Disposable {
   dispose(): void;
@@ -46,15 +48,17 @@ function createStripes(): CanvasTexture {
 
 export interface MapResources {
   stripes: CanvasTexture;
+  relief: ReliefUniforms;
   pawn: ConeGeometry;
   pawnMaterials: Record<ConquestForce, MeshStandardMaterial>;
 }
 
-/** Shared by every province so 24 blocks reuse one texture, one pawn mesh and four materials. */
+/** Shared by every province so 24 blocks reuse the textures, one pawn mesh and four materials. */
 export function useMapResources(): MapResources {
   const resources = useMemo<MapResources>(
     () => ({
       stripes: createStripes(),
+      relief: createRelief(),
       pawn: new ConeGeometry(0.055, 0.17, 5).translate(0, 0.085, 0),
       pawnMaterials: Object.fromEntries(
         Object.entries(FORCE_BADGE).map(([force, { text }]) => [
@@ -68,6 +72,7 @@ export function useMapResources(): MapResources {
   useEffect(
     () => () => {
       resources.stripes.dispose();
+      resources.relief.uRelief.value.dispose();
       resources.pawn.dispose();
       Object.values(resources.pawnMaterials).forEach((material) => material.dispose());
     },

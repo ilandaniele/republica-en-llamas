@@ -1,76 +1,44 @@
-import { ExtrudeGeometry, Shape, Vector2, Vector3 } from 'three';
+import { Vector3 } from 'three';
+import type { BufferGeometry } from 'three';
 import { CAPITAL } from '@republica/game-engine';
 import type { ConquestState } from '@republica/game-engine';
-import { CONQUEST_MAP, MAP_PROVINCES } from '../palette.js';
+import { MAP_PROVINCES } from '../palette.js';
+import { parseRings } from '../map/rings.js';
+import { drape, terrainGeometry, terrainY } from './terrainMesh.js';
+import { toWorld } from './world.js';
 
-/** SVG map units to world units: the 400x830 map becomes an 8x16.6 table. */
-export const WORLD_SCALE = 0.02;
-export const MAP_HALF_WIDTH = (CONQUEST_MAP.width * WORLD_SCALE) / 2;
-export const MAP_HALF_DEPTH = (CONQUEST_MAP.height * WORLD_SCALE) / 2;
+export { parseRings } from '../map/rings.js';
+export { MAP_HALF_DEPTH, MAP_HALF_WIDTH, WORLD_SCALE, toWorld } from './world.js';
+
 export const SELECTED_LIFT = 0.22;
 export const BADGE_HEIGHT = 0.42;
 
-const BASE_HEIGHT = 0.1;
-const POPULATION_HEIGHT = 0.3;
+/** Lattice spacing (map units) of the province surfaces: fine enough for the Andes, cheap on phones. */
+const PROVINCE_SPACING = 5;
+/** Province cliffs reach below the sea so lifted provinces and coasts never show a gap. */
+const PROVINCE_BOTTOM = -0.08;
+const OUTLINE_OFFSET = 0.014;
 
-type Ring = [number, number][];
-
-/** The map paths only use absolute M, L and Z commands; each subpath is one ring (islands, no holes). */
-export function parseRings(d: string): Ring[] {
-  const rings: Ring[] = [];
-  for (const [, command, args] of d.matchAll(/([MLZ])([^MLZ]*)/g)) {
-    if (command === 'Z') continue;
-    const [x, y] = args!
-      .trim()
-      .split(/[\s,]+/)
-      .map(Number);
-    if (command === 'M') rings.push([]);
-    rings.at(-1)!.push([x!, y!]);
-  }
-  return rings.filter((ring) => ring.length >= 3);
+/** The province's patch of terrain (group 0, party colour) with its cliffs (group 1). */
+export function provinceGeometry(id: string): BufferGeometry {
+  return terrainGeometry(parseRings(MAP_PROVINCES.get(id)!.d), {
+    spacing: PROVINCE_SPACING,
+    bottom: PROVINCE_BOTTOM,
+  });
 }
 
-/** World x and z for an SVG point; y is up. */
-export function toWorld(x: number, y: number): [number, number] {
-  return [(x - CONQUEST_MAP.width / 2) * WORLD_SCALE, (y - CONQUEST_MAP.height / 2) * WORLD_SCALE];
+/** Outline points draped over the terrain, for the player's provinces and the selection. */
+export function provinceOutlines(id: string): Vector3[][] {
+  return parseRings(MAP_PROVINCES.get(id)!.d).map((ring) => drape([...ring, ring[0]!], OUTLINE_OFFSET));
 }
 
-/** Shapes are drawn in the XY plane and laid flat with rotateX(-90deg), so shape y is world -z. */
-function ringToShape(ring: Ring): Shape {
-  return new Shape(
-    ring.map(([x, y]) => {
-      const [wx, wz] = toWorld(x, y);
-      return new Vector2(wx, -wz);
-    }),
-  );
-}
-
-export function provinceGeometry(id: string, height: number): ExtrudeGeometry {
-  const shapes = parseRings(MAP_PROVINCES.get(id)!.d).map(ringToShape);
-  const geometry = new ExtrudeGeometry(shapes, { depth: height, bevelEnabled: false });
-  geometry.rotateX(-Math.PI / 2);
-  return geometry;
-}
-
-/** Outline points along the top face, for the player's provinces and the selection. */
-export function provinceOutlines(id: string, height: number): Vector3[][] {
-  return parseRings(MAP_PROVINCES.get(id)!.d).map((ring) =>
-    [...ring, ring[0]!].map(([x, y]) => {
-      const [wx, wz] = toWorld(x, y);
-      return new Vector3(wx, height + 0.004, wz);
-    }),
-  );
-}
-
-/** Population sets a subtle relief: Buenos Aires stands tallest, Tierra del Fuego lowest. */
+/** Ground height under each province's anchor, where its troops, badge and arcs stand. */
 export function provinceHeights(game: ConquestState): Record<string, number> {
-  const provinces = Object.values(game.provinces);
-  const heaviest = Math.max(...provinces.map((province) => province.weight));
   return Object.fromEntries(
-    provinces.map((province) => [
-      province.id,
-      BASE_HEIGHT + POPULATION_HEIGHT * Math.sqrt(province.weight / heaviest),
-    ]),
+    Object.keys(game.provinces).map((id) => {
+      const { cx, cy } = MAP_PROVINCES.get(id)!;
+      return [id, terrainY(cx, cy)];
+    }),
   );
 }
 
