@@ -72,7 +72,17 @@ describe('local playable review', { timeout: 30000 }, () => {
       const confirm = screen.getByRole('button', { name: 'Confirmar decisión' });
       fireEvent.click(confirm.closest('section')!.querySelectorAll('[aria-pressed]')[3]!);
       fireEvent.click(confirm);
-      if (!isOver()) fireEvent.click(await screen.findByRole('button', { name: 'Continuar la carrera' }));
+      // After a decision the run ends, shows the "continue" interstitial, or goes straight to the next card.
+      const resume = await waitFor(
+        () => {
+          if (isOver()) return null;
+          const next = screen.queryByRole('button', { name: 'Continuar la carrera' });
+          if (!next) screen.getByRole('button', { name: 'Confirmar decisión' });
+          return next;
+        },
+        { timeout: 5000 },
+      );
+      if (resume) fireEvent.click(resume);
     }
     expect(await screen.findByRole('heading', { name: 'FIN DE ESTA CARRERA' })).toBeTruthy();
     expect(useGameStore.getState().gameState?.gameOverReason).toBe('impeachment');
