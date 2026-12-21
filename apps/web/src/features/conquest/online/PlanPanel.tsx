@@ -107,6 +107,9 @@ function WarOrders({ room, game, selected, commanded }: PlanContext & WarContext
           {(action) => <PlanButton room={room} game={game} action={action} tone="war" />}
         </MoveTroops>
       )}
+      {game.player.status === 'active' && game.player.office !== 'presidente' && (
+        <PlanButton room={room} game={game} action={{ type: 'civil_war' }} tone="war" />
+      )}
       {commanded.length > 0 && (
         <PlanButton
           room={room}

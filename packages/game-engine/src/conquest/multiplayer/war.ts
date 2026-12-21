@@ -90,6 +90,41 @@ function withHolders(match: ConquestMatch, update: (holders: Record<string, stri
   return { ...match, war: { holders } };
 }
 
+/** Unheld state provinces the seat's party governs outside the capital: they rise with it in a civil war. */
+export function seatStrongholds(match: ConquestMatch, seatId: string): string[] {
+  const party = findSeat(match, seatId)?.career.party;
+  return Object.values(match.provinces)
+    .filter(
+      (p) => p.governor === party && p.id !== CAPITAL && p.force === 'state' && !provinceHolder(match, p.id),
+    )
+    .map((p) => p.id)
+    .sort();
+}
+
+function seatCivilWarError(match: ConquestMatch, seatId: string): ConquestActionError | null {
+  const { status, office } = findSeat(match, seatId)!.career;
+  if (status !== 'active') return 'not_active';
+  if (office === 'presidente') return 'top_office';
+  return seatStrongholds(match, seatId).length ? null : 'no_stronghold';
+}
+
+/** The seat's party splits the country: its provinces join the seat's army, which marches on the capital. */
+function declareSeatCivilWar(match: ConquestMatch, seatId: string): ConquestMatch {
+  const strongholds = seatStrongholds(match, seatId);
+  const holders = match.war!.holders;
+  const army = [...strongholds, ...Object.keys(holders).filter((id) => holders[id] === seatId)];
+  let next = army.reduce(
+    (current, id) =>
+      updateProvince(current, id, (p) => ({ force: 'resistance', troops: Math.max(3, p.troops) })),
+    match,
+  );
+  next = withHolders(next, (h) => strongholds.forEach((id) => void (h[id] = seatId)));
+  next = updateSeat(next, seatId, (seat) => ({
+    career: { ...seat.career, status: 'resistance', candidacy: null },
+  }));
+  return appendLog(next, { turn: match.turn, kind: 'civil_war', seat: seatId });
+}
+
 /** Why a seat cannot give this war order now, using the solo error codes. */
 export function seatWarError(
   match: ConquestMatch,
@@ -105,6 +140,8 @@ export function seatWarError(
       return commanded.includes(action.province) ? needFunds(COSTS.train) : 'not_commanded';
     case 'develop_supplies':
       return commanded.length ? needFunds(COSTS.supplies) : 'not_commanded';
+    case 'civil_war':
+      return seatCivilWarError(match, seatId);
     case 'move_troops': {
       if (!commanded.includes(action.from)) return 'not_commanded';
       const origin = match.provinces[action.from]!;
@@ -208,6 +245,8 @@ export function applySeatWarAction(
     }
     case 'move_troops':
       return settleWar(advanceSeatTroops(match, seatId, action, simulate));
+    case 'civil_war':
+      return declareSeatCivilWar(match, seatId);
   }
 }
 

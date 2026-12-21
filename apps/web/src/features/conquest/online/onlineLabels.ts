@@ -33,6 +33,8 @@ export function planActionLabel(t: Translate, action: ConquestMatchAction, game:
       return t('conquest.online.trainIn', { province: provinceName(action.province) });
     case 'develop_supplies':
       return t('conquest.action.supplies');
+    case 'civil_war':
+      return t('conquest.online.civilWar');
     case 'move_troops':
       return t('conquest.online.moveTroops', {
         amount: action.amount,

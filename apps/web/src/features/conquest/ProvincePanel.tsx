@@ -1,5 +1,10 @@
 import { useTranslation } from 'react-i18next';
-import { CONQUEST_COSTS, CONQUEST_PARTIES, commandedProvinces } from '@republica/game-engine';
+import {
+  CONQUEST_COSTS,
+  CONQUEST_PARTIES,
+  commandedProvinces,
+  troopCommandLimit,
+} from '@republica/game-engine';
 import type { ConquestProvince, ConquestState } from '@republica/game-engine';
 import { ActionButton } from './ActionButton.js';
 import { MoveTroops } from './MoveTroops.js';
@@ -94,7 +99,7 @@ function ProvinceActions({ game, province }: { game: ConquestState; province: Co
         </ActionButton>
       )}
       {commanded && province.troops > 1 && (
-        <MoveTroops key={province.id} game={game} province={province}>
+        <MoveTroops key={province.id} game={game} province={province} limit={troopCommandLimit(game)}>
           {(action) => (
             <ActionButton game={game} action={action} tone="war">
               {t('conquest.action.move')}
