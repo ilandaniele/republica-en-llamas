@@ -2,6 +2,14 @@
 
 Leer primero `CLAUDE.md`, después este archivo y `security_best_practices_report.md`.
 
+## 2026-12-20 — Conquest map: realistic terrain (2D and 3D)
+
+- Shared terrain model in `features/conquest/map/`: `geography.ts` (same projection as `scripts/build-conquest-map.mjs`; hand-traced low-detail neighbours Chile/Bolivia/Paraguay/Brasil/Uruguay/Perú, 11 rivers, place labels es/en), `elevation.ts` (procedural stylised relief: Andes crest table + sierras/plateaus + ridged noise; not survey data), `terrain.ts` (2-unit raster built once per session, ~70-150 ms: land mask by scanline, elevation with the Andes crest on the map's Chilean border, hillshade, coast distance; `sampleElevation`, `landAt`). No binary assets.
+- 2D (`MapTerrain.tsx`, `terrainImages.ts`): sea floor (shelf + coastline glow) and neighbours under the provinces; translucent hillshade/snow, rivers and labels over them (pointer-events none); home/selection outlines redrawn on top. Images are blob PNGs from `OffscreenCanvas` after first paint (skipped in jsdom), fade in (none under reduced motion).
+- 3D: provinces are terrain patches (`terrainMesh.ts` + bucketed Bowyer-Watson `delaunay.ts`, cliffs to -0.08) instead of population-height prisms; `provinceHeights` now returns ground height at each anchor. `relief.ts` patches standard materials with the hillshade/snow DataTexture. `Sea.tsx` shader (shelf, surf, swell at 20 fps; static with reduced motion), `Landscape.tsx` (neighbour landmass, draped borders and rivers, drei `Html` labels). drei `Grid` removed.
+- Bundle (gzip): `ConquestMap3D` 259.9 → 262.0 kB, shared `conquest` chunk 25.0 → 30.5 kB, `conquest.css` 3.44 → 3.77 kB.
+- Verified: lint, web type-check, web tests 983 (new `mapTerrain.test.ts`, updated `map3dGeometry.test.ts`), build; Playwright screenshots desktop 1366×900 and 375×812 (2D/3D, country and focus), no console errors besides the dev-only drei unmount warning. Real phone performance of the 3D mount (geometry ~0.2 s on desktop) untested.
+
 ## 2026-12-19 — Production verification of Conquest online and 3D (owner-approved)
 
 - Production (`republica-en-llamas.ilandaniele.workers.dev`), with owner permission to create guest accounts: scripted 2-player online match with war mode on; leaving player handed to AI (`ai:true`), armies kept, match advanced to turn 5, seed hidden (0).
