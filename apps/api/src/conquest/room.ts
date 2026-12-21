@@ -1,6 +1,7 @@
 import {
   AI_PARTIES,
   CAPITAL,
+  canPlayScenario,
   conquestPlanError,
   createConquestMatch,
   eventChoiceError,
@@ -8,6 +9,8 @@ import {
   isRoundReady,
   leaveConquestMatch,
   resolveConquestRound,
+  scenarioDrawnParties,
+  seatPresidentialError,
 } from '@republica/game-engine';
 import type {
   AiPartyId,
@@ -15,6 +18,7 @@ import type {
   ConquestMatchAction,
   EventChoice,
   PlayerParty,
+  PresidentialDecision,
 } from '@republica/game-engine';
 import { ROOM_LIMITS } from './limits.js';
 import { RoomError } from './types.js';
@@ -42,7 +46,12 @@ function freeSeat(room: RoomRecord): string {
 }
 
 function freeParty(room: RoomRecord): AiPartyId | null {
-  return AI_PARTIES.find((party) => !room.members.some((member) => member.party === party)) ?? null;
+  const drawn = scenarioDrawnParties(room.scenarioId);
+  return (
+    AI_PARTIES.find(
+      (party) => !drawn.includes(party) && !room.members.some((member) => member.party === party),
+    ) ?? null
+  );
 }
 
 function newMember(room: RoomRecord, userId: string, name: string): RoomMember {
@@ -92,21 +101,39 @@ function updateMember(room: RoomRecord, seat: string, update: Partial<RoomMember
   };
 }
 
-/** Host-only room options; changing them asks everyone to confirm Ready again. */
+/**
+ * Host-only room options; changing them asks everyone to confirm Ready again. The Worker has already
+ * checked the host's entitlement for a scenario, and `start` checks it again.
+ */
 function setOptions(
   room: RoomRecord,
   member: RoomMember,
-  options: Pick<Command<'lobby'>, 'warMode' | 'events'>,
+  options: Pick<Command<'lobby'>, 'warMode' | 'events' | 'scenarioId'>,
 ): RoomRecord {
-  if (options.warMode === undefined && options.events === undefined) return room;
+  if (options.warMode === undefined && options.events === undefined && options.scenarioId === undefined)
+    return room;
   if (member.seat !== room.host) throw new RoomError(403, 'not_host');
   const warMode = options.warMode ?? !!room.warMode;
   const events = options.events ?? !!room.events;
-  if (warMode === !!room.warMode && events === !!room.events) return room;
+  const scenarioId = options.scenarioId === undefined ? (room.scenarioId ?? null) : options.scenarioId;
+  if (warMode === !!room.warMode && events === !!room.events && scenarioId === (room.scenarioId ?? null))
+    return room;
   const members = room.members.map((other) =>
     other.seat === room.host ? other : { ...other, ready: false },
   );
-  return { ...room, warMode, events, members };
+  return moveOffDrawnParties({ ...room, warMode, events, scenarioId, members });
+}
+
+/** Members on a slot the new era draws its own party over (the 1982 junta) move to a free party. */
+function moveOffDrawnParties(room: RoomRecord): RoomRecord {
+  const drawn = scenarioDrawnParties(room.scenarioId);
+  return room.members.reduce(
+    (next, member) =>
+      member.party && drawn.includes(member.party)
+        ? updateMember(next, member.seat, { party: freeParty(next) })
+        : next,
+    room,
+  );
 }
 
 function assertFoundedFree(room: RoomRecord, member: RoomMember, founded: PlayerParty | null): void {
@@ -120,17 +147,31 @@ function assertFoundedFree(room: RoomRecord, member: RoomMember, founded: Player
 function lobby(room: RoomRecord, userId: string, command: Command<'lobby'>): RoomRecord {
   requireStatus(room, 'lobby');
   const member = requireMember(room, userId);
-  const { type: _type, warMode: _warMode, events: _events, ...update } = command;
+  const { type: _type, warMode: _warMode, events: _events, scenarioId: _scenarioId, ...update } = command;
   if (update.party && room.members.some((other) => other !== member && other.party === update.party))
     throw new RoomError(409, 'party_taken');
+  const withOptions = setOptions(room, member, command);
+  if (update.party && scenarioDrawnParties(withOptions.scenarioId).includes(update.party))
+    throw new RoomError(409, 'party_unavailable');
   if (update.founded !== undefined) assertFoundedFree(room, member, update.founded);
-  return updateMember(setOptions(room, member, command), member.seat, update);
+  return updateMember(withOptions, member.seat, update);
 }
 
-function start(room: RoomRecord, userId: string, clock: RoomClock): RoomRecord {
+/** The host must still own the scenario, and nobody may sit on a slot the era draws over. */
+function assertScenario(room: RoomRecord, entitlements: readonly string[]): void {
+  const { scenarioId } = room;
+  if (!scenarioId) return;
+  if (!canPlayScenario(scenarioId, entitlements)) throw new RoomError(403, 'scenario_locked');
+  const drawn = scenarioDrawnParties(scenarioId);
+  if (room.members.some((member) => member.party && drawn.includes(member.party)))
+    throw new RoomError(409, 'party_unavailable');
+}
+
+function start(room: RoomRecord, userId: string, command: Command<'start'>, clock: RoomClock): RoomRecord {
   requireStatus(room, 'lobby');
   if (requireMember(room, userId).seat !== room.host) throw new RoomError(403, 'not_host');
   if (room.members.length < ROOM_LIMITS.players.min) throw new RoomError(409, 'too_few_players');
+  assertScenario(room, command.entitlements ?? []);
   if (room.members.some((member) => member.seat !== room.host && !member.ready))
     throw new RoomError(409, 'not_ready');
   const homes = new Set(room.members.map((member) => member.home));
@@ -147,14 +188,15 @@ function start(room: RoomRecord, userId: string, clock: RoomClock): RoomRecord {
     turnLimit: room.turnLimit,
     warMode: !!room.warMode,
     events: !!room.events,
+    ...(room.scenarioId && { scenarioId: room.scenarioId }),
   });
   return { ...room, status: 'playing', match, deadline: clock.now + room.turnSeconds * 1000 };
 }
 
 function resolveRound(room: RoomRecord, now: number): RoomRecord {
   const plans = Object.fromEntries(room.submitted.map((seat) => [seat, room.plans[seat] ?? []]));
-  const match = resolveConquestRound(room.match!, plans, room.choices ?? {});
-  return settle({ ...room, match, plans: {}, submitted: [], choices: {} }, now);
+  const match = resolveConquestRound(room.match!, plans, room.choices ?? {}, room.decisions ?? {});
+  return settle({ ...room, match, plans: {}, submitted: [], choices: {}, decisions: {} }, now);
 }
 
 function settle(room: RoomRecord, now: number): RoomRecord {
@@ -198,6 +240,16 @@ function chooseEvent(room: RoomRecord, userId: string, choice: EventChoice): Roo
   return { ...room, choices: { ...room.choices, [seat]: choice } };
 }
 
+/** Answers this round's classic presidential card; only the seat that governs the country has one. */
+function choosePresidential(room: RoomRecord, userId: string, decision: PresidentialDecision): RoomRecord {
+  requireStatus(room, 'playing');
+  const { seat } = requireMember(room, userId);
+  if (room.submitted.includes(seat)) throw new RoomError(409, 'already_submitted');
+  const error = seatPresidentialError(room.match!, seat, decision);
+  if (error) throw new RoomError(422, `presidential:${error}`);
+  return { ...room, decisions: { ...room.decisions, [seat]: decision } };
+}
+
 function endTurn(room: RoomRecord, userId: string, command: Command<'end_turn'>, now: number): RoomRecord {
   const planned = plan(room, userId, command.actions);
   const { seat } = requireMember(room, userId);
@@ -209,9 +261,10 @@ function leave(room: RoomRecord, userId: string, now: number): RoomRecord | null
   if (room.status === 'playing') {
     const { [seat]: _dropped, ...plans } = room.plans;
     const { [seat]: _choice, ...choices } = room.choices ?? {};
+    const { [seat]: _decision, ...decisions } = room.decisions ?? {};
     const match = leaveConquestMatch(room.match!, seat);
     const submitted = room.submitted.filter((id) => id !== seat);
-    return resolveIfReady({ ...room, match, plans, choices, submitted }, now);
+    return resolveIfReady({ ...room, match, plans, choices, decisions, submitted }, now);
   }
   const members = room.members.filter((member) => member.seat !== seat);
   if (!members.length) return null;
@@ -232,13 +285,15 @@ function mutate(room: RoomRecord, userId: string, command: RoomCommand, clock: R
     case 'lobby':
       return lobby(room, userId, command);
     case 'start':
-      return start(room, userId, clock);
+      return start(room, userId, command, clock);
     case 'plan':
       return plan(room, userId, command.actions);
     case 'end_turn':
       return endTurn(room, userId, command, clock.now);
     case 'event':
       return chooseEvent(room, userId, command.choice);
+    case 'presidential':
+      return choosePresidential(room, userId, command.decision);
     case 'leave':
       return leave(room, userId, clock.now);
     default:

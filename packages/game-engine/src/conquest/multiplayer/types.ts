@@ -1,3 +1,4 @@
+import type { EventCard, GameOverReason, ScenarioId } from '../../types.js';
 import type { AiPartyId } from '../constants.js';
 import type { ConquestActionError } from '../rules.js';
 import type {
@@ -5,9 +6,11 @@ import type {
   ConquestForce,
   ConquestOffice,
   ConquestPlayer,
+  ConquestPresidency,
   ConquestProvince,
   PendingConquestEvent,
   PlayerParty,
+  PresidentialDecision,
 } from '../types.js';
 
 export const MATCH_ACTION_TYPES = [
@@ -52,6 +55,8 @@ export interface ConquestSeat {
   founded?: PlayerParty | null;
   /** This round's event card; only its owner sees it until it is resolved. */
   event?: PendingConquestEvent | null;
+  /** The classic national government while this seat is president; private to its owner. */
+  presidency?: ConquestPresidency | null;
 }
 
 /** Who fought: a seat's army or one of the shared forces. */
@@ -87,6 +92,7 @@ export type ConquestMatchLogEntry =
       won: boolean;
     }
   | { turn: number; kind: 'event'; seat: string; cardId: string; province: string; choice: EventChoice }
+  | { turn: number; kind: 'ousted'; seat: string; reason: GameOverReason }
   | {
       turn: number;
       kind: 'assassinated' | 'left' | 'uprising' | 'restored' | 'eliminated' | 'ai_takeover' | 'ai_return';
@@ -114,6 +120,8 @@ export interface ConquestMatch {
   war?: ConquestMatchWar | null;
   /** Each seat draws an event card at the end of every round. */
   events?: boolean;
+  /** Historical scenario the shared world started from; every seat still starts as a civilian. */
+  scenarioId?: ScenarioId;
 }
 
 export interface ConquestSeatOptions {
@@ -129,6 +137,7 @@ export interface ConquestMatchOptions {
   turnLimit?: number;
   warMode?: boolean;
   events?: boolean;
+  scenarioId?: ScenarioId;
 }
 
 /** Actions a seat submits for one round, at most MATCH_ACTIONS_PER_ROUND. */
@@ -136,6 +145,16 @@ export type ConquestPlans = Readonly<Record<string, readonly ConquestMatchAction
 
 /** Answers to this round's event cards; seats without one get the default answer. */
 export type ConquestEventChoices = Readonly<Record<string, EventChoice>>;
+
+/** Answers to this round's classic presidential cards; missing ones take the default (or the AI's). */
+export type ConquestPresidentialDecisions = Readonly<Record<string, PresidentialDecision>>;
+
+/** What everyone may see of a seat's national government: no seed and no upcoming cards. */
+export interface ConquestPresidencySummary {
+  approval: number;
+  inflation: number;
+  since: number;
+}
 
 export type ConquestRoomStatus = 'lobby' | 'playing' | 'finished';
 
@@ -159,6 +178,7 @@ export interface ConquestRoomView {
   turnLimit: number;
   warMode: boolean;
   events: boolean;
+  scenarioId: ScenarioId | null;
   host: string;
   you: string;
   members: ConquestRoomMember[];
@@ -166,6 +186,12 @@ export interface ConquestRoomView {
   plan: ConquestMatchAction[];
   /** Your answer to this round's event card, if you picked one. */
   choice: EventChoice | null;
+  /** Your classic presidential card this round, while you are president. */
+  presidentialCard: EventCard | null;
+  /** Your answer to it, if you picked one. */
+  decision: PresidentialDecision | null;
+  /** Public summary of each sitting president's national government, by seat. */
+  nations: Record<string, ConquestPresidencySummary>;
   deadline: number | null;
   now: number;
 }

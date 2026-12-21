@@ -1,4 +1,5 @@
 import { CONQUEST_DEFAULTS } from '../constants.js';
+import { CONQUEST_SCENARIOS } from '../scenarios.js';
 import type { AiPartyId } from '../constants.js';
 import type { ConquestLogEntry, ConquestProvince, ConquestState, PlayerParty } from '../types.js';
 import { MATCH_ACTIONS_PER_ROUND, MATCH_LOG_LIMIT } from './constants.js';
@@ -27,11 +28,15 @@ export function takenParties(match: ConquestMatch): AiPartyId[] {
   return match.seats.map((seat) => seat.career.party);
 }
 
-/** Names and colours of lobby-founded parties, keyed by the slot each one replaced. */
+/** Names and colours of era parties and lobby-founded parties, keyed by the slot each one replaced. */
 export function customParties(match: ConquestMatch): Partial<Record<AiPartyId, PlayerParty>> {
-  return Object.fromEntries(
-    match.seats.flatMap((seat) => (seat.founded ? [[seat.career.party, seat.founded]] : [])),
-  );
+  const era = match.scenarioId ? CONQUEST_SCENARIOS[match.scenarioId].customParties : undefined;
+  return {
+    ...era,
+    ...Object.fromEntries(
+      match.seats.flatMap((seat) => (seat.founded ? [[seat.career.party, seat.founded]] : [])),
+    ),
+  };
 }
 
 /** Recent battles in the solo log shape, so the solo war overlay can draw them. */
@@ -77,19 +82,26 @@ export function seatView(
     player: seat.career,
     playerParty: null,
     customParties: customParties(match),
+    ...(match.scenarioId && { scenarioId: match.scenarioId }),
     pendingEvent: null,
+    ...(seat.presidency && { presidency: seat.presidency }),
     log: battleLog(match),
     isOver: match.isOver,
   };
 }
 
-/** Writes a seat view back: shared provinces and RNG step, plus that seat's career and score. */
+/** Writes a seat view back: shared provinces and RNG step, plus that seat's career, score and presidency. */
 export function absorbView(match: ConquestMatch, seatId: string, view: ConquestState): ConquestMatch {
   return {
     ...absorbWorld(match, view),
     seats: match.seats.map((seat) =>
       seat.id === seatId
-        ? { ...seat, career: { ...view.player, party: seat.career.party }, score: view.score }
+        ? {
+            ...seat,
+            career: { ...view.player, party: seat.career.party },
+            score: view.score,
+            presidency: view.presidency ?? null,
+          }
         : seat,
     ),
   };

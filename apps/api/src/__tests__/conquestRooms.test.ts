@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { MATCH_AFK_ROUNDS } from '@republica/game-engine';
+import { MATCH_AFK_ROUNDS, defaultPresidentialDecision, seatPresidentialCard } from '@republica/game-engine';
 import type { Auth } from '../auth.js';
 import { ConquestRoom, ROOM_USER_HEADER } from '../conquest/ConquestRoom.js';
 import { ROOM_CODE_LENGTH, ROOM_LIMITS, isRoomCode, newRoomCode } from '../conquest/limits.js';
@@ -354,6 +354,142 @@ describe('war, events and founded parties online', () => {
   });
 });
 
+/** Started room where alice (s1) already governs the country and holds a classic card. */
+function presidentRoom(): RoomRecord {
+  const room = startedRoom();
+  const seats = room.match!.seats.map((seat) =>
+    seat.id === 's1' ? { ...seat, career: { ...seat.career, office: 'presidente' as const } } : seat,
+  );
+  return advanceOnDeadline({ ...room, match: { ...room.match!, seats } }, room.deadline!);
+}
+
+describe('presidency online', () => {
+  it('validates presidential answers and only lets the president give one', () => {
+    expect(parseRoomCommand('presidential', { decision: { choice: 1 } })).toEqual({
+      type: 'presidential',
+      decision: { choice: 1 },
+    });
+    expect(parseRoomCommand('presidential', { decision: { congress: 'veto' } })).toBeNull();
+    expect(parseRoomCommand('presidential', { choice: 1 })).toBeNull();
+    expect(
+      parseSocketCommand(JSON.stringify({ type: 'presidential', decision: { congress: 'vote' } })),
+    ).toEqual({
+      type: 'presidential',
+      decision: { congress: 'vote' },
+    });
+    let room = presidentRoom();
+    const card = seatPresidentialCard(room.match!, 's1')!;
+    expectRoomError(
+      () => run(room, 'bob', { type: 'presidential', decision: { choice: 0 } }),
+      'presidential:no_presidency',
+    );
+    const wrong = card.isLaw ? { choice: 0 } : { congress: 'vote' as const };
+    expectRoomError(
+      () => run(room, 'alice', { type: 'presidential', decision: wrong }),
+      'presidential:bad_decision',
+    );
+    expectRoomError(
+      () => run(lobbyOf('alice', 'bob'), 'alice', { type: 'presidential', decision: wrong }),
+      'not_playing',
+    );
+    room = run(room, 'alice', { type: 'presidential', decision: defaultPresidentialDecision(card) });
+    expect(room.decisions).toEqual({ s1: defaultPresidentialDecision(card) });
+    room = run(room, 'alice', { type: 'end_turn' });
+    expectRoomError(
+      () => run(room, 'alice', { type: 'presidential', decision: defaultPresidentialDecision(card) }),
+      'already_submitted',
+    );
+  });
+
+  it('keeps the national government private to the president and resolves it with the round', () => {
+    let room = presidentRoom();
+    const presidency = room.match!.seats[0]!.presidency!;
+    const own = roomView(room, 'alice', new Set(), now);
+    const rival = roomView(room, 'bob', new Set(), now);
+    expect(own.presidentialCard?.id).toBe(presidency.cardId);
+    expect(own.match!.seats[0]!.presidency!.game.seed).toBe(0);
+    expect(own.match!.seats[0]!.presidency!.game.id).toBe('');
+    expect(rival.presidentialCard).toBeNull();
+    expect(rival.match!.seats[0]!.presidency).toBeNull();
+    expect(rival.nations.s1).toEqual({
+      approval: Math.round(presidency.game.political.popularity),
+      inflation: Math.round(presidency.game.economic.inflation),
+      since: presidency.since,
+    });
+    expect(JSON.stringify(rival)).not.toContain(presidency.game.id);
+    const turn = presidency.game.turn;
+    room = run(room, 'alice', { type: 'end_turn' });
+    room = run(room, 'bob', { type: 'end_turn' });
+    expect(room.decisions).toEqual({});
+    expect(room.match!.seats[0]!.presidency!.game.turn).toBe(turn + 1);
+  });
+
+  it('answers for a president who left the room', () => {
+    let room = presidentRoom();
+    const turn = room.match!.seats[0]!.presidency!.game.turn;
+    room = run(room, 'alice', { type: 'leave' });
+    room = run(room, 'bob', { type: 'end_turn' });
+    expect(room.match!.seats[0]!.ai).toBe(true);
+    expect(room.match!.seats[0]!.presidency!.game.turn).toBe(turn + 1);
+  });
+});
+
+describe('scenario starts online', () => {
+  it('parses known scenarios only and never takes entitlements from the body', () => {
+    expect(parseRoomCommand('lobby', { scenarioId: 'convertibilidad' })).toEqual({
+      type: 'lobby',
+      scenarioId: 'convertibilidad',
+    });
+    expect(parseRoomCommand('lobby', { scenarioId: null })).toEqual({ type: 'lobby', scenarioId: null });
+    expect(parseRoomCommand('lobby', { scenarioId: 'atlantida_3000' })).toBeNull();
+    expect(parseRoomCommand('start', { entitlements: ['full_access'] })).toEqual({ type: 'start' });
+  });
+
+  it('lets only the host pick and starts only with the host entitlement', () => {
+    let room = run(lobbyOf('alice', 'bob'), 'bob', { type: 'lobby', ready: true, home: HOME });
+    expectRoomError(() => run(room, 'bob', { type: 'lobby', scenarioId: 'convertibilidad' }), 'not_host');
+    room = run(room, 'alice', { type: 'lobby', scenarioId: 'convertibilidad' });
+    expect(room.scenarioId).toBe('convertibilidad');
+    expect(room.members[1]!.ready).toBe(false);
+    room = run(room, 'bob', { type: 'lobby', ready: true });
+    expectRoomError(() => run(room, 'alice', { type: 'start' }), 'scenario_locked');
+    expectRoomError(
+      () => run(room, 'alice', { type: 'start', entitlements: ['remove_ads'] }),
+      'scenario_locked',
+    );
+    const started = run(room, 'alice', { type: 'start', entitlements: ['mode_historical'] });
+    expect(started.match!.scenarioId).toBe('convertibilidad');
+    expect(started.match!.seats.every((seat) => seat.career.office === 'civilian')).toBe(true);
+    expect(roomView(started, 'bob', new Set(), now).scenarioId).toBe('convertibilidad');
+  });
+
+  it('keeps players off the slot an era draws its own party over', () => {
+    let room = lobbyOf('alice', 'bob');
+    expect(room.members[0]!.party).toBe('libertarios');
+    room = run(room, 'alice', { type: 'lobby', scenarioId: 'malvinas_1982' });
+    const parties = room.members.map((member) => member.party);
+    expect(parties).not.toContain('libertarios');
+    expect(new Set(parties).size).toBe(parties.length);
+    expectRoomError(() => run(room, 'bob', { type: 'lobby', party: 'libertarios' }), 'party_unavailable');
+    const joined = run(room, 'carol', { type: 'join', name: 'carol' });
+    expect(joined.members.at(-1)!.party).not.toBe('libertarios');
+    const forced = {
+      ...room,
+      members: room.members.map((m, i) =>
+        i ? { ...m, ready: true } : { ...m, party: 'libertarios' as const },
+      ),
+    };
+    expectRoomError(
+      () => run(forced, 'alice', { type: 'start', entitlements: ['full_access'] }),
+      'party_unavailable',
+    );
+    room = run(room, 'bob', { type: 'lobby', ready: true, home: HOME });
+    expect(run(room, 'alice', { type: 'start', entitlements: ['full_access'] }).match!.scenarioId).toBe(
+      'malvinas_1982',
+    );
+  });
+});
+
 class FakeSocket {
   sent: unknown[] = [];
   readyState = 1;
@@ -630,6 +766,66 @@ describe('conquest room routes', () => {
     expect(answered.status).toBe(409);
     const body = (await forwarded.at(-1)!.json()) as { userId: string; command: RoomCommand };
     expect(body).toEqual({ userId: 'host', command: { type: 'event', choice: 1 } });
+  });
+
+  async function grant(userId: string, entitlement: string) {
+    const created = new Date().toISOString();
+    await env.DB.prepare(
+      `insert or ignore into "user" (id, name, email, emailVerified, createdAt, updatedAt, isAnonymous)
+       values (?1, 'Test', ?2, 0, ?3, ?3, 0)`,
+    )
+      .bind(userId, `${userId}@example.test`, created)
+      .run();
+    await env.DB.prepare('insert into user_entitlements (id, user_id, entitlement) values (?1, ?2, ?3)')
+      .bind(crypto.randomUUID(), userId, entitlement)
+      .run();
+  }
+
+  it('checks the host entitlement from D1 before picking and on start', async () => {
+    const { code } = (await (await post('', 'host', { name: 'Ana' })).json()) as RoomView;
+    await post(`/${code}/join`, 'guest', { name: 'Beto' });
+    await post(`/${code}/lobby`, 'guest', { ready: true, home: HOME });
+    expect((await post(`/${code}/lobby`, 'host', { scenarioId: 'atlantida' })).status).toBe(400);
+    const locked = await post(`/${code}/lobby`, 'host', { scenarioId: 'convertibilidad' });
+    expect(locked.status).toBe(403);
+    expect(await locked.json()).toMatchObject({ error: 'scenario_locked' });
+    await grant('host', 'mode_historical');
+    const picked = await post(`/${code}/lobby`, 'host', { scenarioId: 'convertibilidad' });
+    expect(((await picked.json()) as RoomView).scenarioId).toBe('convertibilidad');
+    await post(`/${code}/lobby`, 'guest', { ready: true });
+    const started = await post(`/${code}/start`, 'host', { entitlements: ['spoofed'] });
+    expect(started.status).toBe(200);
+    expect(((await started.json()) as RoomView).match!.scenarioId).toBe('convertibilidad');
+    const body = (await forwarded.at(-1)!.json()) as { command: RoomCommand };
+    expect(body.command).toEqual({ type: 'start', entitlements: ['mode_historical'] });
+  });
+
+  it('refuses a scenario start once the host lost the entitlement', async () => {
+    const { code } = (await (await post('', 'host', { name: 'Ana' })).json()) as RoomView;
+    await post(`/${code}/join`, 'guest', { name: 'Beto' });
+    await grant('host', 'full_access');
+    await post(`/${code}/lobby`, 'host', { scenarioId: 'corralito_2001' });
+    await post(`/${code}/lobby`, 'guest', { ready: true, home: HOME });
+    await env.DB.prepare('delete from user_entitlements where user_id = ?1').bind('host').run();
+    const started = await post(`/${code}/start`, 'host', {});
+    expect(started.status).toBe(403);
+    expect(await started.json()).toMatchObject({ error: 'scenario_locked' });
+  });
+
+  it('routes presidential answers with the session user and refuses non-presidents', async () => {
+    const { code } = (await (await post('', 'host', { name: 'Ana' })).json()) as RoomView;
+    await post(`/${code}/join`, 'guest', { name: 'Beto' });
+    await post(`/${code}/lobby`, 'guest', { ready: true, home: HOME });
+    await post(`/${code}/start`, 'host', {});
+    expect((await post(`/${code}/presidential`, 'host', { decision: { choice: 'x' } })).status).toBe(400);
+    const answered = await post(`/${code}/presidential`, 'guest', {
+      decision: { choice: 0 },
+      userId: 'host',
+    });
+    expect(answered.status).toBe(422);
+    expect(await answered.json()).toMatchObject({ error: 'presidential:no_presidency' });
+    const body = (await forwarded.at(-1)!.json()) as { userId: string; command: RoomCommand };
+    expect(body).toEqual({ userId: 'guest', command: { type: 'presidential', decision: { choice: 0 } } });
   });
 
   it('rate limits room creation per user', async () => {

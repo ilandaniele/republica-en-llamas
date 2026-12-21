@@ -6,7 +6,9 @@ import type {
   ConquestMatchError,
   ConquestRoomView,
   ConquestState,
+  EventCard,
   PlayerParty,
+  PresidentialDecision,
 } from '@republica/game-engine';
 import { errorText, officeName, partyName, provinceName } from '../labels.js';
 import type { Translate } from '../labels.js';
@@ -40,12 +42,28 @@ export function planActionLabel(t: Translate, action: ConquestMatchAction, game:
   }
 }
 
-/** Server codes: `plan:` and `event:` reuse the solo game's explanations, the rest are room errors. */
+/**
+ * Server codes: `plan:` and `event:` reuse the solo game's explanations, `presidential:` has its own,
+ * the rest are room errors. i18next reads `:` as a namespace, so scoped keys use `_`.
+ */
 export function roomErrorText(t: Translate, code: string, game: ConquestState | null): string {
   const [scope, reason] = code.split(':');
   if ((scope === 'plan' || scope === 'event') && reason && game)
     return errorText(t, reason as ConquestMatchError, game);
-  return t(`conquest.online.error.${code}`, { defaultValue: t('conquest.online.error.generic') });
+  const key = reason ? `${scope}_${reason}` : code;
+  return t(`conquest.online.error.${key}`, { defaultValue: t('conquest.online.error.generic') });
+}
+
+/** How an answer to a classic presidential card reads: the option's text or what happens to the bill. */
+export function presidentialDecisionLabel(
+  t: Translate,
+  card: EventCard,
+  decision: PresidentialDecision,
+): string {
+  if ('choice' in decision) return t(card.choices[decision.choice]?.textKey ?? '');
+  return t(
+    decision.congress === 'vote' ? 'conquest.presidency.sendToCongress' : 'conquest.presidency.withdraw',
+  );
 }
 
 /** War rooms give each player the army of their home province, so homes must differ. */

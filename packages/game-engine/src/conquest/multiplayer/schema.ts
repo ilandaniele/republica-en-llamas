@@ -1,7 +1,7 @@
 import { AI_PARTIES, CONQUEST_PROVINCE_IDS, PLAYER_PARTY_COLORS } from '../constants.js';
 import type { AiPartyId } from '../constants.js';
 import { MAX_PARTY_NAME } from '../rules.js';
-import type { PlayerParty } from '../types.js';
+import type { PlayerParty, PresidentialDecision } from '../types.js';
 import { MATCH_ACTIONS_PER_ROUND } from './constants.js';
 import type { ConquestMatchAction, EventChoice } from './types.js';
 
@@ -63,6 +63,18 @@ export function parseConquestPlan(value: unknown): ConquestMatchAction[] | null 
 
 export function parseEventChoice(value: unknown): EventChoice | null {
   return value === 0 || value === 1 ? value : null;
+}
+
+/** Classic cards have a handful of options; anything larger is not a real answer. */
+const MAX_PRESIDENTIAL_CHOICE = 9;
+
+/** Rebuilds an untrusted answer to a classic card: `{ choice }` or `{ congress }`, never both. */
+export function parsePresidentialDecision(value: unknown): PresidentialDecision | null {
+  if (!isRecord(value) || ('choice' in value && 'congress' in value)) return null;
+  const { choice, congress } = value;
+  if (Number.isInteger(choice) && (choice as number) >= 0 && (choice as number) <= MAX_PRESIDENTIAL_CHOICE)
+    return { choice: choice as number };
+  return congress === 'vote' || congress === 'withdraw' ? { congress } : null;
 }
 
 /** Collapses spacing and drops control or invisible characters; React escapes the rest on render. */

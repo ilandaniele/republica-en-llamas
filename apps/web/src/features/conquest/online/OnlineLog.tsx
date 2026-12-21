@@ -38,6 +38,8 @@ function entryText(t: Translate, entry: ConquestMatchLogEntry, room: ConquestRoo
       };
       return t(entry.won ? 'conquest.online.log.won' : 'conquest.online.log.lost', values);
     }
+    case 'ousted':
+      return t('conquest.online.log.ousted', { name, headline: t(`gameover.${entry.reason}.headline`) });
     case 'skipped':
       return t('conquest.online.log.skipped', { name, reason: errorText(t, entry.error, game) });
     case 'event':

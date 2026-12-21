@@ -1,11 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { MATCH_AFK_ROUNDS, armyTroops } from '@republica/game-engine';
-import type {
-  ConquestMatch,
-  ConquestRoomMember,
-  ConquestRoomView,
-  ConquestSeat,
-} from '@republica/game-engine';
+import type { ConquestRoomMember, ConquestRoomView, ConquestSeat } from '@republica/game-engine';
 import { officeName } from '../labels.js';
 import type { Translate } from '../labels.js';
 import { identityColor } from './onlineLabels.js';
@@ -21,13 +16,19 @@ function seatState(seat: ConquestSeat, member: ConquestRoomMember): SeatState {
   return seat.idleRounds >= MATCH_AFK_ROUNDS ? 'away' : 'thinking';
 }
 
-function seatMeta(t: Translate, match: ConquestMatch, seat: ConquestSeat): string {
+function seatMeta(t: Translate, room: ConquestRoomView, seat: ConquestSeat): string {
+  const match = room.match!;
   const role =
     seat.career.status === 'resistance'
       ? t('conquest.online.status.resistance')
       : officeName(t, seat.career.office);
-  if (!match.war) return role;
-  return `${role} · ${t('conquest.online.troops', { count: armyTroops(match, seat.id) })}`;
+  const nation = room.nations[seat.id];
+  const parts = [
+    role,
+    ...(nation ? [t('conquest.online.approval', { approval: nation.approval })] : []),
+    ...(match.war ? [t('conquest.online.troops', { count: armyTroops(match, seat.id) })] : []),
+  ];
+  return parts.join(' · ');
 }
 
 /** Every player at a glance: party colour, office or army, points and whether their turn is in. */
@@ -55,7 +56,7 @@ export function SeatList({ room }: { room: ConquestRoomView }) {
                 {member.name}{' '}
                 {seat.id === room.you && <span className="conquest-muted">{t('conquest.online.you')}</span>}
               </span>
-              <span className="online-member-meta">{seatMeta(t, match, seat)}</span>
+              <span className="online-member-meta">{seatMeta(t, room, seat)}</span>
               <span className="online-member-score tabular-nums">
                 {t('conquest.online.points', { points: seat.score })}
               </span>

@@ -5,6 +5,8 @@ import type {
   ConquestRoomStatus,
   EventChoice,
   PlayerParty,
+  PresidentialDecision,
+  ScenarioId,
 } from '@republica/game-engine';
 
 export type RoomStatus = ConquestRoomStatus;
@@ -29,6 +31,8 @@ export interface RoomRecord {
   /** Host options; missing in rooms stored before war and events came online. */
   warMode?: boolean;
   events?: boolean;
+  /** Historical start picked by the host; missing means the free career of today. */
+  scenarioId?: ScenarioId | null;
   status: RoomStatus;
   members: RoomMember[];
   match: ConquestMatch | null;
@@ -36,6 +40,8 @@ export interface RoomRecord {
   submitted: string[];
   /** Answers to this round's event cards, by seat. */
   choices?: Record<string, EventChoice>;
+  /** Answers to this round's classic presidential cards, by seat. */
+  decisions?: Record<string, PresidentialDecision>;
   deadline: number | null;
   updatedAt: number;
 }
@@ -52,11 +58,14 @@ export type RoomCommand =
       founded?: PlayerParty | null;
       warMode?: boolean;
       events?: boolean;
+      scenarioId?: ScenarioId | null;
     }
-  | { type: 'start' }
+  /** `entitlements` are the host's, read from D1 by the Worker; never taken from the request body. */
+  | { type: 'start'; entitlements?: readonly string[] }
   | { type: 'plan'; actions: ConquestMatchAction[] }
   | { type: 'end_turn'; actions?: ConquestMatchAction[] }
   | { type: 'event'; choice: EventChoice }
+  | { type: 'presidential'; decision: PresidentialDecision }
   | { type: 'get' };
 
 export interface RoomClock {

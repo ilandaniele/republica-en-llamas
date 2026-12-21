@@ -1,15 +1,17 @@
 import { useMemo, useState } from 'react';
-import { MATCH_ACTIONS_PER_ROUND, commandedBy, seatView } from '@republica/game-engine';
+import { MATCH_ACTIONS_PER_ROUND, commandedBy, holdsPresidency, seatView } from '@republica/game-engine';
 import type { ConquestRoomView } from '@republica/game-engine';
 import { BackLink } from '../BackLink.js';
 import { ConquestHud } from '../ConquestHud.js';
 import { MapLegend } from '../MapLegend.js';
 import { ConquestMap } from '../map/ConquestMap.js';
+import { PresidencyStrip } from '../presidency/PresidencyStrip.js';
 import { LeaveRoomButton } from './LeaveRoomButton.js';
 import { OnlineEnd } from './OnlineEnd.js';
 import { OnlineEvent } from './OnlineEvent.js';
 import { OnlineLog } from './OnlineLog.js';
 import { OnlineNotice } from './OnlineNotice.js';
+import { OnlinePresidency } from './OnlinePresidency.js';
 import { armyColors } from './onlineLabels.js';
 import { PlanPanel } from './PlanPanel.js';
 import { SeatList } from './SeatList.js';
@@ -34,6 +36,7 @@ export function OnlineGame({ room }: { room: ConquestRoomView }) {
       </div>
       <OnlineNotice game={game} />
       <ConquestHud game={game} />
+      {game.presidency && holdsPresidency(game) && <PresidencyStrip game={game.presidency.game} />}
       <div className="conquest-layout">
         <div className="conquest-map-column">
           <ConquestMap
@@ -47,6 +50,7 @@ export function OnlineGame({ room }: { room: ConquestRoomView }) {
         </div>
         <div className="conquest-side">
           <OnlineEvent key={match.turn} room={room} />
+          <OnlinePresidency key={`presidency-${match.turn}`} room={room} />
           <PlanPanel room={room} game={game} selected={selected} commanded={commanded} />
           <SeatList room={room} />
           <OnlineLog room={room} game={game} />
