@@ -10,19 +10,22 @@ const STARTS: readonly ConquestStart[] = ['civilian', 'president'];
 
 interface ScenarioPickerProps {
   scenarioId: ScenarioId | null;
-  startAs: ConquestStart;
   isLocked: (id: ScenarioId) => boolean;
   onScenario: (id: ScenarioId | null) => void;
-  onStartAs: (start: ConquestStart) => void;
+  /** Online rooms always start as civilians, so they leave the start choice out. */
+  startAs?: ConquestStart;
+  onStartAs?: (start: ConquestStart) => void;
+  disabled?: boolean;
 }
 
-/** Free career or a classic-mode scenario, and whether to start as a civilian or its president. */
+/** Free career or a classic-mode scenario, and (solo) whether to start as a civilian or its president. */
 export function ScenarioPicker({
   scenarioId,
   startAs,
   isLocked,
   onScenario,
   onStartAs,
+  disabled = false,
 }: ScenarioPickerProps) {
   const { t } = useTranslation();
   const hint = scenarioId
@@ -38,6 +41,7 @@ export function ScenarioPicker({
         <select
           id="conquest-scenario"
           value={scenarioId ?? FREE}
+          disabled={disabled}
           aria-describedby="conquest-scenario-hint"
           onChange={(event) =>
             onScenario(event.target.value === FREE ? null : (event.target.value as ScenarioId))
@@ -61,7 +65,7 @@ export function ScenarioPicker({
           {hint}
         </p>
       </div>
-      {scenarioId && (
+      {scenarioId && onStartAs && (
         <fieldset className="conquest-start-as">
           <legend>{t('conquest.setup.startAs')}</legend>
           {STARTS.map((start) => (

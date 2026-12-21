@@ -9,6 +9,7 @@
 import { HISTORICAL_SCENARIOS } from './constants.js';
 import { PRESIDENT_IDS, canonicalPresident, isPresidentId } from './presidents.js';
 import type { RunConfig } from './run.js';
+import type { ScenarioId } from './types.js';
 
 const FREE_PRESIDENTS = ['milei', 'massa', 'kicillof'];
 const PAID_PRESIDENTS = PRESIDENT_IDS.filter((id) => !FREE_PRESIDENTS.includes(id));
@@ -108,6 +109,11 @@ export function canPlayPresident(id: string | undefined, entitlements: readonly 
   return isFree(id) || owns(entitlements, 'presidents_pack');
 }
 
+/** Historical scenarios, in the classic mode or as a Conquest start, need their entitlement. */
+export function canPlayScenario(id: ScenarioId, entitlements: readonly string[]): boolean {
+  return owns(entitlements, HISTORICAL_SCENARIOS[id].entitlementRequired);
+}
+
 export function canStartRun(
   config: Pick<RunConfig, 'presidentId' | 'crisisExpress' | 'scenarioId'>,
   entitlements: readonly string[],
@@ -115,7 +121,7 @@ export function canStartRun(
   return (
     canPlayPresident(config.presidentId, entitlements) &&
     (!config.crisisExpress || owns(entitlements, 'mode_crisis_express')) &&
-    (!config.scenarioId || owns(entitlements, HISTORICAL_SCENARIOS[config.scenarioId].entitlementRequired))
+    (!config.scenarioId || canPlayScenario(config.scenarioId, entitlements))
   );
 }
 

@@ -225,6 +225,14 @@
   flex: none;
 }
 
+/* Starting era sits above the toggles, split off like a section of its own. */
+.online-scenario {
+  display: grid;
+  gap: 8px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--cq-line);
+}
+
 .online-rule {
   font-size: 0.9rem;
   color: var(--cq-muted);

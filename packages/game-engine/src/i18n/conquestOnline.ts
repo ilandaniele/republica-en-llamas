@@ -128,6 +128,21 @@ export const CONQUEST_ONLINE_ES: Record<string, string> = {
   'conquest.error.seat_inactive': 'Ya no estás en carrera.',
   'conquest.error.too_many_actions': 'Ya usaste tus acciones del turno.',
   'conquest.error.bad_action': 'Esa acción no existe en el modo online.',
+  'conquest.online.scenario': 'Época de inicio',
+  'conquest.online.scenarioHint':
+    'Todos arrancan como civiles: en una sala nadie empieza como el presidente histórico. Ganar la presidencia trae las cartas presidenciales clásicas.',
+  'conquest.online.scenarioPicked': 'Época: {{label}}',
+  'conquest.online.approval': 'aprobación {{approval}}%',
+  'conquest.online.presidency.title': 'Carta presidencial',
+  'conquest.online.presidency.default': 'Sin respuesta se elige: {{choice}}',
+  'conquest.online.presidency.chosen': 'Respondiste: {{choice}}',
+  'conquest.online.presidency.private':
+    'Solo vos ves tus cartas y números nacionales; los demás ven aprobación e inflación.',
+  'conquest.online.log.ousted': '{{name}} perdió la presidencia: {{headline}}',
+  'conquest.online.error.scenario_locked': 'Ese escenario no está desbloqueado en la cuenta del anfitrión.',
+  'conquest.online.error.party_unavailable': 'Ese partido no existe en la época elegida.',
+  'conquest.online.error.presidential_no_presidency': 'No tenés carta presidencial este turno.',
+  'conquest.online.error.presidential_bad_decision': 'Esa respuesta no vale para esta carta.',
 };
 
 export const CONQUEST_ONLINE_EN: Record<string, string> = {
@@ -259,4 +274,19 @@ export const CONQUEST_ONLINE_EN: Record<string, string> = {
   'conquest.error.seat_inactive': 'You are out of the race.',
   'conquest.error.too_many_actions': 'You used all your actions this turn.',
   'conquest.error.bad_action': 'That action does not exist online.',
+  'conquest.online.scenario': 'Starting era',
+  'conquest.online.scenarioHint':
+    'Everyone starts as a civilian: in a room nobody starts as the historical president. Winning the presidency brings the classic presidential cards.',
+  'conquest.online.scenarioPicked': 'Era: {{label}}',
+  'conquest.online.approval': 'approval {{approval}}%',
+  'conquest.online.presidency.title': 'Presidential card',
+  'conquest.online.presidency.default': 'With no answer: {{choice}}',
+  'conquest.online.presidency.chosen': 'You answered: {{choice}}',
+  'conquest.online.presidency.private':
+    'Only you see your cards and national figures; others see approval and inflation.',
+  'conquest.online.log.ousted': '{{name}} lost the presidency: {{headline}}',
+  'conquest.online.error.scenario_locked': "That scenario is not unlocked on the host's account.",
+  'conquest.online.error.party_unavailable': 'That party does not exist in the chosen era.',
+  'conquest.online.error.presidential_no_presidency': 'You have no presidential card this turn.',
+  'conquest.online.error.presidential_bad_decision': 'That answer does not fit this card.',
 };

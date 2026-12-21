@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { AI_PARTIES, CONQUEST_PROVINCE_IDS } from '@republica/game-engine';
+import { AI_PARTIES, CONQUEST_PROVINCE_IDS, scenarioDrawnParties } from '@republica/game-engine';
 import type { AiPartyId, ConquestRoomMember, ConquestRoomView } from '@republica/game-engine';
 import { useTransientValue } from '../../../hooks/useTransientValue.js';
 import { BackLink } from '../BackLink.js';
@@ -77,7 +77,8 @@ function MySettings({ room, me }: { room: ConquestRoomView; me: ConquestRoomMemb
   const operate = useOnlineStore((s) => s.operate);
   const busy = useOnlineStore((s) => s.busy);
   const taken = new Set(room.members.filter((member) => member !== me).map((member) => member.party));
-  const parties = AI_PARTIES.filter((party) => !taken.has(party));
+  const drawn = scenarioDrawnParties(room.scenarioId);
+  const parties = AI_PARTIES.filter((party) => !taken.has(party) && !drawn.includes(party));
   const update = (body: LobbyUpdate) => void operate({ op: 'lobby', body });
   return (
     <fieldset className="online-card online-settings" disabled={busy}>

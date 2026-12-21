@@ -1,5 +1,10 @@
 import { create } from 'zustand';
-import type { ConquestMatchAction, ConquestRoomView, EventChoice } from '@republica/game-engine';
+import type {
+  ConquestMatchAction,
+  ConquestRoomView,
+  EventChoice,
+  PresidentialDecision,
+} from '@republica/game-engine';
 import { ApiError } from '../../../lib/api.js';
 import { browserStorage } from '../../../lib/browserStorage.js';
 import { createRoom, getRoom, joinRoom, roomErrorCode, sendRoomOperation } from './onlineApi.js';
@@ -23,6 +28,8 @@ interface OnlineStore {
   setPlan: (actions: ConquestMatchAction[]) => void;
   /** Answers this round's event card; it can change until the turn is sent. */
   chooseEvent: (choice: EventChoice) => void;
+  /** Answers this round's classic presidential card; it can change until the turn is sent. */
+  decidePresidential: (decision: PresidentialDecision) => void;
   endTurn: () => void;
   leave: () => Promise<void>;
   /** Leaves the screen but keeps the room saved, so coming back reconnects. */
@@ -129,6 +136,11 @@ export const useOnlineStore = create<OnlineStore>((set, get) => {
       const room = get().room;
       if (room) set({ room: { ...room, choice } });
       sendInGame({ type: 'event', choice }, { op: 'event', body: { choice } });
+    },
+    decidePresidential: (decision) => {
+      const room = get().room;
+      if (room) set({ room: { ...room, decision } });
+      sendInGame({ type: 'presidential', decision }, { op: 'presidential', body: { decision } });
     },
     endTurn: () => sendTurn('end_turn', get().room?.plan ?? []),
     leave: async () => {

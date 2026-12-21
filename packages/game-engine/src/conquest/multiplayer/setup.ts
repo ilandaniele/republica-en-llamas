@@ -1,5 +1,8 @@
+import type { ScenarioId } from '../../types.js';
 import { clamp } from '../../utils.js';
 import { AI_PARTIES, COSTS } from '../constants.js';
+import type { AiPartyId } from '../constants.js';
+import { CONQUEST_SCENARIOS } from '../scenarios.js';
 import { createConquestGame, isConquestProvince } from '../setup.js';
 import { shiftSupport } from '../support.js';
 import { MATCH_MAX_SEATS, MATCH_MIN_SEATS, MATCH_TURN_LIMITS } from './constants.js';
@@ -12,8 +15,18 @@ function assertUnique(values: readonly string[], message: string): void {
   if (new Set(values).size !== values.length) throw new Error(message);
 }
 
+/** Party slots a scenario draws an era party over (the 1982 junta); no seat can play them. */
+export function scenarioDrawnParties(scenarioId: ScenarioId | null | undefined): AiPartyId[] {
+  if (!scenarioId) return [];
+  return Object.keys(CONQUEST_SCENARIOS[scenarioId].customParties ?? {}) as AiPartyId[];
+}
+
 function assertSeats(options: ConquestMatchOptions): void {
   const { seats } = options;
+  if (options.scenarioId !== undefined && !Object.hasOwn(CONQUEST_SCENARIOS, options.scenarioId))
+    throw new Error(`Unknown scenario: ${String(options.scenarioId)}`);
+  const drawn = scenarioDrawnParties(options.scenarioId);
+  if (seats.some((seat) => drawn.includes(seat.party))) throw new Error('Party unavailable in this scenario');
   if (seats.length < MATCH_MIN_SEATS || seats.length > MATCH_MAX_SEATS)
     throw new Error(`A match needs ${MATCH_MIN_SEATS}-${MATCH_MAX_SEATS} seats`);
   assertUnique(
@@ -81,7 +94,10 @@ function newSeat(seed: number, options: ConquestSeatOptions): ConquestSeat {
   };
 }
 
-/** Shared world from the solo setup; every seat starts as a civilian member of its lobby party. */
+/**
+ * Shared world from the solo setup, optionally painted with a historical scenario; every seat starts
+ * as a civilian member of its lobby party (a scenario's sitting president is never a player online).
+ */
 export function createConquestMatch(seed: number, options: ConquestMatchOptions): ConquestMatch {
   assertSeats(options);
   const seats = options.seats.map((seat) => newSeat(seed, seat));
@@ -89,6 +105,7 @@ export function createConquestMatch(seed: number, options: ConquestMatchOptions)
     playerName: '',
     home: options.seats[0]!.home,
     turnLimit: matchTurnLimit(options.turnLimit),
+    ...(options.scenarioId && { scenarioId: options.scenarioId }),
   });
   const match: ConquestMatch = {
     version: 1,
@@ -104,6 +121,7 @@ export function createConquestMatch(seed: number, options: ConquestMatchOptions)
     winners: [],
     war: null,
     events: options.events ?? false,
+    ...(options.scenarioId && { scenarioId: options.scenarioId }),
   };
   const founded = seats.filter((seat) => seat.founded).reduce(foundParty, match);
   return options.warMode ? startingArmies(founded) : founded;

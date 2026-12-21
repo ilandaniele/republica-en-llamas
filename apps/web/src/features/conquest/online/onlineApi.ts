@@ -1,4 +1,11 @@
-import type { ConquestMatchAction, ConquestRoomView, EventChoice, PlayerParty } from '@republica/game-engine';
+import type {
+  ConquestMatchAction,
+  ConquestRoomView,
+  EventChoice,
+  PlayerParty,
+  PresidentialDecision,
+  ScenarioId,
+} from '@republica/game-engine';
 import { ApiError, apiGet, apiSend } from '../../../lib/api.js';
 import { ensureSession } from '../../../lib/runTicket.js';
 
@@ -67,9 +74,11 @@ export type RoomOperation =
         founded?: PlayerParty | null;
         warMode?: boolean;
         events?: boolean;
+        scenarioId?: ScenarioId | null;
       };
     }
   | { op: 'event'; body: { choice: EventChoice } }
+  | { op: 'presidential'; body: { decision: PresidentialDecision } }
   | { op: 'actions'; body: { actions: ConquestMatchAction[] } }
   | { op: 'end-turn'; body: { actions: ConquestMatchAction[] } };
 
