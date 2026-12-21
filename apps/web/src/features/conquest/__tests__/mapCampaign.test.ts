@@ -55,6 +55,7 @@ describe('3D campaign map layers', () => {
     const spots = harborSpots();
     expect(spots).toHaveLength(7);
     for (const { position } of spots) expect(position.y).toBe(0);
+    expect(spots.filter(({ quay }) => quay).length).toBeGreaterThanOrEqual(3);
   });
 
   it('stands every windmill and oil pump on land', () => {

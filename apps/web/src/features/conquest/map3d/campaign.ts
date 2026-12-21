@@ -185,13 +185,18 @@ function anchorage(port: Point): Point | null {
   return null;
 }
 
-/** World positions of ships moored off each port, at sea level, facing away from the coast. */
-export function harborSpots(): { position: Vector3; heading: number }[] {
+/**
+ * Ships moored off each port, at sea level and facing away from the coast, plus the quay on land
+ * where the port's crane stands (null when the port point itself falls in the water).
+ */
+export function harborSpots(): { position: Vector3; heading: number; quay: Vector3 | null }[] {
   return PORTS.flatMap((port) => {
     const spot = anchorage(port);
     if (!spot) return [];
     const [x, z] = toWorld(...spot);
-    const [cx, cz] = toWorld(...project(...port));
-    return [{ position: new Vector3(x, 0, z), heading: Math.atan2(x - cx, z - cz) }];
+    const [px, py] = project(...port);
+    const [cx, cz] = toWorld(px, py);
+    const quay = landAt(getTerrain(), px, py) ? new Vector3(cx, terrainY(px, py), cz) : null;
+    return [{ position: new Vector3(x, 0, z), heading: Math.atan2(x - cx, z - cz), quay }];
   });
 }

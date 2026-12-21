@@ -17,6 +17,8 @@ const MODEL_NAMES = [
   'infantry',
   'obelisk',
   'windmill',
+  'windmill_rotor',
+  'crane',
   'oil_pump',
   'cannon',
   'barricade',

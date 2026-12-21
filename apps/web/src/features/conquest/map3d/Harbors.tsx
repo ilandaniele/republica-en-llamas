@@ -1,15 +1,21 @@
-import { useMemo } from 'react';
+import { useMemo, useRef } from 'react';
+import { useFrame } from '@react-three/fiber';
 import { BoxGeometry, ConeGeometry, MeshStandardMaterial } from 'three';
+import type { Group } from 'three';
 import { harborSpots } from './campaign.js';
 import { useMapModels } from './models.js';
 import { useDisposable } from './resources.js';
 
 const SHIP_SCALE = 2.6;
+const CRANE_SCALE = 1.8;
+const BOB_HEIGHT = 0.006;
+const ROLL = 0.05;
 
-/** A merchant ship moored off each Atlantic port: hull, deck house and a white sail. */
-export function Harbors() {
+/** A ship moored off each Atlantic port, gently rolling on the swell, and a crane on its quay. */
+export function Harbors({ reducedMotion }: { reducedMotion: boolean }) {
   const models = useMapModels();
   const spots = useMemo(() => harborSpots(), []);
+  const ships = useRef<(Group | null)[]>([]);
   const hull = useDisposable(useMemo(() => new BoxGeometry(0.05, 0.03, 0.14).translate(0, 0.012, 0), []));
   const sail = useDisposable(
     useMemo(() => new ConeGeometry(0.035, 0.12, 3).scale(1, 1, 0.25).translate(0, 0.09, 0), []),
@@ -20,22 +26,47 @@ export function Harbors() {
   const canvas = useDisposable(
     useMemo(() => new MeshStandardMaterial({ color: '#efe8d6', roughness: 0.9, flatShading: true }), []),
   );
+
+  useFrame(({ clock }) => {
+    if (reducedMotion) return;
+    ships.current.forEach((ship, index) => {
+      if (!ship) return;
+      const time = clock.elapsedTime + index * 1.7;
+      ship.position.y = Math.sin(time * 1.3) * BOB_HEIGHT;
+      ship.rotation.z = Math.sin(time * 0.9) * ROLL;
+    });
+  });
+
   return (
     <group raycast={() => null}>
-      {spots.map(({ position, heading }, index) => (
-        <group key={index} position={position} rotation={[0, heading, 0]} scale={SHIP_SCALE}>
-          {models ? (
+      {spots.map(({ position, heading, quay }, index) => (
+        <group key={index}>
+          <group position={position} rotation={[0, heading, 0]} scale={SHIP_SCALE}>
+            <group ref={(ship) => void (ships.current[index] = ship)}>
+              {models ? (
+                <mesh
+                  geometry={models.geometry.ship}
+                  material={models.material}
+                  scale={0.75}
+                  raycast={() => null}
+                />
+              ) : (
+                <>
+                  <mesh geometry={hull} material={wood} raycast={() => null} />
+                  <mesh geometry={sail} material={canvas} raycast={() => null} />
+                </>
+              )}
+            </group>
+          </group>
+          {models && quay && (
             <mesh
-              geometry={models.geometry.ship}
+              geometry={models.geometry.crane}
               material={models.material}
-              scale={0.75}
+              position={quay}
+              rotation={[0, heading + Math.PI, 0]}
+              scale={CRANE_SCALE}
               raycast={() => null}
             />
-          ) : (
-            <>
-              <mesh geometry={hull} material={wood} raycast={() => null} />
-              <mesh geometry={sail} material={canvas} raycast={() => null} />
-            </>
           )}
         </group>
       ))}
