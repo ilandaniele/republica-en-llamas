@@ -11,6 +11,8 @@ import { withRelief } from './relief.js';
 import { CapitalMarker } from './CapitalMarker.js';
 import { TroopMarkers } from './TroopMarkers.js';
 import { Town } from './Town.js';
+import { Turmoil } from './Turmoil.js';
+import { inTurmoil } from './campaign.js';
 import { useDisposable } from './resources.js';
 import type { MapResources } from './resources.js';
 
@@ -138,6 +140,7 @@ export function ProvinceBlock(props: ProvinceBlockProps) {
       ) : (
         <Town id={id} size={size} color={color} resources={resources} />
       )}
+      {inTurmoil(province) && <Turmoil id={id} reducedMotion={reducedMotion} />}
       {warMode && (
         <TroopMarkers
           province={province}

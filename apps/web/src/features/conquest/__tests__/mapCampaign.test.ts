@@ -1,7 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import { CAPITAL, CONQUEST_PROVINCE_IDS } from '@republica/game-engine';
 import { getTerrain, landAt } from '../map/terrain.js';
-import { MAX_TREES, cityPoint, roadPaths, treeDensity, treeSpots } from '../map3d/campaign.js';
+import type { ConquestProvince } from '@republica/game-engine';
+import {
+  MAX_TREES,
+  TURMOIL_UNREST,
+  cityPoint,
+  inTurmoil,
+  roadPaths,
+  treeDensity,
+  treeSpots,
+} from '../map3d/campaign.js';
 
 describe('3D campaign map layers', () => {
   it('places every provincial capital town on land', () => {
@@ -30,5 +39,13 @@ describe('3D campaign map layers', () => {
     expect(spots.length).toBeLessThanOrEqual(MAX_TREES);
     const southern = spots.filter(([, y]) => y > 500).length;
     expect(southern).toBeGreaterThan(50);
+  });
+
+  it('burns provinces held by irregular forces or near revolt', () => {
+    const calm = { force: 'state', unrest: TURMOIL_UNREST - 1 } as ConquestProvince;
+    expect(inTurmoil(calm)).toBe(false);
+    expect(inTurmoil({ ...calm, unrest: TURMOIL_UNREST })).toBe(true);
+    expect(inTurmoil({ ...calm, force: 'rebels' })).toBe(true);
+    expect(inTurmoil({ ...calm, force: 'foreign' })).toBe(true);
   });
 });

@@ -631,3 +631,5 @@ La revisión visual real en navegador y los servicios publicados siguen pendient
 - `map3d/campaign.ts`: provincial capital coordinates, land-only roads between `CONQUEST_ADJACENCY` neighbours, biome `treeDensity` and evenly thinned `treeSpots` (cap 1400).
 - `Town.tsx` (houses scale with province weight, keep with the governing party's banner, inside the lifting province group; CABA keeps the Obelisco), `Forests.tsx` (one instanced mesh), `Roads.tsx` (dashed dirt roads), army banner in `TroopMarkers.tsx`. Test `mapCampaign.test.ts`.
 - Verified: 1982 played locally as Galtieri with a local `full_access` test account (local D1 only); 10 turns played on the Android emulator against production (real taps, 60 fps).
+- Turmoil: `map3d/Turmoil.tsx` draws a fire with drifting smoke beside the capital of every province held by rebels, invaders or the resistance, or with unrest >= `TURMOIL_UNREST` (65, `inTurmoil` in `campaign.ts`). Smoke drifts only when motion is allowed.
+- Scenario coverage checked: all 14 `ScenarioId`s (1975 to 2024) are in `CONQUEST_SCENARIOS`; the `Record<ScenarioId, …>` type enforces it.

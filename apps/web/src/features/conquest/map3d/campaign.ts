@@ -1,5 +1,6 @@
 import { Vector3 } from 'three';
 import { CAPITAL, CONQUEST_ADJACENCY } from '@republica/game-engine';
+import type { ConquestProvince } from '@republica/game-engine';
 import { project, unproject } from '../map/geography.js';
 import type { Point } from '../map/rings.js';
 import { TERRAIN_BOUNDS, getTerrain, landAt, sampleElevation } from '../map/terrain.js';
@@ -114,4 +115,11 @@ export function treeSpots(): Point[] {
     { length: Math.min(MAX_TREES, spots.length) },
     (_, index) => spots[Math.floor(index * stride)]!,
   );
+}
+
+export const TURMOIL_UNREST = 65;
+
+/** True when the province burns: held by rebels, invaders or the resistance, or close to revolt. */
+export function inTurmoil(province: ConquestProvince): boolean {
+  return province.force !== 'state' || province.unrest >= TURMOIL_UNREST;
 }
