@@ -55,6 +55,7 @@ function Neighbours({ relief }: { relief: ReliefUniforms }) {
           }),
           relief,
           0.8,
+          0.85,
         ),
       [relief],
     ),
