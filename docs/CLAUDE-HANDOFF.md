@@ -613,3 +613,9 @@ STRIX quedó excluido por el usuario: no ejecutarlo. No repetir el escaneo costo
 - `docs/buenas-practicas-2026-11-08.md`: auditoría previa; algunas cifras son antecedentes y quedan superadas por este cierre.
 
 La revisión visual real en navegador y los servicios publicados siguen pendientes (nginx/contenedor ya no existen tras la migración a Cloudflare). No describirlos como probados por los tests jsdom ni por las mediciones de loopback.
+
+## 2026-12-21 — Production checks after PR #148/#149
+
+- Online e2e against production (guest accounts, owner-approved): 21/21 checks pass, including a guest host blocked from a paid scenario (403 `scenario_locked`), unknown scenario 400, PvP battle, private event cards (a new civilian card `union_assembly` was drawn).
+- Android emulator (Chrome, against production): realistic 3D map mounts at once, longest main-thread task 0.3 s, ~52 fps; real touch pinch and rotate work over the terrain.
+- Not exercised in production: the online presidential card (needs a seat to win the presidency in-match); covered by engine and api tests only. Physical phone still untested.
