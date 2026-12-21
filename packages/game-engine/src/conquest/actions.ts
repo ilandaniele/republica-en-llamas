@@ -11,7 +11,7 @@ import { resolveConquestEvent } from './events.js';
 import { resolvePresidentialDecision } from './presidency.js';
 import { conquestActionError } from './rules.js';
 import { rollBetween, shiftSupport, stepRng, withProvince } from './support.js';
-import { advanceTroops, commandedProvinces, settleResistance } from './war.js';
+import { advanceTroops, commandedProvinces, declareCivilWar, settleResistance } from './war.js';
 import type { ConquestAction, ConquestPlayer, ConquestState } from './types.js';
 
 function updatePlayer(state: ConquestState, update: Partial<ConquestPlayer>): ConquestState {
@@ -92,6 +92,8 @@ function applyWarAction(state: ConquestState, action: ConquestAction): ConquestS
     }
     case 'move_troops':
       return advanceTroops(state, action.from, action.to, action.amount);
+    case 'civil_war':
+      return declareCivilWar(state);
     default:
       return applyCareerAction(state, action);
   }

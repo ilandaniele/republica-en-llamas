@@ -25,7 +25,14 @@ export {
   syncPresidency,
 } from './presidency.js';
 export type { PresidencyFeedback } from './presidency.js';
-export { commandedProvinces, playerForce, resolveBattle, startResistance } from './war.js';
+export {
+  civilWarStrongholds,
+  commandedProvinces,
+  playerForce,
+  resolveBattle,
+  startResistance,
+  troopCommandLimit,
+} from './war.js';
 export { stepRng } from './support.js';
 export {
   AI_PARTIES,

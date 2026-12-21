@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
+import { troopCommandLimit } from '@republica/game-engine';
 import type { ConquestAction, ConquestProvince, ConquestState } from '@republica/game-engine';
 import { provinceName } from './labels.js';
 
@@ -18,7 +19,7 @@ export function MoveTroops({
 }) {
   const { t } = useTranslation();
   const [target, setTarget] = useState(province.adjacent[0]!);
-  const available = Math.max(1, province.troops - 1);
+  const available = Math.max(1, Math.min(province.troops - 1, troopCommandLimit(game)));
   const [amount, setAmount] = useState<number | null>(null);
   const safeAmount = Math.min(amount ?? available, available);
   return (

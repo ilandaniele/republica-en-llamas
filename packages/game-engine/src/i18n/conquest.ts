@@ -148,6 +148,8 @@ export const CONQUEST_ES: Record<string, string> = {
   'conquest.error.bad_amount': 'Dejá al menos una tropa de guarnición.',
   'conquest.error.no_presidency': 'No hay una decisión presidencial pendiente.',
   'conquest.error.bad_decision': 'Esa respuesta no vale para esta carta.',
+  'conquest.error.no_stronghold': 'Tu partido no gobierna ninguna provincia que pueda alzarse.',
+  'conquest.action.civilWar': 'Declarar guerra civil ({{count}} prov.)',
 
   'conquest.event.choose': 'Elegí una respuesta',
   'conquest.event.survived': 'Sobreviviste al atentado. Tu custodia quedó debilitada.',
@@ -271,6 +273,7 @@ export const CONQUEST_ES: Record<string, string> = {
   'conquest.log.event': 'Turno {{turn}}: {{title}}.',
   'conquest.log.uprising': 'Turno {{turn}}: perdiste la presidencia por un levantamiento.',
   'conquest.log.restored': 'Turno {{turn}}: recuperaste la Capital y la presidencia.',
+  'conquest.log.civil_war': 'Turno {{turn}}: tu partido partió el país. Tomá la Capital para gobernar.',
   'conquest.log.assassinated': 'Turno {{turn}}: fuiste asesinado.',
   'conquest.log.ousted': 'Turno {{turn}}: te sacaron de la presidencia. {{headline}}',
 
@@ -448,6 +451,8 @@ export const CONQUEST_EN: Record<string, string> = {
   'conquest.error.bad_amount': 'Leave at least one troop as garrison.',
   'conquest.error.no_presidency': 'No presidential decision is waiting.',
   'conquest.error.bad_decision': 'That answer does not fit this card.',
+  'conquest.error.no_stronghold': 'Your party governs no province that could rise.',
+  'conquest.action.civilWar': 'Declare civil war ({{count}} prov.)',
 
   'conquest.event.choose': 'Choose a response',
   'conquest.event.survived': 'You survived the attack. Your protection is weakened.',
@@ -569,6 +574,7 @@ export const CONQUEST_EN: Record<string, string> = {
   'conquest.log.event': 'Turn {{turn}}: {{title}}.',
   'conquest.log.uprising': 'Turn {{turn}}: you lost the presidency to an uprising.',
   'conquest.log.restored': 'Turn {{turn}}: you retook the capital and the presidency.',
+  'conquest.log.civil_war': 'Turn {{turn}}: your party split the country. Take the capital to rule.',
   'conquest.log.assassinated': 'Turn {{turn}}: you were assassinated.',
   'conquest.log.ousted': 'Turn {{turn}}: you were forced out of the presidency. {{headline}}',
 
