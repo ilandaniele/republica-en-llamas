@@ -82,7 +82,7 @@ export function ActionBar({ game }: { game: ConquestState }) {
         type="button"
         className="conquest-button conquest-end-turn"
         data-tone="primary"
-        disabled={!!game.pendingEvent || game.isOver}
+        disabled={!!game.pendingEvent || !!game.presidency?.cardId || game.isOver}
         onClick={endTurn}
       >
         {t('conquest.action.endTurn')}

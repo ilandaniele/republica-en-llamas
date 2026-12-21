@@ -2,6 +2,14 @@
 
 Leer primero `CLAUDE.md`, después este archivo y `security_best_practices_report.md`.
 
+## 2026-12-20 — Conquista: presidencia con cartas clásicas y mazo de base
+
+- Engine `conquest/presidency.ts`: al ser presidente (`syncPresidency`, tras las elecciones) `ConquestState.presidency = { game, cardId, since }` con un `GameState` clásico (`initGame('normal', seed)` sembrado desde el RNG de conquista); se borra al dejar el cargo. Cada turno se saca una carta clásica (`drawNextCard`, misma data y pipeline `resolveTurn`/`endTurn`). Acción `presidential_decision` (`{ choice }` o leyes `{ congress: 'vote' | 'withdraw' }`, Congreso con decisiones por defecto; no gasta acciones). `endConquestTurn` exige carta respondida, avanza el turno nacional y: aprobación mueve el apoyo del partido en todas las provincias (`(aprobación−50)/12`, ±3), aprobación ≥ 55 suma +4 a `turnPoints`; game over clásico = destitución (`log kind 'ousted'` con la razón, civil, −6 apoyo, −10 renombre); `assassinated` clásico mata al jugador; `term_complete` solo cierra el gobierno.
+- Mazo de base: 8 cartas nuevas (`student_march`, `union_assembly`, `club_board`, `radio_interview`, `soup_kitchen`, `viral_clip`, `council_gossip`, `folk_festival`, `GRASSROOTS_CARD_IDS`) con peso 1,4 (civil) a 0,15 (presidente); i18n es/en. También salen online (mismo `drawConquestEvent`). Cambia las tiradas de partidas guardadas.
+- Web: `EventCardComponent` + `CardParticles` movidos a `components/event-card/` (el consejo de gabinete pasa como prop `advice` desde `CardArea`). `features/conquest/presidency/`: `PresidencyStrip` (aprobación, inflación, paz social, mercados, reservas, bancas, efecto por turno) y `PresidentialCardModal` (carta clásica; leyes con Mandar al Congreso / Retirar). Fin de turno deshabilitado con carta pendiente; crónica muestra la destitución con el titular `gameover.<razón>.headline`.
+- Online: no aplicado (requiere comando nuevo en `ConquestRoom`, redactar el `GameState`, que incluye seed, y política de IA). Queda solo en el modo solo.
+- Verificado: lint 0 errores, type-check engine + web, engine 465 tests (`conquestPresidency.test.ts`), web 981 (`PresidencyScreen.test.tsx`). Probado en navegador (vite dev del worktree) en desktop y 375 px: tira, carta, confirmación, bono +4. Pendiente: escenas `cri_*`/`law_*` sin swap de presidente pueden mostrar arte con presidentes reales; carreras presidenciales muy largas podrían llegar a debate/elección clásica (turno 36-40) sin UI dedicada.
+
 ## 2026-12-19 — Production verification of Conquest online and 3D (owner-approved)
 
 - Production (`republica-en-llamas.ilandaniele.workers.dev`), with owner permission to create guest accounts: scripted 2-player online match with war mode on; leaving player handed to AI (`ai:true`), armies kept, match advanced to turn 5, seed hidden (0).

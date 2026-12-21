@@ -3,7 +3,8 @@ import { isDebateCard, type GameState } from '@republica/game-engine';
 import { useGameStore } from '../../../stores/gameStore.js';
 import { trackCongressSession } from '../../../lib/analytics.js';
 import { CongressSession } from '../CongressSession.js';
-import { EventCardComponent } from '../EventCardComponent.js';
+import { EventCardComponent } from '../../../components/event-card/EventCardComponent.js';
+import { CabinetAdvice } from '../event-card/CabinetAdvice.js';
 import { DebateCard } from '../debate/DebateCard.js';
 import { ElectionCard } from '../debate/ElectionCard.js';
 
@@ -61,6 +62,7 @@ export function CardArea({ gameState }: { gameState: GameState }) {
             disabled={isAnimating}
             presidentId={presidentId}
             gameState={gameState}
+            advice={<CabinetAdvice card={currentCard} />}
           />
         ) : null}
       </AnimatePresence>

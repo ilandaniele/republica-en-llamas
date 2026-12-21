@@ -1,4 +1,5 @@
 import React, { useCallback, useRef } from 'react';
+import type { ReactNode } from 'react';
 import { useTransientValue } from '../../hooks/useTransientValue.js';
 import { m } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
@@ -6,13 +7,12 @@ import { gsap } from 'gsap';
 import { useGSAP } from '@gsap/react';
 import type { EventCard, GameState } from '@republica/game-engine';
 import { getSafestChoiceIndex, PARTIES } from '@republica/game-engine';
-import { CharacterPortrait } from '../../components/illustrations/characters/CharacterPortrait.js';
-import { EventCharacterBadge } from '../../components/illustrations/characters/EventCharacterBadge.js';
-import { EventIllustration } from '../../components/illustrations/EventIllustration.js';
-import { CardParticles } from './event-card/CardParticles.js';
-import { CabinetAdvice } from './event-card/CabinetAdvice.js';
-import { PixelPortrait } from '../../components/illustrations/PixelPortrait.js';
-import type { PortraitId } from '../../components/illustrations/PixelPortrait.js';
+import { CharacterPortrait } from '../illustrations/characters/CharacterPortrait.js';
+import { EventCharacterBadge } from '../illustrations/characters/EventCharacterBadge.js';
+import { EventIllustration } from '../illustrations/EventIllustration.js';
+import { CardParticles } from './CardParticles.js';
+import { PixelPortrait } from '../illustrations/PixelPortrait.js';
+import type { PortraitId } from '../illustrations/PixelPortrait.js';
 import { prefersReducedMotion } from '../../lib/reducedMotion.js';
 
 gsap.registerPlugin(useGSAP);
@@ -44,6 +44,8 @@ interface Props {
   contextPrefix?: string | null;
   presidentId?: string;
   gameState?: GameState | null;
+  /** Shown between the description and the choices, e.g. the cabinet's advice. */
+  advice?: ReactNode;
 }
 
 interface CategoryStyle {
@@ -108,6 +110,7 @@ export function EventCardComponent({
   contextPrefix,
   presidentId = 'ingeniero',
   gameState,
+  advice,
 }: Props) {
   const { t } = useTranslation();
   const style = CATEGORY_STYLES[card.category] ?? CATEGORY_STYLES['crisis']!;
@@ -282,7 +285,7 @@ export function EventCardComponent({
       <div className="event-content">
         <p className="event-description">{t(card.bodyKey)}</p>
 
-        <CabinetAdvice card={card} />
+        {advice}
 
         <div className="event-choices grid grid-cols-1 gap-2 md:grid-cols-2">
           {Array.from({ length: 4 }).map((_, index) => {
