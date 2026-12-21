@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { getTerrain } from './terrain.js';
+import { unproject } from './geography.js';
+import { getTerrain, TERRAIN_BOUNDS } from './terrain.js';
 import type { Terrain } from './terrain.js';
 
 type Rgb = readonly [number, number, number];
@@ -10,6 +11,15 @@ const SEA_COAST: Rgb = [44, 92, 122];
 const SHADOW: Rgb = [4, 10, 18];
 const LIGHT: Rgb = [255, 244, 222];
 const SNOW: Rgb = [244, 248, 255];
+const BIOME = {
+  forest: [40, 104, 52],
+  pampa: [118, 152, 70],
+  monte: [176, 128, 78],
+  puna: [168, 120, 80],
+  steppe: [196, 172, 116],
+  andeanForest: [52, 98, 64],
+} as const satisfies Record<string, Rgb>;
+const BIOME_ALPHA = 0.3;
 
 const smoothstep = (edge0: number, edge1: number, x: number) => {
   const t = Math.min(1, Math.max(0, (x - edge0) / (edge1 - edge0)));
@@ -37,16 +47,45 @@ export function seaPixels({ land, coast }: Terrain): Uint8ClampedArray<ArrayBuff
   return pixels;
 }
 
-/** Translucent hillshade and snow laid over the party colours: shadows darken, sunlit slopes warm up. */
-export function reliefPixels({ land, shade, elevation }: Terrain): Uint8ClampedArray<ArrayBuffer> {
+/** Natural vegetation of the region: Chaco and Misiones forest, Pampa grass, Cuyo scrub, Puna and Patagonian steppe. */
+export function biomeColor(lon: number, lat: number, elevation: number): Rgb {
+  const north = smoothstep(-33, -29, lat);
+  const east = smoothstep(-65, -61, lon);
+  const lowland = mix(BIOME.monte, mix(BIOME.pampa, BIOME.forest, north), east);
+  const south = smoothstep(-37, -41, lat);
+  const andeanForest = smoothstep(-70.6, -71.6, lon) * south;
+  const patagonia = mix(BIOME.steppe, BIOME.andeanForest, andeanForest);
+  return mix(mix(lowland, patagonia, south), BIOME.puna, smoothstep(2200, 3400, elevation) * (1 - south));
+}
+
+function over(base: Rgb, baseAlpha: number, top: Rgb, topAlpha: number): [Rgb, number] {
+  const alpha = topAlpha + baseAlpha * (1 - topAlpha);
+  if (alpha === 0) return [base, 0];
+  const weight = topAlpha / alpha;
+  return [mix(base, top, weight), alpha];
+}
+
+/** Translucent biome tint, hillshade and snow laid over the party colours: the land reads as a physical atlas. */
+export function reliefPixels({ cols, land, shade, elevation }: Terrain): Uint8ClampedArray<ArrayBuffer> {
   const pixels = new Uint8ClampedArray(land.length * 4);
+  const step = TERRAIN_BOUNDS.width / cols;
   for (let i = 0; i < land.length; i++) {
     if (!land[i]) continue;
     const s = shade[i]!;
-    const snow = smoothstep(3800, 5600, elevation[i]!) * 0.5;
-    if (s < 0) write(pixels, i, SHADOW, Math.min(0.62, -s * 1.25));
-    else if (snow > 0) write(pixels, i, SNOW, Math.min(0.75, snow + s));
-    else write(pixels, i, LIGHT, Math.min(0.32, s * 1.5));
+    const e = elevation[i]!;
+    const [lon, lat] = unproject(
+      TERRAIN_BOUNDS.x + ((i % cols) + 0.5) * step,
+      TERRAIN_BOUNDS.y + (Math.floor(i / cols) + 0.5) * step,
+    );
+    const snow = smoothstep(3800, 5600, e) * 0.5;
+    const [top, topAlpha]: [Rgb, number] =
+      s < 0
+        ? [SHADOW, Math.min(0.62, -s * 1.25)]
+        : snow > 0
+          ? [SNOW, Math.min(0.75, snow + s)]
+          : [LIGHT, Math.min(0.32, s * 1.5)];
+    const [color, alpha] = over(biomeColor(lon, lat, e), BIOME_ALPHA, top, topAlpha);
+    write(pixels, i, color, alpha);
   }
   return pixels;
 }

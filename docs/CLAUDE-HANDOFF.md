@@ -619,3 +619,8 @@ La revisión visual real en navegador y los servicios publicados siguen pendient
 - Online e2e against production (guest accounts, owner-approved): 21/21 checks pass, including a guest host blocked from a paid scenario (403 `scenario_locked`), unknown scenario 400, PvP battle, private event cards (a new civilian card `union_assembly` was drawn).
 - Android emulator (Chrome, against production): realistic 3D map mounts at once, longest main-thread task 0.3 s, ~52 fps; real touch pinch and rotate work over the terrain.
 - Online presidential card exercised in production (2 guest seats, bots via `planSeatAi`, room `turnLimit: 40`): a seat reached presidente at round 24 (cards `eco_005`, `arg_004` on two runs). Verified: only the president gets the card, the national game reaches the client with `seed` 0, the rival sees neither card nor national game, a non-president answer gets 4xx, the answer is queued and applied at round resolution (card stays visible until then, like events), the national turn advances +1 per round and the next card is dealt. Physical phone still untested.
+
+## 2026-12-21 — 2D map biome tint
+
+- `map/terrainImages.ts` `biomeColor(lon, lat, elevation)` tints the relief layer by region (Chaco/Misiones forest, Pampa grass, Cuyo scrub, Puna, Patagonian steppe, Andean forest) at 30% under the hillshade, over party colours and neighbours. Test in `mapTerrain.test.ts`.
+- 1982 sensible keep-office stays at 86%: vote share, unrest, event bias and president renown do not move it (no election happens in the simulated window; only the classic Malvinas approval does). Fixing it means retuning classic Malvinas; left as is.

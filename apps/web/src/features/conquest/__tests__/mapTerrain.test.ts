@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { elevationAt } from '../map/elevation.js';
 import { NEIGHBOURS, RIVERS, project, unproject } from '../map/geography.js';
 import { LAND_ARGENTINA, LAND_NEIGHBOUR, getTerrain, sampleElevation } from '../map/terrain.js';
-import { reliefPixels, seaPixels } from '../map/terrainImages.js';
+import { biomeColor, reliefPixels, seaPixels } from '../map/terrainImages.js';
 import { MAP_PROVINCES } from '../palette.js';
 
 const cellAt = (lon: number, lat: number) => {
@@ -49,6 +49,18 @@ describe('conquest map terrain', () => {
     expect(sea[open * 4 + 3]).toBe(255);
     const peak = cellAt(-70.1, -32.6).i;
     expect(relief[peak * 4 + 3]).toBeGreaterThan(0);
+  });
+
+  it('tints the land by region: green north-east forest and Pampa, dry Cuyo, pale Patagonian steppe', () => {
+    const greenness = ([r, g]: readonly number[]) => g! - r!;
+    const misiones = biomeColor(-54.5, -27, 300);
+    const pampa = biomeColor(-60, -35, 50);
+    const cuyo = biomeColor(-68, -32, 900);
+    const patagonia = biomeColor(-68, -45, 500);
+    expect(greenness(misiones)).toBeGreaterThan(greenness(pampa));
+    expect(greenness(pampa)).toBeGreaterThan(0);
+    expect(greenness(cuyo)).toBeLessThan(0);
+    expect(patagonia[0]).toBeGreaterThan(pampa[0]);
   });
 
   it('traces neighbours and rivers inside the terrain raster', () => {
