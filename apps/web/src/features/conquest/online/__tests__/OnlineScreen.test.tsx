@@ -1,7 +1,13 @@
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { createConquestMatch } from '@republica/game-engine';
+import {
+  createConquestMatch,
+  presidencySummaries,
+  redactMatchFor,
+  resolveConquestRound,
+  seatPresidentialCard,
+} from '@republica/game-engine';
 import type { ConquestRoomView } from '@republica/game-engine';
 import { ApiError } from '../../../../lib/api.js';
 import { initI18n } from '../../../../lib/i18n.js';
@@ -10,6 +16,12 @@ import OnlineScreen from '../OnlineScreen.js';
 import { ONLINE_ROOM_KEY, useOnlineStore } from '../onlineStore.js';
 
 vi.mock('../../../../lib/runTicket.js', () => ({ ensureSession: vi.fn(async () => true) }));
+vi.mock('@gsap/react', () => ({ useGSAP: vi.fn() }));
+
+const entitlements = vi.hoisted(() => ({ owned: [] as string[] }));
+vi.mock('../../../../hooks/useEntitlements.js', () => ({
+  useEntitlements: () => ({ hasEntitlement: (id: string) => entitlements.owned.includes(id) }),
+}));
 
 const CODE = 'ABCDEFGH23';
 
@@ -78,9 +90,13 @@ function lobbyView(overrides: Partial<ConquestRoomView> = {}): ConquestRoomView 
     ],
     warMode: false,
     events: false,
+    scenarioId: null,
     match: null,
     plan: [],
     choice: null,
+    presidentialCard: null,
+    decision: null,
+    nations: {},
     deadline: null,
     now: Date.now(),
     ...overrides,
@@ -114,6 +130,26 @@ function warView(overrides: Partial<ConquestRoomView> = {}): ConquestRoomView {
   return playingView({ warMode: true, events: true, match: { ...match, seed: 0 }, ...overrides });
 }
 
+/** Ana (s1) governs the country: her view carries her classic card and a seedless government. */
+function presidentView(you = 's1'): ConquestRoomView {
+  const match = createConquestMatch(9, {
+    seats: [
+      { id: 's1', name: 'Ana', home: '50', party: 'pj' },
+      { id: 's2', name: 'Beto', home: '70', party: 'ucr' },
+    ],
+  });
+  const seats = match.seats.map((seat) =>
+    seat.id === 's1' ? { ...seat, career: { ...seat.career, office: 'presidente' as const } } : seat,
+  );
+  const governed = resolveConquestRound({ ...match, seats }, { s1: [], s2: [] });
+  return playingView({
+    you,
+    match: redactMatchFor(governed, you),
+    presidentialCard: seatPresidentialCard(governed, you),
+    nations: presidencySummaries(governed),
+  });
+}
+
 const fetchMock = vi.fn();
 
 function reply(body: unknown, status = 200) {
@@ -144,6 +180,7 @@ async function enterRoom(room: ConquestRoomView) {
 }
 
 beforeEach(async () => {
+  entitlements.owned = [];
   localStorage.clear();
   localStorage.setItem('language', 'es');
   await initI18n();
@@ -389,5 +426,72 @@ describe('online war and events', () => {
     const beto = screen.getAllByText('Beto').at(-1)!.closest('li')!;
     expect(within(beto).getByText('IA')).toBeInTheDocument();
     expect(screen.getByText(/Beto no jugó 2 rondas; la IA lo reemplaza/)).toBeInTheDocument();
+  });
+});
+
+describe('online scenarios and presidency', () => {
+  it('lets the host pick an era, with locked scenarios shown locked', async () => {
+    show(lobbyView());
+    mount();
+    const picker = screen.getByLabelText('Punto de partida') as HTMLSelectElement;
+    const convertibilidad = within(picker).getByRole('option', { name: /La Convertibilidad/ });
+    expect(convertibilidad).toBeDisabled();
+    expect(screen.getByText(/Todos arrancan como civiles/)).toBeInTheDocument();
+    expect(screen.queryByRole('radio')).not.toBeInTheDocument();
+    cleanup();
+    entitlements.owned = ['mode_historical'];
+    show(lobbyView());
+    mount();
+    reply(lobbyView({ scenarioId: 'convertibilidad' }));
+    await act(async () =>
+      fireEvent.change(screen.getByLabelText('Punto de partida'), { target: { value: 'convertibilidad' } }),
+    );
+    expect(JSON.parse(fetchMock.mock.calls[0]![1].body)).toEqual({ scenarioId: 'convertibilidad' });
+  });
+
+  it('shows guests the picked era read-only', () => {
+    show(lobbyView({ you: 's2', scenarioId: 'convertibilidad' }));
+    mount();
+    expect(screen.queryByLabelText('Punto de partida')).not.toBeInTheDocument();
+    expect(screen.getByText(/Época: 1991 · La Convertibilidad/)).toBeInTheDocument();
+  });
+
+  it('gives the president the national strip and the classic card, answered over the socket', async () => {
+    const view = presidentView();
+    const card = view.presidentialCard!;
+    const socket = await enterRoom(view);
+    expect(screen.getByRole('heading', { name: 'Gobierno nacional' })).toBeInTheDocument();
+    const dialog = screen.getByRole('dialog', card.isLaw ? undefined : { name: 'Decisión presidencial' });
+    expect(within(dialog).getByText(/Cierra en/)).toBeInTheDocument();
+    if (card.isLaw) {
+      fireEvent.click(within(dialog).getByRole('button', { name: 'Mandar al Congreso' }));
+      expect(JSON.parse(socket.sent.at(-1)!)).toEqual({
+        type: 'presidential',
+        decision: { congress: 'vote' },
+      });
+    } else {
+      fireEvent.click(within(dialog).getAllByRole('button')[0]!);
+      fireEvent.click(within(dialog).getByRole('button', { name: /CONFIRMAR TURNO/ }));
+      expect(JSON.parse(socket.sent.at(-1)!)).toMatchObject({ type: 'presidential' });
+    }
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(screen.getByText(/^Respondiste:/)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Cambiar respuesta' })).toBeInTheDocument();
+  });
+
+  it('can put the classic card off and shows the default answer', async () => {
+    await enterRoom(presidentView());
+    fireEvent.click(screen.getByRole('button', { name: 'Decidir después' }));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(screen.getByText(/^Sin respuesta se elige:/)).toBeInTheDocument();
+  });
+
+  it('shows rivals only the public approval of the president', async () => {
+    const view = presidentView('s2');
+    expect(view.match!.seats[0]!.presidency).toBeNull();
+    await enterRoom(view);
+    expect(screen.queryByRole('heading', { name: 'Gobierno nacional' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(screen.getByText(/aprobación \d+%/)).toBeInTheDocument();
   });
 });

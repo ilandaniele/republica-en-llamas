@@ -1,4 +1,5 @@
-import { requireUser } from '../context.js';
+import { canPlayScenario } from '@republica/game-engine';
+import { requireUser, userEntitlements } from '../context.js';
 import type { RouteContext } from '../context.js';
 import { ROOM_USER_HEADER } from '../conquest/ConquestRoom.js';
 import type { RoomCommandRequest } from '../conquest/ConquestRoom.js';
@@ -19,6 +20,7 @@ const OPERATIONS: Readonly<Record<string, RoomOperation>> = {
   actions: 'plan',
   'end-turn': 'end_turn',
   event: 'event',
+  presidential: 'presidential',
 };
 
 export function isConquestRoomPath(pathname: string): boolean {
@@ -66,6 +68,23 @@ function connectSocket(ctx: RouteContext, code: string, userId: string): Promise
   return roomStub(ctx, code).fetch('https://conquest-room/ws', { headers });
 }
 
+/**
+ * Scenario starts are paid: the host's entitlements come from D1 for the session user, both when a
+ * scenario is picked and again on start (the room re-checks them then).
+ */
+async function withEntitlements(
+  ctx: RouteContext,
+  userId: string,
+  command: RoomCommand,
+): Promise<RoomCommand> {
+  if (command.type === 'start')
+    return { ...command, entitlements: await userEntitlements(ctx.env.DB, userId) };
+  if (command.type !== 'lobby' || !command.scenarioId) return command;
+  if (!canPlayScenario(command.scenarioId, await userEntitlements(ctx.env.DB, userId)))
+    throw new RequestError(403, 'scenario_locked');
+  return command;
+}
+
 async function memberCommand(
   ctx: RouteContext,
   operation: RoomOperation,
@@ -76,7 +95,7 @@ async function memberCommand(
   const command = parseRoomCommand(operation, body);
   if (!command) throw new RequestError(400, 'Malformed command');
   await enforceUserRateLimit(ctx.env.DB, userId, operation === 'join' ? 'conquest-join' : 'conquest-command');
-  return command;
+  return withEntitlements(ctx, userId, command);
 }
 
 function routeOperation(method: string, action: string | undefined): RoomOperation | 'ws' | null {
@@ -86,7 +105,7 @@ function routeOperation(method: string, action: string | undefined): RoomOperati
 
 /**
  * /api/conquest/rooms: POST creates a room; /:code is GET (state), /:code/ws (socket) and
- * POST /:code/{join,leave,lobby,start,actions,end-turn,event}. The session user id is the only identity
+ * POST /:code/{join,leave,lobby,start,actions,end-turn,event,presidential}. The session user id is the only identity
  * passed to the room; membership and every game rule are checked inside it.
  */
 export async function conquestRooms(ctx: RouteContext): Promise<Response> {

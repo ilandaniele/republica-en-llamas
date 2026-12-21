@@ -50,6 +50,12 @@ Full phase log: `docs/security/hardening-2026-11-11.md`.
 
 Limit: this is a code and local-test review. It does not prove remote D1 has migrations 0001–0002 applied or that `ALLOWED_ORIGINS` is set in production.
 
+### 2026-12-21 — Conquest online: paid scenario starts and private presidency (code review, local tests)
+
+- Scenario starts in online rooms need `HISTORICAL_SCENARIOS[id].entitlementRequired` (`canPlayScenario`). The Worker (`routes/conquestRooms.ts` `withEntitlements`) reads the session user's rows from D1 (`userEntitlements`, `user_entitlements` filtered by `user_id`, covered by the `unique (user_id, entitlement)` index; no new migration) when the host picks a scenario (403 `scenario_locked`) and on every `start`, where it attaches them to the command; the Durable Object re-checks them against the room's scenario before creating the match. `parseRoomCommand('start')` drops any body fields, so clients cannot send entitlements; `start` and `lobby` are not accepted over the socket. Unknown ids are 400. Tests: `conquestRooms.test.ts` ("checks the host entitlement from D1…", "refuses a scenario start once the host lost the entitlement").
+- The president seat's classic `GameState` (seed, run id derived from it) is server-only: `redactMatchFor` sends the owner a seedless copy and every other seat `presidency: null` plus `nations` (approval, inflation, start turn). The owner's current card is computed server-side (`presidentialCard` in the view). Residual: an owner who logs the classic cards they draw over many turns could try to brute-force the 31-bit classic seed offline; it only helps predict their own cards.
+- New command `presidential` (HTTP `POST /:code/presidential` and socket), parsed from known fields only (`parsePresidentialDecision`), rate-limited like other room commands, 422 `presidential:no_presidency` for any seat that does not hold the presidency.
+
 ### Current status and open items
 
 - CSP enforced since 2026-11-11 (`apps/web/public/_headers`); confirmed on the deployed origin 2026-11-24 (`curl -I`). Session cookies are managed by Better Auth.

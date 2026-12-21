@@ -2,9 +2,11 @@ import {
   MATCH_TURN_LIMITS,
   isAiParty,
   isProvinceId,
+  isScenarioId,
   parseConquestPlan,
   parseEventChoice,
   parseFoundedParty,
+  parsePresidentialDecision,
 } from '@republica/game-engine';
 import type { PlayerParty } from '@republica/game-engine';
 import { isRecord } from '../http.js';
@@ -43,6 +45,9 @@ export function parseCreateRoom(body: unknown): CreateRoomOptions | null {
 
 const isOptionalBoolean = (value: unknown) => value === undefined || typeof value === 'boolean';
 
+/** `null` goes back to the free career of today. */
+const isOptionalScenario = (value: unknown) => value === undefined || value === null || isScenarioId(value);
+
 /** `undefined` keeps the founded party, `null` drops it; anything else must be a valid party. */
 function parseFounded(value: unknown): PlayerParty | null | undefined | false {
   if (value === undefined || value === null) return value;
@@ -50,24 +55,20 @@ function parseFounded(value: unknown): PlayerParty | null | undefined | false {
 }
 
 function parseLobby(body: Record<string, unknown>): RoomCommand | null {
-  const { party, home, ready, warMode, events } = body;
-  if ([party, home, ready, body.founded, warMode, events].every((value) => value === undefined)) return null;
+  const { party, home, ready, warMode, events, scenarioId } = body;
+  const fields = [party, home, ready, body.founded, warMode, events, scenarioId];
+  if (fields.every((value) => value === undefined)) return null;
   const founded = parseFounded(body.founded);
   const valid =
     (party === undefined || isAiParty(party)) &&
     (home === undefined || isProvinceId(home)) &&
+    isOptionalScenario(scenarioId) &&
     [ready, warMode, events].every(isOptionalBoolean) &&
     founded !== false;
   if (!valid) return null;
-  return {
-    type: 'lobby',
-    ...(party !== undefined && { party }),
-    ...(home !== undefined && { home }),
-    ...(ready !== undefined && { ready: ready as boolean }),
-    ...(founded !== undefined && { founded }),
-    ...(warMode !== undefined && { warMode: warMode as boolean }),
-    ...(events !== undefined && { events: events as boolean }),
-  };
+  const update = { party, home, ready, founded, warMode, events, scenarioId };
+  const given = Object.entries(update).filter(([, value]) => value !== undefined);
+  return { type: 'lobby', ...Object.fromEntries(given) } as RoomCommand;
 }
 
 function parseEndTurn(body: Record<string, unknown>): RoomCommand | null {
@@ -76,7 +77,8 @@ function parseEndTurn(body: Record<string, unknown>): RoomCommand | null {
   return actions ? { type: 'end_turn', actions } : null;
 }
 
-export type RoomOperation = 'join' | 'leave' | 'lobby' | 'start' | 'plan' | 'end_turn' | 'event' | 'get';
+export type RoomOperation =
+  'join' | 'leave' | 'lobby' | 'start' | 'plan' | 'end_turn' | 'event' | 'presidential' | 'get';
 
 /** Validates an untrusted request or socket body into a room command; the room code comes from the route. */
 export function parseRoomCommand(operation: RoomOperation, body: unknown): RoomCommand | null {
@@ -98,12 +100,18 @@ export function parseRoomCommand(operation: RoomOperation, body: unknown): RoomC
       const choice = parseEventChoice(body.choice);
       return choice === null ? null : { type: 'event', choice };
     }
+    case 'presidential': {
+      const decision = parsePresidentialDecision(body.decision);
+      return decision ? { type: 'presidential', decision } : null;
+    }
+    case 'start':
+      return { type: 'start' };
     default:
       return { type: operation };
   }
 }
 
-const SOCKET_OPERATIONS: readonly RoomOperation[] = ['plan', 'end_turn', 'event', 'get'];
+const SOCKET_OPERATIONS: readonly RoomOperation[] = ['plan', 'end_turn', 'event', 'presidential', 'get'];
 
 /** Socket messages carry `type`; only in-game commands are accepted there. */
 export function parseSocketCommand(raw: string): RoomCommand | null {

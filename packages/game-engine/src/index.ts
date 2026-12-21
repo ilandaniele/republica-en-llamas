@@ -94,6 +94,7 @@ export {
   isFree,
   entitlementsForFeature,
   canPlayPresident,
+  canPlayScenario,
   canStartRun,
 } from './entitlements.js';
 export { es } from './i18n/es.js';

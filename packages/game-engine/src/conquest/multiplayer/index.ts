@@ -1,4 +1,12 @@
-export { createConquestMatch, matchTurnLimit } from './setup.js';
+export { createConquestMatch, matchTurnLimit, scenarioDrawnParties } from './setup.js';
+export {
+  defaultPresidentialDecision,
+  planPresidentialDecisionAi,
+  presidencySummary,
+  seatPresidentialCard,
+  seatPresidentialError,
+} from './presidency.js';
+export { presidencySummaries, redactMatchFor } from './privacy.js';
 export { conquestPlanError, seatActionError } from './plan.js';
 export {
   finishMatchIfDone,
@@ -29,6 +37,7 @@ export {
   parseConquestPlan,
   parseEventChoice,
   parseFoundedParty,
+  parsePresidentialDecision,
 } from './schema.js';
 export * from './constants.js';
 export { MATCH_ACTION_TYPES, MATCH_WAR_ACTION_TYPES } from './types.js';

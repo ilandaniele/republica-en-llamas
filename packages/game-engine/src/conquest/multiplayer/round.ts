@@ -11,6 +11,7 @@ import {
 } from './constants.js';
 import { holdMatchElections } from './elections.js';
 import { applySeatAction } from './plan.js';
+import { resolveRoundPresidencies, runRoundNationalTurns, syncRoundPresidencies } from './presidency.js';
 import {
   absorbView,
   absorbWorld,
@@ -28,6 +29,7 @@ import type {
   ConquestMatch,
   ConquestMatchLogEntry,
   ConquestPlans,
+  ConquestPresidentialDecisions,
   ConquestSeat,
 } from './types.js';
 import { conqueredProvinces, runMatchHostiles, settleWar, toppleLostCapitals } from './war.js';
@@ -151,23 +153,26 @@ export function finishMatchIfDone(match: ConquestMatch): ConquestMatch {
 }
 
 /**
- * Closes a round: event answers (missing ones take the default), submitted plans in seeded order
- * (missing plans pass), office pay and wear, provincial drift, rebel and foreign forces and coups
- * in war rooms, elections every few turns, attacks, the final count at the turn limit, and the
- * next round's event cards.
+ * Closes a round: event and presidential answers (missing ones take the default), submitted plans
+ * in seeded order (missing plans pass), each president's national turn, office pay and wear,
+ * provincial drift, rebel and foreign forces and coups in war rooms, elections every few turns,
+ * attacks, the final count at the turn limit, national governments opening or closing, and the
+ * next round's event and presidential cards.
  */
 export function resolveConquestRound(
   match: ConquestMatch,
   plans: ConquestPlans,
   choices: ConquestEventChoices = {},
+  decisions: ConquestPresidentialDecisions = {},
 ): ConquestMatch {
   if (match.isOver) return match;
-  const answered = resolveRoundEvents(match, choices);
+  const answered = resolveRoundPresidencies(resolveRoundEvents(match, choices), decisions);
   let next = playPlans(answered, roundPlans(answered, plans));
-  next = driftWorld(payAndWear(trackIdle(next, plans)));
+  next = driftWorld(payAndWear(runRoundNationalTurns(trackIdle(next, plans))));
   next = { ...settleWar(toppleLostCapitals(runMatchHostiles(next))), turn: next.turn + 1 };
   if (isElectionTurn(next)) next = scoreHoldings(holdMatchElections(next));
-  return drawRoundEvents(finishMatchIfDone(settleWar(attackExposed(next))));
+  const settled = finishMatchIfDone(settleWar(attackExposed(next)));
+  return drawRoundEvents(syncRoundPresidencies(settled));
 }
 
 /**

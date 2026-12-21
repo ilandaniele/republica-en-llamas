@@ -1,11 +1,50 @@
 import { useTranslation } from 'react-i18next';
-import type { ConquestRoomView } from '@republica/game-engine';
+import { HISTORICAL_SCENARIOS, SCENARIO_CALENDARS } from '@republica/game-engine';
+import type { ConquestRoomView, ScenarioId } from '@republica/game-engine';
+import { useEntitlements } from '../../../hooks/useEntitlements.js';
+import { ScenarioPicker } from '../ScenarioPicker.js';
 import { homesClash } from './onlineLabels.js';
 import { useOnlineStore } from './onlineStore.js';
 
 type Rule = 'warMode' | 'events';
 
 const RULES: readonly Rule[] = ['warMode', 'events'];
+
+/**
+ * Starting era: the host picks it (locked scenarios show locked; the server checks the host's
+ * entitlement again), everyone else reads it. Rooms always start every player as a civilian.
+ */
+function RoomScenario({ room, isHost }: { room: ConquestRoomView; isHost: boolean }) {
+  const { t } = useTranslation();
+  const operate = useOnlineStore((s) => s.operate);
+  const busy = useOnlineStore((s) => s.busy);
+  const { hasEntitlement } = useEntitlements();
+  const isLocked = (id: ScenarioId) => !hasEntitlement(HISTORICAL_SCENARIOS[id].entitlementRequired);
+  const { scenarioId } = room;
+  const label = scenarioId
+    ? t('conquest.setup.scenarioOption', {
+        year: SCENARIO_CALENDARS[scenarioId].startYear,
+        label: t(HISTORICAL_SCENARIOS[scenarioId].labelKey),
+      })
+    : t('conquest.setup.free');
+  return (
+    <div className="online-scenario">
+      {isHost ? (
+        <ScenarioPicker
+          scenarioId={scenarioId}
+          isLocked={isLocked}
+          disabled={busy}
+          onScenario={(id) => void operate({ op: 'lobby', body: { scenarioId: id } })}
+        />
+      ) : (
+        <p className="online-rule" data-on={scenarioId !== null}>
+          {t('conquest.online.scenarioPicked', { label })}
+        </p>
+      )}
+      <p className="conquest-muted">{t('conquest.online.scenarioHint')}</p>
+    </div>
+  );
+}
 
 /** War mode and event cards: the host switches them, everyone else sees what was picked. */
 export function RoomRules({ room }: { room: ConquestRoomView }) {
@@ -18,6 +57,7 @@ export function RoomRules({ room }: { room: ConquestRoomView }) {
       <h2 id="online-rules-title" className="online-card-title">
         {t('conquest.online.rules')}
       </h2>
+      <RoomScenario room={room} isHost={isHost} />
       {RULES.map((rule) => {
         const id = `online-rule-${rule}`;
         const label = t(`conquest.online.${rule}`);

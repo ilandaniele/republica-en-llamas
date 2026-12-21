@@ -109,6 +109,16 @@ export const OFFICE_WEAR = 1;
 /** Minimum vote share for proportional seats; plurality offices use 0. */
 export const SEAT_THRESHOLD: Partial<Record<ConquestOffice, number>> = { concejal: 10, diputado: 18 };
 
+/** Election-day swing on the projected share; the national race is the least predictable. */
+export const ELECTION_SWING: Record<ConquestOffice, number> = {
+  civilian: 6,
+  concejal: 6,
+  intendente: 6,
+  diputado: 6,
+  gobernador: 6,
+  presidente: 10,
+};
+
 /** Security lost each turn from public exposure in office. */
 export const EXPOSURE: Record<ConquestOffice, number> = {
   civilian: 0,
@@ -128,7 +138,7 @@ export const CONQUEST_DEFAULTS = {
 } as const;
 
 /** A historical president starts known, funded and guarded, but must still win re-election. */
-export const SCENARIO_PRESIDENT_START = { funds: 60, renown: 75, security: 70 } as const;
+export const SCENARIO_PRESIDENT_START = { funds: 60, renown: 90, security: 70 } as const;
 
 export const COSTS = {
   foundParty: 30,

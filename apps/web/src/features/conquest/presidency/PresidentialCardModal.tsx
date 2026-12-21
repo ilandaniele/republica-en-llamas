@@ -1,9 +1,9 @@
 import { useState } from 'react';
+import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { EventCard, GameState, PresidentialDecision } from '@republica/game-engine';
 import { EventCardComponent } from '../../../components/event-card/EventCardComponent.js';
 import { Modal } from '../../../components/Modal.js';
-import { useConquestStore } from '../conquestStore.js';
 
 /** Conquest presidents have no classic portrait, so the card shows its own scene and no president strip. */
 const NO_PORTRAIT_PRESIDENT = 'conquest';
@@ -11,6 +11,11 @@ const NO_PORTRAIT_PRESIDENT = 'conquest';
 interface Props {
   card: EventCard;
   game: GameState;
+  onDecide: (decision: PresidentialDecision) => void;
+  /** Online: the round timer above the card and a way to put it off below. */
+  header?: ReactNode;
+  footer?: ReactNode;
+  onEscape?: () => void;
 }
 
 function LawDecision({
@@ -52,20 +57,20 @@ function LawDecision({
   );
 }
 
-/** The classic presidential card of this conquest turn, answered through the conquest store. */
-export function PresidentialCardModal({ card, game }: Props) {
+/** The classic presidential card of this conquest turn. */
+export function PresidentialCardModal({ card, game, onDecide: decide, header, footer, onEscape }: Props) {
   const { t } = useTranslation();
-  const act = useConquestStore((s) => s.act);
   const [selected, setSelected] = useState<number | null>(null);
-  const decide = (decision: PresidentialDecision) => act({ type: 'presidential_decision', decision });
   return (
     <div className="conquest-backdrop conquest-backdrop-scroll">
       <Modal
+        {...(onEscape && { onEscape })}
         className="conquest-presidential"
         {...(card.isLaw
           ? { 'aria-labelledby': 'conquest-presidential-title' }
           : { 'aria-label': t('conquest.presidency.cardLabel') })}
       >
+        {header}
         <p className="conquest-presidential-label">{t('conquest.presidency.cardLabel')}</p>
         {card.isLaw ? (
           <LawDecision card={card} onDecide={decide} />
@@ -79,6 +84,7 @@ export function PresidentialCardModal({ card, game }: Props) {
             gameState={game}
           />
         )}
+        {footer}
       </Modal>
     </div>
   );

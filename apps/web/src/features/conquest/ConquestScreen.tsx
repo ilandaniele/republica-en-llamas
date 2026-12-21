@@ -22,6 +22,7 @@ function ConquestGame() {
   const game = useConquestStore((s) => s.game)!;
   const selected = useConquestStore((s) => s.selected);
   const select = useConquestStore((s) => s.select);
+  const act = useConquestStore((s) => s.act);
   const nationalCard = useMemo(() => presidentialCard(game), [game]);
   return (
     <div className="conquest-screen">
@@ -48,7 +49,12 @@ function ConquestGame() {
       </div>
       {game.pendingEvent && !game.isOver && <EventCardModal game={game} />}
       {nationalCard && !game.pendingEvent && !game.isOver && (
-        <PresidentialCardModal key={nationalCard.id} card={nationalCard} game={game.presidency!.game} />
+        <PresidentialCardModal
+          key={nationalCard.id}
+          card={nationalCard}
+          game={game.presidency!.game}
+          onDecide={(decision) => act({ type: 'presidential_decision', decision })}
+        />
       )}
       {game.isOver && <ConquestEnd game={game} />}
     </div>

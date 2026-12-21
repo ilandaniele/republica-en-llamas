@@ -1,5 +1,6 @@
 import {
   AI_PARTIES,
+  ELECTION_SWING,
   NOMINATION_MARGIN,
   OFFICE_LADDER,
   RENOWN_REQUIRED,
@@ -80,7 +81,10 @@ export function projectElection(state: ConquestState, office: ConquestOffice): E
 export function contest(state: ConquestState, office: ConquestOffice): [ElectionOutcome, ConquestState] {
   const [rng, next] = stepRng(state);
   const projected = projectElection(state, office);
-  const share = Math.max(0, projected.share + rollBetween(rng, -6, 6));
+  const share = Math.max(
+    0,
+    projected.share + rollBetween(rng, -ELECTION_SWING[office], ELECTION_SWING[office]),
+  );
   const rival = projected.rival + rollBetween(rng, 2, 6);
   const threshold = SEAT_THRESHOLD[office];
   const won = threshold !== undefined ? share >= threshold : share > rival;
