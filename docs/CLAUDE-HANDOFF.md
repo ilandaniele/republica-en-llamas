@@ -633,3 +633,4 @@ La revisión visual real en navegador y los servicios publicados siguen pendient
 - Verified: 1982 played locally as Galtieri with a local `full_access` test account (local D1 only); 10 turns played on the Android emulator against production (real taps, 60 fps).
 - Turmoil: `map3d/Turmoil.tsx` draws a fire with drifting smoke beside the capital of every province held by rebels, invaders or the resistance, or with unrest >= `TURMOIL_UNREST` (65, `inTurmoil` in `campaign.ts`). Smoke drifts only when motion is allowed.
 - Scenario coverage checked: all 14 `ScenarioId`s (1975 to 2024) are in `CONQUEST_SCENARIOS`; the `Record<ScenarioId, …>` type enforces it.
+- Marching armies: each 3D war arc (`WarArcs.tsx`) sends a small soldier with a banner in the arrow's colour along the curve on a loop once drawn (hidden under reduced motion). Note: the hidden in-app browser pane throttles WebGL frames; verify 3D motion on the emulator or a visible pane.
