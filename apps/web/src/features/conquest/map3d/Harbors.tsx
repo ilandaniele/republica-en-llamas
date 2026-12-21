@@ -3,7 +3,7 @@ import { BoxGeometry, ConeGeometry, MeshStandardMaterial } from 'three';
 import { harborSpots } from './campaign.js';
 import { useDisposable } from './resources.js';
 
-const SHIP_SCALE = 1.6;
+const SHIP_SCALE = 2.6;
 
 /** A merchant ship moored off each Atlantic port: hull, deck house and a white sail. */
 export function Harbors() {
