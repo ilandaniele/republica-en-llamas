@@ -134,6 +134,37 @@ const PORTS: readonly Point[] = [
   [-69.2, -51.62],
   [-68.3, -54.8],
 ];
+/** Pampas windmills and oil fields (lon, lat): Vaca Muerta, Catriel, Malargüe and the San Jorge gulf. */
+const LANDMARKS: readonly { model: 'windmill' | 'oil_pump'; at: Point }[] = [
+  { model: 'windmill', at: [-61.2, -35.2] },
+  { model: 'windmill', at: [-62.9, -36.4] },
+  { model: 'windmill', at: [-60.1, -37.4] },
+  { model: 'windmill', at: [-62.3, -33.7] },
+  { model: 'windmill', at: [-64.6, -34.8] },
+  { model: 'windmill', at: [-59.3, -35.9] },
+  { model: 'windmill', at: [-63.6, -38.2] },
+  { model: 'oil_pump', at: [-69.0, -38.4] },
+  { model: 'oil_pump', at: [-68.6, -38.0] },
+  { model: 'oil_pump', at: [-67.8, -37.8] },
+  { model: 'oil_pump', at: [-69.6, -35.6] },
+  { model: 'oil_pump', at: [-68.0, -45.9] },
+  { model: 'oil_pump', at: [-68.9, -46.5] },
+];
+
+/** World positions of rural landmarks, on the terrain, each turned a little differently. */
+export function landmarkSpots(): {
+  model: 'windmill' | 'oil_pump';
+  point: Point;
+  position: Vector3;
+  turn: number;
+}[] {
+  return LANDMARKS.map(({ model, at }, index) => {
+    const [x, y] = project(...at);
+    const [wx, wz] = toWorld(x, y);
+    return { model, point: [x, y], position: new Vector3(wx, terrainY(x, y), wz), turn: index * 1.7 };
+  });
+}
+
 const PORT_SEARCH_RADIUS = 24;
 const PORT_OFFSHORE = 3;
 

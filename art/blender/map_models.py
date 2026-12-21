@@ -29,6 +29,20 @@ SKIN = (0.86, 0.68, 0.53, 1)
 HELMET = (0.24, 0.27, 0.22, 1)
 BOOTS = (0.12, 0.10, 0.09, 1)
 RIFLE = (0.22, 0.16, 0.10, 1)
+TINT = (0.92, 0.92, 0.92, 1)
+TINT_DARK = (0.55, 0.55, 0.55, 1)
+OBELISK = (0.94, 0.91, 0.84, 1)
+PAVING = (0.58, 0.58, 0.55, 1)
+GRASS = (0.30, 0.48, 0.24, 1)
+BROADLEAF = (0.26, 0.45, 0.18, 1)
+BROADLEAF_LIGHT = (0.38, 0.56, 0.22, 1)
+STEEL = (0.55, 0.58, 0.60, 1)
+WATER = (0.30, 0.48, 0.62, 1)
+PUMP = (0.15, 0.15, 0.16, 1)
+PUMP_HEAD = (0.86, 0.66, 0.14, 1)
+BRONZE = (0.30, 0.25, 0.17, 1)
+TIRE = (0.09, 0.09, 0.10, 1)
+PLANK = (0.48, 0.34, 0.20, 1)
 
 
 def reset():
@@ -52,7 +66,7 @@ def part(op, color, location=(0, 0, 0), rotation=(0, 0, 0), scale=(1, 1, 1), **k
 
 
 def box(color, size, location, rotation=(0, 0, 0)):
-    return part(bpy.ops.mesh.primitive_cube_add, color, location, rotation, tuple(s / 2 for s in size), size=1)
+    return part(bpy.ops.mesh.primitive_cube_add, color, location, rotation, tuple(size), size=1)
 
 
 def cone(color, radius, depth, location, vertices=6, radius2=0.0, rotation=(0, 0, 0), scale=(1, 1, 1)):
@@ -188,7 +202,95 @@ def soldier():
     export("soldier")
 
 
+def infantry():
+    """Troop pawn: light greys so the force colour tints it per instance."""
+    box(TINT_DARK, (0.03, 0.03, 0.04), (0, 0, 0.02))
+    box(TINT, (0.05, 0.034, 0.05), (0, 0, 0.065))
+    box(TINT, (0.056, 0.04, 0.05), (0, 0, 0.11))
+    sphere(SKIN, 0.018, (0, 0, 0.15))
+    sphere(TINT_DARK, 0.02, (0, 0, 0.158), scale=(1, 1, 0.6))
+    box(RIFLE, (0.007, 0.007, 0.11), (0.034, -0.01, 0.11), rotation=(0.2, 0, 0))
+    export("infantry")
+
+
+def obelisk():
+    cylinder(GRASS, 0.075, 0.006, (0, 0, 0.003), vertices=16)
+    cylinder(PAVING, 0.04, 0.008, (0, 0, 0.007), vertices=16)
+    box(OBELISK, (0.03, 0.03, 0.012), (0, 0, 0.017))
+    shaft = bpy.data.meshes.new("shaft")
+    b, t, h = 0.012, 0.009, 0.3
+    verts = [(-b, -b, 0.023), (b, -b, 0.023), (b, b, 0.023), (-b, b, 0.023)]
+    verts += [(-t, -t, h), (t, -t, h), (t, t, h), (-t, t, h), (0, 0, h + 0.026)]
+    faces = [(3, 2, 1, 0), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)]
+    faces += [(4, 5, 8), (5, 6, 8), (6, 7, 8), (7, 4, 8)]
+    shaft.from_pydata(verts, [], faces)
+    obj = bpy.data.objects.new("shaft", shaft)
+    bpy.context.collection.objects.link(obj)
+    paint(obj, OBELISK)
+    box(WINDOW, (0.006, 0.001, 0.01), (0, -0.0122, 0.035))
+    export("obelisk")
+
+
+def broadleaf():
+    cylinder(TRUNK, 0.012, 0.08, (0, 0, 0.04), vertices=6)
+    sphere(BROADLEAF, 0.06, (0, 0, 0.12), scale=(1, 1, 0.85))
+    sphere(BROADLEAF_LIGHT, 0.042, (0.035, 0.015, 0.15))
+    sphere(BROADLEAF, 0.04, (-0.03, -0.02, 0.145))
+    export("broadleaf")
+
+
+def windmill():
+    """Molino pampeano: lattice tower, wheel of blades, tail vane and a round water tank."""
+    for x in (-1, 1):
+        for y in (-1, 1):
+            box(STEEL, (0.004, 0.004, 0.2), (x * 0.012, y * 0.012, 0.1), rotation=(-y * 0.08, x * 0.08, 0))
+    for z in (0.05, 0.1, 0.15):
+        box(STEEL, (0.034 - z * 0.08, 0.003, 0.003), (0, -0.016 + z * 0.04, z))
+    for i in range(12):
+        angle = i * math.pi / 6
+        box(STEEL, (0.012, 0.002, 0.045), (math.sin(angle) * 0.026, -0.012, 0.205 + math.cos(angle) * 0.026),
+            rotation=(0, angle, 0))
+    box(STEEL, (0.004, 0.05, 0.004), (0, 0.02, 0.205))
+    box(STEEL, (0.002, 0.03, 0.025), (0, 0.045, 0.205))
+    cylinder(WATER, 0.03, 0.025, (0.055, 0.0, 0.0125), vertices=12)
+    cylinder(STEEL, 0.031, 0.004, (0.055, 0.0, 0.026), vertices=12)
+    export("windmill")
+
+
+def oil_pump():
+    """Pumpjack (cigüeña): base, A-frame, walking beam, horse head and counterweight."""
+    box(PUMP, (0.03, 0.11, 0.008), (0, 0, 0.004))
+    for y in (-0.012, 0.012):
+        box(PUMP, (0.024, 0.004, 0.07), (0, y, 0.04), rotation=(0, 0, 0))
+    box(PUMP_HEAD, (0.012, 0.11, 0.008), (0, 0, 0.078), rotation=(0.15, 0, 0))
+    box(PUMP_HEAD, (0.014, 0.014, 0.032), (0, 0.058, 0.07), rotation=(0.15, 0, 0))
+    box(PUMP, (0.024, 0.026, 0.022), (0, -0.045, 0.035))
+    box(STEEL, (0.003, 0.003, 0.06), (0, 0.062, 0.03))
+    cylinder(STEEL, 0.008, 0.012, (0, 0.062, 0.014), vertices=8)
+    export("oil_pump")
+
+
+def cannon():
+    cylinder(BRONZE, 0.011, 0.09, (0, 0.01, 0.035), vertices=10, rotation=(math.pi / 2 - 0.25, 0, 0))
+    for x in (-0.022, 0.022):
+        cylinder(PLANK, 0.022, 0.006, (x, -0.005, 0.022), vertices=10, rotation=(0, math.pi / 2, 0))
+    box(PLANK, (0.03, 0.06, 0.01), (0, -0.03, 0.012), rotation=(0.2, 0, 0))
+    for i in range(3):
+        sphere(PUMP, 0.007, (0.03 + i * 0.012, -0.04, 0.007))
+    export("cannon")
+
+
+def barricade():
+    for i in range(3):
+        for j in range(2 - i // 2):
+            cylinder(TIRE, 0.018, 0.012, (-0.03 + j * 0.04 + i * 0.012, 0, 0.006 + i * 0.012), vertices=10)
+    box(PLANK, (0.11, 0.008, 0.03), (0, 0.022, 0.03), rotation=(0.3, 0, 0.1))
+    box(PLANK, (0.09, 0.008, 0.025), (0.01, -0.02, 0.022), rotation=(-0.4, 0, -0.15))
+    box(STONE_DARK, (0.02, 0.02, 0.016), (0.05, -0.01, 0.008))
+    export("barricade")
+
+
 reset()
-for build in (house, tower, keep, pine, ship, soldier):
+for build in (house, tower, keep, pine, ship, soldier, infantry, obelisk, broadleaf, windmill, oil_pump, cannon, barricade):
     build()
 print("MODELS_OK")

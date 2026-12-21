@@ -7,6 +7,7 @@ import {
   TURMOIL_UNREST,
   cityPoint,
   harborSpots,
+  landmarkSpots,
   inTurmoil,
   roadPaths,
   treeDensity,
@@ -54,5 +55,12 @@ describe('3D campaign map layers', () => {
     const spots = harborSpots();
     expect(spots).toHaveLength(7);
     for (const { position } of spots) expect(position.y).toBe(0);
+  });
+
+  it('stands every windmill and oil pump on land', () => {
+    const spots = landmarkSpots();
+    expect(spots.length).toBeGreaterThan(10);
+    const terrain = getTerrain();
+    for (const { point } of spots) expect(landAt(terrain, ...point)).toBeGreaterThan(0);
   });
 });

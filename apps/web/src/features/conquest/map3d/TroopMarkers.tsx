@@ -6,6 +6,7 @@ import type { InstancedMesh, Vector3 } from 'three';
 import type { ConquestProvince } from '@republica/game-engine';
 import { FORCE_BADGE } from '../map/warMarks.js';
 import { BADGE_HEIGHT } from './geometry.js';
+import { useMapModels } from './models.js';
 import type { MapResources } from './resources.js';
 
 /** Up to six pawns stand for the army; the badge carries the exact count. */
@@ -29,6 +30,7 @@ export function TroopMarkers({
   showCount: boolean;
   reducedMotion: boolean;
 }) {
+  const models = useMapModels();
   const pawns = useRef<InstancedMesh>(null);
   const invalidate = useThree((state) => state.invalidate);
   const count = Math.min(province.troops, MAX_PAWNS);
@@ -47,13 +49,18 @@ export function TroopMarkers({
     mesh.instanceMatrix.needsUpdate = true;
     mesh.computeBoundingSphere();
     invalidate();
-  }, [count, province.force, resources, invalidate]);
+  }, [count, province.force, resources, models, invalidate]);
 
   return (
     <group position={base}>
       <instancedMesh
+        key={models ? 'infantry' : 'pawn'}
         ref={pawns}
-        args={[resources.pawn, resources.pawnMaterials[province.force], MAX_PAWNS]}
+        args={[
+          models?.geometry.infantry ?? resources.pawn,
+          models?.forceMaterials[province.force] ?? resources.pawnMaterials[province.force],
+          MAX_PAWNS,
+        ]}
         dispose={null}
       />
       <mesh position={[0, POLE_HEIGHT / 2, 0]} material={resources.pawnMaterials[province.force]}>

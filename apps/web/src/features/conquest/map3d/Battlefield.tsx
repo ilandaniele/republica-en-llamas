@@ -3,6 +3,7 @@ import { useFrame } from '@react-three/fiber';
 import { BoxGeometry, IcosahedronGeometry, MeshBasicMaterial, MeshStandardMaterial } from 'three';
 import type { Group, Mesh } from 'three';
 import { cityAnchor } from './campaign.js';
+import { useMapModels } from './models.js';
 import { useDisposable } from './resources.js';
 
 const DUST_PUFFS = 6;
@@ -25,6 +26,7 @@ export function Battlefield({
   won: boolean;
   reducedMotion: boolean;
 }) {
+  const models = useMapModels();
   const dust = useRef<Group>(null);
   const flash = useRef<Mesh<IcosahedronGeometry, MeshBasicMaterial>>(null);
   const base = useMemo(() => cityAnchor(to).lerp(cityAnchor(from), FRONT), [from, to]);
@@ -81,6 +83,16 @@ export function Battlefield({
           );
         })}
       </group>
+      {models && (
+        <mesh
+          geometry={models.geometry.cannon}
+          material={models.material}
+          position={[0.07, 0, -0.05]}
+          rotation={[0, 0.8, 0]}
+          scale={1.8}
+          raycast={() => null}
+        />
+      )}
       <mesh
         ref={flash}
         geometry={puff}
