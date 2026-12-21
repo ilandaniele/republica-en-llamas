@@ -61,8 +61,8 @@ export function MapScene({ game, selected, onSelect, rig }: MapSceneProps) {
       <Landscape relief={resources.relief} />
       <Forests />
       <Roads />
-      <Harbors />
-      <Landmarks />
+      <Harbors reducedMotion={reducedMotion} />
+      <Landmarks reducedMotion={reducedMotion} />
       <OrbitControls
         makeDefault
         target={HOME_TARGET_TUPLE}

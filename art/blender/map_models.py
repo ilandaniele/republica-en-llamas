@@ -444,18 +444,51 @@ def windmill():
         for side in (-1, 1):
             box(STEEL, (half * 2, 0.0015, 0.0015), (0, side * half, z))
             box(STEEL, (0.0015, half * 2, 0.0015), (side * half, 0, z))
-    cylinder(STEEL, 0.005, 0.012, (0, -0.006, 0.208), vertices=12, rotation=(math.pi / 2, 0, 0))
-    torus(STEEL, 0.03, 0.0012, (0, -0.012, 0.208), rotation=(math.pi / 2, 0, 0))
-    for i in range(18):
-        angle = i * math.pi / 9
-        box(STEEL, (0.009, 0.0012, 0.026), (math.sin(angle) * 0.019, -0.012, 0.208 + math.cos(angle) * 0.019),
-            rotation=(0, angle, 0.35))
+    cylinder(STEEL, 0.004, 0.012, (0, -0.002, 0.208), vertices=12, rotation=(math.pi / 2, 0, 0))
     box(STEEL, (0.003, 0.05, 0.003), (0, 0.02, 0.208))
     box(STEEL, (0.0015, 0.028, 0.022), (0, 0.046, 0.21), round_=0.0005)
     cylinder(WATER, 0.03, 0.002, (0.055, 0, 0.022), vertices=32)
     cylinder(STEEL, 0.031, 0.024, (0.055, 0, 0.012), vertices=32, round_=0.001)
     cylinder(STEEL, 0.0015, 0.02, (0.03, 0, 0.034), vertices=6, rotation=(0, 1.1, 0))
     finish("windmill")
+
+
+def windmill_rotor():
+    """The windmill wheel on its own, centred on the hub so the map can spin it about its axis."""
+    cylinder(STEEL, 0.005, 0.012, (0, 0.006, 0), vertices=12, rotation=(math.pi / 2, 0, 0))
+    torus(STEEL, 0.03, 0.0012, (0, 0, 0), rotation=(math.pi / 2, 0, 0))
+    for i in range(18):
+        angle = i * math.pi / 9
+        box(STEEL, (0.009, 0.0012, 0.026), (math.sin(angle) * 0.019, 0, math.cos(angle) * 0.019),
+            rotation=(0, angle, 0.35))
+    finish("windmill_rotor", ground=False)
+
+
+def crane():
+    """Harbour crane: portal legs on rails, slewing cab, lattice boom and counterweight."""
+    for x in (-0.03, 0.03):
+        box(STONE_DARK, (0.006, 0.09, 0.004), (x, 0, 0.002))
+        for y in (-0.03, 0.03):
+            box(PUMP_HEAD, (0.007, 0.007, 0.07), (x, y, 0.037), round_=0.001)
+        box(PUMP_HEAD, (0.007, 0.07, 0.007), (x, 0, 0.068), round_=0.001)
+    for y in (-0.03, 0.03):
+        box(PUMP_HEAD, (0.067, 0.007, 0.007), (0, y, 0.068), round_=0.001)
+    box(FLAG_RED, (0.04, 0.04, 0.03), (0, 0, 0.088), round_=0.002)
+    box(GLASS, (0.02, 0.003, 0.012), (0, -0.0205, 0.092))
+    cylinder(PUMP_HEAD, 0.008, 0.06, (0, 0, 0.13), vertices=12)
+    boom_length, lift = 0.16, 0.6
+    for side in (-1, 1):
+        box(PUMP_HEAD, (0.003, boom_length, 0.003), (side * 0.006, -boom_length / 2 * math.cos(lift), 0.16 + boom_length / 2 * math.sin(lift)),
+            rotation=(-lift, 0, 0))
+    for i in range(8):
+        t = (i + 0.5) / 8
+        box(PUMP_HEAD, (0.012, 0.002, 0.002), (0, -boom_length * t * math.cos(lift), 0.16 + boom_length * t * math.sin(lift)),
+            rotation=(-lift, 0, 0))
+    tip = (0, -boom_length * math.cos(lift), 0.16 + boom_length * math.sin(lift))
+    cylinder(STEEL, 0.0007, tip[2] - 0.05, (0, tip[1], (tip[2] + 0.05) / 2), vertices=4)
+    box(STEEL, (0.008, 0.008, 0.008), (0, tip[1], 0.048), round_=0.001)
+    box(STONE_DARK, (0.024, 0.026, 0.022), (0, 0.03, 0.16), round_=0.002)
+    finish("crane")
 
 
 def oil_pump():
@@ -515,7 +548,10 @@ def barricade():
     finish("barricade")
 
 
-BUILDERS = (house, tower, keep, pine, broadleaf, ship, soldier, infantry, obelisk, windmill, oil_pump, cannon, barricade)
+BUILDERS = (
+    house, tower, keep, pine, broadleaf, ship, soldier, infantry, obelisk,
+    windmill, windmill_rotor, crane, oil_pump, cannon, barricade,
+)
 
 reset()
 for build in BUILDERS:
