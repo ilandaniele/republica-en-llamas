@@ -5,6 +5,7 @@ import type { Group, Mesh } from 'three';
 import { ARROW_COLORS } from '../map/mapIds.js';
 import type { WarArrow } from '../map/warMarks.js';
 import { SELECTED_LIFT, anchor3d } from './geometry.js';
+import { useMapModels } from './models.js';
 import { useDisposable } from './resources.js';
 
 const SEGMENTS = 32;
@@ -43,6 +44,7 @@ function Arc({ arrow, fromHeight, toHeight, reducedMotion }: ArcProps) {
   );
   const geometry = useDisposable(useMemo(() => new TubeGeometry(curve, SEGMENTS, 0.022, RADIAL), [curve]));
   const headRef = useRef<Mesh>(null);
+  const models = useMapModels();
   const marcher = useRef<Group>(null);
   const progress = useRef(0);
   const march = useRef(0);
@@ -85,10 +87,14 @@ function Arc({ arrow, fromHeight, toHeight, reducedMotion }: ArcProps) {
       </mesh>
       {!reducedMotion && (
         <group ref={marcher} visible={false} scale={MARCH_SCALE}>
-          <mesh position={[0, 0.05, 0]}>
-            <capsuleGeometry args={[0.035, 0.06, 2, 8]} />
-            <meshStandardMaterial color="#5b6472" roughness={0.6} />
-          </mesh>
+          {models ? (
+            <mesh geometry={models.geometry.soldier} material={models.material} scale={1.4} />
+          ) : (
+            <mesh position={[0, 0.05, 0]}>
+              <capsuleGeometry args={[0.035, 0.06, 2, 8]} />
+              <meshStandardMaterial color="#5b6472" roughness={0.6} />
+            </mesh>
+          )}
           <mesh position={[0.05, 0.16, 0]}>
             <planeGeometry args={[0.09, 0.055]} />
             <meshBasicMaterial color={color} side={2} toneMapped={false} />

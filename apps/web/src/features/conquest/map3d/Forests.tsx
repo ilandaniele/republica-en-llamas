@@ -4,6 +4,7 @@ import { Color, ConeGeometry, MeshStandardMaterial, Object3D } from 'three';
 import type { InstancedMesh } from 'three';
 import { treeSpots } from './campaign.js';
 import { terrainY } from './terrainMesh.js';
+import { useMapModels } from './models.js';
 import { useDisposable } from './resources.js';
 import { toWorld } from './world.js';
 
@@ -12,6 +13,7 @@ const shade = new Color();
 
 /** Instanced conifers and canopy over the forest biomes; one draw call for the whole country. */
 export function Forests() {
+  const models = useMapModels();
   const mesh = useRef<InstancedMesh>(null);
   const invalidate = useThree((state) => state.invalidate);
   const spots = useMemo(() => treeSpots(), []);
@@ -29,16 +31,25 @@ export function Forests() {
       placer.scale.set(scale, scale * (0.9 + (index % 3) * 0.12), scale);
       placer.updateMatrix();
       trees.setMatrixAt(index, placer.matrix);
-      trees.setColorAt(index, shade.setHSL(0.3 + (index % 7) * 0.012, 0.45, 0.17 + (index % 5) * 0.02));
+      const tone = models
+        ? shade.setScalar(0.8 + (index % 5) * 0.05)
+        : shade.setHSL(0.3 + (index % 7) * 0.012, 0.45, 0.17 + (index % 5) * 0.02);
+      trees.setColorAt(index, tone);
     });
     trees.count = spots.length;
     trees.instanceMatrix.needsUpdate = true;
     if (trees.instanceColor) trees.instanceColor.needsUpdate = true;
     trees.computeBoundingSphere();
     invalidate();
-  }, [spots, invalidate]);
+  }, [spots, models, invalidate]);
 
   return (
-    <instancedMesh ref={mesh} args={[geometry, material, Math.max(1, spots.length)]} raycast={() => null} />
+    <instancedMesh
+      key={models ? 'model' : 'shape'}
+      ref={mesh}
+      args={[models?.geometry.pine ?? geometry, models?.material ?? material, Math.max(1, spots.length)]}
+      dispose={null}
+      raycast={() => null}
+    />
   );
 }
