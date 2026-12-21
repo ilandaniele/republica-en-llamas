@@ -18,6 +18,7 @@ import {
   provinceHolder,
   resolveConquestRound,
   seatEventView,
+  seatStrongholds,
   seatView,
   turnPoints,
 } from '../index.js';
@@ -359,5 +360,40 @@ describe('founding a party in the lobby', () => {
     expect(clash({ name: 'frente sur', color: PLAYER_PARTY_COLORS[1] })).toThrow(/names/);
     expect(clash({ name: 'Otro', color: PLAYER_PARTY_COLORS[0] })).toThrow(/colours/);
     expect(clash({ name: '!!', color: PLAYER_PARTY_COLORS[1] })).toThrow(/Invalid/);
+  });
+});
+
+describe('online civil war', () => {
+  const rebelMatch = () => {
+    let match = warMatch();
+    for (const id of ['10', '22', CAPITAL])
+      match = editProvince(match, id, { governor: 'pj', force: 'state' });
+    return editSeat(match, 's1', { office: 'diputado' });
+  };
+
+  it('parses the order and refuses presidents and parties without provinces', () => {
+    expect(parseConquestMatchAction({ type: 'civil_war', province: '22' })).toEqual({ type: 'civil_war' });
+    expect(
+      conquestPlanError(editSeat(rebelMatch(), 's1', { office: 'presidente' }), 's1', [{ type: 'civil_war' }])
+        ?.error,
+    ).toBe('top_office');
+    let orphan = rebelMatch();
+    for (const id of seatStrongholds(orphan, 's1')) orphan = editProvince(orphan, id, { governor: 'ucr' });
+    expect(conquestPlanError(orphan, 's1', [{ type: 'civil_war' }])?.error).toBe('no_stronghold');
+  });
+
+  it('hands the party provinces to the seat army and turns it into the resistance', () => {
+    const match = rebelMatch();
+    const strongholds = seatStrongholds(match, 's1');
+    expect(strongholds).toEqual(expect.arrayContaining(['10', '22']));
+    expect(strongholds).not.toContain(CAPITAL);
+    const next = resolveConquestRound(match, { s1: [{ type: 'civil_war' }], s2: [] });
+    expect(seat(next, 's1').career.status).toBe('resistance');
+    for (const id of strongholds) {
+      expect(provinceHolder(next, id)).toBe('s1');
+      expect(next.provinces[id]!.force).toBe('resistance');
+    }
+    expect(commandedBy(next, 's1')).toEqual(expect.arrayContaining(strongholds));
+    expect(next.log).toContainEqual(expect.objectContaining({ kind: 'civil_war', seat: 's1' }));
   });
 });

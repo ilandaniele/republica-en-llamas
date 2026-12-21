@@ -23,9 +23,15 @@ export const MATCH_ACTION_TYPES = [
   'train_troops',
   'develop_supplies',
   'move_troops',
+  'civil_war',
 ] as const;
 
-export const MATCH_WAR_ACTION_TYPES = ['train_troops', 'develop_supplies', 'move_troops'] as const;
+export const MATCH_WAR_ACTION_TYPES = [
+  'train_troops',
+  'develop_supplies',
+  'move_troops',
+  'civil_war',
+] as const;
 
 export type ConquestMatchActionType = (typeof MATCH_ACTION_TYPES)[number];
 
@@ -95,7 +101,15 @@ export type ConquestMatchLogEntry =
   | { turn: number; kind: 'ousted'; seat: string; reason: GameOverReason }
   | {
       turn: number;
-      kind: 'assassinated' | 'left' | 'uprising' | 'restored' | 'eliminated' | 'ai_takeover' | 'ai_return';
+      kind:
+        | 'assassinated'
+        | 'left'
+        | 'uprising'
+        | 'restored'
+        | 'eliminated'
+        | 'ai_takeover'
+        | 'ai_return'
+        | 'civil_war';
       seat: string;
     };
 

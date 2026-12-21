@@ -41,6 +41,7 @@ export function parseConquestMatchAction(value: unknown): ConquestMatchAction | 
     case 'run_for_office':
     case 'hire_security':
     case 'develop_supplies':
+    case 'civil_war':
       return { type };
     case 'militate':
     case 'campaign':
