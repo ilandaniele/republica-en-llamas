@@ -19,6 +19,7 @@ import { useMapResources } from './resources.js';
 import { SEA_DEEP, Sea } from './Sea.js';
 import { useTroopLabels } from './useTroopLabels.js';
 import { WarArcs } from './WarArcs.js';
+import { Battlefield } from './Battlefield.js';
 
 const HOME_TARGET_TUPLE = HOME_TARGET.toArray();
 
@@ -92,7 +93,20 @@ export function MapScene({ game, selected, onSelect, rig }: MapSceneProps) {
         />
       ))}
       {arrows.length > 0 && (
-        <WarArcs arrows={arrows} heights={heights} selected={selected} reducedMotion={reducedMotion} />
+        <>
+          <WarArcs arrows={arrows} heights={heights} selected={selected} reducedMotion={reducedMotion} />
+          {arrows
+            .filter((arrow) => arrow.kind !== 'move')
+            .map((arrow) => (
+              <Battlefield
+                key={arrow.key}
+                from={arrow.from}
+                to={arrow.to}
+                won={arrow.kind === 'won'}
+                reducedMotion={reducedMotion}
+              />
+            ))}
+        </>
       )}
     </>
   );
