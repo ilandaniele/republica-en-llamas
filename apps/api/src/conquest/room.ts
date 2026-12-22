@@ -6,11 +6,14 @@ import {
   foundedPartyKey,
   isRoundReady,
   leaveConquestMatch,
+  migrateConquestMatch,
   resolveConquestRound,
   scenarioDrawnParties,
   seatPresidentialError,
+  seatVoteError,
 } from '@republica/game-engine';
 import type {
+  ConquestBallot,
   ConquestMatch,
   ConquestMatchAction,
   EventChoice,
@@ -27,6 +30,12 @@ type Command<T extends RoomCommand['type']> = Extract<RoomCommand, { type: T }>;
 /** The person behind a user id; bots belong to nobody. */
 export function findMember(room: RoomRecord, userId: string): RoomMember | undefined {
   return humans(room).find((member) => member.userId === userId);
+}
+
+/** Brings a room stored by an earlier version up to date; returns the same one if it already is. */
+export function upgradeRoom(room: RoomRecord): RoomRecord {
+  const match = room.match && migrateConquestMatch(room.match);
+  return match === room.match ? room : { ...room, match };
 }
 
 function requireMember(room: RoomRecord, userId: string): RoomMember {
@@ -163,12 +172,13 @@ function start(room: RoomRecord, userId: string, command: Command<'start'>, cloc
     throw new RoomError(409, 'not_ready');
   const homes = new Set(room.members.map((member) => member.home));
   if (room.warMode && homes.size !== room.members.length) throw new RoomError(409, 'same_home');
-  const seats = room.members.map(({ seat, name, home, party, founded, bot }) => ({
+  const seats = room.members.map(({ seat, name, home, party, founded, trade, bot }) => ({
     id: seat,
     name,
     home,
     party: party!,
     founded: founded ?? null,
+    trade: trade ?? null,
     bot: !!bot,
   }));
   const match = createConquestMatch(clock.seed, {
@@ -183,8 +193,9 @@ function start(room: RoomRecord, userId: string, command: Command<'start'>, cloc
 
 function resolveRound(room: RoomRecord, now: number): RoomRecord {
   const plans = Object.fromEntries(room.submitted.map((seat) => [seat, room.plans[seat] ?? []]));
-  const match = resolveConquestRound(room.match!, plans, room.choices ?? {}, room.decisions ?? {});
-  return settle({ ...room, match, plans: {}, submitted: [], choices: {}, decisions: {} }, now);
+  const { choices, decisions, votes } = room;
+  const match = resolveConquestRound(room.match!, plans, choices, decisions, votes);
+  return settle({ ...room, match, plans: {}, submitted: [], choices: {}, decisions: {}, votes: {} }, now);
 }
 
 function settle(room: RoomRecord, now: number): RoomRecord {
@@ -209,19 +220,23 @@ function checkedPlan(
   return actions;
 }
 
-function plan(room: RoomRecord, userId: string, actions: ConquestMatchAction[] | undefined): RoomRecord {
+/** The seat of a member who can still change what they submit this round. */
+function openSeat(room: RoomRecord, userId: string): string {
   requireStatus(room, 'playing');
   const { seat } = requireMember(room, userId);
   if (room.submitted.includes(seat)) throw new RoomError(409, 'already_submitted');
+  return seat;
+}
+
+function plan(room: RoomRecord, userId: string, actions: ConquestMatchAction[] | undefined): RoomRecord {
+  const seat = openSeat(room, userId);
   const planned = checkedPlan(room.match!, seat, actions ?? room.plans[seat] ?? [], room.choices?.[seat]);
   return { ...room, plans: { ...room.plans, [seat]: planned } };
 }
 
 /** Answers this round's event card; the stored plan must still hold after the answer's effects. */
 function chooseEvent(room: RoomRecord, userId: string, choice: EventChoice): RoomRecord {
-  requireStatus(room, 'playing');
-  const { seat } = requireMember(room, userId);
-  if (room.submitted.includes(seat)) throw new RoomError(409, 'already_submitted');
+  const seat = openSeat(room, userId);
   const error = eventChoiceError(room.match!, seat, choice);
   if (error) throw new RoomError(422, `event:${error}`);
   checkedPlan(room.match!, seat, room.plans[seat] ?? [], choice);
@@ -230,12 +245,23 @@ function chooseEvent(room: RoomRecord, userId: string, choice: EventChoice): Roo
 
 /** Answers this round's classic presidential card; only the seat that governs the country has one. */
 function choosePresidential(room: RoomRecord, userId: string, decision: PresidentialDecision): RoomRecord {
-  requireStatus(room, 'playing');
-  const { seat } = requireMember(room, userId);
-  if (room.submitted.includes(seat)) throw new RoomError(409, 'already_submitted');
+  const seat = openSeat(room, userId);
   const error = seatPresidentialError(room.match!, seat, decision);
   if (error) throw new RoomError(422, `presidential:${error}`);
   return { ...room, decisions: { ...room.decisions, [seat]: decision } };
+}
+
+/** Fills in the ballot of an election round; it can change until the turn ends. */
+function vote(room: RoomRecord, userId: string, ballot: ConquestBallot): RoomRecord {
+  const seat = openSeat(room, userId);
+  const error = seatVoteError(room.match!, seat, ballot);
+  if (error) throw new RoomError(422, `vote:${error}`);
+  return { ...room, votes: { ...room.votes, [seat]: ballot } };
+}
+
+function without<T>(entries: Record<string, T> | undefined, seat: string): Record<string, T> {
+  const { [seat]: _dropped, ...rest } = entries ?? {};
+  return rest;
 }
 
 function endTurn(room: RoomRecord, userId: string, command: Command<'end_turn'>, now: number): RoomRecord {
@@ -247,12 +273,16 @@ function endTurn(room: RoomRecord, userId: string, command: Command<'end_turn'>,
 function leave(room: RoomRecord, userId: string, now: number): RoomRecord | null {
   const { seat } = requireMember(room, userId);
   if (room.status === 'playing') {
-    const { [seat]: _dropped, ...plans } = room.plans;
-    const { [seat]: _choice, ...choices } = room.choices ?? {};
-    const { [seat]: _decision, ...decisions } = room.decisions ?? {};
-    const match = leaveConquestMatch(room.match!, seat);
-    const submitted = room.submitted.filter((id) => id !== seat);
-    return resolveIfReady({ ...room, match, plans, choices, decisions, submitted }, now);
+    const left: RoomRecord = {
+      ...room,
+      match: leaveConquestMatch(room.match!, seat),
+      submitted: room.submitted.filter((id) => id !== seat),
+      plans: without(room.plans, seat),
+      choices: without(room.choices, seat),
+      decisions: without(room.decisions, seat),
+      votes: without(room.votes, seat),
+    };
+    return resolveIfReady(left, now);
   }
   const left = { ...room, members: room.members.filter((member) => member.seat !== seat) };
   const people = humans(left);
@@ -283,6 +313,8 @@ function mutate(room: RoomRecord, userId: string, command: RoomCommand, clock: R
       return chooseEvent(room, userId, command.choice);
     case 'presidential':
       return choosePresidential(room, userId, command.decision);
+    case 'vote':
+      return vote(room, userId, command.ballot);
     case 'leave':
       return leave(room, userId, clock.now);
     default:

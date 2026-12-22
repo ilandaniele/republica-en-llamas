@@ -1,9 +1,11 @@
 import { AI_PARTIES, CAPITAL, scenarioDrawnParties } from '@republica/game-engine';
-import type { AiPartyId } from '@republica/game-engine';
+import type { AiPartyId, ConquestTrade } from '@republica/game-engine';
 import type { RoomMember, RoomRecord } from './types.js';
 
 /** Where bots start; as many as a full room, so there is always one no other member lives in. */
 const BOT_HOMES = ['06', '14', '82', '50', '90', '58'];
+/** What bots do for a living, by the order they are dealt. */
+const BOT_TRADES: readonly ConquestTrade[] = ['union', 'teacher', 'business', 'journalist', 'military'];
 
 export const humans = (room: RoomRecord): RoomMember[] => room.members.filter((member) => !member.bot);
 
@@ -31,13 +33,15 @@ export function newMember(room: RoomRecord, userId: string, name: string): RoomM
     party: freeParty(room),
     founded: null,
     home: CAPITAL,
+    trade: null,
     ready: false,
   };
 }
 
 function newBot(room: RoomRecord, index: number): RoomMember {
   const home = BOT_HOMES.find((id) => !room.members.some((member) => member.home === id))!;
-  return { ...newMember(room, '', `Bot ${index + 1}`), home, bot: true, ready: true };
+  const trade = BOT_TRADES[index % BOT_TRADES.length]!;
+  return { ...newMember(room, '', `Bot ${index + 1}`), home, trade, bot: true, ready: true };
 }
 
 /**

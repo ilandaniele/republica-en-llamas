@@ -737,6 +737,19 @@ describe('ConquestRoom durable object', () => {
     expect(bob.sent.at(-1)).toEqual({ type: 'error', error: 'bad_message' });
   });
 
+  it('loads a room stored by the previous version and plays its round', async () => {
+    const { store, command } = await startedObject();
+    const [[key, stored]] = [...store] as [[string, RoomRecord]];
+    const { politics: _politics, ...match } = stored.match!;
+    const seats = match.seats.map(({ life: _life, politics: _own, ...seat }) => seat);
+    store.set(key, { ...stored, match: { ...match, seats } });
+    const seen = await command('alice', { type: 'get' });
+    expect(seen.status).toBe(200);
+    expect(seen.body.match!.politics).toBeDefined();
+    await command('alice', { type: 'end_turn' });
+    expect((await command('bob', { type: 'end_turn' })).body.match!.turn).toBe(2);
+  });
+
   it('closes oversized messages and throttles floods', async () => {
     const { alice, bob, message } = await startedObject();
     await message(alice, 'x'.repeat(ROOM_LIMITS.messageBytes + 1));
@@ -871,6 +884,14 @@ describe('conquest room routes', () => {
     expect(answered.status).toBe(409);
     const body = (await forwarded.at(-1)!.json()) as { userId: string; command: RoomCommand };
     expect(body).toEqual({ userId: 'host', command: { type: 'event', choice: 1 } });
+  });
+
+  it('routes ballots with the session user and refuses malformed ones', async () => {
+    const { code } = (await (await post('', 'host', { name: 'Ana' })).json()) as RoomView;
+    expect((await post(`/${code}/vote`, 'host', { ballot: 'nobody' })).status).toBe(400);
+    expect((await post(`/${code}/vote`, 'host', { ballot: 'pj', userId: 'other' })).status).toBe(409);
+    const body = (await forwarded.at(-1)!.json()) as { userId: string; command: RoomCommand };
+    expect(body).toEqual({ userId: 'host', command: { type: 'vote', ballot: 'pj' } });
   });
 
   async function grant(userId: string, entitlement: string) {

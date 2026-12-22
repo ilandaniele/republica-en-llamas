@@ -1,8 +1,10 @@
 import type {
   AiPartyId,
+  ConquestBallot,
   ConquestMatch,
   ConquestMatchAction,
   ConquestRoomStatus,
+  ConquestTrade,
   EventChoice,
   PlayerParty,
   PresidentialDecision,
@@ -19,6 +21,8 @@ export interface RoomMember {
   /** Party founded in the lobby; it takes over the `party` slot on the map. */
   founded?: PlayerParty | null;
   home: string;
+  /** What the member does for a living; missing in rooms stored before trades came online. */
+  trade?: ConquestTrade | null;
   ready: boolean;
   /** Added by the host and played by the engine; it has no user id. */
   bot?: boolean;
@@ -44,6 +48,8 @@ export interface RoomRecord {
   choices?: Record<string, EventChoice>;
   /** Answers to this round's classic presidential cards, by seat. */
   decisions?: Record<string, PresidentialDecision>;
+  /** Ballots of an election round, by seat. */
+  votes?: Record<string, ConquestBallot>;
   deadline: number | null;
   updatedAt: number;
 }
@@ -56,6 +62,7 @@ export type RoomCommand =
       type: 'lobby';
       party?: AiPartyId;
       home?: string;
+      trade?: ConquestTrade | null;
       ready?: boolean;
       founded?: PlayerParty | null;
       warMode?: boolean;
@@ -69,6 +76,7 @@ export type RoomCommand =
   | { type: 'end_turn'; actions?: ConquestMatchAction[] }
   | { type: 'event'; choice: EventChoice }
   | { type: 'presidential'; decision: PresidentialDecision }
+  | { type: 'vote'; ballot: ConquestBallot }
   | { type: 'get' };
 
 export interface RoomClock {
