@@ -23,7 +23,8 @@ export type SwingLegislatorId =
   | 'torres'
   | 'blanco'
   | 'caceres';
-export type SwingChoice = 'accept' | 'refuse' | 'decide';
+/** Classic sessions make you answer everyone; 'skip', which leaves a vote as counted, is only for the conquest. */
+export type SwingChoice = 'accept' | 'refuse' | 'decide' | 'skip';
 export type LawResponse = 'promulgate' | 'veto' | 'consulta';
 export type SessionStatus =
   | 'passed'
@@ -77,7 +78,7 @@ interface CongressAction {
 }
 
 export const CONGRESS_ACTION_POINTS = 3;
-const SWING_CANDIDATE_COUNT = 3;
+export const SWING_CANDIDATE_COUNT = 3;
 const SWING_MARGIN: Record<ChamberId, number> = { diputados: 5, senado: 2 };
 const DNU_FORBIDDEN_TOPICS = new Set(['penal', 'tributaria', 'electoral']);
 export const CONSULTA_VOTE_BONUS = 15;
@@ -110,6 +111,8 @@ export const SWING_LEGISLATORS: Record<SwingLegislatorId, ChoiceEffect> = {
   caceres: { deficitDelta: 1, popularityDelta: 3 },
 };
 
+export const SWING_LEGISLATOR_IDS = Object.keys(SWING_LEGISLATORS) as SwingLegislatorId[];
+
 export const LAW_CHOICE = { passed: 0, rejected: 1, decree: 2, withdrawn: 3 } as const;
 export const OPPOSITION_LAW_CHOICE = { enacted: 0, vetoed: 1, rejected: 2 } as const;
 
@@ -135,7 +138,7 @@ function chamberOrder(card: EventCard): ChamberId[] {
 }
 
 function pickSwingCandidates(rng: () => number): SwingLegislatorId[] {
-  const pool = Object.keys(SWING_LEGISLATORS) as SwingLegislatorId[];
+  const pool = [...SWING_LEGISLATOR_IDS];
   for (let i = pool.length - 1; i > 0; i--) {
     const j = Math.floor(rng() * (i + 1));
     [pool[i], pool[j]] = [pool[j] as SwingLegislatorId, pool[i] as SwingLegislatorId];
@@ -182,7 +185,7 @@ function lobbySwingVotes(
       netVotes += 1;
     } else if (choice === 'refuse') {
       netVotes -= 1;
-    } else {
+    } else if (choice === 'decide') {
       netVotes += rng() < 0.5 ? 1 : -1;
     }
   });

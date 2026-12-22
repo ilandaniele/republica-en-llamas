@@ -481,6 +481,12 @@ describe('presidency online', () => {
     });
     expect(parseRoomCommand('presidential', { decision: { congress: 'veto' } })).toBeNull();
     expect(parseRoomCommand('presidential', { choice: 1 })).toBeNull();
+    for (const soloTool of [
+      { congress: 'decree' },
+      { congress: 'vote', consulta: true },
+      { congress: 'vote', bought: ['paz'] },
+    ])
+      expect(parseRoomCommand('presidential', { decision: soloTool })).toBeNull();
     expect(
       parseSocketCommand(JSON.stringify({ type: 'presidential', decision: { congress: 'vote' } })),
     ).toEqual({

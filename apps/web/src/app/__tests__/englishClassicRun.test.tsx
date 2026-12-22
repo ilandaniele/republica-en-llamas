@@ -4,7 +4,7 @@ import { applyWorldEffect, getCard, initGame } from '@republica/game-engine';
 import type { GameOverReason } from '@republica/game-engine';
 import { changeLanguage } from '../../lib/i18n.js';
 import { useGameStore } from '../../stores/gameStore.js';
-import { SWING_POOL } from '../../features/game/congress/congressData.js';
+import { SWING_POOL } from '../../components/congress/legislators.js';
 import { SwingPanel } from '../../features/game/congress/SwingPanel.js';
 import { CongressSession } from '../../features/game/CongressSession.js';
 import { DecisionDiary } from '../../features/game/DecisionDiary.js';

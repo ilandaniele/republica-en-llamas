@@ -1070,7 +1070,8 @@
   font-size: 0.85rem;
 }
 
-.conquest-law-stakes h3 {
+.conquest-law-stakes h3,
+.conquest-law-stakes h4 {
   margin-bottom: 4px;
   color: var(--cq-muted);
 }
