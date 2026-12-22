@@ -177,7 +177,7 @@ function StartButton({ room }: { room: ConquestRoomView }) {
     <div className="online-start">
       <button
         type="button"
-        className="conquest-button conquest-setup-start"
+        className="play-button"
         data-tone="primary"
         disabled={busy || !canStart}
         aria-describedby="online-start-hint"

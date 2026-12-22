@@ -14,7 +14,7 @@ const DIFFICULTY_FILTERS = [
 export function ClassicBoard() {
   const { t } = useTranslation();
   const [difficulty, setDifficulty] = useState('');
-  const { data, isLoading, error } = useLeaderboard(difficulty || undefined);
+  const { data, isLoading, error, refetch } = useLeaderboard(difficulty || undefined);
   return (
     <>
       <FilterButtons
@@ -27,6 +27,7 @@ export function ClassicBoard() {
         entries={data}
         isLoading={isLoading}
         error={error}
+        onRetry={() => void refetch()}
         renderDetail={(entry) => (
           <>
             <span className="w-16 font-mono text-xs text-smoke-500">

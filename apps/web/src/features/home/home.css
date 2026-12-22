@@ -1,0 +1,362 @@
+/* Main menu: pick a mode on one side, see its scene and start it on the other. */
+.home {
+  --home-ease: cubic-bezier(0.23, 1, 0.32, 1);
+  position: relative;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 16px max(16px, calc((100% - 1180px) / 2)) 24px;
+  font-family: var(--font-readable);
+  color: var(--white);
+}
+
+.home-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.home-title {
+  flex: 1 0 auto;
+  font-family: 'Press Start 2P', monospace;
+  font-size: clamp(20px, 6vw, 34px);
+  font-weight: 400;
+  line-height: 1.35;
+  padding-right: 96px;
+}
+
+.home-title span {
+  display: block;
+}
+
+.home-title span:first-child {
+  color: #ff7a4d;
+}
+
+.home-title span:last-child {
+  color: var(--gold);
+}
+
+.home-account {
+  display: flex;
+  flex: 1 0 auto;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.home-account .account-menu button {
+  padding-inline: 10px;
+  font-size: 16px;
+}
+
+.home-notice {
+  padding: 12px 16px;
+  border: 2px solid var(--gold);
+  background: #091525;
+  color: var(--gold);
+}
+
+.home-board {
+  display: grid;
+  gap: 16px;
+}
+
+.home-stage {
+  position: relative;
+  overflow: hidden;
+  height: clamp(190px, 26dvh, 240px);
+  border: 3px solid var(--celeste-dark);
+  background: linear-gradient(
+    #14213f 0 22%,
+    #2b2a5c 22% 40%,
+    #5b3468 40% 56%,
+    #a34a5c 56% 70%,
+    #d9774a 70% 82%,
+    #f0a94a 82%
+  );
+}
+
+.home-stage-scene {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.home-stage-island {
+  position: relative;
+  display: block;
+  width: auto;
+  height: 100%;
+  margin-inline: auto;
+  padding-block: 10px;
+}
+
+.home-embers i {
+  position: absolute;
+  bottom: -8px;
+  width: 5px;
+  height: 5px;
+  background: #ffd27a;
+  animation: home-ember 7s steps(28) infinite;
+}
+
+.home-embers i:nth-child(3n) {
+  width: 8px;
+  height: 8px;
+  background: #ff7a4d;
+  animation-duration: 9s;
+}
+
+@keyframes home-ember {
+  from {
+    transform: none;
+    opacity: 1;
+  }
+  to {
+    transform: translate(36px, -420px);
+    opacity: 0;
+  }
+}
+
+.home-menu {
+  display: grid;
+  align-content: start;
+  gap: 16px;
+}
+
+.home-continue {
+  display: grid;
+  gap: 6px;
+}
+
+.home-modes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.home-mode {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 52px;
+  padding: 8px 12px;
+  border: 2px solid #28466a;
+  background: #0b1729;
+  color: var(--celeste-light);
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: left;
+  transition: transform 140ms var(--home-ease);
+}
+
+.home-mode[aria-pressed='true'] {
+  border-color: var(--gold);
+  background: #1f3a5e;
+  color: #fff;
+}
+
+.home-panel {
+  display: grid;
+  align-content: start;
+  gap: 14px;
+  min-width: 0;
+}
+
+.home-panel h2 {
+  font-size: clamp(26px, 4vw, 34px);
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.home-panel-intro {
+  max-width: 75ch;
+  color: #c9d8e8;
+  font-size: 18px;
+  text-wrap: pretty;
+}
+
+.home-note {
+  color: #a9bdd2;
+  font-size: 16px;
+}
+
+.home .play-button {
+  width: 100%;
+}
+
+.home-play-row {
+  display: grid;
+  gap: 10px;
+}
+
+.home-difficulty legend,
+.home-career legend {
+  margin-bottom: 6px;
+  color: #a9bdd2;
+  font-size: 16px;
+}
+
+.home-difficulty p {
+  margin-top: 8px;
+  color: #c9d8e8;
+  font-size: 16px;
+}
+
+.home-difficulty-options,
+.home-career-options {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+
+.home-difficulty button,
+.home-career button {
+  min-height: 48px;
+  padding: 8px 12px;
+  border: 2px solid #28466a;
+  background: #0b1729;
+  color: var(--celeste-light);
+  font-size: 18px;
+  font-weight: 600;
+  transition: transform 140ms var(--home-ease);
+}
+
+.home-difficulty button[aria-pressed='true'],
+.home-career button[aria-pressed='true'] {
+  border-color: var(--gold);
+  background: #1f3a5e;
+  color: #fff;
+}
+
+.home-eras {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr));
+  gap: 12px;
+}
+
+.home-guest button,
+.home-foot > button {
+  min-height: 44px;
+  color: var(--gold);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.home-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 4px 28px;
+  margin-top: auto;
+  padding-top: 12px;
+  border-top: 2px solid #28466a;
+  font-size: 16px;
+}
+
+.home-foot > * {
+  margin-top: 0;
+}
+
+.home-foot details[open] {
+  order: 1;
+  flex-basis: 100%;
+}
+
+.home :is(.home-mode, .home-difficulty button, .home-career button):active {
+  transform: scale(0.97);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .home :is(.home-mode, .home-difficulty button, .home-career button):hover {
+    border-color: var(--celeste);
+    color: #fff;
+  }
+}
+
+@media (min-width: 640px) {
+  .home-title,
+  .home-account {
+    flex: 0 1 auto;
+  }
+
+  .home-title {
+    padding-right: 0;
+  }
+
+  .home-account {
+    padding-right: 96px;
+  }
+
+  .home-difficulty-options {
+    grid-template-columns: repeat(4, 1fr);
+  }
+
+  .home-career-options {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .home-play-row {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (min-width: 1024px) {
+  .home {
+    padding-top: 24px;
+  }
+
+  .home-board {
+    grid-template-columns: 300px minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    gap: 20px 32px;
+  }
+
+  .home-menu {
+    grid-area: 1 / 1 / 3 / 2;
+  }
+
+  .home-stage {
+    grid-column: 2;
+    height: clamp(280px, 42dvh, 440px);
+  }
+
+  .home-panel {
+    grid-column: 2;
+  }
+
+  .home-modes {
+    grid-template-columns: 1fr;
+  }
+
+  .home-mode {
+    min-height: 60px;
+    padding-inline: 20px;
+    font-size: 22px;
+  }
+
+  .home-panel > .play-button {
+    max-width: 340px;
+  }
+}
+
+@media (min-width: 1430px) {
+  .home-account {
+    padding-right: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-embers {
+    display: none;
+  }
+}
+
+html.reduce-motion .home-embers {
+  display: none;
+}

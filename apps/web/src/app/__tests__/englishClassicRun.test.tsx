@@ -1,4 +1,4 @@
-import { fireEvent, screen } from '@testing-library/react';
+import { fireEvent, screen, within } from '@testing-library/react';
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { applyWorldEffect, getCard, initGame } from '@republica/game-engine';
 import type { GameOverReason } from '@republica/game-engine';
@@ -77,7 +77,12 @@ describe('classic mode in English', () => {
   });
 
   it('shows every president in English', () => {
-    const texts = textsOf(<PresidentSelectScreen />);
+    renderScreen(<PresidentSelectScreen />);
+    const roster = within(screen.getByRole('list', { name: 'Who will govern?' }));
+    const texts = roster.getAllByRole('button').flatMap((face) => {
+      fireEvent.click(face);
+      return readableTexts(document.body);
+    });
     expect(texts).toContain('The Chainsaw');
     expectEnglish(texts);
   });

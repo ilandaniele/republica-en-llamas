@@ -104,7 +104,7 @@ export function OnlineEntry() {
         </label>
         <button
           type="submit"
-          className="conquest-button conquest-setup-start"
+          className="play-button"
           data-tone={canonical.length === ROOM_CODE_LENGTH ? 'primary' : 'default'}
           disabled={busy || !playerName || canonical.length !== ROOM_CODE_LENGTH}
         >
@@ -136,7 +136,7 @@ export function OnlineEntry() {
             onChange={setTurnLimit}
           />
         </div>
-        <button type="submit" className="conquest-button conquest-setup-start" disabled={busy || !playerName}>
+        <button type="submit" className="play-button" disabled={busy || !playerName}>
           {t('conquest.online.create')}
         </button>
       </form>

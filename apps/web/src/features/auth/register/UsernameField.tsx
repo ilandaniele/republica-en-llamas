@@ -25,10 +25,8 @@ export function UsernameField({ value, onChange, available, checking }: Username
   const isInvalid = showStatus && !checking && !available;
   const hint = isInvalid ? (usernameFormatError(value) ?? t('auth.error.usernameTaken')) : null;
   return (
-    <div className="relative">
-      <label htmlFor={inputId} className="sr-only">
-        {t('auth.username')}
-      </label>
+    <div className="field relative">
+      <label htmlFor={inputId}>{t('auth.username')}</label>
       <input
         id={inputId}
         type="text"
@@ -38,12 +36,12 @@ export function UsernameField({ value, onChange, available, checking }: Username
         onChange={(e) => onChange(e.target.value)}
         aria-invalid={isInvalid}
         aria-describedby={statusId}
-        className="w-full rounded-lg border border-navy-600 bg-navy-800 px-4 py-3 pr-8 font-mono text-sm text-smoke-100 focus:border-gold-500"
+        className="field-input pr-10"
       />
       <span
         id={statusId}
         aria-live="polite"
-        className={`absolute right-3 top-3.5 text-xs ${indicator.className}`}
+        className={`absolute right-3 top-11 text-lg ${indicator.className}`}
       >
         {showStatus && (
           <>
@@ -52,7 +50,7 @@ export function UsernameField({ value, onChange, available, checking }: Username
           </>
         )}
       </span>
-      {hint && <p className="mt-1 font-mono text-xs text-crimson-300">{hint}</p>}
+      {hint && <p className="text-base text-crimson-300">{hint}</p>}
     </div>
   );
 }

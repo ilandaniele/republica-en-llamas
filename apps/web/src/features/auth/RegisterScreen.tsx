@@ -80,12 +80,12 @@ export default function RegisterScreen() {
       <div className="w-full max-w-md">
         <button
           onClick={() => navigate(-1)}
-          className="mb-6 inline-flex min-h-[44px] min-w-[44px] items-center gap-1 font-mono text-xs text-smoke-500 hover:text-smoke-300"
+          className="mb-6 inline-flex min-h-[44px] min-w-[44px] items-center gap-1 text-base text-smoke-500 hover:text-smoke-300"
         >
           ← {t('common.back')}
         </button>
-        <h1 className="mb-2 font-serif text-3xl font-bold text-smoke-100">{t('auth.createAccount')}</h1>
-        <p className="mb-6 font-mono text-xs text-smoke-400">{t('auth.registerSubtitle')}</p>
+        <h1 className="mb-2 text-4xl font-bold text-smoke-100">{t('auth.createAccount')}</h1>
+        <p className="mb-6 text-base text-smoke-400">{t('auth.registerSubtitle')}</p>
 
         <GoogleSignIn dividerLabel={t('auth.orWithEmail')} className="mb-4 space-y-4" />
 
@@ -101,26 +101,23 @@ export default function RegisterScreen() {
             available={usernameAvailable}
             checking={checkingUsername}
           />
-          <div>
-            <label htmlFor={emailId} className="sr-only">
-              {t('auth.email')}
-            </label>
+          <div className="field">
+            <label htmlFor={emailId}>{t('auth.email')}</label>
             <input
               id={emailId}
               type="email"
               autoComplete="email"
-              placeholder={t('auth.email')}
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               required
-              className="w-full rounded-lg border border-navy-600 bg-navy-800 px-4 py-3 font-mono text-sm text-smoke-100 focus:border-gold-500"
+              className="field-input"
             />
           </div>
           <PasswordField value={password} onChange={setPassword} />
 
           {error && (
             <div role="alert" className="rounded border border-crimson-700 bg-crimson-900/40 px-3 py-2">
-              <p className="font-mono text-xs text-crimson-300">{error}</p>
+              <p className="text-base text-crimson-300">{error}</p>
             </div>
           )}
 
@@ -130,13 +127,13 @@ export default function RegisterScreen() {
               loading ||
               (!accountCreated && (usernameAvailable === false || username.length < MIN_USERNAME_LENGTH))
             }
-            className="w-full rounded-lg bg-crimson-600 px-6 py-3 font-serif font-bold uppercase tracking-wider text-smoke-100 transition-colors hover:bg-crimson-500 disabled:opacity-50"
+            className="play-button w-full"
           >
             {t(accountCreated ? 'auth.continue' : loading ? 'auth.registering' : 'auth.registerAndPlay')}
           </button>
         </form>
 
-        <p className="mt-6 text-center font-mono text-xs text-smoke-500">
+        <p className="mt-6 text-center text-base text-smoke-500">
           {t('auth.haveAccount')}{' '}
           <button onClick={goToLogin} className="text-gold-400 underline hover:text-gold-300">
             {t('auth.goToLogin')}

@@ -39,7 +39,7 @@ export default function AuthScreen() {
 
         {/* Difficulty selector */}
         <div className="mb-6">
-          <p className="mb-3 text-center font-mono text-xs uppercase tracking-widest text-smoke-400">
+          <p className="mb-3 text-center text-base uppercase tracking-widest text-smoke-400">
             {t('difficulty.label')}
           </p>
           <div className="grid grid-cols-2 gap-2">
@@ -71,7 +71,7 @@ export default function AuthScreen() {
                 whileHover={{ scale: 1.02 }}
                 whileTap={{ scale: 0.98 }}
                 onClick={() => navigate('/register', { state: { difficulty: selectedDifficulty } })}
-                className="w-full rounded-lg bg-crimson-600 px-8 py-4 font-serif text-xl font-bold uppercase tracking-wider text-smoke-100 shadow-lg transition-colors hover:bg-crimson-500"
+                className="play-button w-full"
               >
                 {t('auth.createAccount')}
               </m.button>
@@ -93,14 +93,14 @@ export default function AuthScreen() {
             </>
           ) : (
             <>
-              <div className="bg-gold-900/30 border-gold-700 mb-2 rounded-lg border p-3 font-mono text-xs text-gold-300">
+              <div className="bg-gold-900/30 border-gold-700 mb-2 rounded-lg border p-3 text-base text-gold-300">
                 ⚠ {t('offline.banner')}
               </div>
               <m.button
                 whileHover={{ scale: 1.02 }}
                 whileTap={{ scale: 0.98 }}
                 onClick={handleGuest}
-                className="w-full rounded-lg bg-crimson-600 px-8 py-4 font-serif text-xl font-bold uppercase tracking-wider text-smoke-100 shadow-lg transition-colors hover:bg-crimson-500"
+                className="play-button w-full"
               >
                 {t('home.newGame')}
               </m.button>
@@ -108,7 +108,7 @@ export default function AuthScreen() {
           )}
         </div>
 
-        <p className="mt-8 text-center font-mono text-xs text-smoke-400">v0.4.0 — República en Llamas</p>
+        <p className="mt-8 text-center text-base text-smoke-400">v0.4.0 — República en Llamas</p>
       </div>
     </m.div>
   );

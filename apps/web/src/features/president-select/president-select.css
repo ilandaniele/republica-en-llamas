@@ -1,0 +1,255 @@
+/* Candidate select: faces on one side, the chosen one's file on the other, one button to take office. */
+.president-select {
+  --select-ease: cubic-bezier(0.23, 1, 0.32, 1);
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 16px max(16px, calc((100% - 1180px) / 2)) 0;
+  color: var(--white);
+  font-family: var(--font-readable);
+}
+
+.president-select h1 {
+  font-size: clamp(28px, 5vw, 44px);
+  font-weight: 700;
+  line-height: 1.1;
+  text-wrap: balance;
+}
+
+.president-select-back {
+  min-height: 44px;
+  color: #a9bdd2;
+  font-size: 16px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.president-select-era {
+  margin-top: 6px;
+  color: var(--gold);
+  font-size: 20px;
+}
+
+.president-select-board {
+  display: grid;
+  gap: 20px;
+}
+
+.roster {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  align-content: start;
+}
+
+.roster-face {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  width: 100%;
+  height: 100%;
+  padding: 6px 2px;
+  overflow: hidden;
+  border: 2px solid #28466a;
+  background: #0b1729;
+  color: var(--celeste-light);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.15;
+  transition: transform 140ms var(--select-ease);
+}
+
+.roster-face > div {
+  max-width: 100%;
+}
+
+.roster-face[data-locked='true'] > div {
+  filter: grayscale(1) brightness(0.6);
+}
+
+.roster-face[data-locked='true'] {
+  color: #8fa3b9;
+}
+
+.roster-face[aria-pressed='true'] {
+  border-color: var(--gold);
+  background: #1f3a5e;
+  color: #fff;
+}
+
+.roster-face[aria-pressed='true'] > div {
+  filter: none;
+}
+
+.candidate {
+  display: grid;
+  gap: 16px;
+  align-content: start;
+}
+
+.candidate-portrait {
+  display: none;
+}
+
+.candidate h2 {
+  font-size: clamp(24px, 3.4vw, 36px);
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.candidate-nickname {
+  margin-top: 4px;
+  color: var(--celeste-light);
+  font-size: 18px;
+}
+
+.candidate-party {
+  margin-top: 6px;
+  color: var(--gold);
+  font-size: 20px;
+}
+
+.candidate-agenda {
+  color: #a9bdd2;
+  font-size: 16px;
+}
+
+.candidate-story {
+  max-width: 62ch;
+  margin-top: 14px;
+  font-size: 18px;
+  text-wrap: pretty;
+}
+
+.candidate-traits {
+  display: grid;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.candidate-traits > div {
+  padding: 10px 14px;
+  background: #0b1729;
+}
+
+.candidate-traits dt {
+  color: #a9bdd2;
+  font-size: 15px;
+}
+
+.candidate-traits dd {
+  font-size: 18px;
+}
+
+.candidate-traits [data-tone='good'] dd {
+  color: #8fe0a8;
+}
+
+.candidate-traits [data-tone='bad'] dd {
+  color: #ffa69b;
+}
+
+.crisis-express {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 56px;
+  padding: 10px 16px;
+  border: 2px solid #28466a;
+  background: #0b1729;
+  text-align: left;
+  transition: transform 140ms var(--select-ease);
+}
+
+.crisis-express strong {
+  display: block;
+  font-size: 18px;
+}
+
+.crisis-express small {
+  color: #a9bdd2;
+  font-size: 15px;
+}
+
+.crisis-express em {
+  color: var(--gold);
+  font-style: normal;
+}
+
+.crisis-express[aria-pressed='true'] {
+  border-color: var(--crisis-red);
+  background: #3b1010;
+}
+
+.president-select-confirm {
+  position: sticky;
+  margin-top: auto;
+  bottom: 0;
+  z-index: 10;
+  margin-inline: -16px;
+  padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+  background: #122640;
+}
+
+.president-select-confirm button {
+  width: 100%;
+}
+
+.president-select :is(.roster-face, .crisis-express):active {
+  transform: scale(0.97);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .roster-face:hover,
+  .crisis-express:hover {
+    border-color: var(--celeste);
+  }
+}
+
+@media (min-width: 640px) {
+  .candidate-traits {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (min-width: 1024px) {
+  .president-select {
+    padding-top: 24px;
+  }
+
+  .president-select-board {
+    grid-template-columns: 460px minmax(0, 1fr);
+    gap: 24px 40px;
+  }
+
+  .roster {
+    gap: 10px;
+  }
+
+  .candidate {
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 28px;
+  }
+
+  .candidate-portrait {
+    display: block;
+    align-self: start;
+    padding: 10px 10px 0;
+    border: 3px solid var(--celeste-dark);
+    background: linear-gradient(#2b2a5c 0 30%, #5b3468 30% 55%, #a34a5c 55% 78%, #d9774a 78%);
+    line-height: 0;
+  }
+
+  .crisis-express {
+    grid-column: 1 / -1;
+  }
+
+  .president-select-confirm {
+    margin-top: 0;
+    margin-inline: 0;
+    padding-inline: 0;
+  }
+}

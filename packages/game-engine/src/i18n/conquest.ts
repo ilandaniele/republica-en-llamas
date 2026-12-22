@@ -1,6 +1,5 @@
 export const CONQUEST_ES: Record<string, string> = {
   'conquest.title': 'Modo Conquista',
-  'conquest.menu': 'Modo Conquista — del llano al poder',
   'conquest.intro':
     'La Argentina entera es el tablero. Militá, recaudá y ganá elecciones: concejal, intendente, diputado, gobernador y presidente. Sumás puntos solo mientras tenés un cargo.',
   'conquest.setup.name': 'Tu nombre',
@@ -378,7 +377,6 @@ export const CONQUEST_ES: Record<string, string> = {
 
 export const CONQUEST_EN: Record<string, string> = {
   'conquest.title': 'Conquest Mode',
-  'conquest.menu': 'Conquest Mode — from the street to power',
   'conquest.intro':
     'All of Argentina is the board. Organize, raise funds and win elections: councillor, mayor, deputy, governor and president. You only score while holding office.',
   'conquest.setup.name': 'Your name',

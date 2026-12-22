@@ -1,6 +1,7 @@
 export const SHELL_ES: Record<string, string> = {
   'common.back': 'Volver',
   'common.backHome': 'Volver al inicio',
+  'common.retry': 'Probar otra vez',
   'common.loading': 'Cargando...',
   'common.yes': 'SÍ',
   'common.no': 'NO',
@@ -32,12 +33,28 @@ export const SHELL_ES: Record<string, string> = {
   'route.terms': 'Términos de uso',
 
   'home.tagline': 'Simulador de Decisiones Políticas',
-  'home.mode.classic': 'CLÁSICO',
-  'home.mode.historical': 'HISTÓRICO',
-  'home.mode.career': 'CARRERA',
   'home.newGame': 'Nueva Partida',
-  'home.playAsGuest': 'Jugar como invitado',
-  'home.daily': 'Desafío diario — misma partida para todos hoy',
+  'home.modes': 'Modos de juego',
+  'home.play': 'Jugar',
+  'home.playOnline': 'Jugar con amigos',
+  'home.replacesRun': 'Si empezás otra, reemplaza la partida que tenés en curso.',
+  'home.guestNote': 'Jugás sin cuenta: tu partida queda guardada solo en este navegador.',
+  'home.mode.president.name': 'Presidente',
+  'home.mode.president.intro':
+    'Elegí quién gobierna y aguantá el mandato. Cada carta mueve la calle, la caja y el Congreso.',
+  'home.mode.conquest.name': 'Conquista',
+  'home.mode.conquest.intro':
+    'La Argentina es el tablero. Empezá como un civil sin cargo o directo en la Rosada, y ganá provincia por provincia.',
+  'home.mode.career.name': 'Carrera política',
+  'home.mode.career.intro':
+    'Arrancá con un cargo chico, cumplí el mandato y ganá elecciones hasta llegar a la presidencia.',
+  'home.mode.eras.name': 'Épocas históricas',
+  'home.mode.eras.intro': 'Del Rodrigazo a la pandemia: crisis reales, cada una con sus cartas y sus reglas.',
+  'home.mode.daily.name': 'Desafío de hoy',
+  'home.mode.daily.intro':
+    'Hoy todos juegan la misma partida, con las mismas cartas. Después compará tu puntaje en la tabla.',
+  'home.mode.debate.name': 'Practicar el debate',
+  'home.mode.debate.intro': 'Subite al atril contra otros candidatos sin arriesgar una partida.',
   'home.continue': 'Continuar Partida — Turno {{turn}}',
 
   'offline.playtest': 'VERSIÓN DE PRUEBA · Milei, Massa y Kicillof gratis · Sin compras ni ranking',
@@ -89,17 +106,15 @@ export const SHELL_ES: Record<string, string> = {
   'leaderboard.all': 'Todos',
   'leaderboard.today': 'Desafío de hoy',
   'leaderboard.loading': 'Cargando tabla...',
-  'leaderboard.failed': 'Error al cargar el ranking. Intentá de nuevo.',
+  'leaderboard.failed': 'No se pudo cargar la tabla. Revisá la conexión y probá otra vez.',
   'leaderboard.empty': 'Aún no hay puntajes registrados. ¡Estrená la tabla!',
   'leaderboard.you': 'Vos',
 
-  'presidentSelect.scenario': 'MODO HISTÓRICO: {{scenario}}',
-  'presidentSelect.eyebrow': 'Elecciones presidenciales',
   'presidentSelect.title': '¿Quién va a gobernar?',
-  'presidentSelect.intro':
-    'Cada espacio tiene decisiones propias, con beneficios y costos. Las consecuencias son reglas de esta simulación. El país se acuerda de quién lo llevó a la gloria o al desastre.',
-  'presidentSelect.free': 'Gratis',
   'presidentSelect.crisisExpress': '{{seconds}}s por turno · 15 turnos · ×1.5 daño · ×2 puntaje',
+  'presidentSelect.strength': 'A favor',
+  'presidentSelect.weakness': 'En contra',
+  'presidentSelect.unlock': 'Desbloquear a {{name}}',
   'presidentSelect.confirm': 'Asumir como {{name}}',
 
   'legal.links': 'Información legal',
@@ -110,6 +125,7 @@ export const SHELL_ES: Record<string, string> = {
 export const SHELL_EN: Record<string, string> = {
   'common.back': 'Back',
   'common.backHome': 'Back to home',
+  'common.retry': 'Try again',
   'common.loading': 'Loading...',
   'common.yes': 'YES',
   'common.no': 'NO',
@@ -141,12 +157,29 @@ export const SHELL_EN: Record<string, string> = {
   'route.terms': 'Terms of use',
 
   'home.tagline': 'Political Decision Simulator',
-  'home.mode.classic': 'CLASSIC',
-  'home.mode.historical': 'HISTORICAL',
-  'home.mode.career': 'CAREER',
   'home.newGame': 'New Game',
-  'home.playAsGuest': 'Play as a guest',
-  'home.daily': 'Daily challenge — the same run for everyone today',
+  'home.modes': 'Game modes',
+  'home.play': 'Play',
+  'home.playOnline': 'Play with friends',
+  'home.replacesRun': 'Starting another one replaces the run you have in progress.',
+  'home.guestNote': 'You are playing without an account: your run is saved only in this browser.',
+  'home.mode.president.name': 'President',
+  'home.mode.president.intro':
+    'Choose who governs and survive the term. Every card moves the streets, the treasury and Congress.',
+  'home.mode.conquest.name': 'Conquest',
+  'home.mode.conquest.intro':
+    'Argentina is the board. Start as a civilian with no office or straight in the Casa Rosada, and win it province by province.',
+  'home.mode.career.name': 'Political career',
+  'home.mode.career.intro':
+    'Start in a small office, serve your term and win elections until you reach the presidency.',
+  'home.mode.eras.name': 'Historical eras',
+  'home.mode.eras.intro':
+    'From the Rodrigazo to the pandemic: real crises, each with its own cards and rules.',
+  'home.mode.daily.name': 'Today’s challenge',
+  'home.mode.daily.intro':
+    'Everyone plays the same run today, with the same cards. Then compare your score on the leaderboard.',
+  'home.mode.debate.name': 'Debate practice',
+  'home.mode.debate.intro': 'Take the podium against other candidates without risking a run.',
   'home.continue': 'Continue Game — Turn {{turn}}',
 
   'offline.playtest': 'TEST VERSION · Milei, Massa and Kicillof free · No purchases or leaderboard',
@@ -197,17 +230,15 @@ export const SHELL_EN: Record<string, string> = {
   'leaderboard.all': 'All',
   'leaderboard.today': "Today's challenge",
   'leaderboard.loading': 'Loading leaderboard...',
-  'leaderboard.failed': 'The leaderboard could not be loaded. Try again.',
+  'leaderboard.failed': 'The leaderboard could not be loaded. Check your connection and try again.',
   'leaderboard.empty': 'No scores yet. Be the first!',
   'leaderboard.you': 'You',
 
-  'presidentSelect.scenario': 'HISTORICAL MODE: {{scenario}}',
-  'presidentSelect.eyebrow': 'Presidential elections',
   'presidentSelect.title': 'Who will govern?',
-  'presidentSelect.intro':
-    'Each party has its own decisions, with benefits and costs. The consequences are rules of this simulation. The country remembers who led it to glory or disaster.',
-  'presidentSelect.free': 'Free',
   'presidentSelect.crisisExpress': '{{seconds}}s per turn · 15 turns · ×1.5 damage · ×2 score',
+  'presidentSelect.strength': 'Strength',
+  'presidentSelect.weakness': 'Weakness',
+  'presidentSelect.unlock': 'Unlock {{name}}',
   'presidentSelect.confirm': 'Take office as {{name}}',
 
   'legal.links': 'Legal information',

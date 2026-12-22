@@ -8,10 +8,8 @@ export function PasswordField({ value, onChange }: { value: string; onChange: (v
   const hintId = useId();
   const isTooShort = value.length > 0 && value.length < MIN_PASSWORD_LENGTH;
   return (
-    <div>
-      <label htmlFor={inputId} className="sr-only">
-        {t('auth.password')}
-      </label>
+    <div className="field">
+      <label htmlFor={inputId}>{t('auth.password')}</label>
       <input
         id={inputId}
         type="password"
@@ -22,12 +20,10 @@ export function PasswordField({ value, onChange }: { value: string; onChange: (v
         required
         aria-invalid={isTooShort}
         aria-describedby={isTooShort ? hintId : undefined}
-        className={`w-full rounded-lg border bg-navy-800 px-4 py-3 font-mono text-sm text-smoke-100 ${
-          isTooShort ? 'border-crimson-600' : 'border-navy-600 focus:border-gold-500'
-        }`}
+        className="field-input"
       />
       {isTooShort && (
-        <p id={hintId} className="mt-1 font-mono text-xs text-crimson-400">
+        <p id={hintId} className="text-base text-crimson-300">
           <span aria-hidden="true">
             {'▓'.repeat(value.length)}
             {'░'.repeat(MIN_PASSWORD_LENGTH - value.length)}{' '}

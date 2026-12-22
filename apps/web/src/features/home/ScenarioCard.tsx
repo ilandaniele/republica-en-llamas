@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import React, { useRef, useState } from 'react';
 import { gsap } from 'gsap';
 import { useGSAP } from '@gsap/react';
@@ -37,6 +38,7 @@ const ERA_ACCENT: Record<string, string> = {
 };
 
 export function ScenarioCard({ id, label, period, description, locked, index, onClick }: Props) {
+  const { t } = useTranslation();
   const presidentId = useGameStore((s) => s.presidentId);
   const cardRef = useRef<HTMLButtonElement>(null);
   const scanRef = useRef<HTMLDivElement>(null);
@@ -159,7 +161,9 @@ export function ScenarioCard({ id, label, period, description, locked, index, on
       {/* Lock overlay */}
       {locked && (
         <div className="absolute inset-0 z-10 flex items-center justify-center bg-navy-900/70">
-          <span className="font-serif text-sm text-gold-400">🔒 PRO</span>
+          <span className="bg-navy-900 px-3 py-1 text-base font-semibold text-gold-400">
+            {t('store.fullAccess')}
+          </span>
         </div>
       )}
 

@@ -7,9 +7,11 @@ import type { ConquestStart, ScenarioId } from '@republica/game-engine';
 import { prefetchOnIntent } from '../../app/routes.js';
 import { useAuth } from '../../hooks/useAuth.js';
 import { useEntitlements } from '../../hooks/useEntitlements.js';
+import { ScenarioIllustration } from '../../components/illustrations/ScenarioIllustration.js';
 import { BackLink } from './BackLink.js';
 import { requestConquestTicket } from './cloud/cloudApi.js';
 import { useConquestStore } from './conquestStore.js';
+import { HomeProvinceMap } from './HomeProvinceMap.js';
 import { provinceName } from './labels.js';
 import { SCENARIOS_BY_YEAR } from './scenarioOrder.js';
 import { ScenarioPicker } from './ScenarioPicker.js';
@@ -96,6 +98,13 @@ export function ConquestSetup() {
             </label>
           </>
         )}
+        <div className="conquest-setup-scene">
+          {asPresident ? (
+            <ScenarioIllustration id={scenarioId} />
+          ) : (
+            <HomeProvinceMap home={home} onChoose={setHome} />
+          )}
+        </div>
         <div className="conquest-toggle">
           <input
             id="conquest-war-mode"
@@ -111,12 +120,7 @@ export function ConquestSetup() {
             </p>
           </div>
         </div>
-        <button
-          type="submit"
-          className="conquest-button conquest-setup-start"
-          data-tone="primary"
-          disabled={locked || starting}
-        >
+        <button type="submit" className="play-button" disabled={locked || starting}>
           {t(asPresident ? 'conquest.mode.startPresident' : 'conquest.setup.start')}
         </button>
         <p className="conquest-muted">{t(user ? 'conquest.cloud.account' : 'conquest.cloud.guest')}</p>

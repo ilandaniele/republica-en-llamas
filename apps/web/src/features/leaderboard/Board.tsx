@@ -15,6 +15,7 @@ interface BoardProps<T extends BoardEntry> {
   entries: T[] | undefined;
   isLoading: boolean;
   error: Error | null;
+  onRetry: () => void;
   /** What each mode shows under the name. */
   renderSubtitle?: (entry: T) => ReactNode;
   /** What each mode shows between the name and the score. */
@@ -27,6 +28,7 @@ export function Board<T extends BoardEntry>({
   entries,
   isLoading,
   error,
+  onRetry,
   renderSubtitle,
   renderDetail,
 }: BoardProps<T>) {
@@ -41,7 +43,12 @@ export function Board<T extends BoardEntry>({
   return (
     <>
       {error && (
-        <div className="py-12 text-center font-mono text-sm text-crimson-400">{t('leaderboard.failed')}</div>
+        <div role="alert" className="py-12 text-center">
+          <p className="mb-4">{t('leaderboard.failed')}</p>
+          <button type="button" className="play-button" data-tone="secondary" onClick={onRetry}>
+            {t('common.retry')}
+          </button>
+        </div>
       )}
       {entries?.length === 0 && (
         <div className="py-12 text-center font-mono text-smoke-500">{t('leaderboard.empty')}</div>
