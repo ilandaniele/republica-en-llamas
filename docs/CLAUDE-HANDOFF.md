@@ -7,7 +7,8 @@ Leer primero `CLAUDE.md`, después este archivo y `security_best_practices_repor
 - `conquest/newsCards.ts`: 27 cartas clásicas (`news_<id clásico>`) salen a quien no es presidente, con dos respuestas propias y en la provincia de la noticia. Las que nombran cosas recientes no salen en épocas anteriores a 2015. También en línea.
 - Título y texto se copian de la carta clásica en `i18n/conquestNewsCards.ts`; la imagen, con `selectScene`.
 - Suben `CONQUEST_RULES` a 3: las partidas empezadas antes siguen, pero no entran al ranking.
-- Medido en 300 partidas: un fundador gana 29 % de sus candidaturas presidenciales (26 % sin noticias).
+- Medido en 300 partidas: un fundador gana 29 % de sus candidaturas presidenciales (26 % sin noticias). Con las noticias, ningún partido pasa de 44 % de las presidencias en ninguna época (200 partidas por época, `simulate-politics.ts`).
+- El escudo del partido viaja en `SyncedSave` por el motor común de guardado; `adopt` lo toma cuando la partida es la misma en los dos lados.
 
 ## 2026-12-22 — Clásico y carrera guardados en la cuenta
 
