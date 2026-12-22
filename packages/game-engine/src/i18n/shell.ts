@@ -37,7 +37,8 @@ export const SHELL_ES: Record<string, string> = {
   'home.modes': 'Modos de juego',
   'home.play': 'Jugar',
   'home.playOnline': 'Jugar con amigos',
-  'home.replacesRun': 'Si empezás otra, reemplaza la partida que tenés en curso.',
+  'home.replacesRun.classic': 'Si empezás otra, reemplaza la presidencia que tenés en curso.',
+  'home.replacesRun.career': 'Si empezás otra, reemplaza la carrera que tenés en curso.',
   'home.guestNote': 'Jugás sin cuenta: tu partida queda guardada solo en este navegador.',
   'home.mode.president.name': 'Presidente',
   'home.mode.president.intro':
@@ -55,7 +56,8 @@ export const SHELL_ES: Record<string, string> = {
     'Hoy todos juegan la misma partida, con las mismas cartas. Después compará tu puntaje en la tabla.',
   'home.mode.debate.name': 'Practicar el debate',
   'home.mode.debate.intro': 'Subite al atril contra otros candidatos sin arriesgar una partida.',
-  'home.continue': 'Continuar Partida — Turno {{turn}}',
+  'home.continue.classic': 'Seguir la presidencia, turno {{turn}}',
+  'home.continue.career': 'Seguir la carrera, turno {{turn}}',
 
   'offline.playtest': 'VERSIÓN DE PRUEBA · Milei, Massa y Kicillof gratis · Sin compras ni ranking',
   'offline.banner': 'Sin conexión. Podés jugar igual: la partida se guarda en este dispositivo',
@@ -161,7 +163,8 @@ export const SHELL_EN: Record<string, string> = {
   'home.modes': 'Game modes',
   'home.play': 'Play',
   'home.playOnline': 'Play with friends',
-  'home.replacesRun': 'Starting another one replaces the run you have in progress.',
+  'home.replacesRun.classic': 'Starting another one replaces the presidency you have in progress.',
+  'home.replacesRun.career': 'Starting another one replaces the career you have in progress.',
   'home.guestNote': 'You are playing without an account: your run is saved only in this browser.',
   'home.mode.president.name': 'President',
   'home.mode.president.intro':
@@ -180,7 +183,8 @@ export const SHELL_EN: Record<string, string> = {
     'Everyone plays the same run today, with the same cards. Then compare your score on the leaderboard.',
   'home.mode.debate.name': 'Debate practice',
   'home.mode.debate.intro': 'Take the podium against other candidates without risking a run.',
-  'home.continue': 'Continue Game — Turn {{turn}}',
+  'home.continue.classic': 'Continue the presidency, turn {{turn}}',
+  'home.continue.career': 'Continue the career, turn {{turn}}',
 
   'offline.playtest': 'TEST VERSION · Milei, Massa and Kicillof free · No purchases or leaderboard',
   'offline.banner': 'No connection. You can still play: the game is saved on this device',

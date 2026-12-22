@@ -9,6 +9,7 @@ import { SiteFooter } from '../../components/SiteFooter.js';
 import { UserMenu } from '../../components/UserMenu.js';
 import { useAuth } from '../../hooks/useAuth.js';
 import { usePrefetchLeaderboard } from '../../hooks/useLeaderboard.js';
+import { useResumableRuns } from '../../hooks/useResumableRuns.js';
 import { isOfflineMode } from '../../lib/api.js';
 import { useGameStore } from '../../stores/gameStore.js';
 import type { HomeMode } from './homeModes.js';
@@ -26,6 +27,7 @@ export default function HomeScreen() {
     useGameStore.getState().careerStart ? 'career' : 'president',
   );
   const { user } = useAuth();
+  const runs = useResumableRuns();
 
   return (
     <div className="home">
@@ -46,8 +48,8 @@ export default function HomeScreen() {
       )}
       <div className="home-board">
         <ModeStage mode={mode} />
-        <ModeMenu mode={mode} onChange={setMode} onContinue={() => navigate('/game')} />
-        <ModePanel mode={mode} />
+        <ModeMenu mode={mode} onChange={setMode} runs={runs} />
+        <ModePanel mode={mode} runs={runs} />
       </div>
       {!user && !isOfflineMode && (
         <p className="home-note home-guest">

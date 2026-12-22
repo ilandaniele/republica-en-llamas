@@ -1,6 +1,7 @@
 import { MAX_EMBLEM_SRC_LENGTH, parseConquestSave, parseEmblem } from '@republica/game-engine';
 import { cloudSaveRoutes } from '../cloudSave.js';
 import { isRecord } from '../http.js';
+import { conquestSaveStore } from '../saveStores.js';
 
 export const CONQUEST_SAVE_MAX_BYTES = 65_536;
 
@@ -20,7 +21,7 @@ export const {
   remove: deleteConquestSave,
   bodyBytes: CONQUEST_SAVE_BODY_BYTES,
 } = cloudSaveRoutes({
-  table: 'conquest_saves',
+  store: conquestSaveStore,
   action: 'conquest-save',
   maxBytes: CONQUEST_SAVE_MAX_BYTES,
   discardableBytes: MAX_EMBLEM_SRC_LENGTH,

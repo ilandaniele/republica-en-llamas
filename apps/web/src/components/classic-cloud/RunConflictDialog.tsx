@@ -2,11 +2,18 @@ import { useId, useMemo, useRef } from 'react';
 import { m } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
-import { canonicalPresident, isLowerOffice, PRESIDENT_LABELS, replayRun } from '@republica/game-engine';
+import {
+  canonicalPresident,
+  isLowerOffice,
+  PRESIDENT_LABELS,
+  replayRun,
+  runModeOf,
+} from '@republica/game-engine';
 import type { ClassicSave, GameState } from '@republica/game-engine';
-import type { SaveConflict } from '../../lib/cloudSave/createCloudSync.js';
 import { formatDateTime, formatNumber } from '../../lib/locale.js';
 import { resolveClassicConflict } from '../../stores/classicCloud.js';
+import type { RunConflict } from '../../stores/classicCloud.js';
+import { useGameStore } from '../../stores/gameStore.js';
 import { Modal } from '../Modal.js';
 
 function replaySave({ config, decisions }: ClassicSave): GameState | null {
@@ -53,8 +60,8 @@ function RunOption({ title, save, savedAt, onChoose }: RunOptionProps) {
   );
 }
 
-/** Two different runs, one save: the player decides which one goes on. */
-export function RunConflictDialog({ conflict: { local, cloud } }: { conflict: SaveConflict<ClassicSave> }) {
+/** Two different runs of a mode, one save: the player decides which one goes on. */
+export function RunConflictDialog({ mode, conflict: { local, cloud } }: RunConflict) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const titleId = useId();
@@ -63,8 +70,9 @@ export function RunConflictDialog({ conflict: { local, cloud } }: { conflict: Sa
   const titleRef = useRef<HTMLHeadingElement>(null);
 
   const keepCloud = () => {
-    resolveClassicConflict('cloud');
-    navigate('/game');
+    resolveClassicConflict(mode, 'cloud');
+    const { runConfig } = useGameStore.getState();
+    if (runConfig && runModeOf(runConfig) === mode) navigate('/game');
   };
 
   return (
@@ -98,7 +106,7 @@ export function RunConflictDialog({ conflict: { local, cloud } }: { conflict: Sa
           <RunOption
             title={t('conquest.conflict.local')}
             save={local}
-            onChoose={() => resolveClassicConflict('local')}
+            onChoose={() => resolveClassicConflict(mode, 'local')}
           />
           <RunOption
             title={t('conquest.conflict.cloud')}

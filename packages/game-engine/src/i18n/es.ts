@@ -5,6 +5,7 @@ import { CONGRESS_ES } from './congress.js';
 import { ELECTION_ES } from './election.js';
 import { CAREER_ES } from './career.js';
 import { SECURITY_ES } from './security.js';
+import { PRESS_ES } from './press.js';
 import { RUN_SAVE_ES } from './runSave.js';
 import { SHELL_ES } from './shell.js';
 import { ACCOUNT_ES } from './account.js';
@@ -42,6 +43,7 @@ export const es: Record<string, string> = withNewsEs({
   ...CONQUEST_POLITICS_ES,
   ...CONQUEST_TRADES_ES,
   ...CONQUEST_TRADE_CARDS_ES,
+  ...PRESS_ES,
   ...RUN_SAVE_ES,
   ...SHELL_ES,
   ...ACCOUNT_ES,

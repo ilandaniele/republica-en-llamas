@@ -40,6 +40,8 @@ async function call(handler: Handler, player: Player, method = 'GET', body?: unk
 }
 
 const read = (player: Player = ALICE) => call(getClassicSave, player);
+const readMode = (mode: string, player: Player = ALICE) =>
+  call(getClassicSave, player, 'GET', undefined, `?mode=${mode}`);
 const write = (save: unknown, baseRevision: string | null, player: Player = ALICE) =>
   call(putClassicSave, player, 'PUT', { save, baseRevision });
 const remove = (revision: string, player: Player = ALICE) =>
@@ -53,8 +55,25 @@ const run = (turns: number, seed = 1) => ({
   decisions: Array.from({ length: turns }, (_, turn) => ({ kind: 'timeout', cardId: `card_${turn}` })),
 });
 
+const career = (turns: number, seed = 2) => {
+  const save = run(turns, seed);
+  return { ...save, config: { ...save.config, careerStart: 'mayor' } };
+};
+
+/** What the Worker before run_saves does: one slot per account, whatever the mode. */
+async function writeAsPreviousWorker(save: unknown, revision: string, updatedAt: string, userId = 'alice') {
+  await db
+    .prepare(
+      `insert into classic_saves (user_id, revision, save, updated_at) values (?1, ?2, ?3, ?4)
+       on conflict (user_id) do update set
+         revision = excluded.revision, save = excluded.save, updated_at = excluded.updated_at`,
+    )
+    .bind(userId, revision, JSON.stringify(save), updatedAt)
+    .run();
+}
+
 async function countSaves(): Promise<number> {
-  const row = await db.prepare('select count(*) as n from classic_saves').first<{ n: number }>();
+  const row = await db.prepare('select count(*) as n from run_saves').first<{ n: number }>();
   return row!.n;
 }
 
@@ -82,7 +101,7 @@ describe('classic cloud save', () => {
     expect(await countSaves()).toBe(0);
   });
 
-  it('keeps one save per account, each seen only by its owner', async () => {
+  it('keeps one save per mode, each seen only by its owner', async () => {
     const first = await write(run(1), null);
     const second = await write({ ...run(2), score: 999 }, first.body.revision);
     expect(second.status).toBe(200);
@@ -120,12 +139,74 @@ describe('classic cloud save', () => {
   });
 });
 
-describe('classic_saves table', () => {
+describe('a slot for each mode', () => {
+  it('files each run by its content, without touching the other mode', async () => {
+    const classic = (await write(run(2), null)).body.revision;
+    const mayor = (await write(career(3), null)).body.revision;
+    expect((await readMode('classic')).body.cloud).toMatchObject({ save: run(2), revision: classic });
+    expect((await readMode('career')).body.cloud).toMatchObject({ save: career(3), revision: mayor });
+    expect((await readMode('conquest')).status).toBe(400);
+
+    expect((await write(career(4), null)).status).toBe(409);
+    expect((await write(career(4), classic)).status).toBe(409);
+    expect((await remove(mayor)).status).toBe(200);
+    expect((await readMode('career')).body.cloud).toBeNull();
+    expect((await readMode('classic')).body.cloud).toMatchObject({ revision: classic });
+  });
+
+  it('still serves a tab from before, which knows a single run', async () => {
+    const { revision } = (await write(run(2), null)).body;
+    const replaced = await write(career(0), revision);
+    expect(replaced.status).toBe(200);
+    await db.prepare(`update run_saves set updated_at = '2000' where mode = 'classic'`).run();
+    expect((await read()).body.cloud).toMatchObject({ save: career(0), revision: replaced.body.revision });
+    expect((await readMode('classic')).body.cloud).toMatchObject({ save: run(2) });
+    expect((await remove(replaced.body.revision)).status).toBe(200);
+  });
+});
+
+describe('saves of the previous Worker', () => {
+  const REVISION = 'c0000000-0000-4000-8000-000000000001';
+  const LATER = 'c0000000-0000-4000-8000-000000000002';
+
+  it.each([
+    ['classic', 'career', run(4)],
+    ['career', 'classic', career(4)],
+  ])('land in the %s slot with their revision', async (mode, other, save) => {
+    await writeAsPreviousWorker(save, REVISION, '2020-01-01T00:00:00.000Z');
+    await writeAsPreviousWorker(run(9), LATER, '2020-01-01T00:00:00.000Z', 'bob');
+    expect((await readMode(other)).body.cloud).toBeNull();
+    expect((await readMode(mode)).body.cloud).toMatchObject({ save, revision: REVISION });
+    expect(await countSaves()).toBe(1);
+    expect((await write(save, REVISION)).status).toBe(200);
+  });
+
+  it('do not come back once the run is over', async () => {
+    await writeAsPreviousWorker(run(4), REVISION, '2020-01-01T00:00:00.000Z');
+    await read();
+    expect((await remove(REVISION)).status).toBe(200);
+    expect((await read()).body.cloud).toBeNull();
+  });
+
+  it('written while the deploy ends replace an older run of their mode only', async () => {
+    await writeAsPreviousWorker(run(1), REVISION, '2020-01-01T00:00:00.000Z');
+    await read();
+    await writeAsPreviousWorker(run(2), LATER, '2020-01-01T00:01:00.000Z');
+    expect((await readMode('classic')).body.cloud).toMatchObject({ save: run(2), revision: LATER });
+
+    const newest = (await write(run(3), LATER)).body.revision;
+    await writeAsPreviousWorker(run(9), REVISION, '2020-01-01T00:02:00.000Z');
+    expect((await readMode('classic')).body.cloud).toMatchObject({ save: run(3), revision: newest });
+  });
+});
+
+describe('run_saves table', () => {
   it('caps the size of a save', async () => {
     const insert = (length: number) =>
       db
         .prepare(
-          `insert into classic_saves (user_id, revision, save, updated_at) values ('alice', 'r', ?1, '')`,
+          `insert into run_saves (user_id, mode, revision, save, updated_at)
+           values ('alice', 'classic', 'r', ?1, '')`,
         )
         .bind('x'.repeat(length))
         .run();

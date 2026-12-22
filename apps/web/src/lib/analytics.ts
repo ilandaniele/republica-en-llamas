@@ -93,6 +93,10 @@ export function trackCongressSession(p: { law: string; turn: number }) {
   capture('congress_session_shown', p);
 }
 
+export function trackPressAction(p: { action: string; turn: number }) {
+  capture('press_action_taken', p);
+}
+
 export function trackCrisisTriggered(p: { crisis_type: string; turn: number }) {
   capture('crisis_triggered', p);
 }

@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, screen, waitFor } from '@testing-library/react';
 import { renderScreen } from '../../../app/__tests__/support/classicRun.js';
 import { initI18n } from '../../../lib/i18n.js';
 import { useGameStore } from '../../../stores/gameStore.js';
@@ -47,6 +47,25 @@ describe('home menu', () => {
     pick('Jugar');
     expect(useGameStore.getState().careerStart).toBe('governor');
     await waitFor(() => expect(navigate).toHaveBeenCalledWith('/president'));
+  });
+
+  it('offers the run of each mode and warns only where it would be replaced', async () => {
+    await act(async () => {
+      const store = useGameStore.getState();
+      await store.startNewGame('normal');
+      store.setCareerStart('mayor');
+      await store.startNewGame('normal');
+    });
+    pick('Presidente');
+    expect(screen.getByText(/reemplaza la presidencia/)).toBeTruthy();
+    pick('Carrera política');
+    expect(screen.getByText(/reemplaza la carrera/)).toBeTruthy();
+    pick('Conquista');
+    expect(screen.queryByText(/reemplaza/)).toBeNull();
+
+    pick('Seguir la presidencia, turno 1');
+    expect(navigate).toHaveBeenLastCalledWith('/game');
+    expect(useGameStore.getState().gameState?.career).toBeFalsy();
   });
 
   it('asks for Full Access on a locked era instead of starting it', () => {

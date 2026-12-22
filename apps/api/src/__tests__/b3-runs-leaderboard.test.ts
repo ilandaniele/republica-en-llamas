@@ -6,9 +6,10 @@ import {
   endTurn,
   initGame,
   MAX_RANKED_RUN_DECISIONS,
+  replayRun,
   resolveTurn,
 } from '@republica/game-engine';
-import type { RunConfig, TurnDecision } from '@republica/game-engine';
+import type { RunConfig, RunDecision, TurnDecision } from '@republica/game-engine';
 import type { Auth } from '../auth.js';
 import type { RouteContext } from '../context.js';
 import type { Env } from '../env.js';
@@ -78,15 +79,9 @@ async function ticketFor(seed: number): Promise<string> {
   return id;
 }
 
-function finishedRun(config: RunConfig, choice = 0) {
-  let state = initGame(
-    config.difficulty,
-    config.seed,
-    'es',
-    config.scenarioId ?? undefined,
-    config.presidentId,
-  );
-  const decisions: TurnDecision[] = [];
+function finishedRun(config: RunConfig, choice = 0, opening: RunDecision[] = []) {
+  let state = replayRun(config, opening);
+  const decisions = [...opening];
   while (!state.isGameOver) {
     const card = drawNextCard(state);
     const decision: TurnDecision = card.isLaw
@@ -230,6 +225,29 @@ describe('submit-run', () => {
       id: saved.id,
       duplicate: true,
     });
+  });
+
+  it('replays the press actions of a run and refuses the ones the rules do not allow', async () => {
+    const config = { seed: 42, difficulty: 'normal', presidentId: 'milei' } as const;
+    const opening = drawNextCard(initGame('normal', 42, 'es', undefined, 'milei'));
+    const press = { kind: 'press', cardId: opening.id, action: 'transparency' } as const;
+    const run = finishedRun(config, 0, [press]);
+    const plain = finishedRun(config);
+
+    const attempts: [unknown[], number][] = [
+      [[press, ...run.decisions], 422],
+      [[{ ...press, action: 'win' }, ...plain.decisions], 400],
+      [run.decisions, 200],
+    ];
+    for (const [decisions, status] of attempts)
+      expect((await submit({ ticketId: await ticketFor(42), config, decisions })).status).toBe(status);
+
+    const row = await db.prepare('select score, decisions from game_runs').first<{
+      score: number;
+      decisions: string;
+    }>();
+    expect(JSON.parse(row!.decisions)).toEqual(run.decisions);
+    expect(row!.score).toBe(replayRun(config, run.decisions).score);
   });
 
   it('rejects runs longer than a ranked term', async () => {
