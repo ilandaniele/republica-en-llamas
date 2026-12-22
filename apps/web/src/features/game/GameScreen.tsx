@@ -106,7 +106,7 @@ function PresidentialGameScreen() {
   const cardShaking = useCardShake(currentCard);
   useSoundCue('playCardFlip', currentCard);
   const idlePresidentMood = useIdlePresidentMood();
-  const { showDolarFloat, showCrowd, showConfetti, milestoneToast } = useEasterEggs(gameState);
+  const { showDolarFloat, showCrowd, showConfetti, milestone } = useEasterEggs(gameState);
   useChoiceHotkeys({
     card: currentCard,
     enabled: !controlsPaused,
@@ -131,11 +131,11 @@ function PresidentialGameScreen() {
       <BuenosAiresBackground />
       <OfflineBanner />
       {gameState.career && <CareerJourney career={gameState.career} />}
-      <MilestoneToast message={milestoneToast} />
+      <MilestoneToast milestone={milestone} />
       <DecisionDiary isOpen={showDiary} onClose={() => setShowDiary(false)} />
 
       <p className="sr-only" role="status">
-        {`Turno ${gameState.turn}: ${t(currentCard.titleKey)}`}
+        {t('game.turnAnnouncement', { turn: gameState.turn, event: t(currentCard.titleKey) })}
       </p>
 
       <div className={`p-4 pb-12 ${hasCrisis || cardShaking ? 'animate-screen-shake' : ''}`}>

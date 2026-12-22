@@ -239,7 +239,7 @@ export default function HomeScreen() {
   const { t } = useTranslation();
   const startNewGame = useGameStore((s) => s.startNewGame);
   const gameState = useGameStore((s) => s.gameState);
-  const saveRecoveryMessage = useGameStore((s) => s.saveRecoveryMessage);
+  const saveRecoveryKey = useGameStore((s) => s.saveRecoveryKey);
   const presidentId = useGameStore((s) => s.presidentId);
   const setScenario = useGameStore((s) => s.setScenario);
   const careerStart = useGameStore((s) => s.careerStart);
@@ -344,12 +344,12 @@ export default function HomeScreen() {
       <div className="relative z-20 mb-4 w-full max-w-2xl">
         <OfflineBanner />
       </div>
-      {saveRecoveryMessage && (
+      {saveRecoveryKey && (
         <p
           role="status"
           className="relative z-20 mb-4 max-w-xl rounded border border-gold-400 bg-navy-800 p-4 font-mono text-lg text-gold-400"
         >
-          {saveRecoveryMessage}
+          {t(saveRecoveryKey)}
         </p>
       )}
       {/* Background effects */}

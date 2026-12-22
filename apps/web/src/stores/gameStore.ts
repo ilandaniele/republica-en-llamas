@@ -1,8 +1,6 @@
-import { shockLabel } from '../lib/shockLabel.js';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 import type {
-  AttackOutcome,
   GameState,
   Difficulty,
   Language,
@@ -33,9 +31,10 @@ import { restoreGameStore } from './restoreGameStore.js';
 export interface TransitionData {
   fromTurn: number;
   toTurn: number;
-  statDeltas: { label: string; delta: number; emoji: string; inverse?: boolean }[];
-  headline: string;
-  hookText: string;
+  statDeltas: { labelKey: string; delta: number; emoji: string; inverse?: boolean }[];
+  headlineKey: string;
+  shockName?: string;
+  hookKey: string;
 }
 
 export interface PersonalBest {
@@ -79,7 +78,7 @@ export interface GameStore {
   runTicketId: string | null;
   runTicketError: RunTicketError | null;
   decisions: TurnDecision[];
-  saveRecoveryMessage: string | null;
+  saveRecoveryKey: string | null;
   isCounterfactual: boolean;
 
   // Actions
@@ -106,24 +105,6 @@ export interface GameStore {
   setCareerStart: (office: CareerStartOffice | null) => void;
 }
 
-const CATEGORY_HEADLINES: Record<string, string[]> = {
-  economic: ['MERCADOS EN VILO', 'EL PESO TIEMBLA', 'RESERVAS BAJO PRESIÓN', 'CRISIS FISCAL EN MARCHA'],
-  political: [
-    'EL EJECUTIVO SE MUEVE',
-    'LA GRIETA SE PROFUNDIZA',
-    'CONGRESO EN SESIÓN',
-    'JUEGO POLÍTICO INTERNO',
-  ],
-  social: ['LAS CALLES HABLAN', 'TENSIÓN SOCIAL CRECE', 'EL PUEBLO REACCIONA', 'CONFLICTO EN LAS BASES'],
-  international: [
-    'CANCILLERÍA EN ALERTA',
-    'PRESIÓN EXTERNA',
-    'EL MUNDO MIRA A ARGENTINA',
-    'NEGOCIACIÓN CRUCIAL',
-  ],
-  crisis: ['🚨 CRISIS EN MARCHA', '⚠ SITUACIÓN LÍMITE', 'AL BORDE DEL ABISMO', 'EMERGENCIA NACIONAL'],
-};
-
 let startRequest = 0;
 
 function initializeRun(config: RunConfig) {
@@ -144,82 +125,52 @@ function matchesCardDecision(card: EventCard, decision: TurnDecision): boolean {
   return decision.kind !== 'congress' || Boolean(card.isLaw);
 }
 
-const CATEGORY_HOOKS: Record<string, string[]> = {
-  economic: [
-    'Los mercados abren mañana. Todo puede cambiar.',
-    'El FMI sigue de cerca cada movimiento.',
-    'Los ahorristas miran el dólar blue con miedo.',
-  ],
-  political: [
-    'La oposición ya prepara su respuesta.',
-    'Los medios amplifican cada palabra.',
-    'Las encuestas captarán esto en días.',
-  ],
-  social: [
-    'Las calles tienen memoria larga.',
-    'La CGT monitorea la situación.',
-    'El malestar social no desaparece solo.',
-  ],
-  international: [
-    'Washington tomó nota.',
-    'El FMI revisa los números.',
-    'Cancillerías extranjeras esperan resultados.',
-  ],
-  crisis: [
-    'El país aguanta la respiración.',
-    'No hay margen para errores ahora.',
-    'La historia juzgará esta decisión.',
-  ],
-};
+const HEADLINES_PER_CATEGORY = 4;
+const HOOKS_PER_CATEGORY = 3;
 
-const ATTACK_HEADLINES: Record<AttackOutcome, string> = {
-  foiled: '🛡 ATENTADO FRUSTRADO: LA CUSTODIA REACCIONA A TIEMPO',
-  wounded: '🚨 ATENTADO: EL PRESIDENTE, HERIDO Y TRASLADADO',
-  killed: '🚨 MAGNICIDIO: EL PRESIDENTE MUERE EN UN ATENTADO',
-};
+function headlineOf(
+  after: GameState,
+  turn: number,
+  choiceIndex: number,
+  category: string,
+  shockName?: string,
+) {
+  if (after.lastAttack?.turn === turn)
+    return { headlineKey: `transition.attack.${after.lastAttack.outcome}` };
+  if (shockName) return { headlineKey: 'transition.shock', shockName };
+  const headline = (after.turn + choiceIndex) % HEADLINES_PER_CATEGORY;
+  return { headlineKey: `transition.headline.${category}.${headline}` };
+}
 
 function buildTransitionData(
   before: GameState,
   after: GameState,
   choiceIndex: number,
-  cardCategory?: string,
+  category = 'political',
   newShockName?: string,
 ): TransitionData {
-  const deltas: { label: string; delta: number; emoji: string; inverse?: boolean }[] = [];
+  const deltas: TransitionData['statDeltas'] = [];
 
   const polDelta = after.political.popularity - before.political.popularity;
   const stabDelta = after.political.socialStability - before.political.socialStability;
   const infDelta = after.economic.inflation - before.economic.inflation;
   const mktDelta = after.economic.marketConfidence - before.economic.marketConfidence;
 
-  if (Math.abs(polDelta) >= 1) deltas.push({ label: 'Popularidad', delta: polDelta, emoji: '★' });
-  if (Math.abs(stabDelta) >= 1) deltas.push({ label: 'Estabilidad', delta: stabDelta, emoji: '⚖' });
+  if (Math.abs(polDelta) >= 1)
+    deltas.push({ labelKey: 'effect.popularityDelta', delta: polDelta, emoji: '★' });
+  if (Math.abs(stabDelta) >= 1)
+    deltas.push({ labelKey: 'effect.stabilityDelta', delta: stabDelta, emoji: '⚖' });
   if (Math.abs(infDelta) >= 1)
-    deltas.push({ label: 'Inflación', delta: infDelta, emoji: '💸', inverse: true });
-  if (Math.abs(mktDelta) >= 1) deltas.push({ label: 'Mercados', delta: mktDelta, emoji: '📈' });
-
-  const cat = cardCategory ?? 'political';
-  const headlinePool = CATEGORY_HEADLINES[cat] ?? CATEGORY_HEADLINES['political']!;
-  const hookPool = CATEGORY_HOOKS[cat] ?? CATEGORY_HOOKS['political']!;
-
-  let headline: string;
-  const attack = after.lastAttack?.turn === before.turn ? after.lastAttack : undefined;
-  if (attack) {
-    headline = ATTACK_HEADLINES[attack.outcome];
-  } else if (newShockName) {
-    headline = `💥 SHOCK EXTERNO: ${shockLabel(newShockName)}`;
-  } else {
-    headline = headlinePool[(after.turn + choiceIndex) % headlinePool.length]!;
-  }
-
-  const hookText = hookPool[after.turn % hookPool.length]!;
+    deltas.push({ labelKey: 'effect.inflationDelta', delta: infDelta, emoji: '💸', inverse: true });
+  if (Math.abs(mktDelta) >= 1)
+    deltas.push({ labelKey: 'effect.marketConfidenceDelta', delta: mktDelta, emoji: '📈' });
 
   return {
     fromTurn: before.turn,
     toTurn: after.turn,
     statDeltas: deltas.slice(0, 4),
-    headline,
-    hookText,
+    ...headlineOf(after, before.turn, choiceIndex, category, newShockName),
+    hookKey: `transition.hook.${category}.${after.turn % HOOKS_PER_CATEGORY}`,
   };
 }
 
@@ -250,7 +201,7 @@ export const useGameStore = create<GameStore>()(
       runTicketId: null,
       runTicketError: null,
       decisions: [],
-      saveRecoveryMessage: null,
+      saveRecoveryKey: null,
       isCounterfactual: false,
 
       resolveCongressSession: (cardId, decisions) => {
@@ -294,7 +245,7 @@ export const useGameStore = create<GameStore>()(
           transitionData: null,
           prevVarSnapshot: null,
           crisisCountdown: null,
-          saveRecoveryMessage: null,
+          saveRecoveryKey: null,
           isCounterfactual: false,
         });
       },
@@ -442,7 +393,7 @@ export const useGameStore = create<GameStore>()(
           transitionData: null,
           prevVarSnapshot: null,
           crisisCountdown: null,
-          saveRecoveryMessage: null,
+          saveRecoveryKey: null,
           isCounterfactual: false,
         });
       },

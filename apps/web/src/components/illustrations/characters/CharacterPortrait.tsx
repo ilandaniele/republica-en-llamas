@@ -1,8 +1,8 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { PixelCharacter } from '../PixelCharacter.js';
 import { useGameImage } from '../../../hooks/useGameImage.js';
 import '../event-scenes/raster-effects.css';
-import { EVENT_CHARACTERS } from './eventCharacters.js';
 
 const CHARACTER_PIXEL_ID: Record<string, string> = {
   ministro: 'caputo',
@@ -19,6 +19,7 @@ interface Props {
 }
 
 export function CharacterPortrait({ characterId, size = 80, panic = false }: Props) {
+  const { t } = useTranslation();
   const pixelId = CHARACTER_PIXEL_ID[characterId];
   const imageUrl = useGameImage(`char_${characterId}_${panic ? 'panic' : 'normal'}`);
   if (imageUrl) {
@@ -29,7 +30,7 @@ export function CharacterPortrait({ characterId, size = 80, panic = false }: Pro
           src={imageUrl}
           width={size}
           height={size}
-          alt={EVENT_CHARACTERS[characterId]?.label ?? characterId}
+          alt={t(`character.${characterId}`)}
           style={{ imageRendering: 'pixelated', display: 'block' }}
         />
       </div>

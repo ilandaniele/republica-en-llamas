@@ -1,5 +1,6 @@
 import React from 'react';
 import { m } from 'framer-motion';
+import { useTranslation } from 'react-i18next';
 import type { GameState } from '@republica/game-engine';
 
 function computeTension(state: GameState): number {
@@ -14,6 +15,7 @@ function computeTension(state: GameState): number {
 }
 
 export function TensionMeter({ state }: { state: GameState }) {
+  const { t } = useTranslation();
   const tension = computeTension(state);
   const color =
     tension > 80
@@ -27,7 +29,7 @@ export function TensionMeter({ state }: { state: GameState }) {
   return (
     <div className="flex items-center gap-3">
       <span className="whitespace-nowrap font-mono text-xs uppercase tracking-wider text-smoke-100">
-        Tensión
+        {t('game.tension')}
       </span>
       <div className="h-2 flex-1 overflow-hidden rounded-full bg-navy-700">
         <m.div

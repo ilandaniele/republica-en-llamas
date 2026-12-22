@@ -1,15 +1,10 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { LazyMotion, domAnimation } from 'framer-motion';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 import { initGame } from '@republica/game-engine';
 import { useGameStore } from '../../../stores/gameStore.js';
 import { TutorialOverlay } from '../TutorialOverlay.js';
 import { VariablesPanel } from '../VariablesPanel.js';
-
-vi.mock('react-i18next', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('react-i18next')>()),
-  useTranslation: () => ({ t: (key: string) => key }),
-}));
 
 afterEach(() => {
   cleanup();

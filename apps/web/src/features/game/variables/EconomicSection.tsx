@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { m, AnimatePresence } from 'framer-motion';
 import { GAME_OVER } from '@republica/game-engine';
 import type { GameState } from '@republica/game-engine';
@@ -31,11 +32,12 @@ function InflationMeter({
   hasBreakdown: boolean;
   flashDir: FlashDir | undefined;
 }) {
+  const { t } = useTranslation();
   const magnifier = hasBreakdown ? ' 🔍' : '';
   if (inflation < 0) {
     return (
       <Meter
-        label={`Deflación${magnifier}`}
+        label={`${t('meter.deflation')}${magnifier}`}
         value={Math.abs(inflation)}
         prevValue={prevInflation === undefined ? undefined : Math.abs(prevInflation)}
         max={20}
@@ -48,7 +50,7 @@ function InflationMeter({
   }
   return (
     <Meter
-      label={`Inflación${magnifier}`}
+      label={`${t('meter.inflation')}${magnifier}`}
       value={inflation}
       prevValue={prevInflation}
       max={GAME_OVER.MAX_INFLATION}
@@ -61,15 +63,16 @@ function InflationMeter({
 }
 
 export function EconomicSection({ economic, breakdown, prevSnapshot, flashMap }: EconomicSectionProps) {
+  const { t } = useTranslation();
   const [showInflationBreakdown, setShowInflationBreakdown] = useState(false);
 
   return (
     <div className="space-y-3">
-      <p className="uppercase text-smoke-300">Economía</p>
+      <p className="uppercase text-smoke-300">{t('indicators.section.economic')}</p>
       <button
         className="w-full text-left"
         onClick={() => setShowInflationBreakdown((v) => !v)}
-        title="Ver desglose de inflación"
+        title={t('inflation.open')}
       >
         <InflationMeter
           inflation={economic.inflation}
@@ -91,7 +94,7 @@ export function EconomicSection({ economic, breakdown, prevSnapshot, flashMap }:
         )}
       </AnimatePresence>
       <Meter
-        label="Déficit público"
+        label={t('meter.publicDeficit')}
         value={economic.publicDeficit}
         prevValue={prevSnapshot?.publicDeficit}
         color="bg-red-500"
@@ -100,7 +103,7 @@ export function EconomicSection({ economic, breakdown, prevSnapshot, flashMap }:
         flashDir={flashMap['publicDeficit']}
       />
       <Meter
-        label="Confianza de los mercados"
+        label={t('meter.marketConfidence')}
         value={economic.marketConfidence}
         prevValue={prevSnapshot?.marketConfidence}
         color="bg-teal-500"
@@ -108,7 +111,7 @@ export function EconomicSection({ economic, breakdown, prevSnapshot, flashMap }:
         flashDir={flashMap['marketConfidence']}
       />
       <Meter
-        label="Fortaleza de la moneda"
+        label={t('meter.currencyStrength')}
         value={economic.currencyStrength}
         prevValue={prevSnapshot?.currencyStrength}
         color="bg-yellow-500"
@@ -116,7 +119,7 @@ export function EconomicSection({ economic, breakdown, prevSnapshot, flashMap }:
         flashDir={flashMap['currencyStrength']}
       />
       <Meter
-        label="Reservas internacionales"
+        label={t('meter.foreignReserves')}
         value={economic.foreignReserves}
         prevValue={prevSnapshot?.foreignReserves}
         color="bg-cyan-500"
@@ -124,7 +127,7 @@ export function EconomicSection({ economic, breakdown, prevSnapshot, flashMap }:
         flashDir={flashMap['foreignReserves']}
       />
       <div className="flex justify-between gap-2">
-        <span className="text-smoke-300">Crecimiento del producto interno bruto</span>
+        <span className="text-smoke-300">{t('meter.gdpGrowth')}</span>
         <span
           className={`shrink-0 tabular-nums ${economic.gdpGrowth >= 0 ? 'text-green-400' : 'text-crimson-400'}`}
         >

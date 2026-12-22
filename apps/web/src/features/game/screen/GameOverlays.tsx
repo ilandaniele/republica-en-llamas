@@ -1,12 +1,14 @@
 import { m, AnimatePresence } from 'framer-motion';
+import { useTranslation } from 'react-i18next';
 import type { GameState } from '@republica/game-engine';
 import { shockLabel } from '../../../lib/shockLabel.js';
 import { PixelDolar } from '../../../components/illustrations/PixelDolar.js';
 
-export function MilestoneToast({ message: milestoneToast }: { message: string | null }) {
+export function MilestoneToast({ milestone }: { milestone: number | null }) {
+  const { t } = useTranslation();
   return (
     <AnimatePresence>
-      {milestoneToast && (
+      {milestone && (
         <m.div
           key="milestone-toast"
           role="status"
@@ -23,7 +25,7 @@ export function MilestoneToast({ message: milestoneToast }: { message: string | 
           }}
         >
           <span aria-hidden="true">⭐ </span>
-          {milestoneToast}
+          {t(`milestone.${milestone}`)}
         </m.div>
       )}
     </AnimatePresence>
@@ -76,6 +78,7 @@ export function EasterEggOverlays({ showDolarFloat, showCrowd, showConfetti }: E
 }
 
 export function ActiveShocks({ shocks }: { shocks: GameState['activeShocks'] }) {
+  const { t } = useTranslation();
   if (shocks.length === 0) return null;
   return (
     <div className="mt-4 flex flex-wrap gap-2">
@@ -84,8 +87,7 @@ export function ActiveShocks({ shocks }: { shocks: GameState['activeShocks'] }) 
           key={shock.id}
           className="pixel-border bg-orange-900/50 px-3 py-1 font-mono text-xs text-orange-300"
         >
-          ⚡ {shockLabel(shock.name)} ({shock.turnsRemaining}{' '}
-          {shock.turnsRemaining === 1 ? 'turno' : 'turnos'})
+          {t('game.activeShock', { shock: shockLabel(shock.name), count: shock.turnsRemaining })}
         </span>
       ))}
     </div>

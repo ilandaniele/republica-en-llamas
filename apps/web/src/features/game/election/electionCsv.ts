@@ -1,4 +1,4 @@
-import { ELECTION_PARTIES, PARTIES, type ElectionCountFrame } from '@republica/game-engine';
+import { ELECTION_PARTIES, type ElectionCountFrame, type PartyId } from '@republica/game-engine';
 
 export interface CsvHeadings {
   district: string;
@@ -6,6 +6,7 @@ export interface CsvHeadings {
   leader: string;
   national: string;
   simulated: string;
+  partyName: (party: PartyId) => string;
 }
 
 function csvCell(value: string | number): string {
@@ -18,7 +19,7 @@ export function electionCsv(frame: ElectionCountFrame, headings: CsvHeadings): s
   const header = [
     'ID',
     headings.district,
-    ...ELECTION_PARTIES.map((party) => PARTIES[party].label),
+    ...ELECTION_PARTIES.map(headings.partyName),
     headings.total,
     headings.leader,
     headings.simulated,
@@ -28,7 +29,7 @@ export function electionCsv(frame: ElectionCountFrame, headings: CsvHeadings): s
     district.name,
     ...ELECTION_PARTIES.map((party) => district.votes[party]),
     district.counted,
-    district.leader ? PARTIES[district.leader].label : '',
+    district.leader ? headings.partyName(district.leader) : '',
     'true',
   ]);
   rows.push([
@@ -36,7 +37,7 @@ export function electionCsv(frame: ElectionCountFrame, headings: CsvHeadings): s
     headings.national,
     ...ELECTION_PARTIES.map((party) => frame.votes[party]),
     frame.counted,
-    frame.leader ? PARTIES[frame.leader].label : '',
+    frame.leader ? headings.partyName(frame.leader) : '',
     'true',
   ]);
   return '\uFEFF' + [header, ...rows].map((row) => row.map(csvCell).join(';')).join('\r\n') + '\r\n';

@@ -7,23 +7,13 @@ import { PixelPortrait, type PortraitId } from '../../components/illustrations/P
 import { PaywallModal } from '../../components/PaywallModal.js';
 import { usePreferencesStore } from '../../stores/preferencesStore.js';
 import { crisisSecondsPerTurn } from '../../lib/crisisExpress.js';
-import {
-  HISTORICAL_SCENARIOS,
-  PARTIES,
-  partyForPresident,
-  canPlayPresident,
-  isFree,
-} from '@republica/game-engine';
+import { HISTORICAL_SCENARIOS, partyForPresident, canPlayPresident, isFree } from '@republica/game-engine';
 import { useTranslation } from 'react-i18next';
 
 interface Archetype {
   id: PortraitId;
   name: string;
   lastName: string;
-  title: string;
-  description: string;
-  bonus: string;
-  weakness: string;
   color: string;
 }
 
@@ -32,128 +22,72 @@ const ARCHETYPES: Archetype[] = [
     id: 'nestor',
     name: 'Néstor',
     lastName: 'Kirchner',
-    title: 'La reconstrucción',
-    description: 'Reconstruí poder político, impulsá obras y negociá con las provincias.',
-    bonus: 'Obra pública y empleo',
-    weakness: 'Más presión sobre el presupuesto',
     color: 'border-sky-500',
   },
   {
     id: 'cristina',
     name: 'Cristina',
     lastName: 'Fernández de Kirchner',
-    title: 'El mercado interno',
-    description: 'Definí subsidios, consumo y el papel del Estado frente a una coalición exigente.',
-    bonus: 'Consumo y servicios públicos',
-    weakness: 'Tensión entre subsidios y cuentas fiscales',
     color: 'border-blue-400',
   },
   {
     id: 'macri',
     name: 'Mauricio',
     lastName: 'Macri',
-    title: 'La inversión',
-    description: 'Buscá inversión y apertura comercial mientras negociás los costos de la transición.',
-    bonus: 'Inversión privada y apertura',
-    weakness: 'Costos sociales de la transición',
     color: 'border-yellow-400',
   },
   {
     id: 'del_cano',
     name: 'Nicolás',
     lastName: 'del Caño',
-    title: 'La jornada en debate',
-    description: 'Llevá al gobierno una agenda de salarios, jornada laboral y control público del crédito.',
-    bonus: 'Derechos laborales y crédito público',
-    weakness: 'Resistencia empresarial y financiera',
     color: 'border-red-500',
   },
   {
     id: 'ingeniero',
     name: 'Javier',
     lastName: 'Milei',
-    title: 'La Motosierra',
-    description:
-      '¡VIVA LA LIBERTAD, CARAJO! Economista austríaco, anarcocapitalista, enemigo del Banco Central. La motosierra en mano, promete destruir el Estado.',
-    bonus: '+15 Confianza de Mercados inicial',
-    weakness: '-10 Popularidad inicial',
     color: 'border-blue-500',
   },
   {
     id: 'populista',
     name: 'Sergio',
     lastName: 'Massa',
-    title: 'El Candidato',
-    description:
-      '"Estamos trabajando." Peronista pragmático, camaleón político, eterno candidato. Las plazas lo bancan, los mercados lo dudan.',
-    bonus: '+15 Popularidad inicial',
-    weakness: '-10 Confianza de Mercados inicial',
     color: 'border-crimson-500',
   },
   {
     id: 'kicillof',
     name: 'Axel',
     lastName: 'Kicillof',
-    title: 'La gestión federal',
-    description:
-      'Coordiná inversión pública, educación y servicios con las provincias. Negociá cómo financiar cada obra.',
-    bonus: 'Obras y servicios públicos como agenda propia',
-    weakness: 'Presión presupuestaria y negociación federal',
     color: 'border-sky-400',
   },
   {
     id: 'grabois',
     name: 'Juan',
     lastName: 'Grabois',
-    title: 'Tierra, techo y trabajo',
-    description:
-      'Impulsá vivienda, cooperativas y economía popular. Decidí cómo financiar y controlar los programas.',
-    bonus: 'Vivienda y organización comunitaria como agenda propia',
-    weakness: 'Resistencia de los mercados y costo fiscal',
     color: 'border-emerald-500',
   },
   {
     id: 'tecnocrata',
     name: 'Patricia',
     lastName: 'Bullrich',
-    title: 'La Mano Dura',
-    description:
-      '"Orden y trabajo, sin excusas." PRO de hierro, ministra de seguridad, candidata eterna. Fría, determinada, con cero tolerancia al caos.',
-    bonus: '+10 Estabilidad Social, +5 Credibilidad Mediática',
-    weakness: '-10 Popularidad inicial',
     color: 'border-yellow-500',
   },
   {
     id: 'izquierda',
     name: 'Myriam',
     lastName: 'Bregman',
-    title: 'La Tribuna',
-    description:
-      '"Que paguen los que más tienen." FIT-Unidad, abogada, trotskista convencida. Las plazas la aclaman, los mercados la odian.',
-    bonus: '+15 Estabilidad Social inicial',
-    weakness: '-15 Confianza de Mercados inicial',
     color: 'border-red-600',
   },
   {
     id: 'federal',
     name: 'Juan',
     lastName: 'Schiaretti',
-    title: 'El Federal',
-    description:
-      '"Córdoba primero." Tres veces gobernador, peronista disfrazado de independiente. Pragmático, cordobés hasta los huesos, distante de Buenos Aires.',
-    bonus: '+10 Credibilidad Mediática, +5 Estabilidad',
-    weakness: '-10 Popularidad nacional inicial',
     color: 'border-blue-400',
   },
   {
     id: 'corporativo',
     name: 'Horacio',
     lastName: 'Larreta',
-    title: 'El Gestor',
-    description:
-      '"Trabajar, trabajar y trabajar." Ex jefe de Gobierno porteño, tecnócrata del PRO, amante del PowerPoint. Gestión sin carisma, resultados sin pasión.',
-    bonus: '+10 Confianza de Mercados, +5 Credibilidad Mediática',
-    weakness: '-15 Popularidad inicial',
     color: 'border-sky-400',
   },
 ];
@@ -167,7 +101,8 @@ function ArchetypeCard({
   selected: boolean;
   onSelect: () => void;
 }) {
-  const party = PARTIES[partyForPresident(archetype.id)!];
+  const { t } = useTranslation();
+  const party = partyForPresident(archetype.id)!;
   return (
     <m.button
       whileHover={{ scale: 1.02, y: -4 }}
@@ -190,26 +125,30 @@ function ArchetypeCard({
         <p className="font-sans text-xl font-bold leading-snug text-smoke-100">
           {archetype.name} {archetype.lastName}
         </p>
-        <p className="mt-1 font-mono text-xs uppercase tracking-widest text-smoke-500">{archetype.title}</p>
+        <p className="mt-1 font-mono text-xs uppercase tracking-widest text-smoke-500">
+          {t(`president.${archetype.id}.title`)}
+        </p>
       </div>
 
       <p className="mb-3 text-center font-mono text-xs text-gold-400">
-        {party.label} · {party.agenda}
+        {t(`party.${party}.label`)} · {t(`party.${party}.agenda`)}
       </p>
       {/* Description */}
       <p className="mb-4 text-center font-mono text-lg italic leading-snug text-smoke-300">
-        {archetype.description}
+        {t(`president.${archetype.id}.description`)}
       </p>
 
       {/* Stats */}
       <div className="space-y-2">
         <div className="flex items-center gap-2 rounded border border-emerald-800 bg-emerald-900/30 px-3 py-2">
           <span className="font-mono text-xs font-bold text-emerald-400">+</span>
-          <span className="font-mono text-xs text-emerald-300">{archetype.bonus}</span>
+          <span className="font-mono text-xs text-emerald-300">{t(`president.${archetype.id}.bonus`)}</span>
         </div>
         <div className="flex items-center gap-2 rounded border border-crimson-800 bg-crimson-900/30 px-3 py-2">
           <span className="font-mono text-xs font-bold text-crimson-400">−</span>
-          <span className="font-mono text-xs text-crimson-300">{archetype.weakness}</span>
+          <span className="font-mono text-xs text-crimson-300">
+            {t(`president.${archetype.id}.weakness`)}
+          </span>
         </div>
       </div>
 

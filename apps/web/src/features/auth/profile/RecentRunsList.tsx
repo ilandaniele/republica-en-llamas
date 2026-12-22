@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import type { RecentRun } from '../useProfile.js';
+import { formatNumber } from '../../../lib/locale.js';
 
 function RecentRunRow({ run }: { run: RecentRun }) {
   const { t } = useTranslation();
@@ -16,7 +17,7 @@ function RecentRunRow({ run }: { run: RecentRun }) {
         </span>
         <span className="ml-2 font-mono text-xs text-smoke-600">T{run.turns_survived}</span>
       </div>
-      <span className="font-mono text-xs font-bold text-gold-400">{run.score.toLocaleString()}</span>
+      <span className="font-mono text-xs font-bold text-gold-400">{formatNumber(run.score)}</span>
     </div>
   );
 }

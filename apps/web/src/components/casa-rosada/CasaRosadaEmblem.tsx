@@ -15,7 +15,7 @@ const PLAZA_MOOD: CasaRosadaMood = {
   ruins: false,
   mushroom: false,
   graves: false,
-  label: 'Casa Rosada',
+  labelKey: 'casaRosada.mood.quiet',
 };
 
 export function CasaRosadaEmblem({ className }: { className?: string }) {

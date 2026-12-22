@@ -6,7 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { gsap } from 'gsap';
 import { useGSAP } from '@gsap/react';
 import type { EventCard, GameState } from '@republica/game-engine';
-import { getSafestChoiceIndex, PARTIES } from '@republica/game-engine';
+import { getSafestChoiceIndex } from '@republica/game-engine';
 import { CharacterPortrait } from '../illustrations/characters/CharacterPortrait.js';
 import { EventCharacterBadge } from '../illustrations/characters/EventCharacterBadge.js';
 import { EventIllustration } from '../illustrations/EventIllustration.js';
@@ -18,22 +18,6 @@ import { prefersReducedMotion } from '../../lib/reducedMotion.js';
 gsap.registerPlugin(useGSAP);
 
 const PRESIDENT_IDS = new Set<string>(['milei', 'massa', 'bullrich', 'ingeniero', 'populista', 'tecnocrata']);
-
-const ARCHETYPE_LABEL: Record<string, string> = {
-  kicillof: 'Pres. Axel Kicillof',
-  grabois: 'Pres. Juan Grabois',
-  nestor: 'Néstor Kirchner',
-  cristina: 'Cristina Fernández de Kirchner',
-  macri: 'Mauricio Macri',
-  del_cano: 'Nicolás del Caño',
-
-  ingeniero: 'Pres. Milei',
-  populista: 'Pres. Massa',
-  tecnocrata: 'Min. Bullrich',
-  izquierda: 'Dip. Bregman',
-  federal: 'Gob. Schiaretti',
-  corporativo: 'Jefe Larreta',
-};
 
 interface Props {
   card: EventCard;
@@ -62,14 +46,6 @@ const CATEGORY_STYLES: Record<string, CategoryStyle> = {
 
 const CHOICE_COLORS = ['choice-orange', 'choice-blue', 'choice-pink', 'choice-purple'];
 
-const CATEGORY_LABELS: Record<string, string> = {
-  political: 'POLÍTICO',
-  economic: 'ECONÓMICO',
-  social: 'SOCIAL',
-  international: 'INTERNACIONAL',
-  crisis: 'CRISIS',
-};
-
 interface CardHeadingProps {
   card: EventCard;
   contextPrefix: string | null | undefined;
@@ -88,11 +64,11 @@ function CardHeading({ card, contextPrefix, style }: CardHeadingProps) {
           style={{ fontFamily: 'var(--font-readable)', fontSize: '13px', display: 'inline-flex' }}
         >
           <span>↩</span>
-          <span>CONSECUENCIA DE DECISIÓN PREVIA</span>
+          <span>{t('card.consequence')}</span>
         </div>
       )}
       <span className={`mb-3 inline-block px-2 py-1 text-white ${style.badge}`}>
-        {CATEGORY_LABELS[card.category] ?? card.category.toUpperCase()}
+        {t(`card.category.${card.category}`)}
       </span>
       <h2 className={`event-title uppercase ${isCrisis ? 'text-[#8B0000]' : 'text-[#111]'}`}>
         {t(card.titleKey)}
@@ -234,7 +210,7 @@ export function EventCardComponent({
       <CardHeading card={card} contextPrefix={contextPrefix} style={style} />
       {card.requiredParty && (
         <p className="border-b border-navy-600 bg-navy-800 px-4 py-2 font-mono text-xs text-gold-400">
-          Agenda · {PARTIES[card.requiredParty].label}
+          {t('card.agenda', { party: t(`party.${card.requiredParty}.label`) })}
         </p>
       )}
 
@@ -247,7 +223,9 @@ export function EventCardComponent({
         ) : card.characterId ? (
           <div className="absolute inset-0 flex items-center gap-3 border-y border-navy-600 bg-navy-800/60 px-4">
             <CharacterPortrait characterId={card.characterId} size={72} panic={isCharacterPanicked} />
-            <div className="font-mono text-xs italic text-smoke-400 opacity-70">Personaje recurrente</div>
+            <div className="font-mono text-xs italic text-smoke-400 opacity-70">
+              {t('card.recurringCharacter')}
+            </div>
           </div>
         ) : (
           <>
@@ -263,23 +241,18 @@ export function EventCardComponent({
       </div>
 
       {/* President strip — visual novel style, shown when no card-specific character */}
-      {!card.characterId &&
-        (() => {
-          const charLabel = ARCHETYPE_LABEL[presidentId];
-          if (!charLabel) return null;
-          return (
-            <div className="event-president flex items-center gap-3 border-b-4 border-[#111] bg-[#111] px-4 py-1">
-              <PixelPortrait id={presidentId as PortraitId} px={28} />
-              <span
-                style={{
-                  color: 'var(--celeste)',
-                }}
-              >
-                {charLabel}
-              </span>
-            </div>
-          );
-        })()}
+      {!card.characterId && (
+        <div className="event-president flex items-center gap-3 border-b-4 border-[#111] bg-[#111] px-4 py-1">
+          <PixelPortrait id={presidentId as PortraitId} px={28} />
+          <span
+            style={{
+              color: 'var(--celeste)',
+            }}
+          >
+            {t(`card.president.${presidentId}`)}
+          </span>
+        </div>
+      )}
 
       {/* Body + choices + confirm */}
       <div className="event-content">
@@ -327,15 +300,15 @@ export function EventCardComponent({
                   {isEasy && index === safestIndex && (
                     <span
                       className="ml-auto shrink-0 bg-[#111] px-1 text-[11px] text-gold-400"
-                      title="Opción más segura"
+                      title={t('card.safestTitle')}
                     >
-                      SEGURA
+                      {t('card.safest')}
                     </span>
                   )}
                 </div>
                 {choice.requiresVote && (
                   <div className="mt-2 inline-flex items-center border-2 border-white px-2 py-1">
-                    REQUIERE CONGRESO
+                    {t('card.requiresCongress')}
                   </div>
                 )}
               </m.button>
@@ -354,9 +327,9 @@ export function EventCardComponent({
               disabled={disabled}
               className="w-full border-4 border-[#111] bg-[var(--gold)] px-6 py-3 font-bold text-[#111] shadow-[4px_4px_0_#111] hover:bg-gold-400 disabled:opacity-50"
             >
-              CONFIRMAR TURNO ▶
+              {t('card.confirm')}
             </button>
-            <p className="mt-2 text-center text-sm text-[#444]">Podés cambiar tu opción antes de confirmar</p>
+            <p className="mt-2 text-center text-sm text-[#444]">{t('card.confirmHint')}</p>
           </m.div>
         )}
       </div>

@@ -3,16 +3,15 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { ApiError } from '../../../lib/api.js';
 import { createRecoveryCode, recoveryStatusQuery } from '../recovery.js';
+import { currentLocale } from '../../../lib/locale.js';
 
-function formatDate(date: string, language: string) {
-  return new Intl.DateTimeFormat(language === 'en' ? 'en' : 'es-AR', { dateStyle: 'medium' }).format(
-    new Date(date),
-  );
+function formatDate(date: string) {
+  return new Intl.DateTimeFormat(currentLocale(), { dateStyle: 'medium' }).format(new Date(date));
 }
 
 /** Lets a password account make the one-time code that resets its password without email. */
 export function RecoveryCodePanel({ userId }: { userId: string }) {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const queryClient = useQueryClient();
   const { data: status } = useQuery(recoveryStatusQuery(userId));
   const [code, setCode] = useState<string | null>(null);
@@ -66,7 +65,7 @@ export function RecoveryCodePanel({ userId }: { userId: string }) {
       ) : (
         <p className="mb-3 font-mono text-xs text-smoke-400">
           {status.createdAt
-            ? t('recovery.activeSince', { date: formatDate(status.createdAt, i18n.language) })
+            ? t('recovery.activeSince', { date: formatDate(status.createdAt) })
             : t('recovery.none')}
         </p>
       )}

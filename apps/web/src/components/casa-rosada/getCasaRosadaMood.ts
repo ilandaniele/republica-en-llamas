@@ -16,7 +16,7 @@ export interface CasaRosadaMood {
   ruins: boolean;
   mushroom: boolean;
   graves: boolean;
-  label: string;
+  labelKey: string;
 }
 
 const DOLLAR_RAIN_INFLATION = 80;
@@ -30,15 +30,15 @@ function getCrowdLevel(socialStability: number, hasUnrest: boolean): CrowdLevel 
   return 0;
 }
 
-function getLabel(mood: Omit<CasaRosadaMood, 'label'>): string {
-  if (mood.helicopter) return 'HELICÓPTERO EN LA TERRAZA';
-  if (mood.jets) return 'CAZAS SOBRE LA PLAZA';
-  if (mood.crowd === 3) return 'PLAZA EN LLAMAS';
-  if (mood.dollarRain) return 'CORRIDA CAMBIARIA';
-  if (mood.crowd === 2) return 'CACEROLAZO';
-  if (mood.crowd === 1) return 'MARCHA EN LA PLAZA';
-  if (mood.celebration) return 'FIESTA EN LA PLAZA';
-  return 'PLAZA TRANQUILA';
+function getLabelKey(mood: Omit<CasaRosadaMood, 'labelKey'>): string {
+  if (mood.helicopter) return 'casaRosada.mood.helicopter';
+  if (mood.jets) return 'casaRosada.mood.jets';
+  if (mood.crowd === 3) return 'casaRosada.mood.burning';
+  if (mood.dollarRain) return 'casaRosada.mood.currencyRun';
+  if (mood.crowd === 2) return 'casaRosada.mood.cacerolazo';
+  if (mood.crowd === 1) return 'casaRosada.mood.march';
+  if (mood.celebration) return 'casaRosada.mood.party';
+  return 'casaRosada.mood.quiet';
 }
 
 export function getCasaRosadaMood(state: GameState): CasaRosadaMood {
@@ -67,5 +67,5 @@ export function getCasaRosadaMood(state: GameState): CasaRosadaMood {
     mushroom: false,
     graves: false,
   };
-  return { ...mood, label: getLabel(mood) };
+  return { ...mood, labelKey: getLabelKey(mood) };
 }
