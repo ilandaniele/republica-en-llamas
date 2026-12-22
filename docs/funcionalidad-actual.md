@@ -573,7 +573,7 @@ Hay **tres caminos de compra**:
 Todo lo de esta lista se verificó en el código.
 
 **Conquista**
-- **Oficios civiles recién llegando:** el PR #174 suma trabajador, empresario, militar, policía, espía y delincuente con rango y calor policial. Hasta que se despliegue, siendo civil solo podés hacer política.
+- **Los oficios civiles son una primera versión:** trabajador, empresario, militar, policía, espía y delincuente, con rango y calor policial. No están en el online.
 - **El jugador no vota:** las elecciones se calculan con el apoyo de cada partido por provincia. No hay boleta ni voto propio.
 - **No hay economía fuera de la presidencia:** inflación, reservas y demás solo existen dentro del gobierno nacional cuando sos presidente. Antes de eso, la "economía" se reduce a tus fondos.
 - **Los partidos de la computadora no hacen campaña ni planean:** su apoyo se mueve al azar y con los eventos. Tampoco hay rivales con nombre propio.
@@ -600,7 +600,7 @@ Todo lo de esta lista se verificó en el código.
 - La pantalla de práctica de debate solo aparece en modo de prueba.
 
 **Cuenta, tienda e idiomas**
-- La recuperación de contraseña no funciona: no hay botón para pedirla y no se envían mails.
+- La contraseña se recupera con un código que se genera antes desde el perfil. No hay recuperación por mail porque no hay dominio: quien nunca generó su código no puede recuperarla.
 - Los botones "Comprar" del juego usan Stripe, que según la guía de venta no aplica a esta cuenta. La venta real es por Impultienda y solo de Acceso Total.
 - El Pack Oposición no desbloquea nada visible.
 - "Sin Publicidad" no tiene efecto en la web porque la web no tiene publicidad.

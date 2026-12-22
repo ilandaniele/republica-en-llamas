@@ -16,7 +16,7 @@ export function StatBoxes({ gameState, isWin }: { gameState: GameState; isWin: b
             TURNOS
           </div>
           <div style={{ fontFamily: 'var(--font-readable)', fontSize: '14px', color: '#222' }}>
-            {gameState.turn}/50
+            {gameState.turn}
           </div>
         </div>
         <div className="pixel-border p-2 text-center" style={{ background: '#e8e4d0' }}>

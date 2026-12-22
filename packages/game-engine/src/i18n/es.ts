@@ -1948,10 +1948,10 @@ export const es: Record<string, string> = {
   'event.malvinas_004.choice_b': 'Renunciar',
 
   // ─── Game over strings ───────────────────────────────────────────────────
-  'gameOver.nuclear_annihilation.headline': 'ANIQUILACIÓN NUCLEAR',
-  'gameOver.nuclear_annihilation.sub': 'No sobreviviste la bomba. Tampoco el país.',
-  'gameOver.military_defeat.headline': 'DERROTA MILITAR',
-  'gameOver.military_defeat.sub':
+  'gameover.nuclear_annihilation.headline': 'ANIQUILACIÓN NUCLEAR',
+  'gameover.nuclear_annihilation.sub': 'No sobreviviste la bomba. Tampoco el país.',
+  'gameover.military_defeat.headline': 'DERROTA MILITAR',
+  'gameover.military_defeat.sub':
     'Las Malvinas siguen siendo malvinenses. El gobierno no sobrevivió la derrota.',
 
   // ─── Chained consequence cards ─────────────────────────────────────────────

@@ -8,7 +8,7 @@ export function DailyCapBanner() {
   const { t } = useTranslation();
   const dailyCapReached = useGameStore((s) => s.runTicketError === 'daily_cap');
   const { hasPremium } = useEntitlements();
-  if (!dailyCapReached || hasPremium) return null;
+  if (!dailyCapReached) return null;
 
   return (
     <div
@@ -16,8 +16,10 @@ export function DailyCapBanner() {
       className="mb-4 rounded-xl border border-crimson-700 bg-crimson-900/40 p-4 text-center"
     >
       <p className="mb-1 font-mono text-sm font-bold text-crimson-300">⏰ {t('store.dailyCap.title')}</p>
-      <p className="mb-3 font-mono text-xs text-smoke-400">{t('store.dailyCap.body')}</p>
-      <StoreLink />
+      <p className="mb-3 font-mono text-xs text-smoke-400">
+        {t(hasPremium ? 'store.dailyCap.body' : 'store.dailyCap.bodyUnlock')}
+      </p>
+      {!hasPremium && <StoreLink />}
     </div>
   );
 }

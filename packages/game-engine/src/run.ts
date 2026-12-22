@@ -2,6 +2,7 @@ import { applyCongressOutcome, resolveCongressSession } from './congressSession.
 import type { CongressDecisions } from './congressSession.js';
 import { advanceTurn, applyChoice, applyChoiceEffects, drawNextCard, initGame } from './gameLoop.js';
 import { calculateScore } from './scoring.js';
+import { GAME_OVER, PRESIDENTIAL_ELECTION_TURN } from './constants.js';
 import type { Difficulty, EventCard, GameState, Language, ScenarioId } from './types.js';
 import { isRunConfig, isTurnDecision, MAX_RUN_DECISIONS } from './runValidation.js';
 import type { CareerStartOffice } from './career.js';
@@ -27,6 +28,14 @@ export interface RunConfig {
 }
 
 export const CRISIS_EXPRESS_TURNS = 15;
+/** Last turn this run can reach: the election, or the end of the lame-duck period after losing it. */
+export function lastTurnOfRun(state: GameState, crisisExpress = false): number {
+  if (crisisExpress) return CRISIS_EXPRESS_TURNS;
+  return state.lameDuckMode
+    ? PRESIDENTIAL_ELECTION_TURN + GAME_OVER.LAME_DUCK_TURNS - 1
+    : PRESIDENTIAL_ELECTION_TURN;
+}
+
 export const TIMEOUT_POPULARITY_PENALTY = 10;
 const CRISIS_EXPRESS_DAMAGE_MULTIPLIER = 1.5;
 const CRISIS_EXPRESS_SCORE_MULTIPLIER = 2;

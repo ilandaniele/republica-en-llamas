@@ -77,7 +77,8 @@ export const SHELL_ES: Record<string, string> = {
   'store.includes.crisisExpress': 'El modo Crisis Express',
   'store.includes.runs': 'Hasta 30 partidas guardadas por día',
   'store.dailyCap.title': 'Límite diario alcanzado',
-  'store.dailyCap.body':
+  'store.dailyCap.body': 'Las próximas partidas se juegan sin guardar. Volvé más tarde.',
+  'store.dailyCap.bodyUnlock':
     'Las próximas partidas se juegan sin guardar. Volvé más tarde o desbloqueá Acceso Total.',
   'store.verifying': 'Verificando compra...',
   'store.verifyFailed': 'No se pudo verificar la compra. Revisá tu conexión.',
@@ -186,7 +187,8 @@ export const SHELL_EN: Record<string, string> = {
   'store.includes.crisisExpress': 'Crisis Express mode',
   'store.includes.runs': 'Up to 30 saved runs per day',
   'store.dailyCap.title': 'Daily limit reached',
-  'store.dailyCap.body': 'Your next runs will not be saved. Come back later or unlock Full Access.',
+  'store.dailyCap.body': 'Your next runs will not be saved. Come back later.',
+  'store.dailyCap.bodyUnlock': 'Your next runs will not be saved. Come back later or unlock Full Access.',
   'store.verifying': 'Checking your purchase...',
   'store.verifyFailed': 'The purchase could not be checked. Check your connection.',
   'store.confirmed': 'Purchase confirmed — content unlocked',
