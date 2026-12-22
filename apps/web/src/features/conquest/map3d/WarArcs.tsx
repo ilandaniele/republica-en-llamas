@@ -13,9 +13,16 @@ const RADIAL = 6;
 const DRAW_SECONDS = 0.45;
 const ENDPOINT_INSET = 0.14;
 const UP = new Vector3(0, 1, 0);
-const MARCH_SECONDS = 2.6;
-const MARCH_LIFT = 0.03;
-const MARCH_SCALE = 1.8;
+const MARCH_SECONDS = 6;
+const MARCH_LIFT = 0.01;
+const MARCH_SCALE = 1.2;
+/** The column: a vehicle in front, then soldiers, each this far behind along the route (0–1). */
+const COLUMN_GAP = 0.045;
+const COLUMN = ['vehicle', 'soldier', 'soldier', 'soldier'] as const;
+/** Routes bend sideways like a road instead of flying over the provinces. */
+const BEND = 0.18;
+const ARC_HEIGHT = 0.08;
+const ahead = new Vector3();
 
 interface ArcProps {
   arrow: WarArrow;
@@ -30,7 +37,9 @@ function arcPath(fromId: string, toId: string, fromHeight: number, toHeight: num
   const start = from.clone().lerp(to, ENDPOINT_INSET);
   const end = from.clone().lerp(to, 1 - ENDPOINT_INSET);
   const mid = start.clone().lerp(end, 0.5);
-  mid.y = Math.max(start.y, end.y) + 0.2 + start.distanceTo(end) * 0.2;
+  const side = new Vector3(end.z - start.z, 0, start.x - end.x).normalize();
+  mid.addScaledVector(side, start.distanceTo(end) * BEND);
+  mid.y = Math.max(start.y, end.y) + ARC_HEIGHT;
   const curve = new QuadraticBezierCurve3(start, mid, end);
   const head = new Quaternion().setFromUnitVectors(UP, curve.getTangent(1));
   return { curve, tip: curve.getPoint(1), head };
@@ -45,7 +54,7 @@ function Arc({ arrow, fromHeight, toHeight, reducedMotion }: ArcProps) {
   const geometry = useDisposable(useMemo(() => new TubeGeometry(curve, SEGMENTS, 0.022, RADIAL), [curve]));
   const headRef = useRef<Mesh>(null);
   const models = useMapModels();
-  const marcher = useRef<Group>(null);
+  const marchers = useRef<(Group | null)[]>([]);
   const progress = useRef(0);
   const march = useRef(0);
   const invalidate = useThree((state) => state.invalidate);
@@ -57,11 +66,20 @@ function Arc({ arrow, fromHeight, toHeight, reducedMotion }: ArcProps) {
   }, [geometry, reducedMotion, invalidate]);
 
   useFrame((_, delta) => {
-    if (marcher.current && progress.current >= 1) {
+    if (progress.current >= 1 && marchers.current.length) {
       march.current = (march.current + delta / MARCH_SECONDS) % 1;
-      curve.getPoint(march.current, marcher.current.position);
-      marcher.current.position.y += MARCH_LIFT;
-      marcher.current.visible = true;
+      marchers.current.forEach((unit, index) => {
+        if (!unit) return;
+        const t = march.current - index * COLUMN_GAP;
+        unit.visible = t > 0;
+        if (t <= 0) return;
+        curve.getPoint(t, unit.position);
+        curve.getPoint(Math.min(1, t + 0.01), ahead);
+        ahead.y = unit.position.y;
+        unit.lookAt(ahead);
+        unit.position.y += MARCH_LIFT + (index > 0 ? Math.abs(Math.sin(t * 90)) * 0.008 : 0);
+      });
+      invalidate();
     }
     if (progress.current >= 1 && headRef.current!.visible) return;
     progress.current = Math.min(1, progress.current + Math.min(delta, 1 / 30) / DRAW_SECONDS);
@@ -85,26 +103,32 @@ function Arc({ arrow, fromHeight, toHeight, reducedMotion }: ArcProps) {
         <coneGeometry args={[0.065, 0.17, 8]} />
         <meshBasicMaterial color={color} toneMapped={false} />
       </mesh>
-      {!reducedMotion && (
-        <group ref={marcher} visible={false} scale={MARCH_SCALE}>
-          {models ? (
-            <mesh geometry={models.geometry.soldier} material={models.material} scale={1.4} />
-          ) : (
-            <mesh position={[0, 0.05, 0]}>
-              <capsuleGeometry args={[0.035, 0.06, 2, 8]} />
-              <meshStandardMaterial color="#5b6472" roughness={0.6} />
-            </mesh>
-          )}
-          <mesh position={[0.05, 0.16, 0]}>
-            <planeGeometry args={[0.09, 0.055]} />
-            <meshBasicMaterial color={color} side={2} toneMapped={false} />
-          </mesh>
-          <mesh position={[0.005, 0.12, 0]}>
-            <cylinderGeometry args={[0.005, 0.005, 0.15, 4]} />
-            <meshStandardMaterial color="#d9c9a0" />
-          </mesh>
-        </group>
-      )}
+      {!reducedMotion &&
+        models &&
+        COLUMN.map((unit, index) => (
+          <group
+            key={index}
+            ref={(group) => void (marchers.current[index] = group)}
+            visible={false}
+            scale={MARCH_SCALE}
+          >
+            <mesh
+              geometry={
+                unit === 'vehicle'
+                  ? models.geometry[arrow.kind === 'move' ? 'apc' : 'tank']
+                  : models.geometry.soldier
+              }
+              material={models.material}
+              rotation={[0, Math.PI, 0]}
+            />
+            {index === 0 && (
+              <mesh position={[0, 0.11, 0]}>
+                <planeGeometry args={[0.06, 0.036]} />
+                <meshBasicMaterial color={color} side={2} toneMapped={false} />
+              </mesh>
+            )}
+          </group>
+        ))}
     </group>
   );
 }

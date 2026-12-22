@@ -23,6 +23,8 @@ const MODEL_NAMES = [
   'congreso',
   'oil_pump',
   'tank',
+  'apc',
+  'police_car',
   'wind_turbine',
   'wind_rotor',
   'silo',

@@ -152,6 +152,13 @@ export function treeSpots(): Point[] {
 }
 
 export const TURMOIL_UNREST = 65;
+/** Police take to the streets from this unrest on. */
+export const POLICE_UNREST = 40;
+
+/** True when the province is restless enough for patrol cars: tense streets or open turmoil. */
+export function policed(province: ConquestProvince): boolean {
+  return province.unrest >= POLICE_UNREST || inTurmoil(province);
+}
 
 /** True when the province burns: held by rebels, invaders or the resistance, or close to revolt. */
 export function inTurmoil(province: ConquestProvince): boolean {
