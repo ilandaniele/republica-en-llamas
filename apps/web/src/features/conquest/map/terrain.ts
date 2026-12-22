@@ -4,8 +4,10 @@ import { NEIGHBOURS, UNITS_PER_DEGREE, unproject } from './geography.js';
 import { parseRings } from './rings.js';
 import type { Ring } from './rings.js';
 
-/** Terrain raster in map units: wide enough to cover the neighbours seen around the country. */
-export const TERRAIN_BOUNDS = { x: -280, y: -130, width: 960, height: 1030 } as const;
+/** Terrain raster in map units: the whole of South America. */
+export const TERRAIN_BOUNDS = { x: -280, y: -900, width: 1120, height: 1800 } as const;
+/** Argentina and its surroundings, which the 3D map covers with a sharper ground image. */
+export const DETAIL_BOUNDS = { x: -40, y: -40, width: 480, height: 920 } as const;
 const STEP = 2;
 const COLS = TERRAIN_BOUNDS.width / STEP;
 const ROWS = TERRAIN_BOUNDS.height / STEP;
@@ -147,6 +149,13 @@ function chileanBorder(land: Uint8Array): (number | undefined)[] {
   });
 }
 
+/** Provinces are traced apart, so where three meet a lone cell can be left empty: it is not a lake. */
+function closePinholes(land: Uint8Array) {
+  for (let i = COLS; i < land.length - COLS; i++) {
+    if (!land[i] && land[i - 1] && land[i + 1] && land[i - COLS] && land[i + COLS]) land[i] = land[i - 1]!;
+  }
+}
+
 function buildTerrain(): Terrain {
   const land = new Uint8Array(COLS * ROWS);
   fillRings(land, [...NEIGHBOURS], LAND_NEIGHBOUR);
@@ -155,6 +164,7 @@ function buildTerrain(): Terrain {
     CONQUEST_MAP.provinces.flatMap(({ d }) => parseRings(d)),
     LAND_ARGENTINA,
   );
+  closePinholes(land);
   const border = chileanBorder(land);
   const elevation = new Float32Array(COLS * ROWS);
   for (let row = 0; row < ROWS; row++) {

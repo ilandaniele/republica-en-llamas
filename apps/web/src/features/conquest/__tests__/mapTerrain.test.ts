@@ -1,15 +1,23 @@
 import { describe, expect, it } from 'vitest';
 import { elevationAt } from '../map/elevation.js';
-import { NEIGHBOURS, RIVERS, project, unproject } from '../map/geography.js';
-import { LAND_ARGENTINA, LAND_NEIGHBOUR, getTerrain, sampleElevation } from '../map/terrain.js';
+import { GEO_LABELS, NEIGHBOURS, RIVERS, project, unproject } from '../map/geography.js';
+import {
+  LAND_ARGENTINA,
+  LAND_NEIGHBOUR,
+  TERRAIN_BOUNDS,
+  getTerrain,
+  landAt,
+  sampleElevation,
+} from '../map/terrain.js';
 import { biomeColor, reliefPixels, seaPixels } from '../map/terrainImages.js';
+import { tropical, tropicalHumidity } from '../map/tropics.js';
 import { MAP_PROVINCES } from '../palette.js';
 
 const cellAt = (lon: number, lat: number) => {
   const terrain = getTerrain();
   const [x, y] = project(lon, lat);
-  const col = Math.floor((x + 280) / 2);
-  const row = Math.floor((y + 130) / 2);
+  const col = Math.floor((x - TERRAIN_BOUNDS.x) / 2);
+  const row = Math.floor((y - TERRAIN_BOUNDS.y) / 2);
   return { terrain, i: row * terrain.cols + col, x, y };
 };
 
@@ -66,11 +74,45 @@ describe('conquest map terrain', () => {
   it('traces neighbours and rivers inside the terrain raster', () => {
     for (const ring of [...NEIGHBOURS, ...RIVERS.map((river) => river.points)]) {
       for (const [x, y] of ring) {
-        expect(x).toBeGreaterThanOrEqual(-280);
-        expect(x).toBeLessThanOrEqual(680);
-        expect(y).toBeGreaterThanOrEqual(-130);
-        expect(y).toBeLessThanOrEqual(900);
+        expect(x).toBeGreaterThanOrEqual(TERRAIN_BOUNDS.x);
+        expect(x).toBeLessThanOrEqual(TERRAIN_BOUNDS.x + TERRAIN_BOUNDS.width);
+        expect(y).toBeGreaterThanOrEqual(TERRAIN_BOUNDS.y);
+        expect(y).toBeLessThanOrEqual(TERRAIN_BOUNDS.y + TERRAIN_BOUNDS.height);
       }
     }
+  });
+
+  it('leaves no gap of sea along the land border of Argentina', () => {
+    const terrain = getTerrain();
+    const inland: [number, number][] = [
+      [-70.0, -33],
+      [-71.7, -40],
+      [-72.0, -47],
+      [-65.0, -22.1],
+      [-62.3, -22.3],
+      [-57.6, -30.2],
+      [-53.8, -26.7],
+    ];
+    for (const [lon, lat] of inland) {
+      const [x, y] = project(lon, lat);
+      for (let dx = -12; dx <= 12; dx += 2)
+        expect(landAt(terrain, x + dx, y), `${lon},${lat}`).toBeGreaterThan(0);
+    }
+  });
+
+  it('names every South American country on its own land', () => {
+    const terrain = getTerrain();
+    const countries = GEO_LABELS.filter(({ kind, regional }) => kind === 'country' && !regional);
+    expect(countries).toHaveLength(12);
+    for (const { key, at } of countries) {
+      expect(landAt(terrain, ...at), key).toBe(LAND_NEIGHBOUR);
+    }
+  });
+
+  it('keeps the tropics out of Argentina, with a wet Amazon and a dry Peruvian coast', () => {
+    expect(tropical(-30)).toBe(0);
+    expect(tropical(-5)).toBe(1);
+    expect(tropicalHumidity(-62, -4)).toBeGreaterThan(0.7);
+    expect(tropicalHumidity(-79.5, -7)).toBeLessThan(0.4);
   });
 });

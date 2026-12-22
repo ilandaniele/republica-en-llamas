@@ -5,6 +5,7 @@ import type { Group } from 'three';
 import { harborSpots } from './campaign.js';
 import { useMapModels } from './models.js';
 import { ZoomGroup } from './ZoomGroup.js';
+import { BUILDING_FACTOR } from './zoomScale.js';
 import { useDisposable } from './resources.js';
 
 const SHIP_SCALE = 1.3;
@@ -42,7 +43,7 @@ export function Harbors({ reducedMotion }: { reducedMotion: boolean }) {
     <group raycast={() => null}>
       {spots.map(({ position, heading, quay }, index) => (
         <group key={index}>
-          <ZoomGroup position={position} rotation={[0, heading, 0]} base={SHIP_SCALE}>
+          <ZoomGroup position={position} rotation={[0, heading, 0]} base={SHIP_SCALE} max={BUILDING_FACTOR}>
             <group ref={(ship) => void (ships.current[index] = ship)}>
               {models ? (
                 <mesh
@@ -60,7 +61,12 @@ export function Harbors({ reducedMotion }: { reducedMotion: boolean }) {
             </group>
           </ZoomGroup>
           {models && quay && (
-            <ZoomGroup position={quay} rotation={[0, heading + Math.PI, 0]} base={CRANE_SCALE}>
+            <ZoomGroup
+              position={quay}
+              rotation={[0, heading + Math.PI, 0]}
+              base={CRANE_SCALE}
+              max={BUILDING_FACTOR}
+            >
               <mesh geometry={models.geometry.crane} material={models.material} raycast={() => null} />
             </ZoomGroup>
           )}

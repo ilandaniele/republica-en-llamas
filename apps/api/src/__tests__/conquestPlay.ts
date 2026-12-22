@@ -12,6 +12,8 @@ export const CONQUEST_OPTIONS: ConquestOptions = { playerName: 'Ana', home: '14'
 const CAREER: readonly ConquestMove[] = [
   { type: 'join_party', party: 'pj' },
   { type: 'run_for_office' },
+  { type: 'cast_vote', ballot: 'pj' },
+  { type: 'buy_ads' },
   { type: 'fundraise' },
 ];
 

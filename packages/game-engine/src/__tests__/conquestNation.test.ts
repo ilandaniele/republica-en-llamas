@@ -310,7 +310,7 @@ describe('conquest neighbouring countries', () => {
 });
 
 describe('conquest national systems online', () => {
-  it('stay off', () => {
+  it('share the economy and the neighbours, but take no national orders', () => {
     const match = createConquestMatch(3, {
       warMode: true,
       events: true,
@@ -320,17 +320,19 @@ describe('conquest national systems online', () => {
       ],
     });
     const view = seatView(match, 'a');
-    expect(nationalEconomy(view)).toBeNull();
+    expect(nationalEconomy(view)).toEqual(nationalEconomy(seatView(match, 'b')));
     for (const id of ['refugees', 'foreign_aid', 'incursion'])
-      expect(getConquestCard(id).weight(view)).toBe(0);
+      expect(getConquestCard(id).weight(view)).toBeGreaterThan(0);
     const actions = [
       REPRESS,
       take('print_money'),
       { type: 'state_of_siege', active: true },
       { type: 'move_capital', move: 'inject' },
+      { type: 'public_duty', province: '50' },
+      { type: 'cast_vote', ballot: 'blank' },
+      { type: 'break_alliance', party: 'ucr' },
     ];
-    expect(actions.map(parseConquestMatchAction)).toEqual([null, null, null, null]);
-    expect(conquestActionError(withPlayer(view, { office: 'gobernador' }), REPRESS)).toBe('not_commanded');
+    expect(actions.map(parseConquestMatchAction)).toEqual(actions.map(() => null));
   });
 });
 

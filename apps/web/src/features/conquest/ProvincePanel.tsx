@@ -1,18 +1,12 @@
 import { useTranslation } from 'react-i18next';
-import {
-  CONQUEST_COSTS,
-  CONQUEST_PARTIES,
-  CONQUEST_PATH_COSTS,
-  canArmRebels,
-  commandedProvinces,
-  troopCommandLimit,
-  unrestLevel,
-} from '@republica/game-engine';
+import { CONQUEST_COSTS, CONQUEST_PARTIES, CONQUEST_PATH_COSTS, unrestLevel } from '@republica/game-engine';
 import type { ConquestProvince, ConquestState } from '@republica/game-engine';
 import { ActionButton } from './ActionButton.js';
-import { MoveTroops } from './MoveTroops.js';
+import { DutyAction } from './DutyAction.js';
 import { ProtestActions } from './national/ProtestActions.js';
+import { ProvincePolitics } from './politics/ProvincePolitics.js';
 import { partyName, provinceName } from './labels.js';
+import { TroopOrders } from './orders/TroopOrders.js';
 import { partyColor } from './palette.js';
 
 function SupportBars({ game, province }: { game: ConquestState; province: ConquestProvince }) {
@@ -77,11 +71,11 @@ function Meter({
 
 function ProvinceActions({ game, province }: { game: ConquestState; province: ConquestProvince }) {
   const { t } = useTranslation();
-  const commanded = commandedProvinces(game).includes(province.id);
   const { path, rank } = game.player;
   return (
     <div className="conquest-panel-actions">
       <ProtestActions game={game} province={province} />
+      <DutyAction game={game} province={province} />
       <ActionButton game={game} action={{ type: 'militate', province: province.id }}>
         {t('conquest.action.militate')}
       </ActionButton>
@@ -94,6 +88,7 @@ function ProvinceActions({ game, province }: { game: ConquestState; province: Co
           {t('conquest.action.campaign')}
         </ActionButton>
       )}
+      <ProvincePolitics game={game} province={province} />
       {path === 'business' && rank >= 1 && (
         <ActionButton
           game={game}
@@ -108,25 +103,7 @@ function ProvinceActions({ game, province }: { game: ConquestState; province: Co
           {t('conquest.action.spyOn')}
         </ActionButton>
       )}
-      {(commanded || canArmRebels(game, province.id)) && (
-        <ActionButton
-          game={game}
-          action={{ type: 'train_troops', province: province.id }}
-          cost={CONQUEST_COSTS.train}
-          tone="war"
-        >
-          {t('conquest.action.train')}
-        </ActionButton>
-      )}
-      {commanded && province.troops > 1 && (
-        <MoveTroops key={province.id} game={game} province={province} limit={troopCommandLimit(game)}>
-          {(action) => (
-            <ActionButton game={game} action={action} tone="war">
-              {t('conquest.action.move')}
-            </ActionButton>
-          )}
-        </MoveTroops>
-      )}
+      <TroopOrders key={province.id} game={game} province={province} />
     </div>
   );
 }

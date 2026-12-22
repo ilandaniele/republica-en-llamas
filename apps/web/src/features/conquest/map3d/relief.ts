@@ -1,12 +1,13 @@
 import { DataTexture, LinearFilter, RGBAFormat, SRGBColorSpace, TextureLoader, Vector4 } from 'three';
 import type { Material, Texture, WebGLProgramParametersWithUniforms } from 'three';
-import { TERRAIN_BOUNDS, getTerrain } from '../map/terrain.js';
+import { DETAIL_BOUNDS, TERRAIN_BOUNDS, getTerrain } from '../map/terrain.js';
 import { terrainBiome } from '../map/terrainImages.js';
 import { WORLD_SCALE, toWorld } from './world.js';
 
 const MAX_ELEVATION = 7000;
 /** Satellite-style ground rendered in Blender by art/blender/terrain_bake.py over the same raster. */
-const SATELLITE_URL = '/textures/terrain.jpg';
+const DETAIL_URL = '/textures/terrain-argentina.jpg';
+const CONTINENT_URL = '/textures/terrain.jpg';
 
 export interface ReliefUniforms {
   uRelief: { value: DataTexture };
@@ -14,9 +15,13 @@ export interface ReliefUniforms {
   uBiome: { value: DataTexture };
   /** World x and z of the raster origin, then 1 / world width and 1 / world depth. */
   uReliefRect: { value: Vector4 };
-  /** Baked ground colour and light; replaces the biome tint once loaded. */
+  /** Baked ground colour and light of the continent; replaces the biome tint once loaded. */
   uSatellite: { value: Texture };
   uSatelliteMix: { value: number };
+  /** The same ground, sharper, over Argentina: its origin and 1 / size in raster coordinates. */
+  uDetail: { value: Texture };
+  uDetailMix: { value: number };
+  uDetailRect: { value: Vector4 };
 }
 
 function rasterTexture(data: Uint8Array, cols: number, rows: number): DataTexture {
@@ -58,22 +63,35 @@ export function createRelief(): ReliefUniforms {
     uReliefRect: { value: rect },
     uSatellite: { value: biomeTexture },
     uSatelliteMix: { value: 0 },
+    uDetail: { value: biomeTexture },
+    uDetailMix: { value: 0 },
+    uDetailRect: {
+      value: new Vector4(
+        (DETAIL_BOUNDS.x - TERRAIN_BOUNDS.x) / TERRAIN_BOUNDS.width,
+        (DETAIL_BOUNDS.y - TERRAIN_BOUNDS.y) / TERRAIN_BOUNDS.height,
+        TERRAIN_BOUNDS.width / DETAIL_BOUNDS.width,
+        TERRAIN_BOUNDS.height / DETAIL_BOUNDS.height,
+      ),
+    },
   };
 }
 
 /** Streams the baked ground in after the map is up; the biome tint shows until then. */
 export function loadSatellite(relief: ReliefUniforms, onLoad: () => void): () => void {
   let cancelled = false;
-  new TextureLoader().load(SATELLITE_URL, (texture) => {
-    if (cancelled) return texture.dispose();
-    texture.flipY = false;
-    texture.colorSpace = SRGBColorSpace;
-    texture.anisotropy = 4;
-    texture.needsUpdate = true;
-    relief.uSatellite.value = texture;
-    relief.uSatelliteMix.value = 1;
-    onLoad();
-  });
+  const load = (url: string, image: { value: Texture }, mix: { value: number }) =>
+    new TextureLoader().load(url, (texture) => {
+      if (cancelled) return texture.dispose();
+      texture.flipY = false;
+      texture.colorSpace = SRGBColorSpace;
+      texture.anisotropy = 4;
+      texture.needsUpdate = true;
+      image.value = texture;
+      mix.value = 1;
+      onLoad();
+    });
+  load(DETAIL_URL, relief.uDetail, relief.uDetailMix);
+  load(CONTINENT_URL, relief.uSatellite, relief.uSatelliteMix);
   return () => {
     cancelled = true;
   };
@@ -85,6 +103,20 @@ varying vec2 vReliefUv;
 vec2 reliefUv(vec4 world) {
   return (world.xz - uReliefRect.xy) * uReliefRect.zw;
 }
+`;
+
+const GROUND_FRAGMENT = /* glsl */ `
+#define DETAIL_FADE 0.06
+uniform sampler2D uRelief;
+uniform sampler2D uBiome;
+uniform sampler2D uSatellite;
+uniform float uSatelliteMix;
+uniform sampler2D uDetail;
+uniform float uDetailMix;
+uniform vec4 uDetailRect;
+uniform float uReliefSnow;
+uniform float uBiomeMix;
+varying vec2 vReliefUv;
 `;
 
 /**
@@ -106,20 +138,22 @@ export function withRelief<T extends Material>(
         '#include <project_vertex>\nvReliefUv = reliefUv(modelMatrix * vec4(transformed, 1.0));',
       );
     shader.fragmentShader = shader.fragmentShader
-      .replace(
-        '#include <common>',
-        '#include <common>\nuniform sampler2D uRelief;\nuniform sampler2D uBiome;\nuniform sampler2D uSatellite;\nuniform float uSatelliteMix;\nuniform float uReliefSnow;\nuniform float uBiomeMix;\nvarying vec2 vReliefUv;',
-      )
+      .replace('#include <common>', `#include <common>\n${GROUND_FRAGMENT}`)
       .replace(
         '#include <map_fragment>',
         `#include <map_fragment>
 vec4 relief = texture2D(uRelief, vReliefUv);
 vec4 biome = texture2D(uBiome, vReliefUv);
+vec2 detailUv = (vReliefUv - uDetailRect.xy) * uDetailRect.zw;
+vec2 inside = smoothstep(vec2(0.0), vec2(DETAIL_FADE), detailUv) * smoothstep(vec2(0.0), vec2(DETAIL_FADE), 1.0 - detailUv);
+float detail = inside.x * inside.y * uDetailMix;
+float baked = mix(uSatelliteMix, 1.0, detail);
 vec3 ground = mix(biome.rgb, texture2D(uSatellite, vReliefUv).rgb * 1.15, uSatelliteMix);
+ground = mix(ground, texture2D(uDetail, detailUv).rgb * 1.15, detail);
 diffuseColor.rgb = mix(diffuseColor.rgb, ground, uBiomeMix * biome.a);
-float reliefSnow = smoothstep(0.42, 0.66, relief.g) * uReliefSnow * (1.0 - 0.6 * uSatelliteMix);
+float reliefSnow = smoothstep(0.42, 0.66, relief.g) * uReliefSnow * (1.0 - 0.6 * baked);
 diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.93, 0.95, 1.0), reliefSnow);
-float reliefLight = mix(1.3, 0.7, uSatelliteMix);
+float reliefLight = mix(1.3, 0.7, baked);
 diffuseColor.rgb *= clamp(1.0 + (relief.r * 2.0 - 1.0) * reliefLight, 0.22, 1.7);`,
       );
   };

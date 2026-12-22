@@ -8,14 +8,20 @@ import {
   PLAYER_PARTY_COLORS,
   RENOWN_REQUIRED,
 } from './constants.js';
+import { commandError, defaultMarch, defaultRecruit, movableTroops, recruitError } from './command.js';
+import { publicDutyError } from './duty.js';
 import { nextOffice } from './elections.js';
 import { canChooseEventOption } from './events.js';
 import { nationalError } from './national.js';
-import { canArmRebels, workCost } from './paths.js';
+import { workCost } from './paths.js';
+import { politicsError } from './politics/actions.js';
+import { ALLIANCE_TERMS, DEFAULT_TERMS, allianceCost } from './politics/pacts.js';
+import type { PoliticsActionError } from './politics/types.js';
+import { voteError } from './politics/vote.js';
 import { presidentialDecisionError } from './presidency.js';
-import { civilWarStrongholds, commandedProvinces, troopCommandLimit } from './war.js';
+import { civilWarStrongholds, commandedProvinces } from './war.js';
 import type { AiPartyId } from './constants.js';
-import type { ConquestAction, ConquestState } from './types.js';
+import type { ConquestAction, ConquestState, UnitType } from './types.js';
 
 export type ConquestActionError =
   | 'game_over'
@@ -51,7 +57,19 @@ export type ConquestActionError =
   | 'no_protest'
   | 'too_calm'
   | 'siege_active'
-  | 'no_siege';
+  | 'no_siege'
+  | 'army_command'
+  | 'gendarmerie_command'
+  | 'police_command'
+  | 'rebels_need_leader'
+  | 'rebels_need_base'
+  | 'rebels_only'
+  | 'enemy_troops'
+  | 'needs_command_rank'
+  | 'outside_command'
+  | 'no_units'
+  | 'war_duty'
+  | PoliticsActionError;
 
 export const MAX_PARTY_NAME = 24;
 
@@ -71,8 +89,19 @@ function joinError(state: ConquestState, party: AiPartyId): ConquestActionError 
   return AI_PARTIES.includes(party) && !state.customParties?.[party] ? null : 'bad_party';
 }
 
-function partyError(state: ConquestState, action: ConquestAction): ConquestActionError | null {
+function allianceError(
+  state: ConquestState,
+  { party: ally, terms = DEFAULT_TERMS }: Extract<ConquestAction, { type: 'alliance' }>,
+): ConquestActionError | null {
   const { party, allies } = state.player;
+  if (!party) return 'needs_party';
+  if (!AI_PARTIES.includes(ally) || ally === party || allies.includes(ally)) return 'bad_party';
+  if (allies.length >= MAX_ALLIES || !Object.hasOwn(ALLIANCE_TERMS, terms)) return 'bad_party';
+  return needFunds(state, allianceCost(state, terms));
+}
+
+function partyError(state: ConquestState, action: ConquestAction): ConquestActionError | null {
+  const { party } = state.player;
   switch (action.type) {
     case 'join_party':
       return party ? 'has_party' : joinError(state, action.party);
@@ -84,11 +113,7 @@ function partyError(state: ConquestState, action: ConquestAction): ConquestActio
       return needFunds(state, COSTS.foundParty);
     }
     case 'alliance':
-      if (!party) return 'needs_party';
-      if (!AI_PARTIES.includes(action.party) || action.party === party || allies.includes(action.party))
-        return 'bad_party';
-      if (allies.length >= MAX_ALLIES) return 'bad_party';
-      return needFunds(state, COSTS.alliance);
+      return allianceError(state, action);
     default:
       return null;
   }
@@ -150,6 +175,8 @@ function pathError(state: ConquestState, action: ConquestAction): ConquestAction
       if (error) return error;
       return state.provinces[action.province]!.governor === state.player.party ? 'bad_party' : null;
     }
+    case 'public_duty':
+      return publicDutyError(state, action.province);
     default:
       return null;
   }
@@ -163,31 +190,41 @@ function civilWarError(state: ConquestState): ConquestActionError | null {
   return civilWarStrongholds(state).length ? null : 'no_stronghold';
 }
 
-/** Troops are trained where the player commands, or by a popular leader arming home rebels. */
-function trainError(state: ConquestState, commanded: string[], province: string): ConquestActionError | null {
+/** Troops are trained where the player commands them, or by a popular leader arming home rebels. */
+function trainError(state: ConquestState, province: string, named?: UnitType): ConquestActionError | null {
   if (!state.warMode) return 'war_disabled';
-  if (!commanded.includes(province) && !canArmRebels(state, province)) return 'not_commanded';
-  return needFunds(state, COSTS.train);
+  const unit = named ?? defaultRecruit(state, province);
+  if (!unit) return 'not_commanded';
+  return recruitError(state, province, unit) ?? needFunds(state, COSTS.train);
+}
+
+/** Troops march at peace too, between provinces of the same side; only war gives them enemies. */
+function moveError(
+  state: ConquestState,
+  { from, to, amount, unit: named }: Extract<ConquestAction, { type: 'move_troops' }>,
+): ConquestActionError | null {
+  const unit = named ?? defaultMarch(state, from);
+  if (!unit) return 'not_commanded';
+  const error = commandError(state, from, unit);
+  if (error) return error;
+  const { adjacent, units } = state.provinces[from]!;
+  if (!adjacent.includes(to)) return 'not_adjacent';
+  if (!units?.[unit]) return 'no_units';
+  return Number.isInteger(amount) && amount >= 1 && amount <= movableTroops(state, from, unit)
+    ? null
+    : 'bad_amount';
 }
 
 function warError(state: ConquestState, action: ConquestAction): ConquestActionError | null {
-  const commanded = commandedProvinces(state);
   switch (action.type) {
     case 'train_troops':
-      return trainError(state, commanded, action.province);
+      return trainError(state, action.province, action.unit);
     case 'develop_supplies':
       if (!state.warMode) return 'war_disabled';
-      if (!commanded.length) return 'not_commanded';
+      if (!commandedProvinces(state).length) return 'not_commanded';
       return needFunds(state, COSTS.supplies);
-    case 'move_troops': {
-      if (!state.warMode) return 'war_disabled';
-      if (!commanded.includes(action.from)) return 'not_commanded';
-      if (!state.provinces[action.from]!.adjacent.includes(action.to)) return 'not_adjacent';
-      const available = Math.min(state.provinces[action.from]!.troops - 1, troopCommandLimit(state));
-      return Number.isInteger(action.amount) && action.amount >= 1 && action.amount <= available
-        ? null
-        : 'bad_amount';
-    }
+    case 'move_troops':
+      return moveError(state, action);
     case 'civil_war':
       return civilWarError(state);
     default:
@@ -204,6 +241,7 @@ export function conquestActionError(
   if (action.type === 'resolve_event') return canChooseEventOption(state, action.choice) ? null : 'no_event';
   if (action.type === 'presidential_decision') return presidentialDecisionError(state, action.decision);
   if (state.pendingEvent) return 'event_pending';
+  if (action.type === 'cast_vote') return voteError(state, action.ballot);
   if (state.actionPoints <= 0) return 'no_action_points';
   if (action.type === 'hire_security') return needFunds(state, COSTS.security);
   if (action.type === 'fundraise') return null;
@@ -212,6 +250,7 @@ export function conquestActionError(
     campaignError(state, action) ??
     pathError(state, action) ??
     nationalError(state, action) ??
+    politicsError(state, action) ??
     warError(state, action)
   );
 }

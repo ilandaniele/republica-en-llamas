@@ -6,11 +6,17 @@ import {
   SUPPLIES_PER_DEVELOPMENT,
   TROOPS_PER_TRAINING,
 } from './constants.js';
+import { defaultMarch, defaultRecruit } from './command.js';
+import { applyPublicDuty } from './duty.js';
 import { nextOffice } from './elections.js';
 import { resolveConquestEvent } from './events.js';
 import { realIncome } from './economy.js';
+import { recruit } from './forces.js';
 import { applyNationalAction } from './national.js';
 import { applyInvest, applySpyOn, applyWork } from './paths.js';
+import { allianceCost, signPact } from './politics/pacts.js';
+import { openOwnParty } from './politics/party.js';
+import { castVote } from './politics/vote.js';
 import { resolvePresidentialDecision } from './presidency.js';
 import { conquestActionError } from './rules.js';
 import { rollBetween, shiftSupport, stepRng, withProvince } from './support.js';
@@ -44,6 +50,8 @@ function applyPathAction(state: ConquestState, action: ConquestAction): Conquest
       return applyInvest(state, action.province);
     case 'spy_on':
       return applySpyOn(state, action.province);
+    case 'public_duty':
+      return applyPublicDuty(state, action.province);
     default:
       return applyNationalAction(state, action);
   }
@@ -59,7 +67,9 @@ export function applyCareerAction(state: ConquestState, action: ConquestAction):
         { ...state, playerParty: { name: action.name.trim(), color: action.color } },
         { party: 'player', funds: player.funds - COSTS.foundParty, renown: gainRenown(state, 2) },
       );
-      return withProvince(founded, player.home, (p) => ({ support: shiftSupport(p.support, 'player', 6) }));
+      return withProvince(openOwnParty(founded), player.home, (p) => ({
+        support: shiftSupport(p.support, 'player', 6),
+      }));
     }
     case 'militate':
       return updatePlayer(boostSupport(state, action.province, 2, 4), { renown: gainRenown(state, 2) });
@@ -76,9 +86,9 @@ export function applyCareerAction(state: ConquestState, action: ConquestAction):
       });
     }
     case 'alliance':
-      return updatePlayer(state, {
+      return updatePlayer(signPact(state, action.party, action.terms), {
         allies: [...player.allies, action.party],
-        funds: player.funds - COSTS.alliance,
+        funds: player.funds - allianceCost(state, action.terms),
       });
     case 'run_for_office':
       return updatePlayer(state, { candidacy: nextOffice(player.office) });
@@ -95,11 +105,13 @@ export function applyCareerAction(state: ConquestState, action: ConquestAction):
 function applyWarAction(state: ConquestState, action: ConquestAction): ConquestState {
   const { player } = state;
   switch (action.type) {
-    case 'train_troops':
+    case 'train_troops': {
+      const unit = action.unit ?? defaultRecruit(state, action.province)!;
       return updatePlayer(
-        withProvince(state, action.province, (p) => ({ troops: p.troops + TROOPS_PER_TRAINING })),
+        withProvince(state, action.province, (p) => recruit(p, TROOPS_PER_TRAINING, unit)),
         { funds: player.funds - COSTS.train },
       );
+    }
     case 'develop_supplies': {
       const calmed = commandedProvinces(state).reduce(
         (next, id) => withProvince(next, id, (p) => ({ unrest: clamp(p.unrest - 5, 0, 100) })),
@@ -111,7 +123,13 @@ function applyWarAction(state: ConquestState, action: ConquestAction): ConquestS
       });
     }
     case 'move_troops':
-      return advanceTroops(state, action.from, action.to, action.amount);
+      return advanceTroops(
+        state,
+        action.from,
+        action.to,
+        action.amount,
+        action.unit ?? defaultMarch(state, action.from),
+      );
     case 'civil_war':
       return declareCivilWar(state);
     default:
@@ -127,6 +145,7 @@ export function applyConquestAction(state: ConquestState, action: ConquestAction
   if (conquestActionError(state, action)) return state;
   if (action.type === 'resolve_event') return resolveConquestEvent(state, action.choice);
   if (action.type === 'presidential_decision') return resolvePresidentialDecision(state, action.decision);
+  if (action.type === 'cast_vote') return castVote(state, action.ballot);
   const next = applyWarAction(state, action);
   return settleResistance({ ...next, actionPoints: next.actionPoints - 1 });
 }

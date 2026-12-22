@@ -12,6 +12,8 @@ export interface ConquestCard {
     rng: () => number,
   ) => [ConquestState, PendingConquestEvent['outcome']];
   choices: readonly [ConquestEventChoice, ConquestEventChoice];
+  /** What an answer does beyond its listed effects. */
+  onResolve?: (state: ConquestState, choice: 0 | 1) => ConquestState;
 }
 
 export function pick<T>(items: readonly T[], rng: () => number): T | null {

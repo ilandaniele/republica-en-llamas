@@ -2,6 +2,7 @@ import { pick, raiseUnrest, stateProvinces } from './cards.js';
 import type { ConquestCard } from './cards.js';
 import { BORDER_COUNTRIES } from './constants.js';
 import { isTroubled } from './crisis.js';
+import { muster } from './forces.js';
 import { rollBetween, withProvince } from './support.js';
 import type { ConquestState, NeighbourCountry } from './types.js';
 
@@ -16,7 +17,18 @@ const borderProvince: ConquestCard['target'] = (state, rng) =>
     rng,
   );
 
-/** Leaders face the border themselves; everyone else hears of it less often, and only offline. */
+const MIN_INVADERS = 2;
+
+/** A border held by gendarmes wears an incursion down before it takes the province. */
+const crossBorder: ConquestCard['onDraw'] = (state, province, rng) => [
+  withProvince(state, province, (p) => {
+    const invaders = rollBetween(rng, 4, 6) - (p.units?.gendarmerie ?? 0);
+    return { force: 'foreign', ...muster(p, Math.max(MIN_INVADERS, invaders), 'army') };
+  }),
+  undefined,
+];
+
+/** Leaders face the border themselves; everyone else hears of it less often. */
 function incursionWeight(state: ConquestState): number {
   const { status, office } = state.player;
   if (!state.warMode) return 0;
@@ -30,10 +42,7 @@ export const NEIGHBOUR_CARDS: readonly ConquestCard[] = [
     id: 'incursion',
     weight: incursionWeight,
     target: borderProvince,
-    onDraw: (state, province, rng) => [
-      withProvince(state, province, () => ({ force: 'foreign', troops: rollBetween(rng, 4, 6) })),
-      undefined,
-    ],
+    onDraw: crossBorder,
     choices: [
       { funds: -10, renown: 3 },
       { renown: 5, security: -5 },

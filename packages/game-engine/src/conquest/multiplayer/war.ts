@@ -6,6 +6,7 @@ import {
   SUPPLIES_PER_DEVELOPMENT,
   TROOPS_PER_TRAINING,
 } from '../constants.js';
+import { runCollapse } from '../collapse.js';
 import type { ConquestActionError } from '../rules.js';
 import { stepRng } from '../support.js';
 import type { ConquestForce, ConquestProvince } from '../types.js';
@@ -383,7 +384,41 @@ export function settleWar(match: ConquestMatch): ConquestMatch {
   return next;
 }
 
-/** In war rooms every seat starts with its home province's garrison as its own army. */
+/** Provinces from closest to a seat's heart to farthest: its neighbours, then the rest, by party support. */
+function fallbackBases(match: ConquestMatch, { career: { home, party } }: ConquestSeat): string[] {
+  const { adjacent } = match.provinces[home]!;
+  return Object.values(match.provinces)
+    .sort(
+      (a, b) =>
+        Number(adjacent.includes(b.id)) - Number(adjacent.includes(a.id)) ||
+        b.support[party] - a.support[party] ||
+        a.id.localeCompare(b.id),
+    )
+    .map((province) => province.id);
+}
+
+/**
+ * Every seat in the race raises its home garrison as its own army. Where players share a home, the
+ * best-supported party keeps it and the others raise theirs in the closest free province.
+ */
 export function startingArmies(match: ConquestMatch): ConquestMatch {
-  return { ...match, war: { holders: Object.fromEntries(match.seats.map((s) => [s.career.home, s.id])) } };
+  const homeSupport = ({ career }: ConquestSeat) => match.provinces[career.home]!.support[career.party];
+  const seats = match.seats.filter(isSeatActive).sort((a, b) => homeSupport(b) - homeSupport(a));
+  const holders: Record<string, string> = {};
+  for (const { id, career } of seats) holders[career.home] ??= id;
+  for (const seat of seats.filter(({ id, career }) => holders[career.home] !== id)) {
+    const base = fallbackBases(match, seat).find((id) => !holders[id]);
+    if (base) holders[base] = seat.id;
+  }
+  return { ...match, war: { holders } };
+}
+
+/** A crisis that lasts turns a calm match into a war one, with the solo countdown and warnings. */
+export function runMatchCollapse(match: ConquestMatch): ConquestMatch {
+  if (match.war || !match.warOnCrisis) return match;
+  const { crisisTurns: _elapsed, ...calm } = match;
+  const after = runCollapse({ ...seatView(match, match.seats[0]!.id), log: [] });
+  if (after.warMode) return appendLog(startingArmies(calm), { turn: match.turn, kind: 'war_outbreak' });
+  const warnings = after.log.flatMap((entry) => (entry.kind === 'crisis' ? [entry] : []));
+  return appendLog({ ...calm, ...(after.crisisTurns && { crisisTurns: after.crisisTurns }) }, ...warnings);
 }

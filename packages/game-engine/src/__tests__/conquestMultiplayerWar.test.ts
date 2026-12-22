@@ -261,7 +261,7 @@ describe('rebels, coups and the resistance', () => {
     expect(next.log).toContainEqual(expect.objectContaining({ kind: 'eliminated', seat: 's1' }));
     const gone = leaveConquestMatch(next, 's2');
     expect(gone.war?.holders).toEqual({ [HOME_2]: 's2' });
-    expect(seat(gone, 's2').ai).toBe(true);
+    expect(seat(gone, 's2').bot).toBe(true);
   });
 
   it('turns a dead resistance seat’s cells into rebels', () => {

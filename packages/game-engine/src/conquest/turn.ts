@@ -8,12 +8,15 @@ import {
   OFFICE_WEAR,
   WAR_UNREST_PRESSURE,
 } from './constants.js';
-import { inCrisis } from './crisis.js';
+import { crisisPressure, runCollapse } from './collapse.js';
 import { driftEconomy, economicPressure, realIncome } from './economy.js';
 import { foundedOwnParty, holdElections, isElectionTurn } from './elections.js';
-import { drawConquestEvent } from './events.js';
 import { settleMeasures } from './measures.js';
 import { settlePath } from './paths.js';
+import { settleElectionDay } from './politics/electionDay.js';
+import { settleGovernment } from './politics/government.js';
+import { drawTurnCard } from './politics/schedule.js';
+import { runPolitics } from './politics/turn.js';
 import { drawPresidentialCard, presidencyBonus, runNationalTurn, syncPresidency } from './presidency.js';
 import { runSiege } from './siege.js';
 import { rollBetween, shiftSupport, stepRng } from './support.js';
@@ -68,15 +71,10 @@ function driftProvince(province: ConquestProvince, rng: () => number, pressure: 
   return { ...province, unrest, support };
 }
 
-/** A calm game turns into a war game the first turn the country is in crisis. */
-function breakOutWar(state: ConquestState): ConquestState {
-  if (state.warMode || !inCrisis(state)) return state;
-  return { ...state, warMode: true, log: [...state.log, { turn: state.turn, kind: 'war_outbreak' }] };
-}
-
 export function drift(state: ConquestState): ConquestState {
   const [rng, next] = stepRng(state);
-  const pressure = economicPressure(state) + (state.warMode ? WAR_UNREST_PRESSURE : 0);
+  const pressure =
+    economicPressure(state) + crisisPressure(state) + (state.warMode ? WAR_UNREST_PRESSURE : 0);
   const provinces = Object.fromEntries(
     Object.keys(state.provinces)
       .sort()
@@ -85,13 +83,14 @@ export function drift(state: ConquestState): ConquestState {
   return { ...next, provinces };
 }
 
-/** What the country lives through this turn: provinces, the bills of past measures, siege and economy. */
+/** What the country lives through this turn: provinces, its politics, the bills of past measures, siege and economy. */
 function runNation(state: ConquestState): ConquestState {
-  return driftEconomy(runSiege(settleMeasures(drift(state))));
+  return driftEconomy(runSiege(settleMeasures(runPolitics(drift(state)))));
 }
 
 function finishIfDone(state: ConquestState): ConquestState {
-  if (state.isOver || state.turn <= state.turnLimit) return state;
+  if (state.turn <= state.turnLimit) return state;
+  if (state.isOver) return { ...state, turn: state.turnLimit };
   const status =
     state.player.status === 'active' || state.player.status === 'resistance'
       ? 'finished'
@@ -106,10 +105,10 @@ function finishIfDone(state: ConquestState): ConquestState {
  */
 export function endConquestTurn(state: ConquestState): ConquestState {
   if (state.isOver || state.pendingEvent || state.presidency?.cardId) return state;
-  let next = breakOutWar(runNation(wearOffice(payOffice(runNationalTurn(state)))));
+  let next = runCollapse(runNation(wearOffice(payOffice(runNationalTurn(state)))));
   if (next.warMode) next = checkUprising(runHostileForces(next));
   next = { ...next, turn: next.turn + 1, actionPoints: CONQUEST_DEFAULTS.actionPoints };
-  if (isElectionTurn(next)) next = holdElections(next);
-  next = syncPresidency(finishIfDone(settleResistance(next)));
-  return next.isOver ? next : drawPresidentialCard(drawConquestEvent(next));
+  if (isElectionTurn(next)) next = settleElectionDay(next, holdElections(next));
+  next = settleGovernment(syncPresidency(finishIfDone(settleResistance(next))));
+  return next.isOver ? next : drawPresidentialCard(drawTurnCard(next));
 }

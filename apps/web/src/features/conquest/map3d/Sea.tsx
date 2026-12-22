@@ -7,7 +7,7 @@ import { RELIEF_VERTEX } from './relief.js';
 import type { ReliefUniforms } from './relief.js';
 
 export const SEA_DEEP = '#061322';
-const SEA_SIZE = 90;
+const SEA_SIZE = 360;
 /** Water drifts at a calm 20 fps; nothing else needs continuous frames. */
 const WATER_FRAME_MS = 50;
 
@@ -66,6 +66,10 @@ export function Sea({ relief, reducedMotion }: { relief: ReliefUniforms; reduced
           vertexShader: VERTEX,
           fragmentShader: FRAGMENT,
           fog: true,
+          // The land leans on a polygon offset too: from afar it is more than the coast's height.
+          polygonOffset: true,
+          polygonOffsetFactor: 3,
+          polygonOffsetUnits: 3,
           uniforms: {
             ...UniformsUtils.clone(UniformsLib.fog),
             uRelief: relief.uRelief,

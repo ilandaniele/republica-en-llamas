@@ -1,5 +1,6 @@
 import { applyConquestAction } from './actions.js';
 import { CONQUEST_DEFAULTS, CONQUEST_TRADES, PLAYER_PARTY_COLORS } from './constants.js';
+import { UNIT_TYPES } from './forces.js';
 import { ECONOMIC_MEASURE_IDS } from './measures.js';
 import {
   isAiParty,
@@ -9,6 +10,7 @@ import {
   parsePresidentialDecision,
 } from './multiplayer/schema.js';
 import { isRecord } from '../runValidation.js';
+import { parsePoliticsMove } from './politics/moves.js';
 import { MAX_PARTY_NAME } from './rules.js';
 import { endConquestTurn } from './turn.js';
 import type { CapitalMove, ConquestAction, ConquestState, ProtestMethod } from './types.js';
@@ -16,8 +18,9 @@ import type { CapitalMove, ConquestAction, ConquestState, ProtestMethod } from '
 /** Everything a player can do in a solo game, in the order it happened. */
 export type ConquestMove = ConquestAction | { type: 'end_turn' };
 
-/** A turn holds its actions, two card answers and its end. */
-export const MAX_CONQUEST_MOVES = CONQUEST_DEFAULTS.turnLimit * (CONQUEST_DEFAULTS.actionPoints + 3);
+const { turnLimit, electionEvery, actionPoints } = CONQUEST_DEFAULTS;
+/** A turn holds its actions, two card answers and its end; before each election there is also a vote. */
+export const MAX_CONQUEST_MOVES = turnLimit * (actionPoints + 3) + Math.floor(turnLimit / electionEvery);
 
 const PROTEST_METHODS: readonly ProtestMethod[] = ['negotiate', 'repress'];
 const CAPITAL_MOVES: readonly CapitalMove[] = ['inject', 'withdraw'];
@@ -48,6 +51,7 @@ function parseCareerMove(value: Record<string, unknown>): ConquestMove | null {
     }
     case 'invest':
     case 'spy_on':
+    case 'public_duty':
       return isProvinceId(province) ? { type, province } : null;
     default:
       return null;
@@ -76,6 +80,20 @@ function parseNationalMove(value: Record<string, unknown>): ConquestMove | null 
   }
 }
 
+/** Moves shared with online matches, except the alliance: alone it carries terms and is parsed apart. */
+function soloMatchMove(value: Record<string, unknown>): ConquestMove | null {
+  return value.type === 'alliance' ? null : parseConquestMatchAction(value);
+}
+
+/** Adds the type of troops a solo order may name; the online action format has none. */
+function withUnit(move: ConquestMove | null, unit: unknown): ConquestMove | null {
+  if (unit === undefined || !move) return move;
+  if (move.type !== 'train_troops' && move.type !== 'move_troops' && move.type !== 'handle_protest')
+    return move;
+  const known = memberOf(UNIT_TYPES, unit);
+  return known && { ...move, unit: known };
+}
+
 /** Rebuilds an untrusted solo move from known fields only, or null when it is not one. */
 export function parseConquestMove(value: unknown): ConquestMove | null {
   if (!isRecord(value)) return null;
@@ -93,7 +111,13 @@ export function parseConquestMove(value: unknown): ConquestMove | null {
       return decision && { type, decision };
     }
     default:
-      return parseConquestMatchAction(value) ?? parseCareerMove(value) ?? parseNationalMove(value);
+      return withUnit(
+        parsePoliticsMove(value) ??
+          parseCareerMove(value) ??
+          parseNationalMove(value) ??
+          soloMatchMove(value),
+        value.unit,
+      );
   }
 }
 

@@ -7,6 +7,7 @@ import {
   conquestPlanError,
   findSeat,
   isSeatActive,
+  isSeatAwaited,
   nextOffice,
 } from '@republica/game-engine';
 import type { AiPartyId, ConquestMatchAction, ConquestRoomView, ConquestState } from '@republica/game-engine';
@@ -159,7 +160,7 @@ function TurnSubmit({ room }: { room: ConquestRoomView }) {
   const { t } = useTranslation();
   const endTurn = useOnlineStore((s) => s.endTurn);
   const waiting = room.members.filter(
-    (member) => !member.submitted && isSeatActive(findSeat(room.match!, member.seat)!),
+    (member) => !member.submitted && isSeatAwaited(findSeat(room.match!, member.seat)!),
   ).length;
   const submitted = room.members.find((member) => member.seat === room.you)!.submitted;
   if (submitted)

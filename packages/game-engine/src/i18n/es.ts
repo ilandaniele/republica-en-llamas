@@ -10,8 +10,10 @@ import { SHELL_ES } from './shell.js';
 import { ACCOUNT_ES } from './account.js';
 import { CONQUEST_ES } from './conquest.js';
 import { CONQUEST_CLOUD_ES } from './conquestCloud.js';
+import { CONQUEST_FORCES_ES } from './conquestForces.js';
 import { CONQUEST_NATION_ES } from './conquestNation.js';
 import { CONQUEST_ONLINE_ES } from './conquestOnline.js';
+import { CONQUEST_POLITICS_ES } from './conquestPolitics.js';
 
 export const es: Record<string, string> = {
   ...CAREER_ES,
@@ -19,7 +21,9 @@ export const es: Record<string, string> = {
   ...CONQUEST_ES,
   ...CONQUEST_CLOUD_ES,
   ...CONQUEST_NATION_ES,
+  ...CONQUEST_FORCES_ES,
   ...CONQUEST_ONLINE_ES,
+  ...CONQUEST_POLITICS_ES,
   ...RUN_SAVE_ES,
   ...SHELL_ES,
   ...ACCOUNT_ES,

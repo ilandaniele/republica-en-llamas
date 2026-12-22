@@ -7,10 +7,12 @@ import {
   CONQUEST_PROVINCE_IDS,
   applyConquestAction,
   civilWarStrongholds,
+  WAR_COUNTDOWN,
   commandedProvinces,
   conquestActionError,
   createConquestGame,
   createRng,
+  crisisStage,
   endConquestTurn,
   inCrisis,
   projectElection,
@@ -18,6 +20,7 @@ import {
   startResistance,
   triggerConquestEvent,
   turnPoints,
+  turnsUntilWar,
 } from '../index.js';
 import type { ConquestAction, ConquestPlayer, ConquestProvince, ConquestState } from '../index.js';
 
@@ -35,8 +38,14 @@ function withPlayer(state: ConquestState, player: Partial<ConquestPlayer>): Conq
   return { ...state, player: { ...state.player, ...player } };
 }
 
+/** Replaces province fields; a new troop count comes as one plain force, soldiers or rebels. */
 function withProvince(state: ConquestState, id: string, province: Partial<ConquestProvince>): ConquestState {
-  return { ...state, provinces: { ...state.provinces, [id]: { ...state.provinces[id]!, ...province } } };
+  const next = { ...state.provinces[id]!, ...province };
+  const { troops } = next;
+  const rising = next.force === 'rebels' || next.force === 'resistance';
+  const plain = { army: rising ? 0 : troops, rebels: rising ? troops : 0, police: 0, gendarmerie: 0 };
+  const units = province.troops === undefined ? next.units! : plain;
+  return { ...state, provinces: { ...state.provinces, [id]: { ...next, units } } };
 }
 
 function dominantSupport(party: 'pj' | 'player') {
@@ -475,17 +484,48 @@ describe('war breaking out', () => {
     expect(game.log.some((entry) => entry.kind === 'war_outbreak')).toBe(false);
   });
 
-  it('breaks out when many provinces are close to revolt', () => {
-    const burning = CONQUEST_PROVINCE_IDS.filter((id) => id !== CAPITAL).slice(0, 6);
+  function pass(game: ConquestState, turns: number): ConquestState {
+    let next = game;
+    for (let turn = 0; turn < turns; turn++) next = endConquestTurn({ ...next, pendingEvent: null });
+    return next;
+  }
+  const burning = CONQUEST_PROVINCE_IDS.filter((id) => id !== CAPITAL).slice(0, 6);
+  const stages = (game: ConquestState) =>
+    game.log.flatMap((entry) => (entry.kind === 'crisis' ? [entry.stage] : []));
+
+  it('breaks out when many provinces stay close to revolt, after warning step by step', () => {
     const game = withUnrest(newGame(), burning, 90);
     expect(inCrisis(game)).toBe(true);
-    const next = endConquestTurn(game);
+    expect(crisisStage(game)).toBeNull();
+    const warned = pass(game, WAR_COUNTDOWN);
+    expect(warned.warMode).toBe(false);
+    expect(stages(warned)).toEqual(['protests', 'riots', 'siege']);
+    expect(crisisStage(warned)).toBe('siege');
+    expect(turnsUntilWar(warned)).toBe(1);
+    const next = pass(warned, 1);
     expect(next.warMode).toBe(true);
-    expect(next.log).toContainEqual({ turn: game.turn, kind: 'war_outbreak' });
+    expect(next.crisisTurns).toBeUndefined();
+    expect(next.log).toContainEqual({ turn: warned.turn, kind: 'war_outbreak' });
   });
 
-  it('breaks out when the capital is on the brink of a coup', () => {
-    const next = endConquestTurn(withUnrest(newGame(), [CAPITAL], 95));
-    expect(next.warMode).toBe(true);
+  it('breaks out when the capital stays on the brink of a coup', () => {
+    const game = withUnrest(newGame(), [CAPITAL], 95);
+    expect(pass(game, WAR_COUNTDOWN).warMode).toBe(false);
+    expect(pass(game, WAR_COUNTDOWN + 1).warMode).toBe(true);
+  });
+
+  it('steps back from the brink when the country calms down', () => {
+    const tense = pass(withUnrest(newGame(), burning, 90), 3);
+    expect(tense.crisisTurns).toBe(3);
+    const calm = withUnrest(tense, [...CONQUEST_PROVINCE_IDS], 10);
+    expect(pass(calm, 1).crisisTurns).toBe(2);
+    expect(pass(calm, 3).crisisTurns).toBeUndefined();
+    expect(stages(pass(calm, 3))).toEqual(stages(tense));
+  });
+
+  it('does not wait when the player chose to start at war', () => {
+    const game = withUnrest(newGame({ warMode: true }), burning, 90);
+    expect(game.warMode).toBe(true);
+    expect(pass(game, 1).crisisTurns).toBeUndefined();
   });
 });

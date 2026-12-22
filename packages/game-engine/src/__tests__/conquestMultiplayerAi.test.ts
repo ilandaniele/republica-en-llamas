@@ -108,12 +108,19 @@ describe('AI takeover', () => {
   });
 
   it('keeps an office only until the next election', () => {
-    let match = editSeat(newMatch(), 's2', { office: 'gobernador', candidacy: null });
-    match = { ...leaveConquestMatch(match, 's2'), turn: 3 };
+    let match = editSeat(goAway(newMatch()), 's2', { office: 'gobernador', candidacy: null });
+    match = { ...match, turn: 3 };
     expect(seat(match, 's2').career.office).toBe('gobernador');
     const voted = resolveConquestRound(match, { s1: [] });
     expect(seat(voted, 's2').career.office).toBe('civilian');
     expect(voted.log).not.toContainEqual(expect.objectContaining({ kind: 'reelection', seat: 's2' }));
+  });
+
+  it('still plays the seats that left before bots took over leavers', () => {
+    const match = editSeat(newMatch(), 's2', { funds: 0 }, { left: true, ai: true });
+    const next = resolveConquestRound(match, { s1: [] });
+    expect(seat(next, 's2').career.funds).toBeGreaterThan(0);
+    expect(seat(next, 's2')).toMatchObject({ left: true, ai: true, score: 0 });
   });
 
   it('keeps a leaving seat’s army in play instead of turning it over to the rebels', () => {
