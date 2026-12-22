@@ -1,13 +1,20 @@
+import { AI_PARTIES } from '../src/conquest/constants.js';
 import type { AiPartyId } from '../src/conquest/constants.js';
+import { SCENARIO_IDS } from '../src/conquest/simulation.js';
 import { founderBalance, presidenciesByParty } from '../src/conquest/politicsSimulation.js';
 
 const runs = Number(process.argv[2] ?? 200);
 const percent = (value: number) => `${Math.round(value * 100)}%`.padStart(5);
 const print = (line: string) => process.stdout.write(`${line}\n`);
 
-print(`\nWho wins the AI presidencies of a free career, ${runs} seeds`);
-for (const [party, won] of Object.entries(presidenciesByParty(runs)))
-  print(`${party.padEnd(14)} ${percent(won)}`);
+print(`\nWho wins the AI presidencies, ${runs} seeds each`);
+print(`${'era'.padEnd(22)} ${AI_PARTIES.map((party) => party.slice(0, 5).padStart(5)).join(' ')}`);
+for (const scenarioId of [undefined, ...SCENARIO_IDS]) {
+  const won = presidenciesByParty(runs, 1, scenarioId);
+  print(
+    `${(scenarioId ?? 'free career').padEnd(22)} ${AI_PARTIES.map((party) => percent(won[party])).join(' ')}`,
+  );
+}
 
 const ALLIANCES: readonly (readonly AiPartyId[])[] = [[], ['ucr'], ['pj'], ['pj', 'libertarios']];
 

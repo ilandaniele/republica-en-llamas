@@ -10,7 +10,7 @@ import type {
 } from '@republica/game-engine';
 import { ChamberResults } from './ChamberResults.js';
 import { ChamberView } from './ChamberView.js';
-import { EffectsList } from './EffectsList.js';
+import { EffectsList } from '../../../components/congress/EffectsList.js';
 import { ResponsePanel } from './ResponsePanel.js';
 
 type Tone = 'good' | 'bad' | 'decree' | 'neutral';

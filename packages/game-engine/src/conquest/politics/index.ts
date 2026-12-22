@@ -1,4 +1,5 @@
 export { MAX_MOMENTUM, withPoliticsDefaults } from './state.js';
+export { economicVote } from './mood.js';
 export { presidentialAllies, voteWeight } from './backing.js';
 export { electionPoll, presidentialContenders, runsForPresident } from './race.js';
 export type { Contender, ElectionPoll } from './race.js';
@@ -7,6 +8,9 @@ export type { CurrentGovernment } from './government.js';
 export { isVotingTurn, mustVote } from './vote.js';
 export { ADS_MOMENTUM, CAMPAIGN_COSTS, RALLY, debateChance, hasRace, inCampaign } from './campaign.js';
 export { ALLIANCE_TERMS, BROKEN_WORD } from './pacts.js';
+export { leaveCost } from './leave.js';
+export { BUILT_IN_EMBLEMS, MAX_EMBLEM_BYTES, MAX_EMBLEM_SRC_LENGTH, parseEmblem } from './emblem.js';
+export type { BuiltInEmblem, Emblem } from './emblem.js';
 export { INTERNAL_COST, PARTY_LINES, internalChance, leadershipError, lineRegions } from './party.js';
 export { REGIONS, regionOf } from './regions.js';
 export type { PartyRegion } from './regions.js';

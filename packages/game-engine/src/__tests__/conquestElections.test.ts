@@ -22,6 +22,7 @@ import {
   voteWeight,
   withPoliticsDefaults,
 } from '../index.js';
+import { countryStress } from '../conquest/economy.js';
 import type {
   ConquestAction,
   ConquestPartyId,
@@ -161,6 +162,25 @@ describe('presidential elections with AI candidates', () => {
     expect(mood(1, 2)).not.toBe(mood(2, 2));
   });
 
+  it('judges a government by the economy it received', () => {
+    const inherited = 40;
+    const share = (inflation: number, party: 'pj' | 'ucr' = 'pj') => {
+      const game = votingTurn(newGame());
+      const economy = { ...game.economy!, inflation };
+      const governed = withPolitics({ ...game, economy }, { government: { party, name: 'X' }, inherited });
+      return presidentialContenders(governed).find((entry) => entry.party === 'pj')!.share;
+    };
+    expect(share(60)).toBeGreaterThan(share(110));
+    expect(share(110)).toBeGreaterThan(share(150));
+    expect(share(150)).toBe(share(200));
+    expect(share(60, 'ucr')).toBe(share(150, 'ucr'));
+  });
+
+  it('starts each term from the economy of election day', () => {
+    const next = endConquestTurn(withPolitics(votingTurn(newGame()), { inherited: 90 }));
+    expect(next.politics!.inherited).toBe(countryStress(next));
+  });
+
   it('tires voters of a party that keeps governing', () => {
     const share = (state: ConquestState) =>
       presidentialContenders(state).find(({ party }) => party === 'pj')!.share;
@@ -168,7 +188,7 @@ describe('presidential elections with AI candidates', () => {
       withPolitics(votingTurn(newGame()), { government: { party, name: 'X' } });
     expect(share(under('pj'))).toBeLessThan(share(under('ucr')));
     const after = endConquestTurn(under('pj'));
-    expect(after.politics!.wear).toEqual({ pj: 2.5 });
+    expect(after.politics!.wear).toEqual({ pj: 4 });
     const rested = withPolitics(after, { government: { party: 'ucr', name: 'X' } });
     expect(share(rested)).toBeLessThan(share(withPolitics(rested, { wear: {} })));
   });

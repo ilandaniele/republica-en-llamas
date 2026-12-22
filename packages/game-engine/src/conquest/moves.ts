@@ -1,6 +1,7 @@
 import { applyConquestAction } from './actions.js';
 import { CONQUEST_DEFAULTS, CONQUEST_TRADES, PLAYER_PARTY_COLORS } from './constants.js';
 import { UNIT_TYPES } from './forces.js';
+import { LAW_CONCESSIONS } from './lawSession.js';
 import { ECONOMIC_MEASURE_IDS } from './measures.js';
 import {
   isAiParty,
@@ -13,7 +14,13 @@ import { isRecord } from '../runValidation.js';
 import { parsePoliticsMove } from './politics/moves.js';
 import { MAX_PARTY_NAME } from './rules.js';
 import { endConquestTurn } from './turn.js';
-import type { CapitalMove, ConquestAction, ConquestState, ProtestMethod } from './types.js';
+import type {
+  CapitalMove,
+  ConquestAction,
+  ConquestState,
+  PresidentialDecision,
+  ProtestMethod,
+} from './types.js';
 
 /** Everything a player can do in a solo game, in the order it happened. */
 export type ConquestMove = ConquestAction | { type: 'end_turn' };
@@ -36,6 +43,16 @@ function parseFounding({ name, color }: Record<string, unknown>): ConquestMove |
   return trimmed && trimmed.length <= MAX_PARTY_NAME
     ? { type: 'found_party', name: trimmed, color: chosen }
     : null;
+}
+
+/** An answer to the president's card; only solo games negotiate a bill or veto one. */
+function parseSoloDecision(value: unknown): PresidentialDecision | null {
+  const decision = parsePresidentialDecision(value);
+  if (!decision || !('congress' in decision)) return decision;
+  const { concession, veto } = value as Record<string, unknown>;
+  const agreed = memberOf(LAW_CONCESSIONS, concession);
+  if ((concession !== undefined && !agreed) || (veto !== undefined && veto !== true)) return null;
+  return { ...decision, ...(agreed && { concession: agreed }), ...(veto === true && { veto }) };
 }
 
 function parseCareerMove(value: Record<string, unknown>): ConquestMove | null {
@@ -110,7 +127,7 @@ export function parseConquestMove(value: unknown): ConquestMove | null {
       return choice === null ? null : { type, choice };
     }
     case 'presidential_decision': {
-      const decision = parsePresidentialDecision(value.decision);
+      const decision = parseSoloDecision(value.decision);
       return decision && { type, decision };
     }
     default:

@@ -1,3 +1,4 @@
+import { countryStress } from '../economy.js';
 import type { ConquestState } from '../types.js';
 import { settleWear } from './mood.js';
 import { settleNominees } from './nominees.js';
@@ -20,5 +21,5 @@ export function settleElectionDay(before: ConquestState, after: ConquestState): 
   if (!before.politics) return after;
   const governed = settleWear(before, settleNominees(settlePresidentialRace(before, after)));
   const allied = lostOwnRace(before, after) ? shakePacts(governed) : governed;
-  return updatePolitics(closeVote(before, allied), { momentum: 0 });
+  return updatePolitics(closeVote(before, allied), { momentum: 0, inherited: countryStress(after) });
 }

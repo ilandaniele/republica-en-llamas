@@ -12,6 +12,7 @@ import { useRankableRecord } from './useRankableRecord.js';
 function rankErrorKey(error: Error): string {
   if (!(error instanceof ApiError) || error.status >= 500) return 'conquest.rank.failed';
   if (error.status === 429) return 'conquest.rank.rateLimited';
+  if (error.message === 'Outdated rules') return 'conquest.rank.outdated';
   return error.message === 'Run requires purchased access'
     ? 'conquest.rank.locked'
     : 'conquest.rank.rejected';
@@ -65,11 +66,16 @@ function SubmitButton({ record, submitRef }: SubmitButtonProps) {
   );
 }
 
+function unrankedKey(record: ConquestRecord | null): string {
+  if (!record) return 'conquest.rank.outdated';
+  return record.ticketId ? 'conquest.rank.signIn' : 'conquest.rank.unranked';
+}
+
 /** Sends a finished game to the ranking, or says why it cannot go. */
 export function RankSubmit({ submitRef }: { submitRef: Ref<HTMLButtonElement> }) {
   const { t } = useTranslation();
   const rankable = useRankableRecord();
-  const hasTicket = useConquestStore((s) => !!s.record?.ticketId);
+  const record = useConquestStore((s) => s.record);
   if (rankable) return <SubmitButton record={rankable} submitRef={submitRef} />;
-  return <p className="conquest-muted">{t(hasTicket ? 'conquest.rank.signIn' : 'conquest.rank.unranked')}</p>;
+  return <p className="conquest-muted">{t(unrankedKey(record))}</p>;
 }

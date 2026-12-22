@@ -1,9 +1,12 @@
-import { drawNextCard, initGame } from '../gameLoop.js';
+import { resolveCongressSession } from '../congressSession.js';
+import { initGame } from '../gameLoop.js';
 import { endTurn, resolveTurn } from '../run.js';
 import type { TurnDecision } from '../run.js';
 import type { EventCard, GameState } from '../types.js';
 import { clamp } from '../utils.js';
 import { nationalEconomy } from './economy.js';
+import { congressDecisions, lawNews } from './lawSession.js';
+import { drawNationalCard } from './nationalCards.js';
 import { shiftEverywhere, stepRng } from './support.js';
 import type { ConquestState, PresidentialDecision } from './types.js';
 
@@ -50,19 +53,22 @@ export function presidencyBonus(state: ConquestState): number {
 export function presidentialCard(state: ConquestState): EventCard | null {
   const presidency = state.presidency;
   if (!presidency?.cardId || presidency.game.isGameOver) return null;
-  const card = drawNextCard(presidency.game);
+  const card = drawNationalCard(presidency.game);
   return card.id === presidency.cardId ? card : null;
 }
 
-function toTurnDecision(card: EventCard, decision: PresidentialDecision): TurnDecision | null {
+function toTurnDecision(
+  game: GameState,
+  card: EventCard,
+  decision: PresidentialDecision,
+): TurnDecision | null {
   if ('choice' in decision) {
     if (card.isLaw || !card.choices[decision.choice]) return null;
     return { kind: 'choice', cardId: card.id, choiceIndex: decision.choice };
   }
   if (!card.isLaw) return null;
-  const withdraw = decision.congress === 'withdraw';
-  if (withdraw && card.law?.initiative === 'opposition') return null;
-  return { kind: 'congress', cardId: card.id, decisions: { actions: [], swingChoices: [], withdraw } };
+  const decisions = congressDecisions(game, card, decision);
+  return decisions && { kind: 'congress', cardId: card.id, decisions };
 }
 
 export function presidentialDecisionError(
@@ -71,7 +77,7 @@ export function presidentialDecisionError(
 ): 'no_presidency' | 'bad_decision' | null {
   const card = holdsPresidency(state) ? presidentialCard(state) : null;
   if (!card) return 'no_presidency';
-  return toTurnDecision(card, decision) ? null : 'bad_decision';
+  return toTurnDecision(state.presidency!.game, card, decision) ? null : 'bad_decision';
 }
 
 /** Answers this turn's classic card through the classic decision pipeline. */
@@ -80,8 +86,13 @@ export function resolvePresidentialDecision(
   decision: PresidentialDecision,
 ): ConquestState {
   const card = presidentialCard(state)!;
-  const { state: game } = resolveTurn(state.presidency!.game, card, toTurnDecision(card, decision)!);
-  return { ...state, presidency: { ...state.presidency!, game, cardId: null } };
+  const { game } = state.presidency!;
+  const turnDecision = toTurnDecision(game, card, decision)!;
+  const { state: decided } = resolveTurn(game, card, turnDecision);
+  const next = { ...state, presidency: { ...state.presidency!, game: decided, cardId: null } };
+  if (turnDecision.kind !== 'congress' || !state.politics) return next;
+  const outcome = resolveCongressSession(game, card, turnDecision.decisions);
+  return { ...next, log: [...next.log, lawNews(state.turn, card, outcome)] };
 }
 
 /** Ends the government; the country keeps its economy, but not the siege or the currency controls. */
@@ -116,7 +127,7 @@ export function syncPresidency(state: ConquestState): ConquestState {
 export function drawPresidentialCard(state: ConquestState): ConquestState {
   const presidency = state.presidency;
   if (!presidency || !holdsPresidency(state) || presidency.game.isGameOver) return state;
-  return { ...state, presidency: { ...presidency, cardId: drawNextCard(presidency.game).id } };
+  return { ...state, presidency: { ...presidency, cardId: drawNationalCard(presidency.game).id } };
 }
 
 /**

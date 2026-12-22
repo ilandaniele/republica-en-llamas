@@ -19,6 +19,7 @@ export const startsWith = (longer: readonly unknown[], shorter: readonly unknown
 /**
  * What to do when the game in this browser and the one in the account meet:
  * - the cloud has not changed since this browser last saw it: this browser is right, deletions included;
+ * - both are the same game at the same point: only something picked since then is worth sending;
  * - one is the other played further: the one played further wins;
  * - anything else: the player chooses.
  */
@@ -31,7 +32,7 @@ export function decideSync<T>(
   if (!cloud) return local && mark.dirty ? 'push' : 'none';
   const seen = cloud.revision === mark.revision;
   if (!local) return seen && mark.dirty ? 'delete' : 'pull';
-  if (isSame(local, cloud.save)) return 'in_sync';
+  if (isSame(local, cloud.save)) return seen && mark.dirty ? 'push' : 'in_sync';
   if (seen || continues(local, cloud.save)) return 'push';
   const isBehind = continues(cloud.save, local) || (!mark.dirty && looksFurther?.(cloud.save, local));
   return isBehind ? 'pull' : 'ask';

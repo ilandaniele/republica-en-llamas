@@ -1,0 +1,588 @@
+{
+  "game": {
+    "version": 1,
+    "seed": 7,
+    "rngStep": 28,
+    "turn": 6,
+    "turnLimit": 40,
+    "electionEvery": 4,
+    "warMode": false,
+    "actionPoints": 2,
+    "score": 2,
+    "provinces": {
+      "10": {
+        "id": "10",
+        "weight": 8,
+        "adjacent": ["14", "46", "66", "86", "90"],
+        "governor": "pj",
+        "support": {
+          "libertarios": 24.3,
+          "pj": 35.7,
+          "ucr": 15.4,
+          "pro": 9.5,
+          "izquierda": 5.7,
+          "provinciales": 9.4,
+          "player": 0
+        },
+        "unrest": 28.221760000000003,
+        "baseUnrest": 30,
+        "force": "state",
+        "troops": 4,
+        "units": { "army": 2, "gendarmerie": 1, "police": 1, "rebels": 0 }
+      },
+      "14": {
+        "id": "14",
+        "weight": 75,
+        "adjacent": ["06", "10", "42", "46", "74", "82", "86"],
+        "governor": "libertarios",
+        "support": {
+          "libertarios": 38.5,
+          "pj": 22.6,
+          "ucr": 12.9,
+          "pro": 7.6,
+          "izquierda": 4.9,
+          "provinciales": 13.5,
+          "player": 0
+        },
+        "unrest": 28.536290000000005,
+        "baseUnrest": 20,
+        "force": "state",
+        "troops": 8,
+        "units": { "army": 5, "gendarmerie": 1, "police": 2, "rebels": 0 }
+      },
+      "18": {
+        "id": "18",
+        "weight": 24,
+        "adjacent": ["22", "30", "54", "82"],
+        "governor": "pj",
+        "support": {
+          "libertarios": 24.5,
+          "pj": 27.1,
+          "ucr": 24,
+          "pro": 8.4,
+          "izquierda": 9.1,
+          "provinciales": 6.9,
+          "player": 0
+        },
+        "unrest": 29.18083,
+        "baseUnrest": 21,
+        "force": "state",
+        "troops": 5,
+        "units": { "army": 2, "gendarmerie": 1, "police": 2, "rebels": 0 }
+      },
+      "22": {
+        "id": "22",
+        "weight": 24,
+        "adjacent": ["18", "34", "66", "82", "86"],
+        "governor": "pj",
+        "support": {
+          "libertarios": 16.1,
+          "pj": 47.5,
+          "ucr": 9,
+          "pro": 17.9,
+          "izquierda": 1.8,
+          "provinciales": 7.7,
+          "player": 0
+        },
+        "unrest": 30.242099999999997,
+        "baseUnrest": 33,
+        "force": "state",
+        "troops": 5,
+        "units": { "army": 2, "gendarmerie": 1, "police": 2, "rebels": 0 }
+      },
+      "26": {
+        "id": "26",
+        "weight": 13,
+        "adjacent": ["62", "78"],
+        "governor": "provinciales",
+        "support": {
+          "libertarios": 24.3,
+          "pj": 19.9,
+          "ucr": 10.6,
+          "pro": 6.3,
+          "izquierda": 6,
+          "provinciales": 32.9,
+          "player": 0
+        },
+        "unrest": 32.382729999999995,
+        "baseUnrest": 30,
+        "force": "state",
+        "troops": 3,
+        "units": { "army": 2, "gendarmerie": 0, "police": 1, "rebels": 0 }
+      },
+      "30": {
+        "id": "30",
+        "weight": 28,
+        "adjacent": ["06", "18", "82"],
+        "governor": "pro",
+        "support": {
+          "libertarios": 20.9,
+          "pj": 13.8,
+          "ucr": 16.8,
+          "pro": 23.3,
+          "izquierda": 9.9,
+          "provinciales": 15.3,
+          "player": 0
+        },
+        "unrest": 26.95606,
+        "baseUnrest": 26,
+        "force": "state",
+        "troops": 4,
+        "units": { "army": 2, "gendarmerie": 1, "police": 1, "rebels": 0 }
+      },
+      "34": {
+        "id": "34",
+        "weight": 12,
+        "adjacent": ["22", "66"],
+        "governor": "pj",
+        "support": {
+          "libertarios": 18.9,
+          "pj": 49.8,
+          "ucr": 5.9,
+          "pro": 12.8,
+          "izquierda": 4.6,
+          "provinciales": 8,
+          "player": 0
+        },
+        "unrest": 36.561129999999984,
+        "baseUnrest": 33,
+        "force": "state",
+        "troops": 4,
+        "units": { "army": 2, "gendarmerie": 1, "police": 1, "rebels": 0 }
+      },
+      "38": {
+        "id": "38",
+        "weight": 16,
+        "adjacent": ["66"],
+        "governor": "ucr",
+        "support": {
+          "libertarios": 14.5,
+          "pj": 24.2,
+          "ucr": 31.5,
+          "pro": 16.8,
+          "izquierda": 2.4,
+          "provinciales": 10.6,
+          "player": 0
+        },
+        "unrest": 24.11027,
+        "baseUnrest": 24,
+        "force": "state",
+        "troops": 4,
+        "units": { "army": 2, "gendarmerie": 1, "police": 1, "rebels": 0 }
+      },
+      "42": {
+        "id": "42",
+        "weight": 8,
+        "adjacent": ["06", "14", "50", "62", "74"],
+        "governor": "pj",
+        "support": {
+          "libertarios": 20.9,
+          "pj": 38.4,
+          "ucr": 13.9,
+          "pro": 4.5,
+          "izquierda": 4.4,
+          "provinciales": 17.9,
+          "player": 0
+        },
+        "unrest": 38.72001999999999,
+        "baseUnrest": 33,
+        "force": "state",
+        "troops": 3,
+        "units": { "army": 2, "gendarmerie": 0, "police": 1, "rebels": 0 }
+      },
+      "46": {
+        "id": "46",
+        "weight": 8,
+        "adjacent": ["10", "14", "70", "74"],
+        "governor": "pj",
+        "support": {
+          "libertarios": 25,
+          "pj": 35.4,
+          "ucr": 7.6,
+          "pro": 7.8,
+          "izquierda": 9.3,
+          "provinciales": 14.9,
+          "player": 0
+        },
+        "unrest": 17.365880000000004,
+        "baseUnrest": 15,
+        "force": "state",
+        "troops": 4,
+        "units": { "army": 2, "gendarmerie": 1, "police": 1, "rebels": 0 }
+      },
+      "50": {
+        "id": "50",
+        "weight": 40,
+        "adjacent": ["42", "58", "70", "74"],
+        "governor": "ucr",
+        "support": {
+          "libertarios": 14.4,
+          "pj": 23.6,
+          "ucr": 28,
+          "pro": 9.2,
+          "izquierda": 7.4,
+          "provinciales": 17.4,
+          "player": 0
+        },
+        "unrest": 14.552490000000002,
+        "baseUnrest": 15,
+        "force": "state",
+        "troops": 5,
+        "units": { "army": 1, "gendarmerie": 2, "police": 2, "rebels": 0 }
+      },
+      "54": {
+        "id": "54",
+        "weight": 26,
+        "adjacent": ["18"],
+        "governor": "provinciales",
+        "support": {
+          "libertarios": 20.5,
+          "pj": 23.6,
+          "ucr": 13.2,
+          "pro": 9.4,
+          "izquierda": 6.8,
+          "provinciales": 26.5,
+          "player": 0
+        },
+        "unrest": 36.937589999999986,
+        "baseUnrest": 27,
+        "force": "state",
+        "troops": 3,
+        "units": { "army": 1, "gendarmerie": 1, "police": 1, "rebels": 0 }
+      },
+      "58": {
+        "id": "58",
+        "weight": 15,
+        "adjacent": ["50", "62"],
+        "governor": "libertarios",
+        "support": {
+          "libertarios": 23.9,
+          "pj": 21,
+          "ucr": 15,
+          "pro": 9.2,
+          "izquierda": 8.1,
+          "provinciales": 22.8,
+          "player": 0
+        },
+        "unrest": 19.011670000000002,
+        "baseUnrest": 20,
+        "force": "state",
+        "troops": 4,
+        "units": { "army": 2, "gendarmerie": 1, "police": 1, "rebels": 0 }
+      },
+      "62": {
+        "id": "62",
+        "weight": 16,
+        "adjacent": ["06", "26", "42", "58"],
+        "governor": "provinciales",
+        "support": {
+          "libertarios": 17.9,
+          "pj": 18,
+          "ucr": 14,
+          "pro": 17.9,
+          "izquierda": 2.2,
+          "provinciales": 30,
+          "player": 0
+        },
+        "unrest": 22.533420000000003,
+        "baseUnrest": 21,
+        "force": "state",
+        "troops": 4,
+        "units": { "army": 2, "gendarmerie": 1, "police": 1, "rebels": 0 }
+      },
+      "66": {
+        "id": "66",
+        "weight": 30,
+        "adjacent": ["10", "22", "34", "38", "86", "90"],
+        "governor": "provinciales",
+        "support": {
+          "libertarios": 18.4,
+          "pj": 16.9,
+          "ucr": 16.3,
+          "pro": 10.9,
+          "izquierda": 8.7,
+          "provinciales": 28.8,
+          "player": 0
+        },
+        "unrest": 24.83518,
+        "baseUnrest": 27,
+        "force": "state",
+        "troops": 5,
+        "units": { "army": 1, "gendarmerie": 2, "police": 2, "rebels": 0 }
+      },
+      "70": {
+        "id": "70",
+        "weight": 16,
+        "adjacent": ["46", "50", "74"],
+        "governor": "provinciales",
+        "support": {
+          "libertarios": 18.3,
+          "pj": 12.4,
+          "ucr": 12.1,
+          "pro": 13.1,
+          "izquierda": 10.8,
+          "provinciales": 33.3,
+          "player": 0
+        },
+        "unrest": 40.84362999999999,
+        "baseUnrest": 35,
+        "force": "state",
+        "troops": 5,
+        "units": { "army": 2, "gendarmerie": 1, "police": 2, "rebels": 0 }
+      },
+      "74": {
+        "id": "74",
+        "weight": 11,
+        "adjacent": ["14", "42", "46", "50", "70"],
+        "governor": "pj",
+        "support": {
+          "libertarios": 21.6,
+          "pj": 38.7,
+          "ucr": 15.4,
+          "pro": 11.4,
+          "izquierda": 6.1,
+          "provinciales": 6.8,
+          "player": 0
+        },
+        "unrest": 41.43882999999998,
+        "baseUnrest": 30,
+        "force": "state",
+        "troops": 4,
+        "units": { "army": 2, "gendarmerie": 1, "police": 1, "rebels": 0 }
+      },
+      "78": {
+        "id": "78",
+        "weight": 8,
+        "adjacent": ["26", "94"],
+        "governor": "izquierda",
+        "support": {
+          "libertarios": 19.7,
+          "pj": 22.8,
+          "ucr": 6.6,
+          "pro": 8.7,
+          "izquierda": 26.2,
+          "provinciales": 16,
+          "player": 0
+        },
+        "unrest": 16.863190000000003,
+        "baseUnrest": 15,
+        "force": "state",
+        "troops": 3,
+        "units": { "army": 1, "gendarmerie": 1, "police": 1, "rebels": 0 }
+      },
+      "82": {
+        "id": "82",
+        "weight": 75,
+        "adjacent": ["06", "14", "18", "22", "30", "86"],
+        "governor": "ucr",
+        "support": {
+          "libertarios": 15.8,
+          "pj": 13.7,
+          "ucr": 34,
+          "pro": 11.8,
+          "izquierda": 10.7,
+          "provinciales": 14,
+          "player": 0
+        },
+        "unrest": 30.286000000000005,
+        "baseUnrest": 30,
+        "force": "state",
+        "troops": 7,
+        "units": { "army": 4, "gendarmerie": 1, "police": 2, "rebels": 0 }
+      },
+      "86": {
+        "id": "86",
+        "weight": 20,
+        "adjacent": ["10", "14", "22", "66", "82", "90"],
+        "governor": "pj",
+        "support": {
+          "libertarios": 20,
+          "pj": 34.3,
+          "ucr": 8.9,
+          "pro": 14.6,
+          "izquierda": 10.7,
+          "provinciales": 11.5,
+          "player": 0
+        },
+        "unrest": 22.587390000000006,
+        "baseUnrest": 19,
+        "force": "state",
+        "troops": 4,
+        "units": { "army": 2, "gendarmerie": 1, "police": 1, "rebels": 0 }
+      },
+      "90": {
+        "id": "90",
+        "weight": 35,
+        "adjacent": ["10", "66", "86"],
+        "governor": "pj",
+        "support": {
+          "libertarios": 14.9,
+          "pj": 39.4,
+          "ucr": 13.8,
+          "pro": 16.2,
+          "izquierda": 9.7,
+          "provinciales": 6,
+          "player": 0
+        },
+        "unrest": 34.11887,
+        "baseUnrest": 30,
+        "force": "state",
+        "troops": 4,
+        "units": { "army": 2, "gendarmerie": 1, "police": 1, "rebels": 0 }
+      },
+      "94": {
+        "id": "94",
+        "weight": 4,
+        "adjacent": ["78"],
+        "governor": "libertarios",
+        "support": {
+          "libertarios": 36,
+          "pj": 20.3,
+          "ucr": 9.7,
+          "pro": 11.9,
+          "izquierda": 8.7,
+          "provinciales": 13.4,
+          "player": 0
+        },
+        "unrest": 39.14069999999999,
+        "baseUnrest": 32,
+        "force": "state",
+        "troops": 3,
+        "units": { "army": 1, "gendarmerie": 1, "police": 1, "rebels": 0 }
+      },
+      "02": {
+        "id": "02",
+        "weight": 65,
+        "adjacent": ["06"],
+        "governor": "pro",
+        "support": {
+          "libertarios": 21.6,
+          "pj": 22.7,
+          "ucr": 15.8,
+          "pro": 23.6,
+          "izquierda": 5.3,
+          "provinciales": 11,
+          "player": 0
+        },
+        "unrest": 33.43389999999999,
+        "baseUnrest": 26,
+        "force": "state",
+        "troops": 7,
+        "units": { "army": 4, "gendarmerie": 1, "police": 2, "rebels": 0 }
+      },
+      "06": {
+        "id": "06",
+        "weight": 370,
+        "adjacent": ["02", "14", "30", "42", "62", "82"],
+        "governor": "pj",
+        "support": {
+          "libertarios": 20.5,
+          "pj": 43.4,
+          "ucr": 13.6,
+          "pro": 10.4,
+          "izquierda": 4.2,
+          "provinciales": 7.9,
+          "player": 0
+        },
+        "unrest": 24.249430000000004,
+        "baseUnrest": 30,
+        "force": "state",
+        "troops": 8,
+        "units": { "army": 5, "gendarmerie": 1, "police": 2, "rebels": 0 }
+      }
+    },
+    "player": {
+      "name": "Ana",
+      "home": "06",
+      "party": "pj",
+      "office": "concejal",
+      "candidacy": "intendente",
+      "allies": [],
+      "funds": 44,
+      "renown": 28,
+      "security": 50,
+      "supplies": 0,
+      "status": "active",
+      "path": "none",
+      "rank": 0,
+      "heat": 0
+    },
+    "playerParty": null,
+    "pendingEvent": { "cardId": "club_board", "province": "06" },
+    "economy": {
+      "inflation": 6.6,
+      "dollar": 27.4,
+      "unemployment": 6.9,
+      "controls": false,
+      "readyAt": {},
+      "bills": []
+    },
+    "log": [
+      { "turn": 1, "kind": "economy", "shock": "relief" },
+      { "turn": 2, "kind": "event", "cardId": "radio_interview", "province": "06" },
+      { "turn": 3, "kind": "event", "cardId": "debate_economy", "province": "06" },
+      { "turn": 4, "kind": "election", "office": "concejal", "won": true, "share": 19, "rival": 25.5 },
+      { "turn": 4, "kind": "presidential", "party": "pj", "name": "Rosaura Medrano", "share": 28.7 },
+      { "turn": 4, "kind": "event", "cardId": "donor", "province": "06" },
+      { "turn": 5, "kind": "event", "cardId": "vote_winner", "province": "06" },
+      { "turn": 5, "kind": "economy", "shock": "relief" },
+      { "turn": 6, "kind": "event", "cardId": "club_board", "province": "06" }
+    ],
+    "isOver": false,
+    "politics": {
+      "government": { "party": "pj", "name": "Rosaura Medrano" },
+      "candidates": {
+        "libertarios": "Delfina Arrieta",
+        "pj": "Rosaura Medrano",
+        "ucr": "Amalia Rebagliatti",
+        "pro": "Joaquín Olazábal",
+        "izquierda": "Lautaro Quispe",
+        "provinciales": "Eulogia Barrientos"
+      },
+      "vote": null,
+      "wear": { "pj": 2.5 },
+      "momentum": 0,
+      "followUp": null,
+      "line": "moderate",
+      "lineReadyAt": 0,
+      "leads": true,
+      "internalDue": 9,
+      "pacts": {},
+      "nominees": {}
+    },
+    "life": {
+      "chapters": [],
+      "changeReadyAt": 0,
+      "signatureReadyAt": 0,
+      "classrooms": {},
+      "strike": null,
+      "convicted": false
+    }
+  },
+  "record": {
+    "ticketId": "11111111-1111-4111-8111-111111111111",
+    "setup": { "home": "06", "warMode": false, "scenarioId": null, "startAs": "civilian" },
+    "moves": [
+      { "type": "join_party", "party": "pj" },
+      { "type": "militate", "province": "06" },
+      { "type": "end_turn" },
+      { "type": "resolve_event", "choice": 1 },
+      { "type": "run_for_office" },
+      { "type": "militate", "province": "06" },
+      { "type": "end_turn" },
+      { "type": "resolve_event", "choice": 1 },
+      { "type": "cast_vote", "ballot": "pj" },
+      { "type": "militate", "province": "06" },
+      { "type": "militate", "province": "06" },
+      { "type": "end_turn" },
+      { "type": "resolve_event", "choice": 1 },
+      { "type": "run_for_office" },
+      { "type": "militate", "province": "06" },
+      { "type": "end_turn" },
+      { "type": "resolve_event", "choice": 1 },
+      { "type": "militate", "province": "06" },
+      { "type": "militate", "province": "06" },
+      { "type": "end_turn" }
+    ]
+  }
+}

@@ -1,18 +1,17 @@
 import { describe, expect, it } from 'vitest';
 import { playPath } from '../conquest/pathSimulation.js';
 import type { SimulatedStart } from '../conquest/pathSimulation.js';
-import { ERA_CARDS, TRADE_CARDS, conquestYear, createConquestGame } from '../index.js';
-import type { ConquestPath, ConquestState, ConquestTrade } from '../index.js';
+import {
+  CONQUEST_CARDS,
+  CONQUEST_TRADES,
+  ERA_CARDS,
+  TRADE_CARDS,
+  conquestYear,
+  createConquestGame,
+} from '../index.js';
+import type { ConquestPath, ConquestState } from '../index.js';
 
 const SEEDS = Array.from({ length: 12 }, (_, index) => index + 1);
-const NEW_TRADES: readonly ConquestTrade[] = [
-  'doctor',
-  'teacher',
-  'union',
-  'journalist',
-  'athlete',
-  'influencer',
-];
 
 /** Every card dealt in whole games played by the rules, from a given start. */
 function dealt(path: ConquestPath, start?: SimulatedStart, seeds = SEEDS): Set<string> {
@@ -26,26 +25,34 @@ const eraCards = (start: Parameters<typeof createConquestGame>[1], change: Parti
 };
 
 describe('trade cards', () => {
-  it.each(NEW_TRADES)('%s: deals all its cards in ordinary games, and nobody else sees them', (trade) => {
-    const own = TRADE_CARDS.filter(
-      ({ weight }) =>
-        weight({
-          ...createConquestGame(1, { playerName: 'Ana', home: '14' }),
-          player: {
-            ...createConquestGame(1, { playerName: 'Ana', home: '14' }).player,
-            path: trade,
-            rank: 5,
-          },
-        }) > 0,
-    ).map(({ id }) => id);
-    expect(own.length).toBeGreaterThanOrEqual(3);
-    const seen = dealt(trade);
-    expect(own.filter((id) => !seen.has(id))).toEqual([]);
-    expect(TRADE_CARDS.filter(({ id }) => seen.has(id) && !own.includes(id))).toEqual([]);
+  it.each(CONQUEST_TRADES)(
+    '%s: deals all its cards in ordinary games, and nobody else sees them',
+    (trade) => {
+      const own = TRADE_CARDS.filter(
+        ({ weight }) =>
+          weight({
+            ...createConquestGame(1, { playerName: 'Ana', home: '14' }),
+            player: {
+              ...createConquestGame(1, { playerName: 'Ana', home: '14' }).player,
+              path: trade,
+              rank: 5,
+            },
+          }) > 0,
+      ).map(({ id }) => id);
+      expect(own.length).toBeGreaterThanOrEqual(3);
+      const seen = dealt(trade);
+      expect(own.filter((id) => !seen.has(id))).toEqual([]);
+      expect(TRADE_CARDS.filter(({ id }) => seen.has(id) && !own.includes(id))).toEqual([]);
+    },
+  );
+
+  it('always leave an answer that a player with no money can give', () => {
+    const paidOnly = CONQUEST_CARDS.filter(({ choices }) => choices.every(({ funds = 0 }) => funds < 0));
+    expect(paidOnly.map(({ id }) => id)).toEqual([]);
   });
 
-  it('are not dealt to a player without one of the new trades', () => {
-    const seen = dealt('worker');
+  it('are not dealt to a player without a trade', () => {
+    const seen = dealt('none');
     expect(TRADE_CARDS.filter(({ id }) => seen.has(id))).toEqual([]);
   });
 });

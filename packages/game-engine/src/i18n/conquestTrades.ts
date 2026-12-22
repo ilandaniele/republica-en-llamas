@@ -24,7 +24,7 @@ export const CONQUEST_TRADES_ES: Record<string, string> = {
   'conquest.path.group.money': 'Plata',
   'conquest.path.groups': 'Tipos de oficio',
 
-  'conquest.path.good.worker': 'Sueldo fijo, sin vueltas ni riesgos.',
+  'conquest.path.good.worker': 'Sueldo fijo desde el primer día, y el barrio detrás.',
   'conquest.path.good.doctor': 'Calma tu provincia para siempre, de a poco.',
   'conquest.path.good.teacher': 'Siembra votos que siguen creciendo solos.',
   'conquest.path.good.military': 'Con rango, manda tropas del Ejército.',
@@ -49,6 +49,12 @@ export const CONQUEST_TRADES_ES: Record<string, string> = {
   'conquest.action.work.athlete': 'Jugar la fecha',
   'conquest.action.work.influencer': 'Grabar una colaboración',
 
+  'conquest.signature.worker': 'Recuperar una fábrica cerrada',
+  'conquest.signature.worker.hint':
+    'La reabren como cooperativa y baja un poco el desempleo del país. Una vez cada {{cooldown}} turnos.',
+  'conquest.signature.criminal': 'Cobrar protección a los comercios',
+  'conquest.signature.criminal.hint':
+    'Rinde más con más rango, y más riesgo con más calor. Una vez cada {{cooldown}} turnos.',
   'conquest.signature.doctor': 'Abrir una salita',
   'conquest.signature.doctor.hint': 'El malestar de fondo de la provincia baja para siempre.',
   'conquest.signature.teacher': 'Abrir un centro de estudiantes',
@@ -67,6 +73,7 @@ export const CONQUEST_TRADES_ES: Record<string, string> = {
   'conquest.signature.influencer': 'Salir en vivo',
   'conquest.signature.influencer.hint':
     'Si te cancelan, perdés renombre y apoyo en todo el país. Con más rango hay menos riesgo.',
+  'conquest.signature.risk.criminal': 'Riesgo de que te denuncien: {{chance}}%',
   'conquest.signature.risk.union': 'Riesgo de que se quiebre este turno: {{chance}}%',
   'conquest.signature.risk.influencer': 'Riesgo de que te cancelen: {{chance}}%',
   'conquest.signature.where': 'Tu acción especial, “{{action}}”, se hace desde una provincia del mapa.',
@@ -288,7 +295,7 @@ export const CONQUEST_TRADES_EN: Record<string, string> = {
   'conquest.path.group.money': 'Money',
   'conquest.path.groups': 'Kinds of trade',
 
-  'conquest.path.good.worker': 'A steady wage, no tricks and no risk.',
+  'conquest.path.good.worker': 'A steady wage from day one, and the barrio behind you.',
   'conquest.path.good.doctor': 'Calms your province for good, little by little.',
   'conquest.path.good.teacher': 'Plants votes that keep growing on their own.',
   'conquest.path.good.military': 'With rank, commands Army troops.',
@@ -313,6 +320,12 @@ export const CONQUEST_TRADES_EN: Record<string, string> = {
   'conquest.action.work.athlete': 'Play the match',
   'conquest.action.work.influencer': 'Record a collaboration',
 
+  'conquest.signature.worker': 'Reopen a closed factory',
+  'conquest.signature.worker.hint':
+    'It runs as a cooperative and national unemployment drops a little. Once every {{cooldown}} turns.',
+  'conquest.signature.criminal': 'Collect protection money from shops',
+  'conquest.signature.criminal.hint':
+    'Pays more with more rank, and gets riskier with more heat. Once every {{cooldown}} turns.',
   'conquest.signature.doctor': 'Open a clinic',
   'conquest.signature.doctor.hint': 'The province’s underlying unrest drops for good.',
   'conquest.signature.teacher': 'Open a study centre',
@@ -331,6 +344,7 @@ export const CONQUEST_TRADES_EN: Record<string, string> = {
   'conquest.signature.influencer': 'Go live',
   'conquest.signature.influencer.hint':
     'If you get cancelled, you lose renown and support across the country. More rank means less risk.',
+  'conquest.signature.risk.criminal': 'Risk of being reported: {{chance}}%',
   'conquest.signature.risk.union': 'Risk of it breaking this turn: {{chance}}%',
   'conquest.signature.risk.influencer': 'Risk of being cancelled: {{chance}}%',
   'conquest.signature.where': 'Your special action, “{{action}}”, is used from a province on the map.',
