@@ -22,6 +22,7 @@ export {
   findSeat,
   isSeatActive,
   isSeatPlayed,
+  matchLeaders,
   matchStandings,
   presidentSeat,
   takenParties,

@@ -5,6 +5,7 @@ import {
   CONSULTA_DEFEAT,
   CONSULTA_VOTE_BONUS,
   LAW_CHOICE,
+  LEGISLATOR_BLOC,
   SWING_LEGISLATORS,
   SWING_LEGISLATOR_IDS,
   applyConquestAction,
@@ -27,6 +28,7 @@ import {
   presidentialCard,
   recordConquestMove,
   replayConquest,
+  resolveCongressSession,
 } from '../index.js';
 import { drawNationalCard } from '../conquest/nationalCards.js';
 import type { ConquestMove, ConquestOptions, ConquestState, GameState, LawDecision } from '../index.js';
@@ -39,6 +41,8 @@ const CONSULTA: LawDecision = { congress: 'vote', consulta: true };
 const MINORITY = { governmentSeats: 120, oppositionSeats: 380, independentSeats: 72 };
 /** A hair short of what an ordinary bill needs. */
 const NEAR_MAJORITY = { governmentSeats: 280, oppositionSeats: 220, independentSeats: 72 };
+/** Short enough to lose in the first chamber, close enough to win both with help. */
+const WITHIN_REACH = { governmentSeats: 270, oppositionSeats: 230, independentSeats: 72 };
 const MAJORITY = { governmentSeats: 380, oppositionSeats: 120, independentSeats: 72 };
 
 const national = (game: ConquestState) => game.presidency!.game;
@@ -98,19 +102,44 @@ describe('signing a bill as a decree', () => {
 });
 
 describe('buying undecided legislators', () => {
-  it('adds a vote for each one and charges only for those', () => {
+  it('brings the bloc of each one and charges only for those', () => {
     const game = withBill('executive', isClose);
     const plain = session(game, VOTE)!;
     const yes = (outcome: typeof plain) =>
       outcome.chambers.find(({ chamber }) => chamber === plain.swingChamber)!.yes;
+    const bloc = LEGISLATOR_BLOC[plain.swingChamber!];
     expect(plain.swingCandidates).toHaveLength(3);
     for (const id of plain.swingCandidates) {
       const outcome = session(game, { ...VOTE, bought: [id] })!;
-      expect(yes(outcome)).toBe(yes(plain) + 1);
+      expect(yes(outcome)).toBe(yes(plain) + bloc);
       expect(outcome.effects).toEqual(SWING_LEGISLATORS[id]);
     }
     const everyone = session(game, { ...VOTE, bought: plain.swingCandidates })!;
-    expect(yes(everyone)).toBe(yes(plain) + 3);
+    expect(yes(everyone)).toBe(yes(plain) + 3 * bloc);
+  });
+
+  it('counts the bloc in the second chamber too', () => {
+    const fallsAtTheOpening = (state: ConquestState) => session(state, VOTE)!.chambers.length === 1;
+    const game = withBill(
+      'executive',
+      (state) => fallsAtTheOpening(state) && canBeRescued(state),
+      WITHIN_REACH,
+    );
+    const plain = session(game, VOTE)!;
+    const bought = session(game, { ...VOTE, bought: plain.swingCandidates })!;
+    const [opening, review] = bought.chambers;
+    const free = resolveCongressSession(national(game), presidentialCard(game)!, {
+      actions: [],
+      swingChoices: ['accept', 'accept', 'accept'],
+      swingBloc: { ...LEGISLATOR_BLOC, [review!.chamber]: 0 },
+    });
+    expect(opening).toMatchObject({ chamber: plain.swingChamber, passed: true });
+    expect(review!.yes).toBe(free.chambers[1]!.yes + 3 * LEGISLATOR_BLOC[review!.chamber]);
+  });
+
+  it('puts nobody up for sale when the bill already passes', () => {
+    const game = withBill('executive', (state) => session(state, VOTE)!.approved, MAJORITY);
+    expect(session(game, VOTE)!.swingCandidates).toEqual([]);
   });
 
   it('turns a narrow defeat into a law', () => {

@@ -288,6 +288,16 @@ describe('online match', () => {
     mount();
     expect(screen.getByRole('dialog', { name: 'Ganó Beto' })).toBeInTheDocument();
     expect(screen.queryByText(/ranking online/)).toBeNull();
+    expect(screen.queryByText(/Empataron en puntos/)).toBeNull();
+  });
+
+  it('explains how a tie on points was settled', () => {
+    const view = playingView({ status: 'finished', deadline: null });
+    view.match = { ...view.match!, isOver: true, winners: ['s2'] };
+    for (const seat of view.match.seats) seat.score = 12;
+    show(view);
+    mount();
+    expect(screen.getByText(/Empataron en puntos/)).toBeInTheDocument();
   });
 
   it.each([

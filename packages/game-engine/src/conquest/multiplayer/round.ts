@@ -15,7 +15,7 @@ import { payAndWear, runMatchNation } from './nation.js';
 import { applySeatAction } from './plan.js';
 import { castMatchVotes, settleMatchGovernment } from './politics.js';
 import { resolveRoundPresidencies, runRoundNationalTurns, syncRoundPresidencies } from './presidency.js';
-import { appendLog, findSeat, isSeatActive, isSeatPlayed, updateSeat } from './seats.js';
+import { appendLog, findSeat, isSeatActive, isSeatPlayed, matchLeaders, updateSeat } from './seats.js';
 import { drawRoundEvents, resolveRoundEvents } from './events.js';
 import type {
   ConquestEventChoices,
@@ -135,8 +135,7 @@ function attackExposed(match: ConquestMatch): ConquestMatch {
 
 export function finishMatchIfDone(match: ConquestMatch): ConquestMatch {
   if (match.isOver || (match.turn <= match.turnLimit && match.seats.some(isSeatPlayed))) return match;
-  const best = Math.max(...match.seats.map((seat) => seat.score));
-  const winners = best > 0 ? match.seats.filter((seat) => seat.score === best).map((seat) => seat.id) : [];
+  const winners = matchLeaders(match).map(({ id }) => id);
   return { ...match, turn: Math.min(match.turn, match.turnLimit), isOver: true, winners };
 }
 

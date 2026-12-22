@@ -61,6 +61,8 @@ export const CONQUEST_ONLINE_ES: Record<string, string> = {
   'conquest.online.winners': 'Ganó {{names}}',
   'conquest.online.noWinner': 'Nadie sumó puntos.',
   'conquest.online.standings': 'Posiciones finales',
+  'conquest.online.tieBreak':
+    'Empataron en puntos. Desempata el renombre y después el apoyo a tu partido en tu provincia.',
   'conquest.online.newRoom': 'Otra sala',
   'conquest.online.ranking.pending': 'Anotando el resultado en el ranking online…',
   'conquest.online.ranking.counted': 'Esta partida cuenta para tu ranking online.',
@@ -293,6 +295,8 @@ export const CONQUEST_ONLINE_EN: Record<string, string> = {
   'conquest.online.winners': '{{names}} won',
   'conquest.online.noWinner': 'Nobody scored.',
   'conquest.online.standings': 'Final standings',
+  'conquest.online.tieBreak':
+    'Tied on points. Renown breaks the tie, then support for your party in your home province.',
   'conquest.online.newRoom': 'Another room',
   'conquest.online.ranking.pending': 'Saving the result to the online ranking…',
   'conquest.online.ranking.counted': 'This match counts for your online ranking.',

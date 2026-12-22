@@ -8,6 +8,7 @@ import {
   createConquestMatch,
   isRoundReady,
   leaveConquestMatch,
+  matchLeaders,
   matchStandings,
   parseConquestMatchAction,
   parseConquestPlan,
@@ -297,13 +298,32 @@ describe('end of match', () => {
     expect(match.winners).toEqual([matchStandings(match)[0]!.id]);
   });
 
-  it('shares the win on a tie and has no winner without points', () => {
-    const tied = playUntil(
-      editSeat(editSeat(newMatch(3, 2, 8), 's1', {}, { score: 4 }), 's2', {}, { score: 4 }),
-      99,
-      {},
+  it('settles a tie on points by renown, then by support at home', () => {
+    const tied = editSeat(
+      editSeat(newMatch(3, 2), 's1', { renown: 50 }, { score: 4 }),
+      's2',
+      { renown: 50 },
+      { score: 4 },
     );
-    expect(tied.winners).toEqual(['s1', 's2']);
+    const leaders = (match: typeof tied) => matchLeaders(match).map(({ id }) => id);
+    expect(leaders(editSeat(tied, 's2', { renown: 51 }))).toEqual(['s2']);
+    const { home, party } = tied.seats[1]!.career;
+    const province = tied.provinces[home]!;
+    const loved = { ...province, support: { ...province.support, [party]: 99 } };
+    expect(leaders({ ...tied, provinces: { ...tied.provinces, [home]: loved } })).toEqual(['s2']);
+  });
+
+  it('shares the win when nothing sets them apart and has no winner without points', () => {
+    const match = newMatch(3, 2, 8);
+    const [first, second] = match.seats;
+    const { party, home, renown } = first!.career;
+    const alike = editSeat(
+      editSeat(match, first!.id, {}, { score: 4 }),
+      second!.id,
+      { party, home, renown },
+      { score: 4 },
+    );
+    expect(matchLeaders(alike).map(({ id }) => id)).toEqual(['s1', 's2']);
     expect(playUntil(newMatch(3, 2, 8), 99, {}).winners).toEqual([]);
   });
 
