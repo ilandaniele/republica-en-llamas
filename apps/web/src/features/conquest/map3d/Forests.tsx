@@ -11,6 +11,8 @@ import { terrainY } from './terrainMesh.js';
 import { toWorld } from './world.js';
 
 /** South of this latitude the woods are Andean-Patagonian conifers; north of it, broadleaf forest. */
+/** Trees at the same reduced scale as the towns so a forest reads as a forest, not a few giants. */
+const TREE_SCALE = 0.55;
 const CONIFER_LATITUDE = -38;
 
 const placer = new Object3D();
@@ -41,7 +43,7 @@ function Stand({
     const trees = mesh.current!;
     spots.forEach(([x, y], index) => {
       const [wx, wz] = toWorld(x, y);
-      const scale = 0.7 + ((index * 7919) % 100) / 160;
+      const scale = TREE_SCALE * (0.7 + ((index * 7919) % 100) / 160);
       placer.position.set(wx, terrainY(x, y), wz);
       placer.rotation.set(0, index * 1.3, 0);
       placer.scale.set(scale, scale * (0.9 + (index % 3) * 0.12), scale);
