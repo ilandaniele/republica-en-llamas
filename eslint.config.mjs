@@ -73,6 +73,10 @@ export default tseslint.config(
     files: ['apps/web/src/lib/analytics.ts', 'apps/web/src/**/__tests__/**'],
     rules: { 'no-restricted-imports': 'off' },
   },
+  {
+    files: ['apps/web/offline/worker.js'],
+    languageOptions: { globals: { ...globals.serviceworker, __BUILD__: 'readonly' } },
+  },
   { files: ['apps/web/src/**/*.tsx'], ...jsxA11y.flatConfigs.recommended },
   {
     files: ['packages/game-engine/src/**/*.ts'],

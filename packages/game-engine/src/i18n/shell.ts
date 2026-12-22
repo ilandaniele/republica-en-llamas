@@ -58,7 +58,7 @@ export const SHELL_ES: Record<string, string> = {
   'home.continue': 'Continuar Partida — Turno {{turn}}',
 
   'offline.playtest': 'VERSIÓN DE PRUEBA · Milei, Massa y Kicillof gratis · Sin compras ni ranking',
-  'offline.banner': 'Modo sin conexión — tu progreso se guarda localmente',
+  'offline.banner': 'Sin conexión. Podés jugar igual: la partida se guarda en este dispositivo',
   'offline.title': 'Modo offline',
   'offline.noAccounts': 'Las cuentas no están disponibles en esta versión del juego.',
   'offline.play': 'Jugar en modo offline',
@@ -183,7 +183,7 @@ export const SHELL_EN: Record<string, string> = {
   'home.continue': 'Continue Game — Turn {{turn}}',
 
   'offline.playtest': 'TEST VERSION · Milei, Massa and Kicillof free · No purchases or leaderboard',
-  'offline.banner': 'Offline mode — your progress is saved on this device',
+  'offline.banner': 'No connection. You can still play: the game is saved on this device',
   'offline.title': 'Offline mode',
   'offline.noAccounts': 'Accounts are not available in this version of the game.',
   'offline.play': 'Play offline',
