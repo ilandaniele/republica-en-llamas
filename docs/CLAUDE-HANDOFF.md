@@ -2,6 +2,11 @@
 
 Leer primero `CLAUDE.md`, después este archivo y `security_best_practices_report.md`.
 
+## 2026-12-22 — Conquista: cartas ilustradas desde el primer turno
+
+- Toda carta de evento de Conquista (civil o presidente, solitario u online) se ve como las clásicas: categoría, ilustración y respuestas de color. `features/conquest/cardScenes.ts` elige la escena; `cardScenes.test.ts` falla si se agrega una carta sin escena.
+- `IllustratedCard.tsx` es el armazón compartido con las leyes del presidente, que antes eran solo texto.
+
 ## 2026-12-22 — Borrar la cuenta desde el perfil
 
 - `DELETE /api/account` (`apps/api/src/routes/account.ts`): cuenta con contraseña → `proof` es la contraseña; cuenta de Google → `proof` es su email. Máximo 5 intentos por minuto. Borra la fila de `user`; el resto cae por `on delete cascade`. El test `deleteAccount.test.ts` falla si una tabla nueva con cascada no se agrega a la lista cubierta.

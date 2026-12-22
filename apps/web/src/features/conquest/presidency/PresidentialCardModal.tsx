@@ -3,7 +3,9 @@ import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { EventCard, GameState, PresidentialDecision } from '@republica/game-engine';
 import { EventCardComponent } from '../../../components/event-card/EventCardComponent.js';
+import { EventIllustration } from '../../../components/illustrations/EventIllustration.js';
 import { Modal } from '../../../components/Modal.js';
+import { IllustratedCard } from '../IllustratedCard.js';
 
 /** Conquest presidents have no classic portrait, so the card shows its own scene and no president strip. */
 const NO_PORTRAIT_PRESIDENT = 'conquest';
@@ -20,39 +22,52 @@ interface Props {
 
 function LawDecision({
   card,
+  game,
   onDecide,
 }: {
   card: EventCard;
+  game: GameState;
   onDecide: (decision: PresidentialDecision) => void;
 }) {
   const { t } = useTranslation();
   const canWithdraw = card.law?.initiative !== 'opposition';
   return (
-    <div className="conquest-presidential-law">
-      <h2 id="conquest-presidential-title" className="conquest-dialog-title">
-        {t(card.titleKey)}
-      </h2>
-      <p className="conquest-event-body">{t(card.bodyKey)}</p>
-      <p className="conquest-muted">{t('conquest.presidency.lawHint')}</p>
-      <div className="conquest-dialog-actions">
-        <button
-          type="button"
-          className="conquest-button"
-          data-tone="primary"
-          onClick={() => onDecide({ congress: 'vote' })}
-        >
-          {t('conquest.presidency.sendToCongress')}
-        </button>
-        {canWithdraw && (
+    <div className="event-card">
+      <IllustratedCard
+        category={card.category}
+        titleId="conquest-presidential-title"
+        title={t(card.titleKey)}
+        illustration={
+          <EventIllustration
+            eventCategory={card.category}
+            eventId={card.id}
+            presidentId={NO_PORTRAIT_PRESIDENT}
+            gameState={game}
+          />
+        }
+      >
+        <p className="event-description">{t(card.bodyKey)}</p>
+        <p>{t('conquest.presidency.lawHint')}</p>
+        <div className="conquest-dialog-actions">
           <button
             type="button"
             className="conquest-button"
-            onClick={() => onDecide({ congress: 'withdraw' })}
+            data-tone="primary"
+            onClick={() => onDecide({ congress: 'vote' })}
           >
-            {t('conquest.presidency.withdraw')}
+            {t('conquest.presidency.sendToCongress')}
           </button>
-        )}
-      </div>
+          {canWithdraw && (
+            <button
+              type="button"
+              className="conquest-button"
+              onClick={() => onDecide({ congress: 'withdraw' })}
+            >
+              {t('conquest.presidency.withdraw')}
+            </button>
+          )}
+        </div>
+      </IllustratedCard>
     </div>
   );
 }
@@ -73,7 +88,7 @@ export function PresidentialCardModal({ card, game, onDecide: decide, header, fo
         {header}
         <p className="conquest-presidential-label">{t('conquest.presidency.cardLabel')}</p>
         {card.isLaw ? (
-          <LawDecision card={card} onDecide={decide} />
+          <LawDecision card={card} game={game} onDecide={decide} />
         ) : (
           <EventCardComponent
             card={card}
