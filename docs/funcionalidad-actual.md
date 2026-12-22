@@ -512,8 +512,8 @@ Los dos mapas sirven para un jugador y para online.
 
 ### 6.1 Cambio entre 2D y 3D
 
-- El mapa abre en **2D** por defecto y recuerda tu elección en el dispositivo.
-- El 3D se descarga recién cuando lo elegís (o cuando pasás el mouse por el botón).
+- El mapa abre en **3D** si el dispositivo lo dibuja bien (si no, o con ahorro de datos, en 2D) y recuerda tu elección en el dispositivo.
+- El 3D es una descarga aparte: si jugás en 2D no se baja, salvo que pases el mouse por el botón.
 - Si el dispositivo no soporta WebGL 2, el botón 3D aparece deshabilitado. Si el 3D falla, vuelve al 2D con un aviso.
 - Debajo del mapa hay un **selector de provincia** en lista, útil con teclado o lector de pantalla, y la **leyenda de partidos**.
 
@@ -521,6 +521,7 @@ Los dos mapas sirven para un jugador y para online.
 
 Está en `apps/web/src/features/conquest/map/`.
 
+- Nombra las capitales y las ciudades; al acercar aparecen más.
 - Las 24 jurisdicciones pintadas con el color del partido que gobierna. La UCR va rayada en rojo y blanco. La Capital aparece en un círculo ampliado con una línea que la señala.
 - Fondo con profundidad del mar, relieve sombreado, nieve en la cordillera, países vecinos y ríos.
 - **La carta del turno se ve en el mapa:** su provincia late con una marca y, al responder, muestra unos segundos cuánto cambiaron el malestar y el apoyo.
