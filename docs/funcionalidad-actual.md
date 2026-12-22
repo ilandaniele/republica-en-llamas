@@ -620,7 +620,7 @@ En el código siguen existiendo productos sueltos (Pack Presidentes, Pack Oposic
   - **Online:** hasta 50 jugadores, por victorias y después por mejor puntaje. El resultado lo escribe la sala al terminar. Cuentan las partidas que terminan al menos dos jugadores con cuenta, hasta 3 por día para el mismo grupo. Si al final jugaba el bot en tu lugar, no es victoria.
 - **Guardar una partida** pide cuenta. El servidor **vuelve a jugar todas tus decisiones** y calcula él mismo el puntaje, así que no se puede inventar desde el navegador.
 - Las partidas de carrera no entran al ranking.
-- **Historial:** pide cuenta. Muestra los logros por escenario y tus últimas 20 partidas clásicas, con dificultad, turno, final, puntaje y las decisiones clave con el título de cada carta.
+- **Historial:** pide cuenta. Muestra los logros por escenario y tus últimas 20 partidas clásicas, con dificultad, turno, final, puntaje y, en cada una, qué decidiste y ante qué carta.
 
 ### 7.4 Analíticas
 

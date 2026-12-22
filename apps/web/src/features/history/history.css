@@ -87,14 +87,24 @@
   display: grid;
   grid-template-columns: 84px minmax(0, 1fr);
   gap: 8px;
-  padding: 4px 0;
+  padding: 7px 0;
   color: #c9d8e8;
   font-size: 17px;
   line-height: 1.35;
 }
 
-.history-decisions li span:first-child {
+.history-decisions li > span {
   color: #a9bdd2;
+}
+
+.history-decisions li strong {
+  color: #fff;
+  font-weight: 500;
+}
+
+.history-decisions li p {
+  color: #8fa6bf;
+  font-size: 15px;
 }
 
 .history-achievements {

@@ -38,7 +38,8 @@ describe('HistoryScreen', () => {
     const { container } = renderHistory({ data: [run] });
     const summary = container.querySelector('summary');
     expect(summary).toHaveTextContent(/Derrota electoral.*Normal — Turno 47.*1\.200/);
-    expect(screen.getByText('CAPUTO PIDE AUDIENCIA → Opción B')).toBeInTheDocument();
+    expect(screen.getByText('CAPUTO PIDE AUDIENCIA')).toBeInTheDocument();
+    expect(screen.getByText('Pedirle que presente todo por escrito')).toBeInTheDocument();
     expect(screen.queryByText(/char_min_001|retired_card|election_loss|gameover\.|difficulty\./)).toBeNull();
     expect(screen.queryByText(/\/50/)).toBeNull();
   });
