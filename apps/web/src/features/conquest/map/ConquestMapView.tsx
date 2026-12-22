@@ -1,6 +1,7 @@
 import { Suspense, lazy, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { ConquestState } from '@republica/game-engine';
+import { useMapOrders } from '../orders/useMapOrders.js';
 import { ConquestMap } from './ConquestMap.js';
 import { Map3DBoundary } from './Map3DBoundary.js';
 import { MapViewToggle } from './MapViewToggle.js';
@@ -29,8 +30,9 @@ export function ConquestMapView({ game, selected, onSelect }: ConquestMapViewPro
   const { t } = useTranslation();
   const [can3d] = useState(supportsWebGL);
   const [mode, setMode] = useState(loadMapViewMode);
+  const orders = useMapOrders(game, onSelect);
   const show3d = mode === '3d' && can3d;
-  const map2d = <ConquestMap game={game} selected={selected} onSelect={onSelect} />;
+  const map2d = <ConquestMap game={game} selected={selected} onSelect={onSelect} orders={orders} />;
 
   const choose = (next: MapViewMode) => {
     setMode(next);
@@ -61,7 +63,7 @@ export function ConquestMapView({ game, selected, onSelect }: ConquestMapViewPro
               </div>
             }
           >
-            <ConquestMap3D game={game} selected={selected} onSelect={onSelect} />
+            <ConquestMap3D game={game} selected={selected} onSelect={onSelect} orders={orders} />
           </Suspense>
         </Map3DBoundary>
       ) : (

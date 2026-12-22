@@ -14,6 +14,7 @@ import {
 } from './constants.js';
 import type { AiPartyId } from './constants.js';
 import { startingEconomy } from './economy.js';
+import { splitForces } from './forces.js';
 import { CAREER_DEFAULTS } from './paths.js';
 import { CONQUEST_SCENARIOS } from './scenarios.js';
 import type { ConquestScenario } from './scenarios.js';
@@ -85,7 +86,7 @@ function createProvince(
       : initialSupport(id, rng);
   const worldProvince = WORLD_PROVINCE_CODES[id];
   const baseUnrest = worldProvince ? PROVINCES[worldProvince].baseUnrest : rollBetween(rng, 15, 35);
-  return {
+  const province: ConquestProvince = {
     id,
     weight,
     adjacent: CONQUEST_ADJACENCY[id] ?? [],
@@ -96,6 +97,7 @@ function createProvince(
     force: 'state',
     troops: 2 + Math.min(6, Math.round(weight / 20)) + rollBetween(rng, 0, 2),
   };
+  return { ...province, units: splitForces(province) };
 }
 
 export function isConquestProvince(id: string): boolean {

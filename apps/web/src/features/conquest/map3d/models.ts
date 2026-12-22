@@ -37,6 +37,7 @@ const MODEL_NAMES = [
   'cabin',
   'stilt_house',
   'gendarme',
+  'rebel',
 ] as const;
 
 export type MapModelName = (typeof MODEL_NAMES)[number];

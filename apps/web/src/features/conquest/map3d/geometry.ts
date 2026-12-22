@@ -12,6 +12,8 @@ export { WORLD_SCALE, toWorld } from './world.js';
 
 export const SELECTED_LIFT = 0.22;
 export const BADGE_HEIGHT = 0.42;
+/** A click that moved further than this was a drag of the map. */
+export const CLICK_SLOP_PX = 6;
 
 /** Lattice spacing (map units) of the province surfaces: fine enough for the Andes, cheap on phones. */
 const PROVINCE_SPACING = 5;

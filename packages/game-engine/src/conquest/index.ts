@@ -25,7 +25,21 @@ export {
 export type { EconomicMeasureInfo } from './measures.js';
 export { CAPITAL_RANK, capitalMove } from './capital.js';
 export { SIEGE_DECLARED, SIEGE_UPKEEP } from './siege.js';
-export { NEGOTIATION, REPRESSION, REPRESSION_APPROVAL, backfireChance, policesProvince } from './protests.js';
+export { NEGOTIATION, REPRESSION, backfireChance, crowdUnits, policesProvince } from './protests.js';
+export type { CrowdUnit } from './protests.js';
+export { UNIT_TYPES, splitForces, withForceDefaults } from './forces.js';
+export {
+  commandError,
+  commandedUnits,
+  movableTroops,
+  orderableProvinces,
+  recruitError,
+  troopDestinations,
+} from './command.js';
+export type { TroopDestination } from './command.js';
+export { WAR_COUNTDOWN, crisisStage, turnsUntilWar } from './collapse.js';
+export { PUBLIC_DUTY, publicDutyError } from './duty.js';
+export type { DutyPath } from './duty.js';
 export { neighbourCountry } from './neighbours.js';
 export { conquestActionError, reachableProvinces, MAX_PARTY_NAME } from './rules.js';
 export type { ConquestActionError } from './rules.js';
@@ -84,6 +98,8 @@ export {
   OFFICE_POINTS,
   PARTY_COLORS as CONQUEST_PARTY_COLORS,
   PLAYER_PARTY_COLORS,
+  PATH_COMMAND_RANK,
+  REBEL_LEADER_RENOWN,
   RENOWN_REQUIRED,
   SCENARIO_PRESIDENT_START,
   conquestProvinceName,

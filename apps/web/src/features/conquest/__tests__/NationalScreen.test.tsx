@@ -89,7 +89,9 @@ describe('Conquest protests', () => {
   it('names the unrest step and lets a police chief negotiate', () => {
     mount(game({ path: 'police', rank: 2, funds: 40 }), HOME);
     expect(screen.getByRole('meter', { name: 'Malestar · Piquetes y disturbios' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /Reprimir la protesta.*25% de que empeore/ })).toBeEnabled();
+    expect(
+      screen.getByRole('button', { name: /Reprimir la protesta: Policía.*% de que empeore/ }),
+    ).toBeEnabled();
     fireEvent.click(screen.getByRole('button', { name: /Negociar con los manifestantes/ }));
     expect(current().provinces[HOME]!.unrest).toBe(40);
     expect(screen.getByText('Turno 1: negociaste con los manifestantes en Mendoza.')).toBeInTheDocument();

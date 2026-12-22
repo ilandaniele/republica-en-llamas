@@ -9,6 +9,8 @@ import { EventHighlight } from './EventHighlight.js';
 import { spotlightBox, useEventSpotlight } from './eventSpotlight.js';
 import { MapControls } from './MapControls.js';
 import { MapDefs } from './MapDefs.js';
+import { TargetOutlines } from '../orders/TargetOutlines.js';
+import type { MapOrders } from '../orders/useMapOrders.js';
 import { MapBasemap, MapRelief } from './MapTerrain.js';
 import { FOREIGN_PATTERN_ID, REBELS_PATTERN_ID } from './mapIds.js';
 import { ProvincePicker } from './ProvincePicker.js';
@@ -25,6 +27,8 @@ interface ConquestMapProps {
   commanded?: readonly string[];
   /** Online war: province id to the colour of the player whose army holds it. */
   armyColors?: Readonly<Record<string, string>>;
+  /** Solo: picking troops and their destination on the map. */
+  orders?: MapOrders;
 }
 
 const FORCE_PATTERN: Partial<Record<ConquestProvince['force'], string>> = {
@@ -32,11 +36,39 @@ const FORCE_PATTERN: Partial<Record<ConquestProvince['force'], string>> = {
   foreign: FOREIGN_PATTERN_ID,
 };
 
-function useProvinceLabel(game: ConquestState) {
+const NO_TARGETS: MapOrders['targets'] = new Map();
+const NO_TROOPS: MapOrders['orderable'] = new Set();
+
+/** Online, picking on the map only selects provinces. */
+const selectionOnly = (onSelect: (id: string) => void): MapOrders => ({
+  order: null,
+  targets: NO_TARGETS,
+  orderable: NO_TROOPS,
+  onProvince: onSelect,
+  onTroops: onSelect,
+});
+
+/** Box around the origin of an order and everywhere it can go. */
+function orderBox(from: string, targets: MapOrders['targets']): [number, number, number, number] {
+  const boxes = [from, ...targets.keys()].map((id) => MAP_PROVINCES.get(id)!.bbox);
+  const left = Math.min(...boxes.map(([x]) => x));
+  const top = Math.min(...boxes.map(([, y]) => y));
+  const right = Math.max(...boxes.map(([x, , width]) => x + width));
+  const bottom = Math.max(...boxes.map(([, y, , height]) => y + height));
+  return [left, top, right - left, bottom - top];
+}
+
+function useProvinceLabel(game: ConquestState, order: MapOrders['order'], targets: MapOrders['targets']) {
   const { t } = useTranslation();
   return (province: ConquestProvince) => {
+    const target = targets.get(province.id);
+    const name = provinceName(province.id);
+    if (order && target) {
+      const key = target === 'attack' ? 'conquest.orders.attackTo' : 'conquest.orders.moveTo';
+      return t(key, { amount: order.amount, province: name });
+    }
     const values = {
-      name: provinceName(province.id),
+      name,
       party: partyName(t, province.governor, game),
       unrest: Math.round(province.unrest),
       force: t(`conquest.force.${province.force}`),
@@ -49,13 +81,17 @@ function useProvinceLabel(game: ConquestState) {
 const ProvinceShapes = memo(function ProvinceShapes({
   game,
   selected,
+  order,
+  targets,
   onActivate,
 }: {
   game: ConquestState;
   selected: string | null;
+  order: MapOrders['order'];
+  targets: MapOrders['targets'];
   onActivate: (id: string) => void;
 }) {
-  const label = useProvinceLabel(game);
+  const label = useProvinceLabel(game, order, targets);
   const onKeyDown = (id: string) => (event: KeyboardEvent) => {
     if (event.key !== 'Enter' && event.key !== ' ') return;
     event.preventDefault();
@@ -135,12 +171,21 @@ function ProvinceHighlights({ home, selected }: { home: string; selected: string
 }
 
 /** Interactive SVG map of the 24 jurisdictions with zoom, pan, keyboard selection and the war overlay. */
-export function ConquestMap({ game, selected, onSelect, commanded, armyColors }: ConquestMapProps) {
+export function ConquestMap({
+  game,
+  selected,
+  onSelect,
+  commanded = commandedProvinces(game),
+  armyColors,
+  orders = selectionOnly(onSelect),
+}: ConquestMapProps) {
   const { t } = useTranslation();
   const { view, svgRef, handlers, wasGesture, zoomTo, visit, leave, zoomIn, zoomOut, reset } = useMapViewport(
     CONQUEST_MAP.width,
     CONQUEST_MAP.height,
   );
+  const { order, targets, onProvince, onTroops } = orders;
+  const origin = order?.from;
   const spotlight = useEventSpotlight(game);
   const eventProvince = spotlight?.leaving ? undefined : spotlight?.province;
   const terrain = useTerrainImages();
@@ -155,12 +200,20 @@ export function ConquestMap({ game, selected, onSelect, commanded, armyColors }:
     else leave();
   }, [eventProvince]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  useEffect(() => {
+    if (origin) visit(orderBox(origin, targets));
+    else leave();
+  }, [origin]); // eslint-disable-line react-hooks/exhaustive-deps
+
   const activate = useCallback(
     (id: string) => {
-      if (!wasGesture()) onSelect(id);
+      if (!wasGesture()) onProvince(id);
     },
-    [onSelect, wasGesture],
+    [onProvince, wasGesture],
   );
+  const activateTroops = (id: string) => {
+    if (!wasGesture()) onTroops(id);
+  };
 
   return (
     <section className="conquest-map" aria-label={t('conquest.map.label')}>
@@ -173,18 +226,25 @@ export function ConquestMap({ game, selected, onSelect, commanded, armyColors }:
       >
         <MapDefs />
         <MapBasemap images={terrain} />
-        <ProvinceShapes game={game} selected={selected} onActivate={activate} />
+        <ProvinceShapes
+          game={game}
+          selected={selected}
+          order={order}
+          targets={targets}
+          onActivate={activate}
+        />
         <MapRelief images={terrain} k={k} />
         <ProvinceHighlights home={game.player.home} selected={selected} />
-        {game.warMode && (
-          <WarOverlay
-            game={game}
-            selected={selected}
-            commanded={commanded ?? commandedProvinces(game)}
-            k={k}
-            {...(armyColors && { armyColors })}
-          />
-        )}
+        <TargetOutlines targets={targets} />
+        <WarOverlay
+          game={game}
+          orderable={orders.orderable}
+          onTroops={activateTroops}
+          selected={order ? null : selected}
+          commanded={commanded}
+          k={k}
+          {...(armyColors && { armyColors })}
+        />
         {spotlight && <EventHighlight spotlight={spotlight} k={k} />}
       </svg>
       <MapControls onZoomIn={zoomIn} onZoomOut={zoomOut} onReset={reset} />
