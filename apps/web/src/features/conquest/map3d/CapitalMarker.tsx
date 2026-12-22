@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import { Line } from '@react-three/drei';
 import { Vector3 } from 'three';
 import { useMapModels } from './models.js';
+import { ZoomGroup } from './ZoomGroup.js';
 
 const STONE = '#f1ead8';
 const PLINTH = '#1b2e47';
@@ -14,7 +15,7 @@ const MONUMENTS = [
   { model: 'casa_rosada', offset: [0.11, 0, -0.03], turn: 0 },
   { model: 'congreso', offset: [-0.12, 0, 0.02], turn: 0 },
 ] as const;
-const MONUMENT_SCALE = 1.1;
+const MONUMENT_SCALE = 0.7;
 
 /** The Obelisco fits inside the tiny CABA block; its army stands on an offshore callout tied back by a leader line. */
 export function CapitalMarker({ base, callout }: { base: Vector3; callout: Vector3 | null }) {
@@ -30,16 +31,18 @@ export function CapitalMarker({ base, callout }: { base: Vector3; callout: Vecto
     <>
       {models ? (
         <>
-          <mesh position={base} geometry={models.geometry.obelisk} material={models.material} />
+          <ZoomGroup position={base} base={0.75}>
+            <mesh geometry={models.geometry.obelisk} material={models.material} />
+          </ZoomGroup>
           {MONUMENTS.map(({ model, offset, turn }) => (
-            <mesh
+            <ZoomGroup
               key={model}
-              position={base.clone().add(new Vector3(...offset))}
+              position={base.clone().add(new Vector3(...offset).multiplyScalar(0.6))}
               rotation={[0, turn, 0]}
-              scale={MONUMENT_SCALE}
-              geometry={models.geometry[model]}
-              material={models.material}
-            />
+              base={MONUMENT_SCALE}
+            >
+              <mesh geometry={models.geometry[model]} material={models.material} />
+            </ZoomGroup>
           ))}
         </>
       ) : (

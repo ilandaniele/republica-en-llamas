@@ -3,8 +3,9 @@ import { useFrame } from '@react-three/fiber';
 import type { Mesh } from 'three';
 import { landmarkSpots } from './campaign.js';
 import { useMapModels } from './models.js';
+import { ZoomGroup } from './ZoomGroup.js';
 
-const LANDMARK_SCALE = 1.7;
+const LANDMARK_SCALE = 0.9;
 /** Spinning parts: which rotor model each tower carries and where its hub sits (glTF axes). */
 const ROTORS = {
   windmill: { model: 'windmill_rotor', hub: [0, 0.208, 0.012], speed: 1.6 },
@@ -27,7 +28,7 @@ export function Landmarks({ reducedMotion }: { reducedMotion: boolean }) {
   return (
     <group raycast={() => null}>
       {spots.map(({ model, position, turn }, index) => (
-        <group key={index} position={position} rotation={[0, turn, 0]} scale={LANDMARK_SCALE}>
+        <ZoomGroup key={index} position={position} rotation={[0, turn, 0]} base={LANDMARK_SCALE}>
           <mesh geometry={models.geometry[model]} material={models.material} raycast={() => null} />
           {model in ROTORS && (
             <mesh
@@ -40,7 +41,7 @@ export function Landmarks({ reducedMotion }: { reducedMotion: boolean }) {
               raycast={() => null}
             />
           )}
-        </group>
+        </ZoomGroup>
       ))}
     </group>
   );

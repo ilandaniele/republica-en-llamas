@@ -15,7 +15,7 @@ import { Harbors } from './Harbors.js';
 import { Landmarks } from './Landmarks.js';
 import { Landscape } from './Landscape.js';
 import { ProvinceBlock } from './ProvinceBlock.js';
-import { NeighbourCities } from './NeighbourCities.js';
+import { Cities } from './Cities.js';
 import { Roads } from './Roads.js';
 import { useMapResources } from './resources.js';
 import { SEA_DEEP, Sea } from './Sea.js';
@@ -60,7 +60,7 @@ export function MapScene({ game, selected, onSelect, rig }: MapSceneProps) {
       <directionalLight position={[-7, 11, -6]} intensity={2.3} color="#fff0db" />
       <Sea relief={resources.relief} reducedMotion={reducedMotion} />
       <Landscape relief={resources.relief} />
-      <NeighbourCities />
+      <Cities />
       <Forests />
       <Roads />
       <Harbors reducedMotion={reducedMotion} />

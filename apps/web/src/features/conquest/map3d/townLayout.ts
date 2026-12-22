@@ -1,7 +1,7 @@
 import { Object3D } from 'three';
 import type { Matrix4 } from 'three';
 
-export const MAX_HOUSES = 17;
+export const MAX_HOUSES = 34;
 const TOWER_HEIGHT = 2.6;
 
 const placer = new Object3D();
@@ -9,7 +9,7 @@ const placer = new Object3D();
 function houseLayout(count: number, towers: number) {
   return Array.from({ length: count }, (_, index) => {
     const angle = index * 2.399963;
-    const radius = 0.07 * Math.sqrt(index + 1.5);
+    const radius = 0.052 * Math.sqrt(index + 1.5);
     return {
       x: Math.cos(angle) * radius,
       z: Math.sin(angle) * radius,

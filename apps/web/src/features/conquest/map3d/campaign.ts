@@ -3,7 +3,14 @@ import { CAPITAL, CONQUEST_ADJACENCY } from '@republica/game-engine';
 import type { ConquestProvince } from '@republica/game-engine';
 import { project, unproject } from '../map/geography.js';
 import type { Point } from '../map/rings.js';
-import { LAND_NEIGHBOUR, TERRAIN_BOUNDS, getTerrain, landAt, sampleElevation } from '../map/terrain.js';
+import {
+  LAND_ARGENTINA,
+  LAND_NEIGHBOUR,
+  TERRAIN_BOUNDS,
+  getTerrain,
+  landAt,
+  sampleElevation,
+} from '../map/terrain.js';
 import { drape, terrainY } from './terrainMesh.js';
 import { toWorld } from './world.js';
 
@@ -33,6 +40,33 @@ const CAPITAL_CITIES: Record<string, Point> = {
   '86': [-64.26, -27.79],
   '90': [-65.22, -26.82],
   '94': [-68.3, -54.8],
+};
+
+/** Names of the provincial capitals, shown under each town. */
+export const CAPITAL_NAMES: Record<string, string> = {
+  '06': 'La Plata',
+  '10': 'Catamarca',
+  '14': 'Córdoba',
+  '18': 'Corrientes',
+  '22': 'Resistencia',
+  '26': 'Rawson',
+  '30': 'Paraná',
+  '34': 'Formosa',
+  '38': 'Jujuy',
+  '42': 'Santa Rosa',
+  '46': 'La Rioja',
+  '50': 'Mendoza',
+  '54': 'Posadas',
+  '58': 'Neuquén',
+  '62': 'Viedma',
+  '66': 'Salta',
+  '70': 'San Juan',
+  '74': 'San Luis',
+  '78': 'Río Gallegos',
+  '82': 'Santa Fe',
+  '86': 'Santiago del Estero',
+  '90': 'Tucumán',
+  '94': 'Ushuaia',
 };
 
 const ROAD_LIFT = 0.006;
@@ -217,6 +251,34 @@ export function harborSpots(): { position: Vector3; heading: number; quay: Vecto
 }
 
 /** Main cities of the neighbouring countries, sized 0–1 like provinces, so the continent around Argentina is lived in. */
+/** Large Argentine cities that are not provincial capitals. */
+const ARGENTINE_CITIES: readonly { name: string; at: Point; size: number }[] = [
+  { name: 'Rosario', at: [-60.65, -32.95], size: 0.7 },
+  { name: 'Mar del Plata', at: [-57.55, -38.0], size: 0.55 },
+  { name: 'Bahía Blanca', at: [-62.27, -38.72], size: 0.4 },
+  { name: 'Río Cuarto', at: [-64.35, -33.12], size: 0.3 },
+  { name: 'Villa María', at: [-63.24, -32.41], size: 0.2 },
+  { name: 'Tandil', at: [-59.13, -37.32], size: 0.2 },
+  { name: 'San Rafael', at: [-68.33, -34.62], size: 0.2 },
+  { name: 'Bariloche', at: [-71.31, -41.13], size: 0.25 },
+  { name: 'Comodoro Rivadavia', at: [-67.48, -45.86], size: 0.3 },
+  { name: 'Puerto Madryn', at: [-65.04, -42.77], size: 0.2 },
+  { name: 'Trelew', at: [-65.3, -43.25], size: 0.2 },
+  { name: 'Concordia', at: [-58.02, -31.39], size: 0.2 },
+  { name: 'San Nicolás', at: [-60.22, -33.33], size: 0.2 },
+  { name: 'Junín', at: [-60.95, -34.59], size: 0.15 },
+  { name: 'Olavarría', at: [-60.32, -36.89], size: 0.15 },
+  { name: 'Pergamino', at: [-60.57, -33.89], size: 0.15 },
+  { name: 'Reconquista', at: [-59.65, -29.15], size: 0.12 },
+  { name: 'Oberá', at: [-55.12, -27.49], size: 0.12 },
+  { name: 'General Roca', at: [-67.58, -39.03], size: 0.15 },
+  { name: 'Río Grande', at: [-67.7, -53.79], size: 0.15 },
+  { name: 'Caleta Olivia', at: [-67.53, -46.44], size: 0.12 },
+  { name: 'Tartagal', at: [-63.8, -22.52], size: 0.1 },
+  { name: 'San Francisco', at: [-62.08, -31.43], size: 0.12 },
+  { name: 'Zárate', at: [-59.03, -34.1], size: 0.12 },
+];
+
 const NEIGHBOUR_CITIES: readonly { name: string; at: Point; size: number }[] = [
   { name: 'Santiago', at: [-70.65, -33.45], size: 0.9 },
   { name: 'Valparaíso', at: [-71.4, -33.1], size: 0.35 },
@@ -246,26 +308,42 @@ const NEIGHBOUR_CITIES: readonly { name: string; at: Point; size: number }[] = [
 
 const CITY_SEARCH_RADIUS = 30;
 
-/** The point itself, or the nearest neighbouring-country cell when the coarse coastline or border misses it. */
-function onNeighbourLand([px, py]: Point): Point {
+/** The point itself, or the nearest cell of the given land kind when the coarse coastline or border misses it. */
+function onLand([px, py]: Point, land: number): Point {
   const terrain = getTerrain();
-  if (landAt(terrain, px, py) === LAND_NEIGHBOUR) return [px, py];
+  if (landAt(terrain, px, py) === land) return [px, py];
   for (let radius = 2; radius <= CITY_SEARCH_RADIUS; radius += 2) {
     for (let step = 0; step < 16; step++) {
       const angle = (step / 16) * Math.PI * 2;
       const x = px + Math.cos(angle) * radius;
       const y = py + Math.sin(angle) * radius;
-      if (landAt(terrain, x, y) === LAND_NEIGHBOUR) return [x, y];
+      if (landAt(terrain, x, y) === land) return [x, y];
     }
   }
   return [px, py];
 }
 
-/** Neighbouring cities on the terrain, nudged onto their own country's land. */
-export function neighbourCitySpots(): { name: string; size: number; point: Point; position: Vector3 }[] {
-  return NEIGHBOUR_CITIES.map(({ name, at, size }) => {
-    const [x, y] = onNeighbourLand(project(...at));
+export interface CitySpot {
+  name: string;
+  size: number;
+  point: Point;
+  position: Vector3;
+}
+
+function citySpots(cities: readonly { name: string; at: Point; size: number }[], land: number): CitySpot[] {
+  return cities.map(({ name, at, size }) => {
+    const [x, y] = onLand(project(...at), land);
     const [wx, wz] = toWorld(x, y);
     return { name, size, point: [x, y], position: new Vector3(wx, terrainY(x, y), wz) };
   });
+}
+
+/** Neighbouring countries' cities, nudged onto their own country's land. */
+export function neighbourCitySpots(): CitySpot[] {
+  return citySpots(NEIGHBOUR_CITIES, LAND_NEIGHBOUR);
+}
+
+/** Argentine cities beyond the provincial capitals, on Argentine land. */
+export function argentineCitySpots(): CitySpot[] {
+  return citySpots(ARGENTINE_CITIES, LAND_ARGENTINA);
 }

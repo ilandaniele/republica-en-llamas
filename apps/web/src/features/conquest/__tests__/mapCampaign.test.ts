@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { CAPITAL, CONQUEST_PROVINCE_IDS } from '@republica/game-engine';
-import { LAND_NEIGHBOUR, getTerrain, landAt } from '../map/terrain.js';
+import { LAND_ARGENTINA, LAND_NEIGHBOUR, getTerrain, landAt } from '../map/terrain.js';
 import type { ConquestProvince } from '@republica/game-engine';
 import {
   MAX_TREES,
@@ -8,6 +8,7 @@ import {
   cityPoint,
   harborSpots,
   landmarkSpots,
+  argentineCitySpots,
   neighbourCitySpots,
   inTurmoil,
   roadPaths,
@@ -70,5 +71,10 @@ describe('3D campaign map layers', () => {
     const cities = neighbourCitySpots();
     expect(cities.length).toBeGreaterThan(20);
     for (const { point } of cities) expect(landAt(terrain, ...point)).toBe(LAND_NEIGHBOUR);
+  });
+
+  it('places the big non-capital Argentine cities on Argentine land', () => {
+    const terrain = getTerrain();
+    for (const { point } of argentineCitySpots()) expect(landAt(terrain, ...point)).toBe(LAND_ARGENTINA);
   });
 });

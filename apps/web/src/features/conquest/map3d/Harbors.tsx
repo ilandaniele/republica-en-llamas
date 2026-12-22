@@ -4,10 +4,11 @@ import { BoxGeometry, ConeGeometry, MeshStandardMaterial } from 'three';
 import type { Group } from 'three';
 import { harborSpots } from './campaign.js';
 import { useMapModels } from './models.js';
+import { ZoomGroup } from './ZoomGroup.js';
 import { useDisposable } from './resources.js';
 
-const SHIP_SCALE = 2.6;
-const CRANE_SCALE = 1.8;
+const SHIP_SCALE = 1.3;
+const CRANE_SCALE = 1;
 const BOB_HEIGHT = 0.006;
 const ROLL = 0.05;
 
@@ -41,7 +42,7 @@ export function Harbors({ reducedMotion }: { reducedMotion: boolean }) {
     <group raycast={() => null}>
       {spots.map(({ position, heading, quay }, index) => (
         <group key={index}>
-          <group position={position} rotation={[0, heading, 0]} scale={SHIP_SCALE}>
+          <ZoomGroup position={position} rotation={[0, heading, 0]} base={SHIP_SCALE}>
             <group ref={(ship) => void (ships.current[index] = ship)}>
               {models ? (
                 <mesh
@@ -57,16 +58,11 @@ export function Harbors({ reducedMotion }: { reducedMotion: boolean }) {
                 </>
               )}
             </group>
-          </group>
+          </ZoomGroup>
           {models && quay && (
-            <mesh
-              geometry={models.geometry.crane}
-              material={models.material}
-              position={quay}
-              rotation={[0, heading + Math.PI, 0]}
-              scale={CRANE_SCALE}
-              raycast={() => null}
-            />
+            <ZoomGroup position={quay} rotation={[0, heading + Math.PI, 0]} base={CRANE_SCALE}>
+              <mesh geometry={models.geometry.crane} material={models.material} raycast={() => null} />
+            </ZoomGroup>
           )}
         </group>
       ))}
