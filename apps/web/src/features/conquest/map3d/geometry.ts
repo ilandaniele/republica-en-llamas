@@ -8,7 +8,7 @@ import { drape, terrainGeometry, terrainY } from './terrainMesh.js';
 import { toWorld } from './world.js';
 
 export { parseRings } from '../map/rings.js';
-export { MAP_HALF_DEPTH, MAP_HALF_WIDTH, WORLD_SCALE, toWorld } from './world.js';
+export { WORLD_SCALE, toWorld } from './world.js';
 
 export const SELECTED_LIFT = 0.22;
 export const BADGE_HEIGHT = 0.42;

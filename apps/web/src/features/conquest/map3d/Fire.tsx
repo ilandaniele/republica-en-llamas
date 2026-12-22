@@ -1,18 +1,47 @@
-import { useLayoutEffect, useMemo, useRef } from 'react';
+import { useMemo } from 'react';
 import { useFrame } from '@react-three/fiber';
-import { ConeGeometry, IcosahedronGeometry, MeshBasicMaterial, Object3D } from 'three';
-import type { InstancedMesh } from 'three';
-import { Instances } from './Instances.js';
-import { placed } from './placement.js';
+import { InstancedBufferAttribute, InstancedBufferGeometry, PlaneGeometry, Sphere, Vector3 } from 'three';
+import { FIRE_MATERIAL, QUAD_KIND } from './fireMaterial.js';
 import { useDisposable } from './resources.js';
 
 type Triple = readonly [number, number, number];
 
-const RISE_SPEED = 0.18;
-const BASE = 0.1;
-const placer = new Object3D();
+const FLAME_SIZE = 0.24;
+const GLOW_SIZE = 0.5;
+/** Width of a puff halfway up, relative to the height of its column. */
+const PUFF_SIZE = 0.3;
+const GOLDEN = 0.618034;
 
-/** Flames at each spot under one column of drifting smoke, `rise` world units tall. */
+const middle = (spots: readonly Triple[]): Triple => {
+  const mean = (axis: 0 | 1 | 2) => spots.reduce((sum, spot) => sum + spot[axis], 0) / spots.length;
+  return [mean(0), mean(1), mean(2)];
+};
+
+/** Every quad of a fire, in drawing order: the glow on the ground, the flames, then the smoke over them. */
+function fireGeometry(flames: readonly Triple[], flameSize: number, puffs: number, rise: number) {
+  const source = middle(flames);
+  const quads = [
+    { at: source, kind: QUAD_KIND.glow, size: GLOW_SIZE * flameSize },
+    ...flames.map((at) => ({ at, kind: QUAD_KIND.flame, size: FLAME_SIZE * flameSize })),
+    ...Array.from({ length: puffs }, () => ({ at: source, kind: QUAD_KIND.smoke, size: PUFF_SIZE * rise })),
+  ];
+  const plane = new PlaneGeometry(1, 1);
+  const geometry = new InstancedBufferGeometry();
+  geometry.index = plane.index;
+  geometry.setAttribute('position', plane.attributes.position!);
+  geometry.setAttribute('uv', plane.attributes.uv!);
+  const base = new Float32Array(quads.flatMap(({ at }) => at));
+  const quad = new Float32Array(
+    quads.flatMap(({ kind, size }, index) => [kind, (index * GOLDEN) % 1, size, rise]),
+  );
+  geometry.setAttribute('aBase', new InstancedBufferAttribute(base, 3));
+  geometry.setAttribute('aQuad', new InstancedBufferAttribute(quad, 4));
+  geometry.instanceCount = quads.length;
+  geometry.boundingSphere = new Sphere(new Vector3(0, rise / 2, 0), rise * 1.4);
+  return geometry;
+}
+
+/** Flames at each spot under one column of drifting smoke, `rise` world units tall, in a single draw. */
 export function Fire({
   flames,
   flameSize = 1,
@@ -26,46 +55,13 @@ export function Fire({
   rise: number;
   reducedMotion: boolean;
 }) {
-  const column = useRef<InstancedMesh>(null);
-  const drift = useRef(0);
-  const puff = useDisposable(useMemo(() => new IcosahedronGeometry(0.08, 1), []));
-  const flame = useDisposable(useMemo(() => new ConeGeometry(0.08, 0.2, 6).translate(0, 0.1, 0), []));
-  const smoke = useDisposable(
-    useMemo(
-      () => new MeshBasicMaterial({ color: '#2b2826', transparent: true, opacity: 0.7, depthWrite: false }),
-      [],
-    ),
+  const geometry = useDisposable(
+    useMemo(() => fireGeometry(flames, flameSize, puffs, rise), [flames, flameSize, puffs, rise]),
   );
-  const fire = useDisposable(useMemo(() => new MeshBasicMaterial({ color: '#ff7a1a' }), []));
-  const blazes = useMemo(() => flames.map((at) => placed(at, 0, flameSize)), [flames, flameSize]);
 
-  const blow = () => {
-    const mesh = column.current!;
-    for (let index = 0; index < puffs; index++) {
-      const y = BASE * rise + (((index / puffs) * rise + drift.current) % rise);
-      placer.position.set(Math.sin(index * 1.7) * 0.03, y, Math.cos(index * 1.3) * 0.03);
-      placer.scale.setScalar(rise * (0.7 + (y / rise) * 1.6));
-      placer.updateMatrix();
-      mesh.setMatrixAt(index, placer.matrix);
-    }
-    mesh.instanceMatrix.needsUpdate = true;
-  };
-
-  useLayoutEffect(() => {
-    blow();
-    column.current!.computeBoundingSphere();
+  useFrame(({ clock }) => {
+    if (!reducedMotion) FIRE_MATERIAL.uniforms.uTime!.value = clock.elapsedTime;
   });
 
-  useFrame((_, delta) => {
-    if (reducedMotion) return;
-    drift.current = (drift.current + delta * RISE_SPEED) % rise;
-    blow();
-  });
-
-  return (
-    <>
-      <Instances geometry={flame} material={fire} matrices={blazes} />
-      <instancedMesh ref={column} args={[puff, smoke, puffs]} raycast={() => null} />
-    </>
-  );
+  return <mesh geometry={geometry} material={FIRE_MATERIAL} raycast={() => null} renderOrder={1} />;
 }

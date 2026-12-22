@@ -187,7 +187,7 @@ export function ConquestMap({
   const { order, targets, onProvince, onTroops } = orders;
   const origin = order?.from;
   const spotlight = useEventSpotlight(game);
-  const eventProvince = spotlight?.province;
+  const eventProvince = spotlight?.leaving ? undefined : spotlight?.province;
   const terrain = useTerrainImages();
   const k = view.w / CONQUEST_MAP.width;
 

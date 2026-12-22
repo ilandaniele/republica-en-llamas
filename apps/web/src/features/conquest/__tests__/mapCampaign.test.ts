@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { CAPITAL, CONQUEST_PROVINCE_IDS } from '@republica/game-engine';
+import { project } from '../map/geography.js';
 import { LAND_ARGENTINA, LAND_NEIGHBOUR, getTerrain, landAt } from '../map/terrain.js';
 import {
   MAX_TREES,
@@ -23,9 +24,13 @@ describe('3D campaign map layers', () => {
   });
 
   it('links neighbouring capitals by land only', () => {
+    const terrain = getTerrain();
     const roads = roadPaths();
     expect(roads.length).toBeGreaterThan(20);
-    for (const road of roads) expect(road.every((point) => point.y > 0)).toBe(true);
+    for (const [from, to] of roads) {
+      const middle = [(from![0] + to![0]) / 2, (from![1] + to![1]) / 2] as const;
+      expect(landAt(terrain, ...middle)).toBeGreaterThan(0);
+    }
   });
 
   it('grows forest in Misiones and the Andean south, not in the Puna or open steppe', () => {
@@ -40,6 +45,8 @@ describe('3D campaign map layers', () => {
     expect(spots.length).toBeLessThanOrEqual(MAX_TREES);
     const southern = spots.filter(([, y]) => y > 500).length;
     expect(southern).toBeGreaterThan(50);
+    const amazon = spots.filter(([, y]) => y < project(0, -10)[1]).length;
+    expect(amazon).toBeGreaterThan(50);
   });
 
   it('moors a ship at sea off every Atlantic port', () => {
@@ -59,7 +66,24 @@ describe('3D campaign map layers', () => {
     const terrain = getTerrain();
     const cities = neighbourCitySpots();
     expect(cities.length).toBeGreaterThan(20);
-    for (const { point } of cities) expect(landAt(terrain, ...point)).toBe(LAND_NEIGHBOUR);
+    for (const { name, point } of cities) expect(landAt(terrain, ...point), name).toBe(LAND_NEIGHBOUR);
+  });
+
+  it('marks the capital of each of the other twelve countries', () => {
+    const capitals = neighbourCitySpots().filter(({ capital }) => capital);
+    expect(capitals.map(({ name }) => name)).toEqual(
+      expect.arrayContaining([
+        'Santiago',
+        'Montevideo',
+        'Asunción',
+        'Brasilia',
+        'Lima',
+        'Quito',
+        'Bogotá',
+        'Caracas',
+      ]),
+    );
+    expect(capitals.length).toBeGreaterThanOrEqual(12);
   });
 
   it('places the big non-capital Argentine cities on Argentine land', () => {

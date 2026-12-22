@@ -4,6 +4,7 @@ import type { Mesh } from 'three';
 import { landmarkSpots } from './campaign.js';
 import { useMapModels } from './models.js';
 import { ZoomGroup } from './ZoomGroup.js';
+import { BUILDING_FACTOR } from './zoomScale.js';
 
 const LANDMARK_SCALE = 0.9;
 /** Spinning parts: which rotor model each tower carries and where its hub sits (glTF axes). */
@@ -28,7 +29,13 @@ export function Landmarks({ reducedMotion }: { reducedMotion: boolean }) {
   return (
     <group raycast={() => null}>
       {spots.map(({ model, position, turn }, index) => (
-        <ZoomGroup key={index} position={position} rotation={[0, turn, 0]} base={LANDMARK_SCALE}>
+        <ZoomGroup
+          key={index}
+          position={position}
+          rotation={[0, turn, 0]}
+          base={LANDMARK_SCALE}
+          max={BUILDING_FACTOR}
+        >
           <mesh geometry={models.geometry[model]} material={models.material} raycast={() => null} />
           {model in ROTORS && (
             <mesh

@@ -5,6 +5,8 @@ import { MAP_PROVINCES } from '../palette.js';
 
 /** How long the map shows what a card changed once it is answered. */
 export const EFFECT_MS = 2800;
+/** How long the marks take to fade out; the same as in eventHighlight.css. */
+export const EXIT_MS = 150;
 /** Room around the province so its neighbours, and the capital's callout, stay in view (map units). */
 const FRAME_MARGIN = 40;
 
@@ -15,6 +17,8 @@ export interface EventSpotlight {
   province: string;
   tone: SpotlightTone;
   changes: Pick<ConquestEventChoice, 'unrest' | 'support'>;
+  /** It is over and its marks are fading out. */
+  leaving?: boolean;
 }
 
 export const SPOTLIGHT_COLORS: Record<SpotlightTone, string> = {
@@ -46,6 +50,20 @@ export function resolvedSpotlight(before: ConquestState, after: ConquestState): 
   };
 }
 
+/** The spotlight, and for `EXIT_MS` after it ends the last one, leaving. */
+function useExit(current: EventSpotlight | null): EventSpotlight | null {
+  const [last, setLast] = useState(current);
+  if (current && current !== last) setLast(current);
+
+  useEffect(() => {
+    if (current || !last) return;
+    const timer = setTimeout(() => setLast(null), EXIT_MS);
+    return () => clearTimeout(timer);
+  }, [current, last]);
+
+  return useMemo(() => current ?? (last && { ...last, leaving: true }), [current, last]);
+}
+
 /** The pending card's province, then for a moment what its answer changed there, then null. */
 export function useEventSpotlight(game: ConquestState): EventSpotlight | null {
   const [seen, setSeen] = useState(game);
@@ -63,9 +81,11 @@ export function useEventSpotlight(game: ConquestState): EventSpotlight | null {
   }, [effect]);
 
   const pending = game.isOver ? undefined : game.pendingEvent?.province;
-  return useMemo(
-    () => (pending ? { province: pending, tone: 'pending', changes: {} } : effect),
-    [pending, effect],
+  return useExit(
+    useMemo(
+      () => (pending ? { province: pending, tone: 'pending', changes: {} } : effect),
+      [pending, effect],
+    ),
   );
 }
 

@@ -1,10 +1,9 @@
-import { Object3D } from 'three';
 import type { Matrix4 } from 'three';
+import { placed } from './placement.js';
 
 const MIN_HOUSES = 3;
-export const MAX_HOUSES = 34;
+const MAX_HOUSES = 34;
 const HOUSE_GAP = 0.052;
-const TOWER_HEIGHT = 2.6;
 /** Share of a town, right around its towers, that is apartment blocks; the rest are modern houses and the region's own homes. */
 const APARTMENT_SHARE = 0.22;
 
@@ -23,31 +22,19 @@ export const townHouses = (size: number) =>
 /** How far from the centre the nth building stands, and so how far a town of n buildings reaches. */
 export const townRadius = (houses: number) => HOUSE_GAP * Math.sqrt(houses + 1.5);
 
-const placer = new Object3D();
-
-function houseLayout(count: number, towers: number) {
+/** Buildings spiralling out from the centre of a town, its towers first. */
+export function townLayout(count: number, towers: number): { kind: BuildingKind; matrix: Matrix4 }[] {
   return Array.from({ length: count }, (_, index) => {
     const angle = index * 2.399963;
     const radius = townRadius(index);
+    const turn = (((index * 53) % 90) * Math.PI) / 180;
     return {
-      x: Math.cos(angle) * radius,
-      z: Math.sin(angle) * radius,
-      scale: 0.8 + ((index * 37) % 5) * 0.08,
-      turn: (index * 53) % 90,
       kind: kindOf(index, count, towers),
+      matrix: placed(
+        [Math.cos(angle) * radius, 0, Math.sin(angle) * radius],
+        turn,
+        0.8 + ((index * 37) % 5) * 0.08,
+      ),
     };
   });
-}
-
-export function placements(count: number, towers: number, tallTowers: boolean) {
-  const layout: Record<BuildingKind, Matrix4[]> = { tall: [], apartments: [], houses: [], regional: [] };
-  houseLayout(count, towers).forEach(({ x, z, scale, turn, kind }) => {
-    const height = kind === 'tall' && tallTowers ? TOWER_HEIGHT : 1;
-    placer.position.set(x, 0, z);
-    placer.rotation.set(0, (turn * Math.PI) / 180, 0);
-    placer.scale.set(scale, scale * height, scale);
-    placer.updateMatrix();
-    layout[kind].push(placer.matrix.clone());
-  });
-  return layout;
 }

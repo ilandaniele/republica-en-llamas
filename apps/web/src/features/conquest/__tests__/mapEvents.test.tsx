@@ -4,7 +4,7 @@ import { applyConquestAction, createConquestGame } from '@republica/game-engine'
 import type { ConquestState } from '@republica/game-engine';
 import { initI18n } from '../../../lib/i18n.js';
 import { ConquestMap } from '../map/ConquestMap.js';
-import { EFFECT_MS, resolvedSpotlight } from '../map/eventSpotlight.js';
+import { EFFECT_MS, EXIT_MS, resolvedSpotlight } from '../map/eventSpotlight.js';
 import { UNREST_STEPS, unrestScenes } from '../map/unrestScenes.js';
 
 const calm = createConquestGame(3, { playerName: 'Ana', home: '14' });
@@ -72,8 +72,11 @@ describe('2D map event highlight', () => {
     expect(highlight()).toHaveTextContent('-8 malestar');
 
     act(() => void vi.advanceTimersByTime(EFFECT_MS));
-    expect(highlight()).toBeNull();
+    expect(highlight()).toHaveAttribute('data-leaving', 'true');
     expect(viewBox()).toBe(home);
+
+    act(() => void vi.advanceTimersByTime(EXIT_MS));
+    expect(highlight()).toBeNull();
   });
 });
 

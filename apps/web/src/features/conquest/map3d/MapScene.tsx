@@ -17,6 +17,7 @@ import { Harbors } from './Harbors.js';
 import { Landmarks } from './Landmarks.js';
 import { Landscape } from './Landscape.js';
 import { OrderTargets } from './OrderTargets.js';
+import { PlaceLabels } from './PlaceLabels.js';
 import { ProvinceBlock } from './ProvinceBlock.js';
 import { Cities } from './Cities.js';
 import { Roads } from './Roads.js';
@@ -61,14 +62,14 @@ export function MapScene({ game, selected, orders, rig }: MapSceneProps) {
     [selected, heights],
   );
   const spotlight = useEventSpotlight(game);
-  const eventProvince = spotlight?.province;
+  const eventProvince = spotlight?.leaving ? undefined : spotlight?.province;
   const visited = order?.from ?? eventProvince;
   const visit = useMemo(() => (visited ? anchor3d(visited, heights[visited]!) : null), [visited, heights]);
   const heaviest = Math.max(...Object.values(game.provinces).map((province) => province.weight));
   const arrows = game.warMode ? warArrows(game, order ? null : selected, [...orderable]) : [];
 
   return (
-    <>
+    <PlaceLabels>
       <color attach="background" args={[SEA_DEEP]} />
       <fog attach="fog" args={[SEA_DEEP, 34, 90]} />
       <hemisphereLight args={['#dce6f5', '#1b2433', 0.95]} />
@@ -87,6 +88,7 @@ export function MapScene({ game, selected, orders, rig }: MapSceneProps) {
         dampingFactor={0.12}
         minDistance={MIN_DISTANCE}
         maxDistance={MAX_DISTANCE}
+        zoomToCursor
         minPolarAngle={0.15}
         maxPolarAngle={1.12}
         screenSpacePanning={false}
@@ -101,7 +103,7 @@ export function MapScene({ game, selected, orders, rig }: MapSceneProps) {
           height={heights[province.id]!}
           selected={selected === province.id}
           hovered={hovered === province.id}
-          spotlight={eventProvince === province.id ? spotlight : null}
+          spotlight={spotlight?.province === province.id ? spotlight : null}
           own={game.player.home === province.id || province.governor === 'player'}
           size={province.weight / heaviest}
           showTroops={withTroops.has(province.id)}
@@ -130,6 +132,6 @@ export function MapScene({ game, selected, orders, rig }: MapSceneProps) {
             ))}
         </>
       )}
-    </>
+    </PlaceLabels>
   );
 }
