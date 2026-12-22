@@ -1,17 +1,11 @@
 import { lazy } from 'react';
-import { isPlaytestMode } from '../lib/playtest.js';
-
-export const DebatePracticeScreen = import.meta.env.PROD
-  ? null
-  : isPlaytestMode
-    ? lazy(() => import('../features/game/debate/DebatePracticeScreen.js'))
-    : null;
 
 // Single source for route chunks, so React.lazy and prefetching share one import() per screen.
 export const routeLoaders = {
   home: () => import('../features/home/HomeScreen.js'),
   game: () => import('../features/game/GameScreen.js'),
   crisis: () => import('../features/game/CrisisScreen.js'),
+  debatePractice: () => import('../features/game/debate/DebatePracticeScreen.js'),
   gameOver: () => import('../features/game-over/GameOverScreen.js'),
   leaderboard: () => import('../features/leaderboard/LeaderboardScreen.js'),
   history: () => import('../features/history/HistoryScreen.js'),
@@ -31,6 +25,7 @@ export const screens = {
   HomeScreen: lazy(routeLoaders.home),
   GameScreen: lazy(routeLoaders.game),
   CrisisScreen: lazy(routeLoaders.crisis),
+  DebatePracticeScreen: lazy(routeLoaders.debatePractice),
   GameOverScreen: lazy(routeLoaders.gameOver),
   LeaderboardScreen: lazy(routeLoaders.leaderboard),
   HistoryScreen: lazy(routeLoaders.history),

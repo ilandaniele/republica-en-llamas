@@ -31,6 +31,18 @@ const PERSONAL_EN: Record<string, string> = {
 
 export const DEBATE_ES: Record<string, string> = {
   'debate.title': 'DEBATE PRESIDENCIAL',
+  'debate.practice.open': 'Practicar el debate presidencial',
+  'debate.practice.back': '← Volver al juego',
+  'debate.practice.title': 'Práctica del debate presidencial',
+  'debate.practice.intro': 'Tres cruces y el escrutinio. No modifica tu partida ni suma puntaje.',
+  'debate.practice.candidate': 'Personaje',
+  'debate.practice.status': 'Popularidad: {{popularity}} · Puntaje: {{score}}',
+  'debate.practice.tallyOnly': 'Practicar solo el escrutinio',
+  'debate.practice.lost': 'Derrota electoral: comienza la transición.',
+  'debate.practice.won': 'Victoria electoral: nuevo mandato.',
+  'debate.practice.toElection': 'Ir a las elecciones',
+  'debate.practice.next': 'Siguiente cruce',
+  'debate.practice.restart': 'Reiniciar práctica',
   'debate.live': 'EN VIVO · FICCIÓN POLÍTICA',
   'debate.round': 'Cruce {{round}} de 3',
   'debate.topic.personal':
@@ -90,6 +102,19 @@ export const DEBATE_ES: Record<string, string> = {
 
 export const DEBATE_EN: Record<string, string> = {
   'debate.title': 'PRESIDENTIAL DEBATE',
+  'debate.practice.open': 'Practice the presidential debate',
+  'debate.practice.back': '← Back to the game',
+  'debate.practice.title': 'Presidential debate practice',
+  'debate.practice.intro':
+    'Three exchanges and the vote count. It does not change your run or add to your score.',
+  'debate.practice.candidate': 'Character',
+  'debate.practice.status': 'Popularity: {{popularity}} · Score: {{score}}',
+  'debate.practice.tallyOnly': 'Practice only the vote count',
+  'debate.practice.lost': 'Election defeat: the transition begins.',
+  'debate.practice.won': 'Election victory: a new term.',
+  'debate.practice.toElection': 'Go to the election',
+  'debate.practice.next': 'Next exchange',
+  'debate.practice.restart': 'Restart practice',
   'debate.live': 'LIVE · POLITICAL FICTION',
   'debate.round': 'Exchange {{round}} of 3',
   'debate.topic.personal': 'Candidates clash over style and character. The audience awaits your answer.',

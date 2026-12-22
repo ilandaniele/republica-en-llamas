@@ -6,6 +6,8 @@ export const PANDEMIC_SEED_INFECTED = 5_000;
 export const PANDEMIC_END_INFECTED = 500;
 export const HIGH_CRIME = 60;
 export const PROVINCE_UNREST_ALERT = 70;
+/** Unrest above which a province's own cards enter the deck. */
+export const PROVINCE_UNREST_CARDS = 45;
 export const ALLY_RELATION = 40;
 export const HOSTILE_RELATION = -40;
 

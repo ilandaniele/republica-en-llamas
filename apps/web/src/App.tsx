@@ -7,9 +7,10 @@ import { useEntitlements } from './hooks/useEntitlements.js';
 import { useTransientValue } from './hooks/useTransientValue.js';
 import { PixelMate } from './components/illustrations/PixelMate.js';
 import { RouteFocus } from './components/RouteFocus.js';
-import { DebatePracticeScreen, prefetchRoutesWhenIdle, screens } from './app/routes.js';
+import { prefetchRoutesWhenIdle, screens } from './app/routes.js';
 
 const {
+  DebatePracticeScreen,
   HomeScreen,
   GameScreen,
   CrisisScreen,
@@ -103,7 +104,7 @@ export default function App() {
             <PurchaseSuccessToast />
             <Routes>
               <Route path="/" element={<HomeScreen />} />
-              {DebatePracticeScreen && <Route path="/debate" element={<DebatePracticeScreen />} />}
+              <Route path="/debate" element={<DebatePracticeScreen />} />
               <Route path="/president" element={<PresidentSelectRoute />} />
               <Route path="/game" element={<GameRoute />} />
               <Route path="/gameover" element={<GameOverRoute />} />

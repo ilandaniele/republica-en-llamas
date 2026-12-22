@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { drawCard, getCard } from '../events/index.js';
-import { drawNextCard, getSafestChoiceIndex, initGame } from '../gameLoop.js';
+import { applyChoice, drawNextCard, getSafestChoiceIndex, initGame } from '../gameLoop.js';
 import { endTurn, replayRun, resolveTurn, type RunConfig, type TurnDecision } from '../run.js';
 import type { GameOverReason, GameState } from '../types.js';
 import { applyWorldEffect } from '../world/index.js';
@@ -73,6 +73,12 @@ describe('dramatic endings', () => {
   it('drops the nuclear threat once the war is over', () => {
     expect(canDraw(stateAfter('guerra_001', 0), 'guerra_002')).toBe(false);
     expect(canDraw(stateAfter('guerra_002', 1), 'guerra_003')).toBe(false);
+  });
+
+  it('ends the war when the president withdraws after the ultimatum', () => {
+    const atWar = stateAfter('guerra_001', 0, true);
+    expect(applyChoice(atWar, 'guerra_002', 0).world).toMatchObject({ war: null, warOutcome: 'withdrawal' });
+    expect(applyChoice(atWar, 'guerra_002', 1).world?.war).not.toBeNull();
   });
 
   it('never surprises a cautious president', () => {
