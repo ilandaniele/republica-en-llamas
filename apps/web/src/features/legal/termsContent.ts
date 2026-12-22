@@ -50,7 +50,8 @@ export const TERMS: Record<Language, Terms> = {
       {
         title: 'Compras',
         paragraphs: [
-          'La venta se hace en una tienda externa, Impultienda. Ahí ves el precio final y la moneda antes de pagar. El pago, el comprobante y los reembolsos se gestionan en la tienda, con las condiciones que ella muestra.',
+          'La venta se hace en una tienda externa, Impultienda. Ahí ves el precio final y la moneda antes de pagar. El pago y el comprobante se gestionan en la tienda.',
+          'Quien vende es el responsable de este juego, no Impultienda. Podés arrepentirte dentro de los 10 días corridos desde la compra y se te devuelve lo que pagaste. Para pedirlo, escribí al email de soporte que figura en la pantalla de inicio de sesión con Google, con tu número de pedido.',
           'El juego no te pide ni guarda los datos de tu tarjeta.',
           'Si una compra se reembolsa o se desconoce el pago, el código se anula y el contenido comprado deja de estar disponible.',
         ],
@@ -108,7 +109,8 @@ export const TERMS: Record<Language, Terms> = {
       {
         title: 'Purchases',
         paragraphs: [
-          'Sales take place in an external store, Impultienda. You see the final price and the currency there before you pay. Payment, receipts and refunds are handled in the store, under the conditions it shows.',
+          'Sales take place in an external store, Impultienda. You see the final price and the currency there before you pay. Payment and receipts are handled in the store.',
+          'The seller is the person responsible for this game, not Impultienda. You can change your mind within 10 calendar days of the purchase and get back what you paid. To ask for it, write to the support email shown on the Google sign-in screen, with your order number.',
           'The game does not ask for or store your card details.',
           'If a purchase is refunded or the payment is disputed, the code is cancelled and the purchased content is no longer available.',
         ],
