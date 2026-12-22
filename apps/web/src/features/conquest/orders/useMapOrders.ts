@@ -1,8 +1,9 @@
 import { useMemo } from 'react';
-import { conquestActionError, orderableProvinces, troopDestinations } from '@republica/game-engine';
+import { orderableProvinces, troopDestinations } from '@republica/game-engine';
 import type { ConquestAction, ConquestState, TroopDestination } from '@republica/game-engine';
-import { useConquestStore } from '../conquestStore.js';
-import type { TroopOrder } from '../conquestStore.js';
+import { useConquestPlay } from '../conquestPlay.js';
+import type { ConquestPlay } from '../conquestPlay.js';
+import type { TroopOrder } from './troopOrder.js';
 
 export interface MapOrders {
   order: TroopOrder | null;
@@ -20,25 +21,31 @@ export function orderAction({ from, unit, amount }: TroopOrder, to: string): Con
   return { type: 'move_troops', from, to, unit, amount };
 }
 
-function orderTargets(game: ConquestState, order: TroopOrder | null): MapOrders['targets'] {
+function orderTargets(
+  game: ConquestState,
+  order: TroopOrder | null,
+  errorOf: ConquestPlay['errorOf'],
+): MapOrders['targets'] {
   if (!order) return new Map();
   return new Map(
     troopDestinations(game, order.from)
-      .filter(({ id }) => !conquestActionError(game, orderAction(order, id)))
+      .filter(({ id }) => !errorOf(game, orderAction(order, id)))
       .map(({ id, kind }) => [id, kind]),
   );
 }
 
 /** Selecting troops on the map and sending them to a highlighted province, for the 2D and 3D maps alike. */
-export function useMapOrders(game: ConquestState, onSelect: (id: string) => void): MapOrders {
-  const order = useConquestStore((s) => s.order);
-  const startOrder = useConquestStore((s) => s.startOrder);
-  const giveOrder = useConquestStore((s) => s.giveOrder);
+export function useMapOrders(
+  game: ConquestState,
+  order: TroopOrder | null,
+  onSelect: (id: string) => void,
+): MapOrders {
+  const { errorOf, startOrder, giveOrder } = useConquestPlay();
   return useMemo(() => {
-    const targets = orderTargets(game, order);
+    const targets = orderTargets(game, order, errorOf);
     const orderable = new Set(game.isOver ? [] : orderableProvinces(game));
     const onProvince = (id: string) => (targets.has(id) ? giveOrder(id) : onSelect(id));
     const onTroops = (id: string) => (!order && orderable.has(id) ? startOrder(id) : onProvince(id));
     return { order, targets, orderable, onProvince, onTroops };
-  }, [game, order, startOrder, giveOrder, onSelect]);
+  }, [game, order, errorOf, startOrder, giveOrder, onSelect]);
 }

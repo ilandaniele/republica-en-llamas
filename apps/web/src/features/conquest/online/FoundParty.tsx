@@ -7,11 +7,18 @@ import {
   PLAYER_PARTY_COLORS,
   parseFoundedParty,
 } from '@republica/game-engine';
-import type { AiPartyId, ConquestRoomMember, ConquestRoomView, PlayerParty } from '@republica/game-engine';
+import type {
+  AiPartyId,
+  ConquestRoomMember,
+  ConquestRoomView,
+  ConquestTrade,
+  PlayerParty,
+} from '@republica/game-engine';
 
 export interface LobbyUpdate {
   party?: AiPartyId;
   home?: string;
+  trade?: ConquestTrade | null;
   ready?: boolean;
   founded?: PlayerParty | null;
 }

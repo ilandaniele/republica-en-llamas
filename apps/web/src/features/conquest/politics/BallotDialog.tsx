@@ -4,7 +4,6 @@ import { useTranslation } from 'react-i18next';
 import { electionPoll, voteWeight } from '@republica/game-engine';
 import type { ConquestBallot, ConquestState, Contender } from '@republica/game-engine';
 import { Modal } from '../../../components/Modal.js';
-import { useConquestStore } from '../conquestStore.js';
 import { partyName } from '../labels.js';
 import type { Translate } from '../labels.js';
 import { partyColor } from '../palette.js';
@@ -39,19 +38,22 @@ function BallotOption({ checked, onPick, color, title, detail }: BallotOptionPro
   );
 }
 
-/** The voting booth: choose a president or vote blank; casting the vote closes the turn. */
-export function BallotDialog({ game, onClose }: { game: ConquestState; onClose: () => void }) {
+interface BallotDialogProps {
+  game: ConquestState;
+  onVote: (ballot: ConquestBallot) => void;
+  onClose: () => void;
+}
+
+/** The voting booth: choose a president or vote blank. */
+export function BallotDialog({ game, onVote, onClose }: BallotDialogProps) {
   const { t } = useTranslation();
-  const act = useConquestStore((s) => s.act);
-  const endTurn = useConquestStore((s) => s.endTurn);
   const [ballot, setBallot] = useState<ConquestBallot | null>(null);
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
     if (!ballot) return;
-    act({ type: 'cast_vote', ballot });
     onClose();
-    endTurn();
+    onVote(ballot);
   };
 
   return (

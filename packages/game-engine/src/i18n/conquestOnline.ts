@@ -39,11 +39,9 @@ export const CONQUEST_ONLINE_ES: Record<string, string> = {
   'conquest.online.plan': 'Tu plan del turno',
   'conquest.online.planEmpty': 'Sin acciones. Si terminás así, pasás el turno.',
   'conquest.online.remove': 'Quitar {{action}}',
-  'conquest.online.add': 'Sumar al plan',
   'conquest.online.militateIn': 'Militar en {{province}}',
   'conquest.online.campaignIn': 'Campaña en {{province}}',
   'conquest.online.allyWith': 'Alianza con {{party}}',
-  'conquest.online.selectProvince': 'Elegí una provincia en el mapa para militar o hacer campaña.',
   'conquest.online.endTurn': 'Terminar turno',
   'conquest.online.submitted': 'Turno enviado. Esperando a {{count}} más.',
   'conquest.online.rivals': 'Jugadores',
@@ -112,10 +110,8 @@ export const CONQUEST_ONLINE_ES: Record<string, string> = {
   'conquest.online.foundRule': "De 2 a 24 caracteres: letras, números, espacios y . , ' & -",
   'conquest.online.foundSave': 'Fundar partido',
   'conquest.online.foundBy': 'Partido fundado: {{name}}',
-  'conquest.online.selectProvinceWar':
-    'Elegí una provincia en el mapa para militar, hacer campaña o dar órdenes a tus tropas.',
-  'conquest.online.trainIn': 'Entrenar tropas en {{province}}',
-  'conquest.online.moveTroops': 'Mover {{amount}} de {{from}} a {{to}}',
+  'conquest.online.trainIn': 'Entrenar en {{province}}: {{unit}}',
+  'conquest.online.moveTroops': 'Mover {{amount}} de {{from}} a {{to}}: {{unit}}',
   'conquest.online.troops': '{{count}} tropas',
   'conquest.online.event.title': 'Carta del turno',
   'conquest.online.event.answer': 'Responder',
@@ -156,6 +152,38 @@ export const CONQUEST_ONLINE_ES: Record<string, string> = {
   'conquest.online.error.party_unavailable': 'Ese partido no existe en la época elegida.',
   'conquest.online.error.presidential_no_presidency': 'No tenés carta presidencial este turno.',
   'conquest.online.error.presidential_bad_decision': 'Esa respuesta no vale para esta carta.',
+  'conquest.online.newLine': 'Línea del partido: {{line}}',
+  'conquest.online.newTrade': 'Nuevo oficio: {{trade}}',
+  'conquest.online.rallyIn': 'Acto en {{province}}',
+  'conquest.online.investIn': 'Invertir en {{province}}',
+  'conquest.online.voted': 'Tu voto: {{name}}. Solo lo ves vos.',
+  'conquest.online.voteHint': 'Hoy se vota. Si el turno cierra sin tu voto, te quedás sin votar.',
+  'conquest.online.tradeHint':
+    'Da plata, renombre y una acción propia. En la partida se elige gastando una acción.',
+  'conquest.online.log.turn': 'Turno {{turn}}:',
+  'conquest.online.log.rival.trade': 'Turno {{turn}}: {{name}} tiene nuevo oficio, {{trade}}.',
+  'conquest.online.log.rival.strike.called': 'Turno {{turn}}: {{name}} llamó a un paro en {{province}}.',
+  'conquest.online.log.rival.strike.lifted':
+    'Turno {{turn}}: {{name}} levantó el paro en {{province}} con un acuerdo.',
+  'conquest.online.log.rival.strike.broken': 'Turno {{turn}}: se quebró el paro de {{name}} en {{province}}.',
+  'conquest.online.log.rival.expose':
+    'Turno {{turn}}: una investigación de {{name}} sacudió al gobierno de {{province}}.',
+  'conquest.online.log.rival.stream.viral': 'Turno {{turn}}: el vivo de {{name}} explotó en todo el país.',
+  'conquest.online.log.rival.stream.cancelled':
+    'Turno {{turn}}: cancelaron a {{name}} por lo que dijo en vivo.',
+  'conquest.online.log.rival.debateWon': 'Turno {{turn}}: {{name}} ganó el debate.',
+  'conquest.online.log.rival.debateLost': 'Turno {{turn}}: {{name}} perdió el debate.',
+  'conquest.online.log.rival.line': 'Turno {{turn}}: el partido de {{name}} tomó una línea {{line}}.',
+  'conquest.online.log.rival.capital.inject':
+    'Turno {{turn}}: una inversión de {{name}} movió la economía del país.',
+  'conquest.online.log.rival.capital.withdraw':
+    'Turno {{turn}}: {{name}} sacó sus dólares del país y el mercado lo sintió.',
+  'conquest.online.log.rival.protest.negotiate':
+    'Turno {{turn}}: {{name}} negoció con los manifestantes en {{province}}.',
+  'conquest.online.log.rival.protest.repress':
+    'Turno {{turn}}: {{name}} reprimió la protesta en {{province}}.',
+  'conquest.online.log.rival.protest.backfired':
+    'Turno {{turn}}: la represión de {{name}} en {{province}} empeoró la protesta.',
 };
 
 export const CONQUEST_ONLINE_EN: Record<string, string> = {
@@ -199,11 +227,9 @@ export const CONQUEST_ONLINE_EN: Record<string, string> = {
   'conquest.online.plan': 'Your plan this turn',
   'conquest.online.planEmpty': 'No actions. Ending the turn like this passes it.',
   'conquest.online.remove': 'Remove {{action}}',
-  'conquest.online.add': 'Add to plan',
   'conquest.online.militateIn': 'Organize in {{province}}',
   'conquest.online.campaignIn': 'Campaign in {{province}}',
   'conquest.online.allyWith': 'Alliance with {{party}}',
-  'conquest.online.selectProvince': 'Pick a province on the map to campaign or organize there.',
   'conquest.online.endTurn': 'End turn',
   'conquest.online.submitted': 'Turn sent. Waiting for {{count}} more.',
   'conquest.online.rivals': 'Players',
@@ -271,10 +297,8 @@ export const CONQUEST_ONLINE_EN: Record<string, string> = {
   'conquest.online.foundRule': "2 to 24 characters: letters, digits, spaces and . , ' & -",
   'conquest.online.foundSave': 'Found party',
   'conquest.online.foundBy': 'Founded party: {{name}}',
-  'conquest.online.selectProvinceWar':
-    'Pick a province on the map to organize, campaign or give your troops orders.',
-  'conquest.online.trainIn': 'Train troops in {{province}}',
-  'conquest.online.moveTroops': 'Move {{amount}} from {{from}} to {{to}}',
+  'conquest.online.trainIn': 'Train in {{province}}: {{unit}}',
+  'conquest.online.moveTroops': 'Move {{amount}} from {{from}} to {{to}}: {{unit}}',
   'conquest.online.troops': '{{count}} troops',
   'conquest.online.event.title': 'This turn’s card',
   'conquest.online.event.answer': 'Answer',
@@ -315,4 +339,36 @@ export const CONQUEST_ONLINE_EN: Record<string, string> = {
   'conquest.online.error.party_unavailable': 'That party does not exist in the chosen era.',
   'conquest.online.error.presidential_no_presidency': 'You have no presidential card this turn.',
   'conquest.online.error.presidential_bad_decision': 'That answer does not fit this card.',
+  'conquest.online.newLine': 'Party line: {{line}}',
+  'conquest.online.newTrade': 'New trade: {{trade}}',
+  'conquest.online.rallyIn': 'Rally in {{province}}',
+  'conquest.online.investIn': 'Invest in {{province}}',
+  'conquest.online.voted': 'Your vote: {{name}}. Only you see it.',
+  'conquest.online.voteHint': 'It is election day. If the turn closes without your ballot, you do not vote.',
+  'conquest.online.tradeHint':
+    'It brings money, renown and an action of its own. During the match, picking one costs an action.',
+  'conquest.online.log.turn': 'Turn {{turn}}:',
+  'conquest.online.log.rival.trade': 'Turn {{turn}}: {{name}} has a new trade, {{trade}}.',
+  'conquest.online.log.rival.strike.called': 'Turn {{turn}}: {{name}} called a strike in {{province}}.',
+  'conquest.online.log.rival.strike.lifted':
+    'Turn {{turn}}: {{name}} ended the strike in {{province}} with a deal.',
+  'conquest.online.log.rival.strike.broken': 'Turn {{turn}}: the strike {{name}} led in {{province}} broke.',
+  'conquest.online.log.rival.expose':
+    'Turn {{turn}}: an investigation by {{name}} shook the government of {{province}}.',
+  'conquest.online.log.rival.stream.viral': 'Turn {{turn}}: a stream by {{name}} blew up across the country.',
+  'conquest.online.log.rival.stream.cancelled':
+    'Turn {{turn}}: {{name}} got cancelled for what they said live.',
+  'conquest.online.log.rival.debateWon': 'Turn {{turn}}: {{name}} won the debate.',
+  'conquest.online.log.rival.debateLost': 'Turn {{turn}}: {{name}} lost the debate.',
+  'conquest.online.log.rival.line': 'Turn {{turn}}: the party {{name}} leads took a {{line}} line.',
+  'conquest.online.log.rival.capital.inject':
+    'Turn {{turn}}: an investment by {{name}} moved the national economy.',
+  'conquest.online.log.rival.capital.withdraw':
+    'Turn {{turn}}: {{name}} took their dollars abroad and the market felt it.',
+  'conquest.online.log.rival.protest.negotiate':
+    'Turn {{turn}}: {{name}} negotiated with the protesters in {{province}}.',
+  'conquest.online.log.rival.protest.repress':
+    'Turn {{turn}}: {{name}} repressed the protest in {{province}}.',
+  'conquest.online.log.rival.protest.backfired':
+    'Turn {{turn}}: the crackdown by {{name}} in {{province}} made the protest worse.',
 };

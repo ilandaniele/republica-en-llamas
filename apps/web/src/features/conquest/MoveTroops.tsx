@@ -16,8 +16,8 @@ export function MoveTroops({
 }: {
   game: ConquestState;
   province: ConquestProvince;
-  /** Type of the troops to move; online ones have none. */
-  unit?: UnitType;
+  /** Type of the troops to move. */
+  unit: UnitType;
   /** Most troops one order may send, when the player's office caps it. */
   limit?: number;
   children: (action: MoveAction) => ReactNode;
@@ -58,7 +58,7 @@ export function MoveTroops({
         from: province.id,
         to: target,
         amount: safeAmount,
-        ...(unit && { unit }),
+        unit,
       })}
     </fieldset>
   );

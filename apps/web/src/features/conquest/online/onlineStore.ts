@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import type {
+  ConquestBallot,
   ConquestMatchAction,
   ConquestRoomView,
   EventChoice,
@@ -30,6 +31,8 @@ interface OnlineStore {
   chooseEvent: (choice: EventChoice) => void;
   /** Answers this round's classic presidential card; it can change until the turn is sent. */
   decidePresidential: (decision: PresidentialDecision) => void;
+  /** Fills in this election's ballot and, once the server has it, ends the turn. */
+  voteAndEndTurn: (ballot: ConquestBallot) => Promise<void>;
   endTurn: () => void;
   leave: () => Promise<void>;
   /** Leaves the screen but keeps the room saved, so coming back reconnects. */
@@ -92,16 +95,16 @@ export const useOnlineStore = create<OnlineStore>((set, get) => {
     }
   };
 
-  const sendInGame = (message: object, operation: RoomOperation) => {
+  const sendInGame = async (message: object, operation: RoomOperation) => {
     const room = get().room;
     if (!room) return;
     set({ error: null });
     if (socket?.send(message)) return;
-    void request(() => sendRoomOperation(room.code, operation));
+    await request(() => sendRoomOperation(room.code, operation));
   };
 
   const sendTurn = (type: 'plan' | 'end_turn', actions: ConquestMatchAction[]) =>
-    sendInGame(
+    void sendInGame(
       { type, actions },
       type === 'plan' ? { op: 'actions', body: { actions } } : { op: 'end-turn', body: { actions } },
     );
@@ -135,12 +138,18 @@ export const useOnlineStore = create<OnlineStore>((set, get) => {
     chooseEvent: (choice) => {
       const room = get().room;
       if (room) set({ room: { ...room, choice } });
-      sendInGame({ type: 'event', choice }, { op: 'event', body: { choice } });
+      void sendInGame({ type: 'event', choice }, { op: 'event', body: { choice } });
     },
     decidePresidential: (decision) => {
       const room = get().room;
       if (room) set({ room: { ...room, decision } });
-      sendInGame({ type: 'presidential', decision }, { op: 'presidential', body: { decision } });
+      void sendInGame({ type: 'presidential', decision }, { op: 'presidential', body: { decision } });
+    },
+    voteAndEndTurn: async (ballot) => {
+      const room = get().room;
+      if (room) set({ room: { ...room, vote: ballot } });
+      await sendInGame({ type: 'vote', ballot }, { op: 'vote', body: { ballot } });
+      if (!get().error) get().endTurn();
     },
     endTurn: () => sendTurn('end_turn', get().room?.plan ?? []),
     leave: async () => {

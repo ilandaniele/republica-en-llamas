@@ -1,18 +1,26 @@
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   MATCH_ACTIONS_PER_ROUND,
   commandedBy,
   findSeat,
   holdsPresidency,
+  presidentSeat,
   seatView,
 } from '@republica/game-engine';
 import type { ConquestRoomView } from '@republica/game-engine';
+import { ActionBar } from '../ActionBar.js';
 import { BackLink } from '../BackLink.js';
 import { ConquestHud } from '../ConquestHud.js';
 import { MapLegend } from '../MapLegend.js';
+import { ProvincePanel } from '../ProvincePanel.js';
+import { ConquestPlayContext } from '../conquestPlay.js';
 import { ConquestMapView } from '../map/ConquestMapView.js';
 import { CrisisBanner } from '../national/CrisisBanner.js';
 import { EconomyStrip } from '../national/EconomyStrip.js';
+import { OrderBar } from '../orders/OrderBar.js';
+import { selectionOnly } from '../orders/selectionOnly.js';
+import { useMapOrders } from '../orders/useMapOrders.js';
 import { PresidencyStrip } from '../presidency/PresidencyStrip.js';
 import { LeaveRoomButton } from './LeaveRoomButton.js';
 import { OnlineEnd } from './OnlineEnd.js';
@@ -21,14 +29,25 @@ import { OnlineLog } from './OnlineLog.js';
 import { OnlineNotice } from './OnlineNotice.js';
 import { OnlinePresidency } from './OnlinePresidency.js';
 import { armyColors } from './onlineLabels.js';
-import { PlanPanel } from './PlanPanel.js';
 import { SeatList } from './SeatList.js';
+import { TurnPlan } from './TurnPlan.js';
 import { TurnTimer } from './TurnTimer.js';
+import { useOnlineTurn } from './useOnlineTurn.js';
+import type { OnlineTurn } from './useOnlineTurn.js';
 import '../national/national.css';
+import '../politics/politics.css';
+import '../trades/trades.css';
 
-/** The shared board seen from your seat: solo HUD and map, plus rivals, the turn plan and the timer. */
-export function OnlineGame({ room }: { room: ConquestRoomView }) {
+interface OnlineBoardProps {
+  room: ConquestRoomView;
+  turn: OnlineTurn;
+}
+
+/** The shared board seen from your seat: solo HUD, map and panels, plus rivals, the turn plan and the timer. */
+function OnlineBoard({ room, turn }: OnlineBoardProps) {
+  const { t } = useTranslation();
   const match = room.match!;
+  const { planned, isOpen, order, selected, select } = turn;
   const game = useMemo(
     () => seatView(match, room.you, MATCH_ACTIONS_PER_ROUND - room.plan.length),
     [match, room.you, room.plan.length],
@@ -37,7 +56,8 @@ export function OnlineGame({ room }: { room: ConquestRoomView }) {
   const board = useMemo(() => ({ ...game, pendingEvent: event }), [game, event]);
   const commanded = useMemo(() => commandedBy(match, room.you), [match, room.you]);
   const armies = useMemo(() => armyColors(match), [match]);
-  const [selected, setSelected] = useState<string | null>(game.player.home);
+  const mapOrders = useMapOrders(planned, order, select);
+  const orders = useMemo(() => (isOpen ? mapOrders : selectionOnly(select)), [isOpen, mapOrders, select]);
   return (
     <div className="conquest-screen">
       <div className="conquest-topbar">
@@ -46,7 +66,7 @@ export function OnlineGame({ room }: { room: ConquestRoomView }) {
         <LeaveRoomButton />
       </div>
       <OnlineNotice game={game} />
-      <ConquestHud game={game} />
+      <ConquestHud game={game} hasProgram={!presidentSeat(match)} />
       <CrisisBanner game={game} />
       <EconomyStrip game={game} />
       {game.presidency && holdsPresidency(game) && (
@@ -57,21 +77,43 @@ export function OnlineGame({ room }: { room: ConquestRoomView }) {
           <ConquestMapView
             game={board}
             selected={selected}
-            onSelect={setSelected}
+            onSelect={select}
             commanded={commanded}
             armyColors={armies}
+            orders={orders}
           />
+          {order && <OrderBar key={order.from} game={planned} order={order} />}
           <MapLegend game={game} />
         </div>
         <div className="conquest-side">
           <OnlineEvent key={match.turn} room={room} />
           <OnlinePresidency key={`presidency-${match.turn}`} room={room} />
-          <PlanPanel room={room} game={game} selected={selected} commanded={commanded} />
+          <TurnPlan key={`plan-${match.turn}`} room={room} game={planned} />
+          {selected ? (
+            <ProvincePanel
+              game={game}
+              planned={isOpen ? planned : null}
+              id={selected}
+              onClose={() => select(null)}
+            />
+          ) : (
+            <p className="conquest-panel conquest-muted">{t('conquest.panel.empty')}</p>
+          )}
+          {isOpen && <ActionBar game={planned} />}
           <SeatList room={room} />
           <OnlineLog room={room} game={game} />
         </div>
       </div>
-      {match.isOver && <OnlineEnd room={room} />}
+      {match.isOver && <OnlineEnd room={room} game={game} />}
     </div>
+  );
+}
+
+export function OnlineGame({ room }: { room: ConquestRoomView }) {
+  const turn = useOnlineTurn(room);
+  return (
+    <ConquestPlayContext value={turn.play}>
+      <OnlineBoard room={room} turn={turn} />
+    </ConquestPlayContext>
   );
 }

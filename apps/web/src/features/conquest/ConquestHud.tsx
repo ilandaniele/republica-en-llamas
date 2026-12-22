@@ -1,3 +1,4 @@
+import type { ComponentProps } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   ASSASSINATION_THRESHOLD,
@@ -58,7 +59,7 @@ function PartyMark({ game }: { game: ConquestState }) {
 }
 
 /** Turn, score and personal resources, always visible above the map. */
-export function ConquestHud({ game }: { game: ConquestState }) {
+export function ConquestHud({ game, hasProgram = true }: ComponentProps<typeof GovernmentLine>) {
   const { t } = useTranslation();
   const { player } = game;
   const lowSecurity = player.security < ASSASSINATION_THRESHOLD;
@@ -93,7 +94,7 @@ export function ConquestHud({ game }: { game: ConquestState }) {
         <Stat label={t('conquest.hud.security')} value={player.security} alert={lowSecurity} />
         {game.warMode && <Stat label={t('conquest.hud.supplies')} value={player.supplies} />}
       </dl>
-      <GovernmentLine game={game} />
+      <GovernmentLine game={game} hasProgram={hasProgram} />
       <ElectionLine game={game} />
       {points > 0 && <p className="conquest-hud-line">{t('conquest.hud.pointsPerTurn', { points })}</p>}
       {lowSecurity && !game.isOver && (

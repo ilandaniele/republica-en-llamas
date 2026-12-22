@@ -144,6 +144,11 @@
   border-style: solid;
 }
 
+.online-trade {
+  display: grid;
+  gap: 6px;
+}
+
 .online-start {
   display: grid;
   gap: 8px;

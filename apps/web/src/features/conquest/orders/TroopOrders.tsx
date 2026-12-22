@@ -13,7 +13,7 @@ import {
 import type { ConquestProvince, ConquestState, UnitType } from '@republica/game-engine';
 import { ActionButton } from '../ActionButton.js';
 import { MoveTroops } from '../MoveTroops.js';
-import { useConquestStore } from '../conquestStore.js';
+import { useConquestPlay } from '../conquestPlay.js';
 import { effectChips, errorText } from '../labels.js';
 import { UnitPicker } from './UnitPicker.js';
 import './orders.css';
@@ -28,7 +28,7 @@ function MoveOrders({
   unit: UnitType;
 }) {
   const { t } = useTranslation();
-  const startOrder = useConquestStore((s) => s.startOrder);
+  const { startOrder } = useConquestPlay();
   return (
     <>
       <button type="button" className="conquest-button" onClick={() => startOrder(province.id, unit)}>

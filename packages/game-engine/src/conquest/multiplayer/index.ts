@@ -9,7 +9,7 @@ export {
 export { presidencySummaries, redactMatchFor } from './privacy.js';
 export { migrateConquestMatch } from './migrate.js';
 export { seatVoteError } from './politics.js';
-export { conquestPlanError, seatActionError } from './plan.js';
+export { conquestPlanError, projectConquestPlan, seatActionError } from './plan.js';
 export {
   finishMatchIfDone,
   isRoundReady,

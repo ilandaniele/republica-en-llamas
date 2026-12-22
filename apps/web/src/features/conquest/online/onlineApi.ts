@@ -1,6 +1,8 @@
 import type {
+  ConquestBallot,
   ConquestMatchAction,
   ConquestRoomView,
+  ConquestTrade,
   EventChoice,
   PlayerParty,
   PresidentialDecision,
@@ -72,6 +74,7 @@ export type RoomOperation =
       body: {
         party?: string;
         home?: string;
+        trade?: ConquestTrade | null;
         ready?: boolean;
         founded?: PlayerParty | null;
         warMode?: boolean;
@@ -82,6 +85,7 @@ export type RoomOperation =
     }
   | { op: 'event'; body: { choice: EventChoice } }
   | { op: 'presidential'; body: { decision: PresidentialDecision } }
+  | { op: 'vote'; body: { ballot: ConquestBallot } }
   | { op: 'actions'; body: { actions: ConquestMatchAction[] } }
   | { op: 'end-turn'; body: { actions: ConquestMatchAction[] } };
 

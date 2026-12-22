@@ -52,25 +52,37 @@ export function applySeatAction(
   return [playSeat(match, seatId, (view) => recordRank(applyWarAction(view, action))), null];
 }
 
+export interface PlannedMatch {
+  /** The match once the seat played what it could of its plan. */
+  match: ConquestMatch;
+  refusal: { index: number; error: ConquestMatchError } | null;
+}
+
 /**
- * Checks a player's whole plan against the current state as if the seat acted alone, after answering
- * its event card with `choice` (or the default). Runs on what the seat may know, without the seed and
- * without rolling battles, so the server's answer matches the client's and never depends on the hidden dice.
- * Other seats may still change the board before it runs; then the action is skipped.
+ * Plays a player's whole plan against the current state as if the seat acted alone, after answering its
+ * event card with `choice` (or the default), and stops at the first refused action. Runs on what the seat
+ * may know, without the seed and without rolling battles, so the server's answer matches the client's and
+ * never depends on the hidden dice. Other seats may still change the board before it runs; then the
+ * action is skipped.
  */
-export function conquestPlanError(
+export function projectConquestPlan(
   match: ConquestMatch,
   seatId: string,
   plan: readonly ConquestMatchAction[],
   choice?: EventChoice,
-): { index: number; error: ConquestMatchError } | null {
+): PlannedMatch {
   const error = seatError(match, seatId) ?? (findSeat(match, seatId)!.left ? 'seat_inactive' : null);
-  if (error) return { index: 0, error };
+  if (error) return { match, refusal: { index: 0, error } };
   let next = resolveSeatEvent(publishedMatch(match), seatId, choice);
   for (const [index, action] of plan.entries()) {
     const [after, actionError] = applySeatAction(next, seatId, action, index, true);
-    if (actionError) return { index, error: actionError };
+    if (actionError) return { match: next, refusal: { index, error: actionError } };
     next = after;
   }
-  return null;
+  return { match: next, refusal: null };
+}
+
+/** The first action of a plan the engine refuses, with its reason, or null. */
+export function conquestPlanError(...plan: Parameters<typeof projectConquestPlan>): PlannedMatch['refusal'] {
+  return projectConquestPlan(...plan).refusal;
 }
