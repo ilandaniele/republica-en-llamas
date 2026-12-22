@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { CAPITAL_NAMES } from './campaign.js';
+import { CAPITAL_NAMES } from '../map/capitals.js';
 import { PlaceLabel } from './PlaceLabel.js';
 import { CITY_NAME_DROP, provincialCapitalRank } from './placeRanks.js';
 import { townBase } from './settlements.js';

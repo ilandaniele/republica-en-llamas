@@ -12,6 +12,7 @@ import { MapDefs } from './MapDefs.js';
 import { selectionOnly } from '../orders/selectionOnly.js';
 import { TargetOutlines } from '../orders/TargetOutlines.js';
 import type { MapOrders } from '../orders/useMapOrders.js';
+import { MapCities } from './MapCities.js';
 import { MapBasemap, MapRelief } from './MapTerrain.js';
 import { FOREIGN_PATTERN_ID, REBELS_PATTERN_ID } from './mapIds.js';
 import { ProvincePicker } from './ProvincePicker.js';
@@ -226,6 +227,7 @@ export function ConquestMap({
         <MapRelief images={terrain} k={k} />
         <ProvinceHighlights home={game.player.home} selected={selected} />
         <TargetOutlines targets={targets} />
+        <MapCities k={k} />
         <WarOverlay
           game={game}
           orderable={orders.orderable}
