@@ -37,6 +37,7 @@ Además, el modo clásico tiene sistemas de **"país y mundo"**: diplomacia con 
 - Después de cada decisión "el mundo se mueve": avanzan las crisis, la inflación se acomoda según déficit, confianza de los mercados y fortaleza de la moneda, el déficit alto baja un poco solo, se aplican la regla del escenario, la pandemia, la guerra, la inseguridad y las provincias, y baja un poco tu seguridad personal.
 - Hay un 7 % de chance por turno de un **shock externo** al azar (12 tipos, buenos o malos, de 1 a 5 turnos). Se ven como chips con los turnos que les quedan.
 - Al final de cada turno aparece una pantalla de resumen.
+- **Guardado:** siempre queda en el navegador. **Con sesión iniciada también se guarda en tu cuenta** al terminar cada turno, para seguir en otro dispositivo. Hay una partida en curso por cuenta, compartida con la carrera. Si dos dispositivos tienen partidas distintas, el juego pregunta con cuál seguís y la otra se borra. Al terminar, la copia de la cuenta se borra; si empezás otra, la reemplaza. Al cerrar sesión, la partida sale del navegador y queda en la cuenta.
 - **Calendario:** por defecto 3 turnos por mes desde enero de 2024 (los 40 turnos hasta la elección son unos 13 meses). En los escenarios históricos suelen ser 2 turnos por mes.
 
 ### 2.2 Qué carta sale
@@ -196,7 +197,7 @@ Hay 14 **logros por escenario** (bloqueado, jugado o ganado, con mejor puntaje),
 
 Vive en `packages/game-engine/src/career.ts`, `packages/game-engine/src/careerContent.ts` y `apps/web/src/features/home/CareerSetup.tsx`.
 
-- **Arranque:** elegís empezar como **intendente, gobernador o ministro nacional**. Se guarda solo en el dispositivo, no entra en el ranking y no se combina con Crisis Express ni escenarios.
+- **Arranque:** elegís empezar como **intendente, gobernador o ministro nacional**. Se guarda igual que el clásico (ver 2.1), no entra en el ranking y no se combina con Crisis Express ni escenarios.
 - **Indicadores propios:** Gestión, Alianzas, Presupuesto, Integridad y Apoyo público.
 - **Cartas:** 4 temas por cargo, cada uno con 4 caminos: resolver con fondos propios, negociar, auditar o repartir cargos.
 - **Ascensos:** en las decisiones 6, 9, 12 y 15 de cada cargo aparece una carta de ascenso. Hay que cumplir mínimos (por ejemplo, para pasar de intendente: Gestión 55, Alianzas 45, Presupuesto 15, Integridad 45, Apoyo 50). Postularse sin cumplirlos cuesta apoyo y alianzas.
@@ -565,7 +566,7 @@ Usa **Better Auth** (`apps/api/src/auth.ts`, `apps/web/src/features/auth/`).
 - **Registro con email y contraseña** (mínimo 8 caracteres). No se verifica el email.
 - **"Continuar con Google"**, si está configurado en el servidor.
 - **Nombre de usuario:** de 3 a 24 caracteres, único sin importar mayúsculas, con chequeo en vivo de si está libre. No se pueden mezclar alfabetos, para evitar nombres que imiten a otros. Se puede cambiar desde el perfil.
-- **Jugar sin cuenta:** como invitado no podés guardar en el ranking, canjear códigos ni guardar la Conquista en la nube. Si después creás la cuenta, se pasan tus partidas recientes del clásico.
+- **Jugar sin cuenta:** como invitado no podés guardar en el ranking, canjear códigos ni guardar partidas en la cuenta. Si después creás la cuenta, se pasan tus partidas recientes del clásico.
 - **Perfil:** idioma, nombre, email, partidas jugadas, mejor puntaje, últimas partidas, canje de código, código de recuperación y cerrar sesión.
 - **Recuperar la contraseña** (`apps/api/src/routes/recovery.ts`): desde el perfil generás un **código de recuperación** (empieza con `REC-`) y lo guardás vos. Si te olvidás la contraseña, en el inicio de sesión tocás "¿Olvidaste tu contraseña?" y ponés el email, el código y una contraseña nueva de 12 a 128 caracteres.
   - Hay un solo código activo por cuenta: generar otro anula el anterior.
@@ -595,9 +596,9 @@ En el código siguen existiendo productos sueltos (Pack Presidentes, Pack Oposic
 ### 7.4 Analíticas
 
 - **PostHog** (`apps/web/src/lib/analytics.ts`), cargado solo si está configurado y con los datos personales enmascarados.
-- **Eventos que se registran:** inicio de partida (incluida la Conquista de un jugador), fin de partida, turno completado, crisis, sesión del Congreso, muestra del cartel de compra, clic para ir a la tienda, compartir y experimentos.
+- **Eventos que se registran:** inicio de partida (incluida la Conquista de un jugador), fin de partida, turno completado, crisis, sesión del Congreso, muestra del cartel de compra, clic para ir a la tienda, compra completada (al canjear un código en el perfil: solo qué se desbloqueó, sin el código), compartir y experimentos.
 - **Pruebas A/B:** dos, sobre el cartel de compra: el texto del botón y el momento en que aparece.
-- **Lo que no se registra:** las compras completadas y a qué cuenta pertenece cada jugador.
+- **Lo que no se registra:** las compras cuyo código todavía no se canjeó y a qué cuenta pertenece cada jugador.
 - No hay Sentry ni otro rastreador de errores.
 
 ### 7.5 Idiomas
@@ -657,11 +658,11 @@ Lo de esta lista se verificó en el código, salvo donde se aclara otra cosa.
 
 **Modo clásico**
 - Hay sistemas armados que no se usan en pantalla: las acciones de prensa y una negociación del Congreso vieja.
-- La partida en curso se guarda solo en el navegador, sin copia en la cuenta.
+- Hay una sola partida en curso por cuenta: clásico y carrera comparten el lugar.
 
 **Cuenta, tienda e idiomas**
 - No hay recuperación de contraseña por mail: solo con el código generado antes.
-- No se registran las compras completadas en las analíticas.
+- Las analíticas cuentan una compra recién cuando se canjea el código, y no la distinguen de un código regalado.
 
 **Plataformas**
 - **No hay registro de que algo se haya probado en un celular real.** Esto no se puede confirmar desde el código. Las notas de trabajo hablan de pruebas en navegador con pantalla de celular y en un emulador de Android.

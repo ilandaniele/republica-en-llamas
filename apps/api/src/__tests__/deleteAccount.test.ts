@@ -18,6 +18,7 @@ const OWNED_TABLES = [
   'run_tickets',
   'user_entitlements',
   'recovery_codes',
+  'classic_saves',
   'conquest_saves',
   'conquest_tickets',
   'conquest_runs',
@@ -84,11 +85,12 @@ async function addUser(id: string, password: string | null): Promise<void> {
   await run('insert into run_tickets (id, user_id, seed, created_at) values (?1, ?1, 1, ?2)', id, now);
   await run(`insert into user_entitlements (id, user_id, entitlement) values (?1, ?1, 'full_access')`, id);
   await run(`insert into recovery_codes (user_id, code_hash) values (?1, 'h')`, id);
-  await run(
-    `insert into conquest_saves (user_id, revision, save, updated_at) values (?1, 'r', '{}', ?2)`,
-    id,
-    now,
-  );
+  for (const table of ['classic_saves', 'conquest_saves'])
+    await run(
+      `insert into ${table} (user_id, revision, save, updated_at) values (?1, 'r', '{}', ?2)`,
+      id,
+      now,
+    );
   await run('insert into conquest_tickets (id, user_id, seed, created_at) values (?1, ?1, 1, ?2)', id, now);
   await run(
     `insert into conquest_runs (id, user_id, ticket_id, seed, home, war_mode, start_as, score, turns, status,

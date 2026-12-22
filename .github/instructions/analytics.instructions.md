@@ -15,7 +15,7 @@ trackTurnCompleted({ turn_number, event_category, choice_index })
 trackGameOver({ turns_survived, reason, score, difficulty, president })
 trackPaywallShown({ entitlement, trigger_point, ab_variant? })
 trackPurchaseStarted({ entitlement, price })
-trackPurchaseCompleted({ entitlement, price, platform })
+trackPurchaseCompleted({ entitlement, platform: 'code' })   // a redeemed code: never send the code
 trackShareClicked({ share_type })   // 'score' | 'game_over' | 'image'
 trackAdShown({ placement })
 trackAdRewarded({ placement })

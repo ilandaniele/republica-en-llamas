@@ -20,7 +20,7 @@ export const CAREER_ES: Record<string, string> = {
   'career.rules':
     'Después de cinco decisiones podés postularte al cargo siguiente. Si no cumplís los requisitos, seguí gestionando: hay nuevas oportunidades cada tres decisiones, hasta la decisión 15 de cada cargo.',
   'career.localOnly':
-    'Carrera con guardado local, sin ranking competitivo. No se combina con Crisis Express ni con escenarios históricos.',
+    'La carrera no entra al ranking competitivo. No se combina con Crisis Express ni con escenarios históricos.',
   'career.journey': 'Tu trayectoria',
   'career.turn': 'Decisión {{turn}} en el cargo',
   'career.total': 'Decisiones de carrera: {{turn}}',
@@ -68,7 +68,7 @@ export const CAREER_EN: Record<string, string> = {
   'career.rules':
     'After five decisions you can seek the next office. If you are not ready, keep governing: new opportunities arrive every three decisions, up to decision 15 in each office.',
   'career.localOnly':
-    'Career with local saves, outside competitive rankings. Cannot be combined with Crisis Express or historical scenarios.',
+    'The career does not enter the competitive ranking. It cannot be combined with Crisis Express or historical scenarios.',
   'career.journey': 'Your career',
   'career.turn': 'Decision {{turn}} in office',
   'career.total': 'Career decisions: {{turn}}',
