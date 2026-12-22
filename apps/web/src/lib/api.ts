@@ -33,7 +33,7 @@ export function apiDelete<T>(path: string): Promise<T> {
 export function apiSend<T>(
   path: string,
   body: unknown,
-  method: 'POST' | 'PATCH' | 'PUT' = 'POST',
+  method: 'POST' | 'PATCH' | 'PUT' | 'DELETE' = 'POST',
 ): Promise<T> {
   return request<T>(path, {
     method,
