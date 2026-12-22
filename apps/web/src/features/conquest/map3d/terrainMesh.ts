@@ -1,7 +1,7 @@
 import { BufferGeometry, Float32BufferAttribute, Vector3 } from 'three';
 import { pointInRing, signedArea } from '../map/rings.js';
 import type { Point, Ring } from '../map/rings.js';
-import { getTerrain, sampleElevation } from '../map/terrain.js';
+import { levelled } from './townGround.js';
 import { delaunay } from './delaunay.js';
 import { WORLD_SCALE, toWorld } from './world.js';
 
@@ -11,7 +11,22 @@ export const LAND_BASE = 0.03;
 const NORMAL_STEP = 1.5;
 
 export function terrainY(x: number, y: number): number {
-  return LAND_BASE + sampleElevation(getTerrain(), x, y) * VERTICAL_SCALE;
+  return LAND_BASE + levelled(x, y) * VERTICAL_SCALE;
+}
+
+/** Lattice spacing (map units) of the province surfaces: fine enough for the Andes, cheap on phones. */
+export const PROVINCE_SPACING = 5;
+
+/** Height of the drawn ground, which is flat between the points of its lattice and so cuts through small hills. */
+export function surfaceY(x: number, y: number): number {
+  const west = Math.floor(x / PROVINCE_SPACING) * PROVINCE_SPACING;
+  const north = Math.floor(y / PROVINCE_SPACING) * PROVINCE_SPACING;
+  const [east, south] = [west + PROVINCE_SPACING, north + PROVINCE_SPACING];
+  const [u, v] = [(x - west) / PROVINCE_SPACING, (y - north) / PROVINCE_SPACING];
+  return (
+    (terrainY(west, north) * (1 - u) + terrainY(east, north) * u) * (1 - v) +
+    (terrainY(west, south) * (1 - u) + terrainY(east, south) * u) * v
+  );
 }
 
 function terrainNormal(x: number, y: number): Vector3 {

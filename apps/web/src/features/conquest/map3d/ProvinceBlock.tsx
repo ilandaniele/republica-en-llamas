@@ -17,7 +17,7 @@ import { Crowd } from './Crowd.js';
 import { EventBeacon } from './EventBeacon.js';
 import { StreetScenes } from './StreetScenes.js';
 import { TOWN_NEAR, provinceSites } from './settlements.js';
-import { townHouses, townRadius } from './townLayout.js';
+import { provinceTownRadius } from './townPlan.js';
 import { SPOTLIGHT_COLORS } from '../map/eventSpotlight.js';
 import type { EventSpotlight } from '../map/eventSpotlight.js';
 import type { MapPiece } from './useMapTaps.js';
@@ -27,7 +27,6 @@ import type { MapResources } from './resources.js';
 const GOLD = '#f5d020';
 const OWN_OUTLINE = '#e8edf4';
 /** Room the Obelisco and its palaces take up, which is not a town. */
-const CAPITAL_RADIUS = 0.14;
 const MAX_FRAME_DELTA = 1 / 30;
 
 export interface ProvinceBlockProps {
@@ -156,7 +155,7 @@ export function ProvinceBlock(props: ProvinceBlockProps) {
       )}
       <StreetScenes
         province={province}
-        townRadius={id === CAPITAL ? CAPITAL_RADIUS : townRadius(townHouses(size))}
+        townRadius={provinceTownRadius(id, size)}
         reducedMotion={reducedMotion}
       />
       {spotlight && <EventBeacon spotlight={spotlight} position={anchor} reducedMotion={reducedMotion} />}

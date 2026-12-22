@@ -61,23 +61,22 @@ function Scene({
   models: MapModels;
   reducedMotion: boolean;
 }) {
-  const { geometry, material } = models;
   switch (scene) {
     case 'police':
-      return <Instances geometry={geometry.police_car} material={material} matrices={CARS} />;
+      return <Instances name="police_car" models={models} matrices={CARS} />;
     case 'protest':
-      return <Instances geometry={geometry.protest} material={material} matrices={CROWD} />;
+      return <Instances name="protest" models={models} matrices={CROWD} />;
     case 'pickets':
       return (
         <>
-          <Instances geometry={geometry.barricade} material={material} matrices={ROADBLOCK} />
+          <Instances name="barricade" models={models} matrices={ROADBLOCK} />
           <Fire flames={BURNING_TYRES} flameSize={0.55} puffs={12} rise={0.6} reducedMotion={reducedMotion} />
         </>
       );
     case 'turmoil':
       return (
         <>
-          <Instances geometry={geometry.barricade} material={material} matrices={BARRICADE} />
+          <Instances name="barricade" models={models} matrices={BARRICADE} />
           <Fire flames={BLAZE} flameSize={1} puffs={16} rise={1.05} reducedMotion={reducedMotion} />
         </>
       );

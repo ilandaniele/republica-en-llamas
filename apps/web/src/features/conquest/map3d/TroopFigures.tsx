@@ -26,6 +26,6 @@ export function TroopFigures({
   }, [units]);
   const material = force === 'foreign' ? models.forceMaterials.foreign : models.material;
   return squads.map(({ model, matrices }) => (
-    <Instances key={model} geometry={models.geometry[model]} material={material} matrices={matrices} />
+    <Instances key={model} name={model} models={models} material={material} matrices={matrices} />
   ));
 }

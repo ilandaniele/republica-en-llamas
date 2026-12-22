@@ -7,3 +7,8 @@ export const WORLD_SCALE = 0.02;
 export function toWorld(x: number, y: number): [number, number] {
   return [(x - CONQUEST_MAP.width / 2) * WORLD_SCALE, (y - CONQUEST_MAP.height / 2) * WORLD_SCALE];
 }
+
+/** The SVG point under a world x and z. */
+export function toMap(x: number, z: number): [number, number] {
+  return [x / WORLD_SCALE + CONQUEST_MAP.width / 2, z / WORLD_SCALE + CONQUEST_MAP.height / 2];
+}

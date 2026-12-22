@@ -107,7 +107,8 @@ def tree(x, y, height=0.02, z=0.0, colour=None, spread=1.0):
     colour = colour or sketch.rng.choice((LEAF, LEAF_LIGHT, LEAF_DARK))
     radius = height * 0.36 * spread
     rod(TRUNK, (x, y, z), (x, y, z + height * 0.5), height * 0.035, sides=4)
-    ball(colour, radius, (x, y, z + height * 0.64), (1, 1, 0.92), rough=0.12)
+    lathe(colour, [(radius * 0.45, z + height * 0.3), (radius, z + height * 0.55), (radius * 0.72, z + height * 0.84),
+                   (radius * 0.12, z + height)], x, y, 0, 6, SMOOTH, jitter=0.08)
     with detail():
         for i in range(3):
             angle = i * 2.2 + x * 300

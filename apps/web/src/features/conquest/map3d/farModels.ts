@@ -40,10 +40,16 @@ const PLAIN: Record<Exclude<FarShape, typeof MARK>, readonly [number, number, st
   blob: [0.13, 0.16, '#2c5a2c'],
   cone: [0.13, 0.24, '#1f4a35'],
 };
-const PLAIN_TALL: Partial<Record<MapModelName, number>> = { tower: 0.24, apartment: 0.15, keep: 0.17 };
+const PLAIN_TALL: Partial<Record<MapModelName, number>> = {
+  tower: 0.14,
+  apartment: 0.09,
+  street: 0.002,
+  plaza: 0.01,
+};
 
-/** Models of buildings include some garden, which their box leaves out. */
+/** Models of buildings include some garden, which their box leaves out; roads fill their tile. */
 const BUILDING_GIRTH = 0.8;
+const FULL_TILE: ReadonlySet<CrowdModel> = new Set(['street', 'plaza']);
 /** Windows, trim and leaves catch light on a real model; a plain shape needs it added. */
 const FAR_LIGHT: Record<Exclude<FarShape, typeof MARK>, number> = { box: 1.1, blob: 2.1, cone: 2.8 };
 
@@ -80,7 +86,7 @@ export function farModel(name: CrowdModel, models: MapModels | null): FarModel {
   geometry.computeBoundingBox();
   const { min, max } = geometry.boundingBox!;
   const size = max.clone().sub(min);
-  const girth = shape === 'box' ? BUILDING_GIRTH : 1;
+  const girth = shape === 'box' && !FULL_TILE.has(name) ? BUILDING_GIRTH : 1;
   const centre = new Vector3((min.x + max.x) / 2, min.y, (min.z + max.z) / 2);
   return {
     shape,

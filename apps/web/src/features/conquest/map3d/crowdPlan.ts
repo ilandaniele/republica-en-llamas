@@ -17,7 +17,7 @@ export interface CrowdProp {
   seen?: Seen;
 }
 
-/** Props that stand together: they switch between detailed and simple as one. */
+/** Props that stand together: they change their level of detail as one. */
 export interface CrowdSite {
   position: Vector3;
   props: readonly CrowdProp[];
@@ -44,9 +44,9 @@ interface Placed {
 interface PlannedSite {
   position: Vector3;
   zoom: boolean;
-  near: readonly Placed[];
-  far: readonly Placed[];
-  isNear: boolean;
+  /** The props as simple shapes, as light models and in full detail; shapes alone without models. */
+  levels: readonly (readonly Placed[])[];
+  level: number;
   /** Whether anything of it changes size with the camera distance. */
   varies: boolean;
   /** Camera distance it was last drawn for. */
@@ -58,8 +58,10 @@ export interface CrowdPlan {
   sites: PlannedSite[];
 }
 
-/** A site that is near stays so a little further out, so it does not blink at the edge. */
-const NEAR_HYSTERESIS = 1.08;
+/** From here on the smallest parts of a model are under a pixel. */
+export const FULL_DETAIL = 2.6;
+/** A site keeps its detail a little further out, so it does not blink at the edge. */
+const DETAIL_HYSTERESIS = 1.08;
 /** Relative change of distance worth drawing again. */
 const DISTANCE_STEP = 0.01;
 /** Room around a site's centre that counts as on screen, in world units. */
@@ -71,7 +73,7 @@ const PALEST = 0.55;
 /** Camera distances between which buildings turn pale. */
 const PALING = [8, 20] as const;
 
-/** One layer per model drawn in detail and one per simple shape, with every prop's place in both. */
+/** One layer per model and level of detail and one per simple shape, with every prop's place in each. */
 export function planCrowd(sites: readonly CrowdSite[], models: MapModels | null): CrowdPlan {
   const layers: CrowdLayer[] = [];
   const indexes = new Map<string, number>();
@@ -93,27 +95,39 @@ export function planCrowd(sites: readonly CrowdSite[], models: MapModels | null)
       pales: shape === 'box',
     };
   };
-  const near = (prop: CrowdProp): Placed => {
-    const { model, matrix, tint = WHITE, seen } = prop;
-    if (!models || model === MARK) return far(prop);
-    return {
-      layer: stand(model, models.geometry[model], models.material),
-      matrix,
-      color: tint,
-      seen,
-      pales: false,
+  const detailed =
+    (loaded: MapModels, detail: 'light' | 'geometry') =>
+    (prop: CrowdProp): Placed => {
+      const { model, matrix, tint = WHITE, seen } = prop;
+      if (model === MARK) return far(prop);
+      const geometry = loaded[detail][model];
+      return {
+        layer: stand(geometry.uuid, geometry, loaded.material),
+        matrix,
+        color: tint,
+        seen,
+        pales: false,
+      };
     };
-  };
   const planned = sites.map(({ position, zoom, props }) => ({
     position,
     zoom,
-    near: models ? props.map(near) : [],
-    far: props.map(far),
-    isNear: false,
+    levels: models
+      ? [props.map(far), props.map(detailed(models, 'light')), props.map(detailed(models, 'geometry'))]
+      : [props.map(far)],
+    level: 0,
     varies: zoom || props.some(({ seen }) => seen),
     distance: -1,
   }));
   return { layers, sites: planned };
+}
+
+/** How much detail a site on screen deserves at a distance. */
+function levelAt({ level, levels }: PlannedSite, distance: number, nearDistance: number): number {
+  const reaches = (wanted: number, limit: number) =>
+    levels.length > wanted && distance < limit * (level >= wanted ? DETAIL_HYSTERESIS : 1);
+  if (reaches(2, Math.min(FULL_DETAIL, nearDistance))) return 2;
+  return reaches(1, nearDistance) ? 1 : 0;
 }
 
 /** Picks each site's detail, if on screen, and size for the camera; false when nothing drawn would change. */
@@ -129,15 +143,12 @@ export function updateSites(
     const { x, y, z } = site.position;
     const distance = Math.hypot(camera.x - x, camera.y - y - lift, camera.z - z);
     bounds.center.set(x, y + lift, z);
-    const isNear =
-      site.near.length > 0 &&
-      distance < nearDistance * (site.isNear ? NEAR_HYSTERESIS : 1) &&
-      frustum.intersectsSphere(bounds);
+    const level = frustum.intersectsSphere(bounds) ? levelAt(site, distance, nearDistance) : 0;
     const isDrawn = site.distance >= 0;
     const isSameSize =
       isDrawn && (!site.varies || Math.abs(distance - site.distance) < DISTANCE_STEP * distance);
-    if (isNear === site.isNear && isSameSize) continue;
-    site.isNear = isNear;
+    if (level === site.level && isSameSize) continue;
+    site.level = level;
     site.distance = distance;
     changed = true;
   }
@@ -156,10 +167,10 @@ const color = new Color();
 /** Writes every prop into the layer it is drawn with now. */
 export function fillLayers({ sites }: CrowdPlan, meshes: readonly (InstancedMesh | null)[]) {
   for (const mesh of meshes) if (mesh) mesh.count = 0;
-  for (const { position, zoom, distance, isNear, near, far } of sites) {
+  for (const { position, zoom, distance, level, levels } of sites) {
     const scale = zoom ? zoomFactor(distance, BUILDING_FACTOR) : 1;
     const paleness = PALEST * MathUtils.smoothstep(distance, ...PALING);
-    for (const placed of isNear ? near : far) {
+    for (const placed of levels[level]!) {
       const left = placed.seen ? presence(placed.seen, distance) : 1;
       if (left === 0) continue;
       const mesh = meshes[placed.layer]!;

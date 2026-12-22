@@ -95,8 +95,9 @@ def flats(width, depth, floors, colour, storey=0.0076, columns=3, is_balconied=T
         windows(width, height, 0, -depth / 2, 0, FRONT, columns, floors, (0.72, 0.58))
         with detail():
             windows(width, height, 0, depth / 2, 0, BACK, columns, floors, (0.5, 0.45))
-        for turn, side in ((RIGHT, 1), (LEFT, -1)):
-            windows(depth, height, side * width / 2, 0, 0, turn, 2, floors, (0.26, 0.4))
+        with detail():
+            for turn, side in ((RIGHT, 1), (LEFT, -1)):
+                windows(depth, height, side * width / 2, 0, 0, turn, 2, floors, (0.26, 0.4))
         if is_balconied:
             balconies(width * 0.94, -depth / 2, 0, storey, floors)
         parapet(colour, width, depth, height)
@@ -134,7 +135,7 @@ def apartment():
 def flat_house(width, depth, colour, is_tall=True, trim=WHITE):
     """Modern house: white volumes, big panes, a terrace over the ground floor and a tank."""
     low, high = 0.0105, 0.0095
-    block(colour, width, depth, low, round_=0.0004)
+    block(colour, width, depth, low)
     windows(width * 0.62, low, -width * 0.14, -depth / 2, 0, FRONT, 2, 1, (0.86, 0.6))
     pane(DOOR, 0.0032, 0.0068, (width * 0.34, -depth / 2 - PROUD, 0.0038), sheen=0)
     windows(depth, low, width / 2, 0, 0, RIGHT, 2, 1, (0.5, 0.42))
@@ -142,7 +143,7 @@ def flat_house(width, depth, colour, is_tall=True, trim=WHITE):
     parapet(trim, width, depth, low)
     if is_tall:
         with at(-width * 0.12, depth * 0.12, low):
-            block(trim, width * 0.68, depth * 0.66, high, round_=0.0004)
+            block(trim, width * 0.68, depth * 0.66, high)
             all_around(width * 0.68, depth * 0.66, high, columns=(1, 1), fill=(0.72, 0.5))
             parapet(trim, width * 0.68, depth * 0.66, high)
             water_tank(width * 0.16, depth * 0.14, high)
@@ -478,7 +479,7 @@ def horseman(z):
 def street():
     """The roadway around one block, with lane marks, crossings and a few cars; blocks sit on it side by side."""
     size = 0.104
-    block(ASPHALT, size, size, 0.014, z=-0.0135, jitter=0.01)
+    block(ASPHALT, size, size, 0.06, z=-0.0595, jitter=0.01)
     middle = size / 2
     with detail():
         for i in range(6):

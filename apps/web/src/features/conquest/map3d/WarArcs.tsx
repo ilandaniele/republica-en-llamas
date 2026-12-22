@@ -6,8 +6,10 @@ import { ARROW_COLORS } from '../map/mapIds.js';
 import type { WarArrow } from '../map/warMarks.js';
 import { COLUMNS } from './garrison.js';
 import { SELECTED_LIFT, anchor3d } from './geometry.js';
+import { Model } from './Model.js';
 import { useMapModels } from './models.js';
 import { useDisposable } from './resources.js';
+import { zoomFactor } from './zoomScale.js';
 
 const SEGMENTS = 32;
 const RADIAL = 6;
@@ -16,7 +18,7 @@ const ENDPOINT_INSET = 0.14;
 const UP = new Vector3(0, 1, 0);
 const MARCH_SECONDS = 6;
 const MARCH_LIFT = 0.01;
-const MARCH_SCALE = 1.2;
+const MARCH_SCALE = 1.35;
 /** How far behind the one in front each part of the column goes along the route (0–1). */
 const COLUMN_GAP = 0.045;
 /** Routes bend sideways like a road instead of flying over the provinces. */
@@ -65,7 +67,7 @@ function Arc({ arrow, fromHeight, toHeight, reducedMotion }: ArcProps) {
     invalidate();
   }, [geometry, reducedMotion, invalidate]);
 
-  useFrame((_, delta) => {
+  useFrame(({ camera }, delta) => {
     if (progress.current >= 1 && marchers.current.length) {
       march.current = (march.current + delta / MARCH_SECONDS) % 1;
       marchers.current.forEach((unit, index) => {
@@ -74,6 +76,7 @@ function Arc({ arrow, fromHeight, toHeight, reducedMotion }: ArcProps) {
         unit.visible = t > 0;
         if (t <= 0) return;
         curve.getPoint(t, unit.position);
+        unit.scale.setScalar(MARCH_SCALE * zoomFactor(camera.position.distanceTo(unit.position), 1));
         curve.getPoint(Math.min(1, t + 0.01), ahead);
         ahead.y = unit.position.y;
         unit.lookAt(ahead);
@@ -106,13 +109,8 @@ function Arc({ arrow, fromHeight, toHeight, reducedMotion }: ArcProps) {
       {!reducedMotion &&
         models &&
         COLUMNS[arrow.unit ?? 'army'].map((model, index) => (
-          <group
-            key={index}
-            ref={(group) => void (marchers.current[index] = group)}
-            visible={false}
-            scale={MARCH_SCALE}
-          >
-            <mesh geometry={models.geometry[model]} material={models.material} rotation={[0, Math.PI, 0]} />
+          <group key={index} ref={(group) => void (marchers.current[index] = group)} visible={false}>
+            <Model name={model} models={models} />
             {index === 0 && (
               <mesh position={[0, 0.11, 0]}>
                 <planeGeometry args={[0.06, 0.036]} />

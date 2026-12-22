@@ -3,12 +3,13 @@ import { useFrame } from '@react-three/fiber';
 import { BoxGeometry, ConeGeometry, MeshStandardMaterial } from 'three';
 import type { Group } from 'three';
 import { harborSpots } from './campaign.js';
+import { Model } from './Model.js';
 import { useMapModels } from './models.js';
 import { ZoomGroup } from './ZoomGroup.js';
 import { BUILDING_FACTOR } from './zoomScale.js';
 import { useDisposable } from './resources.js';
 
-const SHIP_SCALE = 1.3;
+const SHIP_SCALE = 0.95;
 const CRANE_SCALE = 1;
 const BOB_HEIGHT = 0.006;
 const ROLL = 0.05;
@@ -46,12 +47,7 @@ export function Harbors({ reducedMotion }: { reducedMotion: boolean }) {
           <ZoomGroup position={position} rotation={[0, heading, 0]} base={SHIP_SCALE} max={BUILDING_FACTOR}>
             <group ref={(ship) => void (ships.current[index] = ship)}>
               {models ? (
-                <mesh
-                  geometry={models.geometry.ship}
-                  material={models.material}
-                  scale={0.75}
-                  raycast={() => null}
-                />
+                <Model name="ship" models={models} />
               ) : (
                 <>
                   <mesh geometry={hull} material={wood} raycast={() => null} />
@@ -67,7 +63,7 @@ export function Harbors({ reducedMotion }: { reducedMotion: boolean }) {
               base={CRANE_SCALE}
               max={BUILDING_FACTOR}
             >
-              <mesh geometry={models.geometry.crane} material={models.material} raycast={() => null} />
+              <Model name="crane" models={models} />
             </ZoomGroup>
           )}
         </group>

@@ -12,38 +12,10 @@ import {
   sampleElevation,
 } from '../map/terrain.js';
 import { tropical, tropicalHumidity } from '../map/tropics.js';
-import { ARGENTINE_CITIES, NEIGHBOUR_CITIES } from './cityData.js';
+import { ARGENTINE_CITIES, CAPITAL_CITIES, NEIGHBOUR_CITIES } from './cityData.js';
 import type { CityData } from './cityData.js';
 import { terrainY } from './terrainMesh.js';
 import { toWorld } from './world.js';
-
-/** Provincial capitals (lon, lat); CABA keeps its Obelisco instead of a town. */
-const CAPITAL_CITIES: Record<string, Point> = {
-  '02': [-58.38, -34.6],
-  '06': [-57.95, -34.92],
-  '10': [-65.78, -28.47],
-  '14': [-64.18, -31.42],
-  '18': [-58.83, -27.47],
-  '22': [-59.2, -27.3],
-  '26': [-65.1, -43.3],
-  '30': [-60.52, -31.73],
-  '34': [-58.18, -26.18],
-  '38': [-65.3, -24.19],
-  '42': [-64.29, -36.62],
-  '46': [-66.85, -29.41],
-  '50': [-68.83, -32.89],
-  '54': [-55.9, -27.37],
-  '58': [-68.06, -38.95],
-  '62': [-63.0, -40.81],
-  '66': [-65.41, -24.78],
-  '70': [-68.54, -31.54],
-  '74': [-66.34, -33.3],
-  '78': [-69.6, -51.6],
-  '82': [-60.7, -31.63],
-  '86': [-64.26, -27.79],
-  '90': [-65.22, -26.82],
-  '94': [-68.3, -54.8],
-};
 
 /** Names of the provincial capitals, shown under each town. */
 export const CAPITAL_NAMES: Record<string, string> = {
@@ -164,8 +136,11 @@ const PORTS: readonly Point[] = [
   [-69.2, -51.62],
   [-68.3, -54.8],
 ];
-/** Pampas windmills and oil fields (lon, lat): Vaca Muerta, Catriel, Malargüe and the San Jorge gulf. */
-export type LandmarkModel = 'windmill' | 'oil_pump' | 'wind_turbine' | 'silo';
+/**
+ * What each region lives on (lon, lat): Pampas windmills and silos, oil in Vaca Muerta, Catriel, Malargüe and the
+ * San Jorge gulf, vineyards from Cafayate to San Rafael, and the dams of El Chocón and Yacyretá.
+ */
+export type LandmarkModel = 'windmill' | 'oil_pump' | 'wind_turbine' | 'silo' | 'vineyard' | 'dam';
 
 const LANDMARKS: readonly { model: LandmarkModel; at: Point }[] = [
   { model: 'windmill', at: [-61.2, -35.2] },
@@ -194,6 +169,13 @@ const LANDMARKS: readonly { model: LandmarkModel; at: Point }[] = [
   { model: 'silo', at: [-62.0, -33.7] },
   { model: 'silo', at: [-61.6, -31.4] },
   { model: 'silo', at: [-63.2, -35.6] },
+  { model: 'vineyard', at: [-68.45, -33.3] },
+  { model: 'vineyard', at: [-68.1, -33.75] },
+  { model: 'vineyard', at: [-68.1, -31.9] },
+  { model: 'vineyard', at: [-67.75, -34.75] },
+  { model: 'vineyard', at: [-65.95, -26.1] },
+  { model: 'dam', at: [-68.75, -39.3] },
+  { model: 'dam', at: [-56.75, -27.55] },
 ];
 
 /** World positions of rural landmarks, on the terrain, each turned a little differently. */
@@ -208,6 +190,22 @@ export function landmarkSpots(): {
     const [wx, wz] = toWorld(x, y);
     return { model, point: [x, y], position: new Vector3(wx, terrainY(x, y), wz), turn: index * 1.7 };
   });
+}
+
+/** Places along the roads, as shares of the way from one capital to the next, where a vehicle drives. */
+const TRAFFIC = [0.3, 0.52, 0.71] as const;
+
+/** Points on the roads with the way they lead, for the vehicles that travel them. */
+export function trafficSpots(): { position: Vector3; turn: number }[] {
+  return roadPaths().flatMap(([from, to], road) =>
+    TRAFFIC.map((share, index) => {
+      const [x, y] = [from![0] + (to![0] - from![0]) * share, from![1] + (to![1] - from![1]) * share];
+      const [wx, wz] = toWorld(x, y);
+      const heading = Math.atan2(to![0] - from![0], to![1] - from![1]);
+      const turn = (road + index) % 2 ? heading : heading + Math.PI;
+      return { position: new Vector3(wx, terrainY(x, y), wz), turn };
+    }),
+  );
 }
 
 const PORT_SEARCH_RADIUS = 24;

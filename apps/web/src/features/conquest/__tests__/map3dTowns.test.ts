@@ -1,0 +1,78 @@
+import { BufferAttribute, BufferGeometry, Vector3 } from 'three';
+import type { Matrix4 } from 'three';
+import { describe, expect, it } from 'vitest';
+import { CAPITAL } from '@republica/game-engine';
+import { getTerrain, landAt } from '../map/terrain.js';
+import { trafficSpots } from '../map3d/campaign.js';
+import { MODEL_NAMES, lightGeometry } from '../map3d/models.js';
+import { provinceRegion } from '../map3d/regions.js';
+import { BLOCK } from '../map3d/townLayout.js';
+import { provinceTown, townBase } from '../map3d/townPlan.js';
+import { toMap } from '../map3d/world.js';
+import { MIN_FACTOR } from '../map3d/zoomScale.js';
+
+const spot = (matrix: Matrix4) => new Vector3().setFromMatrixPosition(matrix);
+const town = (id: string, size: number) => provinceTown(id, size, provinceRegion(id));
+
+describe('3D towns', () => {
+  it('lay out one building per block, each on its own street tile', () => {
+    for (const [id, size] of [
+      ['14', 0.5],
+      ['94', 0.05],
+      [CAPITAL, 0.4],
+    ] as const) {
+      const { pieces, streets } = town(id, size);
+      expect(streets).toHaveLength(pieces.length);
+      const cells = pieces.map(({ matrix }) => {
+        const { x, z } = spot(matrix).divideScalar(BLOCK);
+        return `${Math.round(x)},${Math.round(z)}`;
+      });
+      expect(new Set(cells).size).toBe(cells.length);
+    }
+  });
+
+  it('grow with the province and seat its government at the centre', () => {
+    expect(town('14', 0.8).pieces.length).toBeGreaterThan(town('14', 0.1).pieces.length);
+    expect(town('14', 0.5).pieces[0]!.model).toBe('statehouse');
+    expect(spot(town('14', 0.5).pieces[0]!.matrix).setY(0).length()).toBe(0);
+  });
+
+  it('keep Buenos Aires out of the river and off the avenue of its monuments', () => {
+    const base = townBase(CAPITAL);
+    const blocks = town(CAPITAL, 0.4).pieces.map(({ matrix }) => spot(matrix));
+    expect(blocks.length).toBeGreaterThan(15);
+    for (const { x, z } of blocks) {
+      const [mapX, mapY] = toMap(base.x + x * MIN_FACTOR, base.z + z * MIN_FACTOR);
+      expect(landAt(getTerrain(), mapX, mapY)).not.toBe(0);
+      if (Math.abs(x) < BLOCK * 2.4) expect(Math.abs(z)).toBeGreaterThan(BLOCK / 2);
+    }
+  });
+
+  it('send traffic along the roads, always over land', () => {
+    const spots = trafficSpots();
+    expect(spots.length).toBeGreaterThan(10);
+    for (const { position } of spots)
+      expect(landAt(getTerrain(), ...toMap(position.x, position.z))).not.toBe(0);
+  });
+});
+
+describe('Blender models', () => {
+  it('are all on disk, with none left over', () => {
+    const files = Object.keys(import.meta.glob('../../../../public/models/*.glb', { query: '?url' }));
+    expect(files.map((file) => file.split('/').at(-1)!.replace('.glb', '')).sort()).toEqual(
+      [...MODEL_NAMES].sort(),
+    );
+  });
+
+  it('have a light version that shares their vertices', () => {
+    const full = new BufferGeometry();
+    full.setAttribute('position', new BufferAttribute(new Float32Array(18), 3));
+    full.setIndex([0, 1, 2, 3, 4, 5]);
+    expect(lightGeometry(full)).toBe(full);
+    full.userData.core = 3;
+    const light = lightGeometry(full);
+    expect(light.drawRange.count).toBe(3);
+    expect(light.attributes.position).toBe(full.attributes.position);
+    expect(light.index).toBe(full.index);
+  });
+});

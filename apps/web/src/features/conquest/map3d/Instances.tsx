@@ -1,22 +1,30 @@
 import { useLayoutEffect, useRef } from 'react';
-import { useThree } from '@react-three/fiber';
-import type { BufferGeometry, Color, InstancedMesh, Material, Matrix4 } from 'three';
+import { useFrame, useThree } from '@react-three/fiber';
+import type { Color, InstancedMesh, Material, Matrix4 } from 'three';
+import { detailFor } from './modelDetail.js';
+import type { MapModelName, MapModels } from './models.js';
 
 /** One draw call for every copy of a model; nothing at all for an empty list. */
 export function Instances({
-  geometry,
-  material,
+  name,
+  models,
+  material = models.material,
   matrices,
   tints,
 }: {
-  geometry: BufferGeometry;
-  material: Material;
+  name: MapModelName;
+  models: MapModels;
+  material?: Material;
   matrices: readonly Matrix4[];
   /** Colours multiplied into the model's own, dealt out in turn. */
   tints?: readonly Color[];
 }) {
   const mesh = useRef<InstancedMesh>(null);
   const invalidate = useThree((state) => state.invalidate);
+  const geometry = models.light[name];
+  useFrame(({ camera }) => {
+    if (mesh.current) mesh.current.geometry = detailFor(mesh.current, camera, models, name);
+  });
 
   useLayoutEffect(() => {
     if (!mesh.current) return;

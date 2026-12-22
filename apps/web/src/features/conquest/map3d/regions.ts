@@ -26,16 +26,21 @@ export function regionAt([lon, lat]: Point): Region {
 export const regionOfPoint = (point: Point) => regionAt(unproject(...point));
 export const provinceRegion = (id: string) => regionOfPoint(cityPoint(id));
 
-/** The homes that fill a town of each region, next to its modern houses and apartment blocks. */
+/** The blocks of homes that fill a town of each region, next to its modern houses and apartment blocks. */
 export const TOWN_HOME = {
   pampa: 'chalet',
+  northwest: 'adobe_block',
+  northeast: 'timber_block',
+  patagonia: 'cabin_block',
+} as const satisfies Record<Region, MapModelName>;
+
+/** What stands alone in the open country of each region. */
+export const RURAL_HOME = {
+  pampa: 'estancia',
   northwest: 'rancho',
   northeast: 'stilt_house',
   patagonia: 'cabin',
 } as const satisfies Record<Region, MapModelName>;
-
-/** What stands alone in the open country of each region. */
-export const RURAL_HOME = { ...TOWN_HOME, pampa: 'estancia' } as const satisfies Record<Region, MapModelName>;
 
 const RURAL_SPACING = 20;
 /** Share of the country cells left empty, so homesteads never read as a grid. */

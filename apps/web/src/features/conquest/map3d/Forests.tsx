@@ -9,11 +9,11 @@ import { terrainY } from './terrainMesh.js';
 import { toWorld } from './world.js';
 
 /** Trees at the same reduced scale as the towns so a forest reads as a forest, not a few giants. */
-const TREE_SCALE = 0.55;
+const TREE_SCALE = 0.45;
 /** South of this latitude the woods are Andean-Patagonian conifers; north of it, broadleaf forest. */
 const CONIFER_LATITUDE = -38;
 /** Woods are most of the map's triangles: only the ones right by the camera get their real shape. */
-const TREE_NEAR = 6;
+const TREE_NEAR = 5;
 const SHADES = [0.8, 0.85, 0.9, 0.95, 1].map((light) => new Color(light, light, light));
 
 function treeSites(): CrowdSite[] {

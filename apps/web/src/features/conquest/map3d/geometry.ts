@@ -4,7 +4,7 @@ import { CAPITAL } from '@republica/game-engine';
 import type { ConquestState } from '@republica/game-engine';
 import { MAP_PROVINCES } from '../palette.js';
 import { parseRings } from '../map/rings.js';
-import { drape, terrainGeometry, terrainY } from './terrainMesh.js';
+import { PROVINCE_SPACING, drape, terrainGeometry, terrainY } from './terrainMesh.js';
 import { toWorld } from './world.js';
 
 export { parseRings } from '../map/rings.js';
@@ -15,8 +15,6 @@ export const BADGE_HEIGHT = 0.42;
 /** A click that moved further than this was a drag of the map. */
 export const CLICK_SLOP_PX = 6;
 
-/** Lattice spacing (map units) of the province surfaces: fine enough for the Andes, cheap on phones. */
-const PROVINCE_SPACING = 5;
 /** Province cliffs reach below the sea so lifted provinces and coasts never show a gap. */
 const PROVINCE_BOTTOM = -0.08;
 const OUTLINE_OFFSET = 0.014;

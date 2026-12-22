@@ -16,8 +16,8 @@ import { ZoomGroup } from './ZoomGroup.js';
 /** Plain pawns stand in until the models load, up to six; the badge carries the exact count. */
 const MAX_PAWNS = 6;
 const PAWN_RING = 0.11;
-const POLE_HEIGHT = 0.3;
-const FLAG = [0.12, 0.075] as const;
+const POLE_HEIGHT = 0.22;
+const FLAG = [0.09, 0.056] as const;
 /** Armies shrink with the cities, but stay bigger than them so each type reads from afar. */
 const TROOP_SCALE = 1.35;
 
@@ -88,7 +88,7 @@ export function TroopMarkers({
           <Pawns province={province} resources={resources} />
         )}
         <mesh position={[0, POLE_HEIGHT / 2, 0]} material={resources.pawnMaterials[province.force]}>
-          <cylinderGeometry args={[0.006, 0.006, POLE_HEIGHT, 5]} />
+          <cylinderGeometry args={[0.0022, 0.0028, POLE_HEIGHT, 6]} />
         </mesh>
         <mesh position={[FLAG[0] / 2, POLE_HEIGHT - FLAG[1] / 2, 0]}>
           <planeGeometry args={FLAG} />

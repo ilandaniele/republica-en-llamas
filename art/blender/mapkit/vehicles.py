@@ -195,4 +195,14 @@ def barricade():
                 (0.2, 0.1, angle), jitter=0.12)
 
 
-MODELS = (tank, apc, police_car, gendarme, barricade)
+def grain_truck():
+    """The truck that carries the harvest to the ports."""
+    truck(0, 0, length=0.07)
+
+
+def coach():
+    """Long-distance coach."""
+    bus(0, 0, colour=BLUE, length=0.052)
+
+
+MODELS = (tank, apc, police_car, gendarme, barricade, grain_truck, coach)

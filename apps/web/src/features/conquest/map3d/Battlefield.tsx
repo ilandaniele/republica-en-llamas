@@ -3,6 +3,7 @@ import { useFrame } from '@react-three/fiber';
 import { BoxGeometry, IcosahedronGeometry, MeshBasicMaterial, MeshStandardMaterial } from 'three';
 import type { Group, Mesh } from 'three';
 import { cityAnchor } from './campaign.js';
+import { Model } from './Model.js';
 import { useMapModels } from './models.js';
 import { useDisposable } from './resources.js';
 
@@ -84,14 +85,7 @@ export function Battlefield({
         })}
       </group>
       {models && (
-        <mesh
-          geometry={models.geometry.tank}
-          material={models.material}
-          position={[0.07, 0, -0.05]}
-          rotation={[0, 0.8, 0]}
-          scale={1.8}
-          raycast={() => null}
-        />
+        <Model name="tank" models={models} position={[0.07, 0, -0.05]} rotation={[0, 0.8, 0]} scale={1.8} />
       )}
       <mesh
         ref={flash}

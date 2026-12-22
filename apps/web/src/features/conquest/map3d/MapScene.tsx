@@ -21,6 +21,7 @@ import { PlaceLabels } from './PlaceLabels.js';
 import { ProvinceBlock } from './ProvinceBlock.js';
 import { Cities } from './Cities.js';
 import { Roads } from './Roads.js';
+import { Traffic } from './Traffic.js';
 import { loadSatellite } from './relief.js';
 import { useMapResources } from './resources.js';
 import { SEA_DEEP, Sea } from './Sea.js';
@@ -82,10 +83,13 @@ export function MapScene({
       <fog attach="fog" args={[SEA_DEEP, 34, 90]} />
       <hemisphereLight args={['#dce6f5', '#1b2433', 0.95]} />
       <directionalLight position={[-7, 11, -6]} intensity={2.3} color="#fff0db" />
+      {/* The sun stands in the north, so the walls the player looks at need the light of the open sky. */}
+      <directionalLight position={[5, 4, 10]} intensity={0.9} color="#cfe0f5" />
       <Landscape relief={resources.relief} />
       <Cities />
       <Forests />
       <Roads />
+      <Traffic />
       <Harbors reducedMotion={reducedMotion} />
       <Landmarks reducedMotion={reducedMotion} />
       <OrbitControls
