@@ -6,10 +6,10 @@ import { pressStatKey } from './pressStatKey.js';
 const formatDelta = (delta: number) =>
   formatNumber(delta, { maximumFractionDigits: 1, signDisplay: 'exceptZero' });
 
-function PressEffect({ isGood, text }: { isGood: boolean; text: string }) {
+function PressEffect({ delta, isGood, text }: { delta: number; isGood: boolean; text: string }) {
   return (
     <span className={`tabular-nums ${isGood ? 'text-green-400' : 'text-crimson-300'}`}>
-      <span aria-hidden="true">{isGood ? '▲' : '▼'} </span>
+      <span aria-hidden="true">{delta > 0 ? '▲' : '▼'} </span>
       {text}
     </span>
   );
@@ -20,7 +20,12 @@ export function PressChanges({ changes }: { changes: PressChange[] }) {
   return (
     <span className="flex flex-wrap gap-x-3 gap-y-1">
       {changes.map(({ stat, delta, isGood }) => (
-        <PressEffect key={stat} isGood={isGood} text={`${t(pressStatKey(stat))} ${formatDelta(delta)}`} />
+        <PressEffect
+          key={stat}
+          delta={delta}
+          isGood={isGood}
+          text={`${t(pressStatKey(stat))} ${formatDelta(delta)}`}
+        />
       ))}
     </span>
   );
@@ -31,6 +36,7 @@ export function PressAftermathLine({ aftermath, stat }: { aftermath: PressAfterm
   const { popularityPerTurn, turns } = aftermath;
   return (
     <PressEffect
+      delta={popularityPerTurn}
       isGood={popularityPerTurn > 0}
       text={t('press.aftermath', {
         stat: t(pressStatKey(stat)),

@@ -25,7 +25,7 @@ function DeltaLine({ label, delta, line }: { label: string; delta: number; line:
   const good = line.lowerIsBetter ? delta < 0 : delta > 0;
   return (
     <p className={good ? 'text-green-400' : 'text-crimson-400'}>
-      {good ? '▲' : '▼'} {label} {delta > 0 ? '+' : '-'}
+      {delta > 0 ? '▲' : '▼'} {label} {delta > 0 ? '+' : '-'}
       {Math.abs(delta)}
       {line.unit ?? ''}
     </p>

@@ -11,7 +11,7 @@ export function EraPicker({ onChoose }: { onChoose: (era: ScenarioId) => void })
   const { hasEntitlement } = useEntitlements();
   return (
     <div className="home-eras">
-      {ERAS.map((id, index) => {
+      {ERAS.map((id) => {
         const era = HISTORICAL_SCENARIOS[id];
         return (
           <ScenarioCard
@@ -21,7 +21,6 @@ export function EraPicker({ onChoose }: { onChoose: (era: ScenarioId) => void })
             period={t(era.periodKey)}
             description={t(era.descriptionKey)}
             locked={!hasEntitlement(era.entitlementRequired)}
-            index={index}
             onClick={() => onChoose(id)}
           />
         );
