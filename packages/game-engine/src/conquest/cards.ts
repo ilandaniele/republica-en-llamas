@@ -1,6 +1,6 @@
 import { clamp } from '../utils.js';
 import { withProvince } from './support.js';
-import type { ConquestEventChoice, ConquestState, PendingConquestEvent } from './types.js';
+import type { ConquestEventChoice, ConquestPath, ConquestState, PendingConquestEvent } from './types.js';
 
 export interface ConquestCard {
   id: string;
@@ -28,6 +28,9 @@ export function stateProvinces(
     .filter((p) => p.force === 'state' && filter(p.unrest, p.id))
     .map((p) => p.id);
 }
+
+export const inTrade = ({ player }: ConquestState, trades: readonly ConquestPath[], minRank = 0) =>
+  trades.includes(player.path) && player.rank >= minRank;
 
 export function raiseUnrest(amount: number): NonNullable<ConquestCard['onDraw']> {
   return (state, province) => [

@@ -178,6 +178,12 @@ export const CONQUEST_TRADES: readonly ConquestTrade[] = [
   'police',
   'spy',
   'criminal',
+  'doctor',
+  'teacher',
+  'union',
+  'journalist',
+  'athlete',
+  'influencer',
 ];
 
 export const MAX_PATH_RANK = 5;

@@ -267,9 +267,10 @@ describe('conquest events', () => {
 describe('conquest war mode', () => {
   const president = () => withPlayer(newGame({ warMode: true }), { party: 'pj', office: 'presidente' });
 
-  it('keeps troop actions off without war mode or office', () => {
+  it('keeps troop actions off without war or command', () => {
     const peaceful = withPlayer(newGame(), { party: 'pj', office: 'presidente' });
-    expect(conquestActionError(peaceful, { type: 'train_troops', province: HOME })).toBe('war_disabled');
+    expect(conquestActionError(peaceful, { type: 'develop_supplies' })).toBe('war_disabled');
+    expect(conquestActionError(newGame(), { type: 'train_troops', province: HOME })).toBe('not_commanded');
     const civilian = newGame({ warMode: true });
     expect(commandedProvinces(civilian)).toEqual([]);
     const governor = withPlayer(civilian, { party: 'pj', office: 'gobernador' });

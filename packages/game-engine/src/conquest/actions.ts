@@ -1,26 +1,24 @@
 import { clamp } from '../utils.js';
-import {
-  COSTS,
-  OFFICE_LADDER,
-  SECURITY_HIRE_GAIN,
-  SUPPLIES_PER_DEVELOPMENT,
-  TROOPS_PER_TRAINING,
-} from './constants.js';
+import { COSTS, OFFICE_LADDER, SECURITY_HIRE_GAIN, SUPPLIES_PER_DEVELOPMENT } from './constants.js';
 import { defaultMarch, defaultRecruit } from './command.js';
 import { applyPublicDuty } from './duty.js';
 import { nextOffice } from './elections.js';
 import { resolveConquestEvent } from './events.js';
 import { realIncome } from './economy.js';
-import { recruit } from './forces.js';
+import { changeTrade, recordRank } from './life.js';
 import { applyNationalAction } from './national.js';
 import { applyInvest, applySpyOn, applyWork } from './paths.js';
 import { allianceCost, signPact } from './politics/pacts.js';
 import { openOwnParty } from './politics/party.js';
 import { castVote } from './politics/vote.js';
-import { resolvePresidentialDecision } from './presidency.js';
+import { renewPresidentialCard, resolvePresidentialDecision } from './presidency.js';
 import { conquestActionError } from './rules.js';
+import { applySignature } from './signatures.js';
 import { rollBetween, shiftSupport, stepRng, withProvince } from './support.js';
-import { advanceTroops, commandedProvinces, declareCivilWar, settleResistance } from './war.js';
+import { applyTraining } from './training.js';
+import { startCivilWar } from './rising.js';
+import { disbandCells, organizeCell } from './uprising.js';
+import { advanceTroops, commandedProvinces, settleResistance } from './war.js';
 import type { ConquestAction, ConquestPlayer, ConquestState } from './types.js';
 
 function updatePlayer(state: ConquestState, update: Partial<ConquestPlayer>): ConquestState {
@@ -43,13 +41,15 @@ function boostSupport(state: ConquestState, province: string, min: number, max: 
 function applyPathAction(state: ConquestState, action: ConquestAction): ConquestState {
   switch (action.type) {
     case 'choose_path':
-      return updatePlayer(state, { path: action.path, rank: 0 });
+      return changeTrade(state, action.path);
     case 'work':
       return applyWork(state);
     case 'invest':
       return applyInvest(state, action.province);
     case 'spy_on':
       return applySpyOn(state, action.province);
+    case 'signature':
+      return applySignature(state, action.province);
     case 'public_duty':
       return applyPublicDuty(state, action.province);
     default:
@@ -107,10 +107,7 @@ function applyWarAction(state: ConquestState, action: ConquestAction): ConquestS
   switch (action.type) {
     case 'train_troops': {
       const unit = action.unit ?? defaultRecruit(state, action.province)!;
-      return updatePlayer(
-        withProvince(state, action.province, (p) => recruit(p, TROOPS_PER_TRAINING, unit)),
-        { funds: player.funds - COSTS.train },
-      );
+      return applyTraining(state, action.province, unit);
     }
     case 'develop_supplies': {
       const calmed = commandedProvinces(state).reduce(
@@ -131,7 +128,11 @@ function applyWarAction(state: ConquestState, action: ConquestAction): ConquestS
         action.unit ?? defaultMarch(state, action.from),
       );
     case 'civil_war':
-      return declareCivilWar(state);
+      return startCivilWar(state);
+    case 'organize_cell':
+      return organizeCell(state);
+    case 'disband_cells':
+      return disbandCells(state);
     default:
       return applyCareerAction(state, action);
   }
@@ -143,9 +144,11 @@ function applyWarAction(state: ConquestState, action: ConquestAction): ConquestS
  */
 export function applyConquestAction(state: ConquestState, action: ConquestAction): ConquestState {
   if (conquestActionError(state, action)) return state;
-  if (action.type === 'resolve_event') return resolveConquestEvent(state, action.choice);
+  if (action.type === 'resolve_event')
+    return renewPresidentialCard(resolveConquestEvent(state, action.choice));
   if (action.type === 'presidential_decision') return resolvePresidentialDecision(state, action.decision);
   if (action.type === 'cast_vote') return castVote(state, action.ballot);
   const next = applyWarAction(state, action);
-  return settleResistance({ ...next, actionPoints: next.actionPoints - 1 });
+  const spent = recordRank({ ...next, actionPoints: next.actionPoints - 1 });
+  return renewPresidentialCard(settleResistance(spent));
 }

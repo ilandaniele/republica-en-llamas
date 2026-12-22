@@ -1,0 +1,136 @@
+import { raiseUnrest } from './cards.js';
+import type { ConquestCard } from './cards.js';
+import { nationalEconomy } from './economy.js';
+import { conquestYear } from './scenarios.js';
+import type { ConquestState } from './types.js';
+
+export type ConquestEra = 'junta' | 'hyperinflation' | 'crisis2001' | 'today';
+
+const HYPERINFLATION = 100;
+const LAST_JUNTA_YEAR = 1983;
+const TODAY = 2023;
+
+const yearIn = (state: ConquestState, from: number, to: number) => {
+  const year = conquestYear(state);
+  return year !== null && year >= from && year <= to;
+};
+
+/** When each era is lived. A free career has no calendar: it happens today. */
+const ERAS: Record<ConquestEra, { isNow: (state: ConquestState) => boolean; weight: number }> = {
+  junta: { isNow: (state) => yearIn(state, 0, LAST_JUNTA_YEAR) && !!state.customParties, weight: 3 },
+  hyperinflation: {
+    isNow: (state) => (nationalEconomy(state)?.inflation ?? 0) >= HYPERINFLATION,
+    weight: 1.2,
+  },
+  crisis2001: { isNow: (state) => yearIn(state, 2001, 2002), weight: 2 },
+  today: { isNow: (state) => !state.scenarioId || yearIn(state, TODAY, Infinity), weight: 0.6 },
+};
+
+/** Cards of one era, dealt at home. Online matches keep the shared deck. */
+function cardsOf(
+  era: ConquestEra,
+  cards: readonly Pick<ConquestCard, 'id' | 'choices' | 'onDraw'>[],
+): ConquestCard[] {
+  const { isNow, weight } = ERAS[era];
+  return cards.map((card) => ({
+    ...card,
+    weight: (state) => (state.politics && isNow(state) ? weight : 0),
+    target: (state) => state.player.home,
+  }));
+}
+
+export const ERA_CARDS: readonly ConquestCard[] = [
+  ...cardsOf('junta', [
+    {
+      id: 'era_concert_raid',
+      choices: [
+        { renown: 5, support: 2, security: -10 },
+        { renown: -3, security: 3 },
+      ],
+    },
+    {
+      id: 'era_banned_committee',
+      choices: [
+        { support: 5, security: -8 },
+        { funds: 4, unrest: -2 },
+      ],
+    },
+    {
+      id: 'era_ballot_boxes',
+      choices: [
+        { renown: 5, security: -6, nation: { unrest: 1, support: 1 } },
+        { renown: 2, unrest: -4 },
+      ],
+    },
+  ]),
+  ...cardsOf('hyperinflation', [
+    {
+      id: 'era_price_tags',
+      choices: [
+        { funds: -10, support: 4, unrest: -8 },
+        { funds: 18, renown: -4, unrest: 4 },
+      ],
+    },
+    {
+      id: 'era_payday_run',
+      choices: [
+        { funds: 12, nation: { dollar: 2 } },
+        { funds: -8, support: 3, nation: { inflation: -2 } },
+      ],
+    },
+    {
+      id: 'era_looting',
+      onDraw: raiseUnrest(6),
+      choices: [
+        { funds: -12, renown: 3, unrest: -14 },
+        { support: -3, unrest: -6 },
+      ],
+    },
+  ]),
+  ...cardsOf('crisis2001', [
+    {
+      id: 'era_pots_and_pans',
+      choices: [
+        { renown: 4, support: 3, nation: { unrest: 0.5 } },
+        { renown: -1, unrest: -8 },
+      ],
+    },
+    {
+      id: 'era_barter_club',
+      choices: [
+        { funds: -8, support: 4, unrest: -8, nation: { unemployment: -0.5 } },
+        { funds: 8, renown: -1 },
+      ],
+    },
+    {
+      id: 'era_provincial_scrip',
+      choices: [
+        { funds: 10, unrest: -6, nation: { inflation: 2 } },
+        { renown: 3, support: 1, unrest: 3 },
+      ],
+    },
+  ]),
+  ...cardsOf('today', [
+    {
+      id: 'era_token',
+      choices: [
+        { funds: 30, renown: -8, unrest: 5 },
+        { renown: 3, support: 2 },
+      ],
+    },
+    {
+      id: 'era_fake_video',
+      choices: [
+        { funds: -8, renown: 4, support: 2 },
+        { renown: 3, support: -2 },
+      ],
+    },
+    {
+      id: 'era_riders',
+      choices: [
+        { renown: 3, support: 3, unrest: 4 },
+        { funds: -6, support: 2, unrest: -6 },
+      ],
+    },
+  ]),
+];
