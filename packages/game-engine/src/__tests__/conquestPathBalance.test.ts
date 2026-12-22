@@ -28,6 +28,7 @@ describe('conquest war balance', () => {
   it('keeps a calm country at peace and lets a broken one fall into war', () => {
     expect(warRate(RUNS)).toBeLessThan(0.15);
     expect(warRate(RUNS, { scenarioId: 'convertibilidad' })).toBeLessThan(0.15);
+    expect(warRate(RUNS, { scenarioId: 'malvinas_1982' })).toBeLessThan(0.15);
     expect(warRate(RUNS, { scenarioId: 'corralito_2001' })).toBeGreaterThan(0.6);
     expect(warRate(RUNS, { economy: WRECKED_ECONOMY })).toBeGreaterThan(0.4);
   });

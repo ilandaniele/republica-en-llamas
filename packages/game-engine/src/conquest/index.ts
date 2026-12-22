@@ -5,6 +5,7 @@ export { applyConquestAction } from './actions.js';
 export { endConquestTurn, turnPoints } from './turn.js';
 export { UNREST_LADDER, inCrisis, isTroubled, unrestLevel } from './crisis.js';
 export {
+  RUNAWAY_STRESS,
   economicPressure,
   economicStress,
   isRunawayEconomy,

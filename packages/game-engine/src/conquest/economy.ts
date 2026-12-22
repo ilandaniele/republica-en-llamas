@@ -7,6 +7,8 @@ import type { ConquestEconomy, ConquestState, EconomyIndicators, NationalEffect 
 
 /** Economic stress, 0 to 100, from which the economy counts as out of control. */
 export const RUNAWAY_STRESS = 72;
+/** How far past its era's opening stress an economy must fall to count as out of control. */
+export const RUNAWAY_WORSENING = 10;
 /** Most unrest pressure a wrecked economy adds everywhere. */
 const MAX_ECONOMIC_PRESSURE = 18;
 /** Inflation up to this level leaves wages whole; above it they lose value, down to MIN_PURCHASING_POWER. */
@@ -117,20 +119,27 @@ export function economicStress({ inflation, dollar, unemployment }: EconomyIndic
   return prices / 2 + currency / 4 + jobs / 4;
 }
 
-export function isRunawayEconomy(state: ConquestState): boolean {
-  const economy = nationalEconomy(state);
-  return !!economy && economicStress(economy) >= RUNAWAY_STRESS;
-}
-
 /**
- * Unrest a bad economy adds to every province's resting point. Half of what an era opened with is
- * already priced into its starting unrest.
+ * Stress added since the game began. What an era opened with is already priced into its starting
+ * unrest, so only this part heats the provinces or brings war closer.
  */
-export function economicPressure(state: ConquestState): number {
+function economicWorsening(state: ConquestState): number {
   const economy = nationalEconomy(state);
   if (!economy) return 0;
-  const usual = economicStress(openingIndicators(state.scenarioId)) / 2;
-  return (Math.max(0, economicStress(economy) - usual) / 100) * MAX_ECONOMIC_PRESSURE;
+  return Math.max(0, economicStress(economy) - economicStress(openingIndicators(state.scenarioId)));
+}
+
+/** True when the economy is in ruins and it got there during this game. */
+export function isRunawayEconomy(state: ConquestState): boolean {
+  const economy = nationalEconomy(state);
+  return (
+    !!economy && economicStress(economy) >= RUNAWAY_STRESS && economicWorsening(state) >= RUNAWAY_WORSENING
+  );
+}
+
+/** Unrest a worsening economy adds to every province's resting point. */
+export function economicPressure(state: ConquestState): number {
+  return (economicWorsening(state) / 100) * MAX_ECONOMIC_PRESSURE;
 }
 
 /** Share of its face value that income keeps after inflation, 1 with stable prices. */
