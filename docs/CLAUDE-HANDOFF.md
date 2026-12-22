@@ -2,6 +2,14 @@
 
 Leer primero `CLAUDE.md`, después este archivo y `security_best_practices_report.md`.
 
+## 2026-12-22 — Conquista de un jugador: balance de épocas y faltantes
+
+- **Reglas versión 2** (`CONQUEST_RULES` en `conquest/replay.ts`, guardada en `ConquestRecord.rules`). Todo cambio de números, cartas o reglas que altere una repetición tiene que subirla. El servidor responde 422 `Outdated rules` y la web muestra `cloud/OutdatedNotice.tsx`.
+- **Balance** (`politics/mood.ts`, `scenarios.ts`): `TERM_WEAR` 4, voto económico (`economicVote`: estrés heredado menos actual × 0,4, tope ±6) y votos iniciales nuevos por época. Los números están en `docs/funcionalidad-actual.md` §9. El bot `sensible` ahora mira la economía: comparar con cifras viejas exige usar el mismo bot.
+- **Acciones nuevas:** `economic_measure` con `raise_taxes` / `lower_taxes`, `leave_party` (`politics/leave.ts`), las especiales de laburante y delincuente, y `presidential_decision` con `concession` o `veto` (`conquest/lawSession.ts`; solo en solitario: el parser online las descarta).
+- **Turnos 36 a 40 de una presidencia:** `conquest/nationalCards.ts` reemplaza campaña, debates y elección clásicos por una carta común. También vale online, igual que los votos por época y las cartas de oficio nuevas.
+- **Emblema:** `parseEmblem` vive en el motor y lo usan web y API. Viaja dentro de `save.emblem`, sin migración. `mayTravel` en el almacenamiento local evita subir imágenes elegidas cuando se prometía no hacerlo; las páginas de privacidad se actualizaron.
+
 ## 2026-12-22 — Mapa: 3D de entrada y ciudades en 2D
 
 - `loadMapViewMode`: sin elección guardada arranca en 3D si hay WebGL 2 sin render por software y sin ahorro de datos; si no, 2D. La elección guardada manda.
