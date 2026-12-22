@@ -203,6 +203,33 @@ describe('conquest cloud save', () => {
     await waitFor(() => expect(server.slot?.save.game.turn).toBe(3));
   });
 
+  it('never hands the game of one account to the next one on the same browser', async () => {
+    const first = mount();
+    start(5);
+    await synced();
+    first.unmount();
+    server.slot = null;
+    mount({ id: 'beto', email: 'beto@example.test', name: 'Beto' });
+    await waitFor(() => expect(useConquestStore.getState().game).toBeNull());
+    expect(loadConquestSave()).toBeNull();
+    expect(server.slot).toBeNull();
+  });
+
+  it('gives a game started while signed out to whoever signs in next', async () => {
+    const first = mount();
+    start(5);
+    await synced();
+    first.unmount();
+    server.slot = null;
+    const guest = mount(null);
+    play((s) => s.abandon());
+    start(6);
+    guest.unmount();
+    mount({ id: 'beto', email: 'beto@example.test', name: 'Beto' });
+    await synced();
+    expect(server.slot).toMatchObject({ save: { game: { seed: 6 } } });
+  });
+
   it('deletes the cloud save when the game is abandoned', async () => {
     mount();
     start(3);

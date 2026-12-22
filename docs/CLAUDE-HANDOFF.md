@@ -9,7 +9,7 @@ Leer primero `CLAUDE.md`, después este archivo y `security_best_practices_repor
 - Web: motor de sincronización común en `apps/web/src/lib/cloudSave/` (`createCloudSync`, `decideSync`, `syncMark`, `saveApi`). Conquista lo usa desde `features/conquest/cloud/`; el clásico desde `stores/classicCloud.ts`. Diálogo y estado en `components/classic-cloud/`. Para empezar una partida desde la UI usar `startRun` / `routeAfterSignIn` (`stores/startRun.ts`), que esperan la partida de la cuenta.
 - `signOut` guarda lo pendiente (espera 5 s como mucho), cierra la sesión y recién ahí limpia el navegador. El orden importa: limpiar con la sincronización conectada borra la copia de la cuenta.
 - Analítica: `purchase_completed` sale al canjear un código en el perfil, con `entitlement` y `platform: 'code'`.
-- Pendiente en Conquista (no se tocó): al cerrar sesión, su partida sigue en el navegador y la próxima cuenta puede adoptarla. La solución es pasar `discard` a su `createCloudSync` y limpiar en `signOut`.
+- Conquista también descarta la partida de otra cuenta al iniciar sesión en el mismo navegador; la que empieza un invitado pasa a quien inicie sesión después (`cloud/cloudSync.ts`).
 - Tests: `classicSave`, `classicCloud` (API, integración con D1 real y web), `RunConflictDialog`, `redeemAnalytics` y `e2e/cloud-save.spec.ts` (dos navegadores). Despliegue: la migración va antes que el Worker (CI ya lo hace).
 
 ## 2026-12-22 — Conquista: cartas ilustradas desde el primer turno
