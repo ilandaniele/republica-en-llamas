@@ -14,6 +14,8 @@ export const ShareImageCard = forwardRef<HTMLDivElement, Props>(({ gameState, pr
   const { t } = useTranslation();
   const reason = gameState.gameOverReason ?? 'term_complete';
   const isWin = reason === 'term_complete';
+  const { popularity } = gameState.political;
+  const { inflation, foreignReserves, marketConfidence } = gameState.economic;
   const date = new Date().toLocaleDateString(currentLocale(), {
     weekday: 'long',
     year: 'numeric',
@@ -116,11 +118,19 @@ export const ShareImageCard = forwardRef<HTMLDivElement, Props>(({ gameState, pr
           {/* Stat grid */}
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '4px' }}>
             {[
-              { label: t('effect.popularityDelta'), value: gameState.political.popularity },
-              { label: t('effect.inflationDelta'), value: gameState.economic.inflation },
-              { label: t('effect.foreignReservesDelta'), value: gameState.economic.foreignReserves },
-              { label: t('effect.marketConfidenceDelta'), value: gameState.economic.marketConfidence },
-            ].map(({ label, value }) => (
+              { label: t('effect.popularityDelta'), value: popularity, isBad: popularity < 25 },
+              { label: t('effect.inflationDelta'), value: inflation, isBad: inflation > 30 },
+              {
+                label: t('effect.foreignReservesDelta'),
+                value: foreignReserves,
+                isBad: foreignReserves < 25,
+              },
+              {
+                label: t('effect.marketConfidenceDelta'),
+                value: marketConfidence,
+                isBad: marketConfidence < 25,
+              },
+            ].map(({ label, value, isBad }) => (
               <div
                 key={label}
                 style={{
@@ -134,7 +144,7 @@ export const ShareImageCard = forwardRef<HTMLDivElement, Props>(({ gameState, pr
                 }}
               >
                 <span>{label.toUpperCase()}</span>
-                <span style={{ color: value < 25 ? '#ff5252' : '#69f0ae' }}>{Math.round(value)}</span>
+                <span style={{ color: isBad ? '#ff5252' : '#69f0ae' }}>{Math.round(value)}</span>
               </div>
             ))}
           </div>
@@ -154,6 +164,7 @@ export const ShareImageCard = forwardRef<HTMLDivElement, Props>(({ gameState, pr
             justifyContent: 'center',
             padding: '12px 8px',
             gap: '4px',
+            textAlign: 'center',
           }}
         >
           <p
@@ -184,7 +195,6 @@ export const ShareImageCard = forwardRef<HTMLDivElement, Props>(({ gameState, pr
               fontFamily: 'var(--font-readable)',
               margin: 0,
               opacity: 0.6,
-              textAlign: 'center',
             }}
           >
             {t('shareImage.challengeStart')}

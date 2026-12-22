@@ -76,7 +76,7 @@ export const RADIO_ES: Record<string, string> = {
   'radio.pricesRising.1': 'Los gremios piden reapertura de paritarias. Tercera vez este mes.',
   'radio.pricesRising.2': 'Con inflación al {{inflation}}%, el poder adquisitivo del salario cayó otro piso.',
   'radio.potsAndPans.0': 'Cacerolazos en Palermo, Flores y La Matanza. Dicen que hasta en Coronel Suárez.',
-  'radio.potsAndPans.1': "Solo el {{popularity}}% apoya al gobierno. El otro {{rest}}% tiene cacerola.',",
+  'radio.potsAndPans.1': 'Solo el {{popularity}}% apoya al gobierno. El otro {{rest}}% tiene cacerola.',
   'radio.potsAndPans.2': 'La Plaza de Mayo está tomada. El presidente miraba desde el helicóptero.',
   'radio.potsAndPans.3':
     'Tasa de aprobación en mínimos históricos. El portero del edificio presidencial renunció por solidaridad.',

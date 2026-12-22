@@ -595,3 +595,8 @@ html.reduce-motion *::after {
     font-size: 16px !important;
   }
 }
+
+/* html2canvas measures text with this inline probe image; as a block it pushes the text of the share image down. */
+body > div > img[src^='data:image/gif'] {
+  display: inline;
+}

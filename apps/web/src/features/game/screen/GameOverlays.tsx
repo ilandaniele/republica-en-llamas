@@ -16,9 +16,8 @@ export function MilestoneToast({ milestone }: { milestone: number | null }) {
           animate={{ y: 0, opacity: 1 }}
           exit={{ y: -60, opacity: 0 }}
           transition={{ type: 'spring', stiffness: 400, damping: 28 }}
-          className="pixel-border-gold fixed left-1/2 top-4 z-50 bg-navy-900 px-4 py-3 text-center text-gold-400"
+          className="pixel-border-gold fixed inset-x-0 top-4 z-50 mx-auto w-fit bg-navy-900 px-4 py-3 text-center text-gold-400"
           style={{
-            transform: 'translateX(-50%)',
             fontFamily: 'var(--font-readable)',
             fontSize: '14px',
             maxWidth: '80vw',

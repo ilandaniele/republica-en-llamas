@@ -16,6 +16,21 @@ describe('ShareImageCard', () => {
     expect(screen.queryByText(/\d+\.\d+/)).not.toBeInTheDocument();
   });
 
+  it('marks high inflation as bad and low inflation as good', () => {
+    const base = initGame('normal', 42);
+    const card = (inflation: number) => (
+      <ShareImageCard
+        gameState={{ ...base, economic: { ...base.economic, inflation } }}
+        presidentId="populista"
+        score={0}
+      />
+    );
+    const { rerender } = render(card(74));
+    expect(screen.getByText('74')).toHaveStyle({ color: '#ff5252' });
+    rerender(card(11));
+    expect(screen.getByText('11')).toHaveStyle({ color: '#69f0ae' });
+  });
+
   it.each([
     ['izquierda', 'Myriam Bregman'],
     ['federal', 'Juan Schiaretti'],
