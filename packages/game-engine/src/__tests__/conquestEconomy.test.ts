@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   CONQUEST_PROVINCE_IDS,
   HISTORICAL_SCENARIOS,
+  RUNAWAY_STRESS,
   applyConquestAction,
   createConquestGame,
   economicPressure,
@@ -14,7 +15,7 @@ import {
   syncPresidency,
   withEconomyDefaults,
 } from '../index.js';
-import type { ConquestEconomy, ConquestPlayer, ConquestState, GameState } from '../index.js';
+import type { ConquestEconomy, ConquestPlayer, ConquestState, GameState, ScenarioId } from '../index.js';
 
 const HOME = '50';
 const WRECKED = { inflation: 190, dollar: 95, unemployment: 30 };
@@ -141,5 +142,29 @@ describe('conquest economic crisis', () => {
     expect(isRunawayEconomy(wrecked)).toBe(true);
     expect(inCrisis(wrecked)).toBe(true);
     expect(inCrisis(withEconomy(withUnrest(newGame(), 20), WRECKED))).toBe(false);
+  });
+
+  it("never counts an era's own opening economy, however bad", () => {
+    for (const scenarioId of Object.keys(HISTORICAL_SCENARIOS) as ScenarioId[]) {
+      const opening = createConquestGame(7, { playerName: 'R', home: HOME, scenarioId });
+      expect(isRunawayEconomy(opening), scenarioId).toBe(false);
+      expect(economicPressure(opening), scenarioId).toBe(0);
+    }
+  });
+
+  it('brings war closer in a bad era only once the economy clearly worsens', () => {
+    const era = createConquestGame(7, {
+      playerName: 'R',
+      home: HOME,
+      scenarioId: 'libertad_avanza_2023',
+    });
+    const tense = withUnrest(withUnrest(era, 20), 48, 4);
+    expect(inCrisis(tense)).toBe(false);
+    const slightlyWorse = withEconomy(tense, { inflation: 150 });
+    expect(economicStress(slightlyWorse.economy!)).toBeGreaterThan(RUNAWAY_STRESS);
+    expect(inCrisis(slightlyWorse)).toBe(false);
+    const muchWorse = withEconomy(tense, WRECKED);
+    expect(economicPressure(muchWorse)).toBeGreaterThan(0);
+    expect(inCrisis(muchWorse)).toBe(true);
   });
 });
