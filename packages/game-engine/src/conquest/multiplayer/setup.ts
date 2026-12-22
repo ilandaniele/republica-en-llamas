@@ -9,6 +9,7 @@ import { createConquestGame, isConquestProvince } from '../setup.js';
 import { shiftSupport } from '../support.js';
 import { MATCH_MAX_SEATS, MATCH_MIN_SEATS, MATCH_TURN_LIMITS } from './constants.js';
 import { foundedPartyKey, parseFoundedParty } from './schema.js';
+import { interimGovernment } from './politics.js';
 import { sharedPolitics } from './politicsView.js';
 import { updateProvince, updateSeat } from './seats.js';
 import type { ConquestMatch, ConquestMatchOptions, ConquestSeat, ConquestSeatOptions } from './types.js';
@@ -104,6 +105,14 @@ function newSeat(seed: number, options: ConquestSeatOptions): ConquestSeat {
   };
 }
 
+/** A party founded over the governing one takes its place on the map, not the presidency. */
+function keepEstablishedRuler(match: ConquestMatch): ConquestMatch {
+  const { politics, seats } = match;
+  const isRuling = (seat: ConquestSeat) => seat.founded && seat.career.party === politics?.government?.party;
+  if (!politics || !seats.some(isRuling)) return match;
+  return { ...match, politics: { ...politics, government: interimGovernment(match) } };
+}
+
 /**
  * Shared world from the solo setup, optionally painted with a historical scenario; every seat starts
  * as a civilian member of its lobby party (a scenario's sitting president is never a player online).
@@ -136,6 +145,6 @@ export function createConquestMatch(seed: number, options: ConquestMatchOptions)
     events: options.events ?? false,
     ...(options.scenarioId && { scenarioId: options.scenarioId }),
   };
-  const founded = seats.filter((seat) => seat.founded).reduce(foundParty, match);
+  const founded = keepEstablishedRuler(seats.filter((seat) => seat.founded).reduce(foundParty, match));
   return options.warMode ? startingArmies(founded) : founded;
 }

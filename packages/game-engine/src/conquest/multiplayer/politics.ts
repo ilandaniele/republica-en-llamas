@@ -1,3 +1,4 @@
+import { AI_PARTIES } from '../constants.js';
 import type { AiPartyId } from '../constants.js';
 import { voteWeight } from '../politics/backing.js';
 import { settleNominees } from '../politics/nominees.js';
@@ -7,7 +8,7 @@ import { presidentialContenders, renewCandidates, rollRace } from '../politics/r
 import type { Contender } from '../politics/race.js';
 import { leadingAiParty, logPolitics, updatePolitics } from '../politics/state.js';
 import { castVote, closeVote, voteError } from '../politics/vote.js';
-import type { ConquestBallot, PoliticsActionError } from '../politics/types.js';
+import type { AiGovernment, ConquestBallot, PoliticsActionError } from '../politics/types.js';
 import type { ConquestPartyId, ConquestState } from '../types.js';
 import type { Ballot } from './elections.js';
 import { runsForPresidency } from './politicsView.js';
@@ -116,6 +117,13 @@ export function settleMatchPolitics(
   );
 }
 
+/** The established party that governs when nobody was elected; never one a player just founded. */
+export function interimGovernment({ provinces, politics, seats }: ConquestMatch): AiGovernment {
+  const founded = seats.filter((seat) => seat.founded).map(({ career }) => career.party);
+  const party = leadingAiParty({ provinces }, founded.length < AI_PARTIES.length ? founded : []);
+  return { party, name: politics!.candidates[party] };
+}
+
 /** Clears the established government when a seat takes over, or seats an interim one when it falls. */
 export function settleMatchGovernment(match: ConquestMatch): ConquestMatch {
   const { politics } = match;
@@ -123,9 +131,7 @@ export function settleMatchGovernment(match: ConquestMatch): ConquestMatch {
   if (presidentSeat(match))
     return politics.government ? { ...match, politics: { ...politics, government: null } } : match;
   if (politics.government) return match;
-  const founded = match.seats.filter((seat) => seat.founded).map(({ career }) => career.party);
-  const party = leadingAiParty(match, founded.length < match.seats.length ? founded : []);
-  const government = { party, name: politics.candidates[party] };
+  const government = interimGovernment(match);
   return appendLog(
     { ...match, politics: { ...politics, government } },
     {

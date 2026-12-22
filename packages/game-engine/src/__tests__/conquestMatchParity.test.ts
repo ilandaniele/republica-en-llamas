@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   AI_PARTIES,
   CONQUEST_TRADES,
+  PLAYER_PARTY_COLORS,
   conquestPlanError,
   createConquestMatch,
   migrateConquestMatch,
@@ -350,5 +351,27 @@ describe('size of a stored match', () => {
       largest = Math.max(largest, JSON.stringify(match).length);
     }
     expect(largest).toBeLessThan(60_000);
+  });
+});
+
+describe('founded parties and the government', () => {
+  it('never puts a party founded in the lobby in office on the first turn', () => {
+    const seats = [
+      { id: 'a', name: 'Ana', home: '50', party: 'pj' as const },
+      { id: 'b', name: 'Beto', home: '70', party: 'ucr' as const },
+    ];
+    const ruling = createConquestMatch(9, { seats }).politics!.government!.party;
+    const founded = { name: 'Fuerza Cuyo', color: PLAYER_PARTY_COLORS[0]! };
+    const other = seats.find(({ party }) => party !== ruling)!;
+    const match = createConquestMatch(9, {
+      seats: [
+        { ...other, id: 'a', party: ruling, founded },
+        { ...other, id: 'b' },
+      ],
+    });
+    expect(match.politics!.government!.party).not.toBe(ruling);
+    expect(match.politics!.government!.name).toBe(
+      match.politics!.candidates[match.politics!.government!.party],
+    );
   });
 });
