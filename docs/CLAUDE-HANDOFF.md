@@ -12,6 +12,10 @@ Leer primero `CLAUDE.md`, después este archivo y `security_best_practices_repor
 - Pendiente en Conquista (no se tocó): al cerrar sesión, su partida sigue en el navegador y la próxima cuenta puede adoptarla. La solución es pasar `discard` a su `createCloudSync` y limpiar en `signOut`.
 - Tests: `classicSave`, `classicCloud` (API, integración con D1 real y web), `RunConflictDialog`, `redeemAnalytics` y `e2e/cloud-save.spec.ts` (dos navegadores). Despliegue: la migración va antes que el Worker (CI ya lo hace).
 
+## 2026-12-22 — Conquista: cartas ilustradas desde el primer turno
+
+- Toda carta de evento de Conquista (civil o presidente, solitario u online) se ve como las clásicas: categoría, ilustración y respuestas de color. `features/conquest/cardScenes.ts` elige la escena; `cardScenes.test.ts` falla si se agrega una carta sin escena.
+- `IllustratedCard.tsx` es el armazón compartido con las leyes del presidente, que antes eran solo texto.
 ## 2026-12-22 — Mapa: 3D de entrada y ciudades en 2D
 
 - `loadMapViewMode`: sin elección guardada arranca en 3D si hay WebGL 2 sin render por software y sin ahorro de datos; si no, 2D. La elección guardada manda.
