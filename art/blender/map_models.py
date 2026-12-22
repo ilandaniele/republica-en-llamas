@@ -565,6 +565,44 @@ def congreso():
     finish("congreso", smooth_angle=50)
 
 
+def wheels(color, xs, ys, radius, width, z=None):
+    for x in xs:
+        for y in ys:
+            cylinder(color, radius, width, (x, y, radius if z is None else z), vertices=14,
+                     rotation=(0, math.pi / 2, 0))
+
+
+def apc():
+    """Six-wheeled armoured personnel carrier (tanqueta): angled hull, small turret, hatches."""
+    wheels(TIRE, (-0.021, 0.021), (-0.032, 0.0, 0.032), 0.009, 0.007)
+    box(OLIVE, (0.04, 0.1, 0.02), (0, 0, 0.026), round_=0.003, jitter=0.03)
+    box(OLIVE, (0.04, 0.026, 0.014), (0, -0.054, 0.024), rotation=(0.7, 0, 0), round_=0.002)
+    box(OLIVE, (0.034, 0.06, 0.008), (0, 0.012, 0.04), round_=0.002)
+    cylinder(OLIVE_DARK, 0.009, 0.01, (0, -0.006, 0.049), vertices=14, round_=0.001)
+    cylinder(OLIVE_DARK, 0.0014, 0.03, (0, -0.026, 0.05), vertices=8, rotation=(math.pi / 2, 0, 0))
+    for y in (0.022, 0.038):
+        box(OLIVE_DARK, (0.012, 0.01, 0.002), (0, y, 0.045), round_=0.0008)
+    box(GLASS, (0.024, 0.002, 0.004), (0, -0.046, 0.034), rotation=(0.7, 0, 0))
+    cylinder(STEEL, 0.0005, 0.026, (0.014, 0.04, 0.056), vertices=4)
+    finish("apc")
+
+
+def police_car():
+    """Argentine police patrol car: white and blue sedan with light bar."""
+    wheels(TIRE, (-0.0165, 0.0165), (-0.026, 0.026), 0.0065, 0.005)
+    box(WHITE, (0.034, 0.088, 0.014), (0, 0, 0.014), round_=0.004, jitter=0.01)
+    box(SKY, (0.0345, 0.05, 0.005), (0, 0.004, 0.012))
+    box(WHITE, (0.03, 0.044, 0.012), (0, 0.004, 0.027), round_=0.004, jitter=0.01)
+    box(GLASS, (0.031, 0.036, 0.008), (0, 0.004, 0.028))
+    box(GLASS, (0.026, 0.002, 0.008), (0, -0.0185, 0.027), rotation=(0.6, 0, 0))
+    box(PUMP, (0.018, 0.005, 0.0035), (0, 0.004, 0.0345), round_=0.001)
+    box(FLAG_RED, (0.008, 0.0052, 0.004), (-0.005, 0.004, 0.0368))
+    box(SKY, (0.008, 0.0052, 0.004), (0.005, 0.004, 0.0368))
+    for x in (-0.012, 0.012):
+        box(FRAME, (0.006, 0.002, 0.003), (x, -0.0442, 0.016))
+    finish("police_car")
+
+
 def wind_turbine():
     """Modern wind turbine tower and nacelle; the rotor is a separate model so the map can spin it."""
     cylinder(WHITE, 0.006, 0.26, (0, 0, 0.13), vertices=16, radius2=0.0035)
@@ -656,7 +694,7 @@ def barricade():
 BUILDERS = (
     house, tower, keep, pine, broadleaf, ship, soldier, infantry, obelisk,
     windmill, windmill_rotor, crane, oil_pump, tank, barricade, casa_rosada, congreso,
-    wind_turbine, wind_rotor, silo,
+    wind_turbine, wind_rotor, silo, apc, police_car,
 )
 
 reset()
