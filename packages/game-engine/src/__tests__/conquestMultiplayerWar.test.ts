@@ -264,6 +264,15 @@ describe('rebels, coups and the resistance', () => {
     expect(seat(gone, 's2').bot).toBe(true);
   });
 
+  it('pays no seat for the provinces another resistance holds', () => {
+    let match = editSeat(warMatch(), 's1', { status: 'resistance', funds: 10 });
+    match = editSeat(match, 's2', { status: 'resistance', funds: 10 });
+    match = withHolders(match, { [HOME_1]: 's1', [HOME_2]: 's2' });
+    for (const id of [HOME_1, HOME_2]) match = editProvince(match, id, { force: 'resistance' });
+    const next = resolveConquestRound(match, { s1: [], s2: [] });
+    expect([seat(next, 's1').career.funds, seat(next, 's2').career.funds]).toEqual([10, 10]);
+  });
+
   it('turns a dead resistance seat’s cells into rebels', () => {
     let match = editSeat(warMatch(), 's1', { status: 'resistance' });
     match = editProvince(withHolders(match, { [HOME_1]: 's1' }), HOME_1, { force: 'resistance' });

@@ -269,10 +269,12 @@ export function startResistance(state: ConquestState): ConquestState {
   };
 }
 
-/** What the provinces the resistance holds give its cause every turn. */
-export function resistanceLevy({ player, provinces }: ConquestState): number {
-  if (player.status !== 'resistance') return 0;
-  return Object.values(provinces).filter((p) => p.force === 'resistance').length * LEVY_PER_PROVINCE;
+/** What the provinces the resistance holds give its cause every turn. Solo only: online, several seats can resist on one map. */
+export function collectLevy(state: ConquestState): ConquestState {
+  const { player, provinces } = state;
+  if (player.status !== 'resistance') return state;
+  const held = Object.values(provinces).filter((p) => p.force === 'resistance').length;
+  return { ...state, player: { ...player, funds: player.funds + held * LEVY_PER_PROVINCE } };
 }
 
 /** Checks the resistance win (capital retaken) and loss (no province left) conditions. */
