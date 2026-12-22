@@ -1,0 +1,33 @@
+export const HISTORY_ES: Record<string, string> = {
+  'history.signIn': 'Inicia sesión para ver tu historial',
+  'history.title': 'Historial de Partidas',
+  'history.subtitle': 'Tus últimas 20 partidas',
+  'history.loading': 'Cargando historial...',
+  'history.empty': 'No tienes partidas registradas aún.',
+  'history.run': '{{difficulty}} — Turno {{turn}}',
+  'history.inProgress': 'En curso',
+  'history.keyDecisions': 'Decisiones clave',
+  'history.choice': '{{event}} → Opción {{option}}',
+  'history.achievements': 'Logros por escenario',
+  'history.achievementsWon': '{{won}}/{{total}} superados',
+  'history.tier.locked': 'Sin jugar',
+  'history.tier.played': 'Jugado',
+  'history.tier.won': 'Superado',
+};
+
+export const HISTORY_EN: Record<string, string> = {
+  'history.signIn': 'Sign in to see your history',
+  'history.title': 'Run History',
+  'history.subtitle': 'Your last 20 runs',
+  'history.loading': 'Loading history...',
+  'history.empty': 'You have no saved runs yet.',
+  'history.run': '{{difficulty}} — Turn {{turn}}',
+  'history.inProgress': 'In progress',
+  'history.keyDecisions': 'Key decisions',
+  'history.choice': '{{event}} → Option {{option}}',
+  'history.achievements': 'Scenario achievements',
+  'history.achievementsWon': '{{won}}/{{total}} beaten',
+  'history.tier.locked': 'Not played',
+  'history.tier.played': 'Played',
+  'history.tier.won': 'Beaten',
+};

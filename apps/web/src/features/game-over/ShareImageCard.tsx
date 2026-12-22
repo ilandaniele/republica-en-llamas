@@ -1,6 +1,8 @@
 import React, { forwardRef } from 'react';
-import type { GameOverReason, GameState } from '@republica/game-engine';
+import { useTranslation } from 'react-i18next';
+import type { GameState } from '@republica/game-engine';
 import { presidentName } from './gameOverCopy.js';
+import { currentLocale } from '../../lib/locale.js';
 
 interface Props {
   gameState: GameState;
@@ -8,25 +10,13 @@ interface Props {
   score: number;
 }
 
-const HEADLINES: Record<GameOverReason, string> = {
-  hyperinflation: 'LA INFLACIÓN SE COMIÓ TODO',
-  popularityCollapse: 'EL PUEBLO HABLÓ — Y NO FUE AMABLE',
-  socialCollapse: 'LAS CALLES NO MIENTEN',
-  bankrupt: 'LAS ARCAS VACÍAS',
-  impeachment: 'JUICIO POLÍTICO: CULPABLE',
-  term_complete: 'SOBREVIVISTE AL MANDATO',
-  election_loss: 'LAS URNAS DIJERON BASTA',
-  deflation_spiral: 'LA ECONOMÍA SE CONGELÓ',
-  nuclear_annihilation: 'BUENOS AIRES, BORRADA DEL MAPA',
-  military_defeat: 'LA FLOTA, EN EL FONDO DEL MAR',
-  assassinated: 'MAGNICIDIO',
-};
-
 export const ShareImageCard = forwardRef<HTMLDivElement, Props>(({ gameState, presidentId, score }, ref) => {
+  const { t } = useTranslation();
   const reason = gameState.gameOverReason ?? 'term_complete';
-  const headline = HEADLINES[reason];
   const isWin = reason === 'term_complete';
-  const date = new Date().toLocaleDateString('es-AR', {
+  const { popularity } = gameState.political;
+  const { inflation, foreignReserves, marketConfidence } = gameState.economic;
+  const date = new Date().toLocaleDateString(currentLocale(), {
     weekday: 'long',
     year: 'numeric',
     month: 'long',
@@ -61,7 +51,7 @@ export const ShareImageCard = forwardRef<HTMLDivElement, Props>(({ gameState, pr
           fontWeight: 'bold',
         }}
       >
-        LA GACETA DE LA REPÚBLICA
+        {t('gazette.name').toUpperCase()}
       </div>
 
       {/* Subheader */}
@@ -80,8 +70,8 @@ export const ShareImageCard = forwardRef<HTMLDivElement, Props>(({ gameState, pr
         }}
       >
         <span>{date.toUpperCase()}</span>
-        <span>EDICIÓN ESPECIAL — REPÚBLICA EN LLAMAS</span>
-        <span>TURNO {gameState.turn}</span>
+        <span>{t('shareImage.edition')}</span>
+        <span>{t('game.turnNumber', { turn: gameState.turn }).toUpperCase()}</span>
       </div>
 
       {/* Double rule */}
@@ -109,7 +99,7 @@ export const ShareImageCard = forwardRef<HTMLDivElement, Props>(({ gameState, pr
                 margin: 0,
               }}
             >
-              {headline}
+              {t(`shareImage.headline.${reason}`)}
             </p>
           </div>
 
@@ -121,19 +111,26 @@ export const ShareImageCard = forwardRef<HTMLDivElement, Props>(({ gameState, pr
               fontFamily: 'var(--font-readable)',
             }}
           >
-            Bajo el mandato de <strong>{presidentName(presidentId)}</strong>, Argentina llegó al turno{' '}
-            {gameState.turn}{' '}
-            {isWin ? 'completando el período con éxito.' : 'antes de un colapso sin precedentes.'}
+            {t('shareImage.under')} <strong>{presidentName(presidentId)}</strong>
+            {t(isWin ? 'shareImage.completed' : 'shareImage.collapsed', { turn: gameState.turn })}
           </p>
 
           {/* Stat grid */}
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '4px' }}>
             {[
-              { label: 'Popularidad', value: gameState.political.popularity },
-              { label: 'Inflación', value: gameState.economic.inflation },
-              { label: 'Reservas', value: gameState.economic.foreignReserves },
-              { label: 'Mercados', value: gameState.economic.marketConfidence },
-            ].map(({ label, value }) => (
+              { label: t('effect.popularityDelta'), value: popularity, isBad: popularity < 25 },
+              { label: t('effect.inflationDelta'), value: inflation, isBad: inflation > 30 },
+              {
+                label: t('effect.foreignReservesDelta'),
+                value: foreignReserves,
+                isBad: foreignReserves < 25,
+              },
+              {
+                label: t('effect.marketConfidenceDelta'),
+                value: marketConfidence,
+                isBad: marketConfidence < 25,
+              },
+            ].map(({ label, value, isBad }) => (
               <div
                 key={label}
                 style={{
@@ -147,7 +144,7 @@ export const ShareImageCard = forwardRef<HTMLDivElement, Props>(({ gameState, pr
                 }}
               >
                 <span>{label.toUpperCase()}</span>
-                <span style={{ color: value < 25 ? '#ff5252' : '#69f0ae' }}>{Math.round(value)}</span>
+                <span style={{ color: isBad ? '#ff5252' : '#69f0ae' }}>{Math.round(value)}</span>
               </div>
             ))}
           </div>
@@ -167,6 +164,7 @@ export const ShareImageCard = forwardRef<HTMLDivElement, Props>(({ gameState, pr
             justifyContent: 'center',
             padding: '12px 8px',
             gap: '4px',
+            textAlign: 'center',
           }}
         >
           <p
@@ -178,7 +176,7 @@ export const ShareImageCard = forwardRef<HTMLDivElement, Props>(({ gameState, pr
               opacity: 0.7,
             }}
           >
-            PUNTAJE FINAL
+            {t('report.finalScore')}
           </p>
           <p
             style={{
@@ -197,12 +195,11 @@ export const ShareImageCard = forwardRef<HTMLDivElement, Props>(({ gameState, pr
               fontFamily: 'var(--font-readable)',
               margin: 0,
               opacity: 0.6,
-              textAlign: 'center',
             }}
           >
-            ¿PODÉS HACERLO
+            {t('shareImage.challengeStart')}
             <br />
-            MEJOR?
+            {t('shareImage.challengeEnd')}
           </p>
         </div>
       </div>
@@ -221,7 +218,7 @@ export const ShareImageCard = forwardRef<HTMLDivElement, Props>(({ gameState, pr
           letterSpacing: '2px',
         }}
       >
-        REPÚBLICA EN LLAMAS — JUGÁ EN {window.location.host}
+        {t('shareImage.playAt', { host: window.location.host })}
       </div>
     </div>
   );

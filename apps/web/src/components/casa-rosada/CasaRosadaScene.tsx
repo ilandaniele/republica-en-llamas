@@ -1,5 +1,6 @@
 import { useEffect, useRef, useId } from 'react';
 import { useReducedMotion } from 'framer-motion';
+import { useTranslation } from 'react-i18next';
 import type { GameOverReason, GameState } from '@republica/game-engine';
 import { getCasaRosadaMood, type CasaRosadaMood } from './getCasaRosadaMood.js';
 import { getOutcomeMood } from './getOutcomeMood.js';
@@ -15,7 +16,7 @@ import { AnimatedPeople, Inauguration, BritishArrival, CombatActors } from './An
 import { getDioramaSituation, type DioramaSituation } from './getDioramaSituation.js';
 import { getPlazaActivity } from './getPlazaActivity.js';
 import { PlazaProps, PlazaPerformers } from './PlazaActivity.js';
-import { getRiotResponse, RIOT_LABELS } from './getRiotResponse.js';
+import { getRiotResponse } from './getRiotResponse.js';
 import { RiotEffects, RiotOfficers } from './RiotResponse.js';
 import { ArgentineFlag } from './ArgentineFlag.js';
 import { useGameImage } from '../../hooks/useGameImage.js';
@@ -146,6 +147,7 @@ interface Props {
 }
 
 export function CasaRosadaScene({ state, outcome }: Props) {
+  const { t } = useTranslation();
   const situation = getDioramaSituation(state, outcome);
   const baseMood = outcome ? getOutcomeMood(outcome) : getCasaRosadaMood(state);
   const mood: CasaRosadaMood = situation.inauguration
@@ -157,18 +159,19 @@ export function CasaRosadaScene({ state, outcome }: Props) {
         fire: false,
         police: false,
         helicopter: false,
-        label: 'ASUNCIÓN PRESIDENCIAL: PLAZA LLENA',
+        labelKey: 'casaRosada.situation.inauguration',
       }
     : situation.landing
-      ? { ...baseMood, label: 'DESEMBARCO BRITÁNICO', sky: 'dusk' }
+      ? { ...baseMood, labelKey: 'casaRosada.situation.landing', sky: 'dusk' }
       : situation.britishFleet
-        ? { ...baseMood, label: 'FLOTA BRITÁNICA EN CAMINO' }
+        ? { ...baseMood, labelKey: 'casaRosada.situation.fleet' }
         : situation.combat
-          ? { ...baseMood, label: 'ENFRENTAMIENTO ARMADO', sky: 'night' }
+          ? { ...baseMood, labelKey: 'casaRosada.situation.combat', sky: 'night' }
           : baseMood;
   const svgRef = useRef<SVGSVGElement>(null);
   const visualState = outcome ? { ...state, isGameOver: true } : state;
-  const sceneLabel = RIOT_LABELS[getRiotResponse(visualState, mood, situation).phase] ?? mood.label;
+  const riot = getRiotResponse(visualState, mood, situation).phase;
+  const sceneLabel = t(riot === 'none' ? mood.labelKey : `casaRosada.riot.${riot}`);
   const reducedMotion = useReducedMotion();
   useEffect(() => {
     if (reducedMotion) svgRef.current?.pauseAnimations?.();

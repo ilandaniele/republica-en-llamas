@@ -1,6 +1,6 @@
 import { memo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { PARTIES, type ElectionCountFrame } from '@republica/game-engine';
+import type { ElectionCountFrame } from '@republica/game-engine';
 import geography from '../../../assets/argentina-pixel-map.json';
 import { NO_RESULTS_COLOR, PARTY_COLORS } from './palette.js';
 
@@ -64,7 +64,7 @@ export function ArgentinaElectionMap({
               role="button"
               tabIndex={0}
               aria-pressed={selected === province.id}
-              aria-label={`${district.name}: ${leader ? PARTIES[leader].label : t('count.noLeader')}`}
+              aria-label={`${district.name}: ${leader ? t(`party.${leader}.label`) : t('count.noLeader')}`}
               data-district={province.id}
               data-party={leader ?? 'pending'}
               className={`election-province ${selected === province.id ? 'is-selected' : ''}`}

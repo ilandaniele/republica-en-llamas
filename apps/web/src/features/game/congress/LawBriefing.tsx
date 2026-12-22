@@ -19,14 +19,14 @@ function ChamberComposition({ congress }: { congress: GameState['congress'] }) {
       {CHAMBER_IDS.map((chamber) => {
         const blocs = chamberBlocs(congress, chamber);
         return (
-          <div key={chamber} className="rounded-lg border border-navy-600 bg-navy-800 px-3 py-2">
+          <div key={chamber} className="rounded-lg border border-navy-600 bg-navy-800 px-2 py-2 sm:px-3">
             <p className="mb-1 font-mono text-xs uppercase text-smoke-400">
               {t(`congress.chamber.${chamber}`)}
             </p>
             {[...BLOC_IDS].reverse().map((bloc) => (
               <p
                 key={bloc}
-                className="flex items-center justify-between gap-2 font-mono text-xs text-smoke-300"
+                className="flex items-center justify-between gap-1 font-mono text-xs text-smoke-300"
               >
                 <span className="flex items-center gap-1">
                   <span

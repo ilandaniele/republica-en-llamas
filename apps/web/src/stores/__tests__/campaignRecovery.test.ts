@@ -73,6 +73,6 @@ describe('campaign recovery', () => {
     expect(restored.tutorialComplete).toBe(true);
     expect(restored.soundEnabled).toBe(false);
     expect(restored.pendingChoiceIndex).toBeNull();
-    expect(restored.saveRecoveryMessage).toBeNull();
+    expect(restored.saveRecoveryKey).toBeNull();
   });
 });

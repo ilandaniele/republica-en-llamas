@@ -63,7 +63,7 @@ export function restoreGameStore(saved: unknown, current: GameStore): GameStore 
     showCrisisScreen: false,
     prevVarSnapshot: null,
     crisisCountdown: null,
-    saveRecoveryMessage: null,
+    saveRecoveryKey: null,
   };
   if (!saved.runConfig && !saved.gameState) return restored;
   try {
@@ -92,8 +92,7 @@ export function restoreGameStore(saved: unknown, current: GameStore): GameStore 
   } catch {
     return {
       ...restored,
-      saveRecoveryMessage:
-        'La partida guardada no es compatible o está dañada. Conservamos tus preferencias; podés empezar una nueva.',
+      saveRecoveryKey: 'saveRecovery.incompatible',
     };
   }
 }

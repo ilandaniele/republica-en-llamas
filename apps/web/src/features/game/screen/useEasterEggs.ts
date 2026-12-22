@@ -2,12 +2,7 @@ import { useEffect, useRef } from 'react';
 import type { GameState } from '@republica/game-engine';
 import { useTransientValue } from '../../../hooks/useTransientValue.js';
 
-const MILESTONE_MESSAGES: Record<number, string> = {
-  10: '¡Sobreviviste el primer mes de gobierno!',
-  20: 'Mitad del mandato. El pueblo te juzga.',
-  30: 'Los medios no paran de hablar de vos.',
-  40: 'Se vienen las elecciones. ¿Llegás?',
-};
+const MILESTONES = [10, 20, 30, 40];
 
 /** Flashes the floating dollar when inflation crosses 50. */
 function useDolarFloat(inflation: number | undefined) {
@@ -51,20 +46,17 @@ function useConfetti(lawsPassed: number | undefined) {
 }
 
 /** Milestone toast at turns 10, 20, 30 and 40, once per run. */
-function useMilestoneToast(turn: number | undefined) {
-  const [milestoneToast, showMilestoneToast] = useTransientValue<string | null>(null);
+function useMilestone(turn: number | undefined) {
+  const [milestone, showMilestone] = useTransientValue<number | null>(null);
   const shownMilestonesRef = useRef<Set<number>>(new Set());
 
   useEffect(() => {
-    if (turn === undefined) return;
-    const message = MILESTONE_MESSAGES[turn];
-    if (message && !shownMilestonesRef.current.has(turn)) {
-      shownMilestonesRef.current.add(turn);
-      showMilestoneToast(message, 4000);
-    }
-  }, [turn, showMilestoneToast]);
+    if (turn === undefined || !MILESTONES.includes(turn) || shownMilestonesRef.current.has(turn)) return;
+    shownMilestonesRef.current.add(turn);
+    showMilestone(turn, 4000);
+  }, [turn, showMilestone]);
 
-  return milestoneToast;
+  return milestone;
 }
 
 export function useEasterEggs(gameState: GameState | null) {
@@ -72,6 +64,6 @@ export function useEasterEggs(gameState: GameState | null) {
     showDolarFloat: useDolarFloat(gameState?.economic.inflation),
     showCrowd: useCrowd(gameState?.political.popularity),
     showConfetti: useConfetti(gameState?.congress.lawsPassedThisRun),
-    milestoneToast: useMilestoneToast(gameState?.turn),
+    milestone: useMilestone(gameState?.turn),
   };
 }

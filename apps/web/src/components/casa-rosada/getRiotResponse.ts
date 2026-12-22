@@ -3,13 +3,6 @@ import type { CasaRosadaMood } from './getCasaRosadaMood.js';
 import type { DioramaSituation } from './getDioramaSituation.js';
 
 export type RiotPhase = 'none' | 'cordon' | 'water' | 'dispersal' | 'dialogue' | 'recovery';
-export const RIOT_LABELS: Partial<Record<RiotPhase, string>> = {
-  cordon: 'CORDÓN PREVENTIVO EN LA PLAZA',
-  water: 'DISTURBIOS: HIDRANTE EN LA PLAZA',
-  dispersal: 'OPERATIVO DE DISPERSIÓN',
-  recovery: 'ASISTENCIA TRAS LOS DISTURBIOS',
-  dialogue: 'MESA DE DIÁLOGO EN LA PLAZA',
-};
 const POLICIES = new Set(['arg_008', 'pol_013', 'cri_social_001', 'cri_social_003', 'hist_corral_002']);
 const CLEARANCE = new Set(['arg_008:1', 'cri_social_001:0', 'hist_corral_002:1']);
 const DIALOGUE = new Set([

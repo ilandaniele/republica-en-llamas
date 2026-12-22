@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { useAuth } from '../hooks/useAuth.js';
 import { useGameStore } from '../stores/gameStore.js';
 import { prefetchOnIntent } from '../app/routes.js';
+import { formatNumber } from '../lib/locale.js';
 
 export function UserMenu() {
   const { t } = useTranslation();
@@ -65,7 +66,7 @@ export function UserMenu() {
         aria-expanded={open}
         className="flex items-center gap-2 rounded-lg border border-navy-600 bg-navy-800 px-3 py-1.5 font-mono text-xs text-smoke-300 transition-colors hover:bg-navy-700"
       >
-        {personalBest && <span className="text-gold-400">🏆 {personalBest.score.toLocaleString()}</span>}
+        {personalBest && <span className="text-gold-400">🏆 {formatNumber(personalBest.score)}</span>}
         <span>👤 {displayName}</span>
         <span className="text-smoke-400" aria-hidden="true">
           {open ? '▴' : '▾'}

@@ -18,7 +18,7 @@ async function loadBundle(language: Language) {
   return { ...(await loadTranslations[language]()), 'app.title': APP_TITLE[language] };
 }
 
-function storedLanguage(): Language {
+export function storedLanguage(): Language {
   return browserStorage.getItem('language') === 'en' ? 'en' : 'es';
 }
 

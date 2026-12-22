@@ -7,6 +7,7 @@ import { useRunHistory } from './useRunHistory.js';
 import { useAchievements } from './useAchievements.js';
 import { ScenarioAchievements } from './ScenarioAchievements.js';
 import { CARD_REGISTRY } from '@republica/game-engine';
+import { currentLocale, formatNumber } from '../../lib/locale.js';
 
 export default function HistoryScreen() {
   const navigate = useNavigate();
@@ -20,9 +21,9 @@ export default function HistoryScreen() {
     return (
       <div className="flex min-h-screen items-center justify-center">
         <div className="text-center">
-          <p className="mb-4 font-mono text-smoke-400">Inicia sesión para ver tu historial</p>
+          <p className="mb-4 font-mono text-smoke-400">{t('history.signIn')}</p>
           <button onClick={() => navigate('/')} className="font-mono text-gold-400 hover:underline">
-            ← Volver al inicio
+            ← {t('common.backHome')}
           </button>
         </div>
       </div>
@@ -34,14 +35,14 @@ export default function HistoryScreen() {
       <m.div initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }}>
         <div className="mb-8 flex items-center justify-between">
           <div>
-            <h1 className="font-serif text-3xl font-bold text-gold-400">Historial de Partidas</h1>
-            <p className="mt-1 font-mono text-sm text-smoke-500">Tus últimas 20 partidas</p>
+            <h1 className="font-serif text-3xl font-bold text-gold-400">{t('history.title')}</h1>
+            <p className="mt-1 font-mono text-sm text-smoke-500">{t('history.subtitle')}</p>
           </div>
           <button
             onClick={() => navigate('/')}
             className="font-mono text-sm text-smoke-400 hover:text-smoke-200"
           >
-            ← Volver
+            ← {t('common.back')}
           </button>
         </div>
 
@@ -49,14 +50,12 @@ export default function HistoryScreen() {
 
         {isLoading && (
           <div className="animate-pulse py-12 text-center font-mono text-smoke-400">
-            Cargando historial...
+            {t('history.loading')}
           </div>
         )}
 
         {runs && runs.length === 0 && (
-          <div className="py-12 text-center font-mono text-smoke-500">
-            No tienes partidas registradas aún.
-          </div>
+          <div className="py-12 text-center font-mono text-smoke-500">{t('history.empty')}</div>
         )}
 
         <div className="space-y-3">
@@ -76,18 +75,23 @@ export default function HistoryScreen() {
                     <span className={`text-xl ${isWin ? '' : 'grayscale'}`}>{isWin ? '👑' : '💀'}</span>
                     <div className="text-left">
                       <p className="font-serif font-bold text-smoke-100">
-                        {t(`difficulty.${run.difficulty}.label`)} — Turno {run.turns_survived as number}
+                        {t('history.run', {
+                          difficulty: t(`difficulty.${run.difficulty}.label`),
+                          turn: run.turns_survived as number,
+                        })}
                       </p>
                       <p className="font-mono text-xs text-smoke-500">
-                        {new Date(run.created_at as string).toLocaleDateString('es')}
+                        {new Date(run.created_at as string).toLocaleDateString(currentLocale())}
                         {' · '}
-                        {run.game_over_reason ? t(`gameover.${run.game_over_reason}.label`) : 'En curso'}
+                        {run.game_over_reason
+                          ? t(`gameover.${run.game_over_reason}.label`)
+                          : t('history.inProgress')}
                       </p>
                     </div>
                   </div>
                   <div className="flex items-center gap-4">
                     <span className="font-mono text-lg font-bold text-gold-400">
-                      {(run.score as number).toLocaleString()}
+                      {formatNumber(run.score as number)}
                     </span>
                     <span className="text-sm text-smoke-500">{isExpanded ? '▲' : '▼'}</span>
                   </div>
@@ -103,7 +107,7 @@ export default function HistoryScreen() {
                     >
                       <div className="space-y-2 p-4">
                         <p className="mb-3 font-mono text-xs uppercase tracking-wider text-smoke-400">
-                          Decisiones clave
+                          {t('history.keyDecisions')}
                         </p>
                         {((run.run_events as unknown[]) ?? []).slice(0, 10).map((ev) => {
                           const event = ev as { turn_number: number; card_id: string; choice_index: number };
@@ -113,7 +117,10 @@ export default function HistoryScreen() {
                             <div key={`${event.turn_number}`} className="flex gap-3 text-sm">
                               <span className="w-12 font-mono text-smoke-600">T{event.turn_number}</span>
                               <span className="truncate text-smoke-400">
-                                {t(card.titleKey)} → Opción {String.fromCharCode(65 + event.choice_index)}
+                                {t('history.choice', {
+                                  event: t(card.titleKey),
+                                  option: String.fromCharCode(65 + event.choice_index),
+                                })}
                               </span>
                             </div>
                           );

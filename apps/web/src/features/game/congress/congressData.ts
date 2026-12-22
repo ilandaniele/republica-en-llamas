@@ -14,19 +14,10 @@ export interface Seat {
 
 export interface SwingSen {
   id: SwingLegislatorId;
+  titleKey: 'congress.senator' | 'congress.deputy';
   name: string;
   province: string;
   bloc: string;
-  demand: string;
-  costLabel: string;
-}
-
-export interface NegActionText {
-  id: CongressActionId;
-  icon: string;
-  label: string;
-  preview: string;
-  costLabel: string;
 }
 
 export interface ChamberLayout {
@@ -62,122 +53,88 @@ export function seatColor(seat: Seat, vote: VoteStatus): string {
 export const SWING_POOL: SwingSen[] = [
   {
     id: 'urquiza',
-    name: 'Sen. Roberto Urquiza',
+    titleKey: 'congress.senator',
+    name: 'Roberto Urquiza',
     province: 'Chaco',
     bloc: 'Interbloque Federal',
-    demand: '"Presidente, necesito que me garantice la obra del puente sobre el río Bermejo."',
-    costLabel: '+2% déficit',
   },
   {
     id: 'ferreyra',
-    name: 'Dip. Graciela Ferreyra',
+    titleKey: 'congress.deputy',
+    name: 'Graciela Ferreyra',
     province: 'Salta',
     bloc: 'Movimiento Popular',
-    demand: '"El sector minero salteño necesita ese subsidio. Sin él, no puedo acompañar."',
-    costLabel: '+2% déficit, −3 popularidad',
   },
   {
     id: 'dominguez',
-    name: 'Sen. Carlos Domínguez',
+    titleKey: 'congress.senator',
+    name: 'Carlos Domínguez',
     province: 'Entre Ríos',
     bloc: 'Federal Productivo',
-    demand: '"El campo entrerriano no aguanta más retenciones. Necesito una garantía escrita."',
-    costLabel: '+3% déficit',
   },
   {
     id: 'paz',
-    name: 'Dip. Valeria Paz',
+    titleKey: 'congress.deputy',
+    name: 'Valeria Paz',
     province: 'Neuquén',
     bloc: 'MPN',
-    demand: '"Las regalías petroleras de Neuquén tienen que actualizarse urgente."',
-    costLabel: '−4 reservas',
   },
   {
     id: 'villegas',
-    name: 'Sen. Matías Villegas',
+    titleKey: 'congress.senator',
+    name: 'Matías Villegas',
     province: 'Tucumán',
     bloc: 'PJ Federal',
-    demand: '"El fondo universitario de Tucumán tiene que estar garantizado en el texto."',
-    costLabel: '+2% déficit, +5 popularidad',
   },
   {
     id: 'rios',
-    name: 'Dip. Adriana Ríos',
+    titleKey: 'congress.deputy',
+    name: 'Adriana Ríos',
     province: 'Corrientes',
     bloc: 'Encuentro Liberal',
-    demand: '"La obra hídrica del Iberá no puede esperar. Es lo único que le pido."',
-    costLabel: '+2% déficit',
   },
   {
     id: 'medina',
-    name: 'Sen. Jorge Medina',
+    titleKey: 'congress.senator',
+    name: 'Jorge Medina',
     province: 'San Juan',
     bloc: 'Productivos del Centro',
-    demand: '"Los beneficios al litio son innegociables para San Juan. Sin eso, no."',
-    costLabel: '+5 mercados, +1% déficit',
   },
   {
     id: 'torres',
-    name: 'Dip. Claudia Torres',
+    titleKey: 'congress.deputy',
+    name: 'Claudia Torres',
     province: 'Tierra del Fuego',
     bloc: 'Fuerza Fueguina',
-    demand: '"La zona franca fueguina es lo único que sostenemos. Extiéndala."',
-    costLabel: '+3% déficit',
   },
   {
     id: 'blanco',
-    name: 'Sen. Ricardo Blanco',
+    titleKey: 'congress.senator',
+    name: 'Ricardo Blanco',
     province: 'La Rioja',
     bloc: 'PJ Riojano',
-    demand: '"La ruta 40 cruza mi provincia. Sin plata para obras, no tengo cómo justificar mi voto."',
-    costLabel: '+2% déficit',
   },
   {
     id: 'caceres',
-    name: 'Dip. Marta Cáceres',
+    titleKey: 'congress.deputy',
+    name: 'Marta Cáceres',
     province: 'Misiones',
     bloc: 'Renovación Misionera',
-    demand: '"El turismo de Misiones necesita fondos ahora. Las Cataratas no pueden esperar."',
-    costLabel: '+1% déficit, +3 popularidad',
   },
 ];
 
-const NEG_ACTION_TEXT: NegActionText[] = [
-  {
-    id: 'radical',
-    icon: '📞',
-    label: 'Llamar al bloque radical',
-    preview: 'Convocás a los radicales disidentes. Suman votos pero hay costos políticos.',
-    costLabel: '−5 popularidad',
-  },
-  {
-    id: 'presupuesto',
-    icon: '💰',
-    label: 'Ofrecer partida presupuestaria',
-    preview: 'Comprás votos con fondos públicos. Efectivo pero costoso.',
-    costLabel: '+3% déficit',
-  },
-  {
-    id: 'cadena',
-    icon: '📺',
-    label: 'Cadena nacional',
-    preview: 'Presión mediática sobre legisladores indecisos. Rinde menos de lo esperado.',
-    costLabel: '−8 credibilidad mediática',
-  },
-  {
-    id: 'gobernadores',
-    icon: '🤝',
-    label: 'Negociar con gobernadores',
-    preview: 'Alianza territorial a cambio de obra pública. Moderado pero real.',
-    costLabel: '−2 reservas, −3 popularidad',
-  },
-  {
-    id: 'decreto',
-    icon: '⚡',
-    label: 'Amenazar con decreto',
-    preview: 'Saltás el Congreso. La ley pasa pero la oposición y la prensa te destruyen.',
-    costLabel: '+15 inestabilidad, −12 credibilidad',
-  },
-];
+const NEG_ACTION_ICONS: Record<CongressActionId, string> = {
+  radical: '📞',
+  presupuesto: '💰',
+  cadena: '📺',
+  gobernadores: '🤝',
+  decreto: '⚡',
+};
 
-export const NEG_ACTIONS = NEG_ACTION_TEXT.map((text) => ({ ...text, ...CONGRESS_ACTIONS[text.id] }));
+const NEG_ACTION_ORDER: CongressActionId[] = ['radical', 'presupuesto', 'cadena', 'gobernadores', 'decreto'];
+
+export const NEG_ACTIONS = NEG_ACTION_ORDER.map((id) => ({
+  id,
+  icon: NEG_ACTION_ICONS[id],
+  ...CONGRESS_ACTIONS[id],
+}));

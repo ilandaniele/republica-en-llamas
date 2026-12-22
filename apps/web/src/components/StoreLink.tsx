@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { ENTITLEMENT_PRODUCTS } from '@republica/game-engine';
 import { trackPurchaseStarted } from '../lib/analytics.js';
 import { STORE_URL } from '../lib/store.js';
+import { formatNumber } from '../lib/locale.js';
 
 const { id: entitlement, price } = ENTITLEMENT_PRODUCTS.full_access;
 
@@ -11,8 +12,8 @@ interface StoreLinkProps {
 
 /** The store only sells Full Access, so this is the one purchase the game offers. */
 export function StoreLink({ labelKey = 'store.get' }: StoreLinkProps) {
-  const { t, i18n } = useTranslation();
-  const amount = price.toLocaleString(i18n.language === 'en' ? 'en' : 'es-AR', { minimumFractionDigits: 2 });
+  const { t } = useTranslation();
+  const amount = formatNumber(price, { minimumFractionDigits: 2 });
 
   return (
     <div className="text-center">

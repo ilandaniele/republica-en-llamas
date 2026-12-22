@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import type { PersonalBest } from '../../../stores/gameStore.js';
 import type { RecentRun } from '../useProfile.js';
+import { formatNumber } from '../../../lib/locale.js';
 
 interface ProfileStatsProps {
   recentRuns: RecentRun[];
@@ -13,7 +14,7 @@ export function ProfileStats({ recentRuns, totalRuns, personalBest }: ProfileSta
   const bestRecentScore = recentRuns.reduce((max, r) => Math.max(max, r.score), 0);
   const stats = [
     { label: t('profile.stats.runs'), value: totalRuns.toString() },
-    { label: t('profile.stats.bestScore'), value: (personalBest?.score ?? bestRecentScore).toLocaleString() },
+    { label: t('profile.stats.bestScore'), value: formatNumber(personalBest?.score ?? bestRecentScore) },
     { label: t('profile.stats.bestTurn'), value: personalBest ? `T${personalBest.turns}` : '—' },
   ];
 

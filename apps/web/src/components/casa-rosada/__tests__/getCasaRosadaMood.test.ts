@@ -19,7 +19,7 @@ describe('getCasaRosadaMood', () => {
       crowd: 0,
       fire: false,
       helicopter: false,
-      label: 'PLAZA TRANQUILA',
+      labelKey: 'casaRosada.mood.quiet',
     });
   });
 
@@ -29,7 +29,12 @@ describe('getCasaRosadaMood', () => {
 
   it('fills the plaza with a cacerolazo and police as stability drops', () => {
     const mood = getCasaRosadaMood(withState({ popularity: 40, socialStability: 35 }));
-    expect(mood).toMatchObject({ crowd: 2, police: true, sky: 'dusk', label: 'CACEROLAZO' });
+    expect(mood).toMatchObject({
+      crowd: 2,
+      police: true,
+      sky: 'dusk',
+      labelKey: 'casaRosada.mood.cacerolazo',
+    });
   });
 
   it('sets the plaza on fire during social unrest', () => {
@@ -41,13 +46,13 @@ describe('getCasaRosadaMood', () => {
 
   it('lands the helicopter during an impeachment attempt', () => {
     const mood = getCasaRosadaMood(withState({}, { activeCrises: [crisis('impeachmentAttempt')] }));
-    expect(mood).toMatchObject({ helicopter: true, label: 'HELICÓPTERO EN LA TERRAZA' });
+    expect(mood).toMatchObject({ helicopter: true, labelKey: 'casaRosada.mood.helicopter' });
   });
 
   it('rains dollars when inflation runs high', () => {
     const state = withState({ popularity: 55, socialStability: 65 });
     const mood = getCasaRosadaMood({ ...state, economic: { ...state.economic, inflation: 90 } });
-    expect(mood).toMatchObject({ dollarRain: true, label: 'CORRIDA CAMBIARIA' });
+    expect(mood).toMatchObject({ dollarRain: true, labelKey: 'casaRosada.mood.currencyRun' });
   });
 
   it('sends fighter jets over the plaza during the war arc', () => {
@@ -57,7 +62,7 @@ describe('getCasaRosadaMood', () => {
     );
     expect(getCasaRosadaMood({ ...state, characters })).toMatchObject({
       jets: true,
-      label: 'CAZAS SOBRE LA PLAZA',
+      labelKey: 'casaRosada.mood.jets',
     });
   });
 });

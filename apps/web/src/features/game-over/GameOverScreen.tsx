@@ -1,7 +1,8 @@
 import { useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router';
 import { m } from 'framer-motion';
-import { getAnibalLine, isLowerOffice } from '@republica/game-engine';
+import { useTranslation } from 'react-i18next';
+import { getAnibalLineKey, isLowerOffice } from '@republica/game-engine';
 import { CareerEndScreen } from './CareerEndScreen.js';
 import { CareerJourney } from '../../components/career/CareerOverview.js';
 import { useGameStore } from '../../stores/gameStore.js';
@@ -23,6 +24,7 @@ export default function GameOverScreen() {
 }
 
 function PresidentialGameOverScreen() {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const gameState = useGameStore((s) => s.gameState);
   const personalBest = useGameStore((s) => s.personalBest);
@@ -58,7 +60,7 @@ function PresidentialGameOverScreen() {
 
   const reason = gameState.gameOverReason ?? 'hyperinflation';
   const isWin = reason === 'term_complete';
-  const anibalLine = getAnibalLine(gameState);
+  const anibalLine = t(getAnibalLineKey(gameState));
   const viralText = buildViralText(gameState, reason, presidentId, anibalLine);
 
   return (

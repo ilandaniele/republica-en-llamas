@@ -1,24 +1,26 @@
+import { useTranslation } from 'react-i18next';
 import { CHAMBERS, chamberBlocs, type ChamberBlocs, type GameState } from '@republica/game-engine';
 
 type Chamber = keyof typeof CHAMBERS;
 
-const CHAMBER_LABELS: Record<Chamber, string> = { diputados: 'Diputados', senado: 'Senado' };
-
 function ChamberBar({ chamber, blocs }: { chamber: Chamber; blocs: ChamberBlocs }) {
+  const { t } = useTranslation();
   const { seats, quorum } = CHAMBERS[chamber];
   const opposition = blocs.hardOpposition + blocs.softOpposition;
   const segments = [
-    { label: 'Gobierno', value: blocs.government, style: { background: 'var(--celeste)' } },
-    { label: 'Independientes', value: blocs.independent, className: 'bg-smoke-600' },
-    { label: 'Oposición', value: opposition, className: 'bg-crimson-500' },
+    {
+      label: t('congress.panel.government'),
+      value: blocs.government,
+      style: { background: 'var(--celeste)' },
+    },
+    { label: t('congress.bloc.independent'), value: blocs.independent, className: 'bg-smoke-600' },
+    { label: t('congress.panel.opposition'), value: opposition, className: 'bg-crimson-500' },
   ];
   return (
     <div className="space-y-1">
       <div className="flex justify-between">
-        <span className="text-smoke-300">{CHAMBER_LABELS[chamber]}</span>
-        <span className="text-smoke-300">
-          {seats} bancas · quórum {quorum}
-        </span>
+        <span className="text-smoke-300">{t(`congress.chamber.${chamber}`)}</span>
+        <span className="text-smoke-300">{t('congress.panel.seats', { seats, quorum })}</span>
       </div>
       <div className="flex h-3 gap-0.5 overflow-hidden" style={{ border: '2px solid #444' }}>
         {segments.map((segment) => (
@@ -31,23 +33,30 @@ function ChamberBar({ chamber, blocs }: { chamber: Chamber; blocs: ChamberBlocs 
         ))}
       </div>
       <div className="congress-seats grid gap-1">
-        <span style={{ color: 'var(--celeste)' }}>Gobierno: {blocs.government}</span>
-        <span className="text-smoke-300">Independientes: {blocs.independent}</span>
-        <span className="text-crimson-300">Oposición: {opposition}</span>
+        <span style={{ color: 'var(--celeste)' }}>
+          {t('congress.panel.government')}: {blocs.government}
+        </span>
+        <span className="text-smoke-300">
+          {t('congress.bloc.independent')}: {blocs.independent}
+        </span>
+        <span className="text-crimson-300">
+          {t('congress.panel.opposition')}: {opposition}
+        </span>
       </div>
     </div>
   );
 }
 
 export function CongressSection({ congress }: { congress: GameState['congress'] }) {
+  const { t } = useTranslation();
   return (
     <div className="space-y-2">
-      <p className="uppercase text-smoke-300">Congreso</p>
+      <p className="uppercase text-smoke-300">{t('indicators.section.congress')}</p>
       {(Object.keys(CHAMBERS) as Chamber[]).map((chamber) => (
         <ChamberBar key={chamber} chamber={chamber} blocs={chamberBlocs(congress, chamber)} />
       ))}
       <div className="flex justify-between">
-        <span className="text-smoke-300">Leyes aprobadas</span>
+        <span className="text-smoke-300">{t('meter.lawsPassed')}</span>
         <span style={{ color: 'var(--gold)' }}>{congress.lawsPassedThisRun}</span>
       </div>
     </div>

@@ -101,7 +101,7 @@ export {
 export { es } from './i18n/es.js';
 export { en } from './i18n/en.js';
 export { clamp, createRng } from './utils.js';
-export { getFatalDecision, getCounterfactual, getBestMomentTurn } from './postMortem.js';
+export { getFatalDecision, getCounterfactualKey, getBestMomentTurn } from './postMortem.js';
 export { getContextPrefix } from './contextPrefixes.js';
 export {
   resolveCongressSession,
@@ -130,7 +130,7 @@ export type {
   LawResponse,
   SessionStatus,
 } from './congressSession.js';
-export { getAnibalLine } from './anibal.js';
+export { getAnibalLineKey } from './anibal.js';
 export {
   replayRun,
   resolveTurn,
@@ -157,7 +157,7 @@ export { cabinetAdvice } from './cabinetAdvice.js';
 export type { CabinetAdvice } from './cabinetAdvice.js';
 export type { AchievementTier, ScenarioAchievement, ScenarioRecord } from './achievements.js';
 
-export { PARTIES, partyForPresident } from './parties.js';
+export { partyForPresident } from './parties.js';
 export type { PartyId } from './parties.js';
 export { PRESIDENT_EXPANSION_ART } from './events/presidentExpansion.js';
 export {

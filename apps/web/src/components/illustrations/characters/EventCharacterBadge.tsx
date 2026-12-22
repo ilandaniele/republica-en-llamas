@@ -1,7 +1,8 @@
+import { useTranslation } from 'react-i18next';
 import type { EventCard } from '@republica/game-engine';
 import { useGameImage } from '../../../hooks/useGameImage.js';
 import { CharacterPortrait } from './CharacterPortrait.js';
-import { EVENT_CHARACTERS, getEventCharacter } from './eventCharacters.js';
+import { getEventCharacter } from './eventCharacters.js';
 
 export function EventCharacterBadge({
   card,
@@ -10,6 +11,7 @@ export function EventCharacterBadge({
   card: Pick<EventCard, 'id' | 'characterId'>;
   panic?: boolean;
 }) {
+  const { t } = useTranslation();
   const characterId = getEventCharacter(card);
   const imageUrl = useGameImage(characterId ? `char_${characterId}_${panic ? 'panic' : 'normal'}` : '');
   if (!characterId || !imageUrl) return null;
@@ -19,7 +21,7 @@ export function EventCharacterBadge({
         <CharacterPortrait characterId={characterId} size={64} panic={panic} />
       </div>
       <span className="border border-[#111] bg-[#1a1a2e] px-2 py-1 font-mono text-xs text-white">
-        {EVENT_CHARACTERS[characterId]?.label}
+        {t(`character.${characterId}`)}
       </span>
     </div>
   );
