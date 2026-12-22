@@ -8,6 +8,15 @@ import { SECURITY_EN } from './security.js';
 import { RUN_SAVE_EN } from './runSave.js';
 import { SHELL_EN } from './shell.js';
 import { ACCOUNT_EN } from './account.js';
+import { PRESIDENTS_EN } from './presidents.js';
+import { CLASSIC_GAME_EN } from './classicGame.js';
+import { NATIONAL_INDICATORS_EN } from './nationalIndicators.js';
+import { TURN_TRANSITION_EN } from './turnTransition.js';
+import { CASA_ROSADA_EN } from './casaRosada.js';
+import { RADIO_EN } from './radio.js';
+import { GAME_OVER_SCREEN_EN } from './gameOver.js';
+import { COUNTERFACTUALS_EN } from './counterfactuals.js';
+import { HISTORY_EN } from './history.js';
 import { CONQUEST_EN } from './conquest.js';
 import { CONQUEST_CLOUD_EN } from './conquestCloud.js';
 import { CONQUEST_FORCES_EN } from './conquestForces.js';
@@ -28,6 +37,15 @@ export const en: Record<string, string> = {
   ...RUN_SAVE_EN,
   ...SHELL_EN,
   ...ACCOUNT_EN,
+  ...PRESIDENTS_EN,
+  ...CLASSIC_GAME_EN,
+  ...NATIONAL_INDICATORS_EN,
+  ...TURN_TRANSITION_EN,
+  ...CASA_ROSADA_EN,
+  ...RADIO_EN,
+  ...GAME_OVER_SCREEN_EN,
+  ...COUNTERFACTUALS_EN,
+  ...HISTORY_EN,
   ...LEGACY_EVENTS_EN,
   ...ELECTION_EN,
   ...DEBATE_EN,

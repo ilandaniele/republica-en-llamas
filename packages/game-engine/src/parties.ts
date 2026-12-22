@@ -1,12 +1,6 @@
-export const PARTIES = {
-  libertario: { label: 'La Libertad Avanza', agenda: 'Equilibrio fiscal y desregulación' },
-  peronista: { label: 'Peronismo / kirchnerismo', agenda: 'Mercado interno, empleo y servicios públicos' },
-  pro: { label: 'PRO', agenda: 'Inversión privada y apertura económica' },
-  izquierda: { label: 'FIT-Unidad', agenda: 'Salarios, jornada laboral y control público' },
-  federal: { label: 'Federalismo', agenda: 'Coparticipación e infraestructura provincial' },
-} as const;
+export const PARTY_IDS = ['libertario', 'peronista', 'pro', 'izquierda', 'federal'] as const;
 
-export type PartyId = keyof typeof PARTIES;
+export type PartyId = (typeof PARTY_IDS)[number];
 
 const PRESIDENT_PARTIES: Record<string, PartyId> = {
   ingeniero: 'libertario',
