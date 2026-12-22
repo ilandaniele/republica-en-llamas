@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react';
+import { smoothstep } from './elevation.js';
 import { unproject } from './geography.js';
 import { getTerrain, TERRAIN_BOUNDS } from './terrain.js';
 import type { Terrain } from './terrain.js';
+import { tropical, tropicalHumidity } from './tropics.js';
 
 type Rgb = readonly [number, number, number];
 
@@ -20,11 +22,6 @@ const BIOME = {
   andeanForest: [52, 98, 64],
 } as const satisfies Record<string, Rgb>;
 const BIOME_ALPHA = 0.3;
-
-const smoothstep = (edge0: number, edge1: number, x: number) => {
-  const t = Math.min(1, Math.max(0, (x - edge0) / (edge1 - edge0)));
-  return t * t * (3 - 2 * t);
-};
 
 const mix = (a: Rgb, b: Rgb, t: number): Rgb => [
   a[0] + (b[0] - a[0]) * t,
@@ -47,11 +44,24 @@ export function seaPixels({ land, coast }: Terrain): Uint8ClampedArray<ArrayBuff
   return pixels;
 }
 
+/** Coastal desert, dry scrub, savanna, then rainforest. */
+function tropicsColor(lon: number, lat: number): Rgb {
+  const humidity = tropicalHumidity(lon, lat);
+  const dry = mix(BIOME.steppe, BIOME.monte, smoothstep(0, 0.25, humidity));
+  return mix(
+    mix(dry, BIOME.pampa, smoothstep(0.25, 0.55, humidity)),
+    BIOME.forest,
+    smoothstep(0.55, 0.95, humidity),
+  );
+}
+
 /** Natural vegetation of the region: Chaco and Misiones forest, Pampa grass, Cuyo scrub, Puna and Patagonian steppe. */
 export function biomeColor(lon: number, lat: number, elevation: number): Rgb {
   const north = smoothstep(-33, -29, lat);
   const east = smoothstep(-65, -61, lon);
-  const lowland = mix(BIOME.monte, mix(BIOME.pampa, BIOME.forest, north), east);
+  const temperate = mix(BIOME.monte, mix(BIOME.pampa, BIOME.forest, north), east);
+  const tropics = tropical(lat);
+  const lowland = tropics > 0 ? mix(temperate, tropicsColor(lon, lat), tropics) : temperate;
   const south = smoothstep(-37, -41, lat);
   const andeanForest = smoothstep(-70.6, -71.6, lon) * south;
   const patagonia = mix(BIOME.steppe, BIOME.andeanForest, andeanForest);

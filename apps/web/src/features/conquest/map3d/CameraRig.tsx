@@ -1,10 +1,17 @@
 import { useEffect, useImperativeHandle, useRef } from 'react';
 import type { Ref } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
-import { MathUtils, Vector3 } from 'three';
+import { MathUtils } from 'three';
+import type { Fog, PerspectiveCamera, Vector3 } from 'three';
 import type { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
-import { HOME_POSITION, HOME_TARGET, MAX_DISTANCE, MIN_DISTANCE } from './camera.js';
-import { MAP_HALF_DEPTH, MAP_HALF_WIDTH } from './geometry.js';
+import {
+  HOME_POSITION,
+  HOME_TARGET,
+  MAX_DISTANCE,
+  MIN_DISTANCE,
+  clampToContinent,
+  viewDepth,
+} from './camera.js';
 
 const FOCUS_DISTANCE = 5.5;
 /** Wide enough to place the card's province among its neighbours. */
@@ -29,17 +36,24 @@ interface Flight {
 
 const easeInOutCubic = (t: number) => (t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2);
 
-/** Keeps the orbit target over the map so panning can never lose the country. */
+/** Keeps the orbit target over the continent so panning can never lose the map. */
 function clampTarget(controls: OrbitControls) {
   const { target, object } = controls;
-  const clamped = new Vector3(
-    MathUtils.clamp(target.x, -MAP_HALF_WIDTH, MAP_HALF_WIDTH),
-    target.y,
-    MathUtils.clamp(target.z, -MAP_HALF_DEPTH, MAP_HALF_DEPTH),
-  );
+  const clamped = clampToContinent(target, object.position.distanceTo(target));
   if (clamped.equals(target)) return;
   object.position.add(clamped.clone().sub(target));
   target.copy(clamped);
+}
+
+/** Relative change of the near plane worth a new projection. */
+const DEPTH_STEP = 0.05;
+
+function fitDepth(camera: PerspectiveCamera, fog: Fog | null, distance: number) {
+  const { near, fogNear, fogFar } = viewDepth(distance);
+  if (Math.abs(camera.near - near) < DEPTH_STEP * near) return;
+  camera.near = near;
+  camera.updateProjectionMatrix();
+  if (fog) Object.assign(fog, { near: fogNear, far: fogFar });
 }
 
 export function CameraRig({
@@ -125,7 +139,11 @@ export function CameraRig({
     }
   }, [visit, controls]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  useFrame((_, delta) => {
+  useFrame(({ camera, scene }, delta) => {
+    if (controls) {
+      const distance = camera.position.distanceTo(controls.target);
+      fitDepth(camera as PerspectiveCamera, scene.fog as Fog | null, distance);
+    }
     const current = flight.current;
     if (!current || !controls) return;
     current.t = Math.min(1, current.t + Math.min(delta, 1 / 30) / FLIGHT_SECONDS);

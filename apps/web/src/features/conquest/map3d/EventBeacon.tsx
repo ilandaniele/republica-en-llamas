@@ -47,7 +47,7 @@ export function EventBeacon({
   reducedMotion: boolean;
 }) {
   const { t } = useTranslation();
-  const { tone, changes } = spotlight;
+  const { tone, changes, leaving = false } = spotlight;
   const color = SPOTLIGHT_COLORS[tone];
   const ring = useRef<Mesh<RingGeometry, MeshBasicMaterial>>(null);
   const beam = useDisposable(useMemo(() => beamGeometry(color), [color]));
@@ -93,7 +93,7 @@ export function EventBeacon({
         className="conquest-3d-event"
         layer={3}
         style={spotlightStyle(tone)}
-        data={{ tone }}
+        data={{ tone, leaving: String(leaving) }}
       />
     </ZoomGroup>
   );
