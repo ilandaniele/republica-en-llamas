@@ -11,8 +11,11 @@ import { prefersReducedMotion } from '../../../lib/reducedMotion.js';
 import { HOME_TARGET, MAX_DISTANCE, MIN_DISTANCE } from './camera.js';
 import { CameraRig } from './CameraRig.js';
 import type { CameraRigHandle } from './CameraRig.js';
-import { SELECTED_LIFT, anchor3d, provinceHeights } from './geometry.js';
+import { anchor3d, provinceHeights, provinceSizes } from './anchors.js';
+import { SELECTED_LIFT } from './geometry.js';
+import { countryMarks } from './countryMarks.js';
 import { Forests } from './Forests.js';
+import { paintGroundMarks } from './groundMarks.js';
 import { Harbors } from './Harbors.js';
 import { Landmarks } from './Landmarks.js';
 import { Landscape } from './Landscape.js';
@@ -22,7 +25,7 @@ import { ProvinceBlock } from './ProvinceBlock.js';
 import { Cities } from './Cities.js';
 import { Roads } from './Roads.js';
 import { Traffic } from './Traffic.js';
-import { loadSatellite } from './relief.js';
+import { loadSatellite, showGroundMarks } from './relief.js';
 import { useMapResources } from './resources.js';
 import { SEA_DEEP, Sea } from './Sea.js';
 import { useMapTaps } from './useMapTaps.js';
@@ -56,6 +59,11 @@ export function MapScene({
   const resources = useMapResources();
   const invalidate = useThree((state) => state.invalidate);
   useEffect(() => loadSatellite(resources.relief, invalidate), [resources, invalidate]);
+  const [sizes] = useState(() => provinceSizes(game));
+  useEffect(() => {
+    showGroundMarks(resources.relief, paintGroundMarks(countryMarks(sizes)));
+    invalidate();
+  }, [resources, sizes, invalidate]);
   const { orderable, targets, order } = orders;
   const yours = useMemo(() => (commanded ? new Set(commanded) : orderable), [commanded, orderable]);
   const withTroops = useMemo(
@@ -74,7 +82,6 @@ export function MapScene({
   const eventProvince = spotlight?.leaving ? undefined : spotlight?.province;
   const visited = order?.from ?? eventProvince;
   const visit = useMemo(() => (visited ? anchor3d(visited, heights[visited]!) : null), [visited, heights]);
-  const heaviest = Math.max(...Object.values(game.provinces).map((province) => province.weight));
   const arrows = game.warMode ? warArrows(game, order ? null : selected, [...yours]) : [];
 
   return (
@@ -118,7 +125,7 @@ export function MapScene({
             hovered={hovered === province.id}
             spotlight={spotlight?.province === province.id ? spotlight : null}
             own={game.player.home === province.id || province.governor === 'player'}
-            size={province.weight / heaviest}
+            size={sizes[province.id]!}
             armyColor={armyColors?.[province.id]}
             showTroops={withTroops.has(province.id)}
             showCount={labels.has(province.id)}
@@ -131,7 +138,7 @@ export function MapScene({
       <OrderTargets targets={targets} heights={heights} />
       {arrows.length > 0 && (
         <>
-          <WarArcs arrows={arrows} heights={heights} selected={selected} reducedMotion={reducedMotion} />
+          <WarArcs arrows={arrows} selected={selected} reducedMotion={reducedMotion} />
           {arrows
             .filter((arrow) => arrow.kind !== 'move')
             .map((arrow) => (

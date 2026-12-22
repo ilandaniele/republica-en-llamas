@@ -23,6 +23,9 @@ export interface ReliefUniforms {
   uDetail: { value: Texture };
   uDetailMix: { value: number };
   uDetailRect: { value: Vector4 };
+  /** Where people have worn the ground: towns in red, roads and yards in green. */
+  uMarks: { value: Texture };
+  uMarksMix: { value: number };
 }
 
 function rasterTexture(data: Uint8Array, cols: number, rows: number): DataTexture {
@@ -66,6 +69,8 @@ export function createRelief(): ReliefUniforms {
     uSatelliteMix: { value: 0 },
     uDetail: { value: biomeTexture },
     uDetailMix: { value: 0 },
+    uMarks: { value: texture },
+    uMarksMix: { value: 0 },
     uDetailRect: {
       value: new Vector4(
         (DETAIL_BOUNDS.x - TERRAIN_BOUNDS.x) / TERRAIN_BOUNDS.width,
@@ -75,6 +80,12 @@ export function createRelief(): ReliefUniforms {
       ),
     },
   };
+}
+
+/** Paints towns, yards and roads on the ground. */
+export function showGroundMarks(relief: ReliefUniforms, marks: Texture) {
+  relief.uMarks.value = marks;
+  relief.uMarksMix.value = 1;
 }
 
 /** Streams the baked ground in after the map is up; the biome tint shows until then. */
@@ -117,6 +128,8 @@ uniform float uSatelliteMix;
 uniform sampler2D uDetail;
 uniform float uDetailMix;
 uniform vec4 uDetailRect;
+uniform sampler2D uMarks;
+uniform float uMarksMix;
 uniform float uReliefSnow;
 uniform float uBiomeMix;
 varying vec2 vReliefUv;
@@ -158,7 +171,9 @@ float groundMix = uBiomeMix + CLOSE_GROUND * (1.0 - uBiomeMix) * (1.0 - smoothst
 diffuseColor.rgb = mix(diffuseColor.rgb, ground, groundMix * biome.a) * groundDetail(relief.g, eyeDistance);
 float reliefSnow = smoothstep(0.42, 0.66, relief.g) * uReliefSnow * (1.0 - 0.6 * baked);
 diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.93, 0.95, 1.0), reliefSnow);
-float reliefLight = mix(1.3, 0.7, baked);
+vec4 worn = wornGround(texture2D(uMarks, vReliefUv).rg * uMarksMix, eyeDistance);
+diffuseColor.rgb = mix(diffuseColor.rgb, worn.rgb, worn.a);
+float reliefLight = mix(1.3, 0.7, baked) * (1.0 - 0.6 * worn.a);
 diffuseColor.rgb *= clamp(1.0 + (relief.r * 2.0 - 1.0) * reliefLight, 0.22, 1.7);`,
       );
   };

@@ -1,59 +1,31 @@
 import { Vector3 } from 'three';
 import { CAPITAL, CONQUEST_ADJACENCY } from '@republica/game-engine';
+import { CAPITAL_CITIES, cityPoint } from '../map/capitals.js';
 import { smoothstep } from '../map/elevation.js';
 import { project, unproject } from '../map/geography.js';
 import type { Point, Ring } from '../map/rings.js';
-import {
-  LAND_ARGENTINA,
-  LAND_NEIGHBOUR,
-  TERRAIN_BOUNDS,
-  getTerrain,
-  landAt,
-  sampleElevation,
-} from '../map/terrain.js';
+import { TERRAIN_BOUNDS, getTerrain, landAt, sampleElevation } from '../map/terrain.js';
 import { tropical, tropicalHumidity } from '../map/tropics.js';
-import { ARGENTINE_CITIES, CAPITAL_CITIES, NEIGHBOUR_CITIES } from './cityData.js';
+import { ARGENTINE_CITIES, NEIGHBOUR_CITIES } from './cityData.js';
 import type { CityData } from './cityData.js';
-import { terrainY } from './terrainMesh.js';
+import { groundAt, nearestGround } from './ground.js';
 import { toWorld } from './world.js';
 
-/** Names of the provincial capitals, shown under each town. */
-export const CAPITAL_NAMES: Record<string, string> = {
-  '06': 'La Plata',
-  '10': 'Catamarca',
-  '14': 'Córdoba',
-  '18': 'Corrientes',
-  '22': 'Resistencia',
-  '26': 'Rawson',
-  '30': 'Paraná',
-  '34': 'Formosa',
-  '38': 'Jujuy',
-  '42': 'Santa Rosa',
-  '46': 'La Rioja',
-  '50': 'Mendoza',
-  '54': 'Posadas',
-  '58': 'Neuquén',
-  '62': 'Viedma',
-  '66': 'Salta',
-  '70': 'San Juan',
-  '74': 'San Luis',
-  '78': 'Río Gallegos',
-  '82': 'Santa Fe',
-  '86': 'Santiago del Estero',
-  '90': 'Tucumán',
-  '94': 'Ushuaia',
-};
+export { cityPoint };
 
-/** SVG point of a province's capital city. */
-export function cityPoint(id: string): Point {
-  return project(...CAPITAL_CITIES[id]!);
+/** World position of a map point, on the ground as it is drawn. */
+export function onGround(point: Point): Vector3 {
+  const [x, z] = toWorld(...point);
+  return new Vector3(x, groundAt(x, z).y, z);
 }
+
+/** Dry land every town needs around its main square, in map units. */
+const TOWN_ROOM = 4;
 
 /** World position of the capital city, on the ground of its province before any lift. */
 export function cityAnchor(id: string): Vector3 {
-  const [x, y] = cityPoint(id);
-  const [wx, wz] = toWorld(x, y);
-  return new Vector3(wx, terrainY(x, y), wz);
+  const point = cityPoint(id);
+  return onGround(id === CAPITAL ? point : nearestGround(point, TOWN_ROOM, (province) => province === id));
 }
 
 function overLand(from: Point, to: Point): boolean {
@@ -159,10 +131,10 @@ const LANDMARKS: readonly { model: LandmarkModel; at: Point }[] = [
   { model: 'wind_turbine', at: [-65.2, -43.2] },
   { model: 'wind_turbine', at: [-65.5, -43.3] },
   { model: 'wind_turbine', at: [-65.3, -42.8] },
-  { model: 'wind_turbine', at: [-67.7, -45.7] },
-  { model: 'wind_turbine', at: [-67.5, -45.9] },
-  { model: 'wind_turbine', at: [-62.4, -38.5] },
-  { model: 'wind_turbine', at: [-62.2, -38.6] },
+  { model: 'wind_turbine', at: [-68.5, -45.3] },
+  { model: 'wind_turbine', at: [-68.3, -45.6] },
+  { model: 'wind_turbine', at: [-62.9, -38.4] },
+  { model: 'wind_turbine', at: [-62.7, -38.2] },
   { model: 'silo', at: [-60.9, -33.3] },
   { model: 'silo', at: [-60.6, -33.9] },
   { model: 'silo', at: [-64.3, -33.2] },
@@ -178,6 +150,9 @@ const LANDMARKS: readonly { model: LandmarkModel; at: Point }[] = [
   { model: 'dam', at: [-56.75, -27.55] },
 ];
 
+/** Dry land around a landmark, in map units. */
+const LANDMARK_ROOM = 1.5;
+
 /** World positions of rural landmarks, on the terrain, each turned a little differently. */
 export function landmarkSpots(): {
   model: LandmarkModel;
@@ -186,9 +161,8 @@ export function landmarkSpots(): {
   turn: number;
 }[] {
   return LANDMARKS.map(({ model, at }, index) => {
-    const [x, y] = project(...at);
-    const [wx, wz] = toWorld(x, y);
-    return { model, point: [x, y], position: new Vector3(wx, terrainY(x, y), wz), turn: index * 1.7 };
+    const point = nearestGround(project(...at), LANDMARK_ROOM);
+    return { model, point, position: onGround(point), turn: index * 1.7 };
   });
 }
 
@@ -200,16 +174,16 @@ export function trafficSpots(): { position: Vector3; turn: number }[] {
   return roadPaths().flatMap(([from, to], road) =>
     TRAFFIC.map((share, index) => {
       const [x, y] = [from![0] + (to![0] - from![0]) * share, from![1] + (to![1] - from![1]) * share];
-      const [wx, wz] = toWorld(x, y);
       const heading = Math.atan2(to![0] - from![0], to![1] - from![1]);
       const turn = (road + index) % 2 ? heading : heading + Math.PI;
-      return { position: new Vector3(wx, terrainY(x, y), wz), turn };
+      return { position: onGround([x!, y!]), turn };
     }),
   );
 }
 
 const PORT_SEARCH_RADIUS = 24;
 const PORT_OFFSHORE = 3;
+const QUAY_ROOM = 0.8;
 
 /** Nearest open water to a port, a little offshore so moored ships clear the coast. */
 function anchorage(port: Point): Point | null {
@@ -230,35 +204,18 @@ function anchorage(port: Point): Point | null {
 
 /**
  * Ships moored off each port, at sea level and facing away from the coast, plus the quay on land
- * where the port's crane stands (null when the port point itself falls in the water).
+ * where the port's crane stands.
  */
-export function harborSpots(): { position: Vector3; heading: number; quay: Vector3 | null }[] {
+export function harborSpots(): { position: Vector3; heading: number; quay: Vector3 }[] {
   return PORTS.flatMap((port) => {
     const spot = anchorage(port);
     if (!spot) return [];
     const [x, z] = toWorld(...spot);
     const [px, py] = project(...port);
     const [cx, cz] = toWorld(px, py);
-    const quay = landAt(getTerrain(), px, py) ? new Vector3(cx, terrainY(px, py), cz) : null;
+    const quay = onGround(nearestGround([px, py], QUAY_ROOM));
     return [{ position: new Vector3(x, 0, z), heading: Math.atan2(x - cx, z - cz), quay }];
   });
-}
-
-const CITY_SEARCH_RADIUS = 30;
-
-/** The point itself, or the nearest cell of the given land kind when the coarse coastline or border misses it. */
-function onLand([px, py]: Point, land: number): Point {
-  const terrain = getTerrain();
-  if (landAt(terrain, px, py) === land) return [px, py];
-  for (let radius = 2; radius <= CITY_SEARCH_RADIUS; radius += 2) {
-    for (let step = 0; step < 16; step++) {
-      const angle = (step / 16) * Math.PI * 2;
-      const x = px + Math.cos(angle) * radius;
-      const y = py + Math.sin(angle) * radius;
-      if (landAt(terrain, x, y) === land) return [x, y];
-    }
-  }
-  return [px, py];
 }
 
 export interface CitySpot extends CityData {
@@ -266,21 +223,21 @@ export interface CitySpot extends CityData {
   position: Vector3;
 }
 
-function citySpots<T extends CityData>(cities: readonly T[], land: number): (T & CitySpot)[] {
+function citySpots<T extends CityData>(cities: readonly T[]): (T & CitySpot)[] {
   return cities.map((city) => {
-    const [x, y] = onLand(project(...city.at), land);
-    const [wx, wz] = toWorld(x, y);
-    return { ...city, point: [x, y], position: new Vector3(wx, terrainY(x, y), wz) };
+    const home = city.province ?? null;
+    const point = nearestGround(project(...city.at), TOWN_ROOM, (province) => province === home);
+    return { ...city, point, position: onGround(point) };
   });
 }
 
 /** Neighbouring countries' cities, nudged onto their own country's land. */
 export function neighbourCitySpots(): CitySpot[] {
-  return citySpots(NEIGHBOUR_CITIES, LAND_NEIGHBOUR);
+  return citySpots(NEIGHBOUR_CITIES);
 }
 
 /** Argentine cities beyond the provincial capitals, on Argentine land; one province's when given. */
 export function argentineCitySpots(province?: string): CitySpot[] {
   const cities = province ? ARGENTINE_CITIES.filter((city) => city.province === province) : ARGENTINE_CITIES;
-  return citySpots(cities, LAND_ARGENTINA);
+  return citySpots(cities);
 }

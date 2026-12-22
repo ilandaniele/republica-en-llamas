@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { CAPITAL } from '@republica/game-engine';
 import { CONQUEST_MAP } from '../palette.js';
-import { CAPITAL_CALLOUT_SVG, anchor3d, parseRings, troopAnchor } from '../map3d/geometry.js';
+import { CAPITAL_CALLOUT_SVG, anchor3d, troopAnchor } from '../map3d/anchors.js';
+import { parseRings } from '../map3d/geometry.js';
 import { badgeSize, labelRank, layoutPlaces, visibleLabels } from '../map3d/labelLayout.js';
 import { cityRank, provincialCapitalRank } from '../map3d/placeRanks.js';
 import type { LabelCandidate, PlaceCandidate } from '../map3d/labelLayout.js';

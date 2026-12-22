@@ -2,7 +2,9 @@ import { Color, MathUtils, Matrix4, Sphere, Vector3 } from 'three';
 import type { BufferGeometry, Frustum, InstancedMesh, Material } from 'three';
 import { FAR_GEOMETRY, FAR_MATERIAL, MARK, farModel } from './farModels.js';
 import type { CrowdModel, FarModel } from './farModels.js';
-import type { MapModels } from './models.js';
+import type { MapModelName, MapModels } from './models.js';
+import { provinceLift } from './provinceLift.js';
+import { SHADOW_GEOMETRY, SHADOW_MATERIAL, shadowUnder } from './shadow.js';
 import { BUILDING_FACTOR, zoomFactor } from './zoomScale.js';
 
 /** Camera distances at which a prop has its full size and at which nothing of it is left, in either order. */
@@ -15,6 +17,10 @@ export interface CrowdProp {
   tint?: Color;
   /** Without it, the prop is there from any distance. */
   seen?: Seen;
+  /** Part of a town's ground, which from afar is painted on the terrain. */
+  isGround?: boolean;
+  /** Casts a soft shadow on the ground while drawn as a model. */
+  hasShadow?: boolean;
 }
 
 /** Props that stand together: they change their level of detail as one. */
@@ -23,6 +29,8 @@ export interface CrowdSite {
   props: readonly CrowdProp[];
   /** Shrinks as the camera comes close, like every building (see `zoomFactor`). */
   zoom: boolean;
+  /** The province it rises with when that one is selected, for sites drawn apart from its block. */
+  province?: string | null | undefined;
 }
 
 export interface CrowdLayer {
@@ -41,9 +49,7 @@ interface Placed {
   pales: boolean;
 }
 
-interface PlannedSite {
-  position: Vector3;
-  zoom: boolean;
+interface PlannedSite extends Pick<CrowdSite, 'position' | 'zoom' | 'province'> {
   /** The props as simple shapes, as light models and in full detail; shapes alone without models. */
   levels: readonly (readonly Placed[])[];
   level: number;
@@ -51,6 +57,8 @@ interface PlannedSite {
   varies: boolean;
   /** Camera distance it was last drawn for. */
   distance: number;
+  /** How far its province was raised when last drawn. */
+  lift: number;
 }
 
 export interface CrowdPlan {
@@ -109,13 +117,30 @@ export function planCrowd(sites: readonly CrowdSite[], models: MapModels | null)
         pales: false,
       };
     };
-  const planned = sites.map(({ position, zoom, props }) => ({
+  const shadow = (loaded: MapModels, { model, matrix, seen }: CrowdProp): Placed => ({
+    layer: stand('shadow', SHADOW_GEOMETRY, SHADOW_MATERIAL),
+    matrix: matrix.clone().multiply(shadowUnder(loaded.geometry[model as MapModelName])),
+    color: WHITE,
+    seen,
+    pales: false,
+  });
+  const levelsOf = (props: readonly CrowdProp[]) => {
+    const distant = props.filter(({ isGround }) => !isGround).map(far);
+    if (!models) return [distant];
+    const shaded = props.filter(({ hasShadow }) => hasShadow);
+    const close = (detail: 'light' | 'geometry') => [
+      ...props.map(detailed(models, detail)),
+      ...shaded.map((prop) => shadow(models, prop)),
+    ];
+    return [distant, close('light'), close('geometry')];
+  };
+  const planned = sites.map(({ position, zoom, province, props }) => ({
     position,
     zoom,
-    levels: models
-      ? [props.map(far), props.map(detailed(models, 'light')), props.map(detailed(models, 'geometry'))]
-      : [props.map(far)],
+    province,
+    levels: levelsOf(props),
     level: 0,
+    lift: 0,
     varies: zoom || props.some(({ seen }) => seen),
     distance: -1,
   }));
@@ -141,14 +166,17 @@ export function updateSites(
   let changed = false;
   for (const site of sites) {
     const { x, y, z } = site.position;
-    const distance = Math.hypot(camera.x - x, camera.y - y - lift, camera.z - z);
-    bounds.center.set(x, y + lift, z);
+    const raised = provinceLift(site.province);
+    const height = y + lift + raised;
+    const distance = Math.hypot(camera.x - x, camera.y - height, camera.z - z);
+    bounds.center.set(x, height, z);
     const level = frustum.intersectsSphere(bounds) ? levelAt(site, distance, nearDistance) : 0;
     const isDrawn = site.distance >= 0;
     const isSameSize =
       isDrawn && (!site.varies || Math.abs(distance - site.distance) < DISTANCE_STEP * distance);
-    if (level === site.level && isSameSize) continue;
+    if (level === site.level && isSameSize && raised === site.lift) continue;
     site.level = level;
+    site.lift = raised;
     site.distance = distance;
     changed = true;
   }
@@ -167,7 +195,7 @@ const color = new Color();
 /** Writes every prop into the layer it is drawn with now. */
 export function fillLayers({ sites }: CrowdPlan, meshes: readonly (InstancedMesh | null)[]) {
   for (const mesh of meshes) if (mesh) mesh.count = 0;
-  for (const { position, zoom, distance, level, levels } of sites) {
+  for (const { position, zoom, distance, lift, level, levels } of sites) {
     const scale = zoom ? zoomFactor(distance, BUILDING_FACTOR) : 1;
     const paleness = PALEST * MathUtils.smoothstep(distance, ...PALING);
     for (const placed of levels[level]!) {
@@ -176,7 +204,7 @@ export function fillLayers({ sites }: CrowdPlan, meshes: readonly (InstancedMesh
       const mesh = meshes[placed.layer]!;
       matrix
         .makeScale(scale, scale, scale)
-        .setPosition(position)
+        .setPosition(position.x, position.y + lift, position.z)
         .multiply(placed.matrix)
         .scale(size.setScalar(left));
       mesh.setMatrixAt(mesh.count, matrix);

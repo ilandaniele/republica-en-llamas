@@ -60,6 +60,7 @@ function townProps({ pieces, streets }: TownPlan): CrowdProp[] {
     })),
     ...streets.map((matrix, index) => ({
       model: 'street' as const,
+      isGround: true,
       matrix,
       seen: seenFrom(index, streets.length),
     })),
@@ -87,10 +88,10 @@ export function citySite({ position, point, size, capital }: CitySpot): CrowdSit
 /** The estancias, ranchos, timber houses or cabins scattered over a province. */
 function homesteadSites(id: string): CrowdSite[] {
   const model = RURAL_HOME[provinceRegion(id)];
-  return ruralSpots(id).map(({ position, turn }) => ({
+  return ruralSpots(id).map(({ position, turn, normal }) => ({
     position,
     zoom: false,
-    props: [{ model, matrix: placed([0, 0, 0], turn, HOMESTEAD_SCALE), seen: HOMESTEAD_SEEN }],
+    props: [{ model, matrix: placed([0, 0, 0], turn, HOMESTEAD_SCALE, normal), seen: HOMESTEAD_SEEN }],
   }));
 }
 

@@ -47,6 +47,16 @@ const PLAIN_TALL: Partial<Record<MapModelName, number>> = {
   plaza: 0.01,
 };
 
+/** Roofs a town is known by from above; the average of a whole lot would turn them into mud. */
+const ROOFS: Partial<Record<MapModelName, string>> = {
+  house: '#bd5f41',
+  chalet: '#a9503a',
+  adobe_block: '#c98a5c',
+  timber_block: '#9d5a3c',
+  cabin_block: '#6f7f86',
+};
+/** Low houses leave more of their lot to gardens. */
+const HOUSE_GIRTH = 0.55;
 /** Models of buildings include some garden, which their box leaves out; roads fill their tile. */
 const BUILDING_GIRTH = 0.8;
 const FULL_TILE: ReadonlySet<CrowdModel> = new Set(['street', 'plaza']);
@@ -86,11 +96,12 @@ export function farModel(name: CrowdModel, models: MapModels | null): FarModel {
   geometry.computeBoundingBox();
   const { min, max } = geometry.boundingBox!;
   const size = max.clone().sub(min);
-  const girth = shape === 'box' && !FULL_TILE.has(name) ? BUILDING_GIRTH : 1;
+  const roof = ROOFS[name];
+  const girth = roof ? HOUSE_GIRTH : shape === 'box' && !FULL_TILE.has(name) ? BUILDING_GIRTH : 1;
   const centre = new Vector3((min.x + max.x) / 2, min.y, (min.z + max.z) / 2);
   return {
     shape,
     fit: new Matrix4().makeScale(size.x * girth, size.y, size.z * girth).setPosition(centre),
-    color: colorFromAbove(geometry, FAR_LIGHT[shape]),
+    color: roof ? new Color(roof) : colorFromAbove(geometry, FAR_LIGHT[shape]),
   };
 }

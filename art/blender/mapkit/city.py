@@ -476,11 +476,17 @@ def horseman(z):
         rod(BRONZE, (0, 0, 0.0084), (0, -0.0034, 0.0098), 0.0003, 4)
 
 
+def square(half, z):
+    return [(-half, -half, z), (half, -half, z), (half, half, z), (-half, half, z)]
+
+
 def street():
     """The roadway around one block, with lane marks, crossings and a few cars; blocks sit on it side by side."""
     size = 0.104
-    block(ASPHALT, size, size, 0.06, z=-0.0595, jitter=0.01)
     middle = size / 2
+    verge = middle + 0.012
+    deck(ASPHALT, size, size, 0.0005)
+    loft(VERGE, [square(verge, -0.08), square(verge, -0.009), square(middle, 0.0005)], caps=(False, False), jitter=0.01)
     with detail():
         for i in range(6):
             offset = -0.0375 + i * 0.015

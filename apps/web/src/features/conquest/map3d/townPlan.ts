@@ -1,12 +1,10 @@
-import { Vector3 } from 'three';
-import type { Matrix4 } from 'three';
+import type { Matrix4, Vector3 } from 'three';
 import { CAPITAL } from '@republica/game-engine';
-import { getTerrain, landAt } from '../map/terrain.js';
-import { cityAnchor } from './campaign.js';
+import { cityAnchor, onGround } from './campaign.js';
 import { TOWN_HOME } from './regions.js';
 import type { Region } from './regions.js';
 import type { MapModelName } from './models.js';
-import { surfaceY } from './terrainMesh.js';
+import { groundAt } from './ground.js';
 import { BLOCK, cellMatrix, townBlocks, townLayout, townRadius } from './townLayout.js';
 import type { BuildingKind, Cell, Civic } from './townLayout.js';
 import { toMap } from './world.js';
@@ -17,10 +15,10 @@ const CAPITAL_TOWERS = 9;
 const TOWER_FROM = 0.3;
 const TOWER_STEP = 0.1;
 const MAX_TOWERS = 4;
-/** Clears the coarser province surface so streets never sink into it. */
-const TOWN_LIFT = 0.003;
-/** Steepest a block may be from one corner to another, in world units: beyond it the town does not build. */
-const MAX_SLOPE = 0.035;
+/** Keeps the roadway just clear of the ground it is laid on. */
+const TOWN_LIFT = 0.002;
+/** Steepest a block may be from one corner to another, in world units: beyond it the foundations would show. */
+const MAX_SLOPE = 0.026;
 /** Side of a block where it matters: up close towns have their smallest size. */
 const BLOCK_SIDE = BLOCK * MIN_FACTOR;
 const CORNERS = [
@@ -38,7 +36,7 @@ const STADIUM_SCALE = 0.68;
 /** La Plata shares its corner of the map with Buenos Aires, so it grows no further than this. */
 const BLOCKS: Record<string, number> = { [CAPITAL]: 30, '06': 13 };
 /** Buenos Aires grows inland from the river, off the middle of its tiny province. */
-const CAPITAL_SHIFT = new Vector3(-0.08, 0, 0.02);
+const CAPITAL_SHIFT = { x: -0.08, z: 0.02 } as const;
 
 /** The seat of the province on the main square, with the church beside it. */
 const PROVINCIAL_CENTRE: Civic = [
@@ -74,7 +72,7 @@ export interface TownPlan {
 /** Where a provincial capital stands. */
 export function townBase(id: string): Vector3 {
   const base = cityAnchor(id);
-  return id === CAPITAL ? base.add(CAPITAL_SHIFT) : base;
+  return id === CAPITAL ? onGround(toMap(base.x + CAPITAL_SHIFT.x, base.z + CAPITAL_SHIFT.z)) : base;
 }
 
 const provinceBlocks = (id: string, size: number) => BLOCKS[id] ?? townBlocks(size);
@@ -82,24 +80,25 @@ const provinceBlocks = (id: string, size: number) => BLOCKS[id] ?? townBlocks(si
 /** How far from its centre a provincial capital reaches. */
 export const provinceTownRadius = (id: string, size: number) => townRadius(provinceBlocks(id, size));
 
-/** Heights of the ground under a block of a town: its centre, then its corners. */
-function groundUnder(base: Vector3, [east, south]: Cell): number[] {
+/** The ground under a block of a town: at its centre, then at its corners. */
+function groundUnder(base: Vector3, [east, south]: Cell) {
   return CORNERS.map(([dx, dz]) =>
-    surfaceY(...toMap(base.x + (east + dx) * BLOCK_SIDE, base.z + (south + dz) * BLOCK_SIDE)),
+    groundAt(base.x + (east + dx) * BLOCK_SIDE, base.z + (south + dz) * BLOCK_SIDE),
   );
 }
 
-/** Whether a block of a town falls on dry and fairly level ground. */
+/** Whether a block of a town falls on dry and fairly level ground of its own country. */
 function hasRoom(base: Vector3, cell: Cell): boolean {
-  const [east, south] = cell;
-  const [x, y] = toMap(base.x + east * BLOCK_SIDE, base.z + south * BLOCK_SIDE);
   const ground = groundUnder(base, cell);
-  return landAt(getTerrain(), x, y) !== 0 && Math.max(...ground) - Math.min(...ground) < MAX_SLOPE;
+  const heights = ground.map(({ y }) => y);
+  const isAbroad = groundAt(base.x, base.z).province === null;
+  const isHome = ground.every(({ isLand, province }) => isLand && (province === null) === isAbroad);
+  return isHome && Math.max(...heights) - Math.min(...heights) < MAX_SLOPE;
 }
 
 /** Height of a block over the centre of its town, in the town's own scale. */
 const blockHeight = (base: Vector3, cell: Cell) =>
-  (Math.max(...groundUnder(base, cell)) + TOWN_LIFT - base.y) / MIN_FACTOR;
+  (Math.max(...groundUnder(base, cell).map(({ y }) => y)) + TOWN_LIFT - base.y) / MIN_FACTOR;
 
 /** Height of the main square of a provincial capital over its base, in the town's own scale. */
 export const squareHeight = (id: string) => blockHeight(townBase(id), [0, 0]);
@@ -136,6 +135,7 @@ function planTown(
 ): TownPlan {
   const at = (cell: Cell, quarterTurns?: number, scale?: number) =>
     cellMatrix(cell, blockHeight(base, cell), quarterTurns, scale);
+  const seats = civic.filter(({ cell }, index) => index === 0 || hasRoom(base, cell));
   const occupied = new Set([...civic.map(({ cell }) => cell), ...taken].map(String));
   const layout = townLayout(blocks, towers, (cell) => !occupied.has(String(cell)) && hasRoom(base, cell));
   const last = layout.at(-1);
@@ -143,14 +143,14 @@ function planTown(
   const built = edge ? layout.slice(0, -1) : layout;
   return {
     pieces: [
-      ...civic.map(({ model, cell }) => ({ model, matrix: at(cell) })),
+      ...seats.map(({ model, cell }) => ({ model, matrix: at(cell) })),
       ...built.map(({ kind, cell, quarterTurns }) => ({
         model: modelOf(kind, region),
         matrix: at(cell, quarterTurns),
       })),
       ...(edge ? [{ model: edge.model, matrix: at(last.cell, 0, edge.scale) }] : []),
     ],
-    streets: [...civic, ...layout].map(({ cell }) => at(cell)),
+    streets: [...seats, ...layout].map(({ cell }) => at(cell)),
   };
 }
 

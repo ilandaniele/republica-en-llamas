@@ -1,11 +1,13 @@
-import { useLayoutEffect, useRef } from 'react';
+import { useLayoutEffect, useMemo, useRef } from 'react';
 import { useThree } from '@react-three/fiber';
 import { Object3D } from 'three';
 import type { InstancedMesh, Vector3 } from 'three';
+import { CAPITAL } from '@republica/game-engine';
 import type { ConquestProvince } from '@republica/game-engine';
 import { FORCE_BADGE } from '../map/warMarks.js';
 import { UNIT_COLORS, unitSegments } from '../orders/unitMarks.js';
 import { BADGE_HEIGHT } from './geometry.js';
+import { levelGround } from './ground.js';
 import { MapLabel } from './MapLabel.js';
 import { useMapModels } from './models.js';
 import type { MapResources } from './resources.js';
@@ -17,6 +19,8 @@ import { ZoomGroup } from './ZoomGroup.js';
 const MAX_PAWNS = 6;
 const PAWN_RING = 0.11;
 const POLE_HEIGHT = 0.22;
+/** Part of the pole that goes into the ground, whatever its slope. */
+const POLE_FOOT = 0.04;
 const FLAG = [0.09, 0.056] as const;
 /** Armies shrink with the cities, but stay bigger than them so each type reads from afar. */
 const TROOP_SCALE = 1.35;
@@ -78,17 +82,30 @@ export function TroopMarkers({
 }) {
   const models = useMapModels();
   const badge = FORCE_BADGE[province.force];
+  const platform = useMemo(
+    () => (province.id === CAPITAL ? levelGround(base.y) : undefined),
+    [province.id, base],
+  );
 
   return (
     <group position={base} userData={{ troops: province.id } satisfies MapPiece}>
       <ZoomGroup base={TROOP_SCALE}>
         {models && province.units ? (
-          <TroopFigures units={province.units} force={province.force} models={models} />
+          <TroopFigures
+            units={province.units}
+            force={province.force}
+            models={models}
+            origin={base}
+            ground={platform}
+          />
         ) : (
           <Pawns province={province} resources={resources} />
         )}
-        <mesh position={[0, POLE_HEIGHT / 2, 0]} material={resources.pawnMaterials[province.force]}>
-          <cylinderGeometry args={[0.0022, 0.0028, POLE_HEIGHT, 6]} />
+        <mesh
+          position={[0, (POLE_HEIGHT - POLE_FOOT) / 2, 0]}
+          material={resources.pawnMaterials[province.force]}
+        >
+          <cylinderGeometry args={[0.0022, 0.0028, POLE_HEIGHT + POLE_FOOT, 6]} />
         </mesh>
         <mesh position={[FLAG[0] / 2, POLE_HEIGHT - FLAG[1] / 2, 0]}>
           <planeGeometry args={FLAG} />

@@ -1,11 +1,9 @@
-import { Vector3 } from 'three';
-import type { BufferGeometry } from 'three';
-import { CAPITAL } from '@republica/game-engine';
-import type { ConquestState } from '@republica/game-engine';
+import type { BufferGeometry, Vector3 } from 'three';
 import { MAP_PROVINCES } from '../palette.js';
+import { NEIGHBOURS } from '../map/geography.js';
 import { parseRings } from '../map/rings.js';
-import { PROVINCE_SPACING, drape, terrainGeometry, terrainY } from './terrainMesh.js';
-import { toWorld } from './world.js';
+import { LAND_ARGENTINA, getTerrain, landAt } from '../map/terrain.js';
+import { PROVINCE_SPACING, drape, terrainGeometry } from './terrainMesh.js';
 
 export { parseRings } from '../map/rings.js';
 export { WORLD_SCALE, toWorld } from './world.js';
@@ -19,48 +17,39 @@ export const CLICK_SLOP_PX = 6;
 const PROVINCE_BOTTOM = -0.08;
 const OUTLINE_OFFSET = 0.014;
 
+const NEIGHBOUR_SPACING = 8;
+/** Neighbours sit a hair below the provinces where their traced edges overlap Argentina. */
+const NEIGHBOUR_LIFT = -0.015;
+const NEIGHBOUR_BOTTOM = -0.03;
+
+const provinces = new Map<string, BufferGeometry>();
+let neighbours: BufferGeometry | null = null;
+
 /** The province's patch of terrain (group 0, party colour) with its cliffs (group 1). */
 export function provinceGeometry(id: string): BufferGeometry {
-  return terrainGeometry(parseRings(MAP_PROVINCES.get(id)!.d), {
-    spacing: PROVINCE_SPACING,
-    bottom: PROVINCE_BOTTOM,
+  let geometry = provinces.get(id);
+  if (!geometry) {
+    geometry = terrainGeometry(parseRings(MAP_PROVINCES.get(id)!.d), {
+      spacing: PROVINCE_SPACING,
+      bottom: PROVINCE_BOTTOM,
+    });
+    provinces.set(id, geometry);
+  }
+  return geometry;
+}
+
+/** The rest of South America, with the same two groups as a province. */
+export function neighbourGeometry(): BufferGeometry {
+  neighbours ??= terrainGeometry([...NEIGHBOURS], {
+    spacing: NEIGHBOUR_SPACING,
+    lift: NEIGHBOUR_LIFT,
+    bottom: NEIGHBOUR_BOTTOM,
+    hidden: ([x, y]) => landAt(getTerrain(), x, y) === LAND_ARGENTINA,
   });
+  return neighbours;
 }
 
 /** Outline points draped over the terrain, for the player's provinces and the selection. */
 export function provinceOutlines(id: string): Vector3[][] {
   return parseRings(MAP_PROVINCES.get(id)!.d).map((ring) => drape([...ring, ring[0]!], OUTLINE_OFFSET));
-}
-
-/** Ground height under each province's anchor, where its troops, badge and arcs stand. */
-export function provinceHeights(game: ConquestState): Record<string, number> {
-  return Object.fromEntries(
-    Object.keys(game.provinces).map((id) => {
-      const { cx, cy } = MAP_PROVINCES.get(id)!;
-      return [id, terrainY(cx, cy)];
-    }),
-  );
-}
-
-export function anchor3d(id: string, height: number): Vector3 {
-  const { cx, cy } = MAP_PROVINCES.get(id)!;
-  const [x, z] = toWorld(cx, cy);
-  return new Vector3(x, height, z);
-}
-
-/** CABA is too small for its army, so its troops stand offshore on the Rio de la Plata. */
-export const CAPITAL_CALLOUT_SVG = { x: 326, y: 317 };
-export const CALLOUT_HEIGHT = 0.04;
-
-export function troopAnchor(id: string, height: number): Vector3 {
-  if (id !== CAPITAL) return anchor3d(id, height);
-  const [x, z] = toWorld(CAPITAL_CALLOUT_SVG.x, CAPITAL_CALLOUT_SVG.y);
-  return new Vector3(x, CALLOUT_HEIGHT, z);
-}
-
-/** Where the count of a province's troops floats. */
-export function badgeAnchor(id: string, height: number, selected: boolean): Vector3 {
-  const point = troopAnchor(id, height);
-  point.y += BADGE_HEIGHT + (selected ? SELECTED_LIFT : 0);
-  return point;
 }

@@ -1,51 +1,85 @@
 import { useLayoutEffect, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
-import type { Color, InstancedMesh, Material, Matrix4 } from 'three';
+import { Vector3 } from 'three';
+import type { InstancedMesh, Material } from 'three';
+import { groundAt } from './ground.js';
+import type { GroundAt } from './ground.js';
 import { detailFor } from './modelDetail.js';
 import type { MapModelName, MapModels } from './models.js';
+import { standOn } from './placement.js';
+import type { Standing } from './placement.js';
+import { SHADOW_GEOMETRY, SHADOW_MATERIAL, shadowUnder } from './shadow.js';
 
-/** One draw call for every copy of a model; nothing at all for an empty list. */
+/** Relative change of the group's scale worth finding the ground again. */
+const SCALE_STEP = 0.005;
+/** Camera distance beyond which a figure's shadow is less than a pixel. */
+const SHADOW_SEEN = 9;
+const worldScale = new Vector3();
+
+/**
+ * Copies of a model in one draw call, each with its feet on the drawn ground and leaning with it. The group
+ * around them grows and shrinks with the zoom, which moves them over the terrain, so they follow it.
+ */
 export function Instances({
   name,
   models,
   material = models.material,
-  matrices,
-  tints,
+  origin,
+  copies,
+  ground = groundAt,
 }: {
   name: MapModelName;
   models: MapModels;
   material?: Material;
-  matrices: readonly Matrix4[];
-  /** Colours multiplied into the model's own, dealt out in turn. */
-  tints?: readonly Color[];
+  /** World position of the group, on the ground of a province that is not raised. */
+  origin: Vector3;
+  copies: readonly Standing[];
+  ground?: GroundAt;
 }) {
   const mesh = useRef<InstancedMesh>(null);
+  const shadows = useRef<InstancedMesh>(null);
+  const drawnScale = useRef(0);
   const invalidate = useThree((state) => state.invalidate);
   const geometry = models.light[name];
-  useFrame(({ camera }) => {
-    if (mesh.current) mesh.current.geometry = detailFor(mesh.current, camera, models, name);
-  });
 
   useLayoutEffect(() => {
-    if (!mesh.current) return;
-    matrices.forEach((matrix, index) => {
-      mesh.current!.setMatrixAt(index, matrix);
-      if (tints) mesh.current!.setColorAt(index, tints[(index * 5) % tints.length]!);
-    });
-    mesh.current.instanceMatrix.needsUpdate = true;
-    if (mesh.current.instanceColor) mesh.current.instanceColor.needsUpdate = true;
-    mesh.current.computeBoundingSphere();
+    drawnScale.current = 0;
     invalidate();
-  }, [geometry, material, matrices, tints, invalidate]);
+  }, [geometry, origin, copies, ground, invalidate]);
 
-  if (matrices.length === 0) return null;
+  useFrame(({ camera }) => {
+    if (!mesh.current || !shadows.current) return;
+    mesh.current.geometry = detailFor(mesh.current, camera, models, name);
+    shadows.current.visible = camera.position.distanceTo(origin) < SHADOW_SEEN;
+    const groupScale = mesh.current.getWorldScale(worldScale).x;
+    if (Math.abs(groupScale - drawnScale.current) < SCALE_STEP * groupScale) return;
+    drawnScale.current = groupScale;
+    for (const [index, copy] of copies.entries()) {
+      const standing = standOn(ground, origin, groupScale, copy);
+      mesh.current.setMatrixAt(index, standing);
+      shadows.current.setMatrixAt(index, standing.multiply(shadowUnder(geometry)));
+    }
+    for (const instanced of [mesh.current, shadows.current]) {
+      instanced.instanceMatrix.needsUpdate = true;
+      instanced.computeBoundingSphere();
+    }
+  });
+
+  if (copies.length === 0) return null;
   return (
-    <instancedMesh
-      key={`${geometry.uuid}-${matrices.length}`}
-      ref={mesh}
-      args={[geometry, material, matrices.length]}
-      dispose={null}
-      raycast={() => null}
-    />
+    <group key={`${geometry.uuid}-${copies.length}`}>
+      <instancedMesh
+        ref={mesh}
+        args={[geometry, material, copies.length]}
+        dispose={null}
+        raycast={() => null}
+      />
+      <instancedMesh
+        ref={shadows}
+        args={[SHADOW_GEOMETRY, SHADOW_MATERIAL, copies.length]}
+        dispose={null}
+        raycast={() => null}
+      />
+    </group>
   );
 }

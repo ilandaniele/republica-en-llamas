@@ -7,13 +7,6 @@ from .palette import *  # noqa: F403
 from .sketch import *  # noqa: F403
 
 
-def ground(colour, width, depth, corner=0.16):
-    """A patch of worked land with cut corners, so it does not read as a tile."""
-    w, d, c = width / 2, depth / 2, min(width, depth) * corner
-    prism(colour, [(-w + c, -d), (w - c, -d), (w, -d + c), (w, d - c), (w - c, d), (-w + c, d), (-w, d - c), (-w, -d + c)],
-          0.0025, (0, 0, -0.001))
-
-
 def fence(points, height=0.006, gap=0.008):
     """Posts and two wires along a path."""
     for (x0, y0), (x1, y1) in zip(points, points[1:]):
@@ -30,7 +23,7 @@ def fence(points, height=0.006, gap=0.008):
 
 def animal(x, y, colour, turn=0.0, size=0.0065, neck=0.3):
     """Cow, horse or llama: a barrel body on four legs."""
-    with at(x, y, 0.0015, turn, size):
+    with at(x, y, 0, turn, size):
         box(colour, (0.36, 0.9, 0.4), (0, 0, 0.62))
         rod(colour, (0, -0.4, 0.68), (0, -0.62, 0.7 + neck), 0.13, 5, 0.1)
         box(colour, (0.18, 0.34, 0.2), (0, -0.72, 0.72 + neck))
@@ -40,7 +33,7 @@ def animal(x, y, colour, turn=0.0, size=0.0065, neck=0.3):
                     rod(colour, (px, py, 0), (px, py, 0.5), 0.05, 4)
 
 
-def tractor(x, y, turn=0.0, colour=RED, z=0.0015):
+def tractor(x, y, turn=0.0, colour=RED, z=0):
     with at(x, y, z, turn, 0.012):
         side_profile(colour, [(-0.5, 0.25), (0.1, 0.25), (0.1, 0.55), (-0.5, 0.5)], 0.26)
         side_profile(GLASS, [(0.05, 0.5), (0.45, 0.5), (0.4, 0.92), (0.1, 0.92)], 0.32)
@@ -54,8 +47,7 @@ def tractor(x, y, turn=0.0, colour=RED, z=0.0015):
 
 def estancia():
     """Casco de estancia: a long white house with a tiled gallery, a barn, a wind of eucalyptus, cattle and a tractor."""
-    ground(GRASS, 0.15, 0.12)
-    with at(-0.012, 0.014, 0.0015):
+    with at(-0.012, 0.014, 0):
         width, depth, height = 0.066, 0.021, 0.0125
         block(WHITE, width, depth, height)
         gable_roof(TILE, width, depth, 0.0095, height, WHITE)
@@ -71,7 +63,7 @@ def estancia():
         with at(-0.041, 0.006, 0, RIGHT):
             block(WHITE, 0.03, 0.016, 0.0105)
             gable_roof(TILE, 0.03, 0.016, 0.0075, 0.0105, WHITE)
-    with at(0.05, 0.026, 0.0015, 0.12):
+    with at(0.05, 0.026, 0, 0.12):
         block(SHEET_RED, 0.022, 0.028, 0.0125)
         with at(turn=RIGHT):
             gable_roof(ZINC, 0.028, 0.022, 0.0065, 0.0125, SHEET_RED)
@@ -89,8 +81,7 @@ def estancia():
 
 def rancho():
     """Rancho of the north-west: thick adobe under a straw roof, a clay oven, a stone corral of llamas and cardons."""
-    ground(SOIL, 0.11, 0.1)
-    with at(-0.01, 0.012, 0.0015):
+    with at(-0.01, 0.012, 0):
         block(ADOBE, 0.044, 0.019, 0.0125, round_=0.0008)
         side_profile(THATCH, [(-0.0195, 0.0112), (0.0115, 0.0158), (0.0115, 0.0172), (-0.0195, 0.0128)], 0.05, jitter=0.1)
         for i in range(4):
@@ -101,7 +92,7 @@ def rancho():
         with at(0.028, 0.002):
             block(ADOBE_DARK, 0.013, 0.015, 0.01)
             slab(THATCH, [(-0.0075, -0.0085, 0.0102), (0.0075, -0.0085, 0.0102), (0.0075, 0.0085, 0.012), (-0.0075, 0.0085, 0.012)])
-    dome(ADOBE, 0.0058, 0.0066, 0.03, -0.013, 0.0015, 10, 3)
+    dome(ADOBE, 0.0058, 0.0066, 0.03, -0.013, 0, 10, 3)
     pane(BLACK, 0.003, 0.003, (0.03, -0.0189, 0.0032), sheen=0)
     corral = [(math.cos(a) * 0.021 - 0.02, math.sin(a) * 0.012 - 0.031) for a in (i * math.tau / 16 for i in range(16))]
     for i, (x, y) in enumerate(corral):
@@ -118,15 +109,14 @@ def rancho():
 
 def cabin():
     """Lake-district cabin: logs under a steep sheet roof, a woodpile, a boat and tall conifers."""
-    ground(GRASS, 0.1, 0.1)
-    with at(-0.004, 0.006, 0.0015, 0, 1.45):
+    with at(-0.004, 0.006, 0, 0, 1.45):
         cabin_house(0.023, 0.02, LOG, SHEET_GREEN)
     for x, y, height in ((-0.036, 0.03, 0.062), (0.034, 0.034, 0.072), (0.04, 0.004, 0.05), (-0.04, -0.002, 0.044)):
         conifer(x, y, height, 0.001, 4, 9)
     for row in range(3):
         for i in range(4 - row):
             cylinder(LOG, 0.0016, 0.012, (0.024, -0.012 + i * 0.0034 + row * 0.0017, 0.0031 + row * 0.0028), 6, (0, math.pi / 2, 0))
-    with at(-0.026, -0.03, 0.0015, 0.9):
+    with at(-0.026, -0.03, 0, 0.9):
         loft(RED, [[(-0.0034 * s, y, z), (0.0034 * s, y, z), (0.0034 * s, y, z + 0.0026), (-0.0034 * s, y, z + 0.0026)]
                    for y, s, z in ((0.009, 0.8, 0.0004), (-0.003, 1, 0.0), (-0.0105, 0.1, 0.0012))])
         slab(CREAM, [(-0.0024, 0.008, 0.0032), (-0.0024, -0.004, 0.0032), (0.0024, -0.004, 0.0032), (0.0024, 0.008, 0.0032)])
@@ -135,8 +125,7 @@ def cabin():
 
 def stilt_house():
     """Timber house of the north-east on red soil, with palms and rows of yerba mate."""
-    ground(SOIL_RED, 0.11, 0.1)
-    with at(-0.012, 0.012, 0.0015, 0, 1.4):
+    with at(-0.012, 0.012, 0, 0, 1.4):
         timber_house(0.027, 0.0165, PAINTED_BLUE)
     for x, y, height in ((0.026, 0.034, 0.05), (-0.044, 0.026, 0.042), (0.014, 0.038, 0.036)):
         palm(x, y, height, 0.001, 8)
@@ -191,7 +180,7 @@ def windmill_rotor():
         def spot(along, radius, lift):
             return (c * along + s * radius, lift, -s * along + c * radius)
 
-        blade = [spot(-0.0016, 0.011, 0.0015), spot(0.0016, 0.011, -0.0015), spot(0.0046, 0.033, -0.0028), spot(-0.0046, 0.033, 0.0028)]
+        blade = [spot(-0.0016, 0.011, 0), spot(0.0016, 0.011, -0.0015), spot(0.0046, 0.033, -0.0028), spot(-0.0046, 0.033, 0.0028)]
         emit(blade, [(0, 1, 2, 3), (2, 1, 0, 3)], ZINC if i % 6 else RED, jitter=0.05)
 
 
@@ -227,9 +216,8 @@ def wind_rotor():
 
 def silo():
     """Grain elevator: ribbed steel bins with conical lids, a leg with its catwalk, a shed and a truck at the weighbridge."""
-    ground(PAVING, 0.13, 0.1, 0.06)
     for x, y, radius, height in ((-0.04, 0.02, 0.0165, 0.05), (-0.004, 0.02, 0.0165, 0.05), (0.032, 0.02, 0.0165, 0.05), (-0.044, -0.014, 0.0105, 0.034)):
-        with at(x, y, 0.0015):
+        with at(x, y, 0):
             lathe(ZINC, [(radius, 0), (radius, height)], sides=20, smooth=65)
             lathe(STEEL, [(radius * 1.06, height), (radius * 0.16, height + radius * 0.62), (radius * 0.16, height + radius * 0.75)], sides=20, smooth=30)
             with detail():
@@ -249,17 +237,16 @@ def silo():
     with detail():
         for side in (-1, 1):
             rod(YELLOW, (-0.045, 0.02 + side * 0.0022, 0.0695), (tower_x, 0.02 + side * 0.0022, 0.0695), 0.0003, 3)
-    with at(0.028, -0.014, 0.0015):
+    with at(0.028, -0.014, 0):
         block(WHITE, 0.022, 0.014, 0.0105)
         gable_roof(SHEET_GREEN, 0.022, 0.014, 0.004, 0.0105, WHITE)
         windows(0.022, 0.0105, 0, -0.007, 0, FRONT, 3)
-    truck(-0.008, -0.036, 0.0015, RIGHT, RED, length=0.036)
-    truck(0.038, -0.036, 0.0015, RIGHT, BLUE, length=0.036)
+    truck(-0.008, -0.036, 0, RIGHT, RED, length=0.036)
+    truck(0.038, -0.036, 0, RIGHT, BLUE, length=0.036)
 
 
 def oil_pump():
     """Pumpjack: walking beam with its curved horse head on an A-frame, cranks with counterweights, wellhead and tank."""
-    ground(SOIL, 0.1, 0.14, 0.12)
     box(CONCRETE, (0.024, 0.1, 0.004), (0, 0, 0.002))
     pivot = (0, 0.004, 0.066)
     for sx in (-1, 1):
@@ -279,13 +266,13 @@ def oil_pump():
         rod(YELLOW, (sx * 0.0086, -0.044, 0.0105), (sx * 0.0034, -0.04, 0.0595), 0.0011, 4)
     box(BLUE, (0.011, 0.01, 0.009), (0, -0.0585, 0.0085), round_=0.001)
     for y in (-0.03, 0.0):
-        lathe(ZINC, [(0.0095, 0), (0.0095, 0.019), (0.001, 0.0215)], 0.036, y, 0.0015, 14, 30)
+        lathe(ZINC, [(0.0095, 0), (0.0095, 0.019), (0.001, 0.0215)], 0.036, y, 0, 14, 30)
     rod(STEEL, (0.0, 0.0555, 0.0045), (0.036, 0.01, 0.0045), 0.0008, 4)
 
 
 def water_tower():
-    """The tank on legs that marks every small town."""
-    ground(GRASS, 0.05, 0.05)
+    """The tank on legs that marks every small town, on its own fenced green."""
+    lot(GRASS)
     for i in range(6):
         angle = i * math.tau / 6
         x, y = math.cos(angle) * 0.011, math.sin(angle) * 0.011
@@ -302,7 +289,6 @@ def water_tower():
 
 def vineyard():
     """Vineyard at the foot of the Andes: trained rows, a poplar windbreak and an adobe winery."""
-    ground(SOIL, 0.15, 0.12)
     for row in range(9):
         y = -0.05 + row * 0.0082
         steps_ = 7
@@ -311,7 +297,7 @@ def vineyard():
         with detail():
             for i in range(steps_ + 1):
                 rod(LOG_DARK, (-0.018 + (i - 3.5) * 0.0155, y, 0.001), (-0.018 + (i - 3.5) * 0.0155, y, 0.009), 0.0004, 4)
-    with at(0.03, 0.041, 0.0015):
+    with at(0.03, 0.041, 0):
         block(CREAM, 0.05, 0.018, 0.0125)
         gable_roof(TILE, 0.05, 0.018, 0.0075, 0.0125, CREAM)
         arches(DOOR, 5, 0.046, 0.0088, 0, -0.009, 0.0004, fill=0.55)
@@ -331,8 +317,8 @@ def vineyard():
 
 def dam():
     """Hydroelectric dam: a concrete wall with open spillways, buttresses, a roadway, the powerhouse and pylons."""
-    block(WATER, 0.17, 0.052, 0.018, 0, 0.034, -0.001)
-    block(WATER, 0.17, 0.05, 0.0035, 0, -0.034, -0.001, jitter=0.0)
+    block(WATER, 0.17, 0.052, 0.022, 0, 0.034, -0.005)
+    block(WATER, 0.17, 0.05, 0.0075, 0, -0.034, -0.005, jitter=0.0)
     side_profile(CONCRETE, [(-0.016, 0), (0.008, 0), (0.008, 0.026), (0.001, 0.026)], 0.17)
     box(CONCRETE, (0.174, 0.0105, 0.0018), (0, 0.0035, 0.0268))
     for i in range(7):

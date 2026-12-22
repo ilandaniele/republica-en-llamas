@@ -7,6 +7,7 @@ import type { Point } from '../map/rings.js';
 import { LAND_ARGENTINA, getTerrain, landAt } from '../map/terrain.js';
 import { argentineCitySpots, cityPoint, landmarkSpots } from './campaign.js';
 import type { MapModelName } from './models.js';
+import { groundAt } from './ground.js';
 import { terrainY } from './terrainMesh.js';
 import { toWorld } from './world.js';
 
@@ -71,6 +72,8 @@ export interface RuralSpot {
   point: Point;
   position: Vector3;
   turn: number;
+  /** Upward direction of the ground, which the homestead leans with. */
+  normal: Vector3;
 }
 
 /** Scattered homesteads of one province: on a loose lattice, off the towns, the landmarks and the slopes. */
@@ -94,9 +97,11 @@ export function ruralSpots(id: string): RuralSpot[] {
       if (towns.some((town) => near(point, town, TOWN_CLEARANCE))) continue;
       if (landmarks.some((landmark) => near(point, landmark, LANDMARK_CLEARANCE))) continue;
       const [x, z] = toWorld(...point);
+      const { y, normal } = groundAt(x, z);
       spots.push({
         point,
-        position: new Vector3(x, terrainY(...point), z),
+        position: new Vector3(x, y, z),
+        normal,
         turn: hash(column, row, seed + 3) - 0.5,
       });
     }

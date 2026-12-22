@@ -3,14 +3,16 @@ import { useFrame } from '@react-three/fiber';
 import { BoxGeometry, ConeGeometry, MeshStandardMaterial } from 'three';
 import type { Group } from 'three';
 import { harborSpots } from './campaign.js';
+import { Crowd } from './Crowd.js';
 import { Model } from './Model.js';
 import { useMapModels } from './models.js';
 import { ZoomGroup } from './ZoomGroup.js';
 import { BUILDING_FACTOR } from './zoomScale.js';
+import { quaySites } from './sceneSites.js';
 import { useDisposable } from './resources.js';
 
 const SHIP_SCALE = 0.95;
-const CRANE_SCALE = 1;
+const QUAY_NEAR = 26;
 const BOB_HEIGHT = 0.006;
 const ROLL = 0.05;
 
@@ -18,6 +20,7 @@ const ROLL = 0.05;
 export function Harbors({ reducedMotion }: { reducedMotion: boolean }) {
   const models = useMapModels();
   const spots = useMemo(() => harborSpots(), []);
+  const quays = useMemo(() => quaySites(), []);
   const ships = useRef<(Group | null)[]>([]);
   const hull = useDisposable(useMemo(() => new BoxGeometry(0.05, 0.03, 0.14).translate(0, 0.012, 0), []));
   const sail = useDisposable(
@@ -42,7 +45,8 @@ export function Harbors({ reducedMotion }: { reducedMotion: boolean }) {
 
   return (
     <group raycast={() => null}>
-      {spots.map(({ position, heading, quay }, index) => (
+      <Crowd sites={quays} nearDistance={QUAY_NEAR} />
+      {spots.map(({ position, heading }, index) => (
         <group key={index}>
           <ZoomGroup position={position} rotation={[0, heading, 0]} base={SHIP_SCALE} max={BUILDING_FACTOR}>
             <group ref={(ship) => void (ships.current[index] = ship)}>
@@ -56,16 +60,6 @@ export function Harbors({ reducedMotion }: { reducedMotion: boolean }) {
               )}
             </group>
           </ZoomGroup>
-          {models && quay && (
-            <ZoomGroup
-              position={quay}
-              rotation={[0, heading + Math.PI, 0]}
-              base={CRANE_SCALE}
-              max={BUILDING_FACTOR}
-            >
-              <Model name="crane" models={models} />
-            </ZoomGroup>
-          )}
         </group>
       ))}
     </group>

@@ -17,18 +17,6 @@ export function terrainY(x: number, y: number): number {
 /** Lattice spacing (map units) of the province surfaces: fine enough for the Andes, cheap on phones. */
 export const PROVINCE_SPACING = 5;
 
-/** Height of the drawn ground, which is flat between the points of its lattice and so cuts through small hills. */
-export function surfaceY(x: number, y: number): number {
-  const west = Math.floor(x / PROVINCE_SPACING) * PROVINCE_SPACING;
-  const north = Math.floor(y / PROVINCE_SPACING) * PROVINCE_SPACING;
-  const [east, south] = [west + PROVINCE_SPACING, north + PROVINCE_SPACING];
-  const [u, v] = [(x - west) / PROVINCE_SPACING, (y - north) / PROVINCE_SPACING];
-  return (
-    (terrainY(west, north) * (1 - u) + terrainY(east, north) * u) * (1 - v) +
-    (terrainY(west, south) * (1 - u) + terrainY(east, south) * u) * v
-  );
-}
-
 function terrainNormal(x: number, y: number): Vector3 {
   const span = 2 * NORMAL_STEP * WORLD_SCALE;
   const dx = (terrainY(x + NORMAL_STEP, y) - terrainY(x - NORMAL_STEP, y)) / span;
@@ -156,16 +144,23 @@ export function terrainGeometry(rings: Ring[], options: SurfaceOptions): BufferG
   return geometry;
 }
 
+type HeightAt = (x: number, y: number) => number;
+
 /** Several draped lines as loose segments, to draw them all at once. */
-export function drapedSegments(lines: readonly Ring[], offset: number, step?: number): Vector3[] {
+export function drapedSegments(
+  lines: readonly Ring[],
+  offset: number,
+  step?: number,
+  heightAt?: HeightAt,
+): Vector3[] {
   return lines.flatMap((line) => {
-    const points = drape(line, offset, step);
+    const points = drape(line, offset, step, heightAt);
     return points.slice(1).flatMap((point, index) => [points[index]!, point]);
   });
 }
 
 /** Points along a line, resampled so it can follow the terrain between its vertices. */
-export function drape(points: Ring, offset: number, step = 1.5): Vector3[] {
+export function drape(points: Ring, offset: number, step = 1.5, heightAt: HeightAt = terrainY): Vector3[] {
   const draped: Vector3[] = [];
   points.forEach((point, index) => {
     const next = points[index + 1];
@@ -177,7 +172,7 @@ export function drape(points: Ring, offset: number, step = 1.5): Vector3[] {
       const x = next ? point[0] + (next[0] - point[0]) * t : point[0];
       const y = next ? point[1] + (next[1] - point[1]) * t : point[1];
       const [wx, wz] = toWorld(x, y);
-      draped.push(new Vector3(wx, terrainY(x, y) + offset, wz));
+      draped.push(new Vector3(wx, heightAt(x, y) + offset, wz));
     }
   });
   return draped;

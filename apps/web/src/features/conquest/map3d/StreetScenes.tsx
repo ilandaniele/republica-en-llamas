@@ -1,86 +1,87 @@
 import { useMemo } from 'react';
+import type { ComponentProps } from 'react';
+import type { Vector3 } from 'three';
 import { unrestScenes } from '../map/unrestScenes.js';
 import type { UnrestScene } from '../map/unrestScenes.js';
 import type { ConquestProvince } from '@republica/game-engine';
-import { cityAnchor, cityPoint } from './campaign.js';
 import { Fire } from './Fire.js';
+import { GroundedGroup } from './GroundedGroup.js';
 import { Instances } from './Instances.js';
-import { placed } from './placement.js';
+import type { Standing } from './placement.js';
 import { useMapModels } from './models.js';
-import type { MapModels } from './models.js';
-import { terrainY } from './terrainMesh.js';
-import { WORLD_SCALE } from './world.js';
+import type { MapModelName, MapModels } from './models.js';
+import { townBase } from './townPlan.js';
 import { ZoomGroup } from './ZoomGroup.js';
 
-const GROUND_LIFT = 0.02;
 /** Where each scene stands around the town: degrees clockwise from east, seen from above. */
 const BEARING: Record<UnrestScene, number> = { protest: 48, police: 132, pickets: 340, turmoil: 200 };
 const TOWN_GAP = 0.11;
 /** Larger than the town on the wide views: unrest has to read from there, houses do not. */
 const SCENE_FACTOR = 0.8;
 
-/** Half the width of a scene: it stands on the highest ground under it so no slope swallows it. */
-const SCENE_REACH = 0.08;
-const UNDERFOOT = [
-  [0, 0],
-  [SCENE_REACH, 0],
-  [-SCENE_REACH, 0],
-  [0, SCENE_REACH],
-  [0, -SCENE_REACH],
-] as const;
+type Offset = readonly [x: number, z: number];
 
-/** Offset from a capital to a spot at a bearing and distance, following the terrain. */
-function standing(id: string, bearing: number, distance: number): [number, number, number] {
+/** Offset from a capital to a spot at a bearing and distance. */
+function away(bearing: number, distance: number): Offset {
   const angle = (bearing * Math.PI) / 180;
-  const x = Math.cos(angle) * distance;
-  const z = Math.sin(angle) * distance;
-  const [cityX, cityY] = cityPoint(id);
-  const ground = UNDERFOOT.map(([dx, dz]) =>
-    terrainY(cityX + (x + dx) / WORLD_SCALE, cityY + (z + dz) / WORLD_SCALE),
-  );
-  return [x, Math.max(...ground) - terrainY(cityX, cityY) + GROUND_LIFT, z];
+  return [Math.cos(angle) * distance, Math.sin(angle) * distance];
 }
 
-const CARS = [placed([0, 0, 0], 0.4), placed([0.07, 0, 0.03], -0.3), placed([-0.06, 0, 0.05], 1.2)];
-const CROWD = [placed([0, 0, 0], 0.25, 1.6)];
-const ROADBLOCK = [placed([-0.06, 0, 0], 0.25, 1.1), placed([0.08, 0, 0.03], -0.35, 1.1)];
+const copy = (x: number, z: number, turn: number, scale = 1): Standing => ({ at: [x, z], turn, scale });
+
+const CARS = [copy(0, 0, 0.4), copy(0.07, 0.03, -0.3), copy(-0.06, 0.05, 1.2)];
+const CROWD = [copy(0, 0, 0.25, 1.6)];
+const ROADBLOCK = [copy(-0.06, 0, 0.25, 1.1), copy(0.08, 0.03, -0.35, 1.1)];
 const BURNING_TYRES = [
   [0.01, 0, 0.05],
   [-0.05, 0.03, 0],
   [0.09, 0.03, 0.03],
 ] as const;
-const BARRICADE = [placed([-0.1, 0, 0.06], 0.5, 1.6)];
+const BARRICADE = [copy(-0.1, 0.06, 0.5, 1.6)];
 const BLAZE = [[0, 0, 0]] as const;
+
+const PROPS: Record<UnrestScene, { model: MapModelName; copies: readonly Standing[] }> = {
+  police: { model: 'police_car', copies: CARS },
+  protest: { model: 'protest', copies: CROWD },
+  pickets: { model: 'barricade', copies: ROADBLOCK },
+  turmoil: { model: 'barricade', copies: BARRICADE },
+};
+const FIRES: Partial<
+  Record<UnrestScene, Pick<ComponentProps<typeof Fire>, 'flames' | 'flameSize' | 'puffs' | 'rise'>>
+> = {
+  pickets: { flames: BURNING_TYRES, flameSize: 0.55, puffs: 12, rise: 0.6 },
+  turmoil: { flames: BLAZE, flameSize: 1, puffs: 16, rise: 1.05 },
+};
 
 function Scene({
   scene,
   models,
+  origin,
+  offset,
   reducedMotion,
 }: {
   scene: UnrestScene;
   models: MapModels;
+  origin: Vector3;
+  offset: Offset;
   reducedMotion: boolean;
 }) {
-  switch (scene) {
-    case 'police':
-      return <Instances name="police_car" models={models} matrices={CARS} />;
-    case 'protest':
-      return <Instances name="protest" models={models} matrices={CROWD} />;
-    case 'pickets':
-      return (
-        <>
-          <Instances name="barricade" models={models} matrices={ROADBLOCK} />
-          <Fire flames={BURNING_TYRES} flameSize={0.55} puffs={12} rise={0.6} reducedMotion={reducedMotion} />
-        </>
-      );
-    case 'turmoil':
-      return (
-        <>
-          <Instances name="barricade" models={models} matrices={BARRICADE} />
-          <Fire flames={BLAZE} flameSize={1} puffs={16} rise={1.05} reducedMotion={reducedMotion} />
-        </>
-      );
-  }
+  const { model, copies } = PROPS[scene];
+  const fire = FIRES[scene];
+  const standing = useMemo(
+    () => copies.map(({ at: [x, z], ...rest }) => ({ ...rest, at: [x + offset[0], z + offset[1]] as const })),
+    [copies, offset],
+  );
+  return (
+    <>
+      <Instances name={model} models={models} origin={origin} copies={standing} />
+      {fire && (
+        <GroundedGroup origin={origin} at={offset}>
+          <Fire {...fire} reducedMotion={reducedMotion} />
+        </GroundedGroup>
+      )}
+    </>
+  );
 }
 
 /** What unrest looks like around a provincial capital: patrols, then a march, then pickets, then fire. */
@@ -95,15 +96,24 @@ export function StreetScenes({
 }) {
   const models = useMapModels();
   const { id } = province;
-  const base = useMemo(() => cityAnchor(id), [id]);
+  const base = useMemo(() => townBase(id), [id]);
   const scenes = unrestScenes(province);
+  const offsets = useMemo(() => {
+    const at = (scene: UnrestScene) => away(BEARING[scene], townRadius + TOWN_GAP);
+    return { protest: at('protest'), police: at('police'), pickets: at('pickets'), turmoil: at('turmoil') };
+  }, [townRadius]);
   if (!models || scenes.length === 0) return null;
   return (
     <ZoomGroup position={base} base={1} max={SCENE_FACTOR}>
       {scenes.map((scene) => (
-        <group key={scene} position={standing(id, BEARING[scene], townRadius + TOWN_GAP)}>
-          <Scene scene={scene} models={models} reducedMotion={reducedMotion} />
-        </group>
+        <Scene
+          key={scene}
+          scene={scene}
+          models={models}
+          origin={base}
+          offset={offsets[scene]}
+          reducedMotion={reducedMotion}
+        />
       ))}
     </ZoomGroup>
   );

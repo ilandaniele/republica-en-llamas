@@ -1,4 +1,4 @@
-import { useLayoutEffect, useMemo, useRef } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import type { ThreeEvent } from '@react-three/fiber';
 import { Line } from '@react-three/drei';
@@ -6,7 +6,9 @@ import { Color, MathUtils, MeshStandardMaterial } from 'three';
 import type { Group } from 'three';
 import { CAPITAL } from '@republica/game-engine';
 import type { ConquestProvince } from '@republica/game-engine';
-import { SELECTED_LIFT, anchor3d, provinceGeometry, provinceOutlines, troopAnchor } from './geometry.js';
+import { anchor3d, troopAnchor } from './anchors.js';
+import { SELECTED_LIFT, provinceGeometry, provinceOutlines } from './geometry.js';
+import { setProvinceLift } from './provinceLift.js';
 import { withRelief } from './relief.js';
 import { CapitalMarker } from './CapitalMarker.js';
 import { TroopMarkers } from './TroopMarkers.js';
@@ -87,7 +89,7 @@ function useProvinceMaterials({
 }
 
 /** Eases the selected province up and the previous one back down; snaps under reduced motion. */
-function useLift(target: number, reducedMotion: boolean) {
+function useLift(id: string, target: number, reducedMotion: boolean) {
   const group = useRef<Group>(null);
   const invalidate = useThree((state) => state.invalidate);
   useLayoutEffect(() => invalidate(), [target, invalidate]);
@@ -96,8 +98,10 @@ function useLift(target: number, reducedMotion: boolean) {
     if (!node || node.position.y === target) return;
     const next = MathUtils.damp(node.position.y, target, 14, Math.min(delta, MAX_FRAME_DELTA));
     node.position.y = reducedMotion || Math.abs(next - target) < 0.002 ? target : next;
+    setProvinceLift(id, node.position.y);
     invalidate();
   });
+  useEffect(() => () => setProvinceLift(id, 0), [id]);
   return group;
 }
 
@@ -127,7 +131,7 @@ export function ProvinceBlock(props: ProvinceBlockProps) {
   const cities = useMemo(() => argentineCitySpots(id), [id]);
   const sites = useMemo(() => provinceSites(id, size), [id, size]);
   const materials = useProvinceMaterials({ ...props, accent });
-  const group = useLift(selected ? SELECTED_LIFT : 0, reducedMotion);
+  const group = useLift(id, selected ? SELECTED_LIFT : 0, reducedMotion);
 
   const hover = onHover && {
     onPointerOver: (event: ThreeEvent<PointerEvent>) => {

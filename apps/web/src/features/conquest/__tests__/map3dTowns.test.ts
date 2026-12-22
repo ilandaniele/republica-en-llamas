@@ -56,7 +56,36 @@ describe('3D towns', () => {
   });
 });
 
+/** Models that reach under the ground on purpose: foundations, a quay wall in the water, a dam's spillway. */
+const FOUNDED = { street: 0.0801, crane: 0.0126, dam: 0.0051 } as Record<string, number>;
+const HUB_CENTRED = ['windmill_rotor', 'wind_rotor'];
+
+/** Lowest vertex of a GLB, which its header states. */
+function lowestVertex(glb: string): number {
+  const json = glb.slice(glb.indexOf('{'), glb.lastIndexOf('}', glb.indexOf('BIN\0')) + 1);
+  const { accessors, meshes } = JSON.parse(json) as {
+    accessors: { min: number[] }[];
+    meshes: { primitives: { attributes: { POSITION: number } }[] }[];
+  };
+  return accessors[meshes[0]!.primitives[0]!.attributes.POSITION]!.min[1]! / 32767;
+}
+
 describe('Blender models', () => {
+  it('stand on their origin: wheels, feet and floors at height zero', () => {
+    const files = import.meta.glob<string>('../../../../public/models/*.glb', {
+      query: '?raw',
+      import: 'default',
+      eager: true,
+    });
+    for (const [path, glb] of Object.entries(files)) {
+      const name = path.split('/').at(-1)!.replace('.glb', '');
+      if (HUB_CENTRED.includes(name)) continue;
+      const lowest = lowestVertex(glb);
+      expect(lowest, name).toBeLessThan(0.0005);
+      expect(lowest, name).toBeGreaterThan(-(FOUNDED[name] ?? 0.0025));
+    }
+  });
+
   it('are all on disk, with none left over', () => {
     const files = Object.keys(import.meta.glob('../../../../public/models/*.glb', { query: '?url' }));
     expect(files.map((file) => file.split('/').at(-1)!.replace('.glb', '')).sort()).toEqual(
