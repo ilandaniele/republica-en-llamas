@@ -5,6 +5,8 @@ import { CAPITAL, commandedProvinces } from '@republica/game-engine';
 import type { ConquestProvince, ConquestState } from '@republica/game-engine';
 import { CAPITAL_INSET, CONQUEST_MAP, MAP_PROVINCES, partyFill } from '../palette.js';
 import { partyName, provinceName } from '../labels.js';
+import { EventHighlight } from './EventHighlight.js';
+import { spotlightBox, useEventSpotlight } from './eventSpotlight.js';
 import { MapControls } from './MapControls.js';
 import { MapDefs } from './MapDefs.js';
 import { MapBasemap, MapRelief } from './MapTerrain.js';
@@ -13,6 +15,7 @@ import { ProvincePicker } from './ProvincePicker.js';
 import { WarOverlay } from './WarOverlay.js';
 import { useMapViewport } from './useMapViewport.js';
 import { useTerrainImages } from './terrainImages.js';
+import './eventHighlight.css';
 
 interface ConquestMapProps {
   game: ConquestState;
@@ -134,16 +137,23 @@ function ProvinceHighlights({ home, selected }: { home: string; selected: string
 /** Interactive SVG map of the 24 jurisdictions with zoom, pan, keyboard selection and the war overlay. */
 export function ConquestMap({ game, selected, onSelect, commanded, armyColors }: ConquestMapProps) {
   const { t } = useTranslation();
-  const { view, svgRef, handlers, wasGesture, zoomTo, zoomIn, zoomOut, reset } = useMapViewport(
+  const { view, svgRef, handlers, wasGesture, zoomTo, visit, leave, zoomIn, zoomOut, reset } = useMapViewport(
     CONQUEST_MAP.width,
     CONQUEST_MAP.height,
   );
+  const spotlight = useEventSpotlight(game);
+  const eventProvince = spotlight?.province;
   const terrain = useTerrainImages();
   const k = view.w / CONQUEST_MAP.width;
 
   useEffect(() => {
     if (selected) zoomTo(MAP_PROVINCES.get(selected)!.bbox);
   }, [selected]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => {
+    if (eventProvince) visit(spotlightBox(eventProvince));
+    else leave();
+  }, [eventProvince]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const activate = useCallback(
     (id: string) => {
@@ -175,6 +185,7 @@ export function ConquestMap({ game, selected, onSelect, commanded, armyColors }:
             {...(armyColors && { armyColors })}
           />
         )}
+        {spotlight && <EventHighlight spotlight={spotlight} k={k} />}
       </svg>
       <MapControls onZoomIn={zoomIn} onZoomOut={zoomOut} onReset={reset} />
       <div className="conquest-map-footer">

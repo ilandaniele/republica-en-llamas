@@ -1,11 +1,11 @@
 import { useLayoutEffect, useRef } from 'react';
 import { useThree } from '@react-three/fiber';
-import { Html } from '@react-three/drei';
 import { Object3D } from 'three';
 import type { InstancedMesh, Vector3 } from 'three';
 import type { ConquestProvince } from '@republica/game-engine';
 import { FORCE_BADGE } from '../map/warMarks.js';
 import { BADGE_HEIGHT } from './geometry.js';
+import { MapLabel } from './MapLabel.js';
 import { useMapModels } from './models.js';
 import type { MapResources } from './resources.js';
 import { ZoomGroup } from './ZoomGroup.js';
@@ -75,23 +75,20 @@ export function TroopMarkers({
           <meshBasicMaterial color={badge.fill} side={2} />
         </mesh>
       </ZoomGroup>
-      <Html position={[0, BADGE_HEIGHT, 0]} center zIndexRange={[20, 0]} style={{ pointerEvents: 'none' }}>
-        <span
-          className="conquest-3d-badge"
-          style={{
-            background: badge.fill,
-            color: badge.text,
-            borderColor: badge.text,
-            opacity: showCount ? 1 : 0,
-            transition: reducedMotion ? 'none' : 'opacity 160ms cubic-bezier(0.23, 1, 0.32, 1)',
-          }}
-          data-visible={showCount}
-          data-troops={province.id}
-          aria-hidden="true"
-        >
-          {province.troops}
-        </span>
-      </Html>
+      <MapLabel
+        position={[0, BADGE_HEIGHT, 0]}
+        text={String(province.troops)}
+        className="conquest-3d-badge"
+        layer={2}
+        style={{
+          background: badge.fill,
+          color: badge.text,
+          borderColor: badge.text,
+          opacity: showCount ? 1 : 0,
+          transition: reducedMotion ? 'none' : 'opacity 160ms cubic-bezier(0.23, 1, 0.32, 1)',
+        }}
+        data={{ visible: String(showCount), troops: province.id }}
+      />
     </group>
   );
 }

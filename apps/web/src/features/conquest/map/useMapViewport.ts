@@ -59,11 +59,21 @@ export function useMapViewport(width: number, height: number) {
   const pointers = useRef(new Map<number, { x: number; y: number }>());
   const gesture = useRef<Gesture>({ moved: 0, pinch: null });
   const frame = useRef(0);
+  /** Where the view is heading, and where it goes back to after a visit. */
+  const destination = useRef(view);
+  const visitedFrom = useRef<View | null>(null);
 
   const apply = useCallback((next: View) => {
     viewRef.current = next;
     setView(next);
   }, []);
+
+  /** The player moved the map themselves: the view stays where they leave it. */
+  const takeOver = (next: View) => {
+    destination.current = next;
+    visitedFrom.current = null;
+    apply(next);
+  };
 
   const scale = () => {
     const rect = svgRef.current?.getBoundingClientRect();
@@ -87,6 +97,7 @@ export function useMapViewport(width: number, height: number) {
   const animateTo = useCallback(
     (target: View) => {
       cancelAnimationFrame(frame.current);
+      destination.current = target;
       const from = viewRef.current;
       if (prefersReducedMotion()) return apply(target);
       const started = performance.now();
@@ -114,7 +125,7 @@ export function useMapViewport(width: number, height: number) {
       event.preventDefault();
       cancelAnimationFrame(frame.current);
       const point = toMap(event.clientX, event.clientY);
-      apply(zoomView(viewRef.current, event.deltaY < 0 ? 1.2 : 1 / 1.2, point.x, point.y, width, height));
+      takeOver(zoomView(viewRef.current, event.deltaY < 0 ? 1.2 : 1 / 1.2, point.x, point.y, width, height));
     };
     svg.addEventListener('wheel', onWheel, { passive: false });
     return () => svg.removeEventListener('wheel', onWheel);
@@ -135,7 +146,9 @@ export function useMapViewport(width: number, height: number) {
       const distance = Math.hypot(a.x - b.x, a.y - b.y);
       const middle = toMap((a.x + b.x) / 2, (a.y + b.y) / 2);
       if (gesture.current.pinch) {
-        apply(zoomView(viewRef.current, distance / gesture.current.pinch, middle.x, middle.y, width, height));
+        takeOver(
+          zoomView(viewRef.current, distance / gesture.current.pinch, middle.x, middle.y, width, height),
+        );
       }
       gesture.current = { moved: DRAG_THRESHOLD_PX, pinch: distance };
       return;
@@ -149,7 +162,7 @@ export function useMapViewport(width: number, height: number) {
     }
     const s = scale();
     const current = viewRef.current;
-    apply(clampView({ ...current, x: current.x - dx / s, y: current.y - dy / s }, width, height));
+    takeOver(clampView({ ...current, x: current.x - dx / s, y: current.y - dy / s }, width, height));
   };
 
   const onPointerEnd = (event: ReactPointerEvent<SVGSVGElement>) => {
@@ -159,8 +172,13 @@ export function useMapViewport(width: number, height: number) {
 
   const wasGesture = useCallback(() => gesture.current.moved >= DRAG_THRESHOLD_PX, []);
 
+  const flyTo = (target: View) => {
+    visitedFrom.current = null;
+    animateTo(target);
+  };
+
   const zoomBy = (factor: number) =>
-    animateTo(
+    flyTo(
       zoomView(
         viewRef.current,
         factor,
@@ -176,10 +194,18 @@ export function useMapViewport(width: number, height: number) {
     svgRef,
     /** True when the last pointer interaction was a drag or pinch, so it should not select a province. */
     wasGesture,
-    zoomTo: (box: Box) => animateTo(viewForBox(box, width, height)),
+    zoomTo: (box: Box) => flyTo(viewForBox(box, width, height)),
+    /** Frames a box until `leave`, which returns to the previous view unless the player moved the map. */
+    visit: (box: Box) => {
+      visitedFrom.current ??= destination.current;
+      animateTo(viewForBox(box, width, height));
+    },
+    leave: () => {
+      if (visitedFrom.current) flyTo(visitedFrom.current);
+    },
     zoomIn: () => zoomBy(1.5),
     zoomOut: () => zoomBy(1 / 1.5),
-    reset: () => animateTo(full),
+    reset: () => flyTo(full),
     handlers: { onPointerDown, onPointerMove, onPointerUp: onPointerEnd, onPointerCancel: onPointerEnd },
   };
 }
