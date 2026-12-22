@@ -6,7 +6,10 @@ import type { LabelBox, PlaceCandidate, Viewport } from './labelLayout.js';
 import type { PlaceRank } from './placeRanks.js';
 
 interface PlaceEntry extends PlaceRank {
+  name: string;
   anchor: Object3D;
+  /** Pixels it hangs below its anchor, clear of what it names. */
+  drop: number;
   /** Moves with the map; its only child, the text, fades. */
   holder: HTMLElement;
   text: HTMLElement;
@@ -29,11 +32,11 @@ export class LabelRegistry {
   private readonly badges = new Set<() => LabelBox | null>();
 
   addPlace(entry: PlaceEntry): () => void {
-    const { rank, reach } = entry;
+    const { name, rank, reach } = entry;
     const place: Place = {
       ...entry,
       hiddenAt: -Infinity,
-      candidate: { rank, reach, x: 0, y: 0, depth: 2, width: 0, height: 0, distance: 0, shown: false },
+      candidate: { name, rank, reach, x: 0, y: 0, depth: 2, width: 0, height: 0, distance: 0, shown: false },
     };
     this.places = [...this.places, place].sort((a, b) => b.rank - a.rank);
     return () => {
@@ -48,12 +51,13 @@ export class LabelRegistry {
   }
 
   update(project: Project, viewport: Viewport, now: number) {
-    for (const { candidate, text, anchor } of this.places) {
+    for (const { candidate, text, anchor, drop } of this.places) {
       if (!candidate.width) {
         candidate.width = text.offsetWidth;
         candidate.height = text.offsetHeight;
       }
       Object.assign(candidate, project(anchor));
+      candidate.y += drop;
     }
     const badges = [...this.badges].map((box) => box()).filter((box) => box !== null);
     const shown = layoutPlaces(

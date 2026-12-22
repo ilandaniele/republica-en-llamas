@@ -76,6 +76,8 @@ export function sameLabels(a: ReadonlySet<string>, b: ReadonlySet<string>): bool
 }
 
 export interface PlaceCandidate extends PlacedLabel, PlaceRank {
+  /** Seas and big countries have a label for each view; only the first that fits shows. */
+  name: string;
   /** World units from the camera. */
   distance: number;
   /** Whether it is on screen already. */
@@ -107,8 +109,10 @@ export function layoutPlaces(
 ): Set<PlaceCandidate> {
   const placed = new Set<PlaceCandidate>();
   const taken: LabelBox[] = [...badges];
+  const names = new Set<string>();
   for (const place of byRank) {
-    const { shown, distance, reach } = place;
+    const { name, shown, distance, reach } = place;
+    if (names.has(name)) continue;
     if (
       !isWhole(place, viewport, shown ? 0 : NEW_NAME_GAP_PX) ||
       distance > reach * (shown ? 1 : NEW_NAME_REACH)
@@ -116,6 +120,7 @@ export function layoutPlaces(
       continue;
     if (taken.some((other) => overlaps(place, other, shown ? 0 : NEW_NAME_GAP_PX))) continue;
     placed.add(place);
+    names.add(name);
     taken.push(place);
   }
   return placed;

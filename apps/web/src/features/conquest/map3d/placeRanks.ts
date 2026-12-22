@@ -5,6 +5,9 @@ export interface PlaceRank {
   reach: number;
 }
 
+/** Pixels between a town and its name, whatever the zoom. */
+export const CITY_NAME_DROP = 6;
+
 const ALWAYS = Infinity;
 
 export const COUNTRY_RANK: PlaceRank = { rank: 100, reach: ALWAYS };

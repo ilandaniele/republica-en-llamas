@@ -3,8 +3,9 @@ import { Line } from '@react-three/drei';
 import { Vector3 } from 'three';
 import { useMapModels } from './models.js';
 import { PlaceLabel } from './PlaceLabel.js';
-import { NATIONAL_CAPITAL_RANK } from './placeRanks.js';
+import { CITY_NAME_DROP, NATIONAL_CAPITAL_RANK } from './placeRanks.js';
 import { ZoomGroup } from './ZoomGroup.js';
+import { BUILDING_FACTOR } from './zoomScale.js';
 
 const STONE = '#f1ead8';
 const PLINTH = '#1b2e47';
@@ -34,7 +35,7 @@ export function CapitalMarker({ base, callout }: { base: Vector3; callout: Vecto
     <>
       {models ? (
         <>
-          <ZoomGroup position={base} base={0.75}>
+          <ZoomGroup position={base} base={0.75} max={BUILDING_FACTOR}>
             <mesh geometry={models.geometry.obelisk} material={models.material} />
           </ZoomGroup>
           {MONUMENTS.map(({ model, offset, turn }) => (
@@ -43,6 +44,7 @@ export function CapitalMarker({ base, callout }: { base: Vector3; callout: Vecto
               position={base.clone().add(new Vector3(...offset).multiplyScalar(0.6))}
               rotation={[0, turn, 0]}
               base={MONUMENT_SCALE}
+              max={BUILDING_FACTOR}
             >
               <mesh geometry={models.geometry[model]} material={models.material} />
             </ZoomGroup>
@@ -61,7 +63,13 @@ export function CapitalMarker({ base, callout }: { base: Vector3; callout: Vecto
         </group>
       )}
       <group position={base}>
-        <PlaceLabel position={LABEL_OFFSET} name="Buenos Aires" kind="capital" {...NATIONAL_CAPITAL_RANK} />
+        <PlaceLabel
+          position={LABEL_OFFSET}
+          name="Buenos Aires"
+          kind="capital"
+          drop={CITY_NAME_DROP}
+          {...NATIONAL_CAPITAL_RANK}
+        />
       </group>
       {callout && leader && (
         <>

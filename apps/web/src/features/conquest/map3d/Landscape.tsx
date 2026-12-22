@@ -24,8 +24,8 @@ const COUNTRY_BORDER = '#0a1520';
 const BACKGROUND_STEP = 5;
 const RANKS = { country: COUNTRY_RANK, sea: SEA_RANK, islands: ISLANDS_RANK } as const;
 const LABEL_LIFT = 0.12;
-/** Beyond the home view, short of the whole continent. */
-const REGIONAL_REACH = 30;
+/** Coastal seas are named beyond the home view, short of the whole continent. */
+const COASTAL_REACH = 30;
 
 function provinceBorders(): BufferGeometry {
   const rings = CONQUEST_MAP.provinces.flatMap(({ d }) => parseRings(d));
@@ -87,7 +87,7 @@ function GeoLabels() {
         name={english ? en : es}
         kind={kind}
         {...RANKS[kind]}
-        {...(regional && { reach: REGIONAL_REACH })}
+        {...(regional && kind === 'sea' && { reach: COASTAL_REACH })}
       />
     );
   });

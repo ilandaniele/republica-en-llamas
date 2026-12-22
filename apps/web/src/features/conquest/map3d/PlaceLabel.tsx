@@ -13,7 +13,8 @@ export function PlaceLabel({
   kind,
   rank,
   reach,
-}: PlaceRank & { position: LabelPosition; name: string; kind: string }) {
+  drop = 0,
+}: PlaceRank & { position: LabelPosition; name: string; kind: string; drop?: number }) {
   const anchor = useRef<Group>(null);
   const space = useContext(LabelSpace);
   const container = useThree((state) => state.gl.domElement.parentElement);
@@ -24,13 +25,13 @@ export function PlaceLabel({
     text.className = 'conquest-3d-place';
     text.textContent = name;
     text.dataset.kind = kind;
-    const forget = space.addPlace({ anchor: anchor.current!, holder, text, rank, reach });
+    const forget = space.addPlace({ name, drop, anchor: anchor.current!, holder, text, rank, reach });
     invalidate();
     return () => {
       forget();
       holder.remove();
     };
-  }, [space, container, name, kind, rank, reach, invalidate]);
+  }, [space, container, name, kind, rank, reach, drop, invalidate]);
 
   return <group ref={anchor} position={position} />;
 }

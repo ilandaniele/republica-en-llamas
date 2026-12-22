@@ -1,9 +1,18 @@
-import { BoxGeometry, Frustum, Matrix4, MeshBasicMaterial, PerspectiveCamera, Vector3 } from 'three';
+import {
+  BoxGeometry,
+  Frustum,
+  InstancedMesh,
+  Matrix4,
+  MeshBasicMaterial,
+  PerspectiveCamera,
+  Vector3,
+} from 'three';
 import { describe, expect, it } from 'vitest';
 import { CAPITAL } from '@republica/game-engine';
 import { SOUTH_AMERICA } from '../map/southAmerica.js';
 import { HOME_DISTANCE, HOME_TARGET, MAX_DISTANCE, clampToContinent, viewDepth } from '../map3d/camera.js';
-import { planCrowd, updateSites } from '../map3d/crowdPlan.js';
+import { fillLayers, planCrowd, presence, updateSites } from '../map3d/crowdPlan.js';
+import { FAR_GEOMETRY } from '../map3d/farModels.js';
 import type { MapModels } from '../map3d/models.js';
 import { TOWN_NEAR, provinceSites } from '../map3d/settlements.js';
 import { toWorld } from '../map3d/world.js';
@@ -70,6 +79,53 @@ describe('3D map crowds', () => {
     expect(view(plan, TOWN_NEAR * 0.99)).toBe(false);
     view(plan, TOWN_NEAR * 1.03);
     expect(plan.sites[0]!.isNear).toBe(true);
+  });
+
+  /** Buildings and marks drawn at a distance, and the added size of the buildings. */
+  const drawn = (distance: number) => {
+    const plan = planCrowd(sites.slice(0, 1), models);
+    const meshes = plan.layers.map(
+      ({ geometry, material, capacity }) => new InstancedMesh(geometry, material, capacity),
+    );
+    view(plan, distance);
+    fillLayers(plan, meshes);
+    const marks = meshes.filter((mesh) => mesh.geometry === FAR_GEOMETRY.mark);
+    const buildings = meshes.filter((mesh) => mesh.geometry !== FAR_GEOMETRY.mark);
+    const total = (list: InstancedMesh[]) => list.reduce((sum, { count }) => sum + count, 0);
+    const placement = new Matrix4();
+    const sizes = buildings.flatMap((mesh) =>
+      Array.from({ length: mesh.count }, (_, index) => {
+        mesh.getMatrixAt(index, placement);
+        return placement.getMaxScaleOnAxis();
+      }),
+    );
+    return { marks: total(marks), buildings: total(buildings), bulk: sizes.reduce((sum, s) => sum + s, 0) };
+  };
+
+  it('thins a town out as the camera leaves, down to a mark on the whole continent', () => {
+    const [close, home, continent] = [5, HOME_DISTANCE, MAX_DISTANCE].map(drawn);
+    expect(close!.marks).toBe(0);
+    expect(home!.marks).toBe(0);
+    expect(home!.buildings).toBeGreaterThan(0);
+    expect(home!.bulk).toBeLessThan(close!.bulk * 0.7);
+    expect(continent!.buildings).toBe(0);
+    expect(continent!.marks).toBeGreaterThan(0);
+  });
+
+  it('always shows a town, and never makes it jump between two steps of the zoom', () => {
+    let last = drawn(TOWN_NEAR * 1.2);
+    const start = last.bulk;
+    for (let distance = TOWN_NEAR * 1.2; distance < MAX_DISTANCE; distance *= 1.02) {
+      const now = drawn(distance);
+      expect(now.buildings + now.marks).toBeGreaterThan(0);
+      expect(Math.abs(now.bulk - last.bulk)).toBeLessThan(start * 0.1);
+      last = now;
+    }
+  });
+
+  it('fades props in either direction', () => {
+    expect([10, 15, 20].map((distance) => presence([10, 20], distance))).toEqual([1, 0.5, 0]);
+    expect([20, 15, 10].map((distance) => presence([20, 10], distance))).toEqual([1, 0.5, 0]);
   });
 
   it('has simple towns while the models load, and none where the capital marker stands', () => {

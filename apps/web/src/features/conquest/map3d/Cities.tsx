@@ -4,7 +4,7 @@ import { neighbourCitySpots } from './campaign.js';
 import type { CitySpot } from './campaign.js';
 import { Crowd } from './Crowd.js';
 import { PlaceLabel } from './PlaceLabel.js';
-import { cityRank } from './placeRanks.js';
+import { CITY_NAME_DROP, cityRank } from './placeRanks.js';
 import { TOWN_NEAR, citySite } from './settlements.js';
 
 const LABEL_OFFSET = [0, -0.02, 0.09] as const;
@@ -18,6 +18,7 @@ export function CityNames({ spots }: { spots: readonly CitySpot[] }) {
         position={LABEL_OFFSET}
         name={(english && en) || name}
         kind={capital ? 'capital' : 'city'}
+        drop={CITY_NAME_DROP}
         {...cityRank(size, capital)}
       />
     </group>

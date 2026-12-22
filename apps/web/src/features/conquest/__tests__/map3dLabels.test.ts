@@ -67,7 +67,19 @@ describe('3D troop label layout', () => {
 describe('3D place names', () => {
   type Named = PlaceCandidate & { id: string };
   const place = (id: string, x: number, overrides: Partial<PlaceCandidate> = {}): Named => ({
-    ...{ id, x, y: 100, depth: 0.5, width: 40, height: 10, rank: 1, reach: 20, distance: 10, shown: false },
+    ...{
+      id,
+      name: id,
+      x,
+      y: 100,
+      depth: 0.5,
+      width: 40,
+      height: 10,
+      rank: 1,
+      reach: 20,
+      distance: 10,
+      shown: false,
+    },
     ...overrides,
   });
   const names = (...places: Named[]) => {
@@ -80,6 +92,12 @@ describe('3D place names', () => {
       'capital',
       'far town',
     ]);
+  });
+
+  it('writes a name once, on the first of its labels that fits', () => {
+    const [north, south] = [place('north', 100, { name: 'Brasil' }), place('south', 400, { name: 'Brasil' })];
+    expect(names(north, south)).toEqual(['north']);
+    expect(names({ ...north, x: -50 }, south)).toEqual(['south']);
   });
 
   it('keeps names clear of the badges', () => {

@@ -16,6 +16,8 @@ const GROUND_LIFT = 0.02;
 /** Where each scene stands around the town: degrees clockwise from east, seen from above. */
 const BEARING: Record<UnrestScene, number> = { protest: 48, police: 132, pickets: 340, turmoil: 200 };
 const TOWN_GAP = 0.11;
+/** Larger than the town on the wide views: unrest has to read from there, houses do not. */
+const SCENE_FACTOR = 0.8;
 
 /** Half the width of a scene: it stands on the highest ground under it so no slope swallows it. */
 const SCENE_REACH = 0.08;
@@ -98,7 +100,7 @@ export function StreetScenes({
   const scenes = unrestScenes(province);
   if (!models || scenes.length === 0) return null;
   return (
-    <ZoomGroup position={base} base={1}>
+    <ZoomGroup position={base} base={1} max={SCENE_FACTOR}>
       {scenes.map((scene) => (
         <group key={scene} position={standing(id, BEARING[scene], townRadius + TOWN_GAP)}>
           <Scene scene={scene} models={models} reducedMotion={reducedMotion} />

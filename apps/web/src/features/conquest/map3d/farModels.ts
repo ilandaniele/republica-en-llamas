@@ -2,6 +2,7 @@ import {
   BoxGeometry,
   Color,
   ConeGeometry,
+  CylinderGeometry,
   IcosahedronGeometry,
   Matrix4,
   MeshStandardMaterial,
@@ -10,12 +11,17 @@ import {
 import type { BufferGeometry } from 'three';
 import type { MapModelName, MapModels } from './models.js';
 
-export type FarShape = 'box' | 'blob' | 'cone';
+export type FarShape = 'box' | 'blob' | 'cone' | 'mark';
+/** Stands for a whole town on the widest views. */
+export const MARK = 'mark';
+/** What a crowd can place: a model, or a plain mark that never needs one. */
+export type CrowdModel = MapModelName | typeof MARK;
 
 /** Shapes one unit wide and tall, standing on the ground, that replace models too far away to tell apart. */
 export const FAR_GEOMETRY: Record<FarShape, BufferGeometry> = {
   box: new BoxGeometry(1, 1, 1).translate(0, 0.5, 0),
   blob: new IcosahedronGeometry(0.56, 0).translate(0, 0.5, 0),
+  mark: new CylinderGeometry(0.5, 0.5, 1, 20),
   cone: new ConeGeometry(0.42, 1, 7, 1, true).translate(0, 0.5, 0),
 };
 export const FAR_MATERIAL = new MeshStandardMaterial({ roughness: 0.95, flatShading: true });
@@ -27,9 +33,9 @@ export interface FarModel {
   color: Color;
 }
 
-const TREES: Partial<Record<MapModelName, FarShape>> = { pine: 'cone', broadleaf: 'blob' };
+const TREES: Partial<Record<MapModelName, 'blob' | 'cone'>> = { pine: 'cone', broadleaf: 'blob' };
 /** Width, height and colour of each shape while the models load, or if they never do. */
-const PLAIN: Record<FarShape, readonly [number, number, string]> = {
+const PLAIN: Record<Exclude<FarShape, typeof MARK>, readonly [number, number, string]> = {
   box: [0.075, 0.09, '#c08a6c'],
   blob: [0.13, 0.16, '#2c5a2c'],
   cone: [0.13, 0.24, '#1f4a35'],
@@ -39,7 +45,7 @@ const PLAIN_TALL: Partial<Record<MapModelName, number>> = { tower: 0.24, apartme
 /** Models of buildings include some garden, which their box leaves out. */
 const BUILDING_GIRTH = 0.8;
 /** Windows, trim and leaves catch light on a real model; a plain shape needs it added. */
-const FAR_LIGHT: Record<FarShape, number> = { box: 1.9, blob: 2.1, cone: 2.8 };
+const FAR_LIGHT: Record<Exclude<FarShape, typeof MARK>, number> = { box: 1.1, blob: 2.1, cone: 2.8 };
 
 /** From afar and above a building is its roof: the higher and flatter a face, the more it counts. */
 function colorFromAbove(geometry: BufferGeometry, light: number): Color {
@@ -59,7 +65,8 @@ function colorFromAbove(geometry: BufferGeometry, light: number): Color {
 }
 
 /** The simple stand-in for a model: its size and average colour on a shape of a few triangles. */
-export function farModel(name: MapModelName, models: MapModels | null): FarModel {
+export function farModel(name: CrowdModel, models: MapModels | null): FarModel {
+  if (name === MARK) return { shape: MARK, fit: new Matrix4(), color: new Color('#ffffff') };
   const shape = TREES[name] ?? 'box';
   if (!models) {
     const [width, height, color] = PLAIN[shape];
