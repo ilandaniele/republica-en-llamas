@@ -68,6 +68,26 @@ ASPHALT = (0.22, 0.23, 0.24)
 OLIVE = (0.33, 0.37, 0.24)
 OLIVE_DARK = (0.22, 0.25, 0.16)
 WHITE = (0.95, 0.95, 0.94)
+ADOBE = (0.72, 0.52, 0.36)
+ADOBE_DARK = (0.56, 0.39, 0.26)
+THATCH = (0.66, 0.56, 0.36)
+DRY_SOIL = (0.70, 0.58, 0.42)
+RED_SOIL = (0.62, 0.30, 0.18)
+CACTUS = (0.36, 0.48, 0.28)
+LOG = (0.55, 0.34, 0.18)
+LOG_DARK = (0.38, 0.23, 0.13)
+SHEET_GREEN = (0.17, 0.32, 0.26)
+ZINC = (0.66, 0.68, 0.69)
+TIMBER = (0.62, 0.46, 0.30)
+PAINTED_WOOD = (0.36, 0.58, 0.60)
+GENDARME_GREEN = (0.16, 0.30, 0.20)
+GENDARME_CLOTH = (0.38, 0.42, 0.28)
+CLOTHES = (
+    (0.75, 0.16, 0.12), (0.16, 0.28, 0.52), (0.92, 0.90, 0.86), (0.18, 0.18, 0.20), (0.90, 0.66, 0.16),
+    (0.30, 0.52, 0.36), (0.45, 0.68, 0.88), (0.46, 0.30, 0.52),
+)
+SKINS = (SKIN, (0.72, 0.52, 0.38), (0.55, 0.38, 0.27))
+TROUSERS = ((0.17, 0.21, 0.32), (0.13, 0.13, 0.15), (0.36, 0.32, 0.27))
 CONTAINERS = ((0.70, 0.20, 0.15), (0.15, 0.35, 0.60), (0.85, 0.60, 0.15), (0.25, 0.50, 0.30), (0.55, 0.55, 0.58))
 
 rng = random.Random(7)
@@ -177,21 +197,21 @@ def mesh_object(name, verts, faces, color):
     return paint(obj, color)
 
 
-def gable_roof(width, depth, height, base, overhang=1.18, thickness=0.006):
+def gable_roof(width, depth, height, base, overhang=1.18, thickness=0.006, color=ROOF, cap=ROOF_DARK, wall=WALL):
     w, d = width / 2 * overhang, depth / 2 * 1.1
     verts = [(-w, -d, base), (w, -d, base), (0, -d, base + height), (-w, d, base), (w, d, base), (0, d, base + height)]
     faces = [(0, 1, 2), (5, 4, 3), (0, 3, 4, 1), (1, 4, 5, 2), (2, 5, 3, 0)]
-    roof = mesh_object("roof", verts, faces, ROOF)
+    roof = mesh_object("roof", verts, faces, color)
     modify(roof, "SOLIDIFY", thickness=thickness)
-    paint(roof, ROOF, 0.08)
-    ridge = box(ROOF_DARK, (0.008, depth * 1.12, 0.006), (0, 0, base + height + 0.001), round_=0.002)
+    paint(roof, color, 0.08)
+    ridge = box(cap, (0.008, depth * 1.12, 0.006), (0, 0, base + height + 0.001), round_=0.002)
     gable_w = width / 2
     gable = mesh_object(
         "gable",
         [(-gable_w, -depth / 2, base), (gable_w, -depth / 2, base), (0, -depth / 2, base + height * 0.86),
          (-gable_w, depth / 2, base), (gable_w, depth / 2, base), (0, depth / 2, base + height * 0.86)],
         [(0, 1, 2), (5, 4, 3)],
-        WALL,
+        wall,
     )
     return roof, ridge, gable
 
@@ -209,7 +229,7 @@ def window(x, y, z, facing_y=True, width=0.012, height=0.016, shutters=True):
             box(SHUTTER, dims, loc)
 
 
-def finish(name, ground=True, smooth_angle=35):
+def finish(name, ground=True, smooth_angle=35, occlusion=0.65):
     objects = [o for o in bpy.context.scene.objects if o.type == "MESH"]
     activate(objects[0])
     for obj in objects:
@@ -218,7 +238,7 @@ def finish(name, ground=True, smooth_angle=35):
     model = last()
     bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
     bpy.ops.object.shade_auto_smooth(angle=math.radians(smooth_angle))
-    bake_occlusion(model, ground)
+    bake_occlusion(model, ground, occlusion)
     activate(model)
     bpy.ops.export_scene.gltf(
         filepath=os.path.join(OUT, f"{name}.glb"),
@@ -235,7 +255,7 @@ def finish(name, ground=True, smooth_angle=35):
     reset()
 
 
-def bake_occlusion(model, ground):
+def bake_occlusion(model, ground, strength):
     """Multiplies Cycles ambient occlusion into the vertex colours; a ground plane darkens the base."""
     scene = bpy.context.scene
     scene.render.engine = "CYCLES"
@@ -251,16 +271,16 @@ def bake_occlusion(model, ground):
     material.use_nodes = True
     mesh.materials.append(material)
     colour = mesh.color_attributes["Color"]
-    occlusion = mesh.color_attributes.new("AO", "FLOAT_COLOR", "CORNER")
-    mesh.color_attributes.active_color = occlusion
+    shading = mesh.color_attributes.new("AO", "FLOAT_COLOR", "CORNER")
+    mesh.color_attributes.active_color = shading
     activate(model)
     scene.render.bake.target = "VERTEX_COLORS"
     bpy.ops.object.bake(type="AO")
-    for base, shade in zip(colour.data, occlusion.data):
-        factor = 0.35 + 0.65 * shade.color[0]
+    for base, shade in zip(colour.data, shading.data):
+        factor = 1 - strength + strength * shade.color[0]
         r, g, b, a = base.color
         base.color = (r * factor, g * factor, b * factor, a)
-    mesh.color_attributes.remove(occlusion)
+    mesh.color_attributes.remove(shading)
     mesh.color_attributes.active_color = mesh.color_attributes["Color"]
     mesh.materials.clear()
     if floor:
@@ -744,10 +764,216 @@ def barricade():
     finish("barricade")
 
 
+def turned(parts, angle, offset=(0, 0)):
+    """Turns parts modelled around the origin and slides them into place."""
+    for part in parts:
+        part.rotation_euler.z += angle
+        part.location.x += offset[0]
+        part.location.y += offset[1]
+
+
+def estancia():
+    """Casco de estancia: long whitewashed house with a columned gallery, clay tile roof, eucalyptus and corral."""
+    box(GRASS, (0.15, 0.12, 0.003), (0, 0, 0.0015), jitter=0.08)
+    box(PAVING, (0.1, 0.02, 0.003), (-0.01, -0.012, 0.004))
+    box(FRAME, (0.09, 0.036, 0.03), (-0.01, 0.014, 0.018), round_=0.001, jitter=0.02)
+    turned(gable_roof(0.036, 0.09, 0.02, 0.033, wall=FRAME), math.pi / 2, (-0.01, 0.014))
+    box(ROOF, (0.098, 0.022, 0.003), (-0.01, -0.013, 0.031), rotation=(0.32, 0, 0), jitter=0.08)
+    for i in range(7):
+        box(FRAME, (0.003, 0.003, 0.026), (-0.052 + i * 0.014, -0.0215, 0.016))
+    for x in (-0.042, 0.022):
+        window(x, -0.0045, 0.018, width=0.009, height=0.013)
+    for x in (-0.02, 0.0):
+        box(DOOR, (0.009, 0.003, 0.02), (x, -0.0045, 0.013))
+    box(FRAME, (0.007, 0.007, 0.018), (-0.036, 0.022, 0.056), round_=0.0008)
+    cylinder(STONE, 0.005, 0.007, (0.052, -0.03, 0.0065), vertices=10)
+    for x in (0.049, 0.055):
+        box(STEEL, (0.0008, 0.0008, 0.01), (x, -0.03, 0.012))
+    for i in range(6):
+        box(PLANK, (0.0022, 0.0022, 0.01), (-0.07 + i * 0.028, -0.055, 0.007))
+    for z in (0.006, 0.0095):
+        box(PLANK, (0.142, 0.0012, 0.0015), (0, -0.055, z))
+    for i, (x, y, r) in enumerate(((0.056, 0.034, 0.017), (0.06, 0.008, 0.013), (-0.066, 0.036, 0.015))):
+        cylinder(TRUNK, 0.0028, 0.034, (x, y, 0.018), vertices=6)
+        sphere(BROADLEAF if i % 2 else LEAF_LIGHT, r, (x, y, 0.034 + r), scale=(1, 1, 1.25), subdivisions=2,
+               rough=r * 0.3, jitter=0.12)
+    finish("estancia")
+
+
+def rancho():
+    """North-western rancho: adobe walls, mud-and-straw roof over a gallery, clay oven, cardon cactus and pirca."""
+    box(DRY_SOIL, (0.1, 0.095, 0.003), (0, 0, 0.0015), jitter=0.06)
+    walls = box(ADOBE, (0.066, 0.036, 0.03), (-0.008, 0.016, 0.018), round_=0.002, jitter=0.05)
+    roughen(walls, 0.0012, size=0.02)
+    box(THATCH, (0.078, 0.064, 0.005), (-0.008, 0.006, 0.0375), rotation=(0.13, 0, 0), round_=0.0012, jitter=0.12)
+    box(ADOBE_DARK, (0.08, 0.004, 0.004), (-0.008, -0.0255, 0.032), round_=0.0008)
+    for x in (-0.042, -0.019, 0.004, 0.026):
+        cylinder(TRUNK, 0.0016, 0.032, (x, -0.021, 0.018), vertices=6)
+    box(DOOR, (0.01, 0.003, 0.02), (-0.012, -0.0025, 0.013))
+    for x in (-0.032, 0.012):
+        box(ADOBE_DARK, (0.011, 0.003, 0.011), (x, -0.0022, 0.02))
+        box(PAINTED_WOOD, (0.008, 0.004, 0.008), (x, -0.0025, 0.02))
+    sphere(ADOBE, 0.011, (0.036, -0.022, 0.006), scale=(1, 1, 0.95), subdivisions=2, jitter=0.05)
+    box(BOOTS, (0.007, 0.003, 0.006), (0.036, -0.0325, 0.006))
+    for x, y, height in ((0.04, 0.034, 0.05), (-0.044, -0.036, 0.036)):
+        cylinder(CACTUS, 0.0038, height, (x, y, height / 2), vertices=8, round_=0.0012)
+        for side in (-1, 1):
+            z = height * (0.5 + side * 0.07)
+            cylinder(CACTUS, 0.0022, 0.009, (x + side * 0.006, y, z), vertices=6, rotation=(0, math.pi / 2, 0))
+            cylinder(CACTUS, 0.0024, height * 0.36, (x + side * 0.0105, y, z + height * 0.16), vertices=6, round_=0.0008)
+    for i in range(9):
+        box(STONE if i % 2 else STONE_DARK, (0.0085, 0.006, 0.0065), (-0.028 + i * 0.0082, -0.042, 0.005),
+            rotation=(0, 0, i * 0.7), round_=0.0012, jitter=0.1)
+    finish("rancho")
+
+
+def cabin():
+    """Patagonian cabin: log walls on a stone footing, steep green sheet roof, chimney, deck and stacked firewood."""
+    box(GRASS, (0.09, 0.1, 0.003), (0, 0, 0.0015), jitter=0.1)
+    box(STONE_DARK, (0.052, 0.054, 0.008), (0, 0.012, 0.006), round_=0.001, jitter=0.1)
+    box(LOG_DARK, (0.046, 0.048, 0.03), (0, 0.012, 0.025))
+    for i in range(6):
+        z = 0.0125 + i * 0.005
+        for y in (-0.012, 0.036):
+            cylinder(LOG, 0.0027, 0.056, (0, y, z), vertices=6, rotation=(0, math.pi / 2, 0))
+        for x in (-0.023, 0.023):
+            cylinder(LOG, 0.0027, 0.056, (x, 0.012, z), vertices=6, rotation=(math.pi / 2, 0, 0))
+    turned(gable_roof(0.052, 0.054, 0.042, 0.038, overhang=1.3, color=SHEET_GREEN, cap=LOG_DARK, wall=LOG), 0, (0, 0.012))
+    box(GLASS, (0.012, 0.004, 0.012), (0, -0.0155, 0.052))
+    box(FRAME, (0.0145, 0.003, 0.0145), (0, -0.015, 0.052))
+    box(DOOR, (0.011, 0.003, 0.02), (-0.009, -0.0155, 0.021))
+    window(0.011, -0.0155, 0.025, width=0.01, height=0.01, shutters=False)
+    window(0.0265, 0.012, 0.026, facing_y=False, width=0.012, height=0.01, shutters=False)
+    box(STONE, (0.01, 0.01, 0.062), (0.021, 0.026, 0.056), round_=0.0012, jitter=0.12)
+    box(STONE_DARK, (0.012, 0.012, 0.003), (0.021, 0.026, 0.088))
+    box(PLANK, (0.052, 0.018, 0.003), (0, -0.025, 0.009))
+    for x in (-0.024, -0.002, 0.024):
+        box(LOG, (0.002, 0.002, 0.012), (x, -0.033, 0.0155))
+    box(LOG, (0.027, 0.002, 0.002), (0.011, -0.033, 0.021))
+    box(PLANK, (0.012, 0.008, 0.004), (-0.013, -0.038, 0.005))
+    for row in range(2):
+        for i in range(4 - row):
+            cylinder(TRUNK, 0.0028, 0.012, (-0.034, 0.008 + i * 0.0056 + row * 0.0028, 0.0058 + row * 0.005), vertices=6,
+                     rotation=(0, math.pi / 2, 0))
+    for x, y, height in ((-0.036, 0.04, 0.05), (0.037, -0.034, 0.036)):
+        cylinder(TRUNK, 0.002, 0.012, (x, y, 0.007), vertices=6)
+        for tier in range(3):
+            cylinder(LEAF if tier % 2 else LEAF_LIGHT, 0.0115 - tier * 0.0028, height * 0.42,
+                     (x, y, 0.012 + height * (0.2 + tier * 0.22)), vertices=9, radius2=0.0)
+    finish("cabin")
+
+
+def stilt_house():
+    """North-eastern timber house: raised on posts over red soil, with a railed porch, stairs, zinc roof and a palm."""
+    box(RED_SOIL, (0.095, 0.1, 0.003), (0, 0, 0.0015), jitter=0.08)
+    for x in (-0.032, 0.0, 0.032):
+        for y in (-0.026, 0.004, 0.034):
+            cylinder(TRUNK, 0.0022, 0.022, (x, y, 0.013), vertices=6)
+    box(PLANK, (0.074, 0.07, 0.003), (0, 0.004, 0.0245))
+    box(PAINTED_WOOD, (0.066, 0.044, 0.03), (0, 0.014, 0.041), jitter=0.03)
+    for i in range(12):
+        box(TIMBER, (0.0012, 0.0455, 0.03), (-0.033 + i * 0.006, 0.014, 0.041))
+    box(TIMBER, (0.0675, 0.0455, 0.003), (0, 0.014, 0.0275))
+    roof = gable_roof(0.07, 0.074, 0.022, 0.056, overhang=1.15, thickness=0.003, color=ZINC, cap=STEEL, wall=PAINTED_WOOD)
+    turned(roof, math.pi / 2, (0, 0.004))
+    for x in (-0.034, -0.012, 0.012, 0.034):
+        box(TIMBER, (0.0024, 0.0024, 0.032), (x, -0.029, 0.042))
+    for x, width in ((-0.023, 0.022), (0.023, 0.022)):
+        for z in (0.031, 0.036):
+            box(FRAME, (width, 0.0014, 0.0014), (x, -0.029, z))
+    box(DOOR, (0.01, 0.003, 0.021), (0, -0.0095, 0.0365))
+    for x in (-0.021, 0.021):
+        window(x, -0.0095, 0.041, width=0.01, height=0.011)
+    for i in range(4):
+        box(PLANK, (0.014, 0.005, 0.002), (0, -0.034 - i * 0.004, 0.0205 - i * 0.0052))
+    x, y = 0.04, -0.034
+    for i in range(3):
+        cylinder(TRUNK, 0.0026 - i * 0.0003, 0.022, (x - i * 0.0012, y, 0.013 + i * 0.02), vertices=7,
+                 rotation=(0, -0.06, 0))
+    for i in range(8):
+        angle = i * math.pi / 4
+        leaf = box(LEAF_LIGHT if i % 2 else BROADLEAF, (0.022, 0.0055, 0.0012),
+                   (x - 0.003 + math.cos(angle) * 0.0095, y + math.sin(angle) * 0.0095, 0.0625),
+                   rotation=(0, 0.42, angle), jitter=0.12)
+        leaf.name = "frond"
+    finish("stilt_house")
+
+
+def marcher(x, y, index):
+    """A demonstrator in everyday clothes; every third one raises an arm."""
+    shirt = CLOTHES[index * 5 % len(CLOTHES)]
+    height = 1 + (index * 7 % 5) * 0.05
+    cylinder(TROUSERS[index % 3], 0.0038, 0.017 * height, (x, y, 0.0085 * height), vertices=4, radius2=0.005)
+    cylinder(shirt, 0.0048, 0.017 * height, (x, y, 0.0255 * height), vertices=5, radius2=0.007)
+    sphere(SKINS[index * 3 % 3 if index % 4 else 1], 0.0038, (x, y, 0.0372 * height), subdivisions=1)
+    if index % 3 == 0:
+        cylinder(shirt, 0.0014, 0.016, (x + 0.0055, y - 0.001, 0.038 * height), vertices=4, rotation=(0, 0.25, 0))
+
+
+def banner(x, y, width, height, cloth, lettering):
+    """A cloth between two poles, leaning back so it reads from the high camera, with bars standing in for painted lettering."""
+    for side in (-1, 1):
+        cylinder(PLANK, 0.0011, height, (x + side * width / 2, y, height / 2), vertices=4)
+    lean = (-0.7, 0, 0)
+    box(cloth, (width, 0.0014, 0.019), (x, y, height - 0.008), rotation=lean, jitter=0.02)
+    for i in range(5):
+        box(lettering, (width * (0.1 + (i % 3) * 0.03), 0.002, 0.007), (x - width * 0.36 + i * width * 0.18, y, height - 0.008),
+            rotation=lean)
+
+
+def protest():
+    """Street march: a dense column of demonstrators behind painted banners, with party and Argentine flags."""
+    index = 0
+    for row in range(5):
+        for column in range(6):
+            x = -0.062 + column * 0.0245 + (row % 2) * 0.009 + rng.uniform(-0.003, 0.003)
+            y = -0.036 + row * 0.0205 + rng.uniform(-0.003, 0.003)
+            marcher(x, y, index)
+            index += 1
+    banner(0.0, -0.05, 0.125, 0.036, WHITE, FLAG_RED)
+    banner(-0.03, 0.002, 0.06, 0.066, FLAG_RED, WHITE)
+    banner(0.036, 0.026, 0.055, 0.07, CLOTHES[1], WHITE)
+    for x, y, stripes in ((0.066, -0.026, (SKY, WHITE, SKY)), (-0.068, 0.034, (SKY, WHITE, SKY))):
+        cylinder(PLANK, 0.001, 0.08, (x, y, 0.04), vertices=4)
+        for i, stripe in enumerate(stripes):
+            box(stripe, (0.034, 0.0072, 0.0012), (x + 0.0175, y - 0.006 + i * 0.0068, 0.07 + i * 0.0045), rotation=(0.58, 0, 0),
+                jitter=0.02)
+    finish("protest", occlusion=0.35)
+
+
+def gendarme():
+    """Gendarmeria patrol: dark green 4x4 pickup with a white stripe and light bar, and two gendarmes in berets."""
+    wheels(TIRE, (-0.018, 0.018), (-0.028, 0.028), 0.0085, 0.006)
+    box(GENDARME_GREEN, (0.037, 0.094, 0.014), (0, 0, 0.0185), round_=0.003, jitter=0.02)
+    box(WHITE, (0.0376, 0.066, 0.0035), (0, 0.004, 0.0195))
+    box(GENDARME_GREEN, (0.033, 0.036, 0.015), (0, -0.006, 0.0325), round_=0.0035, jitter=0.02)
+    box(GLASS, (0.0338, 0.028, 0.0085), (0, -0.005, 0.0335))
+    box(GLASS, (0.028, 0.002, 0.0095), (0, -0.0245, 0.032), rotation=(0.5, 0, 0))
+    box(PUMP, (0.029, 0.03, 0.002), (0, 0.031, 0.0262))
+    for x in (-0.017, 0.017):
+        box(GENDARME_GREEN, (0.003, 0.034, 0.007), (x, 0.03, 0.028), round_=0.0008)
+    box(PUMP, (0.0022, 0.0022, 0.014), (-0.013, 0.015, 0.034))
+    box(PUMP, (0.0022, 0.0022, 0.014), (0.013, 0.015, 0.034))
+    box(PUMP, (0.03, 0.0022, 0.0022), (0, 0.015, 0.0415))
+    box(CLOTHES[1], (0.02, 0.005, 0.0035), (0, -0.006, 0.0415), round_=0.001)
+    box(PUMP, (0.03, 0.003, 0.006), (0, -0.0485, 0.0165), round_=0.001)
+    for x in (-0.013, 0.013):
+        box(FRAME, (0.006, 0.002, 0.0035), (x, -0.0475, 0.0225))
+    for x, y in ((0.034, -0.022), (0.036, 0.014)):
+        cylinder(GENDARME_CLOTH, 0.0042, 0.02, (x, y, 0.01), vertices=7, radius2=0.0052)
+        cylinder(GENDARME_CLOTH, 0.0066, 0.019, (x, y, 0.0295), vertices=8, radius2=0.0054)
+        cylinder(BOOTS, 0.0068, 0.003, (x, y, 0.0205), vertices=8)
+        sphere(SKIN, 0.0046, (x, y, 0.0432), subdivisions=1)
+        cylinder(GENDARME_GREEN, 0.0056, 0.0028, (x + 0.0008, y, 0.0468), vertices=9, rotation=(0, 0.2, 0))
+        cylinder(BOOTS, 0.001, 0.03, (x + 0.0065, y - 0.004, 0.028), vertices=5, rotation=(0.4, 0, 0))
+    finish("gendarme")
+
+
 BUILDERS = (
     house, chalet, apartment, tower, keep, pine, broadleaf, ship, soldier, infantry, obelisk,
     windmill, windmill_rotor, crane, oil_pump, tank, barricade, casa_rosada, congreso,
-    wind_turbine, wind_rotor, silo, apc, police_car,
+    wind_turbine, wind_rotor, silo, apc, police_car, gendarme, protest,
+    estancia, rancho, cabin, stilt_house,
 )
 
 reset()

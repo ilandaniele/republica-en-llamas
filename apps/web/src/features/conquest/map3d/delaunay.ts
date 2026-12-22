@@ -70,14 +70,23 @@ class CircleIndex {
   }
 }
 
+function noise(i: number): number {
+  const h = Math.sin(i * 91.7 + 13.1) * 43758.5453;
+  return h - Math.floor(h);
+}
+
 /** Deterministic shuffle: random insertion order keeps the circumcircles small. */
 function shuffled(n: number): number[] {
-  const key = (i: number) => {
-    const h = Math.sin(i * 91.7 + 13.1) * 43758.5453;
-    return h - Math.floor(h);
-  };
-  return Array.from({ length: n }, (_, i) => i).sort((a, b) => key(a) - key(b));
+  return Array.from({ length: n }, (_, i) => i).sort((a, b) => noise(a) - noise(b));
 }
+
+/** Imperceptible nudge: straight borders and lattices put points on one line or circle, where rounding tears holes. */
+const NUDGE = 1e-3;
+
+const nudged = ([x, y]: Point, index: number, spacing: number): Point => [
+  x + (noise(index + 0.5) - 0.5) * NUDGE * spacing,
+  y + (noise(index + 0.25) - 0.5) * NUDGE * spacing,
+];
 
 /**
  * Bowyer-Watson Delaunay triangulation: even triangles where ear clipping with Steiner points
@@ -91,7 +100,7 @@ export function delaunay(input: Point[], spacing: number): Triangle[] {
   const size = Math.max(Math.max(...xs) - minX, Math.max(...ys) - minY) * 20 + 10;
   const n = input.length;
   const points: Point[] = [
-    ...input,
+    ...input.map((point, index) => nudged(point, index, spacing)),
     [minX - size, minY - size],
     [minX + size * 2, minY - size],
     [minX - size, minY + size * 2],

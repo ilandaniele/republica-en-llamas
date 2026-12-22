@@ -11,15 +11,21 @@ import { withRelief } from './relief.js';
 import { CapitalMarker } from './CapitalMarker.js';
 import { TroopMarkers } from './TroopMarkers.js';
 import { Town } from './Town.js';
-import { Turmoil } from './Turmoil.js';
-import { argentineCitySpots, inTurmoil, policed } from './campaign.js';
+import { argentineCitySpots } from './campaign.js';
 import { CityCluster } from './Cities.js';
-import { PoliceLine } from './PoliceLine.js';
+import { Countryside } from './Countryside.js';
+import { EventBeacon } from './EventBeacon.js';
+import { StreetScenes } from './StreetScenes.js';
+import { townHouses, townRadius } from './townLayout.js';
+import { SPOTLIGHT_COLORS } from '../map/eventSpotlight.js';
+import type { EventSpotlight } from '../map/eventSpotlight.js';
 import { useDisposable } from './resources.js';
 import type { MapResources } from './resources.js';
 
 const GOLD = '#f5d020';
 const OWN_OUTLINE = '#e8edf4';
+/** Room the Obelisco and its palaces take up, which is not a town. */
+const CAPITAL_RADIUS = 0.14;
 const CLICK_SLOP_PX = 6;
 const MAX_FRAME_DELTA = 1 / 30;
 
@@ -30,6 +36,8 @@ export interface ProvinceBlockProps {
   height: number;
   selected: boolean;
   hovered: boolean;
+  /** Set while the current card, or what its answer changed, is about this province. */
+  spotlight: EventSpotlight | null;
   own: boolean;
   /** Province weight relative to the heaviest one, 0 to 1: how big its capital town is. */
   size: number;
@@ -44,10 +52,10 @@ export interface ProvinceBlockProps {
 function useProvinceMaterials({
   color,
   striped,
-  selected,
   hovered,
+  accent,
   resources,
-}: Pick<ProvinceBlockProps, 'color' | 'striped' | 'selected' | 'hovered' | 'resources'>) {
+}: Pick<ProvinceBlockProps, 'color' | 'striped' | 'hovered' | 'resources'> & { accent: string | null }) {
   const cap = useDisposable(
     useMemo(
       () =>
@@ -56,15 +64,15 @@ function useProvinceMaterials({
             roughness: 0.92,
             color: striped ? '#ffffff' : color,
             map: striped ? resources.stripes : null,
-            emissive: selected ? GOLD : '#ffffff',
-            emissiveIntensity: selected ? 0.16 : hovered ? 0.08 : 0,
+            emissive: accent ?? '#ffffff',
+            emissiveIntensity: accent ? 0.16 : hovered ? 0.08 : 0,
             polygonOffset: true,
             polygonOffsetFactor: 1,
             polygonOffsetUnits: 1,
           }),
           resources.relief,
         ),
-      [color, striped, selected, hovered, resources],
+      [color, striped, accent, hovered, resources],
     ),
   );
   const side = useDisposable(
@@ -96,6 +104,7 @@ export function ProvinceBlock(props: ProvinceBlockProps) {
     province,
     height,
     selected,
+    spotlight,
     own,
     size,
     color,
@@ -108,11 +117,13 @@ export function ProvinceBlock(props: ProvinceBlockProps) {
   } = props;
   const { id } = province;
   const geometry = useDisposable(useMemo(() => provinceGeometry(id), [id]));
-  const outlines = useMemo(() => (selected || own ? provinceOutlines(id) : []), [id, selected, own]);
+  const accent = spotlight ? SPOTLIGHT_COLORS[spotlight.tone] : selected ? GOLD : null;
+  const outlined = accent !== null || own;
+  const outlines = useMemo(() => (outlined ? provinceOutlines(id) : []), [id, outlined]);
   const anchor = useMemo(() => anchor3d(id, height), [id, height]);
   const troopBase = useMemo(() => troopAnchor(id, height), [id, height]);
   const cities = useMemo(() => argentineCitySpots(id), [id]);
-  const materials = useProvinceMaterials(props);
+  const materials = useProvinceMaterials({ ...props, accent });
   const group = useLift(selected ? SELECTED_LIFT : 0, reducedMotion);
 
   const select = (event: ThreeEvent<MouseEvent>) => {
@@ -134,8 +145,8 @@ export function ProvinceBlock(props: ProvinceBlockProps) {
         <Line
           key={index}
           points={points}
-          color={selected ? GOLD : OWN_OUTLINE}
-          lineWidth={selected ? 3 : 2}
+          color={accent ?? OWN_OUTLINE}
+          lineWidth={spotlight ? 4 : selected ? 3 : 2}
         />
       ))}
       {id === CAPITAL ? (
@@ -143,8 +154,13 @@ export function ProvinceBlock(props: ProvinceBlockProps) {
       ) : (
         <Town id={id} size={size} color={color} resources={resources} />
       )}
-      {inTurmoil(province) && <Turmoil id={id} reducedMotion={reducedMotion} />}
-      {policed(province) && <PoliceLine id={id} />}
+      <StreetScenes
+        province={province}
+        townRadius={id === CAPITAL ? CAPITAL_RADIUS : townRadius(townHouses(size))}
+        reducedMotion={reducedMotion}
+      />
+      <Countryside id={id} />
+      {spotlight && <EventBeacon spotlight={spotlight} position={anchor} reducedMotion={reducedMotion} />}
       <CityCluster spots={cities} />
       {warMode && (
         <TroopMarkers

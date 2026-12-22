@@ -31,6 +31,12 @@ const MODEL_NAMES = [
   'wind_rotor',
   'silo',
   'barricade',
+  'protest',
+  'estancia',
+  'rancho',
+  'cabin',
+  'stilt_house',
+  'gendarme',
 ] as const;
 
 export type MapModelName = (typeof MODEL_NAMES)[number];

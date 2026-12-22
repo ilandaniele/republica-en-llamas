@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
+import { Vector3 } from 'three';
 import { createConquestGame } from '@republica/game-engine';
 import { MAP_PROVINCES } from '../palette.js';
-import { parseRings, provinceGeometry, provinceHeights, toWorld } from '../map3d/geometry.js';
+import { signedArea } from '../map/rings.js';
+import { WORLD_SCALE, parseRings, provinceGeometry, provinceHeights, toWorld } from '../map3d/geometry.js';
 
 describe('3D map geometry', () => {
   it('splits SVG paths into rings, one per island', () => {
@@ -31,6 +33,24 @@ describe('3D map geometry', () => {
     expect(geometry.boundingBox!.max.y).toBeGreaterThan(0.05);
     expect(geometry.groups).toHaveLength(2);
     geometry.dispose();
+  });
+
+  it('covers each province exactly once, without holes or triangles over its neighbours', () => {
+    for (const [id, { d }] of MAP_PROVINCES) {
+      const geometry = provinceGeometry(id);
+      const { position } = geometry.attributes;
+      const top = geometry.groups[0]!.count;
+      let covered = 0;
+      for (let i = 0; i < top; i += 3) {
+        const [a, b, c] = [0, 1, 2].map((corner) =>
+          new Vector3().fromBufferAttribute(position!, geometry.index!.getX(i + corner)).setY(0),
+        );
+        covered += b!.sub(a!).cross(c!.sub(a!)).length() / 2;
+      }
+      const area = parseRings(d).reduce((sum, ring) => sum + Math.abs(signedArea(ring)), 0);
+      expect(covered / (area * WORLD_SCALE ** 2), id).toBeCloseTo(1, 1);
+      geometry.dispose();
+    }
   });
 
   it('stands troops on the ground: the Andes provinces sit higher than the Pampa', () => {

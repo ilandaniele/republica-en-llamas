@@ -6,6 +6,7 @@ import { commandedProvinces } from '@republica/game-engine';
 import type { ConquestState } from '@republica/game-engine';
 import { STRIPED_PARTY, partyColor } from '../palette.js';
 import { warArrows } from '../map/warMarks.js';
+import { useEventSpotlight } from '../map/eventSpotlight.js';
 import { prefersReducedMotion } from '../../../lib/reducedMotion.js';
 import { HOME_TARGET, MAX_DISTANCE, MIN_DISTANCE } from './camera.js';
 import { CameraRig } from './CameraRig.js';
@@ -53,6 +54,12 @@ export function MapScene({ game, selected, onSelect, rig }: MapSceneProps) {
     () => (selected ? anchor3d(selected, heights[selected]! + SELECTED_LIFT) : null),
     [selected, heights],
   );
+  const spotlight = useEventSpotlight(game);
+  const eventProvince = spotlight?.province;
+  const visit = useMemo(
+    () => (eventProvince ? anchor3d(eventProvince, heights[eventProvince]!) : null),
+    [eventProvince, heights],
+  );
   const heaviest = Math.max(...Object.values(game.provinces).map((province) => province.weight));
   const arrows = game.warMode ? warArrows(game, selected, commandedProvinces(game)) : [];
 
@@ -80,7 +87,7 @@ export function MapScene({ game, selected, onSelect, rig }: MapSceneProps) {
         maxPolarAngle={1.12}
         screenSpacePanning={false}
       />
-      <CameraRig focus={focus} reducedMotion={reducedMotion} handle={rig} />
+      <CameraRig focus={focus} visit={visit} reducedMotion={reducedMotion} handle={rig} />
       {Object.values(game.provinces).map((province) => (
         <ProvinceBlock
           key={province.id}
@@ -90,6 +97,7 @@ export function MapScene({ game, selected, onSelect, rig }: MapSceneProps) {
           height={heights[province.id]!}
           selected={selected === province.id}
           hovered={hovered === province.id}
+          spotlight={eventProvince === province.id ? spotlight : null}
           own={game.player.home === province.id || province.governor === 'player'}
           size={province.weight / heaviest}
           warMode={game.warMode}
