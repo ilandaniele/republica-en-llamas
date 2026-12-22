@@ -27,7 +27,7 @@ Salen de [funcionalidad-actual.md](funcionalidad-actual.md), sección 9.
 
 | Ítem | Estado |
 |---|---|
-| Recuperar contraseña con código de recuperación (sin mail, no hay dominio) | 🔄 PR en curso |
+| Recuperar contraseña con código de recuperación (sin mail, no hay dominio) | ✅ PR #177 |
 | Selector de idioma (el inglés ya existe) | ⏳ |
 | "Turno X/50" cuando ninguna partida llega a 50 | ⏳ |
 | Finales de Malvinas y nuclear en cartas que nunca salen | ⏳ |
@@ -56,7 +56,7 @@ Salen de [funcionalidad-actual.md](funcionalidad-actual.md), sección 9.
 | Tropas que marchan en columna por rutas curvas, con un tanque o una tanqueta adelante, en lugar de una flecha recta | ✅ |
 | Patrulleros en provincias con malestar | ✅ |
 | Terreno más realista con Blender: textura satelital horneada con luz, sombras y biomas | ✅ PR #173 |
-| Más variedad de edificios: chalets con techo de teja, edificios de departamentos y árboles más frondosos | 🔄 PR #175 |
+| Más variedad de edificios: chalets con techo de teja, edificios de departamentos y árboles más frondosos | ✅ PR #175 |
 | Modelos por región: estancias, ranchos del norte, cabañas patagónicas | ⏳ |
 | El mapa muestra el efecto de cada carta: resalta la provincia afectada y el malestar se ve en escalones | ⏳ |
 | Mapa más grande: Sudamérica completa y, más adelante, el mundo | ⏳ (a decidir) |
@@ -76,12 +76,12 @@ Salen de [funcionalidad-actual.md](funcionalidad-actual.md), sección 9.
 | Ítem | Estado |
 |---|---|
 | Elegir al empezar: presidente histórico o civil desde abajo | ✅ (existe; falta pulir el nombre "modo historia / leyenda") |
-| Elegir oficio: trabajador, empresario, militar, policía, espía (curso en la SIDE) o delincuente | 🔄 PR #174 |
-| Rango dentro de cada oficio y fama en lo que hagas | 🔄 PR #174 |
-| Delincuente: robos que dan plata y fama entre ladrones, y "calor" policial que termina en arresto | 🔄 PR #174 |
-| Empresario: invertir capital que baja el malestar y mueve la economía | 🔄 PR #174 |
-| Espía: el curso en la SIDE y después espiar o hundir a rivales | 🔄 PR #174 |
-| Cartas según tu oficio: ascensos, grandes negocios y arrestos | 🔄 PR #174 |
+| Elegir oficio: trabajador, empresario, militar, policía, espía (curso en la SIDE) o delincuente | ✅ PR #174 |
+| Rango dentro de cada oficio y fama en lo que hagas | ✅ PR #174 |
+| Delincuente: robos que dan plata y fama entre ladrones, y "calor" policial que termina en arresto | ✅ PR #174 |
+| Empresario: invertir capital que baja el malestar y mueve la economía | ✅ PR #174 |
+| Espía: el curso en la SIDE y después espiar o hundir a rivales | ✅ PR #174 |
+| Cartas según tu oficio: ascensos, grandes negocios y arrestos | ✅ PR #174 |
 | Más oficios y rubros (médico, docente, sindicalista, periodista, deportista, influencer…) | ⏳ |
 | Cambiar de oficio a lo largo de la vida, con historial | ⏳ |
 
@@ -90,9 +90,9 @@ Salen de [funcionalidad-actual.md](funcionalidad-actual.md), sección 9.
 | Ítem | Estado |
 |---|---|
 | Presidente y gobernador: entrenan y mueven el ejército | ✅ |
-| Militar con rango: comanda tropas de su provincia aunque sea civil, y puede sacar tanques a la calle | 🔄 PR #174 |
+| Militar con rango: comanda tropas de su provincia aunque sea civil, y puede sacar tanques a la calle | ✅ PR #174 |
 | Policía con rango: mueve a la policía | 🔄 (primera versión: comanda tropas de su provincia) |
-| Civil con mucho poder (renombre y partido): entrena rebeldes | 🔄 PR #174 |
+| Civil con mucho poder (renombre y partido): entrena rebeldes | ✅ PR #174 |
 | Tipos de fuerza separados (ejército, policía, gendarmería, rebeldes), cada uno con su modelo: tanque, tanqueta o patrullero | ⏳ |
 | Seleccionar tropas en el mapa y darles órdenes desde ahí | ⏳ |
 | Usar la policía o el ejército contra una protesta, con costo de popularidad | ⏳ |
