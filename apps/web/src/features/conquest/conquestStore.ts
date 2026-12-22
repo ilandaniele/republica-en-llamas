@@ -76,6 +76,8 @@ interface ConquestStore {
   abandon: () => void;
   /** Replaces the game with one that is already in the cloud. */
   load: (save: ConquestSave) => void;
+  /** Drops the game from this browser only. */
+  clear: () => void;
 }
 
 export const useConquestStore = create<ConquestStore>((set, get) => {
@@ -138,6 +140,11 @@ export const useConquestStore = create<ConquestStore>((set, get) => {
       if (save.game.seed !== get().game?.seed) clearEmblem();
       persist(save);
       set({ ...save, selected: null, order: null });
+    },
+    clear: () => {
+      clearEmblem();
+      persist(null);
+      set({ ...NO_SAVE, selected: null, order: null });
     },
   };
 });
