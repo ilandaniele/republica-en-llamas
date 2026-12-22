@@ -10,6 +10,7 @@ import {
 import type { AiPartyId, ConquestState } from '@republica/game-engine';
 import { ActionButton } from './ActionButton.js';
 import { PartyDialog } from './PartyDialog.js';
+import { PathPanel } from './PathPanel.js';
 import { useConquestStore } from './conquestStore.js';
 import { officeName, partyName } from './labels.js';
 
@@ -60,6 +61,7 @@ export function ActionBar({ game }: { game: ConquestState }) {
   const leads = commandedProvinces(game).length > 0;
   return (
     <section className="conquest-actionbar" aria-label={t('conquest.hud.actions')}>
+      <PathPanel game={game} />
       <div className="conquest-actionbar-grid">
         {!game.player.party && (
           <button

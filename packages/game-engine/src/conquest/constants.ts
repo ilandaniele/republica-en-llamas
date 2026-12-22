@@ -1,5 +1,5 @@
 import { ELECTION_DISTRICTS } from '../electionNight.js';
-import type { ConquestOffice, ConquestPartyId } from './types.js';
+import type { ConquestOffice, ConquestPartyId, ConquestTrade } from './types.js';
 
 export type AiPartyId = Exclude<ConquestPartyId, 'player'>;
 
@@ -160,6 +160,35 @@ export const COSTS = {
 } as const;
 
 export const MAX_ALLIES = 2;
+
+export const CONQUEST_TRADES: readonly ConquestTrade[] = [
+  'worker',
+  'business',
+  'military',
+  'police',
+  'spy',
+  'criminal',
+];
+
+export const MAX_PATH_RANK = 5;
+
+export const PATH_COSTS = {
+  business: 20,
+  spyCourse: 15,
+  invest: 25,
+} as const;
+
+/** Funds each business rank pays at the end of every turn. */
+export const DIVIDEND_PER_RANK = 4;
+export const HEAT_DECAY = 3;
+/** Heat at which the police can come knocking. */
+export const ARREST_HEAT = 60;
+/** Lowest military or police rank that commands the home province's troops. */
+export const PATH_COMMAND_RANK = 2;
+/** From this rank the command also reaches the neighbouring state-held provinces. */
+export const PATH_REGIONAL_RANK = 4;
+/** Renown a civilian party leader needs to arm a rebel home province. */
+export const REBEL_LEADER_RENOWN = 40;
 export const SECURITY_HIRE_GAIN = 25;
 export const ASSASSINATION_THRESHOLD = 15;
 export const ASSASSINATION_CHANCE = 0.6;

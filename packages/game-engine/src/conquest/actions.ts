@@ -8,6 +8,7 @@ import {
 } from './constants.js';
 import { nextOffice } from './elections.js';
 import { resolveConquestEvent } from './events.js';
+import { applyInvest, applySpyOn, applyWork } from './paths.js';
 import { resolvePresidentialDecision } from './presidency.js';
 import { conquestActionError } from './rules.js';
 import { rollBetween, shiftSupport, stepRng, withProvince } from './support.js';
@@ -29,6 +30,21 @@ function boostSupport(state: ConquestState, province: string, min: number, max: 
     const saturation = Math.max(0.25, 1 - p.support[party] / 50);
     return { support: shiftSupport(p.support, party, rollBetween(rng, min, max) * saturation) };
   });
+}
+
+function applyPathAction(state: ConquestState, action: ConquestAction): ConquestState {
+  switch (action.type) {
+    case 'choose_path':
+      return updatePlayer(state, { path: action.path, rank: 0 });
+    case 'work':
+      return applyWork(state);
+    case 'invest':
+      return applyInvest(state, action.province);
+    case 'spy_on':
+      return applySpyOn(state, action.province);
+    default:
+      return state;
+  }
 }
 
 export function applyCareerAction(state: ConquestState, action: ConquestAction): ConquestState {
@@ -68,7 +84,7 @@ export function applyCareerAction(state: ConquestState, action: ConquestAction):
         funds: player.funds - COSTS.security,
       });
     default:
-      return state;
+      return applyPathAction(state, action);
   }
 }
 

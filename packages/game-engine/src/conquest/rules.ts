@@ -1,6 +1,16 @@
-import { AI_PARTIES, COSTS, MAX_ALLIES, PLAYER_PARTY_COLORS, RENOWN_REQUIRED } from './constants.js';
+import {
+  AI_PARTIES,
+  CONQUEST_TRADES,
+  COSTS,
+  MAX_ALLIES,
+  MAX_PATH_RANK,
+  PATH_COSTS,
+  PLAYER_PARTY_COLORS,
+  RENOWN_REQUIRED,
+} from './constants.js';
 import { nextOffice } from './elections.js';
 import { canChooseEventOption } from './events.js';
+import { canArmRebels, workCost } from './paths.js';
 import { presidentialDecisionError } from './presidency.js';
 import { civilWarStrongholds, commandedProvinces, troopCommandLimit } from './war.js';
 import type { AiPartyId } from './constants.js';
@@ -28,7 +38,12 @@ export type ConquestActionError =
   | 'bad_amount'
   | 'no_presidency'
   | 'bad_decision'
-  | 'no_stronghold';
+  | 'no_stronghold'
+  | 'bad_path'
+  | 'same_path'
+  | 'needs_path'
+  | 'needs_rank'
+  | 'max_rank';
 
 export const MAX_PARTY_NAME = 24;
 
@@ -94,6 +109,44 @@ function campaignError(state: ConquestState, action: ConquestAction): ConquestAc
   }
 }
 
+function workError(state: ConquestState): ConquestActionError | null {
+  const { path, rank } = state.player;
+  if (path === 'none') return 'needs_path';
+  if (path === 'business' && rank >= MAX_PATH_RANK) return 'max_rank';
+  return needFunds(state, workCost(state.player));
+}
+
+/** A province action of one trade, open from rank 1 within the player's reach. */
+function tradeActionError(
+  state: ConquestState,
+  trade: 'business' | 'spy',
+  province: string,
+): ConquestActionError | null {
+  const { path, rank } = state.player;
+  if (path !== trade) return 'needs_path';
+  if (rank < 1) return 'needs_rank';
+  return reachableProvinces(state).includes(province) ? null : 'out_of_reach';
+}
+
+function pathError(state: ConquestState, action: ConquestAction): ConquestActionError | null {
+  switch (action.type) {
+    case 'choose_path':
+      if (!CONQUEST_TRADES.includes(action.path)) return 'bad_path';
+      return action.path === state.player.path ? 'same_path' : null;
+    case 'work':
+      return workError(state);
+    case 'invest':
+      return tradeActionError(state, 'business', action.province) ?? needFunds(state, PATH_COSTS.invest);
+    case 'spy_on': {
+      const error = tradeActionError(state, 'spy', action.province);
+      if (error) return error;
+      return state.provinces[action.province]!.governor === state.player.party ? 'bad_party' : null;
+    }
+    default:
+      return null;
+  }
+}
+
 function civilWarError(state: ConquestState): ConquestActionError | null {
   if (!state.warMode) return 'war_disabled';
   if (state.player.status !== 'active') return 'not_active';
@@ -102,13 +155,18 @@ function civilWarError(state: ConquestState): ConquestActionError | null {
   return civilWarStrongholds(state).length ? null : 'no_stronghold';
 }
 
+/** Troops are trained where the player commands, or by a popular leader arming home rebels. */
+function trainError(state: ConquestState, commanded: string[], province: string): ConquestActionError | null {
+  if (!state.warMode) return 'war_disabled';
+  if (!commanded.includes(province) && !canArmRebels(state, province)) return 'not_commanded';
+  return needFunds(state, COSTS.train);
+}
+
 function warError(state: ConquestState, action: ConquestAction): ConquestActionError | null {
   const commanded = commandedProvinces(state);
   switch (action.type) {
     case 'train_troops':
-      if (!state.warMode) return 'war_disabled';
-      if (!commanded.includes(action.province)) return 'not_commanded';
-      return needFunds(state, COSTS.train);
+      return trainError(state, commanded, action.province);
     case 'develop_supplies':
       if (!state.warMode) return 'war_disabled';
       if (!commanded.length) return 'not_commanded';
@@ -141,5 +199,10 @@ export function conquestActionError(
   if (state.actionPoints <= 0) return 'no_action_points';
   if (action.type === 'hire_security') return needFunds(state, COSTS.security);
   if (action.type === 'fundraise') return null;
-  return partyError(state, action) ?? campaignError(state, action) ?? warError(state, action);
+  return (
+    partyError(state, action) ??
+    campaignError(state, action) ??
+    pathError(state, action) ??
+    warError(state, action)
+  );
 }
