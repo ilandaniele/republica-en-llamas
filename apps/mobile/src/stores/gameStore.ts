@@ -1,14 +1,16 @@
 import { create } from 'zustand';
-import type { GameState, Difficulty, Language, NegotiationType } from '@republica/game-engine';
-import {
-  initGame,
-  applyChoice,
-  advanceTurn,
-  drawNextCard,
-  applyNegotiation,
-  calculateScore,
+import type {
+  CongressDecisions,
+  Difficulty,
+  EventCard,
+  GameState,
+  Language,
+  RunConfig,
+  TurnDecision,
 } from '@republica/game-engine';
-import type { EventCard } from '@republica/game-engine';
+import { drawNextCard, endTurn, replayRun, resolveTurn } from '@republica/game-engine';
+
+const REWIND_TURNS = 3;
 
 interface MobileGameStore {
   gameState: GameState | null;
@@ -16,97 +18,81 @@ interface MobileGameStore {
   pendingCardId: string | null;
   pendingChoiceIndex: number | null;
   isAnimating: boolean;
-  showCrisisScreen: boolean;
+  runConfig: RunConfig | null;
+  decisions: TurnDecision[];
   language: Language;
-  soundEnabled: boolean;
-  tutorialComplete: boolean;
 
   startNewGame: (difficulty: Difficulty, seed?: number) => void;
   selectChoice: (cardId: string, choiceIndex: number) => void;
-  applyNegotiationAction: (type: NegotiationType) => void;
   confirmChoice: () => void;
+  resolveCongressSession: (decisions: CongressDecisions) => void;
+  commitDecision: (decision: TurnDecision) => void;
   advanceTurnAction: () => void;
-  dismissCrisisScreen: () => void;
+  rewindRun: () => void;
   resetGame: () => void;
-  setLanguage: (lang: Language) => void;
-  setSoundEnabled: (val: boolean) => void;
-  completeTutorial: () => void;
 }
 
+const IDLE_TURN = { pendingCardId: null, pendingChoiceIndex: null, isAnimating: false };
+
+function restoreRun(runConfig: RunConfig, decisions: TurnDecision[]) {
+  const gameState = replayRun(runConfig, decisions);
+  return { ...IDLE_TURN, runConfig, decisions, gameState, currentCard: drawNextCard(gameState) };
+}
+
+const decisionsAfterRewind = (decisions: TurnDecision[]) => decisions.slice(0, -REWIND_TURNS);
+
+export const turnAfterRewind = (decisions: TurnDecision[]) => decisionsAfterRewind(decisions).length + 1;
+
 export const useMobileGameStore = create<MobileGameStore>((set, get) => ({
+  ...IDLE_TURN,
   gameState: null,
   currentCard: null,
-  pendingCardId: null,
-  pendingChoiceIndex: null,
-  isAnimating: false,
-  showCrisisScreen: false,
+  runConfig: null,
+  decisions: [],
   language: 'es',
-  soundEnabled: true,
-  tutorialComplete: false,
 
-  startNewGame: (difficulty, seed) => {
-    const s = seed ?? Math.floor(Math.random() * 1_000_000);
-    const state = initGame(difficulty, s, get().language);
-    const card = drawNextCard(state);
-    set({
-      gameState: state,
-      currentCard: card,
-      pendingCardId: null,
-      pendingChoiceIndex: null,
-      isAnimating: false,
-      showCrisisScreen: false,
-    });
-  },
+  startNewGame: (difficulty, seed = Math.floor(Math.random() * 1_000_000)) =>
+    set(restoreRun({ difficulty, seed, language: get().language }, [])),
 
   selectChoice: (cardId, choiceIndex) => {
     set({ pendingCardId: cardId, pendingChoiceIndex: choiceIndex });
   },
 
-  applyNegotiationAction: (type) => {
-    const { gameState } = get();
-    if (!gameState) return;
-    set({ gameState: applyNegotiation(gameState, type) });
+  confirmChoice: () => {
+    const { pendingCardId, pendingChoiceIndex } = get();
+    if (pendingCardId === null || pendingChoiceIndex === null) return;
+    get().commitDecision({ kind: 'choice', cardId: pendingCardId, choiceIndex: pendingChoiceIndex });
   },
 
-  confirmChoice: () => {
-    const { gameState, pendingCardId, pendingChoiceIndex } = get();
-    if (!gameState || pendingCardId === null || pendingChoiceIndex === null) return;
-    const afterChoice = applyChoice(gameState, pendingCardId, pendingChoiceIndex);
+  resolveCongressSession: (decisions) => {
+    const { currentCard } = get();
+    if (currentCard) get().commitDecision({ kind: 'congress', cardId: currentCard.id, decisions });
+  },
+
+  commitDecision: (decision) => {
+    const { gameState, currentCard, isAnimating, decisions } = get();
+    if (!gameState || gameState.isGameOver || !currentCard || isAnimating) return;
     set({
-      gameState: { ...afterChoice, score: calculateScore(afterChoice) },
+      ...IDLE_TURN,
+      gameState: resolveTurn(gameState, currentCard, decision).state,
+      decisions: [...decisions, decision],
       isAnimating: true,
-      pendingCardId: null,
-      pendingChoiceIndex: null,
     });
   },
 
   advanceTurnAction: () => {
-    const { gameState } = get();
-    if (!gameState) return;
-    const next = advanceTurn(gameState);
-    const hadCrises = gameState.activeCrises.length;
-    const hasNewCrises = next.activeCrises.length > hadCrises;
-    const card = next.isGameOver ? null : drawNextCard(next);
-    set({
-      gameState: next,
-      currentCard: card,
-      isAnimating: false,
-      showCrisisScreen: hasNewCrises && !next.isGameOver,
-    });
+    const { gameState, isAnimating } = get();
+    if (!gameState || !isAnimating) return;
+    const next = endTurn(gameState);
+    set({ gameState: next, currentCard: next.isGameOver ? null : drawNextCard(next), isAnimating: false });
   },
 
-  dismissCrisisScreen: () => set({ showCrisisScreen: false }),
+  rewindRun: () => {
+    const { runConfig, decisions, gameState } = get();
+    if (!runConfig || !gameState?.isGameOver) return;
+    set(restoreRun(runConfig, decisionsAfterRewind(decisions)));
+  },
 
-  resetGame: () => set({
-    gameState: null,
-    currentCard: null,
-    pendingCardId: null,
-    pendingChoiceIndex: null,
-    isAnimating: false,
-    showCrisisScreen: false,
-  }),
-
-  setLanguage: (lang) => set({ language: lang }),
-  setSoundEnabled: (val) => set({ soundEnabled: val }),
-  completeTutorial: () => set({ tutorialComplete: true }),
+  resetGame: () =>
+    set({ ...IDLE_TURN, gameState: null, currentCard: null, runConfig: null, decisions: [] }),
 }));
