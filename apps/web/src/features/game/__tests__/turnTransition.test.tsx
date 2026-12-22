@@ -4,6 +4,7 @@ import { drawNextCard, initGame } from '@republica/game-engine';
 import { useGameStore } from '../../../stores/gameStore.js';
 import { renderScreen } from '../../../app/__tests__/support/classicRun.js';
 import GameScreen from '../GameScreen.js';
+import { TurnTransitionScreen } from '../TurnTransitionScreen.js';
 
 vi.mock('@gsap/react', () => ({ useGSAP: Object.assign(vi.fn(), { headless: true }) }));
 vi.mock('../../../hooks/useAuth.js', () => ({ useAuth: () => ({ user: null }) }));
@@ -35,4 +36,20 @@ it('continues from a turn that opens while the previous one is still closing', (
   act(() => openTransition(3));
   fireEvent.click(screen.getAllByRole('button', { name: /^CONTINUAR/ }).at(-1)!);
   expect(useGameStore.getState().showTransition).toBe(false);
+});
+
+it('shows rising inflation as a rise, painted as bad news', () => {
+  renderScreen(
+    <TurnTransitionScreen
+      data={{
+        fromTurn: 1,
+        toTurn: 2,
+        statDeltas: [{ labelKey: 'stat.inflation', delta: 2, emoji: '💸', inverse: true }],
+        headlineKey: 'transition.headline.quiet',
+        hookKey: 'transition.hook.default',
+      }}
+      onDismiss={vi.fn()}
+    />,
+  );
+  expect(screen.getByText('▲ +2')).toHaveClass('text-crimson-400');
 });
