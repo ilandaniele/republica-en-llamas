@@ -24,6 +24,16 @@ describe('game over copy', () => {
     expect(text).not.toContain('colapsar');
   });
 
+  it('names the difficulty in the shared text', () => {
+    expect(buildViralText(gameState, 'term_complete', 'populista', '')).toContain('Dificultad: Normal');
+  });
+
+  it('tells a military defeat in terms an Argentine reader would use', () => {
+    render(<NewspaperFront turn={20} reason="military_defeat" presidentId="populista" isWin={false} />);
+    expect(screen.getAllByText(/Malvinas siguen bajo control británico/i)).toHaveLength(2);
+    expect(screen.queryByText(/malvinenses|Port Stanley/i)).toBeNull();
+  });
+
   it('shares a defeat with its cause in words', () => {
     const text = buildViralText(gameState, 'deflation_spiral', 'populista', '');
     expect(text).toContain('antes de colapsar por una espiral deflacionaria.');

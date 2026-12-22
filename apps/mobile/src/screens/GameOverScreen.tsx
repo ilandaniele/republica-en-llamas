@@ -1,40 +1,47 @@
 import React, { useEffect } from 'react';
 import { View, Text, ScrollView, TouchableOpacity, StyleSheet, ActivityIndicator } from 'react-native';
-import { useRouter } from 'expo-router';
-import { useMobileGameStore } from '../stores/gameStore.js';
+import { Redirect, useRouter } from 'expo-router';
+import { lastTurnOfRun, type GameOverReason, type GameState } from '@republica/game-engine';
+import { turnAfterRewind, useMobileGameStore } from '../stores/gameStore.js';
 import { useRewardedAd } from '../hooks/useRewardedAd.js';
 import { trackGameOver } from '../lib/analytics.js';
 
-const HEADLINES: Record<string, string> = {
+const HEADLINES: Record<GameOverReason, string> = {
   hyperinflation: 'HIPERINFLACIÓN: La República Colapsa',
   popularityCollapse: 'EL PUEBLO ABANDONA AL PRESIDENTE',
   socialCollapse: 'COLAPSO SOCIAL TOTAL',
   bankrupt: 'BANCARROTA SOBERANA',
   impeachment: 'DESTITUCIÓN HISTÓRICA',
   term_complete: '¡MANDATO COMPLETADO!',
+  election_loss: 'DERROTA ELECTORAL: EL PUEBLO HA DECIDIDO',
+  deflation_spiral: 'ESPIRAL DEFLACIONARIA: LA ECONOMÍA SE CONGELA',
+  nuclear_annihilation: 'ANIQUILACIÓN NUCLEAR',
+  military_defeat: 'DERROTA MILITAR',
+  assassinated: 'MAGNICIDIO: EL PRESIDENTE MUERE EN UN ATENTADO',
 };
 
 export default function GameOverScreen() {
-  const router = useRouter();
   const gameState = useMobileGameStore((s) => s.gameState);
-  const resetGame = useMobileGameStore((s) => s.resetGame);
+  if (!gameState) return <Redirect href="/" />;
+  if (!gameState.isGameOver) return <Redirect href="/game" />;
+  return <GameOverReport gameState={gameState} />;
+}
 
-  if (!gameState) { router.replace('/'); return null; }
+function GameOverReport({ gameState }: { gameState: GameState }) {
+  const router = useRouter();
+  const decisions = useMobileGameStore((s) => s.decisions);
+  const rewindRun = useMobileGameStore((s) => s.rewindRun);
+  const resetGame = useMobileGameStore((s) => s.resetGame);
 
   const reason = gameState.gameOverReason ?? 'hyperinflation';
   const isWin = reason === 'term_complete';
-  const headline = HEADLINES[reason] ?? 'EL GOBIERNO HA CAÍDO';
-  const continueTurn = Math.max(1, gameState.turn - 3);
+  const headline = HEADLINES[reason];
 
-  // eslint-disable-next-line react-hooks/rules-of-hooks
   const { isLoaded: adReady, isLoading: adLoading, showAd, adsDisabled } = useRewardedAd({
     placement: 'game_over',
-    onRewarded: () => {
-      router.replace('/game');
-    },
+    onRewarded: rewindRun,
   });
 
-  // eslint-disable-next-line react-hooks/rules-of-hooks
   useEffect(() => {
     trackGameOver({
       turns_survived: gameState.turn,
@@ -44,11 +51,6 @@ export default function GameOverScreen() {
       president: gameState.presidentId ?? 'ingeniero',
     });
   }, []);
-
-  const handlePlayAgain = () => {
-    resetGame();
-    router.replace('/');
-  };
 
   return (
     <ScrollView style={styles.container} contentContainerStyle={styles.content}>
@@ -63,7 +65,7 @@ export default function GameOverScreen() {
       {/* Score breakdown */}
       <View style={styles.scoreCard}>
         <Text style={styles.scoreTitle}>Informe Final</Text>
-        <ScoreRow label="Turnos" value={`${gameState.turn}/50`} />
+        <ScoreRow label="Turnos" value={`${gameState.turn}/${lastTurnOfRun(gameState)}`} />
         <ScoreRow label="Popularidad" value={`${Math.round(gameState.political.popularity)}%`} />
         <ScoreRow label="Inflación" value={`${gameState.economic.inflation.toFixed(1)}%`} />
         <ScoreRow label="Leyes" value={String(gameState.congress.lawsPassedThisRun)} />
@@ -87,14 +89,14 @@ export default function GameOverScreen() {
             <ActivityIndicator color="#fff" />
           ) : (
             <Text style={styles.continueText}>
-              📺 Ver anuncio → Continuar desde T{continueTurn}
+              📺 Ver anuncio → Continuar desde T{turnAfterRewind(decisions)}
             </Text>
           )}
         </TouchableOpacity>
       )}
 
       {/* Actions */}
-      <TouchableOpacity onPress={handlePlayAgain} style={styles.playAgainButton} activeOpacity={0.9}>
+      <TouchableOpacity onPress={resetGame} style={styles.playAgainButton} activeOpacity={0.9}>
         <Text style={styles.playAgainText}>UNA MÁS →</Text>
       </TouchableOpacity>
 

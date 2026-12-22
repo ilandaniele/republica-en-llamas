@@ -121,7 +121,7 @@ function InstantDeathBanner({ reason }: { reason: GameOverReason }) {
               padding: '0 16px',
             }}
           >
-            La flota fue hundida. Las Malvinas siguen siendo malvinenses.
+            La flota fue hundida. Las Malvinas siguen bajo control británico.
           </div>
         </div>
       )}

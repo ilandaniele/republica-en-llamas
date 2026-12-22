@@ -75,12 +75,13 @@ export const GUERRA_CARDS: EventCard[] = [
       {
         id: 'guerra_002_a',
         textKey: 'event.guerra_002.choice_a',
-        // Back down — safe path
+        // Back down — ends the war
         effects: {
           popularityDelta: -15,
           stabilityDelta: 10,
           mediaCredibilityDelta: -5,
           foreignReservesDelta: 8,
+          world: { warAction: 'withdraw' },
         },
       },
       {

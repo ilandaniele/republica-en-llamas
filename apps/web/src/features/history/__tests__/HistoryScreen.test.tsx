@@ -26,7 +26,7 @@ vi.mock('../useAchievements.js', () => ({ useAchievements: () => ({ data: undefi
 const { default: HistoryScreen } = await import('../HistoryScreen.js');
 
 describe('HistoryScreen', () => {
-  it('lists card titles instead of internal ids and no unreachable turn total', () => {
+  it('names difficulty, ending and cards instead of showing internal ids', () => {
     render(
       <MemoryRouter>
         <LazyMotion features={domAnimation}>
@@ -34,9 +34,9 @@ describe('HistoryScreen', () => {
         </LazyMotion>
       </MemoryRouter>,
     );
-    fireEvent.click(screen.getByRole('button', { name: /Turno 47/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Normal — Turno 47.*Derrota electoral/ }));
     expect(screen.getByText('CAPUTO PIDE AUDIENCIA → Opción B')).toBeInTheDocument();
-    expect(screen.queryByText(/char_min_001|retired_card/)).toBeNull();
+    expect(screen.queryByText(/char_min_001|retired_card|election_loss|gameover\.|difficulty\./)).toBeNull();
     expect(screen.queryByText(/\/50/)).toBeNull();
   });
 });

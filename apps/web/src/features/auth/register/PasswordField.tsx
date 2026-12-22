@@ -1,20 +1,22 @@
 import { useId } from 'react';
-import { MIN_PASSWORD_LENGTH } from './validateRegistration.js';
+import { useTranslation } from 'react-i18next';
+import { MIN_PASSWORD_LENGTH } from '../../../lib/passwordRules.js';
 
 export function PasswordField({ value, onChange }: { value: string; onChange: (value: string) => void }) {
+  const { t } = useTranslation();
   const inputId = useId();
   const hintId = useId();
   const isTooShort = value.length > 0 && value.length < MIN_PASSWORD_LENGTH;
   return (
     <div>
       <label htmlFor={inputId} className="sr-only">
-        Contraseña
+        {t('auth.password')}
       </label>
       <input
         id={inputId}
         type="password"
         autoComplete="new-password"
-        placeholder={`Contraseña (mínimo ${MIN_PASSWORD_LENGTH} caracteres)`}
+        placeholder={t('auth.passwordHint', { min: MIN_PASSWORD_LENGTH })}
         value={value}
         onChange={(e) => onChange(e.target.value)}
         required
@@ -31,7 +33,7 @@ export function PasswordField({ value, onChange }: { value: string; onChange: (v
             {'░'.repeat(MIN_PASSWORD_LENGTH - value.length)}{' '}
           </span>
           {value.length}/{MIN_PASSWORD_LENGTH}
-          <span className="sr-only"> caracteres</span>
+          <span className="sr-only"> {t('auth.characters')}</span>
         </p>
       )}
     </div>

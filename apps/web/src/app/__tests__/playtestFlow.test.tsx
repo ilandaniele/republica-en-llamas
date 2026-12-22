@@ -164,10 +164,10 @@ describe('local playable review', { timeout: 30000 }, () => {
     const apiFetch = vi.spyOn(globalThis, 'fetch');
     const stateBefore = useGameStore.getState().gameState;
     mountGame();
-    fireEvent.click(await screen.findByRole('button', { name: 'Probar debate presidencial' }));
-    expect(await screen.findByRole('heading', { name: 'Prueba del debate presidencial' })).toBeTruthy();
+    fireEvent.click(await screen.findByRole('button', { name: 'Practicar el debate presidencial' }));
+    expect(await screen.findByRole('heading', { name: 'Práctica del debate presidencial' })).toBeTruthy();
     expect(await screen.findByText('Cruce 1 de 3')).toBeTruthy();
-    fireEvent.change(screen.getByRole('combobox'), { target: { value: 'macri' } });
+    fireEvent.change(screen.getByRole('combobox'), { target: { value: 'kicillof' } });
     fireEvent.click(screen.getByRole('button', { name: /Defender mi gestión/ }));
     fireEvent.click(screen.getByRole('button', { name: 'Responder en el debate' }));
     expect(useGameStore.getState().gameState).toBe(stateBefore);
@@ -175,7 +175,7 @@ describe('local playable review', { timeout: 30000 }, () => {
     expect(apiFetch).not.toHaveBeenCalledWith(expect.stringContaining('/api/'), expect.anything());
     apiFetch.mockRestore();
   });
-  it('offers three free presidents and sends a paid candidate to the pack without changing selection', async () => {
+  it('offers three free presidents and sends a paid candidate to Full Access without changing selection', async () => {
     mountGame();
     fireEvent.click(await screen.findByRole('button', { name: /Nueva Partida|Jugar como invitado/i }));
     await screen.findByRole('button', { name: /Axel Kicillof.*La gestión federal/i });
@@ -190,9 +190,7 @@ describe('local playable review', { timeout: 30000 }, () => {
       expect(screen.getByRole('button', { name })).toHaveAttribute('aria-pressed', 'true');
     }
     fireEvent.click(screen.getByRole('button', { name: /Juan Grabois.*Tierra, techo y trabajo/i }));
-    expect(
-      await screen.findByText('Desbloqueá los nueve presidentes adicionales, incluido Juan Grabois.'),
-    ).toBeTruthy();
+    expect(await screen.findByText('Este presidente viene con Acceso Total')).toBeTruthy();
     expect(screen.getByRole('button', { name: /Asumir como Axel Kicillof/i })).toBeTruthy();
     expect(useGameStore.getState().gameState?.presidentId).toBe('populista');
   });

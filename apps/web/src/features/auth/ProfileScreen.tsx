@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router';
 import { m } from 'framer-motion';
 import { useQueryClient } from '@tanstack/react-query';
+import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../hooks/useAuth.js';
 import { useGameStore } from '../../stores/gameStore.js';
 import { profileUsernameQuery, useProfileUsername, useRecentRuns } from './useProfile.js';
@@ -14,15 +15,23 @@ import { RecoveryCodePanel } from './profile/RecoveryCodePanel.js';
 import { ApiError, apiSend } from '../../lib/api.js';
 import { entitlementsQuery } from '../../hooks/useEntitlements.js';
 import { translateAuthError } from '../../lib/auth.js';
+import { LanguageSelector } from '../../components/LanguageSelector.js';
+import { SiteFooter } from '../../components/SiteFooter.js';
+
+const REDEEM_ERROR_KEYS: Record<number, string> = {
+  400: 'redeem.error.invalid',
+  429: 'redeem.error.tooMany',
+};
 
 function NoSession({ onBack }: { onBack: () => void }) {
+  const { t } = useTranslation();
   return (
     <div className="flex min-h-screen items-center justify-center p-6">
       <div className="text-center">
-        <h1 className="sr-only">Perfil</h1>
-        <p className="mb-4 font-mono text-smoke-400">No hay sesión activa.</p>
+        <h1 className="sr-only">{t('route.profile')}</h1>
+        <p className="mb-4 font-mono text-smoke-400">{t('profile.noSession')}</p>
         <button onClick={onBack} className="font-mono text-sm text-gold-400 underline">
-          Volver al inicio
+          {t('common.backHome')}
         </button>
       </div>
     </div>
@@ -30,6 +39,7 @@ function NoSession({ onBack }: { onBack: () => void }) {
 }
 
 export default function ProfileScreen() {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const { user, signOut, updateUsername } = useAuth();
@@ -56,8 +66,8 @@ export default function ProfileScreen() {
     try {
       await apiSend('redeem', { code });
     } catch (error) {
-      if (error instanceof ApiError && error.status === 429) return 'Demasiados intentos. Esperá un minuto.';
-      return error instanceof ApiError ? error.message : 'No se pudo canjear. Intentá nuevamente.';
+      const key = error instanceof ApiError ? REDEEM_ERROR_KEYS[error.status] : undefined;
+      return t(key ?? 'redeem.error.failed');
     }
     await queryClient.invalidateQueries({ queryKey: entitlementsQuery(user.id).queryKey });
     return null;
@@ -72,13 +82,16 @@ export default function ProfileScreen() {
   return (
     <m.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="min-h-screen p-6">
       <div className="mx-auto max-w-2xl">
-        <h1 className="sr-only">Perfil</h1>
-        <button
-          onClick={() => navigate(-1)}
-          className="mb-6 flex items-center gap-1 font-mono text-xs text-smoke-500 hover:text-smoke-300"
-        >
-          ← Volver
-        </button>
+        <h1 className="sr-only">{t('route.profile')}</h1>
+        <div className="mb-6 flex flex-col items-start gap-3">
+          <button
+            onClick={() => navigate(-1)}
+            className="flex min-h-[44px] items-center gap-1 font-mono text-xs text-smoke-500 hover:text-smoke-300"
+          >
+            ← {t('common.back')}
+          </button>
+          <LanguageSelector />
+        </div>
         <ProfileHeader
           displayName={displayName}
           email={user.email}
@@ -90,6 +103,7 @@ export default function ProfileScreen() {
         <RedeemCodeForm onRedeem={redeemCode} />
         <RecoveryCodePanel userId={user.id} />
         <RecentRunsList runs={recentRuns} loading={loadingRuns} />
+        <SiteFooter />
       </div>
       <LogoutModal
         open={showLogoutModal}

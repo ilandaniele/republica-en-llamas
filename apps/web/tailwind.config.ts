@@ -2,8 +2,10 @@ import type { Config } from 'tailwindcss';
 
 const config: Config = {
   content: ['./index.html', './src/**/*.{ts,tsx}'],
+  future: { hoverOnlyWhenSupported: true },
   theme: {
     extend: {
+      minHeight: { screen: '100dvh' },
       colors: {
         celeste: {
           DEFAULT: '#74ACDF',
