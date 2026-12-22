@@ -16,6 +16,7 @@ import type { AiPartyId } from './constants.js';
 import { startingEconomy } from './economy.js';
 import { splitForces } from './forces.js';
 import { CAREER_DEFAULTS } from './paths.js';
+import { withPoliticsDefaults } from './politics/state.js';
 import { CONQUEST_SCENARIOS } from './scenarios.js';
 import type { ConquestScenario } from './scenarios.js';
 import { rollBetween, shiftSupport, supportLeader } from './support.js';
@@ -150,7 +151,7 @@ export function createConquestGame(seed: number, options: ConquestOptions): Conq
     ELECTION_DISTRICTS.map(([id, , weight]) => [id, createProvince(id, weight, rng, scenario)]),
   );
   const asPresident = scenario && options.startAs === 'president';
-  const game: ConquestState = {
+  const game = withPoliticsDefaults({
     version: 1,
     seed,
     rngStep: 0,
@@ -169,6 +170,6 @@ export function createConquestGame(seed: number, options: ConquestOptions): Conq
     economy: startingEconomy(scenarioId),
     log: [],
     isOver: false,
-  };
+  });
   return asPresident ? drawPresidentialCard(syncPresidency(game)) : game;
 }

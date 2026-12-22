@@ -1,45 +1,16 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import {
-  AI_PARTIES,
-  CONQUEST_COSTS,
-  civilWarStrongholds,
-  commandedProvinces,
-  nextOffice,
-} from '@republica/game-engine';
-import type { AiPartyId, ConquestState } from '@republica/game-engine';
+import { CONQUEST_COSTS, civilWarStrongholds, commandedProvinces, nextOffice } from '@republica/game-engine';
+import type { ConquestState } from '@republica/game-engine';
 import { ActionButton } from './ActionButton.js';
 import { PartyDialog } from './PartyDialog.js';
 import { MeasuresPanel } from './national/MeasuresPanel.js';
 import { PathPanel } from './PathPanel.js';
-import { useConquestStore } from './conquestStore.js';
-import { officeName, partyName } from './labels.js';
-
-function AllianceAction({ game }: { game: ConquestState }) {
-  const { t } = useTranslation();
-  const candidates = AI_PARTIES.filter(
-    (party) => party !== game.player.party && !game.player.allies.includes(party),
-  );
-  const [ally, setAlly] = useState<AiPartyId>(candidates[0] ?? 'pj');
-  const chosen = candidates.includes(ally) ? ally : (candidates[0] ?? ally);
-  return (
-    <div className="conquest-alliance">
-      <label className="conquest-field conquest-field-inline">
-        <span>{t('conquest.action.allyWith')}</span>
-        <select value={chosen} onChange={(event) => setAlly(event.target.value as AiPartyId)}>
-          {candidates.map((party) => (
-            <option key={party} value={party}>
-              {partyName(t, party, game)}
-            </option>
-          ))}
-        </select>
-      </label>
-      <ActionButton game={game} action={{ type: 'alliance', party: chosen }} cost={CONQUEST_COSTS.alliance}>
-        {t('conquest.action.alliance')}
-      </ActionButton>
-    </div>
-  );
-}
+import { officeName } from './labels.js';
+import { AllianceAction } from './politics/AllianceAction.js';
+import { CampaignPanel } from './politics/CampaignPanel.js';
+import { EndTurnButton } from './politics/EndTurnButton.js';
+import { PartyPanel } from './politics/PartyPanel.js';
 
 /** Lets a party below the presidency split the country and march on the capital. */
 function CivilWarAction({ game }: { game: ConquestState }) {
@@ -56,7 +27,6 @@ function CivilWarAction({ game }: { game: ConquestState }) {
 /** Career, security and war actions that do not depend on the selected province, plus ending the turn. */
 export function ActionBar({ game }: { game: ConquestState }) {
   const { t } = useTranslation();
-  const endTurn = useConquestStore((s) => s.endTurn);
   const [choosingParty, setChoosingParty] = useState(false);
   const target = nextOffice(game.player.office);
   const leads = commandedProvinces(game).length > 0;
@@ -98,16 +68,10 @@ export function ActionBar({ game }: { game: ConquestState }) {
         <CivilWarAction game={game} />
         {game.player.party && game.player.allies.length < 2 && <AllianceAction game={game} />}
       </div>
+      <CampaignPanel game={game} />
+      <PartyPanel game={game} />
       <MeasuresPanel game={game} />
-      <button
-        type="button"
-        className="conquest-button conquest-end-turn"
-        data-tone="primary"
-        disabled={!!game.pendingEvent || !!game.presidency?.cardId || game.isOver}
-        onClick={endTurn}
-      >
-        {t('conquest.action.endTurn')}
-      </button>
+      <EndTurnButton game={game} />
       {choosingParty && <PartyDialog game={game} onClose={() => setChoosingParty(false)} />}
     </section>
   );

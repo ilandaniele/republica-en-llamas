@@ -13,6 +13,7 @@ import { CONQUEST_CLOUD_EN } from './conquestCloud.js';
 import { CONQUEST_FORCES_EN } from './conquestForces.js';
 import { CONQUEST_NATION_EN } from './conquestNation.js';
 import { CONQUEST_ONLINE_EN } from './conquestOnline.js';
+import { CONQUEST_POLITICS_EN } from './conquestPolitics.js';
 import { LEGACY_EVENTS_EN } from './legacyEvents.js';
 
 export const en: Record<string, string> = {
@@ -23,6 +24,7 @@ export const en: Record<string, string> = {
   ...CONQUEST_NATION_EN,
   ...CONQUEST_FORCES_EN,
   ...CONQUEST_ONLINE_EN,
+  ...CONQUEST_POLITICS_EN,
   ...RUN_SAVE_EN,
   ...SHELL_EN,
   ...ACCOUNT_EN,

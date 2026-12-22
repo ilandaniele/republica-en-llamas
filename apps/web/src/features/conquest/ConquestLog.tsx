@@ -2,21 +2,27 @@ import { useTranslation } from 'react-i18next';
 import type { ConquestLogEntry, ConquestState } from '@republica/game-engine';
 import { cardPlaces, officeName, provinceName } from './labels.js';
 import type { Translate } from './labels.js';
+import { isPoliticsEntry, politicsLogText } from './politics/politicsLog.js';
 
 const VISIBLE_ENTRIES = 6;
 
-function describe(t: Translate, entry: ConquestLogEntry): string {
+type ElectionEntry = Extract<ConquestLogEntry, { kind: 'election' | 'reelection' }>;
+
+function electionText(t: Translate, entry: ElectionEntry): string {
+  return t(`conquest.log.${entry.kind}${entry.won ? 'Won' : 'Lost'}`, {
+    turn: entry.turn,
+    office: officeName(t, entry.office),
+    share: Math.round(entry.share),
+    rival: Math.round(entry.rival),
+  });
+}
+
+function describe(t: Translate, entry: ConquestLogEntry, game: ConquestState): string {
+  if (isPoliticsEntry(entry)) return politicsLogText(t, entry, game);
   switch (entry.kind) {
     case 'election':
-    case 'reelection': {
-      const outcome = entry.won ? 'Won' : 'Lost';
-      return t(`conquest.log.${entry.kind}${outcome}`, {
-        turn: entry.turn,
-        office: officeName(t, entry.office),
-        share: Math.round(entry.share),
-        rival: Math.round(entry.rival),
-      });
-    }
+    case 'reelection':
+      return electionText(t, entry);
     case 'battle':
       return t(entry.won ? 'conquest.log.battleWon' : 'conquest.log.battleLost', {
         turn: entry.turn,
@@ -69,7 +75,7 @@ export function ConquestLog({ game }: { game: ConquestState }) {
         <ol aria-live="polite">
           {entries.map((entry, index) => (
             <li key={game.log.length - index} data-kind={entry.kind}>
-              {describe(t, entry)}
+              {describe(t, entry, game)}
             </li>
           ))}
         </ol>

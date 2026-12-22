@@ -13,6 +13,8 @@ import {
 import { muster } from './forces.js';
 import { NEIGHBOUR_CARDS } from './neighbours.js';
 import { shiftCareer } from './paths.js';
+import { POLITICS_CARDS } from './politics/cards.js';
+import { gainMomentum } from './politics/state.js';
 import { scenarioEventBias } from './scenarios.js';
 import { shiftSupport, stepRng, withProvince } from './support.js';
 import { startResistance } from './war.js';
@@ -244,6 +246,7 @@ export const CONQUEST_CARDS: readonly ConquestCard[] = [
     choices: [{ funds: -15, unrest: -15 }, { renown: 3 }],
   },
   ...NEIGHBOUR_CARDS,
+  ...POLITICS_CARDS,
   {
     id: 'coup',
     weight: (s) =>
@@ -301,7 +304,8 @@ export function canChooseEventOption(state: ConquestState, choice: 0 | 1): boole
 
 export function resolveConquestEvent(state: ConquestState, choice: 0 | 1): ConquestState {
   const pending = state.pendingEvent!;
-  const effect = getConquestCard(pending.cardId).choices[choice];
+  const { choices, onResolve } = getConquestCard(pending.cardId);
+  const effect = choices[choice];
   const { player } = state;
   let next: ConquestState = { ...state, pendingEvent: null, player: shiftCareer(player, effect) };
   next = withProvince(next, pending.province, (p) => ({
@@ -309,5 +313,6 @@ export function resolveConquestEvent(state: ConquestState, choice: 0 | 1): Conqu
     support:
       effect.support && player.party ? shiftSupport(p.support, player.party, effect.support) : p.support,
   }));
-  return next;
+  if (effect.momentum) next = gainMomentum(next, effect.momentum);
+  return onResolve ? onResolve(next, choice) : next;
 }
