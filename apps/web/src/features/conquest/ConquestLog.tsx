@@ -5,20 +5,29 @@ import type { Translate } from './labels.js';
 
 const VISIBLE_ENTRIES = 6;
 
+const outcome = ({ won }: { won: boolean }) => (won ? 'Won' : 'Lost');
+
+type LocalEntry = Extract<ConquestLogEntry, { kind: 'protest' | 'cells_exposed' | 'rising' }>;
+
+/** Text key of what happened in one province's streets. */
+function localNews(entry: LocalEntry): string {
+  if (entry.kind === 'protest') return `protest.${entry.backfired ? 'backfired' : entry.method}`;
+  if (entry.kind === 'rising') return `rising${outcome(entry)}`;
+  return entry.kind;
+}
+
 function describe(t: Translate, entry: ConquestLogEntry): string {
   switch (entry.kind) {
     case 'election':
-    case 'reelection': {
-      const outcome = entry.won ? 'Won' : 'Lost';
-      return t(`conquest.log.${entry.kind}${outcome}`, {
+    case 'reelection':
+      return t(`conquest.log.${entry.kind}${outcome(entry)}`, {
         turn: entry.turn,
         office: officeName(t, entry.office),
         share: Math.round(entry.share),
         rival: Math.round(entry.rival),
       });
-    }
     case 'battle':
-      return t(entry.won ? 'conquest.log.battleWon' : 'conquest.log.battleLost', {
+      return t(`conquest.log.battle${outcome(entry)}`, {
         turn: entry.turn,
         force: t(`conquest.force.${entry.attacker}`),
         from: provinceName(entry.from),
@@ -47,14 +56,9 @@ function describe(t: Translate, entry: ConquestLogEntry): string {
     case 'crisis':
       return t(`conquest.log.crisis.${entry.stage}`, { turn: entry.turn });
     case 'protest':
-      return t(`conquest.log.protest.${entry.backfired ? 'backfired' : entry.method}`, {
-        turn: entry.turn,
-        province: provinceName(entry.province),
-      });
     case 'cells_exposed':
-      return t('conquest.log.cells_exposed', { turn: entry.turn, province: provinceName(entry.province) });
     case 'rising':
-      return t(entry.won ? 'conquest.log.risingWon' : 'conquest.log.risingLost', {
+      return t(`conquest.log.${localNews(entry)}`, {
         turn: entry.turn,
         province: provinceName(entry.province),
       });

@@ -71,6 +71,7 @@ describe('Conquest uprising', () => {
     expect(rise.textContent).toMatch(/Salen 12 rebeldes contra \d+ tropas: \d+% de ganar/);
     fireEvent.click(rise);
     expect(current().log.some(({ kind }) => kind === 'rising')).toBe(true);
+    expect(screen.getByText(/Mendoza se levantó|aplastaron el levantamiento en Mendoza/)).toBeTruthy();
   });
 
   it('hides the plot from officials without cells', () => {
