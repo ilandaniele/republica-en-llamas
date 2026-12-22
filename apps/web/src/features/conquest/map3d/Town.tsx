@@ -1,17 +1,17 @@
-import { Html } from '@react-three/drei';
-import { useLayoutEffect, useMemo, useRef } from 'react';
-import { useThree } from '@react-three/fiber';
+import { useMemo } from 'react';
 import { Color } from 'three';
 import { useZoomScale } from './zoomScale.js';
-import type { InstancedMesh, Matrix4 } from 'three';
+import type { Matrix4 } from 'three';
 import { CAPITAL_NAMES, cityAnchor } from './campaign.js';
 import { useMapModels } from './models.js';
-import { MAX_HOUSES, placements } from './townLayout.js';
+import { placements, townHouses } from './townLayout.js';
+import { Instances } from './Instances.js';
+import { PlaceLabel } from './MapLabel.js';
+import { provinceRegion } from './regions.js';
 import { BUILDING_KINDS, buildingLayers } from './buildingLayers.js';
 import type { Layer } from './buildingLayers.js';
 import type { MapResources } from './resources.js';
 
-const MIN_HOUSES = 3;
 /** Provinces heavier than this grow a tall centre: one tower per step above it. */
 const TOWER_FROM = 0.3;
 const TOWER_STEP = 0.1;
@@ -21,6 +21,7 @@ const FLAG_WIDTH = 0.13;
 const TOWN_SCALE = 1;
 /** Clears the coarser province surface so walls never sink into it. */
 const TOWN_LIFT = 0.03;
+const LABEL_OFFSET = [0, -0.04, 0.22] as const;
 
 /** Facade colours multiplied into the light model colours so no two neighbouring buildings match. */
 const FACADES = ['#ffffff', '#f3e6cf', '#e9c7a8', '#d9e4ec', '#e7dccb', '#cfd3d6', '#f0d6c8'].map(
@@ -35,30 +36,13 @@ export function Buildings({
   layers: readonly Layer[];
   placements: readonly Matrix4[];
 }) {
-  const meshes = useRef<(InstancedMesh | null)[]>([]);
-  const invalidate = useThree((state) => state.invalidate);
-
-  useLayoutEffect(() => {
-    for (const mesh of meshes.current) {
-      if (!mesh) continue;
-      placements.forEach((matrix, index) => {
-        mesh.setMatrixAt(index, matrix);
-        mesh.setColorAt(index, FACADES[(index * 5) % FACADES.length]!);
-      });
-      if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
-      mesh.count = placements.length;
-      mesh.instanceMatrix.needsUpdate = true;
-      mesh.computeBoundingSphere();
-    }
-    invalidate();
-  }, [layers, placements, invalidate]);
-
-  return layers.map(([geometry, material], index) => (
-    <instancedMesh
+  return layers.map(([geometry, material]) => (
+    <Instances
       key={geometry.uuid}
-      ref={(mesh) => void (meshes.current[index] = mesh)}
-      args={[geometry, material, MAX_HOUSES]}
-      dispose={null}
+      geometry={geometry}
+      material={material}
+      matrices={placements}
+      tints={FACADES}
     />
   ));
 }
@@ -82,7 +66,7 @@ export function Town({
   const models = useMapModels();
   const zoom = useZoomScale(TOWN_SCALE);
   const base = useMemo(() => cityAnchor(id).setY(cityAnchor(id).y + TOWN_LIFT), [id]);
-  const count = Math.round(MIN_HOUSES + Math.sqrt(size) * (MAX_HOUSES - MIN_HOUSES));
+  const count = townHouses(size);
   const towers = Math.max(0, Math.round((size - TOWER_FROM) / TOWER_STEP));
   const banner = useMemo(() => new Color(color), [color]);
   const layout = useMemo(() => placements(count, towers, !models), [count, towers, models]);
@@ -93,11 +77,14 @@ export function Town({
     ];
     if (!models)
       return {
-        kinds: { tall: shapes, apartments: shapes, houses: shapes, chalets: shapes },
+        kinds: { tall: shapes, apartments: shapes, houses: shapes, regional: shapes },
         keep: [resources.keep, resources.houseMaterial] as Layer,
       };
-    return { kinds: buildingLayers(models), keep: [models.geometry.keep, models.material] as Layer };
-  }, [models, resources]);
+    return {
+      kinds: buildingLayers(models, provinceRegion(id)),
+      keep: [models.geometry.keep, models.material] as Layer,
+    };
+  }, [models, resources, id]);
 
   return (
     <group ref={zoom} position={base} scale={TOWN_SCALE}>
@@ -109,11 +96,7 @@ export function Town({
         <planeGeometry args={[FLAG_WIDTH, FLAG_WIDTH * 0.62]} />
         <meshBasicMaterial color={banner} side={2} />
       </mesh>
-      <Html position={[0, -0.04, 0.22]} center zIndexRange={[1, 0]} pointerEvents="none">
-        <span className="conquest-3d-place" data-kind="city">
-          {CAPITAL_NAMES[id]}
-        </span>
-      </Html>
+      <PlaceLabel position={LABEL_OFFSET} name={CAPITAL_NAMES[id]!} kind="city" />
     </group>
   );
 }

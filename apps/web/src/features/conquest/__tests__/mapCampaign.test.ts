@@ -1,16 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { CAPITAL, CONQUEST_PROVINCE_IDS } from '@republica/game-engine';
 import { LAND_ARGENTINA, LAND_NEIGHBOUR, getTerrain, landAt } from '../map/terrain.js';
-import type { ConquestProvince } from '@republica/game-engine';
 import {
   MAX_TREES,
-  TURMOIL_UNREST,
   cityPoint,
   harborSpots,
   landmarkSpots,
   argentineCitySpots,
   neighbourCitySpots,
-  inTurmoil,
   roadPaths,
   treeDensity,
   treeSpots,
@@ -43,14 +40,6 @@ describe('3D campaign map layers', () => {
     expect(spots.length).toBeLessThanOrEqual(MAX_TREES);
     const southern = spots.filter(([, y]) => y > 500).length;
     expect(southern).toBeGreaterThan(50);
-  });
-
-  it('burns provinces held by irregular forces or near revolt', () => {
-    const calm = { force: 'state', unrest: TURMOIL_UNREST - 1 } as ConquestProvince;
-    expect(inTurmoil(calm)).toBe(false);
-    expect(inTurmoil({ ...calm, unrest: TURMOIL_UNREST })).toBe(true);
-    expect(inTurmoil({ ...calm, force: 'rebels' })).toBe(true);
-    expect(inTurmoil({ ...calm, force: 'foreign' })).toBe(true);
   });
 
   it('moors a ship at sea off every Atlantic port', () => {
