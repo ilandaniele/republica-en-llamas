@@ -63,9 +63,9 @@ const config: Config = {
         },
       },
       fontFamily: {
-        serif: ['Pixelify Sans', 'monospace'],
-        mono: ['Pixelify Sans', 'monospace'],
-        sans: ['Pixelify Sans', 'monospace'],
+        serif: ['var(--font-readable)'],
+        mono: ['var(--font-readable)'],
+        sans: ['var(--font-readable)'],
         classic: ['Playfair Display', 'Georgia', 'serif'],
         code: ['JetBrains Mono', 'Fira Code', 'monospace'],
       },

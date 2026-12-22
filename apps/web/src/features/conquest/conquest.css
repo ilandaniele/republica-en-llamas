@@ -274,6 +274,8 @@
   gap: 4px 16px;
   max-width: 80rem;
   margin: 0 auto;
+  /* Room for the fixed sound button. */
+  padding-right: 92px;
 }
 
 .conquest-hud {
