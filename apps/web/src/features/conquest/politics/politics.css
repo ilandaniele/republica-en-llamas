@@ -178,9 +178,9 @@ button.conquest-emblem-option:active {
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .conquest-ballot:hover,
-  button.conquest-emblem-option:hover {
-    border-color: var(--gold);
+  .conquest-ballot:not(:has(input:checked)):hover,
+  button.conquest-emblem-option[aria-pressed='false']:hover {
+    border-color: var(--cq-muted);
   }
 }
 

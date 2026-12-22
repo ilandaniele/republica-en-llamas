@@ -44,7 +44,7 @@ export function PartyDialog({ game, onClose }: { game: ConquestState; onClose: (
             {AI_PARTIES.map((party) => (
               <ActionButton key={party} game={game} action={{ type: 'join_party', party }} onDone={onClose}>
                 <span
-                  className="conquest-swatch"
+                  className="conquest-swatch conquest-swatch-inline"
                   style={{ background: partyColor(party, game) }}
                   aria-hidden="true"
                 />
