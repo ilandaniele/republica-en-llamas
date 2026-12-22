@@ -36,7 +36,7 @@ export const TERMS: Record<Language, Terms> = {
       {
         title: 'Tu progreso',
         paragraphs: [
-          'Las partidas en curso del modo clásico se guardan solo en tu navegador. Las del Modo Conquista de un jugador también se guardan en tu cuenta si jugás con la sesión iniciada; sin cuenta, quedan solo en el navegador. Lo que está solo en el navegador se pierde si borrás los datos del sitio o cambiás de dispositivo.',
+          'Tus partidas en curso del modo clásico, de la carrera y del Modo Conquista de un jugador se guardan en tu navegador. Si jugás con la sesión iniciada, también se guardan en tu cuenta para que las sigas en otro dispositivo; sin cuenta, quedan solo en el navegador. Lo que está solo en el navegador se pierde si borrás los datos del sitio o cambiás de dispositivo.',
         ],
       },
       {
@@ -93,7 +93,7 @@ export const TERMS: Record<Language, Terms> = {
       {
         title: 'Your progress',
         paragraphs: [
-          'Classic mode runs in progress are saved only in your browser. Single-player Conquest Mode games are also saved to your account if you play signed in; without an account, they stay only in the browser. Anything kept only in the browser is lost if you clear the site data or change device.',
+          'Your games in progress in classic mode, career and single-player Conquest Mode are saved in your browser. If you play signed in, they are also saved to your account so you can continue them on another device; without an account, they stay only in the browser. Anything kept only in the browser is lost if you clear the site data or change device.',
         ],
       },
       {

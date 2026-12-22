@@ -14,6 +14,7 @@ export const USER_LIMITS = {
   'conquest-join': 20,
   'conquest-command': 60,
   'conquest-save': 40,
+  'classic-save': 40,
   'conquest-start': 10,
   'conquest-submit': 10,
 } as const;

@@ -7,6 +7,7 @@ export const RUN_SAVE_ES: Record<string, string> = {
   'runSave.unsaved.unavailable': 'El servidor no respondió. Esta partida se juega sin guardar.',
   'runSave.saveFailed': 'No se pudo guardar la partida. Revisá tu conexión y volvé a intentar.',
   'runSave.saveRateLimited': 'Demasiados intentos de guardado. Esperá un minuto y volvé a intentar.',
+  'runSave.conflict.unplayable': 'No se puede abrir en esta versión del juego.',
 };
 
 export const RUN_SAVE_EN: Record<string, string> = {
@@ -17,4 +18,5 @@ export const RUN_SAVE_EN: Record<string, string> = {
   'runSave.unsaved.unavailable': 'The server did not respond. This run will not be saved.',
   'runSave.saveFailed': 'The run could not be saved. Check your connection and try again.',
   'runSave.saveRateLimited': 'Too many save attempts. Wait a minute and try again.',
+  'runSave.conflict.unplayable': 'It cannot be opened in this version of the game.',
 };

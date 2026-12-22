@@ -29,7 +29,8 @@ export default function RegisterScreen() {
   const { available: usernameAvailable, checking: checkingUsername } = useUsernameAvailability(username);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
-  const [accountCreated, setAccountCreated] = useState(false);
+  const [createdUserId, setCreatedUserId] = useState<string | null>(null);
+  const accountCreated = createdUserId !== null;
 
   const goToLogin = () => navigate('/login', { state: routeState });
 
@@ -39,19 +40,20 @@ export default function RegisterScreen() {
       setError(translateAuthError(result.error.message ?? ''));
       return;
     }
-    setUserId(result.data.user.id);
+    const userId = result.data.user.id;
+    setUserId(userId);
     if (result.usernameError) {
-      setAccountCreated(true);
+      setCreatedUserId(userId);
       setError(translateAuthError(result.usernameError));
       return;
     }
-    await continueAfterAuth();
+    await continueAfterAuth(userId);
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (accountCreated) {
-      await continueAfterAuth();
+    if (createdUserId) {
+      await continueAfterAuth(createdUserId);
       return;
     }
     const validationError = validateRegistration({ username, password, usernameAvailable });
