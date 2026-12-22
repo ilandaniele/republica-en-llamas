@@ -82,6 +82,7 @@ export function lobbyView(overrides: Partial<ConquestRoomView> = {}): ConquestRo
     decision: null,
     vote: null,
     nations: {},
+    ranking: null,
     deadline: null,
     now: Date.now(),
     ...overrides,

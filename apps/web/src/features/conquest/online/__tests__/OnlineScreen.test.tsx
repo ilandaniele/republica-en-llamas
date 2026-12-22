@@ -287,6 +287,22 @@ describe('online match', () => {
     show(view);
     mount();
     expect(screen.getByRole('dialog', { name: 'Ganó Beto' })).toBeInTheDocument();
+    expect(screen.queryByText(/ranking online/)).toBeNull();
+  });
+
+  it.each([
+    ['pending', /Anotando el resultado/],
+    ['counted', /Esta partida cuenta para tu ranking online/],
+    ['guest', /jugaste como invitado/],
+    ['absent', /sin victoria: al final el bot jugaba por vos/],
+    ['few_accounts', /al menos dos jugadores con cuenta/],
+    ['daily_limit', /este grupo ya sumó 3 partidas hoy/],
+  ] as const)('says at the end what the match meant for the ranking: %s', (ranking, text) => {
+    const view = playingView({ status: 'finished', deadline: null, ranking });
+    view.match = { ...view.match!, isOver: true, winners: ['s2'] };
+    show(view);
+    mount();
+    expect(within(screen.getByRole('dialog')).getByText(text)).toBeInTheDocument();
   });
 });
 

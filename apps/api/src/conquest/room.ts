@@ -24,6 +24,7 @@ import type {
 import { ROOM_LIMITS } from './limits.js';
 import { changedOptions, isSameOptions, roomOptions, splitLobbyCommand } from './options.js';
 import type { RoomOptions } from './options.js';
+import { finalRanking } from './ranking.js';
 import { botCount, freeParty, humans, newMember, withBots } from './seating.js';
 import { RoomError } from './types.js';
 import type { RoomClock, RoomCommand, RoomMember, RoomRecord } from './types.js';
@@ -207,7 +208,8 @@ function resolveRound(room: RoomRecord, now: number): RoomRecord {
 }
 
 function settle(room: RoomRecord, now: number): RoomRecord {
-  if (room.match!.isOver) return { ...room, status: 'finished', deadline: null };
+  if (room.match!.isOver)
+    return { ...room, status: 'finished', deadline: null, ranking: finalRanking(room, now) };
   return { ...room, deadline: room.deadline ?? now + room.turnSeconds * 1000 };
 }
 

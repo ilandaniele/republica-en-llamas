@@ -24,7 +24,7 @@ const CONQUEST_ENTRY = {
 
 function mount(path: string) {
   return render(
-    <QueryClientProvider client={new QueryClient()}>
+    <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
       <MemoryRouter initialEntries={[path]}>
         <LeaderboardScreen />
       </MemoryRouter>
@@ -59,5 +59,30 @@ describe('LeaderboardScreen', () => {
     expect(screen.getByText('Presidente · 12 turnos')).toBeInTheDocument();
     expect(screen.getByText('La Convertibilidad · empezó en guerra')).toBeInTheDocument();
     expect(screen.getByText('Vos')).toBeInTheDocument();
+  });
+
+  it('has an online ranking by wins, without claiming anyone as you', async () => {
+    apiGet.mockResolvedValue([
+      { username: 'jugador_ana', wins: 3, matches: 5, best_score: 1240 },
+      { username: 'jugador_beto', wins: 1, matches: 1, best_score: 80 },
+    ]);
+    mount('/leaderboard');
+    fireEvent.click(screen.getByRole('button', { name: 'Online' }));
+    expect(await screen.findByText('5 partidas · mejor puntaje: 1.240')).toBeInTheDocument();
+    expect(screen.getByText('1 partida · mejor puntaje: 80')).toBeInTheDocument();
+    expect(screen.getByText('victorias').nextSibling).toHaveTextContent('3');
+    expect(screen.getByText('victoria').nextSibling).toHaveTextContent('1');
+    expect(screen.queryByText('Vos')).not.toBeInTheDocument();
+    expect(apiGet).toHaveBeenLastCalledWith('conquest/online-leaderboard', { cache: 'no-cache' });
+  });
+
+  it('explains an empty online ranking and lets you retry a failed one', async () => {
+    apiGet.mockRejectedValue(new Error('down'));
+    mount('/leaderboard?mode=online');
+    expect(screen.getByText('Cargando tabla...')).toBeInTheDocument();
+    expect(await screen.findByRole('alert')).toHaveTextContent('Error al cargar el ranking');
+    apiGet.mockResolvedValue([]);
+    fireEvent.click(screen.getByRole('button', { name: 'Reintentar' }));
+    expect(await screen.findByText(/Todavía no hay partidas online/)).toBeInTheDocument();
   });
 });

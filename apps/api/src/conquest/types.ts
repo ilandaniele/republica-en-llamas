@@ -3,6 +3,7 @@ import type {
   ConquestBallot,
   ConquestMatch,
   ConquestMatchAction,
+  ConquestRankingStatus,
   ConquestRoomStatus,
   ConquestTrade,
   EventChoice,
@@ -26,6 +27,24 @@ export interface RoomMember {
   ready: boolean;
   /** Added by the host and played by the engine; it has no user id. */
   bot?: boolean;
+}
+
+export interface RankedPlayer {
+  userId: string;
+  /** Played it to the end, without leaving or being covered for. */
+  present: boolean;
+  won: boolean;
+  score: number;
+}
+
+/** A finished match on its way to the ranking; `pending` until D1 has answered. */
+export interface RoomRanking {
+  status: Exclude<ConquestRankingStatus, 'guest' | 'absent'>;
+  players: RankedPlayer[];
+  /** UTC day the match ended. */
+  playedOn: string;
+  /** Which players are signed-in accounts, known once settled. */
+  accounts?: string[];
 }
 
 export interface RoomRecord {
@@ -58,6 +77,8 @@ export interface RoomRecord {
   decisions?: Record<string, PresidentialDecision>;
   /** Ballots of an election round, by seat. */
   votes?: Record<string, ConquestBallot>;
+  /** Missing until the match ends, and in rooms that ended before the online ranking. */
+  ranking?: RoomRanking;
   deadline: number | null;
   updatedAt: number;
 }

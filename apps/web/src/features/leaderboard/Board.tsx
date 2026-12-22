@@ -6,7 +6,8 @@ import { formatNumber } from '../../lib/locale.js';
 
 interface BoardEntry {
   id: string;
-  user_id: string;
+  /** Marks your own row; boards that publish no ids leave it out. */
+  user_id?: string;
   username: string;
   score: number;
 }
@@ -15,6 +16,8 @@ interface BoardProps<T extends BoardEntry> {
   entries: T[] | undefined;
   isLoading: boolean;
   error: Error | null;
+  emptyText?: string;
+  onRetry?: () => void;
   /** What each mode shows under the name. */
   renderSubtitle?: (entry: T) => ReactNode;
   /** What each mode shows between the name and the score. */
@@ -27,6 +30,8 @@ export function Board<T extends BoardEntry>({
   entries,
   isLoading,
   error,
+  emptyText,
+  onRetry,
   renderSubtitle,
   renderDetail,
 }: BoardProps<T>) {
@@ -41,14 +46,27 @@ export function Board<T extends BoardEntry>({
   return (
     <>
       {error && (
-        <div className="py-12 text-center font-mono text-sm text-crimson-400">{t('leaderboard.failed')}</div>
+        <div role="alert" className="py-12 text-center font-mono text-sm text-crimson-400">
+          {t('leaderboard.failed')}
+          {onRetry && (
+            <button
+              type="button"
+              onClick={onRetry}
+              className="mx-auto mt-4 block min-h-11 rounded-lg border border-navy-600 bg-navy-800 px-4 text-smoke-100 transition-transform duration-150 active:scale-[0.97]"
+            >
+              {t('leaderboard.retry')}
+            </button>
+          )}
+        </div>
       )}
       {entries?.length === 0 && (
-        <div className="py-12 text-center font-mono text-smoke-500">{t('leaderboard.empty')}</div>
+        <div className="py-12 text-center font-mono text-smoke-500">
+          {emptyText ?? t('leaderboard.empty')}
+        </div>
       )}
       <div className="space-y-2">
         {entries?.map((entry, index) => {
-          const isCurrentUser = user?.id === entry.user_id;
+          const isCurrentUser = !!user && user.id === entry.user_id;
           return (
             <m.div
               key={entry.id}

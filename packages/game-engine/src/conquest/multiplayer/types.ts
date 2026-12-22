@@ -247,6 +247,13 @@ export interface ConquestPresidencySummary {
 
 export type ConquestRoomStatus = 'lobby' | 'playing' | 'finished';
 
+/**
+ * Whether a finished match counts for a player's online ranking and, if not, why: the player is a guest,
+ * was not there at the end, too few accounts were, or the same accounts played too many that day.
+ */
+export type ConquestRankingStatus =
+  'pending' | 'counted' | 'guest' | 'absent' | 'few_accounts' | 'daily_limit';
+
 export interface ConquestRoomMember {
   seat: string;
   name: string;
@@ -290,6 +297,8 @@ export interface ConquestRoomView {
   vote: ConquestBallot | null;
   /** Public summary of each sitting president's national government, by seat. */
   nations: Record<string, ConquestPresidencySummary>;
+  /** What the match meant for your ranking, once it is over. */
+  ranking: ConquestRankingStatus | null;
   deadline: number | null;
   now: number;
 }

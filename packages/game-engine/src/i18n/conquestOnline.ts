@@ -62,6 +62,16 @@ export const CONQUEST_ONLINE_ES: Record<string, string> = {
   'conquest.online.noWinner': 'Nadie sumó puntos.',
   'conquest.online.standings': 'Posiciones finales',
   'conquest.online.newRoom': 'Otra sala',
+  'conquest.online.ranking.pending': 'Anotando el resultado en el ranking online…',
+  'conquest.online.ranking.counted': 'Esta partida cuenta para tu ranking online.',
+  'conquest.online.ranking.guest':
+    'No cuenta para el ranking online: jugaste como invitado. Entrá con tu cuenta para sumar la próxima.',
+  'conquest.online.ranking.absent':
+    'Cuenta como partida jugada, sin victoria: al final el bot jugaba por vos.',
+  'conquest.online.ranking.few_accounts':
+    'No cuenta para el ranking online: tienen que terminarla al menos dos jugadores con cuenta.',
+  'conquest.online.ranking.daily_limit':
+    'No cuenta para el ranking online: este grupo ya sumó 3 partidas hoy. A las 21 (hora argentina) puede volver a sumar.',
   'conquest.online.log': 'Crónica',
   'conquest.online.log.won': '{{name}} ganó {{office}} con {{share}}%',
   'conquest.online.log.lost': '{{name}} perdió {{office}}: {{share}}% contra {{rival}}%',
@@ -284,6 +294,16 @@ export const CONQUEST_ONLINE_EN: Record<string, string> = {
   'conquest.online.noWinner': 'Nobody scored.',
   'conquest.online.standings': 'Final standings',
   'conquest.online.newRoom': 'Another room',
+  'conquest.online.ranking.pending': 'Saving the result to the online ranking…',
+  'conquest.online.ranking.counted': 'This match counts for your online ranking.',
+  'conquest.online.ranking.guest':
+    'It does not count for the online ranking: you played as a guest. Sign in to count the next one.',
+  'conquest.online.ranking.absent':
+    'It counts as a match played, not as a win: the bot was playing for you at the end.',
+  'conquest.online.ranking.few_accounts':
+    'It does not count for the online ranking: at least two signed-in players have to finish it.',
+  'conquest.online.ranking.daily_limit':
+    'It does not count for the online ranking: this group already added 3 matches today. It can add more after 00:00 UTC.',
   'conquest.online.log': 'Chronicle',
   'conquest.online.log.won': '{{name}} won {{office}} with {{share}}%',
   'conquest.online.log.lost': '{{name}} lost {{office}}: {{share}}% against {{rival}}%',
