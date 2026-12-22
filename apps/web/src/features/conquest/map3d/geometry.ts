@@ -59,3 +59,10 @@ export function troopAnchor(id: string, height: number): Vector3 {
   const [x, z] = toWorld(CAPITAL_CALLOUT_SVG.x, CAPITAL_CALLOUT_SVG.y);
   return new Vector3(x, CALLOUT_HEIGHT, z);
 }
+
+/** Where the count of a province's troops floats. */
+export function badgeAnchor(id: string, height: number, selected: boolean): Vector3 {
+  const point = troopAnchor(id, height);
+  point.y += BADGE_HEIGHT + (selected ? SELECTED_LIFT : 0);
+  return point;
+}

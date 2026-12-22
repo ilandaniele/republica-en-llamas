@@ -64,9 +64,11 @@ function MemberRow({ member, room }: { member: ConquestRoomMember; room: Conques
       <span className="online-member-state">
         {isHost
           ? t('conquest.online.host')
-          : member.ready
-            ? t('conquest.online.ready')
-            : t('conquest.online.waitingPlayer')}
+          : member.bot
+            ? t('conquest.online.status.bot')
+            : member.ready
+              ? t('conquest.online.ready')
+              : t('conquest.online.waitingPlayer')}
       </span>
     </li>
   );
@@ -76,7 +78,8 @@ function MySettings({ room, me }: { room: ConquestRoomView; me: ConquestRoomMemb
   const { t } = useTranslation();
   const operate = useOnlineStore((s) => s.operate);
   const busy = useOnlineStore((s) => s.busy);
-  const taken = new Set(room.members.filter((member) => member !== me).map((member) => member.party));
+  const others = room.members.filter((member) => member !== me && !member.bot);
+  const taken = new Set(others.map((member) => member.party));
   const drawn = scenarioDrawnParties(room.scenarioId);
   const parties = AI_PARTIES.filter((party) => !taken.has(party) && !drawn.includes(party));
   const update = (body: LobbyUpdate) => void operate({ op: 'lobby', body });

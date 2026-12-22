@@ -26,6 +26,7 @@ export {
 } from './seats.js';
 export { CONQUEST_AI_POLICIES, planSeatAi } from './ai.js';
 export type { ConquestAiPolicy } from './ai.js';
+export { planBotTurn } from './bots.js';
 export { armyTroops, commandedBy, conqueredProvinces, provinceHolder, seatStrongholds } from './war.js';
 export { defaultEventChoice, eventChoiceError, seatEventView } from './events.js';
 export {

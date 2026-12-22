@@ -322,18 +322,19 @@ describe('end of match', () => {
     expect(playUntil(newMatch(3, 2, 8), 99, {}).winners).toEqual([]);
   });
 
-  it('hands a leaving seat to the AI: office kept, points frozen, never awaited again', () => {
+  it('hands a leaving seat to a bot: career and points kept, never awaited again', () => {
     let match = editSeat(newMatch(), 's2', { office: 'intendente', candidacy: 'diputado' }, { score: 7 });
     match = leaveConquestMatch(match, 's2');
     const gone = match.seats[1]!;
-    expect(gone).toMatchObject({ left: true, ai: true, score: 7 });
-    expect(gone.career).toMatchObject({ office: 'intendente', candidacy: null });
+    expect(gone).toMatchObject({ left: true, ai: false, bot: true, score: 7 });
+    expect(gone.career).toMatchObject({ office: 'intendente', candidacy: 'diputado' });
     expect(match.log.at(-1)).toMatchObject({ kind: 'left', seat: 's2' });
     expect(isRoundReady(match, ['s1'])).toBe(true);
     expect(conquestPlanError(match, 's2', [])?.error).toBe('seat_inactive');
     const ignored = resolveConquestRound(match, { s1: [], s2: [{ type: 'hire_security' }] });
     expect(ignored).toEqual(resolveConquestRound(match, { s1: [] }));
-    expect(ignored.seats[1]).toMatchObject({ score: 7, ai: true });
+    expect(ignored.seats[1]!.score).toBeGreaterThan(7);
+    expect(ignored.seats[1]).toMatchObject({ idleRounds: 0, ai: false });
     expect(ignored.seats[1]!.career.office).toBe('intendente');
     const empty = leaveConquestMatch(match, 's1');
     expect(empty.isOver).toBe(true);

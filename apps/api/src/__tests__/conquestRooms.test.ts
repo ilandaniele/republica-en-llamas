@@ -229,7 +229,7 @@ describe('room turns', () => {
   it('lets a player leave mid-game without blocking the round', () => {
     let room = run(startedRoom(), 'alice', { type: 'end_turn' });
     room = run(room, 'bob', { type: 'leave' });
-    expect(room.match!.seats[1]).toMatchObject({ left: true, ai: true });
+    expect(room.match!.seats[1]).toMatchObject({ left: true, bot: true });
     expect(room.match!.turn).toBe(2);
     expect(room.members).toHaveLength(2);
     expectRoomError(() => run(room, 'bob', { type: 'plan', actions: [] }), 'plan:seat_inactive');
@@ -363,6 +363,110 @@ function presidentRoom(): RoomRecord {
   return advanceOnDeadline({ ...room, match: { ...room.match!, seats } }, room.deadline!);
 }
 
+describe('bots in the lobby', () => {
+  const withBots = (room: RoomRecord, bots: number) => run(room, 'alice', { type: 'lobby', bots });
+  const botsOf = (room: RoomRecord) => room.members.filter((member) => member.bot);
+
+  it('parses only whole, bounded bot counts', () => {
+    expect(parseRoomCommand('lobby', { bots: 2 })).toEqual({ type: 'lobby', bots: 2 });
+    expect(parseRoomCommand('lobby', { bots: 0 })).toEqual({ type: 'lobby', bots: 0 });
+    for (const bots of [-1, 6, 1.5, '2', null, true]) expect(parseRoomCommand('lobby', { bots })).toBeNull();
+  });
+
+  it('lets only the host add or remove them and asks everyone to ready up again', () => {
+    const room = run(lobbyOf('alice', 'bob'), 'bob', { type: 'lobby', ready: true });
+    expectRoomError(() => run(room, 'bob', { type: 'lobby', bots: 1 }), 'not_host');
+    expectRoomError(() => run(room, 'mallory', { type: 'lobby', bots: 1 }), 'not_member');
+    const filled = withBots(room, 1);
+    expect(filled.members.map(({ bot, ready }) => [!!bot, ready])).toEqual([
+      [false, false],
+      [false, false],
+      [true, true],
+    ]);
+    expectRoomError(() => run(filled, 'bob', { type: 'lobby', bots: 0 }), 'not_host');
+    expectRoomError(() => withBots(filled, 2), 'room_full');
+    expect(withBots(filled, 0).members).toHaveLength(2);
+  });
+
+  it('starts with one person and bots, with their own party and home even at war', () => {
+    let room = withBots(lobbyOf('alice'), 2);
+    room = run(room, 'alice', { type: 'lobby', warMode: true, home: '06' });
+    expect(new Set(room.members.map((member) => member.home)).size).toBe(3);
+    expect(new Set(room.members.map((member) => member.party)).size).toBe(3);
+    room = run(room, 'alice', { type: 'start' });
+    expect(room.match!.seats.map((seat) => !!seat.bot)).toEqual([false, true, true]);
+    room = run(room, 'alice', { type: 'end_turn' });
+    expect(room.match!.turn).toBe(2);
+    while (room.status === 'playing') room = run(room, 'alice', { type: 'end_turn' });
+    expect(room.match!.turn).toBe(room.turnLimit);
+  });
+
+  it('gives way to people: their seat, their party and their home', () => {
+    let room = withBots(lobbyOf('alice'), 2);
+    const [first] = botsOf(room);
+    room = run(room, 'alice', { type: 'lobby', party: first!.party!, home: first!.home });
+    expect(botsOf(room)).toHaveLength(2);
+    expect(botsOf(room).some(({ party, home }) => party === first!.party || home === first!.home)).toBe(
+      false,
+    );
+    room = run(room, 'bob', { type: 'join', name: 'Bob' });
+    expect(room.members.map((member) => !!member.bot)).toEqual([false, false, true]);
+  });
+
+  it('never acts for a user, inherits the room or keeps it open', () => {
+    const room = withBots(lobbyOf('alice', 'bob'), 1);
+    for (const user of ['', 'Bot 1', 's3'])
+      expectRoomError(() => run(room, user, { type: 'get' }), 'not_member');
+    const left = run(room, 'alice', { type: 'leave' });
+    expect(left.members.find((member) => member.seat === left.host)!.userId).toBe('bob');
+    expect(applyRoomCommand(left, 'bob', { type: 'leave' }, clock())).toBeNull();
+  });
+
+  it('fits the parties an era leaves free', () => {
+    let room = run(null, 'alice', {
+      type: 'create',
+      code: CODE,
+      name: 'Host',
+      maxPlayers: 6,
+      turnSeconds: 60,
+      turnLimit: 8,
+    });
+    room = withBots(room, 5);
+    room = run(room, 'alice', { type: 'lobby', scenarioId: 'malvinas_1982' });
+    expect(room.members.every((member) => member.party)).toBe(true);
+    expect(botsOf(room)).toHaveLength(4);
+  });
+
+  it('shows everyone who is a bot, never its style, cards or the seed', () => {
+    let room = run(withBots(lobbyOf('alice'), 2), 'alice', { type: 'lobby', warMode: true, events: true });
+    room = run(run(room, 'alice', { type: 'start' }), 'alice', { type: 'end_turn' });
+    const view = roomView(room, 'alice', new Set(['alice']), now);
+    expect(view.members.map(({ bot, online }) => [bot, online])).toEqual([
+      [false, true],
+      [true, true],
+      [true, true],
+    ]);
+    expect(room.match!.seats[1]!.event).toBeTruthy();
+    expect(view.match!.seats.slice(1).every((seat) => !seat.event && !seat.presidency)).toBe(true);
+    expect(view.match!.seed).toBe(0);
+    expect(JSON.stringify(view)).not.toMatch(/aggressive|politician|builder|userId/);
+  });
+});
+
+describe('rooms stored before bots and crisis wars', () => {
+  it('keep playing, with peace until the end', () => {
+    let room = startedRoom();
+    const { warOnCrisis: _crisis, economy: _economy, ...match } = room.match!;
+    const seats = match.seats.map(({ bot: _bot, ...seat }) => seat);
+    const members = room.members.map(({ bot: _bot, ...member }) => member);
+    room = structuredClone({ ...room, members, match: { ...match, seats } });
+    expect(roomView(room, 'alice', new Set(), now).members[0]!.bot).toBe(false);
+    while (room.status === 'playing') room = advanceOnDeadline(room, room.deadline!);
+    expect(room.match).toMatchObject({ isOver: true, war: null });
+    expect(room.match!.economy).toBeUndefined();
+  });
+});
+
 describe('presidency online', () => {
   it('validates presidential answers and only lets the president give one', () => {
     expect(parseRoomCommand('presidential', { decision: { choice: 1 } })).toEqual({
@@ -429,7 +533,8 @@ describe('presidency online', () => {
     const turn = room.match!.seats[0]!.presidency!.game.turn;
     room = run(room, 'alice', { type: 'leave' });
     room = run(room, 'bob', { type: 'end_turn' });
-    expect(room.match!.seats[0]!.ai).toBe(true);
+    expect(room.match!.seats[0]!.bot).toBe(true);
+    expect(roomView(room, 'alice', new Set(), now).match!.seats[0]!.presidency).toBeNull();
     expect(room.match!.seats[0]!.presidency!.game.turn).toBe(turn + 1);
   });
 });

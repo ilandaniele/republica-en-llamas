@@ -233,6 +233,11 @@
   border-bottom: 1px solid var(--cq-line);
 }
 
+.online-bots {
+  display: grid;
+  gap: 6px;
+}
+
 .online-rule {
   font-size: 0.9rem;
   color: var(--cq-muted);

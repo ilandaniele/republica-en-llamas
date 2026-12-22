@@ -11,6 +11,8 @@ import { ensureSession } from '../../../lib/runTicket.js';
 
 const ROOMS = 'conquest/rooms';
 export const ROOM_CODE_LENGTH = 10;
+/** The server caps bots here too: one seat is always the host's. */
+export const ONLINE_BOTS_MAX = 5;
 const SERVER_CODE = /^[a-z_]+(:[a-z_]+)?$/;
 
 export interface CreateRoomInput {
@@ -75,6 +77,7 @@ export type RoomOperation =
         warMode?: boolean;
         events?: boolean;
         scenarioId?: ScenarioId | null;
+        bots?: number;
       };
     }
   | { op: 'event'; body: { choice: EventChoice } }
