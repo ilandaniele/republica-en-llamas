@@ -3,11 +3,14 @@ import {
   CONQUEST_PROVINCE_IDS,
   applyConquestAction,
   createConquestGame,
+  commandedUnits,
   endConquestTurn,
+  movableTroops,
   withCareerDefaults,
   withEconomyDefaults,
+  withForceDefaults,
 } from '@republica/game-engine';
-import type { ConquestAction, ConquestOptions, ConquestState } from '@republica/game-engine';
+import type { ConquestAction, ConquestOptions, ConquestState, UnitType } from '@republica/game-engine';
 import { browserStorage } from '../../lib/browserStorage.js';
 import { trackGameStarted } from '../../lib/analytics.js';
 
@@ -35,7 +38,7 @@ export function loadConquestSave(): ConquestState | null {
   try {
     const parsed: unknown = JSON.parse(browserStorage.getItem(CONQUEST_SAVE_KEY) ?? 'null');
     if (!isConquestSave(parsed)) return null;
-    return withEconomyDefaults({ ...parsed, player: withCareerDefaults(parsed.player) });
+    return withForceDefaults(withEconomyDefaults({ ...parsed, player: withCareerDefaults(parsed.player) }));
   } catch {
     return null;
   }
@@ -46,24 +49,38 @@ function persist(game: ConquestState | null) {
   else browserStorage.removeItem(CONQUEST_SAVE_KEY);
 }
 
+/** Troops picked on the map, waiting for a destination. */
+export interface TroopOrder {
+  from: string;
+  unit: UnitType;
+  amount: number;
+}
+
 interface ConquestStore {
   game: ConquestState | null;
   selected: string | null;
+  order: TroopOrder | null;
   start: (options: ConquestOptions, seed?: number) => void;
   act: (action: ConquestAction) => void;
   endTurn: () => void;
   select: (id: string | null) => void;
+  /** Picks troops of a province to send somewhere, all the player can move of one type. */
+  startOrder: (from: string, unit?: UnitType) => void;
+  updateOrder: (change: Partial<Pick<TroopOrder, 'unit' | 'amount'>>) => void;
+  giveOrder: (to: string) => void;
+  cancelOrder: () => void;
   abandon: () => void;
 }
 
 export const useConquestStore = create<ConquestStore>((set, get) => {
   const update = (game: ConquestState) => {
     persist(game);
-    set({ game });
+    set({ game, order: null });
   };
   return {
     game: loadConquestSave(),
     selected: null,
+    order: null,
     start: (options, seed = Math.floor(Date.now() % 2147483647)) => {
       trackGameStarted({
         difficulty: options.warMode ? 'war' : 'peace',
@@ -82,10 +99,29 @@ export const useConquestStore = create<ConquestStore>((set, get) => {
       const { game } = get();
       if (game) update(endConquestTurn(game));
     },
-    select: (selected) => set({ selected }),
+    select: (selected) => set({ selected, order: null }),
+    startOrder: (from, named) => {
+      const { game } = get();
+      if (!game) return;
+      const unit = named ?? commandedUnits(game, from).find((type) => movableTroops(game, from, type) > 0);
+      if (unit) set({ selected: from, order: { from, unit, amount: movableTroops(game, from, unit) } });
+    },
+    updateOrder: ({ unit, amount }) => {
+      const { game, order } = get();
+      if (!game || !order) return;
+      const type = unit ?? order.unit;
+      set({ order: { ...order, unit: type, amount: amount ?? movableTroops(game, order.from, type) } });
+    },
+    giveOrder: (to) => {
+      const { order, act } = get();
+      if (!order) return;
+      act({ type: 'move_troops', to, ...order });
+      set({ selected: isSidePanelLayout() ? to : null });
+    },
+    cancelOrder: () => set({ order: null }),
     abandon: () => {
       persist(null);
-      set({ game: null, selected: null });
+      set({ game: null, selected: null, order: null });
     },
   };
 });

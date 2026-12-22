@@ -6,7 +6,14 @@ import { Color, MathUtils, MeshStandardMaterial } from 'three';
 import type { Group } from 'three';
 import { CAPITAL } from '@republica/game-engine';
 import type { ConquestProvince } from '@republica/game-engine';
-import { SELECTED_LIFT, anchor3d, provinceGeometry, provinceOutlines, troopAnchor } from './geometry.js';
+import {
+  CLICK_SLOP_PX,
+  SELECTED_LIFT,
+  anchor3d,
+  provinceGeometry,
+  provinceOutlines,
+  troopAnchor,
+} from './geometry.js';
 import { withRelief } from './relief.js';
 import { CapitalMarker } from './CapitalMarker.js';
 import { TroopMarkers } from './TroopMarkers.js';
@@ -26,7 +33,6 @@ const GOLD = '#f5d020';
 const OWN_OUTLINE = '#e8edf4';
 /** Room the Obelisco and its palaces take up, which is not a town. */
 const CAPITAL_RADIUS = 0.14;
-const CLICK_SLOP_PX = 6;
 const MAX_FRAME_DELTA = 1 / 30;
 
 export interface ProvinceBlockProps {
@@ -41,11 +47,13 @@ export interface ProvinceBlockProps {
   own: boolean;
   /** Province weight relative to the heaviest one, 0 to 1: how big its capital town is. */
   size: number;
-  warMode: boolean;
+  /** All of them in wartime; at peace, only the troops that take the player's orders. */
+  showTroops: boolean;
   showCount: boolean;
   reducedMotion: boolean;
   resources: MapResources;
   onSelect: (id: string) => void;
+  onTroops: (id: string) => void;
   onHover?: ((id: string | null) => void) | undefined;
 }
 
@@ -108,11 +116,12 @@ export function ProvinceBlock(props: ProvinceBlockProps) {
     own,
     size,
     color,
-    warMode,
+    showTroops,
     showCount,
     reducedMotion,
     resources,
     onSelect,
+    onTroops,
     onHover,
   } = props;
   const { id } = province;
@@ -150,7 +159,7 @@ export function ProvinceBlock(props: ProvinceBlockProps) {
         />
       ))}
       {id === CAPITAL ? (
-        <CapitalMarker base={anchor} callout={warMode ? troopBase : null} />
+        <CapitalMarker base={anchor} callout={showTroops ? troopBase : null} />
       ) : (
         <Town id={id} size={size} color={color} resources={resources} />
       )}
@@ -162,13 +171,14 @@ export function ProvinceBlock(props: ProvinceBlockProps) {
       <Countryside id={id} />
       {spotlight && <EventBeacon spotlight={spotlight} position={anchor} reducedMotion={reducedMotion} />}
       <CityCluster spots={cities} />
-      {warMode && (
+      {showTroops && (
         <TroopMarkers
           province={province}
           base={troopBase}
           resources={resources}
           showCount={showCount}
           reducedMotion={reducedMotion}
+          onPick={onTroops}
         />
       )}
     </group>

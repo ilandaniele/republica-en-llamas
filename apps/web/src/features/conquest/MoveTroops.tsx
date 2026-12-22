@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { ConquestAction, ConquestProvince, ConquestState } from '@republica/game-engine';
+import type { ConquestAction, ConquestProvince, ConquestState, UnitType } from '@republica/game-engine';
 import { provinceName } from './labels.js';
 
 export type MoveAction = Extract<ConquestAction, { type: 'move_troops' }>;
@@ -10,11 +10,14 @@ export type MoveAction = Extract<ConquestAction, { type: 'move_troops' }>;
 export function MoveTroops({
   game,
   province,
+  unit,
   limit = Number.POSITIVE_INFINITY,
   children,
 }: {
   game: ConquestState;
   province: ConquestProvince;
+  /** Type of the troops to move; online ones have none. */
+  unit?: UnitType;
   /** Most troops one order may send, when the player's office caps it. */
   limit?: number;
   children: (action: MoveAction) => ReactNode;
@@ -50,7 +53,13 @@ export function MoveTroops({
           onChange={(event) => setAmount(Number(event.target.value))}
         />
       </label>
-      {children({ type: 'move_troops', from: province.id, to: target, amount: safeAmount })}
+      {children({
+        type: 'move_troops',
+        from: province.id,
+        to: target,
+        amount: safeAmount,
+        ...(unit && { unit }),
+      })}
     </fieldset>
   );
 }

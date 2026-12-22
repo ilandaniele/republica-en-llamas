@@ -22,12 +22,9 @@ export const CONQUEST_FORCES_ES: Record<string, string> = {
   'conquest.orders.more': 'Una tropa más',
   'conquest.orders.all': 'Todas',
   'conquest.orders.amount': '{{amount}} de {{max}}',
-  'conquest.orders.start': 'Dar órdenes a las tropas de {{province}}',
   'conquest.orders.moveTo': 'Mover {{amount}} a {{province}}',
   'conquest.orders.attackTo': 'Atacar {{province}} con {{amount}}',
-  'conquest.orders.targets': 'Destinos posibles',
 
-  'conquest.protest.with': 'Quién sale a la calle',
   'conquest.duty.military': 'Hacer ayuda social con el Ejército',
   'conquest.duty.police': 'Organizar un operativo de prevención',
 
@@ -78,12 +75,9 @@ export const CONQUEST_FORCES_EN: Record<string, string> = {
   'conquest.orders.more': 'One troop more',
   'conquest.orders.all': 'All',
   'conquest.orders.amount': '{{amount}} of {{max}}',
-  'conquest.orders.start': 'Give orders to the troops in {{province}}',
   'conquest.orders.moveTo': 'Move {{amount}} to {{province}}',
   'conquest.orders.attackTo': 'Attack {{province}} with {{amount}}',
-  'conquest.orders.targets': 'Possible destinations',
 
-  'conquest.protest.with': 'Who takes to the street',
   'conquest.duty.military': 'Run relief work with the army',
   'conquest.duty.police': 'Organise a prevention operation',
 

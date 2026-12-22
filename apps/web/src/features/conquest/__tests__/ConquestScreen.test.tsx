@@ -169,12 +169,16 @@ describe('Conquest mode screen', () => {
     expect(container.querySelectorAll('[data-arrow="move"]').length).toBeGreaterThan(0);
 
     const before = useConquestStore.getState().game!.provinces['50']!.troops;
-    fireEvent.click(screen.getByRole('button', { name: /Entrenar tropas/ }));
-    expect(useConquestStore.getState().game!.provinces['50']!.troops).toBe(before + 3);
+    fireEvent.click(screen.getByRole('button', { name: /Entrenar: Ejército/ }));
+    const trained = useConquestStore.getState().game!.provinces['50']!;
+    expect(trained.troops).toBe(before + 3);
 
     fireEvent.change(screen.getByLabelText('Destino'), { target: { value: '70' } });
-    fireEvent.click(screen.getAllByRole('button', { name: 'Mover tropas' }).at(-1)!);
-    expect(useConquestStore.getState().game!.provinces['50']!.troops).toBe(1);
+    fireEvent.click(screen.getByRole('button', { name: 'Mover: Ejército' }));
+    expect(useConquestStore.getState().game!.provinces['50']!).toMatchObject({
+      troops: trained.troops - trained.units!.army,
+      units: { ...trained.units, army: 0 },
+    });
   });
 
   it('ends the run when an attack kills an unprotected player and offers a restart', () => {
