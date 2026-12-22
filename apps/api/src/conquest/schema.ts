@@ -52,9 +52,10 @@ const isOptionalScenario = (value: unknown) => value === undefined || value === 
 
 const SEAT_ID = /^s\d{1,3}$/;
 
+const isSeatId = (value: unknown): value is string => typeof value === 'string' && SEAT_ID.test(value);
+
 /** `null` leaves the scenario's president to the game. */
-const isOptionalSeat = (value: unknown) =>
-  value === undefined || value === null || (typeof value === 'string' && SEAT_ID.test(value));
+const isOptionalSeat = (value: unknown) => value === undefined || value === null || isSeatId(value);
 
 /** `null` starts without a trade. */
 const isOptionalTrade = (value: unknown) =>
@@ -110,6 +111,15 @@ function parseLobby(body: Record<string, unknown>): RoomCommand | null {
   return { type: 'lobby', ...Object.fromEntries(given) } as RoomCommand;
 }
 
+function parseJoin(body: Record<string, unknown>): RoomCommand | null {
+  const name = cleanName(body.name);
+  return name ? { type: 'join', name } : null;
+}
+
+function parseRemove({ seat }: Record<string, unknown>): RoomCommand | null {
+  return isSeatId(seat) ? { type: 'remove', seat } : null;
+}
+
 function parseEndTurn(body: Record<string, unknown>): RoomCommand | null {
   if (body.actions === undefined) return { type: 'end_turn' };
   const actions = parseConquestPlan(body.actions);
@@ -117,18 +127,28 @@ function parseEndTurn(body: Record<string, unknown>): RoomCommand | null {
 }
 
 export type RoomOperation =
-  'join' | 'leave' | 'lobby' | 'start' | 'plan' | 'end_turn' | 'event' | 'presidential' | 'vote' | 'get';
+  | 'join'
+  | 'leave'
+  | 'remove'
+  | 'lobby'
+  | 'start'
+  | 'plan'
+  | 'end_turn'
+  | 'event'
+  | 'presidential'
+  | 'vote'
+  | 'get';
 
 /** Validates an untrusted request or socket body into a room command; the room code comes from the route. */
 export function parseRoomCommand(operation: RoomOperation, body: unknown): RoomCommand | null {
   if (!isRecord(body)) return null;
   switch (operation) {
-    case 'join': {
-      const name = cleanName(body.name);
-      return name ? { type: 'join', name } : null;
-    }
+    case 'join':
+      return parseJoin(body);
     case 'lobby':
       return parseLobby(body);
+    case 'remove':
+      return parseRemove(body);
     case 'plan': {
       const actions = parseConquestPlan(body.actions);
       return actions ? { type: 'plan', actions } : null;

@@ -51,6 +51,23 @@ describe('public conquest rooms', () => {
     socket.close(1000, 'done');
   });
 
+  it('keeps out whoever the host removed and offers the seat again', async () => {
+    const host = await signInAsGuest();
+    const { body } = await host.json<ConquestRoomView>(ROOMS, { body: { name: 'Ana', maxPlayers: 2 } });
+    const path = `${ROOMS}/${body.code}`;
+    await connect(host, body.code);
+    await host.request(`${path}/lobby`, { body: { isPublic: true } });
+    const guest = await signInAsGuest();
+    await guest.request(`${path}/join`, { body: { name: 'Beto' } });
+    expect(await listed(body.code)).toBeUndefined();
+    expect((await guest.request(`${path}/remove`, { body: { seat: 's1' } })).status).toBe(403);
+
+    expect((await host.request(`${path}/remove`, { body: { seat: 's2' } })).status).toBe(200);
+    expect((await listed(body.code))?.players).toBe(1);
+    const back = await guest.json(`${path}/join`, { body: { name: 'Otro' } });
+    expect(back).toMatchObject({ status: 403, body: { error: 'removed' } });
+  });
+
   it('drops the room when its last player leaves', async () => {
     const host = await signInAsGuest();
     const { body } = await host.json<ConquestRoomView>(ROOMS, { body: { name: 'Ana' } });

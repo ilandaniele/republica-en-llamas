@@ -10,6 +10,7 @@ import {
 import type { AiPartyId, ConquestRoomMember, ConquestRoomView, ConquestTrade } from '@republica/game-engine';
 import { useTransientValue } from '../../../hooks/useTransientValue.js';
 import { BackLink } from '../BackLink.js';
+import { ConfirmAction } from '../ConfirmAction.js';
 import { officeName, provinceName } from '../labels.js';
 import { LeaveRoomButton } from './LeaveRoomButton.js';
 import { formatRoomCode } from './onlineApi.js';
@@ -57,6 +58,26 @@ function ShareCode({ code }: { code: string }) {
   );
 }
 
+/** The host sends someone away in two steps; it is final for this room. */
+function RemovePlayer({ member }: { member: ConquestRoomMember }) {
+  const { t } = useTranslation();
+  const operate = useOnlineStore((s) => s.operate);
+  const busy = useOnlineStore((s) => s.busy);
+  const label = t('conquest.online.removePlayer', { name: member.name });
+  return (
+    <div className="online-member-remove">
+      <ConfirmAction
+        label={label}
+        question={t('conquest.online.removePlayerConfirm', { name: member.name })}
+        confirmLabel={label}
+        onConfirm={() => {
+          if (!busy) void operate({ op: 'remove', body: { seat: member.seat } });
+        }}
+      />
+    </div>
+  );
+}
+
 function MemberRow({ member, room }: { member: ConquestRoomMember; room: ConquestRoomView }) {
   const { t } = useTranslation();
   const isHost = member.seat === room.host;
@@ -82,6 +103,7 @@ function MemberRow({ member, room }: { member: ConquestRoomMember; room: Conques
               ? t('conquest.online.ready')
               : t('conquest.online.waitingPlayer')}
       </span>
+      {room.you === room.host && !isHost && !member.bot && <RemovePlayer member={member} />}
     </li>
   );
 }
@@ -237,7 +259,7 @@ export function OnlineLobby({ room }: { room: ConquestRoomView }) {
         </h2>
         <ul className="online-members">
           {room.members.map((member) => (
-            <MemberRow key={member.seat} member={member} room={room} />
+            <MemberRow key={`${member.seat}-${member.name}`} member={member} room={room} />
           ))}
         </ul>
       </section>

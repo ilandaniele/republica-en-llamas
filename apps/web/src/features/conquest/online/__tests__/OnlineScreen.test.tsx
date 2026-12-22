@@ -182,12 +182,42 @@ describe('public rooms', () => {
   });
 });
 
+describe('removing a player', () => {
+  it('asks the host first, and only offers it for other people', async () => {
+    const [ana, beto] = lobbyView().members;
+    const bot = { ...beto!, seat: 's3', name: 'Bot 1', party: 'pro' as const, bot: true };
+    await enterRoom(lobbyView({ members: [ana!, beto!, bot] }));
+    const before = fetchMock.mock.calls.length;
+    expect(screen.getAllByRole('button', { name: /^Sacar a/ })).toHaveLength(1);
+    fireEvent.click(screen.getByRole('button', { name: 'Sacar a Beto' }));
+    const question = screen.getByRole('group', { name: /¿Sacar a Beto\? No va a poder volver/ });
+    fireEvent.click(within(question).getByRole('button', { name: 'Cancelar' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Sacar a Beto' }));
+    expect(fetchMock.mock.calls).toHaveLength(before);
+    reply(lobbyView({ members: [ana!] }));
+    await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Sacar a Beto' })));
+    expect(fetchMock.mock.lastCall![0]).toBe(`/api/conquest/rooms/${CODE}/remove`);
+    expect(JSON.parse(fetchMock.mock.lastCall![1].body)).toEqual({ seat: 's2' });
+    show(lobbyView({ you: 's2' }));
+    expect(screen.queryByRole('button', { name: /^Sacar a/ })).toBeNull();
+  });
+
+  it('tells the removed player and takes them back to the entry screen', async () => {
+    await enterRoom(lobbyView({ you: 's2' }));
+    act(() => latestSocket().drop(1000, 'removed'));
+    expect(screen.getByRole('alert')).toHaveTextContent('El anfitrión te sacó de la sala');
+    expect(screen.getByRole('heading', { name: 'Conquista online' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Salas abiertas' })).toBeInTheDocument();
+    expect(localStorage.getItem(ONLINE_ROOM_KEY)).toBeNull();
+  });
+});
+
 describe('online lobby', () => {
   it('lists players with parties and lets the host start only when everyone is ready', async () => {
     show(lobbyView());
     mount();
     const players = screen.getByRole('list');
-    expect(within(players).getByText(/Beto/)).toBeInTheDocument();
+    expect(within(players).getByText(/^Beto/)).toBeInTheDocument();
     expect(within(players).getByText(/UCR/)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Empezar partida' })).toBeDisabled();
 
@@ -257,6 +287,22 @@ describe('online match', () => {
     show(view);
     mount();
     expect(screen.getByRole('dialog', { name: 'Ganó Beto' })).toBeInTheDocument();
+    expect(screen.queryByText(/ranking online/)).toBeNull();
+  });
+
+  it.each([
+    ['pending', /Anotando el resultado/],
+    ['counted', /Esta partida cuenta para tu ranking online/],
+    ['guest', /jugaste como invitado/],
+    ['absent', /sin victoria: al final el bot jugaba por vos/],
+    ['few_accounts', /al menos dos jugadores con cuenta/],
+    ['daily_limit', /este grupo ya sumó 3 partidas hoy/],
+  ] as const)('says at the end what the match meant for the ranking: %s', (ranking, text) => {
+    const view = playingView({ status: 'finished', deadline: null, ranking });
+    view.match = { ...view.match!, isOver: true, winners: ['s2'] };
+    show(view);
+    mount();
+    expect(within(screen.getByRole('dialog')).getByText(text)).toBeInTheDocument();
   });
 });
 
@@ -521,9 +567,16 @@ describe('online scenarios and presidency', () => {
     const picker = screen.getByLabelText('Quién juega de Leopoldo Galtieri');
     expect(picker).toHaveValue('');
     expect(within(picker).queryByRole('option', { name: 'Bot 1' })).toBeNull();
+    expect(
+      screen.getByText(/le paga 3 puntos por turno en vez de 10 y los demás arrancan con \d+/),
+    ).toBeInTheDocument();
     reply(lobbyView({ scenarioId: 'malvinas_1982', president: 's2' }));
     await act(async () => fireEvent.change(picker, { target: { value: 's2' } }));
     expect(JSON.parse(fetchMock.mock.lastCall![1].body)).toEqual({ president: 's2' });
+    expect(screen.queryByText(/Se arranca como civil/)).toBeNull();
+    expect(
+      screen.getByText(/^Beto arranca en la presidencia .* El resto arranca como civil/),
+    ).toBeInTheDocument();
   });
 
   it('fixes the party and home of whoever starts in office', () => {
@@ -562,7 +615,10 @@ describe('online scenarios and presidency', () => {
   });
 
   it('can put the classic card off and shows the default answer', async () => {
-    await enterRoom(presidentView());
+    const view = presidentView();
+    const [ana, ...others] = view.match!.seats;
+    await enterRoom({ ...view, match: { ...view.match!, seats: [{ ...ana!, incumbent: true }, ...others] } });
+    expect(screen.getByText(/\+3 puntos por turno en el cargo/)).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Decidir después' }));
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     expect(screen.getByText(/^Sin respuesta se elige:/)).toBeInTheDocument();

@@ -5,6 +5,7 @@ import { ROOM_USER_HEADER } from '../conquest/ConquestRoom.js';
 import type { RoomCommandRequest } from '../conquest/ConquestRoom.js';
 import { ROOM_LIMITS, isRoomCode, newRoomCode } from '../conquest/limits.js';
 import { listPublicRooms } from '../conquest/listing.js';
+import { onlineLeaderboard } from '../conquest/ranking.js';
 import { parseCreateRoom, parseRoomCommand } from '../conquest/schema.js';
 import type { RoomOperation } from '../conquest/schema.js';
 import type { RoomCommand } from '../conquest/types.js';
@@ -16,6 +17,7 @@ export const CONQUEST_ROOMS_PATH = '/api/conquest/rooms';
 const OPERATIONS: Readonly<Record<string, RoomOperation>> = {
   join: 'join',
   leave: 'leave',
+  remove: 'remove',
   lobby: 'lobby',
   start: 'start',
   actions: 'plan',
@@ -110,9 +112,14 @@ export async function publicConquestRooms({ env }: RouteContext): Promise<Respon
   return json(await listPublicRooms(env.DB, Date.now()));
 }
 
+/** GET /api/conquest/online-leaderboard: wins in finished online matches, by public name only. */
+export async function conquestOnlineLeaderboard({ env }: RouteContext): Promise<Response> {
+  return json(await onlineLeaderboard(env.DB), 200, { 'Cache-Control': 'no-cache' });
+}
+
 /**
  * /api/conquest/rooms: POST creates a room; /:code is GET (state), /:code/ws (socket) and
- * POST /:code/{join,leave,lobby,start,actions,end-turn,event,presidential,vote}. The session user id is
+ * POST /:code/{join,leave,remove,lobby,start,actions,end-turn,event,presidential,vote}. The session user id is
  * the only identity passed to the room; membership and every game rule are checked inside it.
  */
 export async function conquestRooms(ctx: RouteContext): Promise<Response> {

@@ -29,12 +29,10 @@ export function ClassicBoard() {
         error={error}
         onRetry={() => void refetch()}
         renderDetail={(entry) => (
-          <>
-            <span className="w-16 font-mono text-xs text-smoke-500">
-              {t(`difficulty.${entry.difficulty}.name`)}
-            </span>
-            <span className={`text-lg ${entry.is_win ? 'opacity-100' : 'opacity-20'}`}>👑</span>
-          </>
+          <span className="board-detail">
+            {t(`difficulty.${entry.difficulty}.name`)}
+            {entry.is_win && ' 👑'}
+          </span>
         )}
       />
     </>

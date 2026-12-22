@@ -24,6 +24,7 @@ import type {
 import { ROOM_LIMITS } from './limits.js';
 import { changedOptions, isSameOptions, roomOptions, splitLobbyCommand } from './options.js';
 import type { RoomOptions } from './options.js';
+import { finalRanking } from './ranking.js';
 import { botCount, freeParty, humans, newMember, withBots } from './seating.js';
 import { RoomError } from './types.js';
 import type { RoomClock, RoomCommand, RoomMember, RoomRecord } from './types.js';
@@ -41,9 +42,13 @@ export function upgradeRoom(room: RoomRecord): RoomRecord {
   return match === room.match ? room : { ...room, match };
 }
 
+/** Why someone outside the room is outside. */
+export const absenceReason = (room: RoomRecord, userId: string): 'removed' | 'not_member' =>
+  room.removed?.includes(userId) ? 'removed' : 'not_member';
+
 function requireMember(room: RoomRecord, userId: string): RoomMember {
   const member = findMember(room, userId);
-  if (!member) throw new RoomError(403, 'not_member');
+  if (!member) throw new RoomError(403, absenceReason(room, userId));
   return member;
 }
 
@@ -76,6 +81,7 @@ function createRoom(command: Command<'create'>, userId: string, now: number): Ro
 function join(room: RoomRecord, userId: string, name: string): RoomRecord {
   if (findMember(room, userId)) return room;
   requireStatus(room, 'lobby');
+  if (absenceReason(room, userId) === 'removed') throw new RoomError(403, 'removed');
   if (humans(room).length >= room.maxPlayers) throw new RoomError(409, 'room_full');
   const people = withBots(room, 0);
   const joined = { ...people, members: [...people.members, newMember(people, userId, name)] };
@@ -202,7 +208,8 @@ function resolveRound(room: RoomRecord, now: number): RoomRecord {
 }
 
 function settle(room: RoomRecord, now: number): RoomRecord {
-  if (room.match!.isOver) return { ...room, status: 'finished', deadline: null };
+  if (room.match!.isOver)
+    return { ...room, status: 'finished', deadline: null, ranking: finalRanking(room, now) };
   return { ...room, deadline: room.deadline ?? now + room.turnSeconds * 1000 };
 }
 
@@ -273,6 +280,26 @@ function endTurn(room: RoomRecord, userId: string, command: Command<'end_turn'>,
   return resolveIfReady({ ...planned, submitted: [...planned.submitted, seat] }, now);
 }
 
+/** Frees a seat, and the presidency if it held it. */
+function withoutMember(room: RoomRecord, seat: string): RoomRecord {
+  return {
+    ...room,
+    president: room.president === seat ? null : (room.president ?? null),
+    members: room.members.filter((member) => member.seat !== seat),
+  };
+}
+
+/** The host sends a person away before the match starts; that account cannot come back to this room. */
+function remove(room: RoomRecord, userId: string, seat: string): RoomRecord {
+  requireStatus(room, 'lobby');
+  if (requireMember(room, userId).seat !== room.host) throw new RoomError(403, 'not_host');
+  if (seat === room.host) throw new RoomError(409, 'remove_self');
+  const target = humans(room).find((member) => member.seat === seat);
+  if (!target) throw new RoomError(409, 'player_gone');
+  const removed = [...(room.removed ?? []), target.userId].slice(-ROOM_LIMITS.removedKept);
+  return withBots({ ...withoutMember(room, seat), removed }, botCount(room));
+}
+
 function leave(room: RoomRecord, userId: string, now: number): RoomRecord | null {
   const { seat } = requireMember(room, userId);
   if (room.status === 'playing') {
@@ -287,11 +314,7 @@ function leave(room: RoomRecord, userId: string, now: number): RoomRecord | null
     };
     return resolveIfReady(left, now);
   }
-  const left = {
-    ...room,
-    president: room.president === seat ? null : (room.president ?? null),
-    members: room.members.filter((member) => member.seat !== seat),
-  };
+  const left = withoutMember(room, seat);
   const people = humans(left);
   if (!people.length) return null;
   const host = people.some((member) => member.seat === room.host) ? room.host : people[0]!.seat;
@@ -324,6 +347,8 @@ function mutate(room: RoomRecord, userId: string, command: RoomCommand, clock: R
       return vote(room, userId, command.ballot);
     case 'leave':
       return leave(room, userId, clock.now);
+    case 'remove':
+      return remove(room, userId, command.seat);
     default:
       requireMember(room, userId);
       return room;

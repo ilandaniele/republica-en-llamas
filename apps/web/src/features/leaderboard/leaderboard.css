@@ -1,0 +1,143 @@
+.board {
+  display: grid;
+  gap: 8px;
+}
+
+.board li {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 60px;
+  border: 2px solid #2b4568;
+  background: #0b1729;
+  padding: 10px 14px;
+}
+
+.board li[data-you='true'] {
+  border-color: #f2c14e;
+  background: #142641;
+}
+
+.board-rank {
+  flex: none;
+  width: 34px;
+  color: #8fa6bf;
+  font-size: 22px;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.board li[data-podium] .board-rank {
+  padding: 3px 0;
+  color: #0b1729;
+  font-weight: 700;
+}
+
+.board li[data-podium='1'] .board-rank {
+  background: #f2c14e;
+}
+
+.board li[data-podium='2'] .board-rank {
+  background: #c3d0de;
+}
+
+.board li[data-podium='3'] .board-rank {
+  background: #d08a55;
+}
+
+.board-player {
+  flex: 1;
+  min-width: 0;
+  color: #a9bdd2;
+  font-size: 16px;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.board-player strong {
+  color: #fff;
+  font-size: 19px;
+}
+
+.board-you {
+  display: inline-block;
+  margin-left: 8px;
+  background: #f2c14e;
+  color: #0b1729;
+  font-size: 14px;
+  padding: 0 7px;
+}
+
+.board-detail {
+  color: #a9bdd2;
+  font-size: 16px;
+}
+
+.board-score {
+  flex: none;
+  color: #f2c14e;
+  font-size: 22px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.board-notice {
+  display: grid;
+  justify-items: center;
+  gap: 16px;
+  padding: 40px 16px;
+  color: #c3d0de;
+  font-size: 19px;
+  text-align: center;
+}
+
+.board-rules {
+  max-width: 62ch;
+  margin-bottom: 20px;
+  color: #a9bdd2;
+  font-size: 17px;
+  line-height: 1.45;
+}
+
+.board-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+
+.board-filters button {
+  min-height: 44px;
+  border: 2px solid #2b4568;
+  background: #0b1729;
+  color: #c3d0de;
+  font-size: 17px;
+  padding: 6px 14px;
+  transition:
+    transform 140ms cubic-bezier(0.23, 1, 0.32, 1),
+    border-color 140ms ease;
+}
+
+.board-filters button:active {
+  transform: scale(0.97);
+}
+
+.board-filters button[aria-pressed='true'] {
+  border-color: #f2c14e;
+  background: #f2c14e;
+  color: #0b1729;
+  font-weight: 700;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .board-filters button[aria-pressed='false']:hover {
+    border-color: #74acdf;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .board-filters button {
+    transition: none;
+  }
+}

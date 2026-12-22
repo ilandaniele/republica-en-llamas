@@ -3,7 +3,7 @@ import { HISTORICAL_SCENARIOS } from '@republica/game-engine';
 import type { ConquestRoomView, ScenarioId } from '@republica/game-engine';
 import { useEntitlements } from '../../../hooks/useEntitlements.js';
 import { ScenarioPicker } from '../ScenarioPicker.js';
-import { eraLabel, homesClash } from './onlineLabels.js';
+import { eraLabel, homesClash, seatName } from './onlineLabels.js';
 import { useOnlineStore } from './onlineStore.js';
 import { RoomBots } from './RoomBots.js';
 import { RoomPresident } from './RoomPresident.js';
@@ -27,7 +27,7 @@ function RoomScenario({ room, isHost }: RoomRuleProps) {
   const busy = useOnlineStore((s) => s.busy);
   const { hasEntitlement } = useEntitlements();
   const isLocked = (id: ScenarioId) => !hasEntitlement(HISTORICAL_SCENARIOS[id].entitlementRequired);
-  const { scenarioId } = room;
+  const { scenarioId, president } = room;
   return (
     <div className="online-scenario">
       {isHost ? (
@@ -42,7 +42,11 @@ function RoomScenario({ room, isHost }: RoomRuleProps) {
           {t('conquest.online.scenarioPicked', { label: eraLabel(t, scenarioId) })}
         </p>
       )}
-      <p className="conquest-muted">{t('conquest.online.scenarioHint')}</p>
+      <p className="conquest-muted">
+        {president
+          ? t('conquest.online.scenarioHintGoverned', { player: seatName(room, president) })
+          : t('conquest.online.scenarioHint')}
+      </p>
       <RoomPresident room={room} isHost={isHost} />
     </div>
   );

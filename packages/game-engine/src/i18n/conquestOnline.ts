@@ -33,6 +33,8 @@ export const CONQUEST_ONLINE_ES: Record<string, string> = {
   'conquest.online.startHint': 'Hacen falta al menos 2 jugadores, contando bots, y que todos estén listos.',
   'conquest.online.leave': 'Salir de la sala',
   'conquest.online.leaveConfirm': '¿Salir? Si la partida empezó, no podés volver.',
+  'conquest.online.removePlayer': 'Sacar a {{name}}',
+  'conquest.online.removePlayerConfirm': '¿Sacar a {{name}}? No va a poder volver a entrar a esta sala.',
   'conquest.online.connection.connecting': 'Conectando…',
   'conquest.online.connection.reconnecting': 'Sin conexión. Reconectando…',
   'conquest.online.timer': 'Cierra en {{time}}',
@@ -60,6 +62,16 @@ export const CONQUEST_ONLINE_ES: Record<string, string> = {
   'conquest.online.noWinner': 'Nadie sumó puntos.',
   'conquest.online.standings': 'Posiciones finales',
   'conquest.online.newRoom': 'Otra sala',
+  'conquest.online.ranking.pending': 'Anotando el resultado en el ranking online…',
+  'conquest.online.ranking.counted': 'Esta partida cuenta para tu ranking online.',
+  'conquest.online.ranking.guest':
+    'No cuenta para el ranking online: jugaste como invitado. Entrá con tu cuenta para sumar la próxima.',
+  'conquest.online.ranking.absent':
+    'Cuenta como partida jugada, sin victoria: al final el bot jugaba por vos.',
+  'conquest.online.ranking.few_accounts':
+    'No cuenta para el ranking online: tienen que terminarla al menos dos jugadores con cuenta.',
+  'conquest.online.ranking.daily_limit':
+    'No cuenta para el ranking online: este grupo ya sumó 3 partidas hoy. A las 21 (hora argentina) puede volver a sumar.',
   'conquest.online.log': 'Crónica',
   'conquest.online.log.won': '{{name}} ganó {{office}} con {{share}}%',
   'conquest.online.log.lost': '{{name}} perdió {{office}}: {{share}}% contra {{rival}}%',
@@ -73,6 +85,10 @@ export const CONQUEST_ONLINE_ES: Record<string, string> = {
   'conquest.online.error.room_full': 'La sala está llena.',
   'conquest.online.error.game_started': 'La partida ya empezó.',
   'conquest.online.error.not_member': 'No estás en esa sala.',
+  'conquest.online.error.removed':
+    'El anfitrión te sacó de la sala, así que no podés volver a entrar. Podés sumarte a otra o crear la tuya.',
+  'conquest.online.error.remove_self': 'No te podés sacar a vos. Para irte, usá Salir de la sala.',
+  'conquest.online.error.player_gone': 'Ese jugador ya no está en la sala.',
   'conquest.online.error.not_host': 'Eso solo lo puede hacer el anfitrión.',
   'conquest.online.error.not_ready': 'Faltan jugadores por marcar Listo.',
   'conquest.online.error.too_few_players': 'Hacen falta al menos 2 jugadores.',
@@ -156,10 +172,12 @@ export const CONQUEST_ONLINE_ES: Record<string, string> = {
   'conquest.online.scenario': 'Época de inicio',
   'conquest.online.scenarioHint':
     'Se arranca como civil. Ganar la presidencia trae las cartas presidenciales clásicas.',
+  'conquest.online.scenarioHintGoverned':
+    '{{player}} arranca en la presidencia y responde las cartas presidenciales clásicas. El resto arranca como civil y se la puede ganar.',
   'conquest.online.president': 'Quién juega de {{name}}',
   'conquest.online.presidentNobody': 'Nadie: arrancan todos como civiles',
   'conquest.online.presidentHint':
-    'Arranca en la presidencia, con el partido de gobierno y desde la Capital. Suma puntos por el cargo desde el primer turno, así que lleva mucha ventaja.',
+    'Arranca en la presidencia, con el partido de gobierno y desde la Capital. A cambio, el cargo le paga {{points}} puntos por turno en vez de {{full}} y los demás arrancan con {{headStart}} puntos. Lleva algo de ventaja, pero se le puede ganar.',
   'conquest.online.presidentPicked': '{{player}} arranca como {{name}}, en la presidencia',
   'conquest.online.presidentNone': 'Nadie arranca en la presidencia',
   'conquest.online.presidentSeat': 'Arrancás en la presidencia: {{party}}, desde {{province}}.',
@@ -247,6 +265,8 @@ export const CONQUEST_ONLINE_EN: Record<string, string> = {
   'conquest.online.startHint': 'You need at least 2 players, bots included, and everyone ready.',
   'conquest.online.leave': 'Leave room',
   'conquest.online.leaveConfirm': 'Leave? Once the match started you cannot come back.',
+  'conquest.online.removePlayer': 'Remove {{name}}',
+  'conquest.online.removePlayerConfirm': 'Remove {{name}}? They will not be able to join this room again.',
   'conquest.online.connection.connecting': 'Connecting…',
   'conquest.online.connection.reconnecting': 'Offline. Reconnecting…',
   'conquest.online.timer': 'Closes in {{time}}',
@@ -274,6 +294,16 @@ export const CONQUEST_ONLINE_EN: Record<string, string> = {
   'conquest.online.noWinner': 'Nobody scored.',
   'conquest.online.standings': 'Final standings',
   'conquest.online.newRoom': 'Another room',
+  'conquest.online.ranking.pending': 'Saving the result to the online ranking…',
+  'conquest.online.ranking.counted': 'This match counts for your online ranking.',
+  'conquest.online.ranking.guest':
+    'It does not count for the online ranking: you played as a guest. Sign in to count the next one.',
+  'conquest.online.ranking.absent':
+    'It counts as a match played, not as a win: the bot was playing for you at the end.',
+  'conquest.online.ranking.few_accounts':
+    'It does not count for the online ranking: at least two signed-in players have to finish it.',
+  'conquest.online.ranking.daily_limit':
+    'It does not count for the online ranking: this group already added 3 matches today. It can add more after 00:00 UTC.',
   'conquest.online.log': 'Chronicle',
   'conquest.online.log.won': '{{name}} won {{office}} with {{share}}%',
   'conquest.online.log.lost': '{{name}} lost {{office}}: {{share}}% against {{rival}}%',
@@ -286,6 +316,10 @@ export const CONQUEST_ONLINE_EN: Record<string, string> = {
   'conquest.online.error.room_full': 'The room is full.',
   'conquest.online.error.game_started': 'The match already started.',
   'conquest.online.error.not_member': 'You are not in that room.',
+  'conquest.online.error.removed':
+    'The host removed you from the room, so you cannot join it again. You can join another or create your own.',
+  'conquest.online.error.remove_self': 'You cannot remove yourself. To go, use Leave room.',
+  'conquest.online.error.player_gone': 'That player is no longer in the room.',
   'conquest.online.error.not_host': 'Only the host can do that.',
   'conquest.online.error.not_ready': 'Some players are not ready yet.',
   'conquest.online.error.too_few_players': 'You need at least 2 players.',
@@ -369,10 +403,12 @@ export const CONQUEST_ONLINE_EN: Record<string, string> = {
   'conquest.online.scenario': 'Starting era',
   'conquest.online.scenarioHint':
     'You start as a civilian. Winning the presidency brings the classic presidential cards.',
+  'conquest.online.scenarioHintGoverned':
+    '{{player}} starts in office and answers the classic presidential cards. Everyone else starts as a civilian and can win it from them.',
   'conquest.online.president': 'Who plays {{name}}',
   'conquest.online.presidentNobody': 'Nobody: everyone starts as a civilian',
   'conquest.online.presidentHint':
-    'They start in office, with the ruling party and from the Capital. The office scores from the first turn, so it is a big head start.',
+    'They start in office, with the ruling party and from the Capital. In return, the office pays them {{points}} points a turn instead of {{full}}, and everyone else starts with {{headStart}} points. They have an edge, but they can be beaten.',
   'conquest.online.presidentPicked': '{{player}} starts as {{name}}, in office',
   'conquest.online.presidentNone': 'Nobody starts in office',
   'conquest.online.presidentSeat': 'You start in office: {{party}}, from {{province}}.',

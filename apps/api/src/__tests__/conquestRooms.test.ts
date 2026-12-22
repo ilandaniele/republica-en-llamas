@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { MATCH_AFK_ROUNDS, defaultPresidentialDecision, seatPresidentialCard } from '@republica/game-engine';
 import type { Auth } from '../auth.js';
-import { ConquestRoom, ROOM_USER_HEADER } from '../conquest/ConquestRoom.js';
+import { ROOM_USER_HEADER } from '../conquest/ConquestRoom.js';
 import { ROOM_CODE_LENGTH, ROOM_LIMITS, isRoomCode, newRoomCode } from '../conquest/limits.js';
 import { listPublicRooms, roomListing } from '../conquest/listing.js';
 import { advanceOnDeadline, applyRoomCommand } from '../conquest/room.js';
@@ -16,6 +16,7 @@ import { errorResponse } from '../http.js';
 import { conquestRooms } from '../routes/conquestRooms.js';
 import { publicName } from '../username.js';
 import { createTestDb } from './d1.js';
+import { fakeRoomObject } from './fakeRoomObject.js';
 
 const WEB_URL = 'https://game.test';
 const CODE = 'ABCDEFGHJK';
@@ -674,71 +675,6 @@ describe('the historical president in a room', () => {
   });
 });
 
-class FakeSocket {
-  sent: unknown[] = [];
-  readyState = 1;
-  closed: { code: number; reason: string } | null = null;
-  private attachment: unknown = null;
-  send(message: string) {
-    this.sent.push(JSON.parse(message));
-  }
-  close(code: number, reason: string) {
-    this.readyState = 3;
-    this.closed = { code, reason };
-  }
-  serializeAttachment(value: unknown) {
-    this.attachment = structuredClone(value);
-  }
-  deserializeAttachment() {
-    return this.attachment;
-  }
-  lastRoom(): RoomView {
-    const last = [...this.sent].reverse().find((message) => (message as { type: string }).type === 'room');
-    return (last as { room: RoomView }).room;
-  }
-}
-
-function fakeRoomObject(env = {} as Env) {
-  const store = new Map<string, unknown>();
-  const sockets: { ws: FakeSocket; tags: string[] }[] = [];
-  let alarm: number | null = null;
-  const state = {
-    storage: {
-      get: async (key: string) => structuredClone(store.get(key)),
-      put: async (key: string, value: unknown) => void store.set(key, structuredClone(value)),
-      delete: async (key: string) => store.delete(key),
-      deleteAll: async () => store.clear(),
-      setAlarm: async (time: number) => void (alarm = time),
-      deleteAlarm: async () => void (alarm = null),
-    },
-    acceptWebSocket: (ws: FakeSocket, tags: string[]) => sockets.push({ ws, tags }),
-    getWebSockets: (tag?: string) =>
-      sockets
-        .filter((entry) => entry.ws.readyState !== 3 && (!tag || entry.tags.includes(tag)))
-        .map((entry) => entry.ws),
-    setWebSocketAutoResponse: () => {},
-  };
-  const room = new ConquestRoom(state as unknown as DurableObjectState, env);
-  const command = async (userId: string, command: RoomCommand) => {
-    const response = await room.fetch(
-      new Request('https://conquest-room/command', {
-        method: 'POST',
-        body: JSON.stringify({ userId, command }),
-      }),
-    );
-    return { status: response.status, body: (await response.json()) as RoomView & { error?: string } };
-  };
-  const attach = (userId: string) => {
-    const ws = new FakeSocket();
-    ws.serializeAttachment({ userId, windowStart: Date.now(), count: 0 });
-    sockets.push({ ws, tags: [userId] });
-    return ws;
-  };
-  const message = (ws: FakeSocket, body: unknown) =>
-    room.webSocketMessage(ws as unknown as WebSocket, typeof body === 'string' ? body : JSON.stringify(body));
-  return { room, store, sockets, command, attach, message, alarm: () => alarm };
-}
-
 describe('ConquestRoom durable object', () => {
   beforeEach(() => {
     vi.stubGlobal('WebSocketRequestResponsePair', class {});
@@ -884,6 +820,44 @@ describe('ConquestRoom durable object', () => {
   });
 });
 
+describe('removing a player', () => {
+  const removal = (seat: string) => ({ type: 'remove', seat }) as const;
+
+  it('frees the seat and its role, keeps the rest ready and shuts the door on that account', () => {
+    let room = run(lobbyOf('alice', 'bob', 'carol'), 'carol', { type: 'lobby', ready: true });
+    room = run(room, 'alice', { type: 'lobby', scenarioId: 'convertibilidad', president: 's2' });
+    room = run(room, 'carol', { type: 'lobby', ready: true });
+    room = run(room, 'alice', removal('s2'));
+    expect(room.members.map(({ userId, ready }) => [userId, ready])).toEqual([
+      ['alice', false],
+      ['carol', true],
+    ]);
+    expect(room.president).toBeNull();
+    for (const command of [{ type: 'join', name: 'Bob' }, { type: 'get' }, { type: 'leave' }] as const)
+      expectRoomError(() => run(room, 'bob', command), 'removed');
+    expect(run(room, 'dave', { type: 'join', name: 'Dave' }).members).toHaveLength(3);
+    const view = roomView(room, 'alice', new Set(), now);
+    expect(JSON.stringify(view)).not.toContain('bob');
+  });
+
+  it('is only for the host, about someone else, before the match', () => {
+    const room = lobbyOf('alice', 'bob', 'carol');
+    expectRoomError(() => run(room, 'bob', removal('s3')), 'not_host');
+    expectRoomError(() => run(room, 'mallory', removal('s2')), 'not_member');
+    expectRoomError(() => run(room, 'alice', removal('s1')), 'remove_self');
+    expectRoomError(() => run(room, 'alice', removal('s9')), 'player_gone');
+    const withBot = run(lobbyOf('alice', 'bob'), 'alice', { type: 'lobby', bots: 1 });
+    expectRoomError(() => run(withBot, 'alice', removal(withBot.members[2]!.seat)), 'player_gone');
+    const started = run(run(lobbyOf('alice', 'bob'), 'bob', { type: 'lobby', ready: true }), 'alice', {
+      type: 'start',
+    });
+    expectRoomError(() => run(started, 'alice', removal('s2')), 'game_started');
+    expect(parseRoomCommand('remove', { seat: 's2', userId: 'bob' })).toEqual(removal('s2'));
+    expect(parseRoomCommand('remove', { seat: 'bob' })).toBeNull();
+    expect(parseSocketCommand(JSON.stringify(removal('s2')))).toBeNull();
+  });
+});
+
 describe('public rooms', () => {
   const HOST_LISTING = {
     code: CODE,
@@ -948,6 +922,20 @@ describe('public rooms', () => {
     await command('alice', { type: 'lobby', bots: 1 });
     await command('alice', { type: 'start' });
     expect(await listed(db)).toEqual([]);
+  });
+
+  it('come back to the list, and close the socket, when the host removes someone', async () => {
+    const { command, db, attach } = await publicRoom();
+    await command('bob', { type: 'join', name: 'Bob' });
+    const socket = attach('bob');
+    expect(await listed(db)).toEqual([]);
+    await command('alice', { type: 'remove', seat: 's2' });
+    expect(socket.closed).toEqual({ code: 1000, reason: 'removed' });
+    expect(await listed(db)).toMatchObject([{ players: 1 }]);
+    expect(await command('bob', { type: 'join', name: 'Bob' })).toMatchObject({
+      status: 403,
+      body: { error: 'removed' },
+    });
   });
 
   it('leave the list when they turn private, empty or lose their host, and come back with it', async () => {

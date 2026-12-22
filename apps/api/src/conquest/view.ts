@@ -1,6 +1,7 @@
 import { presidencySummaries, redactMatchFor, seatPresidentialCard } from '@republica/game-engine';
 import type { ConquestRoomView } from '@republica/game-engine';
 import { roomOptions } from './options.js';
+import { rankingStatus } from './ranking.js';
 import { findMember } from './room.js';
 import type { RoomRecord } from './types.js';
 
@@ -52,6 +53,7 @@ export function roomView(
     decision: room.decisions?.[you] ?? null,
     vote: room.votes?.[you] ?? null,
     nations: match ? presidencySummaries(match) : {},
+    ranking: rankingStatus(room, userId),
     deadline: room.deadline,
     now,
   };

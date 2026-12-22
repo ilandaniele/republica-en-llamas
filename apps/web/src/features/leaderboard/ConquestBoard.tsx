@@ -13,7 +13,7 @@ function ConquestDetail({ entry }: { entry: ConquestLeaderboardEntry }) {
     entry.war_mode && t('leaderboard.conquest.war'),
   ].filter(Boolean);
   return (
-    <div className="mt-1 font-mono text-xs text-smoke-400">
+    <div>
       <div>
         {t('leaderboard.conquest.detail', {
           office: t(`conquest.office.${entry.best_office}`),

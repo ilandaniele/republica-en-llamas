@@ -42,6 +42,16 @@ export const CONQUEST_CLOUD_ES: Record<string, string> = {
   'leaderboard.mode': 'Modo de juego',
   'leaderboard.mode.classic': 'Clásico',
   'leaderboard.mode.conquest': 'Conquista',
+  'leaderboard.mode.online': 'Online',
+  'leaderboard.online.rules':
+    'Cuentan las partidas de Conquista online terminadas por al menos dos jugadores con cuenta. El mismo grupo suma hasta 3 por día.',
+  'leaderboard.online.empty':
+    'Todavía no hay partidas online en el ranking. Terminá una contra otra cuenta y estrenalo.',
+  'leaderboard.online.detail_one': '{{count}} partida · mejor puntaje: {{best}}',
+  'leaderboard.online.detail_other': '{{count}} partidas · mejor puntaje: {{best}}',
+  'leaderboard.online.wins_one': 'victoria',
+  'leaderboard.online.wins_other': 'victorias',
+  'leaderboard.retry': 'Reintentar',
   'leaderboard.conquest.start': 'Punto de partida',
   'leaderboard.conquest.civilian': 'Desde civil',
   'leaderboard.conquest.president': 'Desde la presidencia',
@@ -91,6 +101,16 @@ export const CONQUEST_CLOUD_EN: Record<string, string> = {
   'leaderboard.mode': 'Game mode',
   'leaderboard.mode.classic': 'Classic',
   'leaderboard.mode.conquest': 'Conquest',
+  'leaderboard.mode.online': 'Online',
+  'leaderboard.online.rules':
+    'Online Conquest matches finished by at least two signed-in players count. The same group can add up to 3 a day.',
+  'leaderboard.online.empty':
+    'No online matches in the ranking yet. Finish one against another account to open it.',
+  'leaderboard.online.detail_one': '{{count}} match · best score: {{best}}',
+  'leaderboard.online.detail_other': '{{count}} matches · best score: {{best}}',
+  'leaderboard.online.wins_one': 'win',
+  'leaderboard.online.wins_other': 'wins',
+  'leaderboard.retry': 'Try again',
   'leaderboard.conquest.start': 'Starting point',
   'leaderboard.conquest.civilian': 'From civilian',
   'leaderboard.conquest.president': 'From the presidency',
