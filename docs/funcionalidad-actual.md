@@ -1,6 +1,6 @@
 # República en Llamas — qué hace el juego hoy
 
-Documento para el dueño del juego, no para programadores. Describe lo que el juego hace **hoy (21 de diciembre de 2026)**, revisado contra el código y no solo contra `docs/CLAUDE-HANDOFF.md`. Cuando algo existe en el código pero no se ve o no funciona, se aclara. Las rutas entre comillas invertidas (`así`) indican dónde vive cada cosa, por si querés pasárselas a quien programe.
+Documento para el dueño del juego, no para programadores. Describe lo que el juego hace **hoy (22 de diciembre de 2026)**, revisado contra el código y no solo contra las notas de cada cambio. Cuando algo existe en el código pero no se ve o no funciona, se aclara. Las rutas entre comillas invertidas (`así`) indican dónde vive cada cosa, por si querés pasárselas a quien programe.
 
 ---
 
@@ -9,7 +9,7 @@ Documento para el dueño del juego, no para programadores. Describe lo que el ju
 República en Llamas es un juego de supervivencia política argentina. Se juega en el navegador (web) y tiene un prototipo de app para celular. Hay dos grandes familias de juego:
 
 - **Modo clásico (cartas):** sos presidente. Cada turno te llega una carta con un problema y elegís qué hacer. Tenés que sostener la economía, la paz social y la aprobación hasta las elecciones.
-- **Modo Conquista:** arrancás como un ciudadano común en una provincia y escalás cargos (concejal, intendente, diputado, gobernador, presidente) sobre un mapa de las 24 jurisdicciones. Puede volverse una guerra con tropas.
+- **Modo Conquista:** una vida política sobre un mapa de las 24 jurisdicciones. Podés arrancar como un civil con un oficio y escalar hasta la presidencia, o arrancar ya como un presidente histórico. El país tiene su economía, sus protestas y sus elecciones, y puede terminar en una guerra.
 
 Dentro de esas familias existen estas formas de jugar:
 
@@ -18,12 +18,14 @@ Dentro de esas familias existen estas formas de jugar:
 | Clásico | Inicio → elegir presidente | La partida de cartas como presidente, en 4 dificultades |
 | Desafío diario | Botón en el inicio | La misma partida clásica para todos ese día (misma semilla) |
 | Crisis Express | Opción paga | Partida clásica corta y cronometrada (45 s por turno) |
-| Escenarios históricos | Selector de escenario | 14 épocas reales (1975 a 2024), cada una con su arco y sus reglas |
+| Escenarios históricos | Inicio → Histórico | 14 épocas reales (1975 a 2024), cada una con su arco y sus reglas |
 | Modo carrera | Inicio → Carrera | Empezás como intendente, gobernador o ministro y subís hasta presidente; después se juega como el clásico |
-| Conquista (solo) | `/conquista` | Carrera política sobre el mapa, contra partidos manejados por la computadora |
-| Conquista online | `/conquista/online` | Lo mismo, entre 2 y 6 personas en una sala, con turnos simultáneos |
+| Práctica de debate | Botón en el inicio (`/debate`) | Un debate presidencial suelto, para practicar |
+| Conquista: Modo historia | `/conquista` | De civil a presidente, contra partidos manejados por la computadora |
+| Conquista: Modo leyenda | `/conquista` | Arrancás como el presidente de un escenario histórico |
+| Conquista online | `/conquista/online` | De 1 a 6 personas en una sala, con bots si querés, y turnos simultáneos |
 
-Además, el modo clásico tiene sistemas de **"país y mundo"**: diplomacia con 13 países, pandemia, guerra (Malvinas o un frente extranjero), inseguridad y malestar en 6 provincias. Todo esto vive en `packages/game-engine/src/world/` y en las cartas `events/world*.ts`.
+Además, el modo clásico tiene sistemas de **"país y mundo"**: diplomacia con 13 países, pandemia, guerra (Malvinas o un frente extranjero), inseguridad y malestar en 6 provincias. Todo esto vive en `packages/game-engine/src/world/`.
 
 ---
 
@@ -49,13 +51,13 @@ Además, el modo clásico tiene sistemas de **"país y mundo"**: diplomacia con 
 
 Hay **1.654 cartas** en total: 597 económicas, 487 políticas, 321 sociales, 215 internacionales y 34 de crisis. Las principales fuentes:
 
-- **Agendas por presidente** (`events/presidentExpansion.ts`): 1.200 cartas (12 agendas × 50 temas × 2 pasos). Cada presidente tiene unas 100–110 cartas propias que salen 4 veces más seguido.
-- **Historias de presidentes** (`events/presidentStories.ts`): 100.
-- Cartas argentinas (52), de crisis (31), escándalos (20), políticas, económicas, sociales e internacionales (unas 15–21 cada una), leyes (18), personajes (15), conspiraciones (15), carrera (15), vecinos (15), diplomacia (14), guerra (19), pandemia (9), seguridad (8), seguridad presidencial (7), salvavidas (6), Malvinas (4), guerra nuclear (3), debate (3), partidos (10).
-- **718 cartas dependen de una decisión anterior** (consecuencias en cadena).
+- **Agendas por presidente** (`packages/game-engine/src/events/presidentExpansion.ts`): 1.200 cartas (12 agendas × 50 temas × 2 pasos). Cada presidente tiene unas 100–110 cartas propias que salen 4 veces más seguido.
+- **Historias de presidentes** (`packages/game-engine/src/events/presidentStories.ts`): 100.
+- Cartas argentinas (52), de crisis (31), escándalos (20), políticas, económicas, sociales e internacionales (unas 15–21 cada una), leyes (18, más las 5 de las sesiones del Congreso, que van aparte), personajes (15), conspiraciones (15), carrera (15), vecinos (15), diplomacia (14), guerra (19), pandemia (9), seguridad (8), seguridad presidencial (7), salvavidas (6), Malvinas (4), guerra nuclear (3), debate (3), partidos (10).
+- **719 cartas dependen de una decisión anterior** (consecuencias en cadena).
 - **Personajes recurrentes** con cadenas de 3 cartas: Luis Caputo, Pablo Moyano, Cristina Pérez (periodista), Kristalina Georgieva y Axel Kicillof.
 - **Atentados contra el presidente:** 4 cartas de ataque y una de amenaza previa. Con seguridad 50 o más el atentado fracasa; por debajo de 12 (y solo si antes salió la amenaza) matan al presidente; en el medio, queda herido.
-- **Cartas de mundo:** 53 cartas que solo aparecen en ciertas condiciones (guerra activa, pandemia activa, falta de un acuerdo comercial, etc.).
+- **Cartas de mundo:** 54 cartas que solo aparecen en ciertas condiciones (guerra activa, pandemia activa, una provincia con malestar arriba de 45, etc.).
 
 ### 2.4 Indicadores
 
@@ -100,31 +102,32 @@ No existen indicadores separados de "dólar" ni de "pobreza": la economía se re
 
 ### 2.6 Congreso, debate y elecciones
 
-**Sesión del Congreso** (`congressSession.ts`, `features/game/congress/`), en cuatro fases:
+**Sesión del Congreso** (`packages/game-engine/src/congressSession.ts`, `apps/web/src/features/game/congress/`), en cuatro fases:
 
 1. **Negociación:** 3 puntos para gastar en llamar al bloque radical (+8 a 12 votos, −5 aprobación), ofrecer partidas presupuestarias (+10 a 15, +3 déficit), cadena nacional (+3 a 7, −8 credibilidad) o negociar con gobernadores (+6 a 10, −2 reservas, −3 aprobación). También podés firmar un **DNU** (pasa la ley al toque, pero −15 estabilidad y −12 credibilidad; no vale para leyes penales, tributarias ni electorales) o retirar el proyecto.
 2. **Votación:** banca por banca, con ausencias y abstenciones; un bloque puede retirarse para romper el quórum. Hay mayoría simple, absoluta o de dos tercios.
 3. **Indecisos:** si la diferencia es chica, 3 de 10 legisladores con nombre piden algo a cambio; aceptás, rechazás o lo dejás al azar.
 4. **Resultado:** si perdés podés llamar a una **consulta popular**. Las leyes de la oposición que se aprueban se pueden firmar o vetar.
 
-**Elecciones del mandato** (`gameLoop.ts`):
+**Elecciones del mandato** (`packages/game-engine/src/gameLoop.ts`):
 - Turnos 15–20: elecciones de medio término.
 - Turno 36: campaña. Turnos 37–39: **debate presidencial** en 3 rondas contra 3 rivales (defender, contraatacar, desafiar o proponer); ganarlo suma 60 puntos y perderlo resta 60.
 - Turno 40: resultado. Ganás si tenés aprobación mayor a 45 y mercados mayor a 35. Ganar termina la partida como **"Mandato cumplido"**.
 - Si perdés: −15 aprobación, −10 estabilidad y 8 turnos de "pato rengo" (−3 aprobación y −2 estabilidad por turno), y después la partida termina como derrota electoral.
-- **Noche electoral** (`electionNight.ts`): escrutinio animado en las 24 jurisdicciones, con 5 partidos y mapa por distrito. El ganador ya está decidido por la regla del turno 40; la animación es el "show".
+- **Noche electoral** (`packages/game-engine/src/electionNight.ts`): escrutinio animado en las 24 jurisdicciones, con 5 partidos y mapa por distrito. El ganador ya está decidido por la regla del turno 40; la animación es el "show".
 
 ### 2.7 Ayudas y color
 
-- **El Gordo Aníbal** (`anibal.ts`): un comentarista de radio que tira chistes según cómo va el país. Solo en castellano.
-- **Consejo del gabinete** (`cabinetAdvice.ts`): en las cartas normales, hasta 2 de los 5 personajes recomiendan una opción según sus intereses.
+- **El Gordo Aníbal** (`packages/game-engine/src/anibal.ts`): un comentarista de radio que tira chistes según cómo va el país. Solo en castellano.
+- **Consejo del gabinete** (`packages/game-engine/src/cabinetAdvice.ts`): en las cartas normales, hasta 2 de los 5 personajes recomiendan una opción según sus intereses.
 - **Tutorial** de 5 pasos.
+- **Práctica de debate** (`/debate`): se abre desde el inicio, con los presidentes que tenés disponibles y rivales nuevos cada vez.
 - **Diario de decisiones:** una línea por turno con los 2 efectos principales; marca el turno más dañino y las crisis.
 - Detalles: avisos en los turnos 10/20/30/40, un dólar flotando cuando la inflación pasa 50, una multitud con antorchas con aprobación 0 y papelitos cuando se aprueba una ley.
 
 ### 2.8 Crisis
 
-Hay 5 crisis (`crises.ts`): deuda, espiral hiperinflacionaria, estallido social, rebelión legislativa y juicio político. Cada una se dispara por un indicador, tiene una cuenta regresiva de 3 a 5 turnos, su alerta y su pantalla, y trae sus cartas propias. Hoy **solo el juicio político termina la partida** si no se resuelve.
+Hay 5 crisis (`packages/game-engine/src/crises.ts`): deuda, espiral hiperinflacionaria, estallido social, rebelión legislativa y juicio político. Cada una se dispara por un indicador, tiene una cuenta regresiva de 3 a 5 turnos, su alerta y su pantalla, y trae sus cartas propias. Hoy **solo el juicio político termina la partida** si no se resuelve.
 
 ### 2.9 Finales
 
@@ -137,12 +140,14 @@ Hay 5 crisis (`crises.ts`): deuda, espiral hiperinflacionaria, estallido social,
 | Default / quiebra | Reservas en 0 y mercados debajo de 10 |
 | Juicio político | La crisis de juicio político dura 3 turnos |
 | Asesinato | Atentado fatal |
-| Derrota electoral | Después de los 8 turnos de pato rengo |
+| Derrota militar | Seguir la escalada en la cadena de cartas de Malvinas |
+| Aniquilación nuclear | Desafiar el ultimátum nuclear durante una guerra |
+| Derrota electoral | Al terminar el período de pato rengo (como mucho, turno 47) |
 | Mandato cumplido (ganar) | Ganar la elección del turno 40 (o pasar el turno 15 en Crisis Express) |
 
 ### 2.10 Puntaje y pantalla final
 
-- **Puntaje** (`scoring.ts`): turno × 100, más aprobación × 2, estabilidad × 1,5 y mercados × 1,5, más 50 por ley aprobada, menos 75 por decreto, menos inflación × 10, menos déficit × 5, más o menos el bono del debate. Crisis Express lo duplica.
+- **Puntaje** (`packages/game-engine/src/scoring.ts`): turno × 100, más aprobación × 2, estabilidad × 1,5 y mercados × 1,5, más 50 por ley aprobada, menos 75 por decreto, menos inflación × 10, menos déficit × 5, más o menos el bono del debate. Crisis Express lo duplica.
 - **Tapa de diario** con titular según el final y un repaso de las 3 decisiones que más pesaron.
 - **Informe final:** dificultad, indicadores, resultado del debate, mejor momento, el "error fatal" y una línea de "Si hubieras…" para 27 cartas puntuales.
 - **Medallas de la partida:** Superviviente, Economista, Popular, Crisis Express y Resistencia.
@@ -151,45 +156,45 @@ Hay 5 crisis (`crises.ts`): deuda, espiral hiperinflacionaria, estallido social,
 
 ### 2.11 Presidentes
 
-Hay **12 presidentes** (`presidents.ts`):
+Hay **12 presidentes** (`packages/game-engine/src/presidents.ts`):
 - **Gratis:** Milei, Massa y Kicillof.
-- **Con el Pack Presidentes o Acceso Total:** Bullrich, Bregman, Schiaretti, Larreta, Néstor Kirchner, Cristina Kirchner, Macri, del Caño y Grabois.
+- **Con Acceso Total:** Bullrich, Bregman, Schiaretti, Larreta, Néstor Kirchner, Cristina Kirchner, Macri, del Caño y Grabois.
 - Seis tienen bonos y castigos iniciales (por ejemplo, Milei +15 mercados y −10 aprobación; Massa al revés). Todos tienen su agenda de cartas propias.
 
 ### 2.12 Escenarios históricos
 
-Hay **14 escenarios** (`constants.ts`). En la web siempre arrancan en dificultad Difícil. Cada uno tiene indicadores iniciales propios, un arco de 3 fases, una regla por turno (por ejemplo, la hiperinflación suma 2 % por turno) y 2 shocks de arranque (`scenarioShocks.ts`). Malvinas arranca con guerra y La Cuarentena con pandemia.
+Hay **14 escenarios** (`packages/game-engine/src/constants.ts`). En la web siempre arrancan en dificultad Difícil. Se desbloquean con **Acceso Total**, lo único que hoy vende la tienda. Cada uno tiene indicadores iniciales propios, un arco de 3 fases, una regla por turno (por ejemplo, la hiperinflación suma 2 % por turno) y 2 shocks de arranque (`packages/game-engine/src/scenarioShocks.ts`). Malvinas arranca con guerra y La Cuarentena con pandemia.
 
-| Escenario | Años | Se desbloquea con |
-|---|---|---|
-| El Rodrigazo | 1975 | Escenarios Históricos |
-| Malvinas | 1982 | Escenarios Históricos |
-| La Primavera Democrática | 1983–1987 | Escenarios Históricos |
-| La Hiperinflación | 1989 | Escenarios Históricos |
-| La Convertibilidad | 1991–2001 | Escenarios Históricos |
-| El Corralito | 2001 | Escenarios Históricos |
-| El Viento de Cola | 2003–2007 | Escenarios Históricos |
-| La Guerra del Campo | 2008 | Escenarios Históricos |
-| El Cepo | 2011–2015 | Escenarios Históricos |
-| La Corrida Cambiaria | 2018–2019 | Escenarios Históricos |
-| La Cuarentena | 2020–2021 | Escenarios Históricos |
-| Guerra en Ucrania | 2022 | Solo Acceso Total |
-| La Motosierra | 2023–2027 | Solo Acceso Total |
-| Conflicto Irán 2024 | 2024 | Solo Acceso Total |
+| Escenario | Años |
+|---|---|
+| El Rodrigazo | 1975 |
+| Malvinas | 1982 |
+| La Primavera Democrática | 1983–1987 |
+| La Hiperinflación | 1989 |
+| La Convertibilidad | 1991–2001 |
+| El Corralito | 2001 |
+| El Viento de Cola | 2003–2007 |
+| La Guerra del Campo | 2008 |
+| El Cepo | 2011–2015 |
+| La Corrida Cambiaria | 2018–2019 |
+| La Cuarentena | 2020–2021 |
+| Guerra en Ucrania | 2022 |
+| La Motosierra | 2023–2027 |
+| Conflicto Irán 2024 | 2024 |
 
 Hay 14 **logros por escenario** (bloqueado, jugado o ganado, con mejor puntaje), que se ven en el Historial.
 
 ### 2.13 Desafío diario y Crisis Express
 
-- **Desafío diario** (`dailyChallenge.ts`): todos reciben la misma semilla según la fecha (UTC), en Normal, sin escenario, sin Crisis Express y sin carrera. Elegís presidente. Tiene su propio filtro en el ranking ("Desafío de hoy"), que guarda solo la mejor partida de cada jugador.
+- **Desafío diario** (`packages/game-engine/src/dailyChallenge.ts`): todos reciben la misma semilla según la fecha (UTC), en Normal, sin escenario, sin Crisis Express y sin carrera. Elegís presidente. Tiene su propio filtro en el ranking ("Desafío de hoy"), que guarda solo la mejor partida de cada jugador.
 - **Crisis Express:** 45 segundos por turno (90 con la opción de tiempo extendido), efectos × 1,5, puntaje × 2, termina a los 15 turnos.
-- **Límite diario de partidas guardadas** (`apps/api/src/tickets.ts`): 3 cada 24 horas para cuentas gratis y 30 con Acceso Total. Al llegar al límite aparece el cartel "Límite diario alcanzado" ofreciendo Acceso Total.
+- **Límite diario de partidas guardadas** (`apps/api/src/tickets.ts`): 3 cada 24 horas para cuentas gratis y 30 con Acceso Total. Al llegar al límite aparece el cartel "Límite diario alcanzado", que a las cuentas gratis les ofrece Acceso Total.
 
 ---
 
 ## 3. Modo carrera (del clásico)
 
-Vive en `career.ts`, `careerContent.ts` y `features/home/CareerSetup.tsx`.
+Vive en `packages/game-engine/src/career.ts`, `packages/game-engine/src/careerContent.ts` y `apps/web/src/features/home/CareerSetup.tsx`.
 
 - **Arranque:** elegís empezar como **intendente, gobernador o ministro nacional**. Se guarda solo en el dispositivo, no entra en el ranking y no se combina con Crisis Express ni escenarios.
 - **Indicadores propios:** Gestión, Alianzas, Presupuesto, Integridad y Apoyo público.
@@ -203,37 +208,35 @@ Vive en `career.ts`, `careerContent.ts` y `features/home/CareerSetup.tsx`.
 
 ## 4. Conquista (un jugador)
 
-Es un juego aparte, sobre el mapa de las **24 jurisdicciones**. El motor está en `packages/game-engine/src/conquest/` y la pantalla en `apps/web/src/features/conquest/`. Es gratis (solo los escenarios históricos se pagan) y **se guarda en el dispositivo, fuera del ranking**.
+Es un juego aparte, sobre el mapa de las **24 jurisdicciones**. El motor está en `packages/game-engine/src/conquest/` y la pantalla en `apps/web/src/features/conquest/`. Es gratis; solo los escenarios históricos se pagan.
 
 ### 4.1 Cómo se arranca
 
-La pantalla de inicio (`ConquestSetup.tsx`, `ScenarioPicker.tsx`) pide:
+La pantalla de inicio (`apps/web/src/features/conquest/ConquestSetup.tsx`) primero pregunta **cómo querés empezar**:
 
-- **Punto de partida:** "Carrera libre — hoy" (el mapa actual, con gobernadores y partidos ficticios pero plausibles) o uno de los **14 escenarios históricos**, que se desbloquean igual que en el modo clásico.
-- **Empezar como** (solo con escenario):
-  - **Civil:** arrancás de cero en tu provincia, con el mapa de esa época.
-  - **Presidente:** sos el presidente de la época (por ejemplo, Isabel Perón en 1975, Galtieri en 1982, Alfonsín en 1983 y 1989, Menem, De la Rúa, Néstor y Cristina Kirchner, Macri, Alberto Fernández o Milei). Ya gobernás desde la Capital con su partido y sus aliados, con 60 de fondos, 90 de renombre y 70 de seguridad. Tenés que ganar la reelección.
-- **Tu nombre** y **provincia de origen** (solo como civil).
-- **"Empezar en guerra":** si lo marcás, el país arranca en guerra. Si no, arranca en paz y **la guerra estalla sola** si el país se desmadra: 5 o más provincias con malestar de 45 o más, o la Capital con malestar de 55 o más.
+- **Modo historia:** sos un civil sin cargo ni fama. Ponés tu nombre y tu provincia de origen, y elegís una época: "Carrera libre — hoy" (el mapa actual, con partidos y gobernadores ficticios pero plausibles) o uno de los 14 escenarios históricos.
+- **Modo leyenda:** sos el presidente de una época (Isabel Perón en 1975, Galtieri en 1982, Alfonsín en 1983 y 1989, Menem, De la Rúa, Néstor y Cristina Kirchner, Macri, Alberto Fernández o Milei). Ya gobernás desde la Capital, con su partido y sus aliados, y tenés que ganar la reelección. Se abre cuando tenés algún escenario histórico desbloqueado.
 
-Datos de arranque como civil: 40 de fondos, 0 de renombre, 50 de seguridad, sin partido.
+Además hay una casilla **"Empezar en guerra"**. Si no la marcás, el país arranca en paz y la guerra puede estallar sola (ver 4.9).
 
-**Escenarios en Conquista** (`conquest/scenarios.ts`): cada época trae el voto nacional aproximado de cada partido (los que todavía no existían arrancan en 0), el gobernador de cada provincia, un malestar extra según lo caliente que estaba el país y cartas que salen más seguido (por ejemplo, en 2001 muchas más protestas y rebeliones; en 1982 muchas más incursiones). En 1982 la "Junta Militar" ocupa el lugar de un partido y no te podés afiliar a ella. Los números son aproximados y ajustados para que la reelección sea pareja, no son datos electorales reales. Con escenario, el HUD muestra el año (cada turno es medio año).
+| Arranque | Fondos | Renombre | Seguridad | Partido |
+|---|---|---|---|---|
+| Civil (Modo historia) | 40 | 0 | 50 | Ninguno |
+| Presidente (Modo leyenda) | 60 | 90 | 70 | El de la época |
+
+**Escenarios** (`packages/game-engine/src/conquest/scenarios.ts`): cada época trae el voto aproximado de cada partido, el gobernador de cada provincia, un malestar propio y cartas que salen más seguido. En 1982 la "Junta Militar" ocupa el lugar de un partido y no te podés afiliar a ella. Los números están ajustados para que la partida sea jugable: no son datos electorales reales. Con escenario, la pantalla muestra el año y cada turno es medio año.
 
 ### 4.2 Turnos
 
-- La partida dura **40 turnos**. Hay **elecciones cada 4 turnos**.
-- Cada turno tenés **2 acciones**.
-- Cada turno sale también **una carta de conquista** que tenés que responder (no gasta acciones).
-- Si sos presidente, además te llega **una carta del modo clásico** (ver 4.8).
-- No podés cerrar el turno hasta responder las cartas pendientes.
-- Al cerrar el turno pasa todo esto: se cobra el sueldo del cargo, se desgasta tu partido, el malestar y el apoyo de cada provincia se mueven un poco al azar, actúan las fuerzas rebeldes y extranjeras (en guerra), hay elecciones si toca y sale la carta siguiente.
+- La partida dura **40 turnos**, con **elecciones cada 4** y **2 acciones por turno**.
+- Cada turno sale **una carta de conquista** que hay que responder. No gasta acción. Si sos presidente, además te llega una carta del modo clásico (ver 4.8).
+- Al cerrar el turno se cobran sueldos y ganancias, se mueve la economía, cambian el malestar y los apoyos, actúan las fuerzas hostiles si hay guerra, se vota si toca y sale la carta siguiente.
 
-### 4.3 Cargos y escalera de renombre
+### 4.3 Cargos y acciones básicas
 
-Se sube de a un escalón. Para **candidatearte** al siguiente cargo necesitás tener partido y este renombre mínimo:
+Se sube de a un escalón. Para **candidatearte** necesitás partido y este renombre:
 
-| Cargo | Renombre para postularte | Puntos por turno | Sueldo por turno | Desgaste de seguridad por turno |
+| Cargo | Renombre para postularte | Puntos por turno | Sueldo por turno | Seguridad que perdés por turno |
 |---|---|---|---|---|
 | Civil | — | 0 | 0 | 0 |
 | Concejal | 5 | 1 | +2 fondos | 0 |
@@ -242,134 +245,198 @@ Se sube de a un escalón. Para **candidatearte** al siguiente cargo necesitás t
 | Gobernador | 45 | 5 | +8 fondos | −2 |
 | Presidente | 60 | 10 | +10 fondos | −3 |
 
-- Con cualquier cargo también ganás +1 de renombre por turno.
-- **Gobernar desgasta:** tu partido pierde 1 punto de apoyo por turno en tu provincia (en todo el país si sos presidente).
-- Los cargos de concejal, intendente, diputado y gobernador se juegan en **tu provincia**. La presidencia, en todo el país.
-- Las acciones locales (militar, hacer campaña) solo se pueden hacer en tu provincia y sus vecinas; siendo presidente o candidato a presidente, en cualquier provincia.
+- Con cualquier cargo ganás +1 de renombre por turno, pero **gobernar desgasta**: tu partido pierde 1 punto de apoyo por turno en tu provincia, o en todo el país si sos presidente.
+- Las acciones locales se hacen en tu provincia y sus vecinas. Si sos presidente o candidato a presidente, en todo el país.
+- Los ingresos se achican cuando la inflación está alta (ver 4.5).
 
-### 4.4 Acciones y costos
+| Acción | Costo | Qué hace |
+|---|---|---|
+| Afiliarte | Gratis | Entrás a uno de los 6 partidos establecidos. +3 renombre. No hay acción para irte |
+| Fundar partido | 30 fondos | Partido propio, con nombre y uno de 5 colores. +2 renombre y +6 de apoyo en tu provincia |
+| Militar | Gratis | +2 a 4 de apoyo (menos si ya tenés mucho) y +2 renombre |
+| Hacer campaña | 10 fondos | Con candidatura: +4 a 7 de apoyo y +3 renombre |
+| Recaudar fondos | Gratis | 8 fondos, más 3 por escalón de cargo, más 0 a 4 al azar |
+| Candidatearte | Gratis | Te postulás al cargo siguiente |
+| Contratar custodia | 20 fondos | +25 de seguridad |
 
-| Acción | Costo | Qué hace | Requisito |
+Las acciones de tu oficio, del partido, del gobierno y de las tropas están en las secciones que siguen.
+
+### 4.4 Oficios y vida del personaje
+
+Hay **12 oficios** en 4 grupos (`packages/game-engine/src/conquest/trades.ts`). Trabajar gasta una acción, paga y puede subirte de **rango**, de 0 a 5. También podés no tener ninguno y vivir de la política.
+
+| Grupo | Oficio | Cada jornada de trabajo | Chance de ascenso | Lo que lo hace distinto |
+|---|---|---|---|---|
+| Barrio | Laburante | +8 fondos, +1 renombre | No asciende | Sueldo seguro, sin riesgos |
+| Barrio | Médico | +7 fondos, +1 renombre | 40 % | **Abrir una salita:** baja el malestar, y una parte baja para siempre. En guerra es un hospital de campaña gratis |
+| Barrio | Docente | +5 fondos, +1 renombre | 50 % | **Centro de estudiantes:** suma apoyo a tu partido cada turno, aunque cambies de oficio |
+| Fuerzas | Militar | +2 fondos, +1 renombre | 50 % | Con rango 2 manda al Ejército en su provincia y hace ayuda social en paz |
+| Fuerzas | Policía | +2 fondos, +2 renombre | 50 % | Con rango 2 manda a la Policía, trata las protestas y hace operativos de prevención |
+| Fuerzas | Espía | El primer turno paga el curso de la SIDE (−15); después, +4 fondos | 40 % | **Espiar al gobernador:** le saca 3 de apoyo y te suma 5 de calor |
+| Fama | Periodista | +5 fondos, +2 renombre, −2 seguridad | 40 % | **Publicar una investigación:** hunde al gobernador y te da 3 de renombre, pero perdés 8 de seguridad |
+| Fama | Deportista | +6 fondos, +5 renombre | 60 % | **Partido a beneficio** cada 4 turnos. A los 10 turnos la fama empieza a apagarse |
+| Fama | Influencer | +9 fondos, +3 renombre | 50 % | **Salir en vivo:** explota (+6 renombre) o te cancelan (−8). Pierde 1 de renombre por turno |
+| Plata | Empresario | −20 fondos, +1 rango seguro | — | Gana 4 fondos por rango cada turno. Puede **invertir** (25 fondos: −8 malestar, +2 apoyo) |
+| Plata | Sindicalista | +4 fondos, +2 renombre | 50 % | **Llamar al paro:** cada turno que aguanta sube el malestar y mejora lo que cobrás al levantarlo, pero se puede quebrar |
+| Plata | Delincuente | +18 fondos, +2 renombre, +15 de calor | 40 % | Plata rápida. El golpe puede salir mal: más chance cuanto más calor |
+
+- Las acciones especiales piden **rango 1**, salvo donde dice otra cosa. Laburante y delincuente no tienen una acción aparte en el mapa.
+- **Cambiar de oficio:** el primero es gratis. Después cuesta 10 fondos y 2 de renombre por rango, y hay que esperar 5 turnos. Algunos oficios se ayudan (por ejemplo, de docente a periodista) y arrancás con rango 1. Si volvés a uno viejo, empezás con la mitad de tu mejor rango.
+- **Calor policial:** baja 3 por turno. Desde 60 puede caerte la carta de arresto: pagás un abogado o cumplís condena. Con **antecedentes** ya no podés ser militar, policía ni espía.
+- **Empresario grande (rango 3 o más):** puede **inyectar capital** (baja la inflación y el dólar) o **fugar capitales** (cobra, pero suben la inflación, el dólar y el desempleo de todos).
+- **Tu vida:** un panel plegable guarda los oficios, los rangos y los cargos que tuviste. Al terminar la partida se muestra como **biografía**.
+
+### 4.5 Economía del país
+
+La economía existe para todos, no solo para el presidente (`packages/game-engine/src/conquest/economy.ts`). Una franja en pantalla muestra **inflación, presión del dólar, desempleo y cuánto rinde tu plata**.
+
+- Arranca con los números de la época y se mueve sola cada turno. El malestar y la guerra la empeoran.
+- Con inflación arriba de 40 tus ingresos rinden menos, hasta un piso de 60 %.
+- Cada turno hay 6 % de chance de **corrida cambiaria** (+18 de dólar, +10 de inflación) y 6 % de que **entren dólares** (−12 y −5). Con un jugador en la presidencia no salen estos golpes al azar.
+- Si la economía se vuelve incontrolable, sube el malestar de todas las provincias y la guerra queda más cerca.
+
+**Medidas del presidente** (`packages/game-engine/src/conquest/measures.ts`). Cada una usa una acción. Alivia ahora y **la cuenta llega 3 turnos después**. No se puede repetir la misma hasta 4 turnos más tarde.
+
+| Medida | Ahora | Después |
+|---|---|---|
+| Subir la tasa | −6 inflación, −8 dólar, +1 desempleo, −2 aprobación | +1,2 desempleo, +1 malestar |
+| Bajar la tasa | −1,5 desempleo, +2 aprobación, +6 dólar | +8 inflación, +3 dólar |
+| Emitir pesos | −8 déficit, +3 aprobación, −4 malestar | +18 inflación, +10 dólar, +3 malestar |
+| Poner el cepo | −18 dólar, +8 reservas, −5 mercados | Cada turno: −1 mercados, +0,3 desempleo. Levantarlo pega de golpe: +15 dólar, +5 inflación |
+| Subsidiar tarifas | −3 inflación, +3 aprobación, −5 malestar, +7 déficit | +6 inflación, +4 déficit, +2 malestar |
+| Lanzar obra pública | −2 desempleo, +2 aprobación, −2 malestar, +9 déficit | +3 inflación, +0,8 desempleo |
+
+Subsidios y obra pública no se pueden lanzar con el déficit en 80 o más. **No hay una medida para subir o bajar impuestos** en Conquista: los impuestos solo aparecen en cartas del modo clásico.
+
+### 4.6 Partidos, campaña y elecciones
+
+**Los partidos**
+
+- Hay **seis partidos establecidos:** Libertarios, PJ, UCR, PRO, Izquierda y Provinciales. Cada uno lleva **candidatos ficticios con nombre** y **siempre hay alguien gobernando el país** (en los escenarios, al principio, el presidente de la época), con un programa que mueve la economía. Por ejemplo, un gobierno del PJ suma 1,2 de inflación por turno y baja 0,3 el desempleo.
+- Cada mandato le cuesta 2,5 puntos al partido que gobierna, por el resto de la partida. Además hay un humor del país que cambia de elección en elección (±6).
+- **Si te afiliás**, el voto del partido te sigue de a poco: lo tenés entero recién con 30 de renombre por encima del mínimo del cargo.
+- **Si fundás el tuyo**, todo el voto es tuyo y cada turno en un cargo suma 50 % más de puntos (redondeado para abajo).
+
+**Manejar tu propio partido** (solo si lo fundaste)
+
+- **Línea política:** moderada, popular, liberal o federal. Cada una suma en unas regiones y resta en otras. Se puede cambiar cada 4 turnos; abandonar una línea que no sea la moderada cuesta 5 de renombre.
+- **Internas:** cada 8 turnos te desafían. Podés competir o repartir lugares en las listas (15 fondos y 2 de apoyo). Si perdés, otro conduce el partido, y pedir la revancha cuesta 15 fondos.
+- **Candidatos a gobernador:** hasta 3 en otras provincias, a 12 fondos cada uno y con al menos 8 % de apoyo ahí. Cada gobernación ganada aporta 2 fondos por turno.
+- **Emblema:** 6 dibujos o una imagen tuya (PNG, JPG o WebP de hasta 8 MB). La imagen queda **solo en ese dispositivo**.
+
+**Alianzas:** hasta 2, y cada aliado aporta la mitad de su voto. Hay dos tratos: **programa común** (20 fondos una sola vez, se rompe si cambiás de línea o votás en contra) y **plata por turno** (10 fondos de entrada y 3 por turno). Después de una derrota, cada aliado tiene 35 % de chance de irse. Romper vos cuesta 3 de renombre. Para presidente, un aliado más grande que tu partido lleva su propio candidato.
+
+**Campaña:** en los últimos 2 turnos antes de votar aparece una **encuesta** que puede errar unos 3 puntos. Si estás en carrera podés hacer **actos** (8 fondos: +2 apoyo, +2 renombre y +1 a 3 de envión) y **pautar publicidad** (18 fondos: +4 de envión). El envión tiene tope de ±6 puntos. Los candidatos y el presidente reciben además una **carta de debate** el turno en que se vota.
+
+**El día de la elección**
+
+- **Votás vos:** elegís la boleta de un candidato a presidente o votás en blanco. Tu voto arrastra más puntos cuanto más renombre y más gente tenés. Al turno siguiente una carta te lo cobra o te lo agradece. Si votás contra los tuyos, se filtra.
+- Si estás candidateado, se juega el cargo nuevo. Si no, la **reelección** del que tenés. **Si perdés por un cargo más alto, también perdés el actual.**
+- Concejal y diputado son por proporción: alcanza con 10 % y 18 %. Intendente, gobernador y presidente se ganan superando al rival más fuerte.
+- Hay sorpresa: tu resultado se mueve hasta ±6 puntos (±10 para presidente) y el rival suma de 2 a 6 de empujón final. La pantalla muestra una proyección antes.
+- Después, cada provincia pasa a manos del partido que lidera ahí.
+
+### 4.7 Malestar y protestas
+
+El malestar de cada provincia sube por una escalera: **calma**, **protesta** (desde 35), **piquetes y disturbios** (desde 45) y **revuelta** (desde 60).
+
+Con gente en la calle pueden actuar el presidente (en todo el país), el gobernador (en su provincia) y los militares o policías con rango 2 (en su provincia; con rango 4, también en las vecinas):
+
+| Respuesta | Malestar | Costo político | Riesgo base de que salga mal |
 |---|---|---|---|
-| Afiliarte | Gratis | Entrás a uno de los 6 partidos establecidos. +3 renombre | No tener partido |
-| Fundar partido | 30 fondos | Tu propio partido (nombre de hasta 24 letras, 5 colores). +2 renombre, +6 de apoyo en tu provincia | No tener partido |
-| Militar aquí | Gratis | +2 a 4 de apoyo a tu partido en esa provincia (rinde menos cuanto más apoyo ya tenés). +2 renombre | Tener partido |
-| Hacer campaña aquí | 10 fondos | +4 a 7 de apoyo en esa provincia. +3 renombre | Estar candidateado |
-| Recaudar fondos | Gratis | +8 fondos, más 3 por cada escalón de cargo, más 0 a 4 al azar | — |
-| Armar alianza | 20 fondos | Sumás un partido aliado (máximo 2). En la elección, cada aliado te aporta la mitad de su voto | Tener partido |
-| Candidatearte | Gratis | Te postulás al cargo siguiente; se define en la próxima elección | Partido y renombre suficiente |
-| Contratar custodia | 20 fondos | +25 de seguridad | — |
-| Entrenar tropas | 10 fondos | +3 tropas en una provincia que comandás | Solo en guerra |
-| Desarrollar medicamentos e insumos | 15 fondos | +20 de insumos (máximo 100) y −5 de malestar en las provincias que comandás | Solo en guerra |
-| Mover tropas | Gratis | Mover tropas a una provincia vecina; si es enemiga, hay batalla | Solo en guerra |
-| Declarar guerra civil | Gratis | Ver 4.9 | Solo en guerra |
+| Negociar | −10 | 12 fondos; suma 1 de renombre y 1 de apoyo | No tiene |
+| Reprimir con la Policía | −20 | −3 renombre, −3 apoyo | 35 % |
+| Reprimir con Gendarmería | −22 | −4 renombre, −4 apoyo | 40 % |
+| Reprimir con el Ejército | −28 | −7 renombre, −7 apoyo | 50 % |
 
-### 4.5 Partidos
+- El riesgo baja con tu rango y con más policías en la provincia. Si sale mal: +12 malestar, −6 renombre y −6 apoyo. El presidente, además, pierde aprobación cada vez que reprime.
+- **Estado de sitio** (solo el presidente, con al menos una provincia en disturbios): baja 8 el malestar de entrada y 3 por turno, pero cuesta apoyo, aprobación y mercados cada turno que sigue.
 
-- **Seis partidos establecidos** manejados por la computadora: Libertarios, PJ, UCR, PRO, Izquierda y Provinciales, cada uno con su color y con provincias "bastión" ficticias.
-- **Afiliarte a un partido grande:** al principio no arrastrás todo su voto. Tu parte del voto del partido crece con tu renombre y recién es completa cuando tenés unos 30 puntos de renombre por encima del mínimo del cargo.
-- **Fundar tu partido:** arrancás con muy poco apoyo, pero el voto es todo tuyo desde el primer día y **ganás 50 % más de puntos** por cada turno en un cargo.
+### 4.8 Presidencia
 
-### 4.6 Elecciones
+Al llegar a presidente se abre un **gobierno del modo clásico** dentro de la Conquista (`packages/game-engine/src/conquest/presidency.ts`), en dificultad Normal.
 
-- Cada 4 turnos. Si estás candidateado, se elige el cargo nuevo. Si no, se vota la **reelección** de tu cargo actual.
-- **Si perdés la candidatura a un cargo más alto, también perdés el que tenías** y volvés a ser civil.
-- Concejal y diputado son por proporción: alcanza con sacar 10 % (concejal) o 18 % (diputado). Intendente, gobernador y presidente son por mayoría: tenés que superar al partido rival más fuerte.
-- Para presidente cuenta el voto de todas las provincias que siguen bajo control del Estado, ponderado por su tamaño.
-- El día de la elección hay sorpresa: tu resultado se mueve hasta ±6 puntos (±10 en la presidencial) y el rival suma de 2 a 6 de "empujón final". Antes de votar, la pantalla muestra una proyección.
-- Después de cada elección, cada provincia pasa a ser gobernada por el partido que lidera allí (o por vos, si ganaste la gobernación).
+- Cada turno llega **una carta clásica** que hay que responder. No gasta acción.
+- Una tira muestra aprobación, paz social, mercados, reservas y bancas propias. La inflación está en la franja de economía.
+- Las **leyes** no tienen la sesión completa: solo podés **mandarlas al Congreso** o **retirarlas**.
+- **La aprobación mueve el mapa:** cada 12 puntos por encima o por debajo de 50 son ±1 de apoyo por turno en todo el país, hasta ±3. Con 55 o más sumás **+4 puntos** por turno.
+- Tenés las medidas económicas (4.5), el estado de sitio (4.7) y el mando del Ejército y la Gendarmería (4.9).
+- **Si el gobierno colapsa** te sacan: volvés a civil, tu partido pierde 6 de apoyo en todo el país y vos 10 de renombre. Si te asesinan en el gobierno clásico, termina la partida.
 
-### 4.7 Cartas de conquista
+### 4.9 Fuerzas, órdenes y guerra
 
-Hay **20 cartas** (`conquest/events.ts`). Las 8 "de base" salen mucho siendo civil y casi nada siendo presidente. Algunas tienen un efecto **al salir**, antes de que elijas. No podés elegir una opción que no te alcanza para pagar.
+**Cómo se llega a la guerra** (`packages/game-engine/src/conquest/collapse.ts`)
 
-**Cartas de base (barrio y militancia)**
+- El país entra en **crisis** con 5 provincias en 45 o más de malestar (4 si la economía está fuera de control) o con la Capital en 55 o más.
+- Desde ahí corre una **cuenta de 5 turnos** con avisos: protestas, disturbios y pedido de estado de sitio. Cada turno en calma la hace retroceder un paso. Si la crisis sigue después del quinto, estalla la guerra.
+- También empieza si marcaste "Empezar en guerra" o si lanzás un levantamiento (4.10).
+
+**Tipos de fuerza**
+
+| Fuerza | En la guerra | Quién la manda |
+|---|---|---|
+| Ejército | La mejor: +1 en batalla | El presidente en todo el país; los militares con rango |
+| Gendarmería | Normal; +1 en provincias de frontera | El presidente en todo el país |
+| Policía | Floja: −1 | El gobernador en su provincia; los policías con rango. El presidente no |
+| Rebeldes | Normal; más fuertes al defender con malestar alto | La resistencia o un civil con partido y 40 de renombre |
+
+- El **gobernador** manda todas las fuerzas del Estado en su provincia. Concejal, intendente y diputado solo mueven 1, 2 o 3 tropas de su provincia, y solo en guerra. Un militar o policía manda desde rango 2, y desde rango 4 también en las vecinas.
+- **Órdenes en el mapa:** elegís la fuerza y la cantidad y tocás el destino. **Dorado mueve, rojo ataca.** Funciona en 2D y en 3D. Siempre queda al menos una tropa.
+- **Entrenar** da 3 tropas. Cuesta 10 fondos en guerra y **25 en paz**. En paz, además, sube 4 el malestar y tu partido pierde 3 de apoyo ahí.
+- **Insumos** (solo en guerra): 15 fondos dan +20 y bajan 5 el malestar donde mandás.
+
+**Batallas** (`packages/game-engine/src/conquest/war.ts`): hasta 6 choques de dados. El defensor tiene +1 y gana los empates. El atacante suma por insumos y por tener más del doble de tropas. Cada batalla tuya gasta 5 insumos.
+
+**Fuerzas hostiles:** los rebeldes reclutan donde hay mucho malestar y los extranjeros reclutan siempre. Atacan cuando tienen 4 tropas o más y superan en número al vecino.
+
+### 4.10 Levantamientos, golpe y resistencia
+
+Un civil sin cargo, con partido y 40 de renombre, puede **preparar un levantamiento en secreto** (`packages/game-engine/src/conquest/uprising.ts`):
+
+1. **Armar 4 células secretas.** Cada una cuesta 20 fondos y suma 12 de calor policial.
+2. **Que no te descubran.** El riesgo se muestra en pantalla y se tira cada turno, entre 5 % y 75 %. Sube con las células y el calor; baja con el malestar de la provincia y tu seguridad. Si te encuentran perdés las células, 20 fondos, 12 de renombre y 5 de apoyo. Podés disolverlas antes, sin recuperar nada.
+3. **Levantar tu provincia.** Salen 12 rebeldes contra la guarnición. Antes de confirmar ves la **chance de ganar** y qué perdés. Ayudan el malestar, el apoyo a tu partido (30 % y 60 %) y un renombre de 70 o más.
+4. **Si ganás**, la mitad de la guarnición vencida se pasa a tu lado y se suman las vecinas con 35 de malestar y 25 % de apoyo. Empieza la guerra civil. **Si perdés** y tu partido no gobierna otra provincia, termina la partida.
+
+- **Con el país ya en guerra** no hacen falta células: si tu partido gobierna provincias fuera de la Capital y no sos presidente, podés declarar la guerra civil con ellas.
+- **Golpe:** si sos presidente en guerra y la Capital cae en manos rebeldes, o sale la carta de golpe, te derrocan y pasás a la **resistencia** con base en tu provincia.
+- **En la resistencia** no sumás puntos, pero cobrás 4 fondos por turno por provincia. Si te quedás sin ninguna, perdés.
+- **Tomar la Capital** te hace presidente, vale **60 puntos** y te da un mandato completo antes de la próxima elección. A cambio, golpea la economía: +10 inflación, +12 dólar y +3 desempleo.
+
+### 4.11 Cartas de conquista
+
+Hay **63 cartas** (`packages/game-engine/src/conquest/events.ts` y archivos vecinos). No podés elegir una opción que no te alcanza para pagar. En el mapa se marca la provincia de la que habla la carta y, después de responder, qué cambió ahí.
+
+| Grupo | Cantidad | Cuándo salen |
+|---|---|---|
+| Barrio y militancia | 8 | Mucho siendo civil, casi nunca siendo presidente |
+| Generales | 9 | En cualquier momento: marchas, donantes, audios filtrados, inundación, atentado… |
+| De tu oficio | 18 | 3 por cada uno: médico, docente, sindicalista, periodista, deportista e influencer |
+| De tu camino | 3 | Arresto (calor de 60 o más), ascenso (militar o policía) y gran negocio (empresario) |
+| De la época | 12 | 3 por cada una: dictadura, hiperinflación, 2001 y hoy |
+| Países vecinos | 3 | Incursión en la frontera (solo en guerra); refugiados y ayuda extranjera (con el país muy mal) |
+| Política | 8 | 3 debates, 4 reacciones a tu voto y la interna |
+| Rebelión y golpe | 2 | Solo en guerra |
+
+Las que más cambian una partida:
 
 | Carta | Al salir | Opción A | Opción B |
 |---|---|---|---|
-| Marcha universitaria | +4 malestar | +4 renombre, −4 seguridad | −5 fondos, +3 apoyo |
-| Asamblea en la fábrica | — | +3 renombre, +2 apoyo, −4 fondos | +6 fondos, −2 renombre |
-| Elecciones en el club del barrio | — | −8 fondos, +5 renombre, +2 apoyo | +2 renombre |
-| Entrevista en la AM local | — | +4 renombre | +6 renombre, −2 apoyo |
-| El comedor del barrio no da más | — | −10 fondos, +4 apoyo, −5 malestar | +2 renombre, +3 malestar |
-| Te hiciste viral | — | +5 renombre, −3 seguridad | −4 fondos, +2 renombre |
-| Chisme en el Concejo (con partido) | — | −6 fondos | −3 renombre, −2 apoyo |
-| Peña folclórica | — | −6 fondos, +3 apoyo, +2 renombre | +8 fondos |
-
-**Cartas generales**
-
-| Carta | Al salir | Opción A | Opción B |
-|---|---|---|---|
-| Marcha de antorchas | +10 malestar | −12 malestar, −8 fondos | −3 apoyo, +1 renombre |
+| Atentado en un acto | Con seguridad menor a 15, 60 % de que te maten; si no, −10 seguridad | −20 fondos, +30 seguridad | +4 renombre, −5 seguridad |
 | Un empresario quiere "colaborar" | — | +20 fondos, −3 renombre | +2 renombre |
-| Audios filtrados (raro siendo civil) | — | −15 fondos | −5 renombre, −3 apoyo |
-| Te invitan a un programa de la noche | — | +5 renombre, −5 fondos | +3 renombre, −5 seguridad |
-| El gremio local pide apoyo | — | +4 apoyo, −10 fondos | +8 malestar, +5 fondos |
-| Inundación | +6 malestar | −12 fondos, +5 apoyo, −8 malestar | −4 apoyo |
-| Un puntero quiere cambiar de camiseta (con partido) | — | +5 apoyo, −10 fondos | +1 renombre |
-| Buena cosecha | — | +10 fondos | +3 apoyo |
-| Atentado en un acto | Con seguridad menor a 15, 60 % de chance de que te maten; si no, −10 seguridad | −20 fondos, +30 seguridad | +4 renombre, −5 seguridad |
+| Te cayó la cana | — | −30 fondos, −30 calor | −5 renombre, −50 calor, −10 seguridad y quedás con antecedentes |
+| El negocio de tu vida | — | +30 fondos, +5 malestar | +3 renombre |
+| Rebelión en una provincia | Una provincia con 45 o más de malestar pasa a los rebeldes | −15 fondos, −15 malestar | +3 renombre |
+| Familias que cruzan la frontera | +6 malestar | −12 fondos, +4 renombre, −8 malestar | −3 renombre, +3 malestar |
+| Levantamiento en la Capital (golpe) | Siendo presidente, con la Capital en 55 o más: te derrocan | +5 renombre | +10 fondos |
 
-**Cartas de guerra** (solo con guerra y siendo gobernador o presidente, salvo el golpe)
+### 4.12 Puntaje, finales, guardado y ranking
 
-| Carta | Al salir | Opción A | Opción B |
-|---|---|---|---|
-| Rebelión en una provincia | Una provincia con malestar de 45 o más pasa a manos rebeldes con 3 o más tropas | −15 fondos, −15 malestar | +3 renombre |
-| Incursión en la frontera | Una provincia limítrofe (Formosa, Jujuy, Mendoza, Misiones, Neuquén, Salta, Santa Cruz o Tierra del Fuego) pasa a una fuerza extranjera con 4 a 6 tropas | −10 fondos, +3 renombre | +5 renombre, −5 seguridad |
-| Levantamiento en la Capital (golpe) | Solo siendo presidente y con la Capital a 55 de malestar o más: te derrocan y pasás a la resistencia | +5 renombre | +10 fondos |
-
-La chance del atentado sube con lo expuesto que está tu cargo y cuando tu seguridad baja de 30.
-
-### 4.8 Presidencia dentro de la Conquista
-
-Cuando llegás a presidente (por elección o arrancando como presidente de un escenario) se abre un **gobierno nacional del modo clásico** dentro de la Conquista (`conquest/presidency.ts`):
-
-- Corre una partida clásica en dificultad Normal (con el escenario, si hay). Cada turno de conquista te llega **una carta clásica** que tenés que responder; no gasta acciones.
-- Una tira (`PresidencyStrip.tsx`) muestra aprobación, inflación, paz social, mercados, reservas y bancas propias.
-- Las **leyes** no tienen la sesión completa del Congreso: solo podés **mandarla al Congreso** (vota según tu aprobación y tus bancas) o **retirar el proyecto**.
-- **La aprobación mueve el mapa:** por cada 12 puntos por encima o por debajo de 50, tu partido gana o pierde 1 punto de apoyo en todas las provincias (hasta ±3 por turno). Con 55 de aprobación o más sumás **+4 puntos extra** por turno.
-- **Si el gobierno clásico colapsa** (hiperinflación, juicio político, etc.) te sacan del cargo: volvés a ser civil, tu partido pierde 6 de apoyo en todo el país y vos 10 de renombre. La crónica muestra el titular del diario.
-- Si en el gobierno clásico te asesinan, la partida de Conquista termina con tu muerte.
-
-### 4.9 Guerra
-
-La guerra puede estar desde el principio ("Empezar en guerra") o estallar sola. Cuando estalla, la crónica avisa: "el país se desmadró". En guerra, el malestar de todo el país tiende a estar 15 puntos más alto.
-
-**Fuerzas:** cada provincia está en manos de una de cuatro fuerzas:
-- **Estado:** las fuerzas oficiales. Es la que comandás si tenés cargo.
-- **Rebeldes:** aparecen por la carta de rebelión o por un golpe.
-- **Fuerza extranjera:** aparece por la carta de incursión en provincias de frontera.
-- **Resistencia:** la tuya, si te derrocan o declarás la guerra civil.
-
-**A quién comandás:**
-- Concejal, intendente o diputado: solo las tropas de **tu provincia**, y podés mover 1, 2 o 3 tropas por movimiento según el cargo.
-- Gobernador: tu provincia, sin límite por movimiento.
-- Presidente: todas las provincias del Estado, sin límite.
-- Civil: no comandás tropas.
-
-**Batallas** (`conquest/war.ts`): hasta 6 choques de dado de 10 más modificadores. El que saca más le hace perder al otro 1 tropa por cada 3 puntos de diferencia (mínimo 1); el empate lo gana el defensor. El defensor suma +1 (rebeldes con mucho malestar, +2). El atacante suma +1 por cada 25 de insumos y +1 si tiene más del doble de tropas. Si el atacante no limpia la provincia, se retira. Cada batalla tuya gasta 5 de insumos.
-
-**Fuerzas hostiles:** cada turno los rebeldes (si hay mucho malestar) y los extranjeros reclutan +1 tropa (hasta 12) y atacan a su vecino enemigo más débil si tienen 4 tropas o más y le ganan en número.
-
-**Golpe y resistencia:** si sos presidente y la Capital cae en manos rebeldes, o sale la carta de golpe, te derrocan. Todo el aparato del Estado se pasa al nuevo régimen y vos pasás a la **resistencia**, con base en tu provincia (o en la provincia de Buenos Aires si eras de la Capital). Mientras estás en la resistencia no sumás puntos. Si **recuperás la Capital**, volvés a ser presidente y todo vuelve al Estado. Si te quedás sin provincias, **la resistencia cae** y termina la partida.
-
-**Guerra civil:** si tu partido gobierna provincias fuera de la Capital y no sos presidente, podés **declarar la guerra civil**. Esas provincias se separan como resistencia (con al menos 3 tropas cada una) y tenés que marchar sobre la Capital. El ejército leal del Estado pelea en contra. Ganás igual que en la resistencia: tomando la Capital.
-
-### 4.10 Puntaje y finales
-
-- **Solo sumás puntos mientras tenés un cargo** y no estás en la resistencia (ver la tabla de 4.3). Con partido propio, +50 %. Siendo presidente con buena aprobación, +4.
-- **Finales** (`ConquestEnd.tsx`):
-  - **"Fin del mandato":** se terminaron los 40 turnos.
-  - **"Te asesinaron":** atentado fatal.
-  - **"La resistencia cayó":** te quedaste sin provincias en la resistencia.
-- La pantalla final muestra el **puntaje** y el **último cargo**, con botones para volver al menú o empezar otra.
-- La **crónica** (`ConquestLog.tsx`) registra elecciones ganadas y perdidas con porcentajes, batallas, cartas, golpes, guerra civil, estallido de la guerra y destituciones.
-
-### 4.11 Guardado
-
-- La partida se guarda sola en el navegador después de cada acción. Al volver aparece "Continuar partida — turno N".
-- "Abandonar partida" borra el guardado (pide confirmación).
-- No hay guardado en la nube y la Conquista no entra al ranking.
+- **Sumás puntos mientras tenés un cargo** (tabla de 4.3), más el bono de presidente con buena aprobación y los 60 de tomar la Capital.
+- **Finales:** "Fin del mandato" (turno 40), "Te asesinaron" y "La resistencia cayó". La pantalla final muestra el puntaje, el último cargo ganado y tu biografía.
+- **Crónica:** registra elecciones, votos, batallas, medidas, protestas, oficios y cartas.
+- **Guardado:** siempre queda en el navegador. **Con sesión iniciada también se guarda en tu cuenta** al terminar cada turno, para seguir en otro dispositivo. Hay una partida por cuenta. Si dos dispositivos tienen partidas distintas, el juego pregunta con cuál seguís y la otra se borra.
+- **Ranking de Conquista:** entran las partidas terminadas que empezaste con la sesión iniciada y conexión, hasta 20 por día y dentro de los 30 días. El servidor **vuelve a jugar todas tus jugadas** y calcula el puntaje. Hay dos tablas de 100: desde civil y desde la presidencia.
 
 ---
 
@@ -377,112 +444,110 @@ La guerra puede estar desde el principio ("Empezar en guerra") o estallar sola. 
 
 Motor en `packages/game-engine/src/conquest/multiplayer/`. Servidor en `apps/api/src/conquest/`: cada sala es un "Durable Object" de Cloudflare, o sea un mini servidor propio por sala. Pantallas en `apps/web/src/features/conquest/online/`.
 
+Usa el mismo mapa, los mismos cargos y la misma economía, pero **no tiene todos los sistemas del modo de un jugador**: la lista está en 5.6.
+
 ### 5.1 Entrar y armar la sala
 
 - **No hace falta cuenta:** si no iniciaste sesión, jugás como invitado.
-- Ponés tu nombre (hasta 20 letras) y **creás una sala** o **entrás con un código**. No hay lista pública de salas.
-- El código tiene 10 caracteres (por ejemplo `ABCDE-FGH23`). En la sala hay botones para **copiar la invitación** o **compartir** el link, que ya trae el código cargado.
+- Ponés tu nombre y **creás una sala** o **entrás con un código** de 10 caracteres. No hay lista pública de salas. Desde la sala se puede copiar la invitación o compartir el link.
 - Al crear la sala se elige:
   - **Jugadores:** de 2 a 6 (4 por defecto).
   - **Tiempo por turno:** 1, 2 o 5 minutos.
   - **Cantidad de turnos:** 12, 20 o 30.
-- **En el lobby,** cada jugador elige un partido establecido (no se repiten) y su provincia de origen. También puede **fundar su propio partido**, con nombre y color únicos, que paga fondos, arranca casi sin apoyo y da 50 % más de puntos. Los que no son anfitriones marcan "Estoy listo".
-- **Reglas que elige el anfitrión** (`RoomRules.tsx`):
-  - **Modo guerra** (sí o no).
+- **En el lobby,** cada jugador elige un partido establecido (no se repiten) y su provincia, o **funda su propio partido** con nombre y color únicos.
+- **Reglas que elige el anfitrión** (`apps/web/src/features/conquest/online/RoomRules.tsx`):
+  - **Bots:** ocupan lugares libres y juegan para ganar. Alcanza con una persona y un bot para empezar. Si entra alguien y no hay lugar, un bot le cede el suyo.
+  - **Empezar en guerra** (sí o no).
   - **Cartas de evento** (sí o no).
-  - **Época de inicio:** hoy o un escenario histórico. El escenario lo tiene que tener comprado el anfitrión.
-  - Si el anfitrión cambia una regla, se borran los "listo" de los demás.
-- **En online todos arrancan como civiles**, incluso en un escenario histórico.
-- **No se pueden agregar bots** a la sala.
-- El anfitrión arranca cuando hay al menos 2 jugadores y todos están listos.
+  - **Época de inicio:** hoy o un escenario histórico, que tiene que estar desbloqueado en la cuenta del anfitrión.
+- **Todos arrancan como civiles**, incluso en un escenario histórico.
+- La partida empieza con al menos 2 lugares ocupados, contando bots, y con todas las personas listas.
 
 ### 5.2 Turnos simultáneos
 
-- Todos planean **a la vez**. Cada uno arma un plan de **2 acciones** y aprieta "Terminar turno".
-- La ronda se cierra cuando todos terminaron o cuando se acaba el reloj, que lleva el servidor y se pone rojo en los últimos 15 segundos.
-- Las acciones se ejecutan de a una por jugador, en un **orden al azar distinto cada ronda**, para que nadie mueva siempre primero. Si lo que hizo otro te deja una acción imposible, se cae y queda en la crónica.
-- Elecciones cada 4 turnos, igual que en el solo.
+- Todos planean **a la vez** 2 acciones y aprietan "Terminar turno". La ronda se cierra cuando todos terminaron o se acaba el reloj, que lleva el servidor. Los bots no hacen esperar.
+- Las acciones se ejecutan de a una por jugador, en un **orden al azar distinto cada ronda**. Si lo que hizo otro te deja una acción imposible, se cae y queda en la crónica.
+- Hay elecciones cada 4 turnos.
 
 ### 5.3 Acciones online
 
-- **Siempre:** militar, recaudar, alianza (con un partido que no tenga ningún jugador), hacer campaña, candidatearse y contratar custodia.
-- **Solo en salas con guerra:** entrenar tropas, insumos, mover tropas y declarar guerra civil.
-- El servidor revisa cada plan, así nadie puede hacer trampa.
+- **Siempre:** militar, recaudar, alianza, hacer campaña, candidatearse y contratar custodia.
+- **Solo en guerra:** entrenar tropas, insumos, mover tropas y declarar la guerra civil.
+- El servidor revisa cada plan, así que no se puede inventar una jugada.
 
-### 5.4 Cartas, presidencia y guerra online
+### 5.4 Cartas, economía, presidencia y guerra online
 
-- **Cartas de evento:** si están activadas, cada jugador recibe su carta privada cada ronda. Podés cambiar la respuesta hasta enviar el turno. Si no contestás, se elige la segunda opción si te alcanza la plata (si no, la primera).
-- **Presidencia:** el que gana la presidencia recibe el gobierno clásico y sus cartas, igual que en el solo. Los demás solo ven su aprobación y su inflación. Si no contesta a tiempo, se elige la primera opción o "Mandar al Congreso".
-- **Guerra:**
-  - Cada jugador arranca con la guarnición de su provincia como ejército propio. En salas con guerra, cada jugador necesita una provincia de origen distinta.
-  - En cada elección, cada provincia que controlás además de la tuya vale **3 puntos**.
-  - Las provincias sin dueño defienden con +1.
-  - Si un jugador pierde todas sus provincias, queda eliminado.
-- **Guerra civil online:** la puede declarar un jugador activo que no sea presidente y cuyo partido gobierne provincias fuera de la Capital. Esas provincias se pasan a su resistencia y marcha sobre la Capital.
-- **La guerra se decide al crear la sala:** se activa o desactiva solo en el lobby. A diferencia del solo, **en online la guerra no estalla sola** durante la partida.
+- **Cartas de evento:** cada jugador recibe la suya, que nadie más ve. Si no contesta, se elige la segunda opción, o la primera si no le alcanza la plata.
+- **Economía:** es **una sola para toda la sala** y la ven todos. Cuando un jugador es presidente, su gobierno la mueve.
+- **Presidencia:** quien gana recibe el gobierno clásico y sus cartas. Los demás ven cómo le va, pero no sus cartas.
+- **Guerra:** puede estar desde el inicio o **estallar sola**, con la misma cuenta de 5 rondas y los mismos avisos que en el modo de un jugador.
+  - Si se empieza en guerra, cada jugador necesita una provincia distinta.
+  - En guerra, cada provincia que controlás además de la tuya vale **3 puntos** el día de cada elección.
+  - La **guerra civil** la puede declarar un jugador que no sea presidente y cuyo partido gobierne provincias fuera de la Capital.
 
 ### 5.5 Final, abandono y reconexión
 
-- **Final:** la partida termina al llegar al último turno o si no queda nadie en carrera. Gana el que tiene más puntos (puede haber empate). Si el mejor puntaje es 0, no gana nadie. La pantalla final muestra la tabla con puntos y cargos.
-- **Abandonar:** irse de una partida empezada es definitivo. Una IA "cuidadora" toma tu lugar: defiende pero no se postula, y tus puntos quedan congelados. Si un jugador no manda nada durante 2 rondas seguidas, también lo reemplaza la IA, pero puede volver mandando un plan.
-- **Reconexión:** si recargás la página, vuelve solo a la sala. Si se corta internet, reintenta solo.
-- **Límites:** por minuto, cada usuario puede crear 5 salas, entrar 20 veces y mandar 60 órdenes. Máximo 2 conexiones por usuario y 16 por sala. Las salas en lobby vencen a las 2 horas sin actividad y las terminadas, a la hora.
-- **Mapa:** el online muestra **solo el mapa 2D**. El 3D es únicamente del modo solo.
+- **Final:** en el último turno, o si no queda nadie en carrera. Gana el que tiene más puntos. Si el mejor puntaje es 0, no gana nadie.
+- **Abandonar** es definitivo: un bot toma tu lugar, con tu partido, tus puntos y tu cargo.
+- **Si no mandás nada durante 2 rondas**, una IA cuidadora juega por vos con los puntos congelados. Volvés mandando un plan.
+- **Reconexión:** al recargar la página volvés solo a la sala.
+- **Límites:** por minuto, cada usuario puede crear 5 salas, entrar 20 veces y mandar 60 órdenes. Las salas en lobby vencen a las 2 horas y las terminadas, a la hora.
+- **Mapa:** se puede elegir 2D o 3D, y cada ejército lleva el color de su jugador.
+
+### 5.6 Lo que hoy es solo del modo de un jugador
+
+- Oficios, historia de vida y las cartas de oficio y de época.
+- Voto propio, campaña, encuestas, candidatos con nombre, línea del partido, internas, candidatos a gobernador y emblema.
+- Medidas económicas, estado de sitio, respuesta a las protestas y movimientos de capital.
+- Tipos de fuerza (online las tropas son un solo número) y órdenes tocando el destino en el mapa.
+- Entrenar en paz, células secretas y levantamientos.
+- Ranking y guardado en la cuenta.
 
 ---
 
 ## 6. Mapas 2D y 3D (Conquista)
 
+Los dos mapas sirven para un jugador y para online.
+
 ### 6.1 Cambio entre 2D y 3D
 
-- El mapa abre en **2D** por defecto y recuerda tu elección en el dispositivo (`mapViewMode.ts`, `MapViewToggle.tsx`).
-- El 3D se descarga recién cuando lo elegís (empieza a cargar cuando pasás el mouse por el botón).
-- Si el dispositivo no soporta WebGL 2, el botón 3D aparece deshabilitado. Si el 3D falla, vuelve al 2D con un aviso (`Map3DBoundary.tsx`).
-- Debajo del mapa hay un **selector de provincia** en lista, útil con teclado o lector de pantalla, y la **leyenda de partidos** (con rebeldes y extranjeros en guerra).
+- El mapa abre en **2D** por defecto y recuerda tu elección en el dispositivo.
+- El 3D se descarga recién cuando lo elegís (o cuando pasás el mouse por el botón).
+- Si el dispositivo no soporta WebGL 2, el botón 3D aparece deshabilitado. Si el 3D falla, vuelve al 2D con un aviso.
+- Debajo del mapa hay un **selector de provincia** en lista, útil con teclado o lector de pantalla, y la **leyenda de partidos**.
 
 ### 6.2 Mapa 2D
 
-Está en `features/conquest/map/`.
+Está en `apps/web/src/features/conquest/map/`.
 
-- Las 24 jurisdicciones pintadas con el color del partido que gobierna. La UCR va rayada en rojo y blanco. La Capital (CABA) aparece en un círculo ampliado con una línea que la señala.
-- Fondo con profundidad del mar, relieve sombreado y nieve en la cordillera. Países vecinos dibujados y ríos grandes y chicos.
-- Nombres: Chile, Bolivia, Paraguay, Brasil, Uruguay, Océano Atlántico, Océano Pacífico, Río de la Plata e Islas Malvinas.
-- Tu provincia y la seleccionada van con borde.
-- **En guerra:**
-  - Cada provincia muestra una insignia con sus tropas, del color de su fuerza. Las provincias rebeldes y extranjeras tienen tramas propias.
-  - Flechas con las batallas del último turno y, punteadas, los movimientos posibles desde la provincia seleccionada.
-- **Zoom y paneo:** arrastrar, rueda del mouse o pellizco (hasta 7×), botones de acercar, alejar y centrar. Al elegir una provincia, el mapa se acerca suave.
+- Las 24 jurisdicciones pintadas con el color del partido que gobierna. La UCR va rayada en rojo y blanco. La Capital aparece en un círculo ampliado con una línea que la señala.
+- Fondo con profundidad del mar, relieve sombreado, nieve en la cordillera, países vecinos y ríos.
+- **La carta del turno se ve en el mapa:** su provincia late con una marca y, al responder, muestra unos segundos cuánto cambiaron el malestar y el apoyo.
+- **En guerra:** insignias con la cantidad de tropas y sus tipos, tramas para rebeldes y extranjeros, y flechas con las batallas recientes.
+- **Órdenes:** los destinos posibles se marcan en dorado (mover) o rojo (atacar).
+- **Zoom y paneo:** arrastrar, rueda del mouse o pellizco (hasta 7×) y botones de acercar, alejar y centrar.
 
 ### 6.3 Mapa 3D
 
-Está en `features/conquest/map3d/` y usa three.js.
+Está en `apps/web/src/features/conquest/map3d/` y usa three.js.
 
-- **Cámara:** vista inclinada desde el sur. Se puede girar, acercar y alejar, y el paneo queda limitado al país. Al elegir una provincia, la cámara vuela hacia ella (salvo que el dispositivo pida reducir animaciones).
-- **Terreno:** relieve con colores por bioma, sombreado y nieve. Encima carga una imagen tipo satélite generada aparte (`apps/web/public/textures/terrain.jpg`). Los países vecinos se ven en relieve, con bordes de provincias y ríos.
-- **Mar:** agua profunda, plataforma más clara, oleaje suave y espuma en la costa.
-- **Provincias:** del color del partido gobernante (UCR rayada). La seleccionada brilla en dorado y se eleva.
-- **Capitales provinciales:** 23 pueblitos con su nombre (La Plata, Córdoba… Ushuaia). Tienen más casas cuanto más grande es la provincia, torres en las más grandes y un edificio de gobierno con la bandera del partido gobernante.
-- **Capital Federal:** el **Obelisco**, la **Casa Rosada** y el **Congreso**. En guerra, el ejército de la Capital se para en una plataforma redonda frente a la costa.
-- **Otras ciudades** (`Cities.tsx`):
-  - 24 ciudades argentinas que no son capitales (Rosario, Mar del Plata, Bahía Blanca, Bariloche, Comodoro Rivadavia, etc.).
-  - **24 ciudades de países vecinos** (Santiago, Valparaíso, Montevideo, Asunción, Santa Cruz de la Sierra, San Pablo, Río de Janeiro, Porto Alegre y otras), de tamaño según su importancia.
-- **Puertos:** 7 sobre el Atlántico (Buenos Aires, Mar del Plata, Bahía Blanca, Puerto Madryn, Comodoro, Río Gallegos y Ushuaia), con un buque portacontenedores meciéndose y una grúa en el muelle.
-- **Campo y energía:** 7 molinos pampeanos y 7 aerogeneradores con aspas que giran, 6 bombas de petróleo (Vaca Muerta, Catriel, Malargüe, golfo San Jorge) y 6 silos.
-- **Bosques:** hasta 1.400 árboles en el Chaco, las Yungas, Misiones, la cordillera y la pampa. Pinos al sur y árboles de hoja ancha al norte.
-- **Rutas:** caminos de tierra entre capitales vecinas.
-- **Disturbios:** fuego, humo y una barricada en provincias que no controla el Estado o con malestar de 65 o más.
-- **Patrulleros:** 3 autos de policía junto a la capital provincial cuando el malestar llega a 40 o hay disturbios.
-- **Tropas (en guerra):** hasta 6 soldaditos del color de su fuerza, un mástil y un número. Los números se ocultan si se pisan; el de la provincia seleccionada siempre se ve.
-- **Columnas en marcha:** arcos que se dibujan solos con una punta de flecha. Por cada arco marcha una columna: una **tanqueta** en los movimientos y un **tanque** en los ataques, seguidos de 3 soldados.
-- **Batallas:** en las batallas del último turno, polvo, fogonazos, espadas cruzadas y un tanque.
-- **Zoom:** ciudades, pueblos, molinos y tropas se achican de cerca y se agrandan de lejos (de la mitad a una vez y media) para que siempre se lean.
+- **Toda Sudamérica:** Argentina es el tablero y el resto del continente es paisaje, con relieve, fronteras, ríos y nombres de países y mares.
+- **Cámara:** se puede girar, acercar, alejar y mover sin perder el mapa. Al elegir una provincia, vuela hacia ella, salvo que el dispositivo pida reducir animaciones. La provincia de la carta del turno se marca con un haz de luz.
+- **Terreno:** relieve con dos imágenes tipo satélite, una de Argentina y otra del continente (`apps/web/public/textures/terrain-argentina.jpg` y `apps/web/public/textures/terrain.jpg`).
+- **Ciudades:** 23 capitales provinciales, otras 24 ciudades argentinas y 54 ciudades de países vecinos. Las capitales provinciales llevan la bandera del partido que gobierna.
+- **Casas según la región:** chalets y estancias en la pampa, ranchos en el noroeste, casas sobre pilotes en el noreste y cabañas en la Patagonia, además de casas modernas, edificios y torres.
+- **Capital Federal:** el Obelisco, la Casa Rosada y el Congreso.
+- **Campo, energía y puertos:** 7 molinos, 7 aerogeneradores, 6 bombas de petróleo, 6 silos y 7 puertos sobre el Atlántico con su barco. Hasta 2.300 árboles.
+- **El malestar se ve por escalones** alrededor de cada capital provincial: patrulleros desde 40, marcha desde 50, piquetes con gomas quemadas desde 60, y barricada con fuego y humo desde 65. Una provincia ocupada siempre muestra patrulleros y fuego.
+- **Tropas:** cada tipo tiene su figura (tanques y soldados, gendarmes, patrulleros y rebeldes) y una insignia con el número. Se pueden tocar para elegirlas.
+- **Movimientos y batallas:** arcos con columnas en marcha, polvo, fogonazos y espadas cruzadas.
+- **Nombres:** cuando no entran todos, se muestran primero los más importantes. De lejos, los modelos se cambian por versiones simples para que el mapa ande liviano.
 
 ### 6.4 Modelos 3D hechos en Blender
 
-- `art/blender/map_models.py` genera **22 modelos**: casa, torre de oficinas, edificio de gobierno, pino, árbol de hoja ancha, buque, soldado, soldado de infantería, Obelisco, molino con su rueda, grúa portuaria, bomba de petróleo ("cigüeña"), tanque, tanqueta de seis ruedas, barricada, Casa Rosada, Congreso, aerogenerador con su rotor, silo y patrullero.
-- Cada modelo se arma en una sola pieza, con los colores pintados en los vértices y las sombras horneadas, y se exporta como archivo `.glb`.
-- Los archivos ya generados viven en `apps/web/public/models/`. Copiarlos ahí es un paso manual: el script no lo hace solo.
-- Si un modelo no carga, el juego usa una versión simple dibujada por código (conos en vez de árboles, un bote, casitas simples).
+- `art/blender/map_models.py` genera **31 modelos**: casas y edificios de cada región, árboles, barco, grúa, molinos, energía, los edificios históricos de la Capital, tropas, vehículos, barricada y manifestantes.
+- Los archivos ya generados viven en `apps/web/public/models/`.
+- Si no cargan, el juego usa formas simples dibujadas por código.
 
 ---
 
@@ -493,60 +558,58 @@ Está en `features/conquest/map3d/` y usa three.js.
 Usa **Better Auth** (`apps/api/src/auth.ts`, `apps/web/src/features/auth/`).
 
 - **Registro con email y contraseña** (mínimo 8 caracteres). No se verifica el email.
-- **"Continuar con Google"** (activado en producción).
-- **Nombre de usuario:** de 3 a 24 caracteres (letras, números, `_`, `.`, `-`), único sin importar mayúsculas, con chequeo en vivo de si está libre. No se pueden mezclar alfabetos, para evitar nombres que imiten a otros. Se puede cambiar desde el perfil.
-- **Jugar sin cuenta:** "Jugar sin cuenta (el progreso no se guarda)". Como invitado no podés guardar en el ranking, canjear códigos ni comprar. Si después creás la cuenta, se pasan tus partidas recientes.
-- **Perfil:** nombre, email, partidas jugadas, mejor puntaje, mejor turno, las últimas 20 partidas, canje de código y cerrar sesión (pide confirmación).
-- **Cambio de contraseña:** la página `/reset-password` existe, pero **no hay ningún botón para pedir el mail** y el envío de mails no está conectado, así que hoy nadie recibe el mail de recuperación.
+- **"Continuar con Google"**, si está configurado en el servidor.
+- **Nombre de usuario:** de 3 a 24 caracteres, único sin importar mayúsculas, con chequeo en vivo de si está libre. No se pueden mezclar alfabetos, para evitar nombres que imiten a otros. Se puede cambiar desde el perfil.
+- **Jugar sin cuenta:** como invitado no podés guardar en el ranking, canjear códigos ni guardar la Conquista en la nube. Si después creás la cuenta, se pasan tus partidas recientes del clásico.
+- **Perfil:** idioma, nombre, email, partidas jugadas, mejor puntaje, últimas partidas, canje de código, código de recuperación y cerrar sesión.
+- **Recuperar la contraseña** (`apps/api/src/routes/recovery.ts`): desde el perfil generás un **código de recuperación** (empieza con `REC-`) y lo guardás vos. Si te olvidás la contraseña, en el inicio de sesión tocás "¿Olvidaste tu contraseña?" y ponés el email, el código y una contraseña nueva de 12 a 128 caracteres.
+  - Hay un solo código activo por cuenta: generar otro anula el anterior.
+  - Sirve una vez, y al usarlo se cierran todas las sesiones abiertas.
+  - **No se manda ningún mail.** Quien nunca generó su código no puede recuperar la cuenta solo.
 
 ### 7.2 Tienda y pagos
 
-Catálogo (`packages/game-engine/src/entitlements.ts`), en dólares:
+- **El juego ofrece una sola compra: Acceso Total, a US$ 5,99.** Incluye los 9 presidentes pagos, los 14 escenarios (también en Conquista), Crisis Express y hasta 30 partidas clásicas guardadas por día.
+- Todos los botones de compra abren la **tienda externa de Impultienda** (`apps/web/src/lib/store.ts`). El precio en pesos lo muestra la tienda.
+- **Cómo se entrega:** cuando se paga, el servidor recibe el aviso y genera un **código** (formato `RLL-XXXX-XXXX-XXXX`). El comprador lo ve en la página de reclamo, con el email y el número de pedido, y lo canjea en su perfil. Un reembolso o contracargo anula el código y saca el Acceso Total. El circuito está descripto en `docs/guia-venta-impultienda.md`.
+- **Códigos de canje:** se usan una sola vez, piden cuenta y permiten 5 intentos por minuto.
+- **Cómo se desbloquea:** lo comprado queda en la cuenta y el servidor lo vuelve a verificar antes de aceptar una partida para el ranking.
 
-| Producto | Precio | Qué desbloquea |
-|---|---|---|
-| Pack Presidentes | US$ 2,99 | Los 9 presidentes pagos |
-| Pack Oposición | US$ 1,99 | Hoy no desbloquea nada visible |
-| Crisis Express | US$ 1,99 | El modo cronometrado |
-| Escenarios Históricos | US$ 1,99 | 11 de los 14 escenarios (clásico y Conquista) |
-| Sin Publicidad | US$ 2,99 | La web no tiene publicidad; solo aplicaría a la app |
-| **Acceso Total** | **US$ 5,99** | Todo, incluidos los 3 escenarios más nuevos y 30 partidas guardadas por día |
-
-Hay **tres caminos de compra**:
-
-1. **Impultienda con Mercado Pago (el que funciona hoy).** La tienda `republica-en-llamas.impultienda.ar` vende **solo Acceso Total** (unos AR$ 9.690). Cuando se paga, el servidor recibe el aviso y genera un **código** (formato `RLL-XXXX-XXXX-XXXX`). El comprador lo ve en la página de reclamo (`/api/store/claim`, con el email y el número de pedido) y lo canjea en Perfil → Canjear código. Un reembolso o contracargo anula el código y saca el Acceso Total. El circuito se probó de punta a punta, incluido un canje en producción (`docs/guia-venta-impultienda.md`).
-2. **Códigos de canje** (`redeemCode.ts`): se usan una sola vez, piden cuenta registrada y permiten 5 intentos por minuto. Hay 499 códigos de reserva guardados fuera del repositorio.
-3. **Stripe:** es lo que usan los botones "Comprar" dentro del juego. La guía de venta dice que Stripe no aplica para esta cuenta (pide una cuenta de Estados Unidos). Desde el código no se puede confirmar si está configurado en producción; si no lo está, el botón muestra un error de conexión.
-
-**Cómo se desbloquea:** lo comprado queda guardado en la cuenta y el servidor lo vuelve a verificar antes de aceptar una partida para el ranking.
+En el código siguen existiendo productos sueltos (Pack Presidentes, Pack Oposición, Crisis Express, Escenarios Históricos y Sin Publicidad) y la parte de servidor de Stripe, pero **la web ya no los ofrece**.
 
 ### 7.3 Ranking, partidas e historial
 
-- **Tabla de Líderes:** los 100 mejores puntajes, con filtros Todos, Desafío de hoy, Fácil, Normal, Difícil y Crisis.
-- **Guardar una partida** pide cuenta. El servidor **vuelve a jugar todas tus decisiones** con el motor del juego y calcula él mismo el puntaje, así que no se puede inventar un puntaje desde el navegador.
-- Las partidas de carrera y de Conquista no entran al ranking.
-- **Historial:** pide cuenta. Muestra los logros por escenario ("N/14 superados") y tus partidas con dificultad, turno, fecha, final y puntaje.
+- **Tabla de Líderes**, con dos solapas:
+  - **Clásico:** los 100 mejores puntajes, con filtros Todos, Desafío de hoy, Fácil, Normal, Difícil y Crisis.
+  - **Conquista:** los 100 mejores desde civil y los 100 mejores desde la presidencia.
+- **Guardar una partida** pide cuenta. El servidor **vuelve a jugar todas tus decisiones** y calcula él mismo el puntaje, así que no se puede inventar desde el navegador.
+- Las partidas de carrera y las de Conquista online no entran al ranking.
+- **Historial:** pide cuenta. Muestra los logros por escenario y tus últimas 20 partidas clásicas, con dificultad, turno, final, puntaje y las decisiones clave con el título de cada carta.
 
 ### 7.4 Analíticas
 
-- **PostHog** (`apps/web/src/lib/analytics.ts`), cargado solo cuando hace falta y con los datos personales enmascarados.
-- **Eventos que se registran:** inicio de partida (incluida la Conquista), fin de partida, turno completado, crisis, sesión del Congreso, muestra del muro de pago, inicio de compra, compartir y experimentos.
-- **Pruebas A/B** sobre el muro de pago: el texto del botón, el orden de precios y el momento en que aparece.
+- **PostHog** (`apps/web/src/lib/analytics.ts`), cargado solo si está configurado y con los datos personales enmascarados.
+- **Eventos que se registran:** inicio de partida (incluida la Conquista de un jugador), fin de partida, turno completado, crisis, sesión del Congreso, muestra del cartel de compra, clic para ir a la tienda, compartir y experimentos.
+- **Pruebas A/B:** dos, sobre el cartel de compra: el texto del botón y el momento en que aparece.
 - **Lo que no se registra:** las compras completadas y a qué cuenta pertenece cada jugador.
-- No hay Sentry ni otro rastreador de errores; solo los registros propios de Cloudflare.
+- No hay Sentry ni otro rastreador de errores.
 
 ### 7.5 Idiomas
 
-- Existen **castellano** e **inglés** (`packages/game-engine/src/i18n/`). Todas las cartas tienen su versión en inglés y una prueba automática lo exige.
-- **No hay selector de idioma en pantalla.** Muchas pantallas (perfil, tienda, cuenta, Aníbal, tutorial, finales) tienen el castellano escrito directo en el código.
-- En la práctica, el juego se ve en castellano.
+- Existen **castellano** e **inglés** (`packages/game-engine/src/i18n/`), con un **selector ES/EN** en el inicio, el perfil y los términos. El juego recuerda la elección.
+- **En inglés se ven bien** todas las cartas, la Conquista completa, la cuenta, la tienda, el ranking y los términos.
+- **El modo clásico está traducido a medias.** Siguen en castellano: la elección de presidente, el tutorial, Aníbal, parte de los paneles y del Congreso, la pantalla de crisis, el final con la tapa del diario, el historial, la pantalla de error y la página de privacidad.
 
-### 7.6 Seguridad (resumen)
+### 7.6 Términos y privacidad
+
+- Hay una página de **términos** (`/terminos`) en los dos idiomas y una de **privacidad** (`/privacidad.html`), solo en castellano. Las dos están enlazadas al pie del inicio, el perfil y las pantallas de cuenta.
+
+### 7.7 Seguridad (resumen)
 
 - Límites de uso por minuto por usuario y por IP.
 - Solo se aceptan pedidos desde la propia web.
 - Los avisos de pago se verifican con firma.
-- Los códigos y emails se guardan cifrados.
+- Los códigos se guardan de forma que no se pueden leer desde la base.
 - En cada cambio se corren pruebas de seguridad y un escaneo de secretos.
 - Detalle en `security_best_practices_report.md`.
 
@@ -555,59 +618,48 @@ Hay **tres caminos de compra**:
 ## 8. Plataformas y despliegue
 
 - **Web:** es la versión principal. Un solo "Worker" de Cloudflare sirve la página y la API en `https://republica-en-llamas.ilandaniele.workers.dev`. No hay dominio propio configurado.
-  - Base de datos: Cloudflare D1.
-  - Salas online: Durable Objects.
+  - Base de datos: Cloudflare D1. Salas online: Durable Objects.
   - Una limpieza automática corre todos los días a las 04:00 UTC (borra sesiones vencidas, invitados sin uso y registros viejos).
-- **No es instalable como app** desde el navegador (no hay PWA).
+- **Se puede instalar desde el navegador**, con su ícono y a pantalla completa (`apps/web/public/manifest.webmanifest`). No funciona sin conexión: es un acceso directo a la web.
 - **App de celular** (`apps/mobile`, Expo): es un **prototipo nativo** aparte, no una copia de la web.
-  - Tiene 4 pantallas (inicio, partida, fin y ranking), compras con RevenueCat y anuncios de AdMob de prueba.
+  - Tiene 4 pantallas (inicio, partida, fin y ranking) y juega el modo clásico. Usa RevenueCat para compras y AdMob para anuncios, con anuncios de prueba si no se configura otra cosa.
   - No tiene cuentas, ni Conquista, ni escenarios.
-  - No se puede compilar tal como está (faltan los íconos) y el despliegue automático no la construye.
+  - Tiene los íconos y un comando que arma los paquetes de Android e iOS. Eso no es una app instalable: falta la compilación nativa y probarla en un celular. El despliegue automático no la construye.
 - **Despliegue:** automático al subir cambios a `main`. Primero se revisa el código, se corren las pruebas y se arma la web. Después se guarda un punto de restauración de la base, se aplican los cambios de la base, se publica y se verifica que el sitio responda.
-- **Privacidad:** hay una página de privacidad (`/privacidad.html`), pero ningún lugar del juego la enlaza. No hay página de términos y condiciones.
 
 ---
 
 ## 9. Limitaciones conocidas y lo que todavía no existe
 
-Todo lo de esta lista se verificó en el código.
+Lo de esta lista se verificó en el código, salvo donde se aclara otra cosa.
 
 **Conquista**
-- **Los oficios civiles son una primera versión:** trabajador, empresario, militar, policía, espía y delincuente, con rango y calor policial. No están en el online.
-- **El jugador no vota:** las elecciones se calculan con el apoyo de cada partido por provincia. No hay boleta ni voto propio.
-- **No hay economía fuera de la presidencia:** inflación, reservas y demás solo existen dentro del gobierno nacional cuando sos presidente. Antes de eso, la "economía" se reduce a tus fondos.
-- **Los partidos de la computadora no hacen campaña ni planean:** su apoyo se mueve al azar y con los eventos. Tampoco hay rivales con nombre propio.
-- **Las leyes en la presidencia de Conquista no tienen la sesión completa** del Congreso: solo mandar o retirar.
-- Si una presidencia larga llega al debate o a la elección del modo clásico (turnos 36 a 40 del gobierno), no hay una pantalla especial. Esto no está probado.
-- **Online:**
-  - La guerra queda fija al crear la sala: no se puede prender ni apagar en medio de la partida y no estalla sola.
-  - No hay mapa 3D.
-  - No se pueden sumar bots.
-  - No hay lista pública de salas.
-  - Todos arrancan como civiles incluso en escenarios históricos.
-- La Conquista no tiene ranking ni guardado en la nube: el progreso vive solo en ese navegador.
+- **Las épocas más difíciles siguen favoreciendo al partido histórico.** En 60 partidas simuladas por escenario, con un civil manejado por la computadora, el PJ ganó el 66 % de las presidencias en 1975 y la UCR el 56 % en 1989 y en 2001.
+- **Reelegirse en las épocas duras cuesta mucho.** Un presidente que juega bien retuvo el cargo el 38 % de las veces en 1989 y en 2001, contra 80 % en 2003 (60 partidas simuladas por escenario).
+- **En la carrera libre domina el PJ:** ganó la mitad de las presidencias de la computadora en otras 60 partidas simuladas.
+- **Partidas viejas:** las que empezaron antes de los tipos de fuerza, la política nacional o la historia de vida se pueden seguir jugando, pero no entran al ranking.
+- **El emblema del partido** queda en el dispositivo: no viaja con el guardado en la cuenta ni lo ven otros jugadores.
+- **No hay impuestos** como medida de gobierno, ni forma de irse de un partido.
+- **Laburante y delincuente** no tienen acción especial en el mapa. Las cartas por oficio cubren 6 de los 12 oficios, más las de arresto, ascenso y gran negocio.
+- **Las leyes en la presidencia** no tienen la sesión completa del Congreso: solo mandar o retirar.
+- Si una presidencia larga llega al debate o a la elección del modo clásico (turnos 36 a 40 del gobierno), no hay una pantalla especial para eso.
+
+**Conquista online**
+- Faltan varios sistemas del modo de un jugador: la lista completa está en 5.6.
+- No hay ranking online ni lista pública de salas.
+- Todos arrancan como civiles, incluso en escenarios históricos.
 
 **Modo clásico**
-- El panel y el historial dicen "Turno X/50", pero ninguna partida llega a 50: termina como mucho cerca del turno 48.
-- Dos finales dramáticos (derrota militar en Malvinas y aniquilación nuclear) están en cartas que el mazo nunca saca.
-- El tutorial dice que ignorar una crisis termina la partida, pero solo pasa con el juicio político. También describe opciones de negociación que no están.
-- Hay sistemas armados que no se usan en pantalla: acciones de prensa y el humor de los medios, una negociación del Congreso vieja y la relación con los personajes.
-- Textos con problemas:
-  - El final por espiral deflacionaria no tiene titular de diario.
-  - El texto para compartir una victoria dice que el presidente "colapsó por mandato cumplido".
-  - Dos frases de "Si hubieras…" nombran personajes que no existen en el juego.
-- El historial muestra los identificadores internos de las cartas en vez de sus títulos.
-- La pantalla de práctica de debate solo aparece en modo de prueba.
+- Hay sistemas armados que no se usan en pantalla: las acciones de prensa y una negociación del Congreso vieja.
+- La partida en curso se guarda solo en el navegador, sin copia en la cuenta.
 
 **Cuenta, tienda e idiomas**
-- La contraseña se recupera con un código que se genera antes desde el perfil. No hay recuperación por mail porque no hay dominio: quien nunca generó su código no puede recuperarla.
-- Los botones "Comprar" del juego usan Stripe, que según la guía de venta no aplica a esta cuenta. La venta real es por Impultienda y solo de Acceso Total.
-- El Pack Oposición no desbloquea nada visible.
-- "Sin Publicidad" no tiene efecto en la web porque la web no tiene publicidad.
-- Los jugadores con Acceso Total que llegan a su tope de 30 partidas no ven el cartel de límite.
-- No hay selector de idioma: el inglés existe pero no se puede elegir.
+- No hay recuperación de contraseña por mail: solo con el código generado antes.
+- No hay botón para borrar la cuenta: la página de privacidad pide escribir al email de soporte.
+- El modo clásico está en inglés solo en parte (ver 7.5).
 - No se registran las compras completadas en las analíticas.
 
 **Plataformas**
-- La app de celular es un prototipo que no compila tal como está y no está en las tiendas.
-- No hay PWA, dominio propio ni página de términos, y la de privacidad no está enlazada.
+- **No hay registro de que algo se haya probado en un celular real.** Esto no se puede confirmar desde el código. Las notas de trabajo hablan de pruebas en navegador con pantalla de celular y en un emulador de Android.
+- La app de celular es un prototipo y no está en las tiendas.
+- No hay dominio propio ni juego sin conexión.
