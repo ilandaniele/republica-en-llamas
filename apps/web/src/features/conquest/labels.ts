@@ -1,5 +1,12 @@
 import type { useTranslation } from 'react-i18next';
-import { RENOWN_REQUIRED, conquestProvinceName, neighbourCountry, nextOffice } from '@republica/game-engine';
+import {
+  PATH_COMMAND_RANK,
+  REBEL_LEADER_RENOWN,
+  RENOWN_REQUIRED,
+  conquestProvinceName,
+  neighbourCountry,
+  nextOffice,
+} from '@republica/game-engine';
 import type {
   ConquestEventChoice,
   ConquestMatchError,
@@ -27,7 +34,11 @@ export function officeName(t: Translate, office: ConquestOffice) {
 
 export function errorText(t: Translate, error: ConquestMatchError, game: ConquestState) {
   const target = nextOffice(game.player.office);
-  return t(`conquest.error.${error}`, { renown: target ? RENOWN_REQUIRED[target] : 0 });
+  return t(`conquest.error.${error}`, {
+    renown: target ? RENOWN_REQUIRED[target] : 0,
+    rebelRenown: REBEL_LEADER_RENOWN,
+    commandRank: PATH_COMMAND_RANK,
+  });
 }
 
 /** Names an event card's texts may mention: its province and the country across the border. */

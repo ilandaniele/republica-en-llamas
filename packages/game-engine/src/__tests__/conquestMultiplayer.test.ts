@@ -98,7 +98,11 @@ describe('createConquestMatch', () => {
       expect(seat.score).toBe(0);
     }
     expect(Object.keys(match.provinces).sort()).toEqual([...CONQUEST_PROVINCE_IDS].sort());
-    expect(match.provinces).toEqual(createConquestGame(11, { playerName: 'x', home: HOME }).provinces);
+    const solo = createConquestGame(11, { playerName: 'x', home: HOME }).provinces;
+    for (const [id, province] of Object.entries(match.provinces)) {
+      expect(province).not.toHaveProperty('units');
+      expect(solo[id]).toMatchObject(province);
+    }
   });
 
   it('rejects bad seat counts, shared parties, unknown homes and clamps the turn limit', () => {

@@ -44,6 +44,8 @@ function describe(t: Translate, entry: ConquestLogEntry): string {
       return t(`conquest.log.economy.${entry.shock}`, { turn: entry.turn });
     case 'capital':
       return t(`conquest.log.capital.${entry.move}`, { turn: entry.turn });
+    case 'crisis':
+      return t(`conquest.log.crisis.${entry.stage}`, { turn: entry.turn });
     case 'protest':
       return t(`conquest.log.protest.${entry.backfired ? 'backfired' : entry.method}`, {
         turn: entry.turn,

@@ -2,10 +2,10 @@ import { useEffect, useMemo, useState } from 'react';
 import type { Ref } from 'react';
 import { OrbitControls, useCursor } from '@react-three/drei';
 import { useThree } from '@react-three/fiber';
-import { commandedProvinces } from '@republica/game-engine';
 import type { ConquestState } from '@republica/game-engine';
 import { STRIPED_PARTY, partyColor } from '../palette.js';
 import { warArrows } from '../map/warMarks.js';
+import type { MapOrders } from '../orders/useMapOrders.js';
 import { useEventSpotlight } from '../map/eventSpotlight.js';
 import { prefersReducedMotion } from '../../../lib/reducedMotion.js';
 import { HOME_TARGET, MAX_DISTANCE, MIN_DISTANCE } from './camera.js';
@@ -16,6 +16,7 @@ import { Forests } from './Forests.js';
 import { Harbors } from './Harbors.js';
 import { Landmarks } from './Landmarks.js';
 import { Landscape } from './Landscape.js';
+import { OrderTargets } from './OrderTargets.js';
 import { ProvinceBlock } from './ProvinceBlock.js';
 import { Cities } from './Cities.js';
 import { Roads } from './Roads.js';
@@ -35,11 +36,11 @@ function hasFinePointer(): boolean {
 export interface MapSceneProps {
   game: ConquestState;
   selected: string | null;
-  onSelect: (id: string) => void;
+  orders: MapOrders;
   rig: Ref<CameraRigHandle>;
 }
 
-export function MapScene({ game, selected, onSelect, rig }: MapSceneProps) {
+export function MapScene({ game, selected, orders, rig }: MapSceneProps) {
   const [heights] = useState(() => provinceHeights(game));
   const [reducedMotion] = useState(prefersReducedMotion);
   const [finePointer] = useState(hasFinePointer);
@@ -47,7 +48,12 @@ export function MapScene({ game, selected, onSelect, rig }: MapSceneProps) {
   const resources = useMapResources();
   const invalidate = useThree((state) => state.invalidate);
   useEffect(() => loadSatellite(resources.relief, invalidate), [resources, invalidate]);
-  const labels = useTroopLabels(game, heights, selected, hovered);
+  const { orderable, targets, order } = orders;
+  const withTroops = useMemo(
+    () => (game.warMode ? new Set(Object.keys(game.provinces)) : orderable),
+    [game, orderable],
+  );
+  const labels = useTroopLabels(game, withTroops, orderable, heights, selected, hovered);
   useCursor(hovered !== null);
 
   const focus = useMemo(
@@ -56,12 +62,10 @@ export function MapScene({ game, selected, onSelect, rig }: MapSceneProps) {
   );
   const spotlight = useEventSpotlight(game);
   const eventProvince = spotlight?.province;
-  const visit = useMemo(
-    () => (eventProvince ? anchor3d(eventProvince, heights[eventProvince]!) : null),
-    [eventProvince, heights],
-  );
+  const visited = order?.from ?? eventProvince;
+  const visit = useMemo(() => (visited ? anchor3d(visited, heights[visited]!) : null), [visited, heights]);
   const heaviest = Math.max(...Object.values(game.provinces).map((province) => province.weight));
-  const arrows = game.warMode ? warArrows(game, selected, commandedProvinces(game)) : [];
+  const arrows = game.warMode ? warArrows(game, order ? null : selected, [...orderable]) : [];
 
   return (
     <>
@@ -100,14 +104,16 @@ export function MapScene({ game, selected, onSelect, rig }: MapSceneProps) {
           spotlight={eventProvince === province.id ? spotlight : null}
           own={game.player.home === province.id || province.governor === 'player'}
           size={province.weight / heaviest}
-          warMode={game.warMode}
+          showTroops={withTroops.has(province.id)}
           showCount={labels.has(province.id)}
           reducedMotion={reducedMotion}
           resources={resources}
-          onSelect={onSelect}
+          onSelect={orders.onProvince}
+          onTroops={orders.onTroops}
           onHover={finePointer ? setHovered : undefined}
         />
       ))}
+      <OrderTargets targets={targets} heights={heights} />
       {arrows.length > 0 && (
         <>
           <WarArcs arrows={arrows} heights={heights} selected={selected} reducedMotion={reducedMotion} />

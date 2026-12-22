@@ -10,6 +10,7 @@ import {
   EXPOSURE,
   REBELLION_UNREST,
 } from './constants.js';
+import { muster } from './forces.js';
 import { NEIGHBOUR_CARDS } from './neighbours.js';
 import { shiftCareer } from './paths.js';
 import { scenarioEventBias } from './scenarios.js';
@@ -59,7 +60,7 @@ function attack(
 function revolt(state: ConquestState, province: string): [ConquestState, PendingConquestEvent['outcome']] {
   const next = withProvince(state, province, (p) => ({
     force: 'rebels',
-    troops: Math.max(3, 2 + Math.floor(p.unrest / 20)),
+    ...muster(p, Math.max(3, 2 + Math.floor(p.unrest / 20)), 'rebels'),
   }));
   return [next, undefined];
 }

@@ -969,10 +969,21 @@ def gendarme():
     finish("gendarme")
 
 
+def rebel():
+    """Rebel militia: a civilian with a rifle, a red scarf over the face and a red and black flag on the back."""
+    figure((0.58, 0.40, 0.20), PUMP, SKINS[1], LEATHER, BOOTS, LEATHER)
+    cylinder(FLAG_RED, 0.0118, 0.009, (0, 0, 0.0795), vertices=10, radius2=0.0098)
+    box(FLAG_RED, (0.012, 0.0025, 0.014), (-0.005, 0.0205, 0.07), rotation=(0.2, 0, 0.1), round_=0.0008)
+    cylinder(PLANK, 0.0014, 0.14, (-0.014, 0.022, 0.092), vertices=5, rotation=(-0.12, 0, 0))
+    for color, z in ((FLAG_RED, 0.148), (PUMP, 0.133)):
+        box(color, (0.05, 0.0022, 0.0152), (-0.04, 0.028, z), rotation=(-0.12, 0, 0), jitter=0.02)
+    finish("rebel")
+
+
 BUILDERS = (
     house, chalet, apartment, tower, keep, pine, broadleaf, ship, soldier, infantry, obelisk,
     windmill, windmill_rotor, crane, oil_pump, tank, barricade, casa_rosada, congreso,
-    wind_turbine, wind_rotor, silo, apc, police_car, gendarme, protest,
+    wind_turbine, wind_rotor, silo, apc, police_car, gendarme, rebel, protest,
     estancia, rancho, cabin, stilt_house,
 )
 
