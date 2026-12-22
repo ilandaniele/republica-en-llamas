@@ -2,6 +2,7 @@ import type { ChoiceEffect, GameState, TurnEvent } from './types.js';
 import { CAREER_CARDS } from './events/career.js';
 import { DIFFICULTY_MODIFIERS } from './constants.js';
 import { clamp } from './utils.js';
+import { tickMediaEffects } from './media.js';
 import { calculateScore } from './scoring.js';
 
 export const CAREER_START_OFFICES = ['mayor', 'governor', 'minister'] as const;
@@ -87,7 +88,7 @@ export function drawCareerCard(state: GameState) {
   return topics[(career.officeTurn - 1 + (state.seed % topics.length)) % topics.length]!;
 }
 
-function localEffects(state: GameState, effects: ChoiceEffect): GameState {
+export function applyCareerEffects(state: GameState, effects: ChoiceEffect): GameState {
   const career = state.career!;
   const cleanCareer = { ...career };
   delete cleanCareer.lastOutcome;
@@ -118,7 +119,7 @@ export function applyCareerChoice(state: GameState, cardId: string, index: numbe
     promotion && index === 0 && !canAdvanceCareer(state)
       ? { popularityDelta: -8, careerAlliancesDelta: -5 }
       : card.choices[index]!.effects;
-  let next = localEffects(state, effects);
+  let next = applyCareerEffects(state, effects);
   next = {
     ...next,
     history: [...state.history, { turn: state.turn, cardId, choiceIndex: index, effectsApplied: effects }],
@@ -161,7 +162,8 @@ export function getCareerChoicePreview(state: GameState, cardId: string, index: 
   ].filter((item) => item.delta !== 0);
 }
 
-export function advanceCareerTurn(state: GameState): GameState {
+export function advanceCareerTurn(before: GameState): GameState {
+  const state = tickMediaEffects(before);
   const career = state.career!;
   const stalled = career.officeTurn >= 15;
   const failure =

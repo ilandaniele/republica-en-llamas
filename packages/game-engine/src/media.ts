@@ -1,84 +1,70 @@
-import type { GameState } from './types.js';
+import type { ChoiceEffect, GameState } from './types.js';
 import { clamp } from './utils.js';
 
-export type MediaAction = 'PRESS_CONFERENCE' | 'MEDIA_BLACKOUT' | 'SPIN_CAMPAIGN' | 'TRANSPARENCY';
+export const PRESS_ACTIONS = ['conference', 'campaign', 'blackout', 'transparency'] as const;
+export type PressAction = (typeof PRESS_ACTIONS)[number];
 
-interface MediaActionConfig {
-  popularityDelta: number;
-  stabilityDelta: number;
-  credibilityDelta: number;
-  sentimentDelta: number;
-  durationTurns: number;
+export const PRESS_COOLDOWN_TURNS = 4;
+
+/** What the coverage keeps doing to approval at the end of each of the next turns. */
+export interface PressAftermath {
+  popularityPerTurn: number;
+  turns: number;
 }
 
-const MEDIA_ACTIONS: Record<MediaAction, MediaActionConfig> = {
-  PRESS_CONFERENCE: {
-    popularityDelta: 5,
-    stabilityDelta: 3,
-    credibilityDelta: -5,
-    sentimentDelta: 10,
-    durationTurns: 2,
+interface PressActionConfig {
+  president: ChoiceEffect;
+  lowerOffice: ChoiceEffect;
+  aftermath: PressAftermath;
+}
+
+export const PRESS_ACTION_CONFIG: Record<PressAction, PressActionConfig> = {
+  conference: {
+    president: { popularityDelta: 5, stabilityDelta: 2, mediaCredibilityDelta: -6 },
+    lowerOffice: { popularityDelta: 6, careerAlliancesDelta: -2 },
+    aftermath: { popularityPerTurn: -1, turns: 2 },
   },
-  MEDIA_BLACKOUT: {
-    popularityDelta: -8,
-    stabilityDelta: -5,
-    credibilityDelta: -15,
-    sentimentDelta: -20,
-    durationTurns: 3,
+  campaign: {
+    president: { popularityDelta: 8, mediaCredibilityDelta: -10, deficitDelta: 5 },
+    lowerOffice: { popularityDelta: 8, careerBudgetDelta: -3, careerIntegrityDelta: -2 },
+    aftermath: { popularityPerTurn: -2, turns: 2 },
   },
-  SPIN_CAMPAIGN: {
-    popularityDelta: 8,
-    stabilityDelta: 2,
-    credibilityDelta: -10,
-    sentimentDelta: 15,
-    durationTurns: 2,
+  blackout: {
+    president: { popularityDelta: -4, stabilityDelta: 8, mediaCredibilityDelta: -12 },
+    lowerOffice: { popularityDelta: -2, careerAlliancesDelta: 3, careerIntegrityDelta: -6 },
+    aftermath: { popularityPerTurn: -1, turns: 3 },
   },
-  TRANSPARENCY: {
-    popularityDelta: 3,
-    stabilityDelta: 5,
-    credibilityDelta: 15,
-    sentimentDelta: 8,
-    durationTurns: 4,
+  transparency: {
+    president: {
+      popularityDelta: -4,
+      stabilityDelta: -2,
+      mediaCredibilityDelta: 12,
+      marketConfidenceDelta: 4,
+    },
+    lowerOffice: { popularityDelta: -1, careerAlliancesDelta: -4, careerIntegrityDelta: 5 },
+    aftermath: { popularityPerTurn: 1, turns: 3 },
   },
 };
 
-export function applyMediaSpin(state: GameState, action: MediaAction): GameState {
-  const cfg = MEDIA_ACTIONS[action];
+export function isPressAction(value: unknown): value is PressAction {
+  return PRESS_ACTIONS.some((action) => action === value);
+}
 
-  const newSpin = {
-    id: `spin_${state.turn}_${action}`,
-    turnsRemaining: cfg.durationTurns,
-    popularityMod: cfg.popularityDelta,
-    stabilityMod: cfg.stabilityDelta,
-    credibilityMod: cfg.credibilityDelta,
-  };
-
+export function tickMediaEffects(state: GameState): GameState {
+  const { activeSpins } = state.media;
+  if (activeSpins.length === 0) return state;
+  const popularityDelta = activeSpins.reduce((total, spin) => total + spin.popularityMod, 0);
   return {
     ...state,
     political: {
       ...state.political,
-      popularity: clamp(state.political.popularity + cfg.popularityDelta, 0, 100),
-      socialStability: clamp(state.political.socialStability + cfg.stabilityDelta, 0, 100),
-      mediaCredibility: clamp(state.political.mediaCredibility + cfg.credibilityDelta, 0, 100),
+      popularity: clamp(state.political.popularity + popularityDelta, 0, 100),
     },
     media: {
       ...state.media,
-      sentiment: clamp(state.media.sentiment + cfg.sentimentDelta, -100, 100),
-      activeSpins: [...state.media.activeSpins, newSpin],
-    },
-  };
-}
-
-export function tickMediaEffects(state: GameState): GameState {
-  const updatedSpins = state.media.activeSpins
-    .map((spin) => ({ ...spin, turnsRemaining: spin.turnsRemaining - 1 }))
-    .filter((spin) => spin.turnsRemaining > 0);
-
-  return {
-    ...state,
-    media: {
-      ...state.media,
-      activeSpins: updatedSpins,
+      activeSpins: activeSpins
+        .map((spin) => ({ ...spin, turnsRemaining: spin.turnsRemaining - 1 }))
+        .filter((spin) => spin.turnsRemaining > 0),
     },
   };
 }

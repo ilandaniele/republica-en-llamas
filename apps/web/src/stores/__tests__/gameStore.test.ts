@@ -11,7 +11,7 @@ import { restoreGameStore } from '../restoreGameStore.js';
 import { requestRunTicket } from '../../lib/runTicket.js';
 import type { RunConfig, TurnDecision } from '@republica/game-engine';
 import type { RunTicketResult } from '../../lib/runTicket.js';
-import { trackTurnCompleted } from '../../lib/analytics.js';
+import { trackPressAction, trackTurnCompleted } from '../../lib/analytics.js';
 
 vi.mock('../../lib/runTicket.js', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../../lib/runTicket.js')>()),
@@ -21,6 +21,7 @@ vi.mock('../../lib/runTicket.js', async (importOriginal) => ({
 vi.mock('../../lib/analytics.js', () => ({
   trackTurnCompleted: vi.fn(),
   trackCrisisTriggered: vi.fn(),
+  trackPressAction: vi.fn(),
 }));
 
 describe('gameStore.confirmChoice', () => {
@@ -97,6 +98,23 @@ describe('gameStore.confirmChoice', () => {
     expect(useGameStore.getState().gameState).toBe(after);
     expect(trackTurnCompleted).toHaveBeenCalledTimes(1);
     expect(after).toEqual(replayRun(useGameStore.getState().runConfig!, useGameStore.getState().decisions));
+  });
+
+  it('records a press action on the same card, once, and replays it', async () => {
+    await useGameStore.getState().startNewGame('normal');
+    const { currentCard, takePressAction } = useGameStore.getState();
+    takePressAction('conference');
+    takePressAction('transparency');
+    const acted = useGameStore.getState();
+    expect(acted.decisions).toEqual([{ kind: 'press', cardId: currentCard!.id, action: 'conference' }]);
+    expect(acted.currentCard).toBe(currentCard);
+    expect(acted.gameState).toEqual(replayRun(acted.runConfig!, acted.decisions));
+    expect(trackPressAction).toHaveBeenCalledExactlyOnceWith({ action: 'conference', turn: 1 });
+
+    acted.selectChoice(currentCard!.id, 0);
+    acted.confirmChoice();
+    useGameStore.getState().takePressAction('campaign');
+    expect(useGameStore.getState().decisions).toHaveLength(2);
   });
 
   it('ignores stale cards and invalid choices', () => {

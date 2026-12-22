@@ -3,7 +3,7 @@ import {
   isPresidentId,
   isCareerStartOffice,
   isRunConfig,
-  isTurnDecision,
+  isRunDecision,
   MAX_RUN_DECISIONS,
   replayRun,
 } from '@republica/game-engine';
@@ -71,7 +71,7 @@ export function restoreGameStore(saved: unknown, current: GameStore): GameStore 
       !isRunConfig(saved.runConfig) ||
       !Array.isArray(saved.decisions) ||
       saved.decisions.length > MAX_RUN_DECISIONS ||
-      !saved.decisions.every(isTurnDecision)
+      !saved.decisions.every(isRunDecision)
     )
       throw new Error('Incompatible saved run');
     const gameState = replayRun(saved.runConfig, saved.decisions);

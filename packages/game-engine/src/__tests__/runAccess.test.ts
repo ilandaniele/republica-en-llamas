@@ -66,8 +66,8 @@ describe('normalizeDecision', () => {
 });
 
 describe('ranked run length', () => {
-  it('fits a full term plus lame duck and stays below the local replay cap', () => {
-    expect(MAX_RANKED_RUN_DECISIONS).toBe(58);
+  it('fits a full term plus lame duck, with its press actions, and stays below the local replay cap', () => {
+    expect(MAX_RANKED_RUN_DECISIONS).toBe(73);
     expect(MAX_RANKED_RUN_DECISIONS).toBeLessThan(MAX_RUN_DECISIONS);
   });
 });

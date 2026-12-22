@@ -11,6 +11,7 @@ import { es } from '../i18n/es.js';
 import { GAME_OVER_SCREEN_EN, GAME_OVER_SCREEN_ES } from '../i18n/gameOver.js';
 import { HISTORY_EN, HISTORY_ES } from '../i18n/history.js';
 import { NATIONAL_INDICATORS_EN, NATIONAL_INDICATORS_ES } from '../i18n/nationalIndicators.js';
+import { PRESS_EN, PRESS_ES } from '../i18n/press.js';
 import { PRESIDENTS_EN, PRESIDENTS_ES } from '../i18n/presidents.js';
 import { RADIO_EN, RADIO_ES } from '../i18n/radio.js';
 import { SHELL_EN, SHELL_ES } from '../i18n/shell.js';
@@ -23,6 +24,7 @@ describe.each([
   ['account', ACCOUNT_ES, ACCOUNT_EN],
   ['conquest politics', CONQUEST_POLITICS_ES, CONQUEST_POLITICS_EN],
   ['presidents', PRESIDENTS_ES, PRESIDENTS_EN],
+  ['press', PRESS_ES, PRESS_EN],
   ['classic game', CLASSIC_GAME_ES, CLASSIC_GAME_EN],
   ['national indicators', NATIONAL_INDICATORS_ES, NATIONAL_INDICATORS_EN],
   ['turn transition', TURN_TRANSITION_ES, TURN_TRANSITION_EN],

@@ -31,6 +31,7 @@ import { useChoiceHotkeys } from './screen/useChoiceHotkeys.js';
 import { GameHeader } from './screen/GameHeader.js';
 import { CardArea } from './screen/CardArea.js';
 import { ActiveShocks, EasterEggOverlays, MilestoneToast } from './screen/GameOverlays.js';
+import { PressPanel } from './press/PressPanel.js';
 import { IndicatorsSummaryBar } from './variables/IndicatorsSummaryBar.js';
 import { usePersistentToggle } from '../../hooks/usePersistentToggle.js';
 
@@ -196,6 +197,7 @@ function PresidentialGameScreen() {
               </Suspense>
             </div>
             <CardArea gameState={gameState} />
+            <PressPanel state={gameState} card={currentCard} paused={controlsPaused} />
           </div>
           <div className="min-w-0 lg:col-start-2 xl:col-start-3">
             <Suspense fallback={null}>

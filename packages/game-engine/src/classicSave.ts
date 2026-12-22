@@ -1,8 +1,8 @@
-import type { RunConfig, TurnDecision } from './run.js';
+import type { RunConfig, RunDecision } from './run.js';
 import {
   isRecord,
   isRunConfig,
-  isTurnDecision,
+  isRunDecision,
   MAX_RUN_DECISIONS,
   normalizeDecision,
 } from './runValidation.js';
@@ -16,7 +16,7 @@ export interface ClassicSave {
   /** What lets the finished run enter the ranking; null when it is played outside of it. */
   ticketId: string | null;
   isCounterfactual: boolean;
-  decisions: TurnDecision[];
+  decisions: RunDecision[];
 }
 
 function normalizeConfig(config: RunConfig): RunConfig {
@@ -47,7 +47,7 @@ export function parseClassicSave(value: unknown): ClassicSave | null {
     typeof isCounterfactual !== 'boolean' ||
     !Array.isArray(decisions) ||
     decisions.length > MAX_RUN_DECISIONS ||
-    !decisions.every(isTurnDecision)
+    !decisions.every(isRunDecision)
   )
     return null;
   return {

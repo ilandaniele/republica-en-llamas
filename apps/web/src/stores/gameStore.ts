@@ -6,11 +6,13 @@ import type {
   Language,
   ScenarioId,
   CongressDecisions,
+  PressAction,
+  RunDecision,
   TurnDecision,
   RunConfig,
   CareerStartOffice,
 } from '@republica/game-engine';
-import { trackTurnCompleted, trackCrisisTriggered } from '../lib/analytics.js';
+import { trackCrisisTriggered, trackPressAction, trackTurnCompleted } from '../lib/analytics.js';
 import { requestRunTicket } from '../lib/runTicket.js';
 import type { RunTicketError } from '../lib/runTicket.js';
 import {
@@ -20,6 +22,8 @@ import {
   drawNextCard,
   isPresidentId,
   isTurnDecision,
+  pressBlock,
+  resolvePress,
   resolveTurn,
   endTurn,
   replayRun,
@@ -77,7 +81,7 @@ export interface GameStore {
   runConfig: RunConfig | null;
   runTicketId: string | null;
   runTicketError: RunTicketError | null;
-  decisions: TurnDecision[];
+  decisions: RunDecision[];
   saveRecoveryKey: string | null;
   isCounterfactual: boolean;
 
@@ -91,6 +95,7 @@ export interface GameStore {
   selectChoice: (cardId: string, choiceIndex: number) => void;
   confirmChoice: () => void;
   commitDecision: (decision: TurnDecision) => void;
+  takePressAction: (action: PressAction) => void;
   rewindLastDecision: () => void;
   dismissCrisisScreen: () => void;
   dismissTransition: () => void;
@@ -337,6 +342,18 @@ export const useGameStore = create<GameStore>()(
             ? Math.max(0, activeCrisis.turnsToResolve - activeCrisis.turnsActive)
             : null,
         });
+      },
+
+      takePressAction: (action) => {
+        const { gameState, currentCard, isCrisisExpress, showTransition, isAnimating, decisions } = get();
+        if (!gameState || gameState.isGameOver || !currentCard || showTransition || isAnimating) return;
+        if (pressBlock(gameState, currentCard)) return;
+        const decision = { kind: 'press' as const, cardId: currentCard.id, action };
+        set({
+          gameState: resolvePress(gameState, currentCard, decision, isCrisisExpress),
+          decisions: [...decisions, decision],
+        });
+        trackPressAction({ action, turn: gameState.turn });
       },
 
       dismissTransition: () => {

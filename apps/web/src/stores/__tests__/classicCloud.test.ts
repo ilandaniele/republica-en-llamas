@@ -4,7 +4,11 @@ import { createFakeSaveServer } from '../../lib/cloudSave/__tests__/fakeSaveServ
 
 const api = vi.hoisted(() => ({ apiGet: vi.fn(), apiSend: vi.fn(), apiDelete: vi.fn() }));
 vi.mock('../../lib/api.js', async (original) => ({ ...(await original<object>()), ...api }));
-vi.mock('../../lib/analytics.js', () => ({ trackTurnCompleted: vi.fn(), trackCrisisTriggered: vi.fn() }));
+vi.mock('../../lib/analytics.js', () => ({
+  trackTurnCompleted: vi.fn(),
+  trackCrisisTriggered: vi.fn(),
+  trackPressAction: vi.fn(),
+}));
 vi.mock('../../lib/runTicket.js', async (original) => ({
   ...(await original<object>()),
   requestRunTicket: vi.fn(async () => {

@@ -571,6 +571,11 @@ function settleScore(s: GameState): GameState {
   return { ...s, isGameOver: true, gameOverReason: gameOverResult.reason, score: gameOverResult.score };
 }
 
+/** The draw depends on the indicators a press action moves, so the card it was taken on stays. */
+function cardHeldByPress({ media: { lastPress }, turn }: GameState): ReturnType<typeof getCard> | null {
+  return lastPress?.turn === turn ? getCard(lastPress.cardId) : null;
+}
+
 export function drawNextCard(state: GameState): ReturnType<typeof drawCard> {
   if (isLowerOffice(state)) return drawCareerCard(state);
   const mod = DIFFICULTY_MODIFIERS[state.difficulty] ?? DIFFICULTY_MODIFIERS['normal']!;
@@ -599,7 +604,7 @@ export function drawNextCard(state: GameState): ReturnType<typeof drawCard> {
   // Guarantee a lifeline card every N turns (easy/normal only)
   const forceLifeline =
     state.turn > 1 && mod.lifelineGuaranteeEvery < 99 && state.turn % mod.lifelineGuaranteeEvery === 0;
-  return drawCard(state, rng, forceLifeline);
+  return cardHeldByPress(state) ?? drawCard(state, rng, forceLifeline);
 }
 
 /**

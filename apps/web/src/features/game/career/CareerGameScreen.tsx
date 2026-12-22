@@ -17,6 +17,7 @@ import {
 } from '../../../components/career/CareerOverview.js';
 import { CareerOfficeScene } from '../../../components/career/CareerOfficeScene.js';
 import { ClassicSaveStatus } from '../../../components/classic-cloud/ClassicSaveStatus.js';
+import { PressPanel } from '../press/PressPanel.js';
 import { useChoiceHotkeys } from '../screen/useChoiceHotkeys.js';
 
 export default function CareerGameScreen({ state }: { state: GameState }) {
@@ -33,9 +34,10 @@ export default function CareerGameScreen({ state }: { state: GameState }) {
   useEffect(() => {
     if (showTransition) continueRef.current?.focus();
   }, [showTransition]);
+  const controlsPaused = showTransition || isAnimating || hasSaveConflict;
   useChoiceHotkeys({
     card,
-    enabled: !showTransition && !isAnimating && !hasSaveConflict,
+    enabled: !controlsPaused,
     pendingChoiceIndex: pending,
     selectChoice,
     confirmChoice,
@@ -103,6 +105,7 @@ export default function CareerGameScreen({ state }: { state: GameState }) {
           </div>
         </section>
       )}
+      {card && <PressPanel state={state} card={card} paused={controlsPaused} />}
       <p className="my-4 text-base text-celeste-light">{t('career.rules')}</p>
       <p className="text-base text-smoke-400">{t('career.localOnly')}</p>
       <ClassicSaveStatus className="mt-4" />

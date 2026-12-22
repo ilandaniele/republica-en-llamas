@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { apiSend, isOfflineMode } from '../../lib/api.js';
-import type { RunConfig, TurnDecision } from '@republica/game-engine';
+import type { RunConfig, RunDecision } from '@republica/game-engine';
 import { isPlaytestMode } from '../../lib/playtest.js';
 
 interface SavedRun {
@@ -19,7 +19,7 @@ export function useSaveRun() {
     }: {
       ticketId: string;
       config: RunConfig;
-      decisions: TurnDecision[];
+      decisions: RunDecision[];
     }): Promise<SavedRun | null> => {
       if (isPlaytestMode || isOfflineMode || config.careerStart) return null;
 
