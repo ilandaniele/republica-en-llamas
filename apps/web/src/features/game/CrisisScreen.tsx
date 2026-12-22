@@ -27,7 +27,7 @@ export default function CrisisScreen() {
     <m.div
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-crimson-900/95 p-6 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex overflow-y-auto bg-crimson-900/95 p-6 backdrop-blur-sm"
     >
       <div className="crisis-vignette" />
 
@@ -35,7 +35,7 @@ export default function CrisisScreen() {
         initial={{ scale: 0.8, y: 40 }}
         animate={{ scale: 1, y: 0 }}
         transition={{ type: 'spring', stiffness: 200, damping: 20 }}
-        className="relative w-full max-w-xl animate-pulse-red rounded-xl border-2 border-crimson-500 bg-navy-900 p-8 shadow-2xl"
+        className="relative m-auto w-full max-w-xl animate-pulse-red rounded-xl border-2 border-crimson-500 bg-navy-900 p-8 shadow-2xl"
       >
         <div className="mb-6 text-center">
           <m.div

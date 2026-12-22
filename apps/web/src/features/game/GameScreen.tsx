@@ -145,7 +145,11 @@ function PresidentialGameScreen() {
 
         <AnimatePresence>
           {showTransition && transitionData && (
-            <TurnTransitionScreen data={transitionData} onDismiss={dismissTransition} />
+            <TurnTransitionScreen
+              key={transitionData.toTurn}
+              data={transitionData}
+              onDismiss={dismissTransition}
+            />
           )}
         </AnimatePresence>
 
