@@ -11,6 +11,7 @@ import { ProfileStats } from './profile/ProfileStats.js';
 import { RecentRunsList } from './profile/RecentRunsList.js';
 import { LogoutModal } from './profile/LogoutModal.js';
 import { RedeemCodeForm } from './profile/RedeemCodeForm.js';
+import { DeleteAccountPanel } from './profile/DeleteAccountPanel.js';
 import { RecoveryCodePanel } from './profile/RecoveryCodePanel.js';
 import { trackPurchaseCompleted } from '../../lib/analytics.js';
 import { ApiError, apiSend } from '../../lib/api.js';
@@ -105,6 +106,7 @@ export default function ProfileScreen() {
         <RedeemCodeForm onRedeem={redeemCode} />
         <RecoveryCodePanel userId={user.id} />
         <RecentRunsList runs={recentRuns} loading={loadingRuns} />
+        <DeleteAccountPanel userId={user.id} email={user.email} onDeleted={handleLogout} />
         <SiteFooter />
       </div>
       <LogoutModal

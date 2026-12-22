@@ -10,6 +10,7 @@ export const USER_LIMITS = {
   'update-profile': 5,
   redeem: 5,
   'recovery-code': 3,
+  'delete-account': 5,
   'conquest-create': 5,
   'conquest-join': 20,
   'conquest-command': 60,

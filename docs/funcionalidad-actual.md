@@ -13,17 +13,17 @@ República en Llamas es un juego de supervivencia política argentina. Se juega 
 
 Dentro de esas familias existen estas formas de jugar:
 
-| Modo                     | Dónde se entra                 | Qué es                                                                                                    |
-| ------------------------ | ------------------------------ | --------------------------------------------------------------------------------------------------------- |
-| Clásico                  | Inicio → elegir presidente     | La partida de cartas como presidente, en 4 dificultades                                                   |
-| Desafío diario           | Botón en el inicio             | La misma partida clásica para todos ese día (misma semilla)                                               |
-| Crisis Express           | Opción paga                    | Partida clásica corta y cronometrada (45 s por turno)                                                     |
-| Escenarios históricos    | Inicio → Histórico             | 14 épocas reales (1975 a 2024), cada una con su arco y sus reglas                                         |
-| Modo carrera             | Inicio → Carrera               | Empezás como intendente, gobernador o ministro y subís hasta presidente; después se juega como el clásico |
-| Práctica de debate       | Botón en el inicio (`/debate`) | Un debate presidencial suelto, para practicar                                                             |
-| Conquista: Modo historia | `/conquista`                   | De civil a presidente, contra partidos manejados por la computadora                                       |
-| Conquista: Modo leyenda  | `/conquista`                   | Arrancás como el presidente de un escenario histórico                                                     |
-| Conquista online         | `/conquista/online`            | De 1 a 6 personas en una sala, con bots si querés, y turnos simultáneos                                   |
+| Modo | Dónde se entra | Qué es |
+|---|---|---|
+| Clásico | Inicio → elegir presidente | La partida de cartas como presidente, en 4 dificultades |
+| Desafío diario | Botón en el inicio | La misma partida clásica para todos ese día (misma semilla) |
+| Crisis Express | Opción paga | Partida clásica corta y cronometrada (45 s por turno) |
+| Escenarios históricos | Inicio → Histórico | 14 épocas reales (1975 a 2024), cada una con su arco y sus reglas |
+| Modo carrera | Inicio → Carrera | Empezás como intendente, gobernador o ministro y subís hasta presidente; después se juega como el clásico |
+| Práctica de debate | Botón en el inicio (`/debate`) | Un debate presidencial suelto, para practicar |
+| Conquista: Modo historia | `/conquista` | De civil a presidente, contra partidos manejados por la computadora |
+| Conquista: Modo leyenda | `/conquista` | Arrancás como el presidente de un escenario histórico |
+| Conquista online | `/conquista/online` | De 1 a 6 personas en una sala, con bots si querés, y turnos simultáneos |
 
 Además, el modo clásico tiene sistemas de **"país y mundo"**: diplomacia con 13 países, pandemia, guerra (Malvinas o un frente extranjero), inseguridad y malestar en 6 provincias. Todo esto vive en `packages/game-engine/src/world/`.
 
@@ -65,7 +65,6 @@ Hay **1.654 cartas** en total: 597 económicas, 487 políticas, 321 sociales, 21
 Todos van de 0 a 100 salvo que se diga otra cosa. Los valores iniciales cambian con la dificultad (Fácil / Normal / Difícil / Crisis).
 
 **Políticos**
-
 - **Aprobación popular:** arranca en 72 / 50 / 35 / 20.
 - **Estabilidad social (paz social):** 75 / 55 / 40 / 25.
 - **Credibilidad mediática:** 65 / 45 / 30 / 15.
@@ -73,7 +72,6 @@ Todos van de 0 a 100 salvo que se diga otra cosa. Los valores iniciales cambian 
 - **Decretos de emergencia:** un contador (se pone rojo arriba de 2).
 
 **Económicos**
-
 - **Inflación:** de −20 a 200; arranca en 4 / 12 / 22 / 38. Bajo cero se muestra como "Deflación". Al tocarla se abre el **desglose de inflación** con 9 factores (tu decisión, déficit, desconfianza, moneda débil, shocks, expectativas, desaceleración natural, contexto del escenario y límites).
 - **Déficit público:** 15 / 40 / 55 / 68.
 - **Confianza de los mercados:** 72 / 50 / 35 / 20.
@@ -84,12 +82,10 @@ Todos van de 0 a 100 salvo que se diga otra cosa. Los valores iniciales cambian 
 No existen indicadores separados de "dólar" ni de "pobreza": la economía se resume en esos seis números.
 
 **Congreso**
-
 - Dos cámaras: Diputados (257 bancas, quórum 129) y Senado (72, quórum 37), divididas en oficialismo, independientes y oposición (blanda y dura).
 - Contador de leyes aprobadas.
 
 **País y mundo**
-
 - Población: sanos, infectados, muertos y heridos (sobre 46 millones).
 - Inseguridad (arranca en 35; arriba de 60 resta aprobación y estabilidad).
 - Pandemia: 4 políticas (cuarentena estricta, cuidado focalizado, todo abierto y "quilombo sanitario"), cansancio, vacunación y saturación hospitalaria.
@@ -115,7 +111,6 @@ No existen indicadores separados de "dólar" ni de "pobreza": la economía se re
 4. **Resultado:** si perdés podés llamar a una **consulta popular**. Las leyes de la oposición que se aprueban se pueden firmar o vetar.
 
 **Elecciones del mandato** (`packages/game-engine/src/gameLoop.ts`):
-
 - Turnos 15–20: elecciones de medio término.
 - Turno 36: campaña. Turnos 37–39: **debate presidencial** en 3 rondas contra 3 rivales (defender, contraatacar, desafiar o proponer); ganarlo suma 60 puntos y perderlo resta 60.
 - Turno 40: resultado. Ganás si tenés aprobación mayor a 45 y mercados mayor a 35. Ganar termina la partida como **"Mandato cumplido"**.
@@ -137,18 +132,18 @@ Hay 5 crisis (`packages/game-engine/src/crises.ts`): deuda, espiral hiperinflaci
 
 ### 2.9 Finales
 
-| Final                    | Cuándo pasa                                                            |
-| ------------------------ | ---------------------------------------------------------------------- |
-| Hiperinflación           | Inflación mayor a 150                                                  |
-| Espiral deflacionaria    | 3 turnos seguidos con inflación debajo de −10                          |
-| Colapso de popularidad   | Aprobación debajo de 5 durante 3 turnos                                |
-| Colapso social           | Estabilidad en 0                                                       |
-| Default / quiebra        | Reservas en 0 y mercados debajo de 10                                  |
-| Juicio político          | La crisis de juicio político dura 3 turnos                             |
-| Asesinato                | Atentado fatal                                                         |
-| Derrota militar          | Seguir la escalada en la cadena de cartas de Malvinas                  |
-| Aniquilación nuclear     | Desafiar el ultimátum nuclear durante una guerra                       |
-| Derrota electoral        | Al terminar el período de pato rengo (como mucho, turno 47)            |
+| Final | Cuándo pasa |
+|---|---|
+| Hiperinflación | Inflación mayor a 150 |
+| Espiral deflacionaria | 3 turnos seguidos con inflación debajo de −10 |
+| Colapso de popularidad | Aprobación debajo de 5 durante 3 turnos |
+| Colapso social | Estabilidad en 0 |
+| Default / quiebra | Reservas en 0 y mercados debajo de 10 |
+| Juicio político | La crisis de juicio político dura 3 turnos |
+| Asesinato | Atentado fatal |
+| Derrota militar | Seguir la escalada en la cadena de cartas de Malvinas |
+| Aniquilación nuclear | Desafiar el ultimátum nuclear durante una guerra |
+| Derrota electoral | Al terminar el período de pato rengo (como mucho, turno 47) |
 | Mandato cumplido (ganar) | Ganar la elección del turno 40 (o pasar el turno 15 en Crisis Express) |
 
 ### 2.10 Puntaje y pantalla final
@@ -163,7 +158,6 @@ Hay 5 crisis (`packages/game-engine/src/crises.ts`): deuda, espiral hiperinflaci
 ### 2.11 Presidentes
 
 Hay **12 presidentes** (`packages/game-engine/src/presidents.ts`):
-
 - **Gratis:** Milei, Massa y Kicillof.
 - **Con Acceso Total:** Bullrich, Bregman, Schiaretti, Larreta, Néstor Kirchner, Cristina Kirchner, Macri, del Caño y Grabois.
 - Seis tienen bonos y castigos iniciales (por ejemplo, Milei +15 mercados y −10 aprobación; Massa al revés). Todos tienen su agenda de cartas propias.
@@ -172,22 +166,22 @@ Hay **12 presidentes** (`packages/game-engine/src/presidents.ts`):
 
 Hay **14 escenarios** (`packages/game-engine/src/constants.ts`). En la web siempre arrancan en dificultad Difícil. Se desbloquean con **Acceso Total**, lo único que hoy vende la tienda. Cada uno tiene indicadores iniciales propios, un arco de 3 fases, una regla por turno (por ejemplo, la hiperinflación suma 2 % por turno) y 2 shocks de arranque (`packages/game-engine/src/scenarioShocks.ts`). Malvinas arranca con guerra y La Cuarentena con pandemia.
 
-| Escenario                | Años      |
-| ------------------------ | --------- |
-| El Rodrigazo             | 1975      |
-| Malvinas                 | 1982      |
+| Escenario | Años |
+|---|---|
+| El Rodrigazo | 1975 |
+| Malvinas | 1982 |
 | La Primavera Democrática | 1983–1987 |
-| La Hiperinflación        | 1989      |
-| La Convertibilidad       | 1991–2001 |
-| El Corralito             | 2001      |
-| El Viento de Cola        | 2003–2007 |
-| La Guerra del Campo      | 2008      |
-| El Cepo                  | 2011–2015 |
-| La Corrida Cambiaria     | 2018–2019 |
-| La Cuarentena            | 2020–2021 |
-| Guerra en Ucrania        | 2022      |
-| La Motosierra            | 2023–2027 |
-| Conflicto Irán 2024      | 2024      |
+| La Hiperinflación | 1989 |
+| La Convertibilidad | 1991–2001 |
+| El Corralito | 2001 |
+| El Viento de Cola | 2003–2007 |
+| La Guerra del Campo | 2008 |
+| El Cepo | 2011–2015 |
+| La Corrida Cambiaria | 2018–2019 |
+| La Cuarentena | 2020–2021 |
+| Guerra en Ucrania | 2022 |
+| La Motosierra | 2023–2027 |
+| Conflicto Irán 2024 | 2024 |
 
 Hay 14 **logros por escenario** (bloqueado, jugado o ganado, con mejor puntaje), que se ven en el Historial.
 
@@ -226,10 +220,10 @@ La pantalla de inicio (`apps/web/src/features/conquest/ConquestSetup.tsx`) prime
 
 Además hay una casilla **"Empezar en guerra"**. Si no la marcás, el país arranca en paz y la guerra puede estallar sola (ver 4.9).
 
-| Arranque                  | Fondos | Renombre | Seguridad | Partido        |
-| ------------------------- | ------ | -------- | --------- | -------------- |
-| Civil (Modo historia)     | 40     | 0        | 50        | Ninguno        |
-| Presidente (Modo leyenda) | 60     | 90       | 70        | El de la época |
+| Arranque | Fondos | Renombre | Seguridad | Partido |
+|---|---|---|---|---|
+| Civil (Modo historia) | 40 | 0 | 50 | Ninguno |
+| Presidente (Modo leyenda) | 60 | 90 | 70 | El de la época |
 
 **Escenarios** (`packages/game-engine/src/conquest/scenarios.ts`): cada época trae el voto aproximado de cada partido, el gobernador de cada provincia, un malestar propio y cartas que salen más seguido. En 1982 la "Junta Militar" ocupa el lugar de un partido y no te podés afiliar a ella. Los números están ajustados para que la partida sea jugable: no son datos electorales reales. Con escenario, la pantalla muestra el año y cada turno es medio año.
 
@@ -243,28 +237,28 @@ Además hay una casilla **"Empezar en guerra"**. Si no la marcás, el país arra
 
 Se sube de a un escalón. Para **candidatearte** necesitás partido y este renombre:
 
-| Cargo      | Renombre para postularte | Puntos por turno | Sueldo por turno | Seguridad que perdés por turno |
-| ---------- | ------------------------ | ---------------- | ---------------- | ------------------------------ |
-| Civil      | —                        | 0                | 0                | 0                              |
-| Concejal   | 5                        | 1                | +2 fondos        | 0                              |
-| Intendente | 18                       | 2                | +4 fondos        | −1                             |
-| Diputado   | 32                       | 3                | +6 fondos        | −1                             |
-| Gobernador | 45                       | 5                | +8 fondos        | −2                             |
-| Presidente | 60                       | 10               | +10 fondos       | −3                             |
+| Cargo | Renombre para postularte | Puntos por turno | Sueldo por turno | Seguridad que perdés por turno |
+|---|---|---|---|---|
+| Civil | — | 0 | 0 | 0 |
+| Concejal | 5 | 1 | +2 fondos | 0 |
+| Intendente | 18 | 2 | +4 fondos | −1 |
+| Diputado | 32 | 3 | +6 fondos | −1 |
+| Gobernador | 45 | 5 | +8 fondos | −2 |
+| Presidente | 60 | 10 | +10 fondos | −3 |
 
 - Con cualquier cargo ganás +1 de renombre por turno, pero **gobernar desgasta**: tu partido pierde 1 punto de apoyo por turno en tu provincia, o en todo el país si sos presidente.
 - Las acciones locales se hacen en tu provincia y sus vecinas. Si sos presidente o candidato a presidente, en todo el país.
 - Los ingresos se achican cuando la inflación está alta (ver 4.5).
 
-| Acción             | Costo     | Qué hace                                                                                 |
-| ------------------ | --------- | ---------------------------------------------------------------------------------------- |
-| Afiliarte          | Gratis    | Entrás a uno de los 6 partidos establecidos. +3 renombre. No hay acción para irte        |
-| Fundar partido     | 30 fondos | Partido propio, con nombre y uno de 5 colores. +2 renombre y +6 de apoyo en tu provincia |
-| Militar            | Gratis    | +2 a 4 de apoyo (menos si ya tenés mucho) y +2 renombre                                  |
-| Hacer campaña      | 10 fondos | Con candidatura: +4 a 7 de apoyo y +3 renombre                                           |
-| Recaudar fondos    | Gratis    | 8 fondos, más 3 por escalón de cargo, más 0 a 4 al azar                                  |
-| Candidatearte      | Gratis    | Te postulás al cargo siguiente                                                           |
-| Contratar custodia | 20 fondos | +25 de seguridad                                                                         |
+| Acción | Costo | Qué hace |
+|---|---|---|
+| Afiliarte | Gratis | Entrás a uno de los 6 partidos establecidos. +3 renombre. No hay acción para irte |
+| Fundar partido | 30 fondos | Partido propio, con nombre y uno de 5 colores. +2 renombre y +6 de apoyo en tu provincia |
+| Militar | Gratis | +2 a 4 de apoyo (menos si ya tenés mucho) y +2 renombre |
+| Hacer campaña | 10 fondos | Con candidatura: +4 a 7 de apoyo y +3 renombre |
+| Recaudar fondos | Gratis | 8 fondos, más 3 por escalón de cargo, más 0 a 4 al azar |
+| Candidatearte | Gratis | Te postulás al cargo siguiente |
+| Contratar custodia | 20 fondos | +25 de seguridad |
 
 Las acciones de tu oficio, del partido, del gobierno y de las tropas están en las secciones que siguen.
 
@@ -272,20 +266,20 @@ Las acciones de tu oficio, del partido, del gobierno y de las tropas están en l
 
 Hay **12 oficios** en 4 grupos (`packages/game-engine/src/conquest/trades.ts`). Trabajar gasta una acción, paga y puede subirte de **rango**, de 0 a 5. También podés no tener ninguno y vivir de la política.
 
-| Grupo   | Oficio       | Cada jornada de trabajo                                            | Chance de ascenso | Lo que lo hace distinto                                                                                                 |
-| ------- | ------------ | ------------------------------------------------------------------ | ----------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| Barrio  | Laburante    | +8 fondos, +1 renombre                                             | No asciende       | Sueldo seguro, sin riesgos                                                                                              |
-| Barrio  | Médico       | +7 fondos, +1 renombre                                             | 40 %              | **Abrir una salita:** baja el malestar, y una parte baja para siempre. En guerra es un hospital de campaña gratis       |
-| Barrio  | Docente      | +5 fondos, +1 renombre                                             | 50 %              | **Centro de estudiantes:** suma apoyo a tu partido cada turno, aunque cambies de oficio                                 |
-| Fuerzas | Militar      | +2 fondos, +1 renombre                                             | 50 %              | Con rango 2 manda al Ejército en su provincia y hace ayuda social en paz                                                |
-| Fuerzas | Policía      | +2 fondos, +2 renombre                                             | 50 %              | Con rango 2 manda a la Policía, trata las protestas y hace operativos de prevención                                     |
-| Fuerzas | Espía        | El primer turno paga el curso de la SIDE (−15); después, +4 fondos | 40 %              | **Espiar al gobernador:** le saca 3 de apoyo y te suma 5 de calor                                                       |
-| Fama    | Periodista   | +5 fondos, +2 renombre, −2 seguridad                               | 40 %              | **Publicar una investigación:** hunde al gobernador y te da 3 de renombre, pero perdés 8 de seguridad                   |
-| Fama    | Deportista   | +6 fondos, +5 renombre                                             | 60 %              | **Partido a beneficio** cada 4 turnos. A los 10 turnos la fama empieza a apagarse                                       |
-| Fama    | Influencer   | +9 fondos, +3 renombre                                             | 50 %              | **Salir en vivo:** explota (+6 renombre) o te cancelan (−8). Pierde 1 de renombre por turno                             |
-| Plata   | Empresario   | −20 fondos, +1 rango seguro                                        | —                 | Gana 4 fondos por rango cada turno. Puede **invertir** (25 fondos: −8 malestar, +2 apoyo)                               |
-| Plata   | Sindicalista | +4 fondos, +2 renombre                                             | 50 %              | **Llamar al paro:** cada turno que aguanta sube el malestar y mejora lo que cobrás al levantarlo, pero se puede quebrar |
-| Plata   | Delincuente  | +18 fondos, +2 renombre, +15 de calor                              | 40 %              | Plata rápida. El golpe puede salir mal: más chance cuanto más calor                                                     |
+| Grupo | Oficio | Cada jornada de trabajo | Chance de ascenso | Lo que lo hace distinto |
+|---|---|---|---|---|
+| Barrio | Laburante | +8 fondos, +1 renombre | No asciende | Sueldo seguro, sin riesgos |
+| Barrio | Médico | +7 fondos, +1 renombre | 40 % | **Abrir una salita:** baja el malestar, y una parte baja para siempre. En guerra es un hospital de campaña gratis |
+| Barrio | Docente | +5 fondos, +1 renombre | 50 % | **Centro de estudiantes:** suma apoyo a tu partido cada turno, aunque cambies de oficio |
+| Fuerzas | Militar | +2 fondos, +1 renombre | 50 % | Con rango 2 manda al Ejército en su provincia y hace ayuda social en paz |
+| Fuerzas | Policía | +2 fondos, +2 renombre | 50 % | Con rango 2 manda a la Policía, trata las protestas y hace operativos de prevención |
+| Fuerzas | Espía | El primer turno paga el curso de la SIDE (−15); después, +4 fondos | 40 % | **Espiar al gobernador:** le saca 3 de apoyo y te suma 5 de calor |
+| Fama | Periodista | +5 fondos, +2 renombre, −2 seguridad | 40 % | **Publicar una investigación:** hunde al gobernador y te da 3 de renombre, pero perdés 8 de seguridad |
+| Fama | Deportista | +6 fondos, +5 renombre | 60 % | **Partido a beneficio** cada 4 turnos. A los 10 turnos la fama empieza a apagarse |
+| Fama | Influencer | +9 fondos, +3 renombre | 50 % | **Salir en vivo:** explota (+6 renombre) o te cancelan (−8). Pierde 1 de renombre por turno |
+| Plata | Empresario | −20 fondos, +1 rango seguro | — | Gana 4 fondos por rango cada turno. Puede **invertir** (25 fondos: −8 malestar, +2 apoyo) |
+| Plata | Sindicalista | +4 fondos, +2 renombre | 50 % | **Llamar al paro:** cada turno que aguanta sube el malestar y mejora lo que cobrás al levantarlo, pero se puede quebrar |
+| Plata | Delincuente | +18 fondos, +2 renombre, +15 de calor | 40 % | Plata rápida. El golpe puede salir mal: más chance cuanto más calor |
 
 - Las acciones especiales piden **rango 1**, salvo donde dice otra cosa. Laburante y delincuente no tienen una acción aparte en el mapa.
 - **Cambiar de oficio:** el primero es gratis. Después cuesta 10 fondos y 2 de renombre por rango, y hay que esperar 5 turnos. Algunos oficios se ayudan (por ejemplo, de docente a periodista) y arrancás con rango 1. Si volvés a uno viejo, empezás con la mitad de tu mejor rango.
@@ -304,14 +298,14 @@ La economía existe para todos, no solo para el presidente (`packages/game-engin
 
 **Medidas del presidente** (`packages/game-engine/src/conquest/measures.ts`). Cada una usa una acción. Alivia ahora y **la cuenta llega 3 turnos después**. No se puede repetir la misma hasta 4 turnos más tarde.
 
-| Medida              | Ahora                                                | Después                                                                                    |
-| ------------------- | ---------------------------------------------------- | ------------------------------------------------------------------------------------------ |
-| Subir la tasa       | −6 inflación, −8 dólar, +1 desempleo, −2 aprobación  | +1,2 desempleo, +1 malestar                                                                |
-| Bajar la tasa       | −1,5 desempleo, +2 aprobación, +6 dólar              | +8 inflación, +3 dólar                                                                     |
-| Emitir pesos        | −8 déficit, +3 aprobación, −4 malestar               | +18 inflación, +10 dólar, +3 malestar                                                      |
-| Poner el cepo       | −18 dólar, +8 reservas, −5 mercados                  | Cada turno: −1 mercados, +0,3 desempleo. Levantarlo pega de golpe: +15 dólar, +5 inflación |
-| Subsidiar tarifas   | −3 inflación, +3 aprobación, −5 malestar, +7 déficit | +6 inflación, +4 déficit, +2 malestar                                                      |
-| Lanzar obra pública | −2 desempleo, +2 aprobación, −2 malestar, +9 déficit | +3 inflación, +0,8 desempleo                                                               |
+| Medida | Ahora | Después |
+|---|---|---|
+| Subir la tasa | −6 inflación, −8 dólar, +1 desempleo, −2 aprobación | +1,2 desempleo, +1 malestar |
+| Bajar la tasa | −1,5 desempleo, +2 aprobación, +6 dólar | +8 inflación, +3 dólar |
+| Emitir pesos | −8 déficit, +3 aprobación, −4 malestar | +18 inflación, +10 dólar, +3 malestar |
+| Poner el cepo | −18 dólar, +8 reservas, −5 mercados | Cada turno: −1 mercados, +0,3 desempleo. Levantarlo pega de golpe: +15 dólar, +5 inflación |
+| Subsidiar tarifas | −3 inflación, +3 aprobación, −5 malestar, +7 déficit | +6 inflación, +4 déficit, +2 malestar |
+| Lanzar obra pública | −2 desempleo, +2 aprobación, −2 malestar, +9 déficit | +3 inflación, +0,8 desempleo |
 
 Subsidios y obra pública no se pueden lanzar con el déficit en 80 o más. **No hay una medida para subir o bajar impuestos** en Conquista: los impuestos solo aparecen en cartas del modo clásico.
 
@@ -349,12 +343,12 @@ El malestar de cada provincia sube por una escalera: **calma**, **protesta** (de
 
 Con gente en la calle pueden actuar el presidente (en todo el país), el gobernador (en su provincia) y los militares o policías con rango 2 (en su provincia; con rango 4, también en las vecinas):
 
-| Respuesta                | Malestar | Costo político                             | Riesgo base de que salga mal |
-| ------------------------ | -------- | ------------------------------------------ | ---------------------------- |
-| Negociar                 | −10      | 12 fondos; suma 1 de renombre y 1 de apoyo | No tiene                     |
-| Reprimir con la Policía  | −20      | −3 renombre, −3 apoyo                      | 35 %                         |
-| Reprimir con Gendarmería | −22      | −4 renombre, −4 apoyo                      | 40 %                         |
-| Reprimir con el Ejército | −28      | −7 renombre, −7 apoyo                      | 50 %                         |
+| Respuesta | Malestar | Costo político | Riesgo base de que salga mal |
+|---|---|---|---|
+| Negociar | −10 | 12 fondos; suma 1 de renombre y 1 de apoyo | No tiene |
+| Reprimir con la Policía | −20 | −3 renombre, −3 apoyo | 35 % |
+| Reprimir con Gendarmería | −22 | −4 renombre, −4 apoyo | 40 % |
+| Reprimir con el Ejército | −28 | −7 renombre, −7 apoyo | 50 % |
 
 - El riesgo baja con tu rango y con más policías en la provincia. Si sale mal: +12 malestar, −6 renombre y −6 apoyo. El presidente, además, pierde aprobación cada vez que reprime.
 - **Estado de sitio** (solo el presidente, con al menos una provincia en disturbios): baja 8 el malestar de entrada y 3 por turno, pero cuesta apoyo, aprobación y mercados cada turno que sigue.
@@ -380,12 +374,12 @@ Al llegar a presidente se abre un **gobierno del modo clásico** dentro de la Co
 
 **Tipos de fuerza**
 
-| Fuerza      | En la guerra                                      | Quién la manda                                                          |
-| ----------- | ------------------------------------------------- | ----------------------------------------------------------------------- |
-| Ejército    | La mejor: +1 en batalla                           | El presidente en todo el país; los militares con rango                  |
-| Gendarmería | Normal; +1 en provincias de frontera              | El presidente en todo el país                                           |
-| Policía     | Floja: −1                                         | El gobernador en su provincia; los policías con rango. El presidente no |
-| Rebeldes    | Normal; más fuertes al defender con malestar alto | La resistencia o un civil con partido y 40 de renombre                  |
+| Fuerza | En la guerra | Quién la manda |
+|---|---|---|
+| Ejército | La mejor: +1 en batalla | El presidente en todo el país; los militares con rango |
+| Gendarmería | Normal; +1 en provincias de frontera | El presidente en todo el país |
+| Policía | Floja: −1 | El gobernador en su provincia; los policías con rango. El presidente no |
+| Rebeldes | Normal; más fuertes al defender con malestar alto | La resistencia o un civil con partido y 40 de renombre |
 
 - El **gobernador** manda todas las fuerzas del Estado en su provincia. Concejal, intendente y diputado solo mueven 1, 2 o 3 tropas de su provincia, y solo en guerra. Un militar o policía manda desde rango 2, y desde rango 4 también en las vecinas.
 - **Órdenes en el mapa:** elegís la fuerza y la cantidad y tocás el destino. **Dorado mueve, rojo ataca.** Funciona en 2D y en 3D. Siempre queda al menos una tropa.
@@ -414,28 +408,28 @@ Un civil sin cargo, con partido y 40 de renombre, puede **preparar un levantamie
 
 Hay **63 cartas** (`packages/game-engine/src/conquest/events.ts` y archivos vecinos). No podés elegir una opción que no te alcanza para pagar. En el mapa se marca la provincia de la que habla la carta y, después de responder, qué cambió ahí.
 
-| Grupo               | Cantidad | Cuándo salen                                                                                   |
-| ------------------- | -------- | ---------------------------------------------------------------------------------------------- |
-| Barrio y militancia | 8        | Mucho siendo civil, casi nunca siendo presidente                                               |
-| Generales           | 9        | En cualquier momento: marchas, donantes, audios filtrados, inundación, atentado…               |
-| De tu oficio        | 18       | 3 por cada uno: médico, docente, sindicalista, periodista, deportista e influencer             |
-| De tu camino        | 3        | Arresto (calor de 60 o más), ascenso (militar o policía) y gran negocio (empresario)           |
-| De la época         | 12       | 3 por cada una: dictadura, hiperinflación, 2001 y hoy                                          |
-| Países vecinos      | 3        | Incursión en la frontera (solo en guerra); refugiados y ayuda extranjera (con el país muy mal) |
-| Política            | 8        | 3 debates, 4 reacciones a tu voto y la interna                                                 |
-| Rebelión y golpe    | 2        | Solo en guerra                                                                                 |
+| Grupo | Cantidad | Cuándo salen |
+|---|---|---|
+| Barrio y militancia | 8 | Mucho siendo civil, casi nunca siendo presidente |
+| Generales | 9 | En cualquier momento: marchas, donantes, audios filtrados, inundación, atentado… |
+| De tu oficio | 18 | 3 por cada uno: médico, docente, sindicalista, periodista, deportista e influencer |
+| De tu camino | 3 | Arresto (calor de 60 o más), ascenso (militar o policía) y gran negocio (empresario) |
+| De la época | 12 | 3 por cada una: dictadura, hiperinflación, 2001 y hoy |
+| Países vecinos | 3 | Incursión en la frontera (solo en guerra); refugiados y ayuda extranjera (con el país muy mal) |
+| Política | 8 | 3 debates, 4 reacciones a tu voto y la interna |
+| Rebelión y golpe | 2 | Solo en guerra |
 
 Las que más cambian una partida:
 
-| Carta                               | Al salir                                                             | Opción A                             | Opción B                                                        |
-| ----------------------------------- | -------------------------------------------------------------------- | ------------------------------------ | --------------------------------------------------------------- |
-| Atentado en un acto                 | Con seguridad menor a 15, 60 % de que te maten; si no, −10 seguridad | −20 fondos, +30 seguridad            | +4 renombre, −5 seguridad                                       |
-| Un empresario quiere "colaborar"    | —                                                                    | +20 fondos, −3 renombre              | +2 renombre                                                     |
-| Te cayó la cana                     | —                                                                    | −30 fondos, −30 calor                | −5 renombre, −50 calor, −10 seguridad y quedás con antecedentes |
-| El negocio de tu vida               | —                                                                    | +30 fondos, +5 malestar              | +3 renombre                                                     |
-| Rebelión en una provincia           | Una provincia con 45 o más de malestar pasa a los rebeldes           | −15 fondos, −15 malestar             | +3 renombre                                                     |
-| Familias que cruzan la frontera     | +6 malestar                                                          | −12 fondos, +4 renombre, −8 malestar | −3 renombre, +3 malestar                                        |
-| Levantamiento en la Capital (golpe) | Siendo presidente, con la Capital en 55 o más: te derrocan           | +5 renombre                          | +10 fondos                                                      |
+| Carta | Al salir | Opción A | Opción B |
+|---|---|---|---|
+| Atentado en un acto | Con seguridad menor a 15, 60 % de que te maten; si no, −10 seguridad | −20 fondos, +30 seguridad | +4 renombre, −5 seguridad |
+| Un empresario quiere "colaborar" | — | +20 fondos, −3 renombre | +2 renombre |
+| Te cayó la cana | — | −30 fondos, −30 calor | −5 renombre, −50 calor, −10 seguridad y quedás con antecedentes |
+| El negocio de tu vida | — | +30 fondos, +5 malestar | +3 renombre |
+| Rebelión en una provincia | Una provincia con 45 o más de malestar pasa a los rebeldes | −15 fondos, −15 malestar | +3 renombre |
+| Familias que cruzan la frontera | +6 malestar | −12 fondos, +4 renombre, −8 malestar | −3 renombre, +3 malestar |
+| Levantamiento en la Capital (golpe) | Siendo presidente, con la Capital en 55 o más: te derrocan | +5 renombre | +10 fondos |
 
 ### 4.12 Puntaje, finales, guardado y ranking
 
@@ -573,6 +567,7 @@ Usa **Better Auth** (`apps/api/src/auth.ts`, `apps/web/src/features/auth/`).
   - Hay un solo código activo por cuenta: generar otro anula el anterior.
   - Sirve una vez, y al usarlo se cierran todas las sesiones abiertas.
   - **No se manda ningún mail.** Quien nunca generó su código no puede recuperar la cuenta solo.
+- **Borrar la cuenta:** desde el perfil. Pide la contraseña (o escribir el email, si entrás con Google) y borra en el momento usuario, partidas, historial y ranking. Si había un código canjeado, vuelve a quedar libre, salvo que la compra se haya reembolsado.
 
 ### 7.2 Tienda y pagos
 
@@ -641,7 +636,6 @@ En el código siguen existiendo productos sueltos (Pack Presidentes, Pack Oposic
 Lo de esta lista se verificó en el código, salvo donde se aclara otra cosa.
 
 **Conquista**
-
 - **Las épocas más difíciles siguen favoreciendo al partido histórico.** En 60 partidas simuladas por escenario, con un civil manejado por la computadora, el PJ ganó el 66 % de las presidencias en 1975 y la UCR el 56 % en 1989 y en 2001.
 - **Reelegirse en las épocas duras cuesta mucho.** Un presidente que juega bien retuvo el cargo el 38 % de las veces en 1989 y en 2001, contra 80 % en 2003 (60 partidas simuladas por escenario).
 - **En la carrera libre domina el PJ:** ganó la mitad de las presidencias de la computadora en otras 60 partidas simuladas.
@@ -653,24 +647,19 @@ Lo de esta lista se verificó en el código, salvo donde se aclara otra cosa.
 - Si una presidencia larga llega al debate o a la elección del modo clásico (turnos 36 a 40 del gobierno), no hay una pantalla especial para eso.
 
 **Conquista online**
-
 - Faltan varios sistemas del modo de un jugador: la lista completa está en 5.6.
 - No hay ranking online ni lista pública de salas.
 - Todos arrancan como civiles, incluso en escenarios históricos.
 
 **Modo clásico**
-
 - Hay sistemas armados que no se usan en pantalla: las acciones de prensa y una negociación del Congreso vieja.
 - Hay una sola partida en curso por cuenta: clásico y carrera comparten el lugar.
 
 **Cuenta, tienda e idiomas**
-
 - No hay recuperación de contraseña por mail: solo con el código generado antes.
-- No hay botón para borrar la cuenta: la página de privacidad pide escribir al email de soporte.
 - Las analíticas cuentan una compra recién cuando se canjea el código, y no la distinguen de un código regalado.
 
 **Plataformas**
-
 - **No hay registro de que algo se haya probado en un celular real.** Esto no se puede confirmar desde el código. Las notas de trabajo hablan de pruebas en navegador con pantalla de celular y en un emulador de Android.
 - La app de celular es un prototipo y no está en las tiendas.
 - No hay dominio propio ni juego sin conexión.

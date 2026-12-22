@@ -65,5 +65,12 @@ test('asks which run to keep when two devices hold different ones', async ({ pag
   await dialog.getByRole('button', { name: /^La de tu cuenta/ }).click();
   await expect(other).toHaveURL(/\/game$/);
   expect(await decisionsPlayed(other)).toBe(2);
+
+  await other.goto('/profile');
+  await other.getByRole('button', { name: 'Quiero borrar mi cuenta' }).click();
+  await other.getByLabel('Escribí tu contraseña para confirmar').fill(account.password);
+  await other.getByRole('button', { name: 'Borrar para siempre' }).click();
+  await expect(other).toHaveURL(/\/$/);
+  expect(await decisionsPlayed(other)).toBe(0);
   await other.context().close();
 });
