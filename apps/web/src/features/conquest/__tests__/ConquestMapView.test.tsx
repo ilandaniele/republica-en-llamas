@@ -47,13 +47,23 @@ afterEach(() => {
 });
 
 describe('map view preference', () => {
-  it('defaults to 2D and persists the choice', () => {
+  it('starts on 3D only where the device draws it well', () => {
+    expect(loadMapViewMode()).toBe('2d');
+    enableWebGL();
+    expect(loadMapViewMode()).toBe('3d');
+    vi.stubGlobal('navigator', { ...navigator, connection: { saveData: true } });
+    expect(loadMapViewMode()).toBe('2d');
+  });
+
+  it('persists the choice and ignores unknown values', () => {
+    enableWebGL();
+    saveMapViewMode('2d');
     expect(loadMapViewMode()).toBe('2d');
     saveMapViewMode('3d');
     expect(localStorage.getItem(MAP_VIEW_KEY)).toBe('3d');
     expect(loadMapViewMode()).toBe('3d');
     localStorage.setItem(MAP_VIEW_KEY, 'vr');
-    expect(loadMapViewMode()).toBe('2d');
+    expect(loadMapViewMode()).toBe('3d');
   });
 
   it('detects WebGL 2 only when the browser provides it', () => {
@@ -66,6 +76,7 @@ describe('map view preference', () => {
 describe('ConquestMapView', () => {
   it('shows the 2D map and loads the 3D chunk only after choosing 3D', async () => {
     enableWebGL();
+    saveMapViewMode('2d');
     const { container } = mount();
     expect(container.querySelectorAll('[data-province]')).toHaveLength(24);
     expect(button('2D')).toHaveAttribute('aria-pressed', 'true');
@@ -103,6 +114,7 @@ describe('ConquestMapView', () => {
   it('falls back to the 2D map when the 3D view crashes', async () => {
     enableWebGL();
     map3d.fail = true;
+    saveMapViewMode('2d');
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
     const error = vi.spyOn(console, 'error').mockImplementation(() => undefined);
     const { container } = mount();
