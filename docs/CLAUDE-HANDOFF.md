@@ -2,6 +2,12 @@
 
 Leer primero `CLAUDE.md`, después este archivo y `security_best_practices_report.md`.
 
+## 2026-12-22 — Borrar la cuenta desde el perfil
+
+- `DELETE /api/account` (`apps/api/src/routes/account.ts`): cuenta con contraseña → `proof` es la contraseña; cuenta de Google → `proof` es su email. Máximo 5 intentos por minuto. Borra la fila de `user`; el resto cae por `on delete cascade`. El test `deleteAccount.test.ts` falla si una tabla nueva con cascada no se agrega a la lista cubierta.
+- `redeem_codes.redeemed_by` queda en `null`, así que el código se puede canjear de nuevo salvo que esté anulado. `store_orders` no se toca (pedido y hash del email).
+- Web: `DeleteAccountPanel.tsx`; e2e en `auth.spec.ts`. Sin migración.
+
 ## 2026-12-21 — Conquista: oficios (camino de vida además de la carrera política)
 
 - Motor: `ConquestPath` (`none`, `worker`, `business`, `military`, `police`, `spy`, `criminal`) y en `ConquestPlayer` `path`, `rank` (0-5) y `heat` (0-100). Lógica en `packages/game-engine/src/conquest/paths.ts`. Las partidas guardadas antes de este cambio cargan con `withCareerDefaults` (el store web y `seatView` online).

@@ -30,6 +30,7 @@ export const TERMS: Record<Language, Terms> = {
           'Podés jugar sin cuenta. Necesitás una para guardar partidas en el ranking, ver tu historial y canjear códigos.',
           'Tu nombre de usuario aparece en el ranking público junto a tus puntajes: elegí uno que quieras que otros vean.',
           'Cuidá tu contraseña y tu código de recuperación. Quien los tenga puede entrar a tu cuenta.',
+          'Podés borrar tu cuenta cuando quieras, desde tu perfil. Se borran también tus partidas y tus puntajes, y no se puede deshacer.',
           'El servidor vuelve a calcular el puntaje de cada partida y puede rechazar las que no respeten las reglas.',
         ],
       },
@@ -43,13 +44,14 @@ export const TERMS: Record<Language, Terms> = {
         title: 'Acceso Total y códigos',
         paragraphs: [
           'Acceso Total es contenido virtual: desbloquea presidentes, escenarios y modos dentro del juego. No recibís ningún objeto físico.',
-          'Se entrega con un código que se canjea desde el perfil. Cada código funciona una sola vez y el contenido queda en la cuenta que lo canjeó.',
+          'Se entrega con un código que se canjea desde el perfil. Cada código sirve para una sola cuenta a la vez y el contenido queda en la cuenta que lo canjeó. Si borrás esa cuenta, el código se puede volver a canjear en otra.',
         ],
       },
       {
         title: 'Compras',
         paragraphs: [
-          'La venta se hace en una tienda externa, Impultienda. Ahí ves el precio final y la moneda antes de pagar. El pago, el comprobante y los reembolsos se gestionan en la tienda, con las condiciones que ella muestra.',
+          'La venta se hace en una tienda externa, Impultienda. Ahí ves el precio final y la moneda antes de pagar. El pago y el comprobante se gestionan en la tienda.',
+          'Quien vende es el responsable de este juego, no Impultienda. Podés arrepentirte dentro de los 10 días corridos desde la compra y se te devuelve lo que pagaste. Para pedirlo, escribí al email de soporte que figura en la pantalla de inicio de sesión con Google, con tu número de pedido.',
           'El juego no te pide ni guarda los datos de tu tarjeta.',
           'Si una compra se reembolsa o se desconoce el pago, el código se anula y el contenido comprado deja de estar disponible.',
         ],
@@ -87,6 +89,7 @@ export const TERMS: Record<Language, Terms> = {
           'You can play without an account. You need one to save runs to the leaderboard, see your history and redeem codes.',
           'Your username appears on the public leaderboard next to your scores: choose one you are happy for others to see.',
           'Keep your password and your recovery code safe. Anyone who has them can get into your account.',
+          'You can delete your account at any time from your profile. Your games and scores are deleted too, and it cannot be undone.',
           'The server recalculates the score of every run and can reject runs that break the rules.',
         ],
       },
@@ -100,13 +103,14 @@ export const TERMS: Record<Language, Terms> = {
         title: 'Full Access and codes',
         paragraphs: [
           'Full Access is virtual content: it unlocks presidents, scenarios and modes inside the game. You do not receive any physical item.',
-          'It is delivered as a code that you redeem in your profile. Each code works once, and the content stays with the account that redeemed it.',
+          'It is delivered as a code that you redeem in your profile. Each code works on one account at a time, and the content stays with the account that redeemed it. If you delete that account, the code can be redeemed again on another one.',
         ],
       },
       {
         title: 'Purchases',
         paragraphs: [
-          'Sales take place in an external store, Impultienda. You see the final price and the currency there before you pay. Payment, receipts and refunds are handled in the store, under the conditions it shows.',
+          'Sales take place in an external store, Impultienda. You see the final price and the currency there before you pay. Payment and receipts are handled in the store.',
+          'The seller is the person responsible for this game, not Impultienda. You can change your mind within 10 calendar days of the purchase and get back what you paid. To ask for it, write to the support email shown on the Google sign-in screen, with your order number.',
           'The game does not ask for or store your card details.',
           'If a purchase is refunded or the payment is disputed, the code is cancelled and the purchased content is no longer available.',
         ],
