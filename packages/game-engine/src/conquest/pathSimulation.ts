@@ -111,7 +111,11 @@ function startGame(seed: number, { scenarioId, economy }: SimulatedStart = {}): 
 
 export function playGame(seed: number, plan: ActionPlanner, start?: SimulatedStart): ConquestState {
   let state = startGame(seed, start);
-  while (!state.isOver) state = playBotTurn(state, 'sensible', plan);
+  while (!state.isOver) {
+    const next = playBotTurn(state, 'sensible', plan);
+    if (next === state) throw new Error(`Seed ${seed} is stuck on turn ${state.turn}`);
+    state = next;
+  }
   return state;
 }
 

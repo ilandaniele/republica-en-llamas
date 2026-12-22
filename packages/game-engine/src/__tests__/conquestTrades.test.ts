@@ -21,6 +21,7 @@ import {
   strikeRisk,
   tradeUpkeep,
 } from '../index.js';
+import { playPath } from '../conquest/pathSimulation.js';
 import type { ConquestAction, ConquestLife, ConquestPlayer, ConquestState, ConquestTrade } from '../index.js';
 
 const HOME = '50';
@@ -287,6 +288,13 @@ describe('saves with a life story', () => {
       expect(stored({ ...game, log: [{ turn: 1, ...entry }] }), JSON.stringify(entry)).toBeUndefined();
     const real = { turn: 1, kind: 'strike', province: HOME, step: 'broken' };
     expect(stored({ ...game, log: [real] })!.log).toEqual([real]);
+  });
+});
+
+describe('cards that move the country while the player governs', () => {
+  it('never leave a president with a national card nobody can answer', () => {
+    // On this seed a union leader in office answers the general strike with a national card waiting.
+    expect(playPath(169, 'union').isOver).toBe(true);
   });
 });
 

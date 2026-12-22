@@ -18,7 +18,7 @@ import { applyInvest, applySpyOn, applyWork } from './paths.js';
 import { allianceCost, signPact } from './politics/pacts.js';
 import { openOwnParty } from './politics/party.js';
 import { castVote } from './politics/vote.js';
-import { resolvePresidentialDecision } from './presidency.js';
+import { renewPresidentialCard, resolvePresidentialDecision } from './presidency.js';
 import { conquestActionError } from './rules.js';
 import { applySignature } from './signatures.js';
 import { rollBetween, shiftSupport, stepRng, withProvince } from './support.js';
@@ -147,9 +147,11 @@ function applyWarAction(state: ConquestState, action: ConquestAction): ConquestS
  */
 export function applyConquestAction(state: ConquestState, action: ConquestAction): ConquestState {
   if (conquestActionError(state, action)) return state;
-  if (action.type === 'resolve_event') return resolveConquestEvent(state, action.choice);
+  if (action.type === 'resolve_event')
+    return renewPresidentialCard(resolveConquestEvent(state, action.choice));
   if (action.type === 'presidential_decision') return resolvePresidentialDecision(state, action.decision);
   if (action.type === 'cast_vote') return castVote(state, action.ballot);
   const next = applyWarAction(state, action);
-  return settleResistance(recordRank({ ...next, actionPoints: next.actionPoints - 1 }));
+  const spent = recordRank({ ...next, actionPoints: next.actionPoints - 1 });
+  return renewPresidentialCard(settleResistance(spent));
 }

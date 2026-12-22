@@ -119,6 +119,14 @@ export function drawPresidentialCard(state: ConquestState): ConquestState {
   return { ...state, presidency: { ...presidency, cardId: drawNextCard(presidency.game).id } };
 }
 
+/**
+ * The waiting card is worked out from how the country is doing, so an action that moves the country can
+ * leave the president with a card nobody can answer. Then another one is drawn.
+ */
+export function renewPresidentialCard(state: ConquestState): ConquestState {
+  return state.presidency?.cardId && !presidentialCard(state) ? drawPresidentialCard(state) : state;
+}
+
 function oust(state: ConquestState): ConquestState {
   const { game } = state.presidency!;
   const shaken = shiftEverywhere(state, { support: -OUSTER_SUPPORT_LOSS });
