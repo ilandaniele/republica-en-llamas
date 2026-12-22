@@ -18,11 +18,11 @@ export interface AiGovernment {
   name: string;
 }
 
-/** National politics of a solo game; missing online, where these systems are off. */
+/** National politics; missing in online matches from before it was shared. */
 export interface ConquestPolitics {
   /** Null while the player governs. */
   government: AiGovernment | null;
-  /** Each established party's candidate for the next presidential election. */
+  /** Each established party's candidate for the next presidential election; empty when it has none. */
   candidates: Record<AiPartyId, string>;
   vote: ConquestBallot | null;
   /** Points each party still loses for the terms it governed. */
@@ -40,6 +40,10 @@ export interface ConquestPolitics {
   pacts: Partial<Record<ConquestPartyId, AllianceTerms>>;
   /** The party's candidates and governors in other provinces, by province id. */
   nominees: Record<string, string>;
+  /** Online only: the mood as this turn's polls see it, since clients never get the seed behind it. */
+  season?: Partial<Record<ConquestPartyId, number>>;
+  /** Online only, while votes are counted: points the other players bring to each party. */
+  backing?: Partial<Record<ConquestPartyId, number>>;
 }
 
 export type PoliticsLogEntry =

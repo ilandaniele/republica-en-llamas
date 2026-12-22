@@ -29,6 +29,9 @@ function rankLimit(state: ConquestState, id: string, unit: UnitType): number {
 export function commandLimit(state: ConquestState, id: string, unit: UnitType): number {
   const { force } = state.provinces[id]!;
   const { status } = state.player;
+  const held = state.held?.[id];
+  if (held !== undefined)
+    return held && (unit !== 'rebels' || force === 'resistance') ? Number.POSITIVE_INFINITY : 0;
   if (status === 'resistance') return force === 'resistance' ? Number.POSITIVE_INFINITY : 0;
   if (status !== 'active' || force !== 'state' || unit === 'rebels') return 0;
   return Math.max(officeLimit(state, id, unit), rankLimit(state, id, unit));
@@ -56,10 +59,18 @@ export interface TroopDestination {
   kind: 'move' | 'attack';
 }
 
+/** True when troops of a province can walk into another; in an online war every army is its own side. */
+export function isFriendlyGround(state: ConquestState, from: string, to: string): boolean {
+  const sameSide = state.provinces[from]!.force === state.provinces[to]!.force;
+  return state.held ? (state.held[to] ?? (sameSide && commandedUnits(state, to).length > 0)) : sameSide;
+}
+
 /** Where troops can go from a province: neighbours, as reinforcements or as an attack. */
 export function troopDestinations(state: ConquestState, from: string): TroopDestination[] {
-  const { adjacent, force } = state.provinces[from]!;
-  return adjacent.map((id) => ({ id, kind: state.provinces[id]!.force === force ? 'move' : 'attack' }));
+  return state.provinces[from]!.adjacent.map((id) => ({
+    id,
+    kind: isFriendlyGround(state, from, id) ? 'move' : 'attack',
+  }));
 }
 
 /** Why the player cannot raise rebels in a province, or null. */

@@ -27,5 +27,8 @@ for (const room of rooms) {
   print(`  hostile win         ${percent(report.hostileWinRate)}`);
   print(`  hostile capital     ${percent(report.hostileCapitalRate)}`);
   print(`  went to war         ${percent(report.warRate)} (round ${report.averageWarRound.toFixed(1)})`);
+  print(
+    `  risings per match   ${report.risingsPerMatch.toFixed(2)} (held ${percent(report.risingHeldRate)}, took the capital ${percent(report.risingWonRate)})`,
+  );
   print(`  seat advantage      ${report.seatAdvantage.map((value) => value.toFixed(2)).join(' ')}`);
 }

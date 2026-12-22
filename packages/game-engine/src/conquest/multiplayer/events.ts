@@ -1,8 +1,10 @@
 import { CAPITAL } from '../constants.js';
-import { canChooseEventOption, drawConquestEvent, resolveConquestEvent } from '../events.js';
+import { canChooseEventOption, resolveConquestEvent } from '../events.js';
+import { drawTurnCard } from '../politics/schedule.js';
 import type { ConquestState } from '../types.js';
-import { absorbView, appendLog, findSeat, isSeatActive, seatView, updateSeat } from './seats.js';
+import { appendLog, findSeat, isSeatActive, updateSeat } from './seats.js';
 import type { ConquestEventChoices, ConquestMatch, EventChoice } from './types.js';
+import { absorbView, playSeat, seatView } from './view.js';
 import { dropLostHolders, toppleSeat } from './war.js';
 
 /** A seat's view with its own event card pending, for the solo event rules and modal. */
@@ -35,8 +37,10 @@ export function resolveSeatEvent(match: ConquestMatch, seatId: string, choice?: 
     choice !== undefined && !eventChoiceError(match, seatId, choice)
       ? choice
       : defaultEventChoice(match, seatId);
-  const resolved = resolveConquestEvent(seatEventView(match, seatId), picked);
-  const next = updateSeat(absorbView(match, seatId, resolved), seatId, () => ({ event: null }));
+  const resolved = playSeat(match, seatId, (view) =>
+    resolveConquestEvent({ ...view, pendingEvent: seat.event! }, picked),
+  );
+  const next = updateSeat(resolved, seatId, () => ({ event: null }));
   const { cardId, province } = seat.event;
   return appendLog(next, { turn: match.turn, kind: 'event', seat: seatId, cardId, province, choice: picked });
 }
@@ -46,11 +50,11 @@ export function resolveRoundEvents(match: ConquestMatch, choices: ConquestEventC
 }
 
 /**
- * Draws one seeded solo event card for a seat and applies what happens on the draw.
+ * Deals one solo card to a seat, a political date if one is due, and applies what happens on the draw.
  * A coup topples the seat with the multiplayer rules; a fatal attack ends its race.
  */
 function drawSeatEvent(match: ConquestMatch, seatId: string): ConquestMatch {
-  const drawn = drawConquestEvent({ ...seatView(match, seatId), log: [] });
+  const drawn = drawTurnCard({ ...seatView(match, seatId), log: [] });
   const pending = drawn.pendingEvent!;
   if (pending.cardId === 'coup') {
     const toppled = toppleSeat({ ...match, rngStep: drawn.rngStep }, seatId);

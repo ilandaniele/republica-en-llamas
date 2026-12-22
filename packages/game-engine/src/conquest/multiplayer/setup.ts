@@ -1,13 +1,15 @@
 import type { ScenarioId } from '../../types.js';
 import { clamp } from '../../utils.js';
-import { AI_PARTIES, COSTS } from '../constants.js';
+import { AI_PARTIES, CONQUEST_TRADES, COSTS } from '../constants.js';
 import type { AiPartyId } from '../constants.js';
-import { withoutUnits } from '../forces.js';
+import { withLifeDefaults } from '../life.js';
+import { openingCampaign } from '../politics/state.js';
 import { CONQUEST_SCENARIOS } from '../scenarios.js';
 import { createConquestGame, isConquestProvince } from '../setup.js';
 import { shiftSupport } from '../support.js';
 import { MATCH_MAX_SEATS, MATCH_MIN_SEATS, MATCH_TURN_LIMITS } from './constants.js';
 import { foundedPartyKey, parseFoundedParty } from './schema.js';
+import { sharedPolitics } from './politicsView.js';
 import { updateProvince, updateSeat } from './seats.js';
 import type { ConquestMatch, ConquestMatchOptions, ConquestSeat, ConquestSeatOptions } from './types.js';
 import { startingArmies } from './war.js';
@@ -52,6 +54,7 @@ function assertSeats(options: ConquestMatchOptions): void {
   for (const seat of seats) {
     if (!AI_PARTIES.includes(seat.party)) throw new Error(`Unknown party: ${seat.party}`);
     if (!isConquestProvince(seat.home)) throw new Error(`Unknown province: ${seat.home}`);
+    if (seat.trade && !CONQUEST_TRADES.includes(seat.trade)) throw new Error(`Unknown trade: ${seat.trade}`);
     if (seat.founded && !parseFoundedParty(seat.founded)) throw new Error('Invalid founded party');
   }
 }
@@ -84,14 +87,19 @@ function foundParty(match: ConquestMatch, seat: ConquestSeat): ConquestMatch {
 
 function newSeat(seed: number, options: ConquestSeatOptions): ConquestSeat {
   const solo = createConquestGame(seed, { playerName: options.name, home: options.home });
+  const { life: _unlived, ...blank } = solo;
+  const player = { ...solo.player, path: options.trade ?? ('none' as const) };
+  const { life } = withLifeDefaults({ ...blank, player });
   return {
     id: options.id,
-    career: { ...solo.player, party: options.party },
+    career: { ...player, party: options.party },
     score: 0,
     idleRounds: 0,
     left: false,
     founded: options.founded ? parseFoundedParty(options.founded) : null,
     event: null,
+    life: life!,
+    politics: openingCampaign(solo.turn),
     ...(options.bot && { bot: true }),
   };
 }
@@ -116,7 +124,7 @@ export function createConquestMatch(seed: number, options: ConquestMatchOptions)
     turn: world.turn,
     turnLimit: world.turnLimit,
     electionEvery: world.electionEvery,
-    provinces: withoutUnits(world.provinces),
+    provinces: world.provinces,
     seats,
     log: [],
     isOver: false,
@@ -124,6 +132,7 @@ export function createConquestMatch(seed: number, options: ConquestMatchOptions)
     war: null,
     warOnCrisis: true,
     ...(world.economy && { economy: world.economy }),
+    ...(world.politics && { politics: sharedPolitics(world.politics) }),
     events: options.events ?? false,
     ...(options.scenarioId && { scenarioId: options.scenarioId }),
   };

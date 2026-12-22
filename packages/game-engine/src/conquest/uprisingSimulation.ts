@@ -22,7 +22,7 @@ const SAFE_SECURITY = 60;
 const WAR_CHEST = 80;
 
 /** Marches between a province and the capital. */
-function distancesToCapital({ provinces }: ConquestState): Record<string, number> {
+export function distancesToCapital({ provinces }: Pick<ConquestState, 'provinces'>): Record<string, number> {
   const distances: Record<string, number> = { [CAPITAL]: 0 };
   const queue = [CAPITAL];
   for (const id of queue) {

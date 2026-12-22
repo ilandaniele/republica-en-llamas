@@ -5,7 +5,7 @@ import { ECONOMIC_MEASURE_IDS } from './measures.js';
 import {
   isAiParty,
   isProvinceId,
-  parseConquestMatchAction,
+  parseBasicAction,
   parseEventChoice,
   parsePresidentialDecision,
 } from './multiplayer/schema.js';
@@ -81,12 +81,7 @@ function parseNationalMove(value: Record<string, unknown>): ConquestMove | null 
   }
 }
 
-/** Moves shared with online matches, except the alliance: alone it carries terms and is parsed apart. */
-function soloMatchMove(value: Record<string, unknown>): ConquestMove | null {
-  return value.type === 'alliance' ? null : parseConquestMatchAction(value);
-}
-
-/** Adds the type of troops a solo order may name; the online action format has none. */
+/** Adds the type of troops an order may name. */
 function withUnit(move: ConquestMove | null, unit: unknown): ConquestMove | null {
   if (unit === undefined || !move) return move;
   if (move.type !== 'train_troops' && move.type !== 'move_troops' && move.type !== 'handle_protest')
@@ -118,7 +113,7 @@ export function parseConquestMove(value: unknown): ConquestMove | null {
         parsePoliticsMove(value) ??
           parseCareerMove(value) ??
           parseNationalMove(value) ??
-          soloMatchMove(value),
+          parseBasicAction(value),
         value.unit,
       );
   }

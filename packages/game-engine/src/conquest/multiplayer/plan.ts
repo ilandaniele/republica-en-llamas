@@ -1,11 +1,15 @@
-import { applyCareerAction } from '../actions.js';
+import { applyWarAction } from '../actions.js';
+import { recordRank } from '../life.js';
 import { conquestActionError } from '../rules.js';
-import { MATCH_ACTION_TYPES } from './types.js';
-import type { ConquestMatch, ConquestMatchAction, ConquestMatchError, EventChoice } from './types.js';
 import { MATCH_ACTIONS_PER_ROUND } from './constants.js';
 import { resolveSeatEvent } from './events.js';
-import { absorbView, findSeat, isSeatActive, seatView } from './seats.js';
-import { applySeatWarAction, isWarAction, seatWarError } from './war.js';
+import { publishedMatch } from './privacy.js';
+import { findSeat, isSeatActive } from './seats.js';
+import { MATCH_ACTION_TYPES } from './types.js';
+import type { ConquestMatch, ConquestMatchAction, ConquestMatchError, EventChoice } from './types.js';
+import { declareSeatCivilWar, risingError } from './uprising.js';
+import { playSeat, seatView } from './view.js';
+import { marchSeatTroops, settleWar } from './war.js';
 
 function seatError(match: ConquestMatch, seatId: string): ConquestMatchError | null {
   const seat = findSeat(match, seatId);
@@ -25,10 +29,12 @@ export function seatActionError(
   if (error) return error;
   if (used >= MATCH_ACTIONS_PER_ROUND) return 'too_many_actions';
   if (!MATCH_ACTION_TYPES.includes(action.type)) return 'bad_action';
-  if (isWarAction(action)) return seatWarError(match, seatId, action);
   if (action.type === 'alliance' && match.seats.some((seat) => seat.career.party === action.party))
     return 'party_taken';
-  return conquestActionError(seatView(match, seatId, MATCH_ACTIONS_PER_ROUND - used), action);
+  return (
+    conquestActionError(seatView(match, seatId, MATCH_ACTIONS_PER_ROUND - used), action) ??
+    risingError(match, seatId, action)
+  );
 }
 
 export function applySeatAction(
@@ -40,14 +46,16 @@ export function applySeatAction(
 ): [ConquestMatch, ConquestMatchError | null] {
   const error = seatActionError(match, seatId, action, used);
   if (error) return [match, error];
-  if (isWarAction(action)) return [applySeatWarAction(match, seatId, action, simulate), null];
-  return [absorbView(match, seatId, applyCareerAction(seatView(match, seatId), action)), null];
+  if (action.type === 'move_troops')
+    return [settleWar(marchSeatTroops(match, seatId, action, simulate)), null];
+  if (action.type === 'civil_war') return [declareSeatCivilWar(match, seatId, simulate), null];
+  return [playSeat(match, seatId, (view) => recordRank(applyWarAction(view, action))), null];
 }
 
 /**
  * Checks a player's whole plan against the current state as if the seat acted alone, after answering
- * its event card with `choice` (or the default). Runs on a zeroed seed and without rolling battles,
- * so the server's answer matches the client's and never depends on the hidden dice.
+ * its event card with `choice` (or the default). Runs on what the seat may know, without the seed and
+ * without rolling battles, so the server's answer matches the client's and never depends on the hidden dice.
  * Other seats may still change the board before it runs; then the action is skipped.
  */
 export function conquestPlanError(
@@ -58,7 +66,7 @@ export function conquestPlanError(
 ): { index: number; error: ConquestMatchError } | null {
   const error = seatError(match, seatId) ?? (findSeat(match, seatId)!.left ? 'seat_inactive' : null);
   if (error) return { index: 0, error };
-  let next = resolveSeatEvent({ ...match, seed: 0 }, seatId, choice);
+  let next = resolveSeatEvent(publishedMatch(match), seatId, choice);
   for (const [index, action] of plan.entries()) {
     const [after, actionError] = applySeatAction(next, seatId, action, index, true);
     if (actionError) return { index, error: actionError };

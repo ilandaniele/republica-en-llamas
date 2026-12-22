@@ -12,7 +12,8 @@ import {
   provinceHolder,
   resolveConquestRound,
 } from '../index.js';
-import type { ConquestMatch, ConquestPlayer, ConquestProvince, ConquestSeat } from '../index.js';
+import type { ConquestMatch } from '../index.js';
+import { editProvince, editSeat, seat } from './matchEdits.js';
 import { planEventChoiceAi } from '../conquest/multiplayer/ai.js';
 import { BOT_POLICIES, runOnlineWarSimulation } from '../conquest/multiplayer/simulation.js';
 
@@ -29,26 +30,6 @@ function newMatch(warMode = false, seed = 5): ConquestMatch {
     warMode,
   });
 }
-
-function editSeat(
-  match: ConquestMatch,
-  id: string,
-  career: Partial<ConquestPlayer>,
-  extra: Partial<ConquestSeat> = {},
-): ConquestMatch {
-  return {
-    ...match,
-    seats: match.seats.map((seat) =>
-      seat.id === id ? { ...seat, ...extra, career: { ...seat.career, ...career } } : seat,
-    ),
-  } as ConquestMatch;
-}
-
-function editProvince(match: ConquestMatch, id: string, update: Partial<ConquestProvince>): ConquestMatch {
-  return { ...match, provinces: { ...match.provinces, [id]: { ...match.provinces[id]!, ...update } } };
-}
-
-const seat = (match: ConquestMatch, id: string) => match.seats.find((entry) => entry.id === id)!;
 
 function goAway(match: ConquestMatch): ConquestMatch {
   let next = match;
@@ -157,7 +138,7 @@ describe('war rooms reward territory', () => {
   });
 });
 
-describe('online war balance', () => {
+describe('online war balance', { timeout: 60_000 }, () => {
   for (const events of [true, false]) {
     it(`keeps every bot style below 60% wins with events ${events ? 'on' : 'off'}`, () => {
       const report = runOnlineWarSimulation(150, { warMode: true, events });

@@ -92,7 +92,7 @@ function dropPresidency(state: ConquestState): ConquestState {
 }
 
 /** A new president inherits the prices and the dollar the country already has. */
-function inheritEconomy(game: GameState, { economy }: ConquestState): GameState {
+export function inheritEconomy(game: GameState, { economy }: Pick<ConquestState, 'economy'>): GameState {
   if (!economy) return game;
   const { inflation, dollar } = economy;
   return { ...game, economic: { ...game.economic, inflation, currencyStrength: 100 - dollar } };

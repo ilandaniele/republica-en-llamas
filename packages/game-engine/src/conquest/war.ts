@@ -89,12 +89,16 @@ export function troopCommandLimit(state: ConquestState): number {
   return Math.max(TROOP_COMMAND[state.player.office], pathCommandLimit(state.player));
 }
 
-/** Provinces the player's party governs outside the capital: in a country at war, they break away with it. */
+/**
+ * Provinces the player's party governs outside the capital: in a country at war, they break away with
+ * it. Online, so do the ones under the player's own army, and never those under another's.
+ */
 export function civilWarStrongholds(state: ConquestState): string[] {
   const { party } = state.player;
   if (!party || !state.warMode) return [];
+  const follows = (p: ConquestProvince) => state.held?.[p.id] ?? p.governor === party;
   return Object.values(state.provinces)
-    .filter((p) => p.governor === party && p.id !== CAPITAL && p.force === 'state')
+    .filter((p) => follows(p) && p.id !== CAPITAL && p.force === 'state')
     .map((p) => p.id);
 }
 
@@ -269,11 +273,12 @@ export function startResistance(state: ConquestState): ConquestState {
   };
 }
 
-/** What the provinces the resistance holds give its cause every turn. Solo only: online, several seats can resist on one map. */
+/** What the provinces the player's resistance holds give its cause every turn. */
 export function collectLevy(state: ConquestState): ConquestState {
   const { player, provinces } = state;
   if (player.status !== 'resistance') return state;
-  const held = Object.values(provinces).filter((p) => p.force === 'resistance').length;
+  const isMine = (p: ConquestProvince) => p.force === 'resistance' && state.held?.[p.id] !== false;
+  const held = Object.values(provinces).filter(isMine).length;
   return { ...state, player: { ...player, funds: player.funds + held * LEVY_PER_PROVINCE } };
 }
 

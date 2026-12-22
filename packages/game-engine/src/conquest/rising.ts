@@ -79,6 +79,7 @@ export function risingNeighbours(state: ConquestState): string[] {
     return (
       id !== CAPITAL &&
       province.force === 'state' &&
+      state.held?.[id] !== false &&
       province.unrest >= CALM_UNREST &&
       partySupport(state, province) >= NEIGHBOUR_SUPPORT
     );

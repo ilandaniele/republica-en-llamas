@@ -102,7 +102,8 @@ export function applyCareerAction(state: ConquestState, action: ConquestAction):
   }
 }
 
-function applyWarAction(state: ConquestState, action: ConquestAction): ConquestState {
+/** What an action does, without spending its action point. */
+export function applyWarAction(state: ConquestState, action: ConquestAction): ConquestState {
   const { player } = state;
   switch (action.type) {
     case 'train_troops': {
