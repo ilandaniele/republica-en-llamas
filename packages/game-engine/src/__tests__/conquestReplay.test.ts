@@ -6,6 +6,7 @@ import {
   CONQUEST_TRADES,
   ECONOMIC_MEASURE_IDS,
   MAX_CONQUEST_MOVES,
+  PARTY_LINES,
   UNIT_TYPES,
   applyConquestMove,
   conquestSetupRecord,
@@ -39,13 +40,17 @@ function pendingAnswers(game: ConquestState): ConquestMove[] | null {
 function possibleMoves(game: ConquestState): ConquestMove[] {
   const answers = pendingAnswers(game);
   if (answers) return answers;
-  if (game.actionPoints === 0) return [{ type: 'end_turn' }];
+  const ballots = [...AI_PARTIES, 'player' as const, 'blank' as const];
+  const votes = ballots.map((ballot) => ({ type: 'cast_vote' as const, ballot }));
+  if (game.actionPoints === 0) return [...votes, { type: 'end_turn' }];
   const perProvince = CONQUEST_PROVINCE_IDS.flatMap((province): ConquestMove[] => [
     { type: 'militate', province },
     { type: 'campaign', province },
     { type: 'train_troops', province },
     { type: 'invest', province },
     { type: 'spy_on', province },
+    { type: 'rally', province },
+    { type: 'nominate_governor', province },
     { type: 'handle_protest', province, method: 'negotiate' },
     { type: 'handle_protest', province, method: 'repress' },
     { type: 'public_duty', province },
@@ -71,6 +76,12 @@ function possibleMoves(game: ConquestState): ConquestMove[] {
     ...perProvince,
     ...AI_PARTIES.map((party) => ({ type: 'join_party' as const, party })),
     ...AI_PARTIES.map((party) => ({ type: 'alliance' as const, party })),
+    ...AI_PARTIES.map((party) => ({ type: 'alliance' as const, party, terms: 'treasury' as const })),
+    ...AI_PARTIES.map((party) => ({ type: 'break_alliance' as const, party })),
+    ...PARTY_LINES.map((line) => ({ type: 'set_line' as const, line })),
+    ...votes,
+    { type: 'buy_ads' },
+    { type: 'call_internal' },
     ...CONQUEST_TRADES.map((path) => ({ type: 'choose_path' as const, path })),
     ...ECONOMIC_MEASURE_IDS.map((measure) => ({ type: 'economic_measure' as const, measure })),
     { type: 'found_party', name: 'Frente Sur', color: '#14b8a6' },
@@ -101,6 +112,9 @@ interface PlayedGame extends ConquestSave {
   snapshots: ConquestSave[];
 }
 
+/** Orders that name a force count as a kind of their own. */
+const kindOf = (move: ConquestMove) => ('unit' in move ? `${move.type} unit` : move.type);
+
 /** Plays random legal moves to the end, one kind of move at a time so rare ones come up too. */
 function playRandomly(seed: number, options: ConquestOptions): PlayedGame {
   const rng = createRng(seed + 1000);
@@ -109,9 +123,9 @@ function playRandomly(seed: number, options: ConquestOptions): PlayedGame {
   const snapshots: ConquestSave[] = [{ game, record }];
   while (!game.isOver) {
     const legal = possibleMoves(game).filter((move) => applyConquestMove(game, move) !== game);
-    const types = [...new Set(legal.map((move) => move.type))];
-    const type = types[Math.floor(rng() * types.length)];
-    const options = legal.filter((move) => move.type === type);
+    const kinds = [...new Set(legal.map(kindOf))];
+    const kind = kinds[Math.floor(rng() * kinds.length)];
+    const options = legal.filter((move) => kindOf(move) === kind);
     const move = options[Math.floor(rng() * options.length)]!;
     game = applyConquestMove(game, move);
     record = recordConquestMove(record, move)!;

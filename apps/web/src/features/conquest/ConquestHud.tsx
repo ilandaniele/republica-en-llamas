@@ -11,6 +11,9 @@ import {
 import type { ConquestState } from '@republica/game-engine';
 import { officeName, partyName } from './labels.js';
 import { partyColor } from './palette.js';
+import { PartyEmblem } from './politics/emblem/PartyEmblem.js';
+import { useEmblemStore } from './politics/emblem/emblemStore.js';
+import { GovernmentLine } from './politics/GovernmentLine.js';
 
 function Stat({ label, value, alert }: { label: string; value: string | number; alert?: boolean }) {
   return (
@@ -44,6 +47,16 @@ function ElectionLine({ game }: { game: ConquestState }) {
   );
 }
 
+/** The player's party at a glance: its colour, or the emblem of a party they founded. */
+function PartyMark({ game }: { game: ConquestState }) {
+  const emblem = useEmblemStore((s) => s.emblem);
+  const { party } = game.player;
+  if (!party) return null;
+  const color = partyColor(party, game);
+  if (party === 'player' && emblem) return <PartyEmblem emblem={emblem} color={color} />;
+  return <span className="conquest-swatch" style={{ background: color }} aria-hidden="true" />;
+}
+
 /** Turn, score and personal resources, always visible above the map. */
 export function ConquestHud({ game }: { game: ConquestState }) {
   const { t } = useTranslation();
@@ -63,13 +76,7 @@ export function ConquestHud({ game }: { game: ConquestState }) {
           </p>
         )}
         <p className="conquest-hud-identity">
-          {player.party && (
-            <span
-              className="conquest-swatch"
-              style={{ background: partyColor(player.party, game) }}
-              aria-hidden="true"
-            />
-          )}
+          <PartyMark game={game} />
           <span>
             {player.name} · {officeName(t, player.office)} · {partyName(t, player.party, game)}
           </span>
@@ -86,6 +93,7 @@ export function ConquestHud({ game }: { game: ConquestState }) {
         <Stat label={t('conquest.hud.security')} value={player.security} alert={lowSecurity} />
         {game.warMode && <Stat label={t('conquest.hud.supplies')} value={player.supplies} />}
       </dl>
+      <GovernmentLine game={game} />
       <ElectionLine game={game} />
       {points > 0 && <p className="conquest-hud-line">{t('conquest.hud.pointsPerTurn', { points })}</p>}
       {lowSecurity && !game.isOver && (

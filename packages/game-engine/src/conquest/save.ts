@@ -5,12 +5,15 @@ import { CONQUEST_CARDS } from './events.js';
 import { UNIT_TYPES, withForceDefaults } from './forces.js';
 import { isProvinceId } from './multiplayer/schema.js';
 import { withCareerDefaults } from './paths.js';
+import { withPoliticsDefaults } from './politics/state.js';
+import { isPolitics } from './politics/validate.js';
 import { parseConquestRecord } from './replay.js';
 import type { ConquestRecord } from './replay.js';
+import { isCount, isName, isOneOf, isParty } from './saveChecks.js';
 import { isScenarioId } from './scenarios.js';
 import type { ConquestForce, ConquestState, ConquestStatus, CrisisStage } from './types.js';
 
-/** A solo game as stored. Games from before moves were recorded have no record and cannot rank. */
+/** A solo game as stored. Games begun before moves were recorded, or under older rules, cannot rank. */
 export interface ConquestSave {
   game: ConquestState;
   record: ConquestRecord | null;
@@ -21,16 +24,11 @@ type Json = Record<string, unknown>;
 const FORCES: readonly ConquestForce[] = ['state', 'rebels', 'foreign', 'resistance'];
 const STATUSES: readonly ConquestStatus[] = ['active', 'resistance', 'dead', 'eliminated', 'finished'];
 const CRISIS_STAGES: readonly CrisisStage[] = ['protests', 'riots', 'siege'];
-const MAX_NAME = 64;
 
-const isOneOf = (options: readonly unknown[], value: unknown) => options.includes(value);
-const isName = (value: unknown) => typeof value === 'string' && value.length <= MAX_NAME;
-const isCount = (value: unknown) => Number.isSafeInteger(value) && (value as number) >= 0;
 const areNumbers = (values: Json, keys: readonly string[]) =>
   keys.every((key) => Number.isFinite(values[key]));
 const areRecords = (values: Json, keys: readonly string[]) => keys.every((key) => isRecord(values[key]));
 const areLists = (values: Json, keys: readonly string[]) => keys.every((key) => Array.isArray(values[key]));
-const isParty = (value: unknown) => isOneOf(CONQUEST_PARTIES, value);
 
 /** Troops by type add up to the total; games from before types have only the total. */
 function areUnits(units: unknown, troops: unknown): boolean {
@@ -137,13 +135,14 @@ function hasValidClock(game: Json): boolean {
 }
 
 function hasValidExtras(game: Json): boolean {
-  const { playerParty, customParties, scenarioId, siege, crisisTurns } = game;
+  const { playerParty, customParties, scenarioId, siege, crisisTurns, politics } = game;
   return (
     (playerParty === null || isFoundedParty(playerParty)) &&
     (customParties === undefined ||
       (isRecord(customParties) && Object.values(customParties).every(isFoundedParty))) &&
     (scenarioId === undefined || isScenarioId(scenarioId)) &&
     (siege === undefined || typeof siege === 'boolean') &&
+    (politics === undefined || isRecord(politics)) &&
     (crisisTurns === undefined || isCount(crisisTurns))
   );
 }
@@ -171,12 +170,19 @@ function parseGame(value: unknown): ConquestState | null {
     return null;
   if (!hasValidClock(value) || !hasValidExtras(value) || !hasValidStory(value)) return null;
   const saved = value as unknown as ConquestState;
-  const game = withForceDefaults(withEconomyDefaults({ ...saved, player: withCareerDefaults(saved.player) }));
-  return isPlayer(game.player as unknown as Json) && isEconomy(game.economy as unknown as Json) ? game : null;
+  const game = withPoliticsDefaults(
+    withForceDefaults(withEconomyDefaults({ ...saved, player: withCareerDefaults(saved.player) })),
+  );
+  const isValid =
+    isPlayer(game.player as unknown as Json) &&
+    isEconomy(game.economy as unknown as Json) &&
+    isPolitics(game.politics);
+  return isValid ? game : null;
 }
 
-/** Games from before troops had types played by other rules, so their moves cannot be replayed. */
-const hasTypedTroops = ({ provinces }: ConquestState) => Object.values(provinces).every(({ units }) => units);
+/** Games from before troops had types, or the country had politics, cannot be replayed move by move. */
+const followsCurrentRules = ({ provinces, politics }: ConquestState) =>
+  !!politics && Object.values(provinces).every(({ units }) => units);
 
 /**
  * Reads an untrusted solo save, the bare state older versions stored included. A broken record
@@ -188,6 +194,6 @@ export function parseConquestSave(value: unknown): ConquestSave | null {
   const saved = isBareState ? value : value.game;
   const game = parseGame(saved);
   if (!game) return null;
-  const canRank = !isBareState && hasTypedTroops(saved as ConquestState);
+  const canRank = !isBareState && followsCurrentRules(saved as ConquestState);
   return { game, record: canRank ? parseConquestRecord(value.record) : null };
 }
