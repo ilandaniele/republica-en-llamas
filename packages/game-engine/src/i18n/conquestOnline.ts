@@ -2,7 +2,7 @@ export const CONQUEST_ONLINE_ES: Record<string, string> = {
   'conquest.online.menu': 'Jugar online, de 1 a 6',
   'conquest.online.title': 'Conquista online',
   'conquest.online.intro':
-    'Un mapa, hasta seis jugadores. Cada uno arranca como civil de su partido, todos juegan el turno a la vez y gana quien sume más puntos al final.',
+    'Un mapa, hasta seis jugadores. Todos juegan el turno a la vez y gana quien sume más puntos al final.',
   'conquest.online.name': 'Tu nombre',
   'conquest.online.namePlaceholder': 'Ej.: Rocío Benítez',
   'conquest.online.createTitle': 'Crear una sala',
@@ -234,7 +234,7 @@ export const CONQUEST_ONLINE_EN: Record<string, string> = {
   'conquest.online.menu': 'Play online, 1 to 6',
   'conquest.online.title': 'Online Conquest',
   'conquest.online.intro':
-    'One map, up to six players. Everyone starts as a civilian in their party, all play the turn at once, and whoever has the most points at the end wins.',
+    'One map, up to six players. Everyone plays the turn at once, and whoever has the most points at the end wins.',
   'conquest.online.name': 'Your name',
   'conquest.online.namePlaceholder': 'E.g. Rocío Benítez',
   'conquest.online.createTitle': 'Create a room',

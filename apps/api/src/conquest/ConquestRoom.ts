@@ -56,7 +56,8 @@ export class ConquestRoom implements DurableObject {
       const { userId, command } = (await request.json()) as RoomCommandRequest;
       try {
         const room = await this.run(userId, command);
-        return json(room ? roomView(room, userId, this.online(), Date.now()) : { closed: true });
+        const inside = room && findMember(room, userId);
+        return json(inside ? roomView(room, userId, this.online(), Date.now()) : { closed: true });
       } catch (error) {
         return errorJson(error);
       }

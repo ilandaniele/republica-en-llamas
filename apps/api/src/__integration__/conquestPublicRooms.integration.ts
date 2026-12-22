@@ -68,6 +68,15 @@ describe('public conquest rooms', () => {
     expect(back).toMatchObject({ status: 403, body: { error: 'removed' } });
   });
 
+  it('answers whoever leaves while others stay', async () => {
+    const host = await signInAsGuest();
+    const { body } = await host.json<ConquestRoomView>(ROOMS, { body: { name: 'Ana' } });
+    const guest = await signInAsGuest();
+    await guest.request(`${ROOMS}/${body.code}/join`, { body: { name: 'Beto' } });
+    const left = await guest.json<{ closed: boolean }>(`${ROOMS}/${body.code}/leave`, { body: {} });
+    expect(left).toMatchObject({ status: 200, body: { closed: true } });
+  });
+
   it('drops the room when its last player leaves', async () => {
     const host = await signInAsGuest();
     const { body } = await host.json<ConquestRoomView>(ROOMS, { body: { name: 'Ana' } });
