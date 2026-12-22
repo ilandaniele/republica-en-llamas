@@ -56,6 +56,14 @@ Limit: this is a code and local-test review. It does not prove remote D1 has mig
 - The president seat's classic `GameState` (seed, run id derived from it) is server-only: `redactMatchFor` sends the owner a seedless copy and every other seat `presidency: null` plus `nations` (approval, inflation, start turn). The owner's current card is computed server-side (`presidentialCard` in the view). Residual: an owner who logs the classic cards they draw over many turns could try to brute-force the 31-bit classic seed offline; it only helps predict their own cards.
 - New command `presidential` (HTTP `POST /:code/presidential` and socket), parsed from known fields only (`parsePresidentialDecision`), rate-limited like other room commands, 422 `presidential:no_presidency` for any seat that does not hold the presidency.
 
+### 2026-12-22 — Conquest cloud save and ranking (code review, local tests)
+
+- New tables `conquest_saves`, `conquest_tickets`, `conquest_runs` (migration `0009_conquest_cloud.sql`). Every row hangs from `"user"` with `on delete cascade`; expired tickets are removed by the daily cleanup. All reads and writes of private rows filter by the session user id; guests get 403.
+- **Save (`routes/conquestSaves.ts`):** one row per account, 64 KB cap (route, code and table check), 40 requests/min per user, payload rebuilt by the engine's `parseConquestSave`. Writes and deletes name the revision the client last saw; a stale one gets 409, so one device cannot silently overwrite another. The save is never trusted for scoring.
+- **Ranking (`routes/conquestRuns.ts`):** the seed comes from a server ticket (30 days, 20 per day per user), the client sends only setup and moves, and the Worker replays them with the engine. A move the rules refuse, an unfinished game or a paid scenario without the entitlement is rejected. `ticket_id` and `(user_id, seed, moves_hash)` are unique, so a game counts once. The public board returns username, score and game facts, never moves or seed.
+- Residual: the seed is known to the player, who can search offline for a strong line of play, as in the classic mode. A replay takes 2 ms (p50) to 9 ms warm and about 23 ms cold in local node; Workers Free allows a nominal 10 ms per request, so watch `exceededCpu` on `/api/conquest/submit`.
+- Tests: `conquestCloud.test.ts`, `conquestCloud.integration.ts` (real D1), `conquestReplay.test.ts`.
+
 ### Current status and open items
 
 - CSP enforced since 2026-11-11 (`apps/web/public/_headers`); confirmed on the deployed origin 2026-11-24 (`curl -I`). Session cookies are managed by Better Auth.
