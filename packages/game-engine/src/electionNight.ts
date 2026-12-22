@@ -1,10 +1,10 @@
 import type { GameState } from './types.js';
 import { calculateElectionResult } from './congress.js';
 import { canonicalPresident, PRESIDENT_IDS } from './presidents.js';
-import { PARTIES, partyForPresident, type PartyId } from './parties.js';
+import { PARTY_IDS, partyForPresident, type PartyId } from './parties.js';
 import { clamp, createRng } from './utils.js';
 
-export const ELECTION_PARTIES = Object.keys(PARTIES) as PartyId[];
+export const ELECTION_PARTIES: readonly PartyId[] = PARTY_IDS;
 export const ELECTION_COUNT_STEPS = 12;
 export const ELECTION_DISTRICTS = [
   ['02', 'Ciudad Autónoma de Buenos Aires', 65],

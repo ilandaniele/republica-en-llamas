@@ -2,7 +2,6 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { LazyMotion, domAnimation } from 'framer-motion';
 import { MemoryRouter } from 'react-router';
 import { describe, expect, it, vi } from 'vitest';
-import { es } from '@republica/game-engine';
 
 const run = {
   id: 'run-1',
@@ -18,7 +17,6 @@ const run = {
   ],
 };
 
-vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => es[key] ?? key }) }));
 vi.mock('../../../hooks/useAuth.js', () => ({ useAuth: () => ({ user: { id: 'alice' } }) }));
 vi.mock('../useRunHistory.js', () => ({ useRunHistory: () => ({ data: [run], isLoading: false }) }));
 vi.mock('../useAchievements.js', () => ({ useAchievements: () => ({ data: undefined }) }));

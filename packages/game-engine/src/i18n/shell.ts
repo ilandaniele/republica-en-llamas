@@ -212,5 +212,5 @@ export const SHELL_EN: Record<string, string> = {
 
   'legal.links': 'Legal information',
   'legal.terms': 'Terms of use',
-  'legal.privacy': 'Privacy (in Spanish)',
+  'legal.privacy': 'Privacy',
 };

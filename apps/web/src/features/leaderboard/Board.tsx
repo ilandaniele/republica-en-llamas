@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { m } from 'framer-motion';
 import { useAuth } from '../../hooks/useAuth.js';
+import { formatNumber } from '../../lib/locale.js';
 
 interface BoardEntry {
   id: string;
@@ -78,7 +79,7 @@ export function Board<T extends BoardEntry>({
               </div>
               {renderDetail?.(entry)}
               <div className="w-20 shrink-0 text-right font-mono font-bold text-gold-400 sm:w-24">
-                {entry.score.toLocaleString()}
+                {formatNumber(entry.score)}
               </div>
             </m.div>
           );

@@ -20,7 +20,7 @@ export function CareerEndScreen({ state }: { state: GameState }) {
         })}
       </p>
       <CareerMetrics state={state} />
-      <p className="my-4 text-2xl">{state.score} pts</p>
+      <p className="my-4 text-2xl">{t('game.points', { score: state.score })}</p>
       <GameOverActions />
     </div>
   );

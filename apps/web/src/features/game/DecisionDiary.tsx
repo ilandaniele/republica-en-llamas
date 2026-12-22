@@ -1,26 +1,28 @@
 import React, { useId } from 'react';
 import { m, AnimatePresence } from 'framer-motion';
+import { useTranslation } from 'react-i18next';
 import type { TurnEvent } from '@republica/game-engine';
 import { useGameStore } from '../../stores/gameStore.js';
 import { Modal } from '../../components/Modal.js';
+import { i18n } from '../../lib/i18n.js';
 
-const EFFECT_SUMMARIES: Record<string, (val: number) => string> = {
-  popularityDelta: (v) => `Popularidad ${v > 0 ? '+' : ''}${Math.round(v)}%`,
-  stabilityDelta: (v) => `Estabilidad ${v > 0 ? '+' : ''}${Math.round(v)}`,
-  inflationDelta: (v) => `Inflación ${v > 0 ? '+' : ''}${Math.round(v)}%`,
-  marketConfidenceDelta: (v) => `Mercados ${v > 0 ? '+' : ''}${Math.round(v)}`,
-  deficitDelta: (v) => `Déficit ${v > 0 ? '+' : ''}${Math.round(v)}`,
-  foreignReservesDelta: (v) => `Reservas ${v > 0 ? '+' : ''}${Math.round(v)}`,
+const EFFECT_UNITS: Partial<Record<keyof TurnEvent['effectsApplied'], string>> = {
+  popularityDelta: '%',
+  stabilityDelta: '',
+  inflationDelta: '%',
+  marketConfidenceDelta: '',
+  deficitDelta: '',
+  foreignReservesDelta: '',
 };
 
 function formatEffect(effects: TurnEvent['effectsApplied']): string {
   const parts: string[] = [];
   for (const [key, val] of Object.entries(effects)) {
-    if (val !== undefined && Math.abs(val as number) >= 1 && key in EFFECT_SUMMARIES) {
-      parts.push(EFFECT_SUMMARIES[key]!(val as number));
-    }
+    const unit = EFFECT_UNITS[key as keyof typeof EFFECT_UNITS];
+    if (unit !== undefined && typeof val === 'number' && Math.abs(val) >= 1)
+      parts.push(`${i18n.t(`effect.${key}`)} ${val > 0 ? '+' : ''}${Math.round(val)}${unit}`);
   }
-  return parts.slice(0, 2).join(', ') || 'Sin cambios significativos';
+  return parts.slice(0, 2).join(', ') || i18n.t('diary.noChanges');
 }
 
 function isFatalTurn(event: TurnEvent, fatalTurn: number | null): boolean {
@@ -33,6 +35,7 @@ interface DiaryEntryProps {
 }
 
 function DiaryEntry({ event, isFatal }: DiaryEntryProps) {
+  const { t } = useTranslation();
   const effectStr = formatEffect(event.effectsApplied);
   const hasBadEffect =
     (event.effectsApplied.popularityDelta ?? 0) < -10 ||
@@ -51,13 +54,15 @@ function DiaryEntry({ event, isFatal }: DiaryEntryProps) {
       <div className="flex-1">
         <div className={`font-mono ${hasBadEffect ? 'text-gold-400' : 'text-smoke-300'}`}>
           {effectStr}
-          {isFatal && <span className="ml-2 text-xs font-bold text-crimson-400">← DECISIÓN FATAL</span>}
+          {isFatal && (
+            <span className="ml-2 text-xs font-bold text-crimson-400">{t('diary.fatalDecision')}</span>
+          )}
         </div>
         {event.crisisTriggered && (
-          <div className="mt-0.5 font-mono text-xs text-crimson-400">⚠ Desencadenó crisis</div>
+          <div className="mt-0.5 font-mono text-xs text-crimson-400">{t('diary.crisisTriggered')}</div>
         )}
         {event.crisisResolved && (
-          <div className="mt-0.5 font-mono text-xs text-emerald-400">✓ Crisis resuelta</div>
+          <div className="mt-0.5 font-mono text-xs text-emerald-400">{t('diary.crisisResolved')}</div>
         )}
       </div>
     </div>
@@ -70,6 +75,7 @@ interface Props {
 }
 
 export function DecisionDiary({ isOpen, onClose }: Props) {
+  const { t } = useTranslation();
   const gameState = useGameStore((s) => s.gameState);
   const titleId = useId();
 
@@ -121,11 +127,12 @@ export function DecisionDiary({ isOpen, onClose }: Props) {
           >
             <div className="flex items-center justify-between border-b border-navy-600 p-4">
               <h2 id={titleId} className="font-serif text-base font-bold text-gold-400">
-                <span aria-hidden="true">📋 </span>Diario de Gestión
+                <span aria-hidden="true">📋 </span>
+                {t('diary.title')}
               </h2>
               <button
                 onClick={onClose}
-                aria-label="Cerrar diario"
+                aria-label={t('diary.close')}
                 className="flex min-h-[44px] min-w-[44px] items-center justify-center font-mono text-sm text-smoke-300 hover:text-smoke-100"
               >
                 <span aria-hidden="true">✕</span>
@@ -133,14 +140,12 @@ export function DecisionDiary({ isOpen, onClose }: Props) {
             </div>
             <div className="p-3">
               <p className="font-mono text-xs uppercase tracking-widest text-smoke-500">
-                Turno actual: {gameState.turn}
+                {t('diary.currentTurn', { turn: gameState.turn })}
               </p>
             </div>
             <div className="flex-1 overflow-y-auto px-4 pb-4">
               {history.length === 0 ? (
-                <p className="mt-4 font-mono text-xs italic text-smoke-600">
-                  El diario está vacío. Tomá decisiones para ver el registro.
-                </p>
+                <p className="mt-4 font-mono text-xs italic text-smoke-600">{t('diary.empty')}</p>
               ) : (
                 <div>
                   {[...history].reverse().map((event) => (

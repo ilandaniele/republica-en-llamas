@@ -1,83 +1,33 @@
 import { canonicalPresident, PRESIDENT_LABELS } from '@republica/game-engine';
 import type { GameOverReason, GameState } from '@republica/game-engine';
-
-export const HEADLINES: Record<GameOverReason, string> = {
-  hyperinflation: 'LA HIPERINFLACIÓN DERRUMBA LA REPÚBLICA',
-  popularityCollapse: 'EL PUEBLO ABANDONA AL PRESIDENTE',
-  socialCollapse: 'COLAPSO TOTAL: LA REPÚBLICA EN ANARQUÍA',
-  bankrupt: 'BANCARROTA SOBERANA: SIN RESERVAS',
-  impeachment: 'EL CONGRESO DESTITUYE AL PRESIDENTE',
-  election_loss: 'DERROTA ELECTORAL: EL PUEBLO HA DECIDIDO',
-  term_complete: '¡MANDATO CUMPLIDO! LA REPÚBLICA SOBREVIVE',
-  deflation_spiral: 'ESPIRAL DEFLACIONARIA: LA ECONOMÍA SE CONGELA',
-  nuclear_annihilation: 'ANIQUILACIÓN NUCLEAR — LA REPÚBLICA ES CENIZA',
-  military_defeat: 'DERROTA MILITAR: LAS MALVINAS SIGUEN BAJO CONTROL BRITÁNICO',
-  assassinated: 'MAGNICIDIO: EL PRESIDENTE MUERE EN UN ATENTADO',
-};
-
-export const SUB_HEADLINES: Record<GameOverReason, string> = {
-  hyperinflation:
-    'El precio del pan supera los ingresos mensuales. La gente llena carretillas con billetes inútiles.',
-  popularityCollapse: 'Sin apoyo ciudadano, el gobierno pierde toda legitimidad democrática.',
-  socialCollapse: 'El orden institucional se disuelve. La anarquía reemplaza al estado.',
-  bankrupt: 'Sin divisas ni crédito, el país no puede importar ni pagar deudas.',
-  impeachment: 'El Congreso ejerció su poder constitucional. Un capítulo oscuro cierra.',
-  election_loss: 'Las urnas hablaron. La oposición festeja. El mandato termina sin renovarse.',
-  term_complete: 'Contra todo pronóstico, la república sobrevivió. La historia te recordará.',
-  deflation_spiral:
-    'Los precios caen mes a mes y nadie compra ni invierte. Las persianas bajan y el país queda en pausa.',
-  nuclear_annihilation:
-    'Buenos Aires fue borrada del mapa. Tu decisión de ignorar el ultimatum nuclear costó millones de vidas.',
-  military_defeat:
-    'La flota fue hundida y las tropas se rindieron en Puerto Argentino. El gobierno no sobrevivió a la derrota.',
-  assassinated:
-    'La custodia estaba desarmada y las alertas se ignoraron. El atentado terminó con el presidente y con el gobierno.',
-};
-
-export const DIFFICULTY_LABELS: Record<string, string> = {
-  easy: 'Fácil',
-  normal: 'Normal',
-  hard: 'Difícil',
-  crisis: 'Crisis',
-};
+import { i18n } from '../../lib/i18n.js';
+import { formatNumber } from '../../lib/locale.js';
 
 export function presidentName(presidentId: string): string {
-  return PRESIDENT_LABELS[canonicalPresident(presidentId) ?? ''] ?? 'El Presidente';
+  return PRESIDENT_LABELS[canonicalPresident(presidentId) ?? ''] ?? i18n.t('newspaper.thePresident');
 }
-
-const COLLAPSE_LABELS: Record<Exclude<GameOverReason, 'term_complete'>, string> = {
-  hyperinflation: 'hiperinflación',
-  popularityCollapse: 'impopularidad',
-  socialCollapse: 'colapso social',
-  bankrupt: 'bancarrota',
-  impeachment: 'juicio político',
-  election_loss: 'derrota electoral',
-  deflation_spiral: 'una espiral deflacionaria',
-  nuclear_annihilation: 'aniquilación nuclear',
-  military_defeat: 'derrota militar',
-  assassinated: 'magnicidio',
-};
 
 export interface Medal {
   icon: string;
-  label: string;
+  labelKey: string;
 }
 
 export function getRunMedals(gs: GameState, isCrisisExpress: boolean): Medal[] {
   const medals: Medal[] = [];
   const isWin = gs.gameOverReason === 'term_complete';
-  if (gs.turn >= 20) medals.push({ icon: '🏆', label: 'Superviviente' });
-  if (gs.economic.inflation < 30) medals.push({ icon: '💰', label: 'Economista' });
-  if (gs.political.popularity >= 70) medals.push({ icon: '👑', label: 'Popular' });
-  if (isCrisisExpress && isWin) medals.push({ icon: '⚡', label: 'Crisis Express' });
-  if (!isWin && gs.turn >= 15) medals.push({ icon: '💀', label: 'Resistencia' });
+  if (gs.turn >= 20) medals.push({ icon: '🏆', labelKey: 'medal.survivor' });
+  if (gs.economic.inflation < 30) medals.push({ icon: '💰', labelKey: 'medal.economist' });
+  if (gs.political.popularity >= 70) medals.push({ icon: '👑', labelKey: 'medal.popular' });
+  if (isCrisisExpress && isWin) medals.push({ icon: '⚡', labelKey: 'medal.crisisExpress' });
+  if (!isWin && gs.turn >= 15) medals.push({ icon: '💀', labelKey: 'medal.endurance' });
   return medals;
 }
 
-function describeEnding(reason: GameOverReason): string {
+function describeEnding(gameState: GameState, reason: GameOverReason, presidentId: string): string {
+  const run = { president: presidentName(presidentId), turns: gameState.turn };
   return reason === 'term_complete'
-    ? 'y completó el mandato'
-    : `antes de colapsar por ${COLLAPSE_LABELS[reason]}`;
+    ? i18n.t('share.text.completed', run)
+    : i18n.t('share.text.collapsed', { ...run, cause: i18n.t(`share.cause.${reason}`) });
 }
 
 export function buildViralText(
@@ -86,13 +36,13 @@ export function buildViralText(
   presidentId: string,
   anibalLine: string,
 ): string {
+  const score = formatNumber(gameState.score);
+  const difficulty = i18n.t(`difficulty.${gameState.difficulty}.label`);
   return [
-    `Bajo el gobierno de ${presidentName(presidentId)}, Argentina sobrevivió ${gameState.turn} turnos ${describeEnding(reason)}.`,
-    `La inflación llegó al ${Math.round(gameState.economic.inflation)}%.`,
-    anibalLine ? `El Gordo Aníbal lo resumió mejor: "${anibalLine}"` : '',
-    `\nPuntaje: ${gameState.score.toLocaleString()} | Dificultad: ${DIFFICULTY_LABELS[gameState.difficulty]}`,
-    `\n¡Jugá República en Llamas!`,
-  ]
-    .filter(Boolean)
-    .join(' ');
+    describeEnding(gameState, reason, presidentId),
+    i18n.t('share.text.inflation', { inflation: Math.round(gameState.economic.inflation) }),
+    i18n.t('share.text.radio', { line: anibalLine }),
+    `\n${i18n.t('share.text.score', { score, difficulty })}`,
+    `\n${i18n.t('share.text.play')}`,
+  ].join(' ');
 }

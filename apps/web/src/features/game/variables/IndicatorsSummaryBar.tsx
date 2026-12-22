@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { GAME_OVER } from '@republica/game-engine';
 import type { GameState } from '@republica/game-engine';
 import { useGameStore, type VarSnapshot } from '../../../stores/gameStore.js';
@@ -7,7 +8,6 @@ import { DisclosureCaret } from './DisclosureCaret.js';
 
 interface KeyIndicator {
   key: keyof VarSnapshot;
-  label: string;
   icon: string;
   max: number;
   inverse: boolean;
@@ -17,7 +17,6 @@ interface KeyIndicator {
 const KEY_INDICATORS: KeyIndicator[] = [
   {
     key: 'popularity',
-    label: 'Aprobación popular',
     icon: '★',
     max: 100,
     inverse: false,
@@ -25,7 +24,6 @@ const KEY_INDICATORS: KeyIndicator[] = [
   },
   {
     key: 'socialStability',
-    label: 'Estabilidad social',
     icon: '⚖',
     max: 100,
     inverse: false,
@@ -33,7 +31,6 @@ const KEY_INDICATORS: KeyIndicator[] = [
   },
   {
     key: 'inflation',
-    label: 'Inflación',
     icon: '💸',
     max: GAME_OVER.MAX_INFLATION,
     inverse: true,
@@ -41,7 +38,6 @@ const KEY_INDICATORS: KeyIndicator[] = [
   },
   {
     key: 'foreignReserves',
-    label: 'Reservas internacionales',
     icon: '🏦',
     max: 100,
     inverse: false,
@@ -49,7 +45,6 @@ const KEY_INDICATORS: KeyIndicator[] = [
   },
   {
     key: 'publicDeficit',
-    label: 'Déficit público',
     icon: '📊',
     max: 100,
     inverse: true,
@@ -66,10 +61,11 @@ function MiniMeter({
   value: number;
   prevValue: number | undefined;
 }) {
+  const { t } = useTranslation();
   const { pct, isCritical, barFillClass } = getMeterLevel(value, indicator.max, indicator.inverse);
   return (
     <span className="flex min-w-0 flex-col gap-1">
-      <span className="sr-only">{`${indicator.label}: ${Math.round(value)}`}</span>
+      <span className="sr-only">{`${t(`meter.${indicator.key}`)}: ${Math.round(value)}`}</span>
       <span
         aria-hidden="true"
         className={`flex items-center justify-center gap-0.5 font-bold tabular-nums ${isCritical ? 'text-crimson-400' : 'text-smoke-100'}`}
@@ -93,6 +89,7 @@ interface IndicatorsSummaryBarProps {
 }
 
 export function IndicatorsSummaryBar({ state, open, controlsId, onToggle }: IndicatorsSummaryBarProps) {
+  const { t } = useTranslation();
   const prevSnapshot = useGameStore((s) => s.prevVarSnapshot);
 
   return (
@@ -105,9 +102,9 @@ export function IndicatorsSummaryBar({ state, open, controlsId, onToggle }: Indi
         className="block min-h-[44px] w-full select-none text-left transition-transform duration-100 ease-out active:scale-[0.98] motion-reduce:transform-none"
       >
         <span className="mb-1.5 flex items-center justify-between text-sm uppercase tracking-wide">
-          <span style={{ color: 'var(--celeste)' }}>Termómetro nacional</span>
+          <span style={{ color: 'var(--celeste)' }}>{t('indicators.title')}</span>
           <span className="flex items-center gap-1 text-smoke-300">
-            {open ? 'Ocultar' : 'Ver todo'}
+            {t(open ? 'indicators.hide' : 'indicators.show')}
             <DisclosureCaret open={open} />
           </span>
         </span>

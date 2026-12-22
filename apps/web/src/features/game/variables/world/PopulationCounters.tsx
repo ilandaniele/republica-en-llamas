@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { populationSummary, type WorldState } from '@republica/game-engine';
 import { formatPeople } from './labels.js';
 
@@ -20,18 +21,19 @@ function Counter({ icon, label, value, tone }: CounterProps) {
 }
 
 export function PopulationCounters({ world }: { world: WorldState }) {
+  const { t } = useTranslation();
   const { healthy, infected, dead, injured } = populationSummary(world);
   return (
     <div className="grid grid-cols-2 gap-2">
-      <Counter icon="♥" label="Sanos" value={healthy} tone="text-smoke-200" />
-      <Counter icon="✚" label="Contagiados" value={infected} tone="text-smoke-200" />
+      <Counter icon="♥" label={t('world.healthy')} value={healthy} tone="text-smoke-200" />
+      <Counter icon="✚" label={t('world.infected')} value={infected} tone="text-smoke-200" />
       <Counter
         icon="✝"
-        label="Muertos"
+        label={t('world.dead')}
         value={dead}
         tone={dead > 0 ? 'text-crimson-400' : 'text-smoke-200'}
       />
-      <Counter icon="⚕" label="Heridos" value={injured} tone="text-smoke-200" />
+      <Counter icon="⚕" label={t('world.injured')} value={injured} tone="text-smoke-200" />
     </div>
   );
 }

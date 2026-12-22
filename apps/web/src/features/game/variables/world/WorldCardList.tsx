@@ -1,21 +1,10 @@
 import { useTranslation } from 'react-i18next';
-import type { CountryId, WorldCardStatus } from '@republica/game-engine';
-import { COUNTRY_LABELS } from './labels.js';
-
-const RELATION_LABELS: Record<string, string> = {
-  ally: 'Aliado de',
-  hostile: 'Hostil con',
-  deal: 'Acuerdo con',
-};
-
-const FLAG_LABELS: Record<string, string> = {
-  war: 'En guerra',
-  noWar: 'Sin guerra',
-};
+import type { WorldCardStatus } from '@republica/game-engine';
+import { i18n } from '../../../../lib/i18n.js';
 
 function requirementLabel(condition: string): string {
-  const [kind, country] = condition.split(':') as [string, CountryId | undefined];
-  return country ? `${RELATION_LABELS[kind]} ${COUNTRY_LABELS[country]}` : (FLAG_LABELS[kind] ?? kind);
+  const [kind, country] = condition.split(':');
+  return i18n.t(`world.requires.${kind}`, { country: i18n.t(`world.country.${country}`) });
 }
 
 interface WorldCardListProps {

@@ -90,7 +90,7 @@ function NegotiationActions({
                     <span
                       className={`font-mono text-sm font-bold ${used ? 'text-smoke-600 line-through' : action.isDecree ? 'text-crimson-300' : 'text-smoke-200'}`}
                     >
-                      {action.label}
+                      {t(`congress.action.${action.id}.label`)}
                     </span>
                     {!action.isDecree && !used && (
                       <span className="shrink-0 font-mono text-xs text-emerald-400">
@@ -102,10 +102,10 @@ function NegotiationActions({
                     )}
                   </div>
                   <p className="mt-1 text-sm text-smoke-300">
-                    {forbidden ? t('congress.dnu.forbidden') : action.preview}
+                    {forbidden ? t('congress.dnu.forbidden') : t(`congress.action.${action.id}.preview`)}
                   </p>
                   <p className="mt-0.5 text-sm text-crimson-300">
-                    {t('congress.action.cost', { cost: action.costLabel })}
+                    {t('congress.action.cost', { cost: t(`congress.action.${action.id}.cost`) })}
                   </p>
                 </div>
               </div>

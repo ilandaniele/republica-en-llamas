@@ -1,6 +1,8 @@
+import { useTranslation } from 'react-i18next';
 import type { CareerOffice } from '@republica/game-engine';
 
 export function CareerOfficeScene({ office }: { office: CareerOffice }) {
+  const { t } = useTranslation();
   const floors = office === 'mayor' ? 2 : 3;
   return (
     <svg
@@ -8,13 +10,7 @@ export function CareerOfficeScene({ office }: { office: CareerOffice }) {
       xmlns="http://www.w3.org/2000/svg"
       shapeRendering="crispEdges"
       role="img"
-      aria-label={
-        office === 'mayor'
-          ? 'Municipalidad'
-          : office === 'governor'
-            ? 'Gobernación provincial'
-            : 'Ministerio nacional'
-      }
+      aria-label={t(`career.building.${office}`)}
       className="w-full"
       style={{ maxHeight: 230 }}
     >

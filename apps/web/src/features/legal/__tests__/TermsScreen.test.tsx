@@ -33,6 +33,7 @@ describe('/terminos', () => {
     await act(() => changeLanguage('en'));
     expect(screen.getByRole('heading', { level: 1, name: 'Terms of use' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'No gambling' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Privacy' })).toHaveAttribute('href', '/privacy.html');
   });
 
   it('covers the same sections in both languages', () => {

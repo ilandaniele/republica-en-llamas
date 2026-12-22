@@ -6,9 +6,9 @@ import { useSaveRun } from './useSaveRun.js';
 import { prefetchOnIntent } from '../../app/routes.js';
 import { ApiError } from '../../lib/api.js';
 
-function saveButtonLabel(isSaving: boolean, isSaved: boolean) {
-  if (isSaving) return 'GUARDANDO...';
-  return isSaved ? '✓ GUARDADO' : '💾 GUARDAR';
+function saveButtonKey(isSaving: boolean, isSaved: boolean) {
+  if (isSaving) return 'gameOverAction.saving';
+  return isSaved ? 'gameOverAction.saved' : 'gameOverAction.save';
 }
 
 function saveErrorKey(error: Error) {
@@ -53,7 +53,7 @@ export function GameOverActions() {
             color: 'white',
           }}
         >
-          UNA MÁS ▶
+          {t('gameOverAction.playAgain')}
         </button>
         {runTicketId && (
           <button
@@ -68,7 +68,7 @@ export function GameOverActions() {
               color: 'var(--night-blue)',
             }}
           >
-            {user ? saveButtonLabel(isSaving, isSaved) : '🔑 INICIÁ SESIÓN PARA GUARDAR'}
+            {t(user ? saveButtonKey(isSaving, isSaved) : 'gameOverAction.signIn')}
           </button>
         )}
         <button
@@ -82,7 +82,7 @@ export function GameOverActions() {
             borderColor: 'var(--celeste-dark)',
           }}
         >
-          📊 HISTORIAL
+          {t('gameOverAction.history')}
         </button>
         {runConfig && decisions.length > 0 && (
           <button
@@ -95,13 +95,13 @@ export function GameOverActions() {
               borderColor: 'var(--gold)',
             }}
           >
-            ⏪ ¿Y SI ELEGÍAS OTRA COSA?
+            {t('gameOverAction.rewind')}
           </button>
         )}
       </div>
       {isCounterfactual && (
         <p role="status" className="mt-3 text-smoke-400">
-          Partida alternativa: no cuenta para el ranking ni para tu récord.
+          {t('gameOverAction.alternative')}
         </p>
       )}
       {!runTicketId && runTicketError && (

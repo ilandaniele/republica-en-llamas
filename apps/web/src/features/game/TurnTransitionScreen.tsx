@@ -8,6 +8,7 @@ import { useGameStore } from '../../stores/gameStore.js';
 import { CasaRosadaScene } from '../../components/casa-rosada/CasaRosadaScene.js';
 import { DebateSummary } from './debate/DebateSummary.js';
 import { Modal } from '../../components/Modal.js';
+import { shockLabel } from '../../lib/shockLabel.js';
 
 function CasaRosadaBanner({ gameState }: { gameState: GameState }) {
   return (
@@ -23,15 +24,16 @@ function CasaRosadaBanner({ gameState }: { gameState: GameState }) {
 }
 
 function StatDeltas({ deltas }: { deltas: TransitionData['statDeltas'] }) {
+  const { t } = useTranslation();
   return (
     <div className="pixel-border mb-4 grid grid-cols-2 gap-2 bg-navy-800 p-4">
       {deltas.map((d) => {
         const isGood = d.inverse ? d.delta < 0 : d.delta > 0;
         const impact = Math.round(Math.abs(d.delta));
         return (
-          <div key={d.label} className="flex items-center justify-between bg-navy-900/60 px-3 py-2">
+          <div key={d.labelKey} className="flex items-center justify-between bg-navy-900/60 px-3 py-2">
             <span className="font-mono text-xs text-smoke-400">
-              {d.emoji} {d.label}
+              {d.emoji} {t(d.labelKey)}
             </span>
             <span className={`font-mono text-sm font-bold ${isGood ? 'text-green-400' : 'text-crimson-400'}`}>
               {isGood ? `▲ +${impact}` : `▼ -${impact}`}
@@ -92,7 +94,9 @@ export function TurnTransitionScreen({ data, onDismiss }: Props) {
             style={{ fontFamily: 'var(--font-readable)', fontSize: '14px' }}
             className="uppercase text-smoke-300"
           >
-            {startsPresidency ? t('career.presidentStart') : `TURNO ${data.fromTurn} ▶ ${data.toTurn}`}
+            {startsPresidency
+              ? t('career.presidentStart')
+              : t('transition.turn', { from: data.fromTurn, to: data.toTurn })}
           </h2>
         </div>
 
@@ -113,13 +117,13 @@ export function TurnTransitionScreen({ data, onDismiss }: Props) {
             style={{ fontFamily: 'var(--font-readable)', fontSize: '14px' }}
             className="mb-2 uppercase text-smoke-800"
           >
-            La Gaceta de la República
+            {t('gazette.name')}
           </div>
           <div
             style={{ fontFamily: 'var(--font-readable)', fontSize: '22px', lineHeight: '1.35' }}
             className="font-black leading-tight text-smoke-900"
           >
-            {data.headline}
+            {t(data.headlineKey, { shock: data.shockName && shockLabel(data.shockName) })}
           </div>
         </m.div>
 
@@ -143,7 +147,7 @@ export function TurnTransitionScreen({ data, onDismiss }: Props) {
           className="mb-6 text-center leading-relaxed text-smoke-200"
           style={{ fontFamily: 'var(--font-readable)', fontSize: '16px' }}
         >
-          {data.hookText}
+          {t(data.hookKey)}
         </m.p>
 
         {/* Continue button */}
@@ -159,11 +163,11 @@ export function TurnTransitionScreen({ data, onDismiss }: Props) {
             className="pixel-border-gold min-h-[56px] w-full bg-gold-500 px-8 py-4 font-bold text-navy-900 shadow-lg transition-colors hover:bg-gold-400 active:bg-gold-600"
             style={{ fontFamily: 'var(--font-readable)', fontSize: '14px' }}
           >
-            CONTINUAR ▶
+            {t('transition.continue')}
           </button>
           {!clicked && (
             <p className="mt-2 animate-pulse text-center font-mono text-xs text-smoke-300" aria-hidden="true">
-              tocá para continuar →
+              {t('transition.continueHint')}
             </p>
           )}
         </m.div>
