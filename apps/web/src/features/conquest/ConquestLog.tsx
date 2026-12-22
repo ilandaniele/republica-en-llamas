@@ -3,6 +3,7 @@ import type { ConquestLogEntry, ConquestState } from '@republica/game-engine';
 import { cardPlaces, officeName, provinceName } from './labels.js';
 import type { Translate } from './labels.js';
 import { isPoliticsEntry, politicsLogText } from './politics/politicsLog.js';
+import { lawNewsText } from './presidency/lawNews.js';
 import { isLifeEntry, lifeLogText } from './trades/lifeLog.js';
 
 const VISIBLE_ENTRIES = 6;
@@ -66,6 +67,8 @@ function describe(t: Translate, entry: ConquestLogEntry, game: ConquestState): s
         turn: entry.turn,
         headline: t(`gameover.${entry.reason}.headline`),
       });
+    case 'law':
+      return lawNewsText(t, entry);
     case 'measure':
     case 'bill':
       return t(`conquest.log.${entry.kind}`, {

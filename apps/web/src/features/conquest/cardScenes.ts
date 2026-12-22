@@ -1,4 +1,6 @@
+import { CARD_REGISTRY, NEWS_CARD_PREFIX } from '@republica/game-engine';
 import type { EventCard } from '@republica/game-engine';
+import { selectScene } from '../../components/illustrations/event-scenes/selectScene.js';
 
 export interface CardScene {
   scene: string;
@@ -7,7 +9,7 @@ export interface CardScene {
 
 const scene = (name: string, category: CardScene['category']): CardScene => ({ scene: name, category });
 
-/** The classic illustration and colour of every Conquest card. */
+/** The classic illustration and colour of every card written for Conquest. */
 export const CARD_SCENES: Record<string, CardScene> = {
   protest: scene('event_arg_008', 'social'),
   donor: scene('event_eco_002', 'economic'),
@@ -60,6 +62,24 @@ export const CARD_SCENES: Record<string, CardScene> = {
   stream_challenge: scene('event_char_per_001', 'social'),
   stream_old_posts: scene('event_scn_006', 'political'),
   stream_fundraiser: scene('soc_flood', 'social'),
+  worker_layoffs: scene('event_hist_rod_002', 'social'),
+  worker_overtime: scene('eco_automation', 'economic'),
+  worker_delegate: scene('event_pol_006', 'social'),
+  business_inspection: scene('event_cri_hyper_009', 'economic'),
+  business_container: scene('int_trade', 'economic'),
+  business_chamber: scene('event_cri_social_003', 'economic'),
+  military_flood: scene('soc_flood', 'crisis'),
+  military_rations: scene('event_hist_mal_003', 'crisis'),
+  military_parade: scene('event_life_pop_001', 'political'),
+  police_collection: scene('pol_scandal', 'crisis'),
+  police_patrol_car: scene('event_hist_pand_001', 'crisis'),
+  police_derby: scene('arg_mundial', 'social'),
+  spy_own_file: scene('event_scn_006', 'political'),
+  spy_briefcase: scene('event_eco_002', 'economic'),
+  spy_wiretap: scene('event_arg_006', 'political'),
+  crime_turf: scene('event_arg_001', 'crisis'),
+  crime_witness: scene('event_soc_006', 'crisis'),
+  crime_free_zone: scene('event_life_res_001', 'crisis'),
   era_concert_raid: scene('event_scn_005', 'crisis'),
   era_banned_committee: scene('event_arg_006', 'political'),
   era_ballot_boxes: scene('event_cri_legis_002', 'political'),
@@ -76,4 +96,12 @@ export const CARD_SCENES: Record<string, CardScene> = {
 
 const UNKNOWN_CARD = scene('pol_congress', 'political');
 
-export const cardScene = (cardId: string): CardScene => CARD_SCENES[cardId] ?? UNKNOWN_CARD;
+/** National news keep the picture of the classic card they come from. */
+function newsScene(cardId: string): CardScene | null {
+  if (!cardId.startsWith(NEWS_CARD_PREFIX)) return null;
+  const card = CARD_REGISTRY.get(cardId.slice(NEWS_CARD_PREFIX.length));
+  return card ? scene(selectScene(card.category, card.id, null), card.category) : null;
+}
+
+export const cardScene = (cardId: string): CardScene =>
+  CARD_SCENES[cardId] ?? newsScene(cardId) ?? UNKNOWN_CARD;

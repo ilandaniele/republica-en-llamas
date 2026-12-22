@@ -1,7 +1,7 @@
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { conquestSetupRecord, createConquestGame, replayConquest } from '@republica/game-engine';
+import { newConquestRecord, createConquestGame, replayConquest } from '@republica/game-engine';
 import type { ConquestPlayer, ConquestProvince, ConquestState } from '@republica/game-engine';
 import { initI18n } from '../../../lib/i18n.js';
 import ConquestScreen from '../ConquestScreen.js';
@@ -86,7 +86,7 @@ describe('Conquest orders on the map', () => {
     } as const;
     const start = createConquestGame(7, options);
     const container = mount(start);
-    const record = { ticketId: null, setup: conquestSetupRecord(options), moves: [] };
+    const record = newConquestRecord(options);
     act(() => useConquestStore.setState({ record }));
     fireEvent.click(container.querySelector('.conquest-troop-badge')!);
     fireEvent.click(province(container, targetOf(container)));

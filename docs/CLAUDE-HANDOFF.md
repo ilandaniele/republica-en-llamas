@@ -2,6 +2,14 @@
 
 Leer primero `CLAUDE.md`, después este archivo y `security_best_practices_report.md`.
 
+## 2026-12-22 — Conquista: noticias nacionales con las cartas clásicas
+
+- `conquest/newsCards.ts`: 27 cartas clásicas (`news_<id clásico>`) salen a quien no es presidente, con dos respuestas propias y en la provincia de la noticia. Las que nombran cosas recientes no salen en épocas anteriores a 2015. También en línea.
+- Título y texto se copian de la carta clásica en `i18n/conquestNewsCards.ts`; la imagen, con `selectScene`.
+- Suben `CONQUEST_RULES` a 3: las partidas empezadas antes siguen, pero no entran al ranking.
+- Medido en 300 partidas: un fundador gana 29 % de sus candidaturas presidenciales (26 % sin noticias). Con las noticias, ningún partido pasa de 44 % de las presidencias en ninguna época (200 partidas por época, `simulate-politics.ts`).
+- El escudo del partido viaja en `SyncedSave` por el motor común de guardado; `adopt` lo toma cuando la partida es la misma en los dos lados.
+
 ## 2026-12-22 — Clásico y carrera guardados en la cuenta
 
 - D1: migración `0010_classic_cloud.sql` (`classic_saves`, una fila por cuenta, 32 KB, cascade). Clásico y carrera comparten la partida en curso (`useGameStore`), por eso hay una sola fila. API `GET/PUT/DELETE /api/classic/save`; `apps/api/src/cloudSave.ts` arma los handlers de Conquista y del clásico.
@@ -16,6 +24,15 @@ Leer primero `CLAUDE.md`, después este archivo y `security_best_practices_repor
 
 - Toda carta de evento de Conquista (civil o presidente, solitario u online) se ve como las clásicas: categoría, ilustración y respuestas de color. `features/conquest/cardScenes.ts` elige la escena; `cardScenes.test.ts` falla si se agrega una carta sin escena.
 - `IllustratedCard.tsx` es el armazón compartido con las leyes del presidente, que antes eran solo texto.
+
+## 2026-12-22 — Conquista de un jugador: balance de épocas y faltantes
+
+- **Reglas versión 2** (`CONQUEST_RULES` en `conquest/replay.ts`, guardada en `ConquestRecord.rules`). Todo cambio de números, cartas o reglas que altere una repetición tiene que subirla. El servidor responde 422 `Outdated rules` y la web muestra `cloud/OutdatedNotice.tsx`.
+- **Balance** (`politics/mood.ts`, `scenarios.ts`): `TERM_WEAR` 4, voto económico (`economicVote`: estrés heredado menos actual × 0,4, tope ±6) y votos iniciales nuevos por época. Los números están en `docs/funcionalidad-actual.md` §9. El bot `sensible` ahora mira la economía: comparar con cifras viejas exige usar el mismo bot.
+- **Acciones nuevas:** `economic_measure` con `raise_taxes` / `lower_taxes`, `leave_party` (`politics/leave.ts`), las especiales de laburante y delincuente, y `presidential_decision` con `concession` o `veto` (`conquest/lawSession.ts`; solo en solitario: el parser online las descarta).
+- **Turnos 36 a 40 de una presidencia:** `conquest/nationalCards.ts` reemplaza campaña, debates y elección clásicos por una carta común. También vale online, igual que los votos por época y las cartas de oficio nuevas.
+- **Emblema:** `parseEmblem` vive en el motor y lo usan web y API. Viaja dentro de `save.emblem`, sin migración. `mayTravel` en el almacenamiento local evita subir imágenes elegidas cuando se prometía no hacerlo; las páginas de privacidad se actualizaron.
+
 ## 2026-12-22 — Mapa: 3D de entrada y ciudades en 2D
 
 - `loadMapViewMode`: sin elección guardada arranca en 3D si hay WebGL 2 sin render por software y sin ahorro de datos; si no, 2D. La elección guardada manda.
@@ -44,6 +61,7 @@ Leer primero `CLAUDE.md`, después este archivo y `security_best_practices_repor
 - Antes → después (200 seeds, % que retiene; pasivo / sensato): 1975 95/100 → 42/66 · 1982 100/100 → 33/86 · 1983 95/100 → 33/84 · 1989 0/0 → 32/50 · 1991 99/100 → 46/81 · 2001 0/0 → 36/46 · 2003 100/100 → 47/83 · 2008 100/100 → 46/79 · 2011 100/100 → 43/84 · 2018 9/53 → 36/70 · 2020 100/100 → 43/76 · 2022 100/100 → 43/80 · 2023 0/0 → 38/69 · 2024 0/5 → 36/68. Civil sensato: 100 % llega a intendente y 72-93 % a diputado en todos.
 - 1982 sensato queda en 86 % (la Junta gobierna todas las provincias, el voto nacional casi no mueve el resultado). Las crisis 1989/2001 quedan en la mitad baja pero no son las más bajas en pasivo.
 - Test `conquestScenarioBalance.test.ts` (24 seeds presidente, 8 civil; límites amplios, ~1,7 s). Verificado: lint 0, type-check engine + web, engine 558 tests, web 988.
+
 ## 2026-12-21 — Conquista online: presidencia con cartas clásicas y escenarios históricos
 
 - Engine `conquest/multiplayer/presidency.ts`: `ConquestSeat.presidency` (mismo `ConquestPresidency` del solo; `seatView`/`absorbView` lo llevan y traen, así se reusan `syncPresidency`, `drawPresidentialCard`, `resolvePresidentialDecision`, `runNationalTurn`). Ronda: respuestas de evento, luego cartas presidenciales (respuesta válida del asiento; si no, IA para asientos `ai` o default), planes, turno nacional de cada presidente (antes del pago, como en el solo: aprobación mueve apoyo, bono +4, destitución `ousted` con razón en la crónica, `assassinated` mata), guerra, elecciones, y al final abrir/cerrar gobiernos y sacar la próxima carta. Default por timeout: opción 1 de la carta o «Mandar al Congreso». IA de reemplazo (`planPresidentialDecisionAi`): leyes al Congreso, si no la opción que deja aprobación + paz social más alta (simulada con `resolveTurn`). La respuesta no bloquea la ronda (igual que los eventos). `resolveConquestRound(match, plans, choices, decisions)`.
@@ -61,6 +79,7 @@ Leer primero `CLAUDE.md`, después este archivo y `security_best_practices_repor
 - Web: `EventCardComponent` + `CardParticles` movidos a `components/event-card/` (el consejo de gabinete pasa como prop `advice` desde `CardArea`). `features/conquest/presidency/`: `PresidencyStrip` (aprobación, inflación, paz social, mercados, reservas, bancas, efecto por turno) y `PresidentialCardModal` (carta clásica; leyes con Mandar al Congreso / Retirar). Fin de turno deshabilitado con carta pendiente; crónica muestra la destitución con el titular `gameover.<razón>.headline`.
 - Online: aplicado el 2026-12-21 (ver arriba).
 - Verificado: lint 0 errores, type-check engine + web, engine 465 tests (`conquestPresidency.test.ts`), web 981 (`PresidencyScreen.test.tsx`). Probado en navegador (vite dev del worktree) en desktop y 375 px: tira, carta, confirmación, bono +4. Pendiente: escenas `cri_*`/`law_*` sin swap de presidente pueden mostrar arte con presidentes reales; carreras presidenciales muy largas podrían llegar a debate/elección clásica (turno 36-40) sin UI dedicada.
+
 ## 2026-12-20 — Conquista: arrancar en un escenario histórico y como presidente
 
 - Engine `conquest/scenarios.ts`: `CONQUEST_SCENARIOS` (una entrada por cada `ScenarioId`, 14): presidente de la época (nombre, partido, aliados), voto nacional por partido (partidos que no existían en 0; libertarios débiles antes de 2021, PRO 0 antes de 2003), gobernador por provincia, unrest extra y `eventBias` por carta. Datos aproximados y plausibles, no electorales. 1982: la Junta Militar se dibuja sobre el slot `libertarios` (`customParties`); un civil no puede afiliarse a un slot dibujado (`joinError` en `rules.ts`).
@@ -70,6 +89,7 @@ Leer primero `CLAUDE.md`, después este archivo y `security_best_practices_repor
 - Balance (100 seeds, presidente pasivo hasta la 1ª elección): retiene 0 % en 1989, 2001, 2023, 2024; 14 % 2018; 86 % 1983; ~100 % en eras PJ. Refleja la historia pero las eras PJ son fáciles; ajustar si hace falta.
 - Online: aplicado el 2026-12-21 (ver arriba), siempre como civiles.
 - Verificado: lint 0, type-check engine+web, engine 520 tests (nuevo `conquestScenarios.test.ts`: 14 escenarios × civil/presidente, determinismo, 12 turnos con guerra), web 980, build web. Visto en navegador a 375 px (setup, bloqueados, radios); flujo presidente sólo por test (sin cuenta con entitlements).
+
 ## 2026-12-20 — Conquest map: realistic terrain (2D and 3D)
 
 - Shared terrain model in `features/conquest/map/`: `geography.ts` (same projection as `scripts/build-conquest-map.mjs`; hand-traced low-detail neighbours Chile/Bolivia/Paraguay/Brasil/Uruguay/Perú, 11 rivers, place labels es/en), `elevation.ts` (procedural stylised relief: Andes crest table + sierras/plateaus + ridged noise; not survey data), `terrain.ts` (2-unit raster built once per session, ~70-150 ms: land mask by scanline, elevation with the Andes crest on the map's Chilean border, hillshade, coast distance; `sampleElevation`, `landAt`). No binary assets.
@@ -105,6 +125,7 @@ Leer primero `CLAUDE.md`, después este archivo y `security_best_practices_repor
 - Dedicated event scenes audited one by one (all 203 non-president 1920×1080 illustrations). 23 more crops via `recompose.py`, same names and size: Milei removed from `event_arg_009`, `con_001`, `con_002`, `con_005`, `con_006`, `scn_003`, `scn_005`, `eco_002`, `eco_003`, `eco_004`, `eco_006`, `geo_001`, `geo_003` (also Putin), `geo_004` (also Zelensky, Putin), `int_002`, `int_006`, `int_007`, `life_mkt_001`, `life_pop_001`, `life_res_001` (also Xi), `soc_005`; `event_malvinas_003` drops Galtieri and landing troops (jets and smoke only); `event_hist_mal_001` drops the armed landing (flag on the island hill). CFK stays in `con_001`/`con_005` (cards are about her). Contact sheet: `art/raw/art-fixes-2026-12-presidents-contact-sheet.png`.
 - Not changed on purpose: `hist_*` scenes (scenario-gated, era presidents belong there, incl. `hist_lla_*`, `hist_iran_001`); `con_003` (CFK card). Scenes never displayed are left as-is: every `cri_*`, `law_*`, `session_law_*` card and `pol_003`, `pol_004`, `pol_007`, `int_001`, `int_004`, `int_005`, `arg_006`, `arg_007`, `new_006`, `geo_007`, `geo_008`, `malvinas_001` are swapped for the player's `president_<id>_<context>` scene (`presidentScenes.ts`), and `char_*` cards render the character portrait instead of the scene. If those swaps are ever removed, crop them too.
 - `char_gobernadora` is correct as is: the `gobernadora` character is Axel Kicillof (`gameLoop.ts`, `char_gob_*` titles "KICILLOF …") and the portrait is only shown on those cards. Only the id and the stale comment in `events/characters.ts` ("Laura Peñaloza") are misleading. `eco_chain_002`/`soc_chain_003` mention a "Gobernadora Vidal" but have no `characterId`, so no portrait.
+
 ## 2026-12-18 — Inflation no longer a one-way ratchet
 
 - `inflation.ts`: expectations act in both directions (no `gap > 0` guard). A choice whose scaled `inflationDelta + deficitDelta` is negative sets `disinflationAnchorTurns = 3` (optional `GameState` field); while anchored, fundamentals pull at half strength and upward expectations are off. Decremented in `applyInflation`.
@@ -112,18 +133,21 @@ Leer primero `CLAUDE.md`, después este archivo y `security_best_practices_repor
 - `gameLoop.ts`: inflation/deficit deltas scale by the difficulty multiplier in both directions on hard/crisis; easy still only softens rises.
 - `shocks.ts`: disinflationary shocks `record_harvest`, `oil_price_drop`, `dollar_inflows` (es/en i18n + `shockLabel.ts`).
 - `inflationSimulation.test.ts`: 5 seeds, 20 turns. Normal orthodox 12 → 6.8 (was 10.3), populist 12 → 30.3 (was 43.7); hard orthodox 22 → 13.0 vs populist 42.3 (was 17.9 vs 67.9); 1989 stays ≥ 80 for 4 turns. Rule changes alter replays of older saved runs.
+
 ## 2026-12-18 — Presidential security and attacks (expansion plan, phase 1 item 7)
 
 - `packages/game-engine/src/security.ts`: `political.presidentialSecurity` (0-100, optional for old saves; read it with `presidentialSecurityOf`). Starts 75/65/55/45 by difficulty and decays each turn in `advanceTurn` when popularity < 30, crime > 50 or stability < 40. `ChoiceEffect.securityDelta` (negative deltas scale with difficulty).
 - Cards in `events/presidentialSecurity.ts`, text in `i18n/security.ts`. New `EventCard` fields: `repeatable` (drawn again after the 6-turn cooldown), `maxSecurity`, `isAttack`. `sec_custodia` (security < 70) and `sec_gabinete_plan` (< 60) raise security for budget, popularity or credibility. `sec_threat_warning` appears when security < 25.
 - Four fictional attacks (`sec_atentado_plaza|planta|cumbre|caravana`, minTurn 8). Weight × `attackWeightMultiplier` (low security, high crime). After the choice, `resolveAttack` uses security plus seeded jitter of ±5: 50 or more foils the attack, under 12 kills the president (`assassinated`), and anything between wounds the president. Death needs the warning card first; otherwise the result is wounded. Replays stay deterministic.
 - Web: meter in `PoliticalSection` (`meter.presidentialSecurity`), attack headline in the turn transition, `assassinated` copy in `gameOverCopy.ts` and `getOutcomeMood.ts`. `trackGameOver` already sends the reason.
+
 ## 2026-12-18 — Art audit, style guide, free-tool regeneration attempt
 
 - `art/STYLE-GUIDE.md`: audit findings plus one visual direction (palette, pixel density, outlines, framing per type, satire tone, no text, no literal tragedies) and prompt templates.
 - `art/REGEN-PROMPTS-2026-12.md`: ready prompts with seeds for 10 scenarios, 18 portraits and the 40 most frequent scenes (by summed card weight).
 - Free generators failed: anonymous Pollinations serves only `sana` (watermark, 1 image every 45 s, FLUX needs a key) and the FLUX.1-schnell HF Space ran out of anonymous quota after 3 images, all worse than current art. 0 images replaced; manifest unchanged. Details: `art/raw/GENERATION-REPORT-2026-12.md`.
 - Pending (owner): approve a generator, then fix `int_imf`, `pol_scandal`, `eco_dollar_blue` (show Milei for every president) and `event_malvinas_004` first.
+
 ## 2026-12-18 — Realistic Congress (plan-expansion Fase 1, items 1-4)
 
 - Engine `legislature.ts`: two chambers (Diputados 257/quorum 129, Senado 72/quorum 37). Bloc seats (oficialismo, independientes, oposición dialoguista, oposición dura) are derived proportionally from the existing 538-scale `CongressState` shares, so scenario/difficulty balance and every `governmentSeatsDelta` card keep working. `TOTAL_SEATS` is now only that share scale; majorities no longer use it.
@@ -132,6 +156,7 @@ Leer primero `CLAUDE.md`, después este archivo y `security_best_practices_repor
 - `CongressDecisions` adds `withdraw?` and `response?` (`promulgate`/`veto`/`consulta`); `resolveCongressSession(state, card, decisions)` now takes the card. Veto override needs two thirds of present in both chambers (seeded). Consulta popular after a defeat: stability cost, win chance from popularity; a win stores `congress.consultaBonus` and the law is forced next turn with +15 votes; a loss costs popularity. Old replays without the new fields still validate (defaults: push, promulgate).
 - i18n in `packages/game-engine/src/i18n/congress.ts` (es + en): `event.<id>.explain` for every law, new cards, `congress.*` UI strings and `effect.*` labels. Web: briefing (Qué cambia + pass/fail preview + chamber composition), withdraw/DNU-forbidden, per-chamber hemicycle (257 and 72 dots) with tabs, results table (presentes, ausentes, sí, no, abstenciones, quórum, umbral), veto/consulta panel.
 - Verified: lint 0 errors, type-check web + engine, engine 344 tests, web 929, api 121, `test:security`. Not verified in a browser. SwingPanel and the negotiation action texts are still Spanish-only data (pre-existing).
+
 ## 2026-12-18 — Conquest 3D map (optional view)
 
 - Deps (owner approved, apps/web only): `three@^0.187.0`, `@react-three/fiber@^9.8.2`, `@react-three/drei@^10.7.9`, dev `@types/three@^0.187.0`.
@@ -139,6 +164,7 @@ Leer primero `CLAUDE.md`, después este archivo y `security_best_practices_repor
 - `map3d/`: provinces extruded from the SVG paths (`geometry.ts`, height by population weight), party colors from `palette.ts` (UCR keeps stripes via a canvas texture), selected province lifts and glows gold, home/player provinces outlined, hover only on fine pointers. War mode: low-poly pawns (instanced, max 6) plus exact troop badge per province, arcs that draw in for recent battles and possible moves (`map/warMarks.ts` shared with the 2D overlay). Obelisco marks CABA. OrbitControls with distance/polar/pan limits, click or picker flies the camera to the province; `prefers-reduced-motion` snaps instead. `frameloop="demand"`, hand-made geometries/materials disposed on unmount. Keyboard path: the province picker (also shown in 3D) and the 2D map.
 - Bundle: 3D chunk `ConquestMap3D-*.js` 972 kB (259 kB gzip), not referenced by `index.html`; `ConquestScreen` chunk 80.8 kB. A `vendor-three` codeSplitting group was tried and dropped: rolldown pulled shared deps (`use-sync-external-store`) into it and the main bundle preloaded it.
 - Verified: lint, type-check web + engine, engine 398 tests, web 952 (new `ConquestMapView.test.tsx`, `map3dGeometry.test.ts`), build. Checked in a browser (dev and `vite preview`): desktop and 375px, selection fly-to, move arcs, capital marker, 2D default with no three.js request. Real-device touch orbit/pinch not tested.
+
 ## 2026-12-18 — Conquista online: modo guerra, cartas de evento y partido propio
 
 - Engine `conquest/multiplayer/`: opciones de sala `warMode` y `events` (solo anfitrión). Guerra (`war.ts`): `match.war.holders` (provincia -> asiento); cada jugador arranca con el ejército de su provincia (provincias distintas, error `same_home`); acciones `train_troops`, `develop_supplies`, `move_troops` en el plan de 2; batallas PvP y contra rebeldes/extranjeros con `resolveBattle`/`hostileTurn` del solo, en orden sembrado; golpe -> resistencia, restauración al recuperar la capital, eliminación sin provincias. La validación de planes corre con seed 0 y sin tirar dados (no filtra resultados). Eventos (`events.ts`): carta por jugador al cierre de ronda (`drawConquestEvent` del solo), respuesta antes del cierre, sin respuesta = opción B si alcanza (si no, A); golpe y atentado usan reglas multijugador. Partido propio: reemplaza el slot IA del jugador (`customParties`), nombre 2-24 chars `[letras números espacio .,'&-]`, color de `PLAYER_PARTY_COLORS`, sin duplicados (NFKC), cuesta 30, bonus del solo (`foundedOwnParty`). Tests `conquestMultiplayerWar.test.ts` (23).

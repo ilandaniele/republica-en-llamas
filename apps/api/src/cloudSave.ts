@@ -12,6 +12,8 @@ interface CloudSaveOptions {
   table: 'conquest_saves' | 'classic_saves';
   action: LimitedAction;
   maxBytes: number;
+  /** Room in the request for what `parse` may drop to make the save fit. */
+  discardableBytes?: number;
   parse: (value: unknown) => object | null;
 }
 
@@ -22,7 +24,7 @@ interface SaveRow {
 }
 
 /** Handlers for the one save each account has in a table. */
-export function cloudSaveRoutes({ table, action, maxBytes, parse }: CloudSaveOptions) {
+export function cloudSaveRoutes({ table, action, maxBytes, discardableBytes = 0, parse }: CloudSaveOptions) {
   const readSql = `select save, revision, updated_at from ${table} where user_id = ?1`;
 
   // Writes only over the revision the client last saw, or over nothing when it saw none.
@@ -36,7 +38,7 @@ export function cloudSaveRoutes({ table, action, maxBytes, parse }: CloudSaveOpt
 
   const deleteSql = `delete from ${table} where user_id = ?1 and revision = ?2 returning revision`;
 
-  const bodyBytes = maxBytes + ENVELOPE_BYTES;
+  const bodyBytes = maxBytes + discardableBytes + ENVELOPE_BYTES;
 
   async function requireSaveOwner(ctx: RouteContext): Promise<string> {
     const user = await requireAccount(ctx, 'Sign in to save games');

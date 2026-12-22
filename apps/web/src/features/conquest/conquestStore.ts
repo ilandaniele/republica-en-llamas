@@ -1,10 +1,10 @@
 import { create } from 'zustand';
 import {
   applyConquestMove,
-  conquestSetupRecord,
   createConquestGame,
   commandedUnits,
   movableTroops,
+  newConquestRecord,
   parseConquestSave,
   recordConquestMove,
 } from '@republica/game-engine';
@@ -104,8 +104,7 @@ export const useConquestStore = create<ConquestStore>((set, get) => {
       });
       const seed = ticket?.seed ?? Math.floor(Date.now() % 2147483647);
       const game = createConquestGame(seed, options);
-      const record = { ticketId: ticket?.id ?? null, setup: conquestSetupRecord(options), moves: [] };
-      update({ game, record });
+      update({ game, record: newConquestRecord(options, ticket?.id) });
       clearEmblem();
       set({ selected: isSidePanelLayout() ? game.player.home : null });
     },

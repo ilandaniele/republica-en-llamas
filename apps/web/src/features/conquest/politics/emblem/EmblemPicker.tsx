@@ -1,13 +1,13 @@
 import { useState } from 'react';
 import type { ChangeEvent } from 'react';
 import { useTranslation } from 'react-i18next';
-import { BUILT_IN_EMBLEMS } from './emblem.js';
+import { BUILT_IN_EMBLEMS } from '@republica/game-engine';
 import { ACCEPTED_TYPES, EmblemImageError, emblemFromFile } from './emblemImage.js';
 import type { EmblemImageProblem } from './emblemImage.js';
 import { useEmblemStore } from './emblemStore.js';
 import { PartyEmblem } from './PartyEmblem.js';
 
-/** Pick a built-in emblem or a picture from the device; it stays in this browser. */
+/** Pick a built-in emblem or a picture from the device. */
 export function EmblemPicker({ color }: { color: string }) {
   const { t } = useTranslation();
   const emblem = useEmblemStore((s) => s.emblem);

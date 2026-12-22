@@ -6,6 +6,7 @@ import { EventCardComponent } from '../../../components/event-card/EventCardComp
 import { EventIllustration } from '../../../components/illustrations/EventIllustration.js';
 import { Modal } from '../../../components/Modal.js';
 import { IllustratedCard } from '../IllustratedCard.js';
+import { LawSession } from './LawSession.js';
 
 /** Conquest presidents have no classic portrait, so the card shows its own scene and no president strip. */
 const NO_PORTRAIT_PRESIDENT = 'conquest';
@@ -14,6 +15,8 @@ interface Props {
   card: EventCard;
   game: GameState;
   onDecide: (decision: PresidentialDecision) => void;
+  /** Solo: a bill gets a session with its count and a concession, not only a vote. */
+  session?: boolean;
   /** Online: the round timer above the card and a way to put it off below. */
   header?: ReactNode;
   footer?: ReactNode;
@@ -73,7 +76,16 @@ function LawDecision({
 }
 
 /** The classic presidential card of this conquest turn. */
-export function PresidentialCardModal({ card, game, onDecide: decide, header, footer, onEscape }: Props) {
+export function PresidentialCardModal({
+  card,
+  game,
+  onDecide: decide,
+  session = false,
+  header,
+  footer,
+  onEscape,
+}: Props) {
+  const Law = session ? LawSession : LawDecision;
   const { t } = useTranslation();
   const [selected, setSelected] = useState<number | null>(null);
   return (
@@ -88,7 +100,7 @@ export function PresidentialCardModal({ card, game, onDecide: decide, header, fo
         {header}
         <p className="conquest-presidential-label">{t('conquest.presidency.cardLabel')}</p>
         {card.isLaw ? (
-          <LawDecision card={card} game={game} onDecide={decide} />
+          <Law card={card} game={game} onDecide={decide} />
         ) : (
           <EventCardComponent
             card={card}

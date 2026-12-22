@@ -8,7 +8,7 @@ import {
 } from '@republica/game-engine';
 import type { ChamberId, EventCard, GameState } from '@republica/game-engine';
 import { BLOC_COLORS } from './congressData.js';
-import { EffectsList } from './EffectsList.js';
+import { EffectsList } from '../../../components/congress/EffectsList.js';
 
 const CHAMBER_IDS: ChamberId[] = ['diputados', 'senado'];
 

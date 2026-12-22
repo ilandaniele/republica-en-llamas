@@ -2,12 +2,15 @@ import { act, fireEvent, render, screen, waitFor, within } from '@testing-librar
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter } from 'react-router';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { CONQUEST_RULES } from '@republica/game-engine';
 import type { ConquestSave } from '@republica/game-engine';
 import { AuthContext } from '../../../../app/authContext.js';
 import { ApiError } from '../../../../lib/api.js';
 import { initI18n } from '../../../../lib/i18n.js';
 import ConquestScreen from '../../ConquestScreen.js';
 import { CONQUEST_SAVE_KEY, loadConquestSave, useConquestStore } from '../../conquestStore.js';
+import { EMBLEM_STORAGE } from '../../politics/emblem/emblem.js';
+import { clearEmblem, useEmblemStore } from '../../politics/emblem/emblemStore.js';
 import { SYNC_MARK_KEY } from '../syncMark.js';
 
 vi.mock('@gsap/react', () => ({ useGSAP: vi.fn() }));
@@ -90,6 +93,7 @@ beforeEach(async () => {
   document.documentElement.classList.add('reduce-motion');
   await initI18n();
   useConquestStore.setState({ game: null, record: null, selected: null });
+  useEmblemStore.setState({ emblem: null, mayTravel: true });
   server.slot = null;
   server.writes = 0;
   vi.clearAllMocks();
@@ -174,6 +178,43 @@ describe('conquest cloud save', () => {
     await waitFor(() => expect(server.slot?.save.record?.ticketId).toBe(kept));
     expect(useConquestStore.getState().record?.ticketId).toBe(kept);
     expect(screen.queryByRole('dialog', { name: '¿Con qué partida seguís?' })).not.toBeInTheDocument();
+  });
+
+  it('takes the party emblem to another device', async () => {
+    const PICTURE = { kind: 'picture', src: 'data:image/webp;base64,UklGRAAA' } as const;
+    const first = mount();
+    start(3);
+    await synced();
+    act(() => useEmblemStore.getState().setEmblem(PICTURE));
+    first.unmount();
+    const reopened = mount();
+    await waitFor(() => expect(server.slot?.save).toMatchObject({ emblem: PICTURE }));
+    await synced();
+    reopened.unmount();
+
+    switchDevice();
+    act(clearEmblem);
+    mount();
+    await waitFor(() => expect(useEmblemStore.getState().emblem).toEqual(PICTURE));
+    expect(JSON.parse(localStorage.getItem(EMBLEM_STORAGE)!)).toMatchObject(PICTURE);
+    const { writes } = server;
+    await synced();
+    expect(server.writes).toBe(writes);
+  });
+
+  it('never sends a picture that was promised to stay on the device', async () => {
+    const picture = { kind: 'picture', src: 'data:image/webp;base64,UklGRAAA' } as const;
+    const first = mount();
+    start(3);
+    act(() => useEmblemStore.setState({ emblem: picture, mayTravel: false }));
+    play((s) => s.endTurn());
+    await synced();
+    expect(server.slot?.save).not.toHaveProperty('emblem');
+    first.unmount();
+    localStorage.removeItem(SYNC_MARK_KEY);
+    mount();
+    await synced();
+    expect(useEmblemStore.getState().emblem).toEqual(picture);
   });
 
   it('asks when another device wrote while this one was playing', async () => {
@@ -298,9 +339,28 @@ describe('ranked conquest games', () => {
     expect(await screen.findByText('Tu partida ya está en el ranking.')).toBeInTheDocument();
     expect(api.apiSend).toHaveBeenCalledWith('conquest/submit', {
       ticketId: 'ticket-3',
+      rules: CONQUEST_RULES,
       setup: { home: '14', warMode: false, scenarioId: null, startAs: 'civilian' },
       moves: [{ type: 'fundraise' }],
     });
+  });
+
+  it('says a game from older rules cannot rank, and asks before replacing it', () => {
+    start(3);
+    const { game, record } = loadConquestSave()!;
+    const stored = { game, record: { ...record, rules: CONQUEST_RULES - 1 } };
+    localStorage.setItem(CONQUEST_SAVE_KEY, JSON.stringify(stored));
+    act(() => useConquestStore.setState(loadConquestSave()!));
+    mount();
+    expect(screen.getByText(/empezó con reglas anteriores/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Empezar una para el ranking' }));
+    expect(screen.getByText(/esta \(turno 1, 0 puntos\) se borra/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Cancelar' }));
+    expect(useConquestStore.getState().game).toEqual(game);
+    fireEvent.click(screen.getByRole('button', { name: 'Empezar una para el ranking' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Borrarla y empezar otra' }));
+    expect(useConquestStore.getState().game).toBeNull();
+    expect(screen.getByRole('button', { name: /Empezar/ })).toBeInTheDocument();
   });
 
   it('explains a refused game', async () => {
@@ -318,8 +378,11 @@ describe('ranked conquest games', () => {
     expect(loadConquestSave()?.record?.ticketId).toBe('ticket-3');
     mount(null);
     expect(screen.getByText(/Iniciá sesión con la cuenta/)).toBeInTheDocument();
-    act(() => useConquestStore.setState({ record: null }));
+    const { record } = useConquestStore.getState();
+    act(() => useConquestStore.setState({ record: { ...record!, ticketId: null } }));
     expect(screen.getByText(/queda fuera del ranking/)).toBeInTheDocument();
+    act(() => useConquestStore.setState({ record: null }));
+    expect(screen.getByText(/empezó con reglas anteriores/)).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Mandar al ranking' })).not.toBeInTheDocument();
   });
 });
