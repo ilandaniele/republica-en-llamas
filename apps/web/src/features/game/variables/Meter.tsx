@@ -102,7 +102,7 @@ export function Meter({ label, value, prevValue, max = 100, icon, inverse = fals
         className={`pixel-bar-container ${flashClass}`}
         role="progressbar"
         aria-label={label}
-        aria-valuenow={value}
+        aria-valuenow={Math.round(value)}
         aria-valuemin={0}
         aria-valuemax={max}
       >

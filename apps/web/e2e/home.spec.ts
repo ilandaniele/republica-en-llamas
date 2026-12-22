@@ -32,7 +32,7 @@ test('home loads without console errors', async ({ page }) => {
   const errors = collectConsoleErrors(page);
   await page.goto('/');
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Jugar como invitado' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Jugar', exact: true })).toBeVisible();
   await expect(page.locator('html')).toHaveAttribute('lang', 'es');
   expect(errors).toEqual([]);
 });
@@ -40,10 +40,10 @@ test('home loads without console errors', async ({ page }) => {
 test('changes the language and remembers it after a reload', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('button', { name: 'English' }).click();
-  await expect(page.getByRole('button', { name: 'Play as a guest' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Play', exact: true })).toBeVisible();
   await page.reload();
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
-  await expect(page.getByRole('button', { name: 'Play as a guest' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Play', exact: true })).toBeVisible();
 });
 
 test('serves the manifest and a styled privacy page under the production headers', async ({ page }) => {

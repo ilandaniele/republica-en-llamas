@@ -29,7 +29,7 @@ test('continues a classic run on another device and clears it on sign-out', asyn
   await logIn(other, account);
   await expect(other).toHaveURL(/\/$/);
   expect(await decisionsPlayed(other)).toBe(2);
-  await other.getByRole('button', { name: /^Continuar Partida/ }).click();
+  await other.getByRole('button', { name: /^Seguir la presidencia/ }).click();
   await playTurns(other, 1);
   await openHome(other);
 
@@ -40,7 +40,7 @@ test('continues a classic run on another device and clears it on sign-out', asyn
   await accountMenu.getByRole('button', { name: new RegExp(account.username) }).click();
   await accountMenu.getByRole('button', { name: 'Cerrar sesión' }).click();
   await expect(page.getByRole('button', { name: 'Iniciar sesión' }).first()).toBeVisible();
-  await expect(page.getByRole('button', { name: /^Continuar Partida/ })).toBeHidden();
+  await expect(page.getByRole('button', { name: /^Seguir la presidencia/ })).toBeHidden();
   expect(await decisionsPlayed(page)).toBe(0);
 
   await registerAndPlay(page, newAccount(), 1);
