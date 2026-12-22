@@ -1242,10 +1242,10 @@ export const en: Record<string, string> = {
   'event.malvinas_004.choice_b': 'Resign',
 
   // ─── Game over strings ───────────────────────────────────────────────────
-  'gameOver.nuclear_annihilation.headline': 'NUCLEAR ANNIHILATION',
-  'gameOver.nuclear_annihilation.sub': "You didn't survive the bomb. Neither did the country.",
-  'gameOver.military_defeat.headline': 'MILITARY DEFEAT',
-  'gameOver.military_defeat.sub': 'The Falklands remain British. The government did not survive the defeat.',
+  'gameover.nuclear_annihilation.headline': 'NUCLEAR ANNIHILATION',
+  'gameover.nuclear_annihilation.sub': "You didn't survive the bomb. Neither did the country.",
+  'gameover.military_defeat.headline': 'MILITARY DEFEAT',
+  'gameover.military_defeat.sub': 'The Falklands remain British. The government did not survive the defeat.',
 
   // ─── Chained consequence cards ────────────────────────────────────────────────
   'event.pol_chain_001.title': 'THE UNIONS STRIKE BACK',

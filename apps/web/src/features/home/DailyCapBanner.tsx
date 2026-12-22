@@ -6,7 +6,7 @@ import { BuyButton } from '../../components/BuyButton.js';
 export function DailyCapBanner() {
   const dailyCapReached = useGameStore((s) => s.runTicketError === 'daily_cap');
   const { hasPremium } = useEntitlements();
-  if (!dailyCapReached || hasPremium) return null;
+  if (!dailyCapReached) return null;
 
   return (
     <div
@@ -15,9 +15,12 @@ export function DailyCapBanner() {
     >
       <p className="mb-1 font-mono text-sm font-bold text-crimson-300">⏰ Límite diario alcanzado</p>
       <p className="mb-3 font-mono text-xs text-smoke-400">
-        Las próximas partidas se juegan sin guardar. Volvé más tarde o desbloqueá acceso total.
+        Las próximas partidas se juegan sin guardar. Volvé más tarde
+        {hasPremium ? '.' : ' o desbloqueá acceso total.'}
       </p>
-      <BuyButton entitlement="full_access" label="Acceso Total — $5.99" className="mx-auto" />
+      {!hasPremium && (
+        <BuyButton entitlement="full_access" label="Acceso Total — $5.99" className="mx-auto" />
+      )}
     </div>
   );
 }

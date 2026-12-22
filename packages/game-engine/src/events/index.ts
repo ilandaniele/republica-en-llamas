@@ -171,6 +171,11 @@ function isWithinTurnAndDifficulty(card: EventCard, state: GameState): boolean {
   return card.minDifficulty === undefined || difficultyAtLeast(state.difficulty, card.minDifficulty);
 }
 
+// A crisis card needs either an active crisis or an earlier decision that leads to it.
+function isUntriggeredCrisisCard(card: EventCard): boolean {
+  return card.category === 'crisis' && !card.requiredCrisis && !card.requiredChoice;
+}
+
 function meetsRequirements(
   card: EventCard,
   state: GameState,
@@ -182,7 +187,7 @@ function meetsRequirements(
   if (drawnIds.has(card.id) && !card.repeatable) return false;
   if (!meetsSecurityCondition(card, state)) return false;
   if (card.requiredCrisis !== undefined && !activeCrisisTypes.has(card.requiredCrisis)) return false;
-  if (card.category === 'crisis' && card.requiredCrisis === undefined) return false;
+  if (isUntriggeredCrisisCard(card)) return false;
   if (!isCharacterCardEligible(card, state)) return false;
   if (card.requiredWorld && !meetsWorldCondition(state.world, card.requiredWorld)) return false;
   return Boolean(card.characterId) || hasRequiredFlags(card, state);

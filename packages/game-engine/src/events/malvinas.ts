@@ -3,8 +3,7 @@ import type { EventCard } from '../types.js';
 /**
  * MALVINAS CONFLICT ARC
  * 4-card chain: sovereignty claim → UK fleet → armed conflict → naval defeat
- * Flags: malvinas_reclamado → malvinas_tension → malvinas_guerra → military_defeat (instant game over)
- * Back-down path: malvinas_retirado exits arc safely at step 2.
+ * Each step needs the hawkish choice of the previous one; any other choice exits the arc safely.
  *
  * Also available as a standalone card in the malvinas_1982 historical scenario.
  */
@@ -62,7 +61,6 @@ export const MALVINAS_CARDS: EventCard[] = [
         },
       },
     ],
-    memoryFlagAdded: 'malvinas_reclamado',
   },
 
   // ── Card 2: UK deploys fleet to South Atlantic ────────────────────────────
@@ -71,9 +69,9 @@ export const MALVINAS_CARDS: EventCard[] = [
     category: 'international',
     titleKey: 'event.malvinas_002.title',
     bodyKey: 'event.malvinas_002.body',
-    weight: 18,
+    weight: 120,
     minTurn: 7,
-    requiredFlags: ['malvinas_reclamado'],
+    requiredChoice: { cardId: 'malvinas_001', choiceIndexes: [0] },
     choices: [
       {
         id: 'malvinas_002_a',
@@ -123,7 +121,6 @@ export const MALVINAS_CARDS: EventCard[] = [
         },
       },
     ],
-    memoryFlagAdded: 'malvinas_tension',
   },
 
   // ── Card 3: Armed conflict begins in the islands ─────────────────────────
@@ -132,9 +129,9 @@ export const MALVINAS_CARDS: EventCard[] = [
     category: 'international',
     titleKey: 'event.malvinas_003.title',
     bodyKey: 'event.malvinas_003.body',
-    weight: 20,
+    weight: 200,
     minTurn: 8,
-    requiredFlags: ['malvinas_tension'],
+    requiredChoice: { cardId: 'malvinas_002', choiceIndexes: [0] },
     choices: [
       {
         id: 'malvinas_003_a',
@@ -163,7 +160,7 @@ export const MALVINAS_CARDS: EventCard[] = [
       {
         id: 'malvinas_003_c',
         textKey: 'event.malvinas_003.choice_c',
-        // Limited engagement — some costs, some glory, still leads to defeat
+        // Limited engagement — some costs, some glory, stops short of the decisive battle
         effects: {
           popularityDelta: 12,
           stabilityDelta: -5,
@@ -184,7 +181,6 @@ export const MALVINAS_CARDS: EventCard[] = [
         },
       },
     ],
-    memoryFlagAdded: 'malvinas_guerra',
   },
 
   // ── Card 4: UK destroys the Argentine fleet — instant military defeat ─────
@@ -195,7 +191,7 @@ export const MALVINAS_CARDS: EventCard[] = [
     bodyKey: 'event.malvinas_004.body',
     weight: 999,
     minTurn: 9,
-    requiredFlags: ['malvinas_guerra'],
+    requiredChoice: { cardId: 'malvinas_003', choiceIndexes: [0] },
     choices: [
       {
         id: 'malvinas_004_a',

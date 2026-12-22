@@ -73,8 +73,8 @@ const COUNTERFACTUALS: Record<string, string> = {
   cri_social_001: 'Negociar en lugar del estado de sitio hubiera salvado la legitimidad.',
   cri_legis_001: 'Negociar con los independientes hubiera sobrevivido la moción.',
   cri_impeach_001: 'El discurso directo al pueblo era la única chance real.',
-  char_min_001: 'Escuchar al ministro Paredes desde el principio hubiera evitado el desastre económico.',
-  char_sind_001: 'Una relación más cercana con Morales hubiera moderado las huelgas.',
+  char_min_001: 'Escuchar al ministro Caputo desde el principio hubiera evitado el desastre económico.',
+  char_sind_001: 'Una relación más cercana con Moyano hubiera moderado las huelgas.',
   life_pop_001: 'Convocar el acto de respaldo a tiempo hubiera recuperado la popularidad.',
   life_inf_001: 'Adoptar el plan antiinflacionario completo era la única salida real.',
 };
