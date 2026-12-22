@@ -21,6 +21,25 @@ Podés empezar de dos formas:
 
 Cada turno te toca una carta, que puede ser una desgracia o una oportunidad. Lo que decidís cambia tu popularidad, tu plata, el país y el mapa. Si el país se desmadra hay protestas, represión, golpes y hasta guerra civil. Si el país aguanta, la partida sigue tranquila.
 
+## Fase 0: Arreglos detectados en la revisión del código
+
+Salen de [funcionalidad-actual.md](funcionalidad-actual.md), sección 9.
+
+| Ítem | Estado |
+|---|---|
+| Recuperar contraseña: botón y envío de mail | ⏳ |
+| Selector de idioma (el inglés ya existe) | ⏳ |
+| "Turno X/50" cuando ninguna partida llega a 50 | ⏳ |
+| Finales de Malvinas y nuclear en cartas que nunca salen | ⏳ |
+| Historial con títulos de cartas en vez de identificadores | ⏳ |
+| Textos rotos: titular de deflación, "colapsó por mandato cumplido", personajes inexistentes | ⏳ |
+| Botones "Comprar" con Stripe: pasar a Impultienda o esconderlos | ⏳ |
+| Pack Oposición y "Sin Publicidad" sin efecto visible | ⏳ |
+| Conquista online: mapa 3D y bots | ⏳ |
+| Conquista: guardado en la nube y ranking | ⏳ |
+| App de celular que no compila | ⏳ |
+| PWA, términos y enlace a privacidad | ⏳ |
+
 ## Fase 1: Mapa realista (Rome Total War / TEG, pero moderno)
 
 | Ítem | Estado |
@@ -30,14 +49,15 @@ Cada turno te toca una carta, que puede ser una desgracia o una oportunidad. Lo 
 | Época moderna: sin castillos ni veleros; casas con terraza, torres vidriadas, portacontenedores y tanques | ✅ |
 | Casa Rosada, Congreso y Obelisco en la Capital | ✅ |
 | Animaciones: molinos, aerogeneradores y barcos que se mecen | ✅ |
-| Ciudades más chicas y densas, que cambian de tamaño con el zoom: compactas y con detalle de cerca, legibles de lejos | 🔄 PR #170 |
-| Zoom mucho más amplio, tanto para acercar como para alejar | 🔄 PR #170 |
-| Nombre en todas las ciudades: 23 capitales, 24 ciudades argentinas grandes y 24 de países vecinos | 🔄 PR #170 |
-| Países vecinos con sus ciudades: Chile, Uruguay, Paraguay, Bolivia y Brasil | 🔄 PR #170 |
-| Tropas que marchan en columna por rutas curvas, con un tanque o una tanqueta adelante, en lugar de una flecha recta | 🔄 PR #172 |
-| Patrulleros en provincias con malestar | 🔄 PR #172 |
-| Terreno más realista con Blender: textura satelital horneada con luz, sombras y biomas | ⏳ |
-| Modelos aún más detallados, con más variedad de casas y edificios por región | ⏳ |
+| Ciudades más chicas y densas, que cambian de tamaño con el zoom: compactas y con detalle de cerca, legibles de lejos | ✅ |
+| Zoom mucho más amplio, tanto para acercar como para alejar | ✅ |
+| Nombre en todas las ciudades: 23 capitales, 24 ciudades argentinas grandes y 24 de países vecinos | ✅ |
+| Países vecinos con sus ciudades: Chile, Uruguay, Paraguay, Bolivia y Brasil | ✅ |
+| Tropas que marchan en columna por rutas curvas, con un tanque o una tanqueta adelante, en lugar de una flecha recta | ✅ |
+| Patrulleros en provincias con malestar | ✅ |
+| Terreno más realista con Blender: textura satelital horneada con luz, sombras y biomas | ✅ PR #173 |
+| Más variedad de edificios: chalets con techo de teja, edificios de departamentos y árboles más frondosos | 🔄 PR #175 |
+| Modelos por región: estancias, ranchos del norte, cabañas patagónicas | ⏳ |
 | El mapa muestra el efecto de cada carta: resalta la provincia afectada y el malestar se ve en escalones | ⏳ |
 | Mapa más grande: Sudamérica completa y, más adelante, el mundo | ⏳ (a decidir) |
 
@@ -45,8 +65,8 @@ Cada turno te toca una carta, que puede ser una desgracia o una oportunidad. Lo 
 
 | Ítem | Estado |
 |---|---|
-| La partida arranca en paz salvo que marques "Empezar en guerra" | 🔄 PR #171 |
-| La guerra estalla sola en caso de crisis: 5 provincias al borde de la rebelión o la Capital al borde del golpe | 🔄 PR #171 |
+| La partida arranca en paz salvo que marques "Empezar en guerra" | ✅ PR #171 |
+| La guerra estalla sola en caso de crisis: 5 provincias al borde de la rebelión o la Capital al borde del golpe | ✅ PR #171 |
 | Lo mismo para partidas online, que hoy fijan la guerra al crear la sala | ⏳ |
 | Niveles intermedios antes de la guerra: protesta, represión policial y estado de sitio | ⏳ |
 | La crisis económica también empuja a la guerra (inflación y estabilidad de la presidencia) | ⏳ |
@@ -56,12 +76,12 @@ Cada turno te toca una carta, que puede ser una desgracia o una oportunidad. Lo 
 | Ítem | Estado |
 |---|---|
 | Elegir al empezar: presidente histórico o civil desde abajo | ✅ (existe; falta pulir el nombre "modo historia / leyenda") |
-| Elegir oficio: trabajador, empresario, militar, policía, espía (curso en la SIDE) o delincuente | 🔄 en desarrollo |
-| Rango dentro de cada oficio y fama en lo que hagas | 🔄 en desarrollo |
-| Delincuente: robos que dan plata y fama entre ladrones, y "calor" policial que termina en arresto | 🔄 en desarrollo |
-| Empresario: invertir capital que baja el malestar y mueve la economía | 🔄 en desarrollo |
-| Espía: el curso en la SIDE y después espiar o hundir a rivales | 🔄 en desarrollo |
-| Cartas según tu oficio: ascensos, grandes negocios y arrestos | 🔄 en desarrollo |
+| Elegir oficio: trabajador, empresario, militar, policía, espía (curso en la SIDE) o delincuente | 🔄 PR #174 |
+| Rango dentro de cada oficio y fama en lo que hagas | 🔄 PR #174 |
+| Delincuente: robos que dan plata y fama entre ladrones, y "calor" policial que termina en arresto | 🔄 PR #174 |
+| Empresario: invertir capital que baja el malestar y mueve la economía | 🔄 PR #174 |
+| Espía: el curso en la SIDE y después espiar o hundir a rivales | 🔄 PR #174 |
+| Cartas según tu oficio: ascensos, grandes negocios y arrestos | 🔄 PR #174 |
 | Más oficios y rubros (médico, docente, sindicalista, periodista, deportista, influencer…) | ⏳ |
 | Cambiar de oficio a lo largo de la vida, con historial | ⏳ |
 
@@ -70,9 +90,9 @@ Cada turno te toca una carta, que puede ser una desgracia o una oportunidad. Lo 
 | Ítem | Estado |
 |---|---|
 | Presidente y gobernador: entrenan y mueven el ejército | ✅ |
-| Militar con rango: comanda tropas de su provincia aunque sea civil, y puede sacar tanques a la calle | 🔄 en desarrollo |
+| Militar con rango: comanda tropas de su provincia aunque sea civil, y puede sacar tanques a la calle | 🔄 PR #174 |
 | Policía con rango: mueve a la policía | 🔄 (primera versión: comanda tropas de su provincia) |
-| Civil con mucho poder (renombre y partido): entrena rebeldes | 🔄 en desarrollo |
+| Civil con mucho poder (renombre y partido): entrena rebeldes | 🔄 PR #174 |
 | Tipos de fuerza separados (ejército, policía, gendarmería, rebeldes), cada uno con su modelo: tanque, tanqueta o patrullero | ⏳ |
 | Seleccionar tropas en el mapa y darles órdenes desde ahí | ⏳ |
 | Usar la policía o el ejército contra una protesta, con costo de popularidad | ⏳ |
@@ -118,6 +138,7 @@ Cada turno te toca una carta, que puede ser una desgracia o una oportunidad. Lo 
 |---|---|
 | Simulaciones de bots por escenario (`simulation.ts`) | ✅ |
 | Simulaciones por oficio: que cada camino pueda llegar lejos sin ser trivial | ⏳ |
+| Delincuente: hoy gana 18 fondos por turno sin costo, más del doble que recaudar | ⏳ revisar |
 | Ajuste de cartas buenas y malas por oficio y por época | ⏳ |
 
 ## Ideas por ubicar
@@ -127,8 +148,8 @@ Cada turno te toca una carta, que puede ser una desgracia o una oportunidad. Lo 
 
 ## Cómo seguimos
 
-1. Cerrar los PRs abiertos: #170, #171, #172 y el de oficios.
-2. Terreno horneado en Blender y modelos más detallados.
+1. Cerrar los PRs abiertos: #174 (oficios) y #175 (edificios).
+2. Arreglos de la Fase 0 que más se notan: recuperar contraseña, selector de idioma, Turno X/50.
 3. Que el mapa muestre el efecto de las cartas.
 4. Tipos de fuerza y selección de tropas en el mapa.
 5. Votar en elecciones y candidatos de la IA.
