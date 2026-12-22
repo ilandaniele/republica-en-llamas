@@ -1,11 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import {
-  EMBLEM_STORAGE,
-  MAX_EMBLEM_BYTES,
-  loadEmblem,
-  parseEmblem,
-  saveEmblem,
-} from '../politics/emblem/emblem.js';
+import { MAX_EMBLEM_BYTES, parseEmblem } from '@republica/game-engine';
+import { EMBLEM_STORAGE, loadEmblem, saveEmblem } from '../politics/emblem/emblem.js';
 import {
   EMBLEM_SIZE,
   MAX_SOURCE_BYTES,
@@ -26,7 +21,7 @@ describe('stored emblem', () => {
   it('round-trips what the app writes', () => {
     const picture = { kind: 'picture', src: 'data:image/jpeg;base64,/9j/4AAQ' } as const;
     saveEmblem(picture);
-    expect(loadEmblem()).toEqual(picture);
+    expect(loadEmblem()).toEqual({ emblem: picture, mayTravel: true });
     saveEmblem(null);
     expect(localStorage.getItem(EMBLEM_STORAGE)).toBeNull();
   });
@@ -35,8 +30,9 @@ describe('stored emblem', () => {
     ['another scheme', { kind: 'picture', src: 'javascript:alert(1)' }],
     ['a remote image', { kind: 'picture', src: 'https://example.com/a.webp' }],
     ['an SVG', { kind: 'picture', src: 'data:image/svg+xml;base64,PHN2Zz4=' }],
-    ['trailing content', { kind: 'picture', src: 'data:image/webp;base64,AAAA" onerror="x' }],
-    ['a huge picture', { kind: 'picture', src: `data:image/webp;base64,${'A'.repeat(200_000)}` }],
+    ['another format inside', { kind: 'picture', src: 'data:image/webp;base64,PHN2Zz4=' }],
+    ['trailing content', { kind: 'picture', src: 'data:image/webp;base64,UklGRAAA" onerror="x' }],
+    ['a huge picture', { kind: 'picture', src: `data:image/webp;base64,UklGR${'A'.repeat(200_000)}` }],
     ['an unknown drawing', { kind: 'builtin', id: 'constructor' }],
     ['something else', 'sun'],
   ])('ignores %s', (_name, value) => {
@@ -45,7 +41,13 @@ describe('stored emblem', () => {
 
   it('survives broken storage', () => {
     localStorage.setItem(EMBLEM_STORAGE, '{oops');
-    expect(loadEmblem()).toBeNull();
+    expect(loadEmblem().emblem).toBeNull();
+  });
+
+  it('keeps a picture from before cloud emblems on the device', () => {
+    const picture = { kind: 'picture', src: 'data:image/jpeg;base64,/9j/4AAQ' };
+    localStorage.setItem(EMBLEM_STORAGE, JSON.stringify(picture));
+    expect(loadEmblem()).toEqual({ emblem: picture, mayTravel: false });
   });
 });
 
@@ -54,7 +56,7 @@ describe('emblem from a file', () => {
   let encoded: (type: string) => Blob | null;
 
   beforeEach(() => {
-    encoded = (type) => new Blob(['tiny'], { type });
+    encoded = (type) => new Blob([new Uint8Array(type === 'image/webp' ? WEBP : JPEG)], { type });
     vi.stubGlobal(
       'createImageBitmap',
       vi.fn(async () => ({ width: 400, height: 200, close: vi.fn() })),

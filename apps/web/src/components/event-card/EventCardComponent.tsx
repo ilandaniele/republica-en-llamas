@@ -74,7 +74,7 @@ export function EventCardComponent({
   gameState,
   advice,
 }: Props) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const isCrisis = card.category === 'crisis';
   const isEasy = gameState?.difficulty === 'easy';
   const isCharacterPanicked = isCrisis || (gameState?.political.socialStability ?? 50) < 25;
@@ -225,8 +225,8 @@ export function EventCardComponent({
         )}
       </div>
 
-      {/* President strip — visual novel style, shown when no card-specific character */}
-      {!card.characterId && (
+      {/* President strip — visual novel style, shown for a known president when no card-specific character */}
+      {!card.characterId && i18n.exists(`card.president.${presidentId}`) && (
         <div className="event-president flex items-center gap-3 border-b-4 border-[#111] bg-[#111] px-4 py-1">
           <PixelPortrait id={presidentId as PortraitId} px={28} />
           <span

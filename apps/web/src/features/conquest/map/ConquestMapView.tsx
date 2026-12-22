@@ -18,7 +18,7 @@ function MapNotice({ children }: { children: string }) {
   );
 }
 
-/** 2D SVG map by default; the 3D view is a separate chunk loaded only when the player picks it. */
+/** 3D where the device can draw it, in its own chunk; the 2D SVG map everywhere else or by choice. */
 export function ConquestMapView(props: ConquestMapProps) {
   const { t } = useTranslation();
   const [can3d] = useState(supportsWebGL);

@@ -2,6 +2,7 @@ import { create } from 'zustand';
 import type { ConquestSave } from '@republica/game-engine';
 import { ApiError } from '../../../lib/api.js';
 import { useConquestStore } from '../conquestStore.js';
+import { cloudEmblem, useEmblemStore } from '../politics/emblem/emblemStore.js';
 import { deleteCloudSave, fetchCloudSave, putCloudSave } from './cloudApi.js';
 import type { CloudSave } from './cloudApi.js';
 import { decideSync } from './conflict.js';
@@ -30,15 +31,23 @@ function localSave(): ConquestSave | null {
 /** Makes the cloud match this browser, provided it still is at the given revision. */
 async function upload(userId: string, baseRevision: string | null): Promise<void> {
   const save = localSave();
+  const emblem = cloudEmblem();
   let revision: string | null = null;
-  if (save) ({ revision } = await putCloudSave(save, baseRevision));
+  if (save) ({ revision } = await putCloudSave(save, emblem, baseRevision));
   else if (baseRevision) await deleteCloudSave(baseRevision);
-  const playedMeanwhile = useConquestStore.getState().game !== (save?.game ?? null);
-  writeSyncMark(userId, { revision, dirty: playedMeanwhile });
+  const changedMeanwhile =
+    useConquestStore.getState().game !== (save?.game ?? null) || cloudEmblem() !== emblem;
+  writeSyncMark(userId, { revision, dirty: changedMeanwhile });
 }
 
-function download(userId: string, { save, revision }: CloudSave): void {
+function adoptEmblem({ emblem }: CloudSave): void {
+  if (emblem !== undefined) useEmblemStore.getState().setEmblem(emblem);
+}
+
+function download(userId: string, cloud: CloudSave): void {
+  const { save, revision } = cloud;
   useConquestStore.getState().load(save);
+  adoptEmblem(cloud);
   writeSyncMark(userId, { revision, dirty: false });
 }
 
@@ -50,6 +59,7 @@ async function reconcile(userId: string): Promise<void> {
     case 'none':
       return writeSyncMark(userId, { revision: null, dirty: false });
     case 'in_sync':
+      if (!mark.dirty) adoptEmblem(cloud!);
       return writeSyncMark(userId, { revision: cloud!.revision, dirty: false });
     case 'push':
     case 'delete':

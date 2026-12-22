@@ -167,7 +167,7 @@ describe('Conquest party management', () => {
   it('asks before leaving a party and then offers another', () => {
     mount(game({ party: 'pj', renown: 30 }));
     fireEvent.click(screen.getByRole('button', { name: 'Dejar el partido' }));
-    expect(screen.getByText(/Perdés -10 renombre/)).toBeInTheDocument();
+    expect(screen.getByText(/Te cuesta -10 renombre/)).toBeInTheDocument();
     expect(current().player.party).toBe('pj');
     fireEvent.click(screen.getByRole('button', { name: 'Dejar el partido' }));
     expect(current().player).toMatchObject({ party: null, renown: 20 });

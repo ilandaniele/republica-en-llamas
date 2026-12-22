@@ -523,6 +523,27 @@
   letter-spacing: 0.08em;
 }
 
+/* The dark outline keeps names readable over any party color. */
+.conquest-city text {
+  font-family: var(--font-readable);
+  text-anchor: middle;
+  dominant-baseline: middle;
+  fill: #dfe7f0;
+  stroke: #0a1420;
+  stroke-linejoin: round;
+  paint-order: stroke;
+  user-select: none;
+}
+
+.conquest-city circle {
+  fill: #dfe7f0;
+  stroke: #0a1420;
+}
+
+.conquest-city[data-capital='true'] text {
+  fill: #ffffff;
+}
+
 .conquest-highlight {
   fill: none;
   stroke: #e8edf4;
@@ -1338,8 +1359,9 @@
   margin-bottom: 8px;
 }
 
-.conquest-concession {
+.conquest-ballot.conquest-concession {
   grid-template-columns: auto minmax(0, 1fr);
+  align-content: center;
 }
 
 .conquest-ballot.conquest-concession strong,

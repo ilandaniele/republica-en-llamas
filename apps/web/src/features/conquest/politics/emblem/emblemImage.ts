@@ -1,4 +1,4 @@
-import { MAX_EMBLEM_BYTES } from './emblem.js';
+import { MAX_EMBLEM_BYTES } from '@republica/game-engine';
 
 export const MAX_SOURCE_BYTES = 8 * 1024 * 1024;
 export const EMBLEM_SIZE = 128;

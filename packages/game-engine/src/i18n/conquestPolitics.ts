@@ -47,9 +47,9 @@ export const CONQUEST_POLITICS_ES: Record<string, string> = {
   'conquest.own.leaveHint':
     'Quedás independiente y después podés afiliarte a otro o fundar uno. Tu cargo dura hasta la próxima elección: sin partido no podés renovarlo.',
   'conquest.own.leaveAsk':
-    '¿Dejás {{party}}? Perdés {{effects}}, tu candidatura, tus alianzas y la campaña hecha.',
+    '¿Dejás {{party}}? Te cuesta {{effects}}. También perdés tu candidatura, tus alianzas y la campaña hecha.',
   'conquest.own.dissolveAsk':
-    '¿Dejás {{party}}? Sin vos el partido se disuelve: perdés {{effects}}, todo su apoyo, tus candidatos, tu candidatura y tus alianzas.',
+    '¿Dejás {{party}}? Sin vos el partido se disuelve y te cuesta {{effects}}. También perdés todo su apoyo, tus candidatos, tu candidatura y tus alianzas.',
   'conquest.own.leaveConfirm': 'Dejar el partido',
   'conquest.own.line': 'Línea política',
   'conquest.own.lineNow': 'Línea actual: {{line}}',
@@ -83,7 +83,8 @@ export const CONQUEST_POLITICS_ES: Record<string, string> = {
   'conquest.nominee.governing': '{{name}} gobierna para tu partido.',
 
   'conquest.emblem.title': 'Emblema del partido',
-  'conquest.emblem.hint': 'Tu imagen queda solo en este dispositivo: no se sube ni la ven otros jugadores.',
+  'conquest.emblem.hint':
+    'Con tu cuenta, el emblema viaja con la partida guardada en la nube. Sin cuenta queda en este dispositivo. Nunca lo ven otros jugadores.',
   'conquest.emblem.upload': 'Subir foto o logo',
   'conquest.emblem.none': 'Sin emblema',
   'conquest.emblem.custom': 'Tu imagen',
@@ -222,9 +223,9 @@ export const CONQUEST_POLITICS_EN: Record<string, string> = {
   'conquest.own.leaveHint':
     'You become an independent and can then join another party or found one. Your office lasts until the next election: without a party you cannot renew it.',
   'conquest.own.leaveAsk':
-    'Leave {{party}}? You lose {{effects}}, your candidacy, your alliances and the campaign so far.',
+    'Leave {{party}}? It costs you {{effects}}. You also lose your candidacy, your alliances and the campaign so far.',
   'conquest.own.dissolveAsk':
-    'Leave {{party}}? Without you the party dissolves: you lose {{effects}}, all its support, your nominees, your candidacy and your alliances.',
+    'Leave {{party}}? Without you the party dissolves, and it costs you {{effects}}. You also lose all its support, your nominees, your candidacy and your alliances.',
   'conquest.own.leaveConfirm': 'Leave the party',
   'conquest.own.line': 'Political line',
   'conquest.own.lineNow': 'Current line: {{line}}',
@@ -259,7 +260,7 @@ export const CONQUEST_POLITICS_EN: Record<string, string> = {
 
   'conquest.emblem.title': 'Party emblem',
   'conquest.emblem.hint':
-    'Your picture stays on this device: it is never uploaded or shown to other players.',
+    'With an account, the emblem travels with your cloud save. Without one it stays on this device. Other players never see it.',
   'conquest.emblem.upload': 'Choose a photo or logo',
   'conquest.emblem.none': 'No emblem',
   'conquest.emblem.custom': 'Your picture',

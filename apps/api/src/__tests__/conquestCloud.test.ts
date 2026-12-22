@@ -14,6 +14,7 @@ import {
 } from '../routes/conquestRuns.js';
 import {
   CONQUEST_SAVE_BODY_BYTES,
+  CONQUEST_SAVE_MAX_BYTES,
   deleteConquestSave,
   getConquestSave,
   putConquestSave,
@@ -160,6 +161,47 @@ describe('conquest cloud save', () => {
     const padded = { ...save, game: { ...save.game, padding: 'x'.repeat(CONQUEST_SAVE_BODY_BYTES) } };
     expect((await write(padded, null)).status).toBe(413);
     expect(await count('conquest_saves')).toBe(0);
+  });
+
+  it('carries a valid party emblem, or the word that there is none', async () => {
+    const save = playConquest(1, { turns: 1 });
+    let revision: string | null = null;
+    for (const emblem of [
+      { kind: 'builtin', id: 'sun' },
+      { kind: 'picture', src: `data:image/webp;base64,UklGR${'A'.repeat(8000)}` },
+      null,
+    ]) {
+      const written = await write({ ...save, emblem }, revision);
+      expect(written.status).toBe(200);
+      revision = written.body.revision;
+      expect((await read()).body.cloud.save).toEqual({ ...save, emblem });
+    }
+  });
+
+  it.each([
+    ['an SVG', { kind: 'picture', src: 'data:image/svg+xml;base64,PHN2Zz4=' }],
+    ['a page dressed as a picture', { kind: 'picture', src: 'data:image/webp;base64,PGh0bWw+' }],
+    ['a remote image', { kind: 'picture', src: 'https://example.test/a.webp' }],
+    ['a huge picture', { kind: 'picture', src: `data:image/jpeg;base64,/9j/${'A'.repeat(33_000)}` }],
+    ['an unknown drawing', { kind: 'builtin', id: 'constructor' }],
+  ])('keeps the save and drops an emblem that is %s', async (_name, emblem) => {
+    const save = playConquest(1, { turns: 1 });
+    expect((await write({ ...save, emblem }, null)).status).toBe(200);
+    expect((await read()).body.cloud.save).toEqual(save);
+  });
+
+  it('drops the emblem, never the save, when both do not fit', async () => {
+    const save = playConquest(1, { turns: 1 });
+    const { log } = save.game;
+    const entry = JSON.stringify(log[0]).length + 1;
+    const room = CONQUEST_SAVE_MAX_BYTES - JSON.stringify(save).length - 10_000;
+    const long = {
+      ...save,
+      game: { ...save.game, log: [...log, ...Array(Math.floor(room / entry)).fill(log[0])] },
+    };
+    const emblem = { kind: 'picture', src: `data:image/jpeg;base64,/9j/${'A'.repeat(20_000)}` };
+    expect((await write({ ...long, emblem }, null)).status).toBe(200);
+    expect((await read()).body.cloud.save).toEqual(JSON.parse(JSON.stringify(long)));
   });
 
   it('rate limits each account', async () => {
