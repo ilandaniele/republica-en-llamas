@@ -52,7 +52,7 @@ html.reduce-motion *::after {
     --peso-grey: #888888;
     --night-blue: #0d1b2a;
     --concrete: #2a2a2a;
-    --font-readable: 'Pixelify Sans', monospace;
+    --font-readable: 'Readable Glyphs', 'Pixelify Sans', monospace;
   }
 
   * {
