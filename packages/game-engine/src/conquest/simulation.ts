@@ -83,7 +83,8 @@ function strongestJoinableParty(state: ConquestState): (typeof AI_PARTIES)[numbe
   return joinable.reduce((best, party) => (support[party] > support[best] ? party : best));
 }
 
-function nextAction(state: ConquestState): ConquestAction {
+/** The political career on its own: what a sensible bot does with an action. */
+export function nextAction(state: ConquestState): ConquestAction {
   const { player } = state;
   if (!player.party) return { type: 'join_party', party: strongestJoinableParty(state) };
   if (player.security < LOW_SECURITY && player.funds >= COSTS.security) return { type: 'hire_security' };
@@ -107,10 +108,13 @@ function answerCards(state: ConquestState, policy: ScenarioBotPolicy): ConquestS
   return next;
 }
 
-function spendActions(state: ConquestState): ConquestState {
+/** Chooses what to do with one action, for bots that play something other than the plain career. */
+export type ActionPlanner = (state: ConquestState) => ConquestAction;
+
+function spendActions(state: ConquestState, plan: ActionPlanner): ConquestState {
   let next = state;
   while (next.actionPoints > 0 && !next.isOver) {
-    const acted = applyConquestAction(next, nextAction(next));
+    const acted = applyConquestAction(next, plan(next));
     if (acted === next) return next;
     next = acted;
   }
@@ -118,9 +122,13 @@ function spendActions(state: ConquestState): ConquestState {
 }
 
 /** Plays one turn for the bot and closes it. */
-export function playBotTurn(state: ConquestState, policy: ScenarioBotPolicy): ConquestState {
+export function playBotTurn(
+  state: ConquestState,
+  policy: ScenarioBotPolicy,
+  plan: ActionPlanner = nextAction,
+): ConquestState {
   const answered = answerCards(state, policy);
-  return endConquestTurn(policy === 'sensible' ? spendActions(answered) : answered);
+  return endConquestTurn(policy === 'sensible' ? spendActions(answered, plan) : answered);
 }
 
 function scenarioStart(seed: number, scenarioId: ScenarioId, startAs: ConquestStart): ConquestState {
@@ -159,11 +167,11 @@ export interface ScenarioBalanceRow {
   civilianDiputado: number;
 }
 
-function seedRange(runs: number, firstSeed: number): number[] {
+export function seedRange(runs: number, firstSeed: number): number[] {
   return Array.from({ length: runs }, (_, offset) => firstSeed + offset);
 }
 
-const share = (seeds: readonly number[], hit: (seed: number) => boolean) =>
+export const share = (seeds: readonly number[], hit: (seed: number) => boolean) =>
   seeds.filter(hit).length / seeds.length;
 
 export function keepOfficeRate(
