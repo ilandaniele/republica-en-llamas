@@ -8,9 +8,14 @@ const VISIBLE_ENTRIES = 6;
 
 const outcome = ({ won }: { won: boolean }) => (won ? 'Won' : 'Lost');
 
-type LocalEntry = Extract<ConquestLogEntry, { kind: 'protest' | 'cells_exposed' | 'rising' }>;
+type LocalEntry = Extract<ConquestLogEntry, { kind: 'protest' | 'cells_exposed' | 'rising' | 'joined' }>;
 
-const LOCAL_KINDS: ReadonlySet<string> = new Set<LocalEntry['kind']>(['protest', 'cells_exposed', 'rising']);
+const LOCAL_KINDS: ReadonlySet<string> = new Set<LocalEntry['kind']>([
+  'protest',
+  'cells_exposed',
+  'rising',
+  'joined',
+]);
 
 const isLocalEntry = (entry: ConquestLogEntry): entry is LocalEntry => LOCAL_KINDS.has(entry.kind);
 
