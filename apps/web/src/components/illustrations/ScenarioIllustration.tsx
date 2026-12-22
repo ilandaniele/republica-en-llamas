@@ -899,7 +899,7 @@ export function ScenarioIllustration({ id, presidentId = 'ingeniero', label }: P
       <svg
         xmlns="http://www.w3.org/2000/svg"
         viewBox="0 0 320 180"
-        preserveAspectRatio="xMidYMid meet"
+        preserveAspectRatio={imageUrl ? 'xMidYMid slice' : 'xMidYMid meet'}
         width="100%"
         height="100%"
         style={{ imageRendering: 'pixelated', display: 'block' }}
