@@ -1,9 +1,12 @@
 export const HISTORY_ES: Record<string, string> = {
-  'history.signIn': 'Inicia sesión para ver tu historial',
-  'history.title': 'Historial de Partidas',
+  'history.signIn':
+    'Con una cuenta se guardan tus partidas: cómo terminó cada una, su puntaje y tus decisiones.',
+  'history.title': 'Historial de partidas',
   'history.subtitle': 'Tus últimas 20 partidas',
   'history.loading': 'Cargando historial...',
-  'history.empty': 'No tienes partidas registradas aún.',
+  'history.empty': 'Todavía no guardaste ninguna partida. Al terminar una, elegí «Guardar partida».',
+  'history.start': 'Empezar una partida',
+  'history.failed': 'No se pudo cargar tu historial. Revisá la conexión y probá otra vez.',
   'history.run': '{{difficulty}} — Turno {{turn}}',
   'history.inProgress': 'En curso',
   'history.keyDecisions': 'Decisiones clave',
@@ -16,11 +19,13 @@ export const HISTORY_ES: Record<string, string> = {
 };
 
 export const HISTORY_EN: Record<string, string> = {
-  'history.signIn': 'Sign in to see your history',
-  'history.title': 'Run History',
+  'history.signIn': 'With an account your runs are saved: how each one ended, its score and your decisions.',
+  'history.title': 'Run history',
   'history.subtitle': 'Your last 20 runs',
   'history.loading': 'Loading history...',
-  'history.empty': 'You have no saved runs yet.',
+  'history.empty': 'You have not saved any run yet. When you finish one, choose “Save run”.',
+  'history.start': 'Start a run',
+  'history.failed': 'Your history could not be loaded. Check your connection and try again.',
   'history.run': '{{difficulty}} — Turn {{turn}}',
   'history.inProgress': 'In progress',
   'history.keyDecisions': 'Key decisions',

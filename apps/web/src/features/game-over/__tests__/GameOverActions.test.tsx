@@ -51,23 +51,23 @@ describe('GameOverActions', () => {
     useGameStore.setState({ runTicketError: 'daily_cap' });
     renderActions();
     expect(screen.getByRole('status')).toHaveTextContent('límite diario');
-    expect(screen.queryByRole('button', { name: /GUARDAR/ })).toBeNull();
+    expect(screen.queryByRole('button', { name: /Guardar partida/ })).toBeNull();
   });
 
   it('shows a save failure and lets the player retry', async () => {
     useGameStore.setState({ runTicketId: 'ticket-1' });
     apiSend.mockRejectedValueOnce(new ApiError(500, 'Request failed'));
     renderActions();
-    fireEvent.click(screen.getByRole('button', { name: /GUARDAR/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Guardar partida/ }));
     expect(await screen.findByRole('alert')).toHaveTextContent('No se pudo guardar la partida');
-    expect(screen.getByRole('button', { name: /GUARDAR/ })).toBeEnabled();
+    expect(screen.getByRole('button', { name: /Guardar partida/ })).toBeEnabled();
   });
 
   it('explains a rate-limited save', async () => {
     useGameStore.setState({ runTicketId: 'ticket-1' });
     apiSend.mockRejectedValueOnce(new ApiError(429, 'Too many requests'));
     renderActions();
-    fireEvent.click(screen.getByRole('button', { name: /GUARDAR/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Guardar partida/ }));
     expect(await screen.findByRole('alert')).toHaveTextContent('Demasiados intentos de guardado');
   });
 
@@ -79,13 +79,13 @@ describe('GameOverActions', () => {
       rewindLastDecision,
     });
     renderActions();
-    fireEvent.click(screen.getByRole('button', { name: /Y SI ELEGÍAS/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Y si elegías/ }));
     expect(rewindLastDecision).toHaveBeenCalledOnce();
     expect(screen.getByRole('status')).toHaveTextContent('no cuenta para el ranking');
   });
 
   it('hides the rewind button without decisions', () => {
     renderActions();
-    expect(screen.queryByRole('button', { name: /Y SI ELEGÍAS/ })).toBeNull();
+    expect(screen.queryByRole('button', { name: /Y si elegías/ })).toBeNull();
   });
 });

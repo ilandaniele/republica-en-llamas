@@ -5,6 +5,7 @@ import { useAuth } from '../../hooks/useAuth.js';
 import { useSaveRun } from './useSaveRun.js';
 import { prefetchOnIntent } from '../../app/routes.js';
 import { ApiError } from '../../lib/api.js';
+import './gameOver.css';
 
 function saveButtonKey(isSaving: boolean, isSaved: boolean) {
   if (isSaving) return 'gameOverAction.saving';
@@ -42,17 +43,8 @@ export function GameOverActions() {
 
   return (
     <>
-      <div className="mt-4 flex flex-wrap gap-3">
-        <button
-          onClick={handlePlayAgain}
-          className="pixel-border-crisis flex-1 px-6 py-3 transition-colors"
-          style={{
-            fontFamily: 'var(--font-readable)',
-            fontSize: '14px',
-            background: 'var(--crisis-red)',
-            color: 'white',
-          }}
-        >
+      <div className="result-actions">
+        <button onClick={handlePlayAgain} className="play-button">
           {t('gameOverAction.playAgain')}
         </button>
         {runTicketId && (
@@ -60,47 +52,27 @@ export function GameOverActions() {
             onClick={user ? handleSaveScore : handleSignInToSave}
             {...(user ? {} : prefetchOnIntent('login'))}
             disabled={isSaving || isSaved}
-            className="pixel-border-gold px-6 py-3 transition-colors disabled:opacity-50"
-            style={{
-              fontFamily: 'var(--font-readable)',
-              fontSize: '14px',
-              background: 'var(--gold)',
-              color: 'var(--night-blue)',
-            }}
+            className="play-button"
+            data-tone="secondary"
           >
             {t(user ? saveButtonKey(isSaving, isSaved) : 'gameOverAction.signIn')}
+          </button>
+        )}
+        {runConfig && decisions.length > 0 && (
+          <button onClick={rewindLastDecision} className="quiet-button">
+            {t('gameOverAction.rewind')}
           </button>
         )}
         <button
           onClick={() => navigate('/history')}
           {...prefetchOnIntent('history')}
-          className="pixel-border px-6 py-3 transition-colors hover:bg-navy-800"
-          style={{
-            fontFamily: 'var(--font-readable)',
-            fontSize: '14px',
-            color: '#aaa',
-            borderColor: 'var(--celeste-dark)',
-          }}
+          className="quiet-button"
         >
           {t('gameOverAction.history')}
         </button>
-        {runConfig && decisions.length > 0 && (
-          <button
-            onClick={rewindLastDecision}
-            className="pixel-border px-6 py-3 transition-colors hover:bg-navy-800"
-            style={{
-              fontFamily: 'var(--font-readable)',
-              fontSize: '14px',
-              color: 'var(--gold)',
-              borderColor: 'var(--gold)',
-            }}
-          >
-            {t('gameOverAction.rewind')}
-          </button>
-        )}
       </div>
       {isCounterfactual && (
-        <p role="status" className="mt-3 text-smoke-400">
+        <p role="status" className="mt-3 text-smoke-300">
           {t('gameOverAction.alternative')}
         </p>
       )}

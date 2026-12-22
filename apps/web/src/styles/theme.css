@@ -181,6 +181,51 @@ html.reduce-motion *::after {
     }
   }
 
+  .quiet-button {
+    min-height: 44px;
+    padding: 6px 0;
+    color: #c9d8e8;
+    font-size: 18px;
+    text-align: left;
+    text-decoration: underline;
+    text-decoration-color: rgb(201 216 232 / 40%);
+    text-underline-offset: 5px;
+    transition: transform 140ms cubic-bezier(0.23, 1, 0.32, 1);
+  }
+
+  .quiet-button:active {
+    transform: scale(0.97);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .quiet-button:hover {
+      color: #fff;
+      text-decoration-color: currentcolor;
+    }
+  }
+
+  .screen-header {
+    margin-bottom: 24px;
+  }
+
+  .screen-header .quiet-button {
+    margin-bottom: 8px;
+  }
+
+  .screen-header h1 {
+    color: var(--gold);
+    font-size: clamp(30px, 5vw, 44px);
+    font-weight: 700;
+    line-height: 1.1;
+    text-wrap: balance;
+  }
+
+  .screen-header p {
+    margin-top: 6px;
+    color: #a9bdd2;
+    font-size: 18px;
+  }
+
   .field {
     display: grid;
     gap: 6px;

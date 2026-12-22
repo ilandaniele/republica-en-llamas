@@ -128,7 +128,7 @@ export function CongressSession({ card, gameState, onComplete }: Props) {
   const awaitingResponse = outcome.responses.length > 0 && !responded;
 
   return (
-    <div className="congress-session event-card border-l-4 border-l-[#1a237e]">
+    <div className="congress-session event-card">
       <div className="mb-3 flex items-center gap-2 font-mono text-xs font-bold uppercase tracking-widest text-blue-400">
         <span className="text-base">🏛</span>
         <span>{t('congress.header')}</span>

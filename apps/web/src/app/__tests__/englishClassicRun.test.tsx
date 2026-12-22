@@ -173,7 +173,7 @@ describe('classic mode in English', () => {
     expectEnglish(textsOf(<HistoryScreen />));
     session.user = { id: 'alice', email: 'alice@example.test' };
     const { container } = renderScreen(<HistoryScreen />);
-    fireEvent.click(screen.getByRole('button', { name: /Hard — Turn 47/ }));
+    expect(container.querySelector('summary')).toHaveTextContent('Hard — Turn 47');
     expect(container).toHaveTextContent('Option B');
     expect(container).toHaveTextContent('12/1/2026');
     expectEnglish(readableTexts(container));

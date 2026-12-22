@@ -74,79 +74,22 @@ export function ShareSection({ viralText, shareCardRef }: ShareSectionProps) {
   };
 
   return (
-    <>
-      <div
-        className="pixel-border mt-6 p-4"
-        style={{ background: 'var(--night-blue)', borderColor: 'var(--celeste-dark)' }}
-      >
-        <div
-          style={{
-            fontFamily: 'var(--font-readable)',
-            fontSize: '14px',
-            color: 'var(--peso-grey)',
-            letterSpacing: '0.1em',
-            marginBottom: '8px',
-          }}
-        >
-          {t('share.title')}
-        </div>
-        <div
-          style={{
-            fontFamily: 'var(--font-readable)',
-            fontSize: '15px',
-            color: '#aaa',
-            fontStyle: 'italic',
-            lineHeight: 1.4,
-            marginBottom: '12px',
-            padding: '8px',
-            background: 'rgba(0,0,0,0.3)',
-            border: '1px solid rgba(255,255,255,0.1)',
-          }}
-        >
-          "{viralText}"
-        </div>
-        <div className="flex flex-wrap gap-2">
-          <button
-            onClick={handleCopyText}
-            className="pixel-border bg-navy-700 px-4 py-2 text-smoke-200 transition-colors hover:bg-navy-600"
-            style={{ fontFamily: 'var(--font-readable)', fontSize: '14px' }}
-          >
-            {t(copied ? 'share.copied' : 'share.copy')}
-          </button>
-          <button
-            onClick={handleShareX}
-            className="pixel-border px-4 py-2 text-white transition-colors hover:bg-[#333]"
-            style={{ fontFamily: 'var(--font-readable)', fontSize: '14px', background: '#1a1a1a' }}
-          >
-            {t('share.onX')}
-          </button>
-          <button
-            onClick={handleShareWhatsApp}
-            className="pixel-border px-4 py-2 text-white transition-colors"
-            style={{ fontFamily: 'var(--font-readable)', fontSize: '14px', background: '#128C7E' }}
-          >
-            {t('share.whatsapp')}
-          </button>
-          <button
-            onClick={() => void handleShareImage()}
-            disabled={sharingImage}
-            className="pixel-border px-4 py-2 transition-colors disabled:opacity-50"
-            style={{
-              fontFamily: 'var(--font-readable)',
-              fontSize: '14px',
-              background: 'var(--celeste-dark)',
-              color: 'white',
-            }}
-          >
-            {sharingImage ? '...' : t('share.image')}
-          </button>
-        </div>
-        {shareError && (
-          <p role="alert" className="mt-3 text-gold-400">
-            {t('share.failed')}
-          </p>
-        )}
+    <section className="share-panel" aria-labelledby="share-title">
+      <h2 id="share-title">{t('share.title')}</h2>
+      <blockquote>{viralText}</blockquote>
+      <div className="share-buttons">
+        <button onClick={handleCopyText}>{t(copied ? 'share.copied' : 'share.copy')}</button>
+        <button onClick={handleShareX}>{t('share.onX')}</button>
+        <button onClick={handleShareWhatsApp}>{t('share.whatsapp')}</button>
+        <button onClick={() => void handleShareImage()} disabled={sharingImage}>
+          {sharingImage ? '...' : t('share.image')}
+        </button>
       </div>
-    </>
+      {shareError && (
+        <p role="alert" className="mt-3 text-gold-400">
+          {t('share.failed')}
+        </p>
+      )}
+    </section>
   );
 }

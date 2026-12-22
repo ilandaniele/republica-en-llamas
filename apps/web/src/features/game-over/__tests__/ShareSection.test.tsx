@@ -34,14 +34,14 @@ describe('pixel image sharing', () => {
     );
     vi.stubGlobal('navigator', { canShare: () => true, share });
     render(<ShareSection viralText="Prueba" shareCardRef={{ current: document.createElement('div') }} />);
-    fireEvent.click(screen.getByRole('button', { name: /IMAGEN/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Imagen/ }));
     await waitFor(() => expect(canvas.toBlob).toHaveBeenCalled());
     expect(screen.getByRole('button', { name: '...' })).toBeDisabled();
     await act(async () => encode(new Blob(['pixel'], { type: 'image/png' })));
     expect(share).toHaveBeenCalledOnce();
     expect(screen.getByRole('button', { name: '...' })).toBeDisabled();
     await act(async () => finishShare());
-    expect(screen.getByRole('button', { name: /IMAGEN/ })).toBeEnabled();
+    expect(screen.getByRole('button', { name: /Imagen/ })).toBeEnabled();
     expect(canvas.width).toBe(0);
     expect(canvas.height).toBe(0);
   });
@@ -50,9 +50,9 @@ describe('pixel image sharing', () => {
     const canvas = { width: 1200, height: 680, toBlob: vi.fn((callback: BlobCallback) => callback(null)) };
     mockRender.mockResolvedValue(canvas as unknown as HTMLCanvasElement);
     render(<ShareSection viralText="Prueba" shareCardRef={{ current: document.createElement('div') }} />);
-    fireEvent.click(screen.getByRole('button', { name: /IMAGEN/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Imagen/ }));
     expect(await screen.findByRole('alert')).toHaveTextContent('No se pudo compartir');
-    expect(screen.getByRole('button', { name: /IMAGEN/ })).toBeEnabled();
+    expect(screen.getByRole('button', { name: /Imagen/ })).toBeEnabled();
     expect(canvas.width).toBe(0);
   });
 });
@@ -61,8 +61,8 @@ describe('share links', () => {
   it('opens X and WhatsApp without giving them a handle to this window', () => {
     const open = vi.spyOn(window, 'open').mockReturnValue(null);
     render(<ShareSection viralText="Prueba" shareCardRef={{ current: null }} />);
-    fireEvent.click(screen.getByRole('button', { name: /COMPARTIR EN X/ }));
-    fireEvent.click(screen.getByRole('button', { name: /WHATSAPP/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Compartir en X/ }));
+    fireEvent.click(screen.getByRole('button', { name: /WhatsApp/ }));
     expect(open).toHaveBeenCalledTimes(2);
     for (const call of open.mock.calls) expect(call.slice(1)).toEqual(['_blank', 'noopener,noreferrer']);
     open.mockRestore();

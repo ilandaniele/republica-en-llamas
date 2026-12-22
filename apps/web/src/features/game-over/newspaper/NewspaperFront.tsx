@@ -13,28 +13,10 @@ interface NewspaperFrontProps {
 function Masthead({ turn }: { turn: number }) {
   const { t } = useTranslation();
   return (
-    <>
-      <div
-        className="border-b-2 border-smoke-400 px-6 pb-2 pt-4 text-center"
-        style={{ background: '#e8e4d0' }}
-      >
-        <div
-          style={{
-            fontFamily: 'var(--font-readable)',
-            fontSize: '14px',
-            textTransform: 'uppercase',
-            color: '#444',
-            letterSpacing: '0.15em',
-            marginBottom: '4px',
-          }}
-        >
-          {t('gazette.name')}
-        </div>
-        <div style={{ fontFamily: 'var(--font-readable)', fontSize: '14px', color: '#666' }}>
-          {t('newspaper.edition', { turn })}
-        </div>
-      </div>
-    </>
+    <div className="newspaper-masthead">
+      <p>{t('gazette.name')}</p>
+      <p>{t('newspaper.edition', { turn })}</p>
+    </div>
   );
 }
 
@@ -72,7 +54,7 @@ function InstantDeathBanner({ reason }: { reason: GameOverReason }) {
             style={{
               fontFamily: 'var(--font-readable)',
               fontSize: '16px',
-              color: '#888',
+              color: '#3d4653',
               marginTop: 8,
               textAlign: 'center',
               maxWidth: 320,
@@ -117,7 +99,7 @@ function InstantDeathBanner({ reason }: { reason: GameOverReason }) {
             style={{
               fontFamily: 'var(--font-readable)',
               fontSize: '16px',
-              color: '#888',
+              color: '#3d4653',
               marginTop: 8,
               textAlign: 'center',
               maxWidth: 320,
@@ -135,38 +117,13 @@ function InstantDeathBanner({ reason }: { reason: GameOverReason }) {
 function Headline({ presidentId, isWin, reason }: Omit<NewspaperFrontProps, 'turn'>) {
   const { t } = useTranslation();
   return (
-    <>
-      <div className="pixel-border shrink-0">
-        <PixelPortrait id={presidentId as PortraitId} mood={isWin ? 'victory' : 'panic'} px={96} />
+    <div className="newspaper-front">
+      <PixelPortrait id={presidentId as PortraitId} mood={isWin ? 'victory' : 'panic'} px={96} />
+      <div>
+        <h1 data-win={isWin}>{t(`newspaper.headline.${reason}`)}</h1>
+        <p>{t(`newspaper.subheadline.${reason}`)}</p>
       </div>
-      <div className="flex-1">
-        {/* Headline */}
-        <div className="pixel-border mb-2 bg-[#e8e4d0] p-2">
-          <div
-            style={{
-              fontFamily: 'var(--font-readable)',
-              fontSize: 'clamp(22px, 4vw, 32px)',
-              lineHeight: 1.25,
-              color: isWin ? '#2a6e00' : '#8b0000',
-            }}
-          >
-            {t(`newspaper.headline.${reason}`)}
-          </div>
-        </div>
-        {/* Sub-headline */}
-        <div
-          style={{
-            fontFamily: 'var(--font-readable)',
-            fontSize: '18px',
-            color: '#555',
-            fontStyle: 'italic',
-            lineHeight: 1.3,
-          }}
-        >
-          {t(`newspaper.subheadline.${reason}`)}
-        </div>
-      </div>
-    </>
+    </div>
   );
 }
 
@@ -175,9 +132,7 @@ export function NewspaperFront({ turn, reason, presidentId, isWin }: NewspaperFr
     <>
       <Masthead turn={turn} />
       <InstantDeathBanner reason={reason} />
-      <div className="flex items-start gap-4 px-6 pt-4">
-        <Headline presidentId={presidentId} isWin={isWin} reason={reason} />
-      </div>
+      <Headline presidentId={presidentId} isWin={isWin} reason={reason} />
     </>
   );
 }

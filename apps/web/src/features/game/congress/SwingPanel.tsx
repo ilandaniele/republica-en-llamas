@@ -75,9 +75,7 @@ export function SwingPanel({
           </div>
         </div>
 
-        <p className="border-gold-700 border-l-2 pl-3 text-sm italic text-smoke-300">
-          {t(`congress.swing.${sen.id}.demand`)}
-        </p>
+        <p className="text-base text-smoke-200">{t(`congress.swing.${sen.id}.demand`)}</p>
 
         <div className="space-y-2">
           <button

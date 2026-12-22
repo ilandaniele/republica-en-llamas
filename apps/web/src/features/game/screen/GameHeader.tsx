@@ -1,6 +1,7 @@
 import { useNavigate } from 'react-router';
 import { m } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
+import { lastTurnOfRun } from '@republica/game-engine';
 import type { GameState } from '@republica/game-engine';
 import { PixelPortrait } from '../../../components/illustrations/PixelPortrait.js';
 import type { PortraitId, PortraitMood } from '../../../components/illustrations/PixelPortrait.js';
@@ -60,7 +61,7 @@ export function GameHeader({
           <div>
             <dt>{t('game.turn')}</dt>
             <dd>
-              {gameState.turn}/{isCrisisExpress ? 15 : 50}
+              {gameState.turn}/{lastTurnOfRun(gameState, isCrisisExpress)}
             </dd>
           </div>
           {gameState.currentMonth != null && gameState.currentYear != null && (
