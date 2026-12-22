@@ -8,6 +8,7 @@ import {
   canonicalPresident,
   type GameState,
 } from '@republica/game-engine';
+import { useClassicCloudStore } from '../../../stores/classicCloud.js';
 import { useGameStore } from '../../../stores/gameStore.js';
 import {
   CareerJourney,
@@ -15,6 +16,7 @@ import {
   CareerRequirements,
 } from '../../../components/career/CareerOverview.js';
 import { CareerOfficeScene } from '../../../components/career/CareerOfficeScene.js';
+import { ClassicSaveStatus } from '../../../components/classic-cloud/ClassicSaveStatus.js';
 import { useChoiceHotkeys } from '../screen/useChoiceHotkeys.js';
 
 export default function CareerGameScreen({ state }: { state: GameState }) {
@@ -26,13 +28,14 @@ export default function CareerGameScreen({ state }: { state: GameState }) {
   const showTransition = useGameStore((s) => s.showTransition);
   const isAnimating = useGameStore((s) => s.isAnimating);
   const dismiss = useGameStore((s) => s.dismissTransition);
+  const hasSaveConflict = useClassicCloudStore((s) => s.conflict !== null);
   const continueRef = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     if (showTransition) continueRef.current?.focus();
   }, [showTransition]);
   useChoiceHotkeys({
     card,
-    enabled: !showTransition && !isAnimating,
+    enabled: !showTransition && !isAnimating && !hasSaveConflict,
     pendingChoiceIndex: pending,
     selectChoice,
     confirmChoice,
@@ -102,6 +105,7 @@ export default function CareerGameScreen({ state }: { state: GameState }) {
       )}
       <p className="my-4 text-base text-celeste-light">{t('career.rules')}</p>
       <p className="text-base text-smoke-400">{t('career.localOnly')}</p>
+      <ClassicSaveStatus className="mt-4" />
       {showTransition && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-navy-900/95 p-4"

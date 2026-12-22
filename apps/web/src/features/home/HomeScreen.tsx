@@ -7,6 +7,7 @@ import { useGSAP } from '@gsap/react';
 import type { Difficulty, ScenarioId } from '@republica/game-engine';
 import { HISTORICAL_SCENARIOS } from '@republica/game-engine';
 import { useGameStore } from '../../stores/gameStore.js';
+import { routeAfterSignIn, startRun } from '../../stores/startRun.js';
 import { useAuth } from '../../hooks/useAuth.js';
 import { isOfflineMode } from '../../lib/api.js';
 import { translateAuthError } from '../../lib/auth.js';
@@ -18,6 +19,7 @@ import { OfflineBanner } from '../../components/OfflineBanner.js';
 import { useEntitlements } from '../../hooks/useEntitlements.js';
 import { PaywallModal } from '../../components/PaywallModal.js';
 import { CasaRosadaEmblem } from '../../components/casa-rosada/CasaRosadaEmblem.js';
+import { ClassicSaveStatus } from '../../components/classic-cloud/ClassicSaveStatus.js';
 import { AccessibilitySettings } from '../../components/AccessibilitySettings.js';
 import { prefersReducedMotion } from '../../lib/reducedMotion.js';
 import { ScenarioCard } from './ScenarioCard.js';
@@ -35,13 +37,13 @@ function AuthForm({ mode, onBack }: { mode: 'login' | 'register'; onBack: () => 
   const { t } = useTranslation();
   const { signIn, signUp } = useAuth();
   const navigate = useNavigate();
-  const startNewGame = useGameStore((s) => s.startNewGame);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [username, setUsername] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
-  const [accountCreated, setAccountCreated] = useState(false);
+  const [createdUserId, setCreatedUserId] = useState<string | null>(null);
+  const accountCreated = createdUserId !== null;
   const [selectedDifficulty, setSelectedDifficulty] = useState<Difficulty>('normal');
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -49,13 +51,15 @@ function AuthForm({ mode, onBack }: { mode: 'login' | 'register'; onBack: () => 
     setError('');
     setLoading(true);
     try {
+      let userId = createdUserId;
       if (mode === 'login') {
-        const { error: err } = await signIn(email, password);
+        const { data, error: err } = await signIn(email, password);
         if (err) {
           setError(translateAuthError(err.message ?? ''));
           return;
         }
-      } else if (!accountCreated) {
+        userId = data.user.id;
+      } else if (!userId) {
         if (!username.trim()) {
           setError(t('auth.error.usernameRequired'));
           setLoading(false);
@@ -66,14 +70,16 @@ function AuthForm({ mode, onBack }: { mode: 'login' | 'register'; onBack: () => 
           setError(translateAuthError(result.error.message ?? ''));
           return;
         }
+        userId = result.data.user.id;
         if (result.usernameError) {
-          setAccountCreated(true);
+          setCreatedUserId(userId);
           setError(translateAuthError(result.usernameError));
           return;
         }
       }
-      await startNewGame(selectedDifficulty);
-      navigate('/president');
+      const route = await routeAfterSignIn(userId, selectedDifficulty);
+      if (route === '/') onBack();
+      else navigate(route);
     } catch {
       setError(t('auth.error.unexpected'));
     } finally {
@@ -237,7 +243,6 @@ export default function HomeScreen() {
   const navigate = useNavigate();
   const prefetchLeaderboard = usePrefetchLeaderboard();
   const { t } = useTranslation();
-  const startNewGame = useGameStore((s) => s.startNewGame);
   const gameState = useGameStore((s) => s.gameState);
   const saveRecoveryKey = useGameStore((s) => s.saveRecoveryKey);
   const presidentId = useGameStore((s) => s.presidentId);
@@ -302,7 +307,7 @@ export default function HomeScreen() {
     if (isStartingRef.current) return;
     isStartingRef.current = true;
     try {
-      await startNewGame(difficulty, { daily: mode === 'daily' });
+      if (!(await startRun(difficulty, { daily: mode === 'daily' }))) return;
       trackGameStarted({ difficulty, president: presidentId, mode });
       navigate('/president');
     } finally {
@@ -477,13 +482,16 @@ export default function HomeScreen() {
                 </button>
 
                 {gameState && !gameState.isGameOver && (
-                  <m.button
-                    whileHover={{ scale: 1.02 }}
-                    onClick={handleContinue}
-                    className="w-full rounded-lg border border-navy-500 bg-navy-700 px-8 py-3 font-serif font-bold text-smoke-200 transition-colors hover:bg-navy-600"
-                  >
-                    {t('home.continue', { turn: gameState.turn })}
-                  </m.button>
+                  <>
+                    <m.button
+                      whileHover={{ scale: 1.02 }}
+                      onClick={handleContinue}
+                      className="w-full rounded-lg border border-navy-500 bg-navy-700 px-8 py-3 font-serif font-bold text-smoke-200 transition-colors hover:bg-navy-600"
+                    >
+                      {t('home.continue', { turn: gameState.turn })}
+                    </m.button>
+                    <ClassicSaveStatus className="text-center" />
+                  </>
                 )}
 
                 <button

@@ -8,6 +8,7 @@ import { useEntitlements } from './hooks/useEntitlements.js';
 import { useTransientValue } from './hooks/useTransientValue.js';
 import { PixelMate } from './components/illustrations/PixelMate.js';
 import { RouteFocus } from './components/RouteFocus.js';
+import { ClassicCloudSave } from './components/classic-cloud/ClassicCloudSave.js';
 import { prefetchRoutesWhenIdle, screens } from './app/routes.js';
 
 const {
@@ -101,6 +102,7 @@ export default function App() {
         <main>
           <Suspense fallback={<LoadingSpinner />}>
             <PurchaseSuccessToast />
+            <ClassicCloudSave />
             <Routes>
               <Route path="/" element={<HomeScreen />} />
               <Route path="/debate" element={<DebatePracticeScreen />} />

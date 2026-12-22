@@ -39,7 +39,7 @@ export default function LoginScreen() {
         return;
       }
       setUserId(data.user.id);
-      await continueAfterAuth();
+      await continueAfterAuth(data.user.id);
     } catch {
       setError(t('auth.error.unexpected'));
     } finally {

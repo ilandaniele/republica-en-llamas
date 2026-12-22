@@ -26,6 +26,10 @@ export async function startGuestRun(page: Page, difficulty = 'Crisis') {
   const startRun = page.waitForResponse((r) => r.url().endsWith('/api/start-run'));
   await page.getByRole('button', { name: 'Jugar como invitado' }).click();
   expect((await startRun).status()).toBe(200);
+  await choosePresident(page);
+}
+
+export async function choosePresident(page: Page) {
   await expect(page).toHaveURL(/\/president$/);
   await page.getByRole('button', { name: /Javier Milei/ }).click();
   await page.getByRole('button', { name: /^Asumir como Javier Milei/ }).click();
@@ -51,6 +55,23 @@ async function takeNextAction(page: Page): Promise<boolean> {
   if ((await target.count()) === 0) return false;
   await target.click({ timeout: 1_000 }).catch(() => undefined);
   return true;
+}
+
+export async function decisionsPlayed(page: Page): Promise<number> {
+  return page.evaluate(() => {
+    const stored = JSON.parse(localStorage.getItem('republica-game-store') ?? '{}') as {
+      state?: { decisions?: unknown[] };
+    };
+    return stored.state?.decisions?.length ?? 0;
+  });
+}
+
+export async function playTurns(page: Page, turns: number, maxSteps = 300) {
+  const target = (await decisionsPlayed(page)) + turns;
+  for (let step = 0; step < maxSteps && (await decisionsPlayed(page)) < target; step++) {
+    if (!(await takeNextAction(page))) await page.waitForTimeout(200);
+  }
+  expect(await decisionsPlayed(page)).toBe(target);
 }
 
 export async function playUntilGameOver(page: Page, maxSteps = 3000) {

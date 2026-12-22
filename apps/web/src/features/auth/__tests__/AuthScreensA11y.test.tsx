@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 const mocks = vi.hoisted(() => ({
   signUp: vi.fn(),
   signIn: vi.fn(),
-  startNewGame: vi.fn(),
+  routeAfterSignIn: vi.fn(async () => '/president'),
 }));
 
 vi.mock('../../../hooks/useAuth.js', () => ({
@@ -20,9 +20,9 @@ vi.mock('../../../lib/auth.js', () => ({
   checkUsernameAvailable: vi.fn(),
 }));
 vi.mock('../../../stores/gameStore.js', () => ({
-  useGameStore: (selector: (state: Record<string, unknown>) => unknown) =>
-    selector({ setUserId: vi.fn(), startNewGame: mocks.startNewGame }),
+  useGameStore: (selector: (state: Record<string, unknown>) => unknown) => selector({ setUserId: vi.fn() }),
 }));
+vi.mock('../../../stores/startRun.js', () => ({ routeAfterSignIn: mocks.routeAfterSignIn }));
 vi.mock('../useUsernameAvailability.js', () => ({
   MIN_USERNAME_LENGTH: 3,
   useUsernameAvailability: () => ({ available: true, checking: false }),
@@ -114,10 +114,10 @@ describe('RegisterScreen when the username cannot be saved', () => {
     fireEvent.change(screen.getByLabelText('Contraseña'), { target: { value: 'password123' } });
     fireEvent.click(screen.getByRole('button', { name: 'Registrarse y jugar' }));
     expect(await screen.findByRole('alert')).toHaveTextContent('Username not saved');
-    expect(mocks.startNewGame).not.toHaveBeenCalled();
+    expect(mocks.routeAfterSignIn).not.toHaveBeenCalled();
 
     fireEvent.click(screen.getByRole('button', { name: 'Continuar' }));
-    await waitFor(() => expect(mocks.startNewGame).toHaveBeenCalledOnce());
+    await waitFor(() => expect(mocks.routeAfterSignIn).toHaveBeenCalledOnce());
     expect(mocks.signUp).toHaveBeenCalledOnce();
   });
 });

@@ -62,4 +62,20 @@ describe('RouteFocus', () => {
     await act(() => new Promise((resolve) => requestAnimationFrame(() => resolve(undefined))));
     expect(screen.getByRole('heading', { name: 'Ranking' })).toHaveFocus();
   });
+
+  it('leaves the focus inside an open dialog', async () => {
+    render(
+      <MemoryRouter initialEntries={['/']}>
+        <RouteFocus />
+        <h1>Ranking</h1>
+        <div role="dialog" aria-modal="true" aria-label="Elegir">
+          <GoToRanking />
+        </div>
+      </MemoryRouter>,
+    );
+    screen.getByText('Ir').focus();
+    fireEvent.click(screen.getByText('Ir'));
+    await act(() => new Promise((resolve) => requestAnimationFrame(() => resolve(undefined))));
+    expect(screen.getByText('Ir')).toHaveFocus();
+  });
 });

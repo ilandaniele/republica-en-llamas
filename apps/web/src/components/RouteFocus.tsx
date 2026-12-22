@@ -19,6 +19,8 @@ const ROUTE_TITLES: Record<string, string> = {
 };
 
 function focusPageHeading() {
+  const isInsideDialog = document.activeElement?.closest('[aria-modal="true"]');
+  if (isInsideDialog) return;
   const target = document.querySelector<HTMLElement>('h1, main');
   if (!target) return;
   if (!target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1');

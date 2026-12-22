@@ -44,7 +44,8 @@ function trapTab(event: KeyboardEvent<HTMLDivElement>, dialog: HTMLElement) {
     return;
   }
   const active = document.activeElement;
-  if (event.shiftKey && (active === first || active === dialog)) {
+  const isBeforeFirst = !focusable.some((element) => element === active);
+  if (event.shiftKey && (active === first || isBeforeFirst)) {
     event.preventDefault();
     last.focus();
   } else if (!event.shiftKey && active === last) {
