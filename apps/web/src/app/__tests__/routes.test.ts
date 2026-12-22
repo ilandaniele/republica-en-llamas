@@ -1,10 +1,19 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { prefetchRoute, prefetchRoutesWhenIdle, routeLoaders } from '../routes.js';
+import { isPlaytestMode } from '../../lib/playtest.js';
+import { prefetchRoute, prefetchRoutesWhenIdle, routeLoaders, screens } from '../routes.js';
 
 afterEach(() => {
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
   vi.useRealTimers();
+});
+
+describe('debate practice route', () => {
+  it('is available outside playtest mode', () => {
+    expect(isPlaytestMode).toBe(false);
+    expect(routeLoaders.debatePractice).toBeTypeOf('function');
+    expect(screens.DebatePracticeScreen).toBeDefined();
+  });
 });
 
 describe('optional route prefetch', () => {

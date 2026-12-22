@@ -21,6 +21,10 @@ export const es: Record<string, string> = {
   ...PRESIDENT_STORY_ES,
   ...PRESIDENT_EXPANSION_ES,
   // ─── Difficulty ────────────────────────────────────────────────────────────
+  'difficulty.easy.label': 'Fácil',
+  'difficulty.normal.label': 'Normal',
+  'difficulty.hard.label': 'Difícil',
+  'difficulty.crisis.label': 'Crisis',
   'difficulty.easy.flavor': 'El viento sopla a tu favor. Por ahora.',
   'difficulty.normal.flavor': 'La república tiembla. Tú decides si cae.',
   'difficulty.hard.flavor': 'El abismo te mira. ¿Lo mirarás tú también?',
@@ -1944,11 +1948,23 @@ export const es: Record<string, string> = {
   'event.malvinas_004.choice_b': 'Renunciar',
 
   // ─── Game over strings ───────────────────────────────────────────────────
+  'gameover.election_loss.headline': 'ELECCIONES PERDIDAS: Las Urnas Eligen a la Oposición',
+  'gameover.hyperinflation.label': 'Hiperinflación',
+  'gameover.popularityCollapse.label': 'Colapso de popularidad',
+  'gameover.socialCollapse.label': 'Colapso social',
+  'gameover.bankrupt.label': 'Bancarrota',
+  'gameover.impeachment.label': 'Juicio político',
+  'gameover.term_complete.label': 'Mandato cumplido',
+  'gameover.election_loss.label': 'Derrota electoral',
+  'gameover.deflation_spiral.label': 'Espiral deflacionaria',
+  'gameover.nuclear_annihilation.label': 'Aniquilación nuclear',
+  'gameover.military_defeat.label': 'Derrota militar',
+  'gameover.assassinated.label': 'Magnicidio',
   'gameover.nuclear_annihilation.headline': 'ANIQUILACIÓN NUCLEAR',
   'gameover.nuclear_annihilation.sub': 'No sobreviviste la bomba. Tampoco el país.',
   'gameover.military_defeat.headline': 'DERROTA MILITAR',
   'gameover.military_defeat.sub':
-    'Las Malvinas siguen siendo malvinenses. El gobierno no sobrevivió la derrota.',
+    'Las Malvinas siguen bajo control británico. El gobierno no sobrevivió a la derrota.',
 
   // ─── Chained consequence cards ─────────────────────────────────────────────
   // pol_chain_001: sindicalista confrontado retaliates
