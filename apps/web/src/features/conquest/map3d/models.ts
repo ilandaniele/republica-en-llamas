@@ -19,8 +19,13 @@ const MODEL_NAMES = [
   'windmill',
   'windmill_rotor',
   'crane',
+  'casa_rosada',
+  'congreso',
   'oil_pump',
-  'cannon',
+  'tank',
+  'wind_turbine',
+  'wind_rotor',
+  'silo',
   'barricade',
 ] as const;
 

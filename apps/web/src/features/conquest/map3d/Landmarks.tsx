@@ -5,11 +5,13 @@ import { landmarkSpots } from './campaign.js';
 import { useMapModels } from './models.js';
 
 const LANDMARK_SCALE = 1.7;
-/** Hub of the windmill wheel in the tower model's space (glTF axes). */
-const ROTOR_HUB = [0, 0.208, 0.012] as const;
-const ROTOR_SPEED = 1.6;
+/** Spinning parts: which rotor model each tower carries and where its hub sits (glTF axes). */
+const ROTORS = {
+  windmill: { model: 'windmill_rotor', hub: [0, 0.208, 0.012], speed: 1.6 },
+  wind_turbine: { model: 'wind_rotor', hub: [0, 0.264, 0.012], speed: 0.9 },
+} as const;
 
-/** Pampas windmills with turning wheels and oil pumpjacks from Blender; nothing until they load. */
+/** Windmills and wind turbines with turning rotors, pumpjacks and grain silos; nothing until loaded. */
 export function Landmarks({ reducedMotion }: { reducedMotion: boolean }) {
   const models = useMapModels();
   const spots = useMemo(() => landmarkSpots(), []);
@@ -17,7 +19,8 @@ export function Landmarks({ reducedMotion }: { reducedMotion: boolean }) {
 
   useFrame((_, delta) => {
     if (reducedMotion) return;
-    for (const rotor of rotors.current) if (rotor) rotor.rotation.z -= delta * ROTOR_SPEED;
+    for (const rotor of rotors.current)
+      if (rotor) rotor.rotation.z -= delta * (rotor.userData.speed as number);
   });
 
   if (!models) return null;
@@ -26,13 +29,14 @@ export function Landmarks({ reducedMotion }: { reducedMotion: boolean }) {
       {spots.map(({ model, position, turn }, index) => (
         <group key={index} position={position} rotation={[0, turn, 0]} scale={LANDMARK_SCALE}>
           <mesh geometry={models.geometry[model]} material={models.material} raycast={() => null} />
-          {model === 'windmill' && (
+          {model in ROTORS && (
             <mesh
               ref={(rotor) => void (rotors.current[index] = rotor)}
-              geometry={models.geometry.windmill_rotor}
+              geometry={models.geometry[ROTORS[model as keyof typeof ROTORS].model]}
               material={models.material}
-              position={ROTOR_HUB}
+              position={ROTORS[model as keyof typeof ROTORS].hub}
               rotation={[0, 0, index]}
+              userData={{ speed: ROTORS[model as keyof typeof ROTORS].speed }}
               raycast={() => null}
             />
           )}

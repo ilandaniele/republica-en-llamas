@@ -85,7 +85,7 @@ export function Battlefield({
       </group>
       {models && (
         <mesh
-          geometry={models.geometry.cannon}
+          geometry={models.geometry.tank}
           material={models.material}
           position={[0.07, 0, -0.05]}
           rotation={[0, 0.8, 0]}

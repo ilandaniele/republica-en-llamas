@@ -54,6 +54,20 @@ TIRE = (0.08, 0.08, 0.09)
 PLANK = (0.47, 0.33, 0.19)
 SANDBAG = (0.66, 0.59, 0.43)
 FLAG_RED = (0.75, 0.16, 0.12)
+PINK = (0.96, 0.70, 0.66)
+PINK_DARK = (0.70, 0.43, 0.41)
+COPPER = (0.35, 0.62, 0.52)
+SKY = (0.45, 0.68, 0.88)
+STUCCO = (0.90, 0.88, 0.84)
+STUCCO_WARM = (0.88, 0.80, 0.68)
+CURTAIN = (0.32, 0.45, 0.55)
+CURTAIN_LIGHT = (0.55, 0.68, 0.76)
+MULLION = (0.78, 0.80, 0.82)
+ASPHALT = (0.22, 0.23, 0.24)
+OLIVE = (0.33, 0.37, 0.24)
+OLIVE_DARK = (0.22, 0.25, 0.16)
+WHITE = (0.95, 0.95, 0.94)
+CONTAINERS = ((0.70, 0.20, 0.15), (0.15, 0.35, 0.60), (0.85, 0.60, 0.15), (0.25, 0.50, 0.30), (0.55, 0.55, 0.58))
 
 rng = random.Random(7)
 
@@ -253,52 +267,67 @@ def bake_occlusion(model, ground):
 
 
 def house():
-    box(STONE_DARK, (0.074, 0.089, 0.008), (0, 0, 0.004), round_=0.0015)
-    box(WALL, (0.07, 0.085, 0.056), (0, 0, 0.036), round_=0.0015, jitter=0.02)
-    gable_roof(0.07, 0.085, 0.048, 0.064)
-    box(DOOR, (0.016, 0.004, 0.028), (0, -0.0435, 0.022), round_=0.001)
-    box(FRAME, (0.02, 0.003, 0.031), (0, -0.0427, 0.023), round_=0.0008)
-    box(STONE, (0.024, 0.01, 0.004), (0, -0.047, 0.002), round_=0.001)
-    for x in (-0.023, 0.023):
-        window(x, -0.044, 0.042)
-    for y in (-0.02, 0.02):
-        window(0.0355, y, 0.04, facing_y=False)
-        window(-0.0355, y, 0.04, facing_y=False)
-    box(STONE, (0.012, 0.012, 0.036), (0.02, 0.022, 0.1), round_=0.0015)
-    box(STONE_DARK, (0.015, 0.015, 0.004), (0.02, 0.022, 0.119), round_=0.001)
+    """Modern two-storey house: flat roof with parapet, wide windows, balcony and a rooftop water tank."""
+    box(PAVING, (0.08, 0.095, 0.004), (0, 0, 0.002))
+    box(STUCCO, (0.07, 0.06, 0.04), (0, 0.012, 0.024), round_=0.001, jitter=0.02)
+    box(STUCCO_WARM, (0.05, 0.05, 0.034), (-0.008, 0.017, 0.061), round_=0.001, jitter=0.02)
+    box(STONE_DARK, (0.074, 0.064, 0.003), (0, 0.012, 0.0455), round_=0.0008)
+    box(STONE_DARK, (0.054, 0.054, 0.004), (-0.008, 0.017, 0.08), round_=0.0008)
+    box(GLASS, (0.04, 0.003, 0.022), (-0.008, -0.0185, 0.02))
+    box(MULLION, (0.002, 0.004, 0.022), (-0.008, -0.0187, 0.02))
+    box(DOOR, (0.012, 0.003, 0.026), (0.024, -0.0185, 0.017))
+    box(GLASS, (0.036, 0.003, 0.016), (-0.008, -0.0085, 0.064))
+    box(STONE_DARK, (0.044, 0.014, 0.002), (-0.008, -0.016, 0.048))
+    for x in (-0.03, 0.014):
+        box(STEEL, (0.0012, 0.0012, 0.008), (x, -0.0225, 0.052))
+    box(STEEL, (0.046, 0.0012, 0.0012), (-0.008, -0.0225, 0.056))
+    for y in (0.0, 0.028):
+        box(GLASS, (0.003, 0.016, 0.014), (0.0355, y, 0.024))
+        box(GLASS, (0.003, 0.014, 0.012), (-0.0335, y + 0.005, 0.062))
+    cylinder(STEEL, 0.008, 0.012, (0.012, 0.03, 0.088), vertices=16, round_=0.001)
+    box(STEEL, (0.012, 0.008, 0.008), (0.026, 0.03, 0.052), round_=0.001)
+    box(ASPHALT, (0.026, 0.03, 0.002), (0.022, -0.032, 0.005))
     finish("house")
 
 
 def tower():
-    box(STONE_DARK, (0.066, 0.066, 0.012), (0, 0, 0.006), round_=0.0015)
-    box(CONCRETE, (0.06, 0.06, 0.16), (0, 0, 0.09), round_=0.002, jitter=0.015)
-    for level in range(5):
-        z = 0.03 + level * 0.03
-        box(STONE_DARK, (0.063, 0.063, 0.003), (0, 0, z + 0.013), round_=0.0006)
-        for offset in (-0.016, 0.016):
-            box(GLASS, (0.016, 0.062, 0.016), (offset, 0, z))
-            box(GLASS, (0.062, 0.016, 0.016), (0, offset, z))
-        box(STEEL, (0.024, 0.008, 0.002), (0.016, -0.034, z - 0.008))
-    box(STONE_DARK, (0.066, 0.066, 0.006), (0, 0, 0.172), round_=0.0015)
-    cylinder(STEEL, 0.008, 0.016, (-0.014, 0.012, 0.183), vertices=12, round_=0.001)
-    cylinder(STEEL, 0.0012, 0.04, (0.018, -0.014, 0.195), vertices=6)
+    """Glass office tower: stone base, curtain wall with mullions, setback crown and rooftop helipad."""
+    box(STONE_DARK, (0.07, 0.07, 0.02), (0, 0, 0.01), round_=0.0015)
+    box(GLASS, (0.05, 0.003, 0.014), (0, -0.0355, 0.009))
+    box(CURTAIN, (0.06, 0.06, 0.15), (0, 0, 0.095), round_=0.0015, jitter=0.03)
+    for i in range(7):
+        offset = -0.03 + i * 0.01
+        for side in (-1, 1):
+            box(MULLION, (0.0012, 0.0612, 0.15), (offset, 0, 0.095))
+            box(MULLION, (0.0612, 0.0012, 0.15), (0, offset, 0.095))
+    for level in range(1, 10):
+        box(MULLION, (0.0614, 0.0614, 0.0012), (0, 0, 0.02 + level * 0.015))
+    box(CURTAIN_LIGHT, (0.046, 0.046, 0.024), (0.004, 0.004, 0.182), round_=0.0012)
+    box(STONE_DARK, (0.05, 0.05, 0.004), (0.004, 0.004, 0.196), round_=0.001)
+    cylinder(WHITE, 0.012, 0.0015, (0.004, 0.004, 0.199), vertices=24)
+    box(ASPHALT, (0.012, 0.012, 0.008), (-0.024, -0.024, 0.174))
+    cylinder(STEEL, 0.001, 0.03, (-0.024, 0.02, 0.19), vertices=6)
     finish("tower")
 
 
 def keep():
-    cylinder(STONE_DARK, 0.046, 0.03, (0, 0, 0.015), vertices=4, radius2=0.04, rotation=(0, 0, math.pi / 4))
-    box(STONE, (0.056, 0.056, 0.13), (0, 0, 0.095), round_=0.0015, jitter=0.06)
-    box(STONE_DARK, (0.066, 0.066, 0.01), (0, 0, 0.162), round_=0.0015)
-    for i in range(4):
-        a = (i - 1.5) * 0.017
-        for j in (-1, 1):
-            box(STONE, (0.011, 0.009, 0.016), (a, j * 0.0285, 0.175), round_=0.0012)
-            box(STONE, (0.009, 0.011, 0.016), (j * 0.0285, a, 0.175), round_=0.0012)
-    box(DOOR, (0.018, 0.004, 0.03), (0, -0.0465, 0.016), round_=0.001)
-    cylinder(DOOR, 0.009, 0.004, (0, -0.0465, 0.031), vertices=12, rotation=(math.pi / 2, 0, 0))
-    for z in (0.07, 0.11, 0.14):
-        box(GLASS, (0.005, 0.004, 0.016), (0, -0.029, z))
-        box(GLASS, (0.004, 0.005, 0.016), (0.029, 0, z))
+    """Modern provincial government building: plaza, columned glass atrium, wings and a flagpole at the origin."""
+    box(PAVING, (0.15, 0.12, 0.004), (0, 0, 0.002))
+    for x in (-0.045, 0.045):
+        box(STUCCO, (0.05, 0.06, 0.07), (x, 0.02, 0.039), round_=0.0015, jitter=0.015)
+        for z in (0.02, 0.04, 0.06):
+            box(GLASS, (0.044, 0.003, 0.009), (x, -0.0105, z))
+    box(CURTAIN_LIGHT, (0.04, 0.05, 0.09), (0, 0.025, 0.049), round_=0.0012)
+    box(STONE_DARK, (0.06, 0.026, 0.004), (0, -0.014, 0.094), round_=0.001)
+    for i in range(5):
+        cylinder(WHITE, 0.0025, 0.088, (-0.024 + i * 0.012, -0.024, 0.048), vertices=10)
+    for z in (0.006, 0.01):
+        box(STONE, (0.06 + z, 0.012, 0.004), (0, -0.034 - z * 0.8, z - 0.002), round_=0.0006)
+    box(STONE_DARK, (0.144, 0.064, 0.004), (0, 0.02, 0.076), round_=0.001)
+    cylinder(STEEL, 0.0013, 0.21, (0, -0.05, 0.107), vertices=8)
+    sphere(STEEL, 0.0022, (0, -0.05, 0.213), subdivisions=1)
+    for x in (-0.06, 0.06):
+        sphere(BROADLEAF, 0.008, (x, -0.045, 0.012), subdivisions=1, rough=0.002, jitter=0.1)
     finish("keep")
 
 
@@ -348,34 +377,26 @@ def hull_mesh():
 
 
 def ship():
+    """Container ship: lofted hull, stacked containers, aft bridge house and funnel."""
     verts, faces = hull_mesh()
-    hull = mesh_object("hull", verts, faces, HULL)
+    hull = mesh_object("hull", verts, faces, HULL_PAINT)
     modify(hull, "SOLIDIFY", thickness=0.002)
     modify(hull, "SUBSURF", levels=1, render_levels=1)
-    paint(hull, HULL, 0.06)
-    box(HULL_PAINT, (0.054, 0.15, 0.004), (0, 0.008, 0.008))
-    box(DECK, (0.046, 0.14, 0.003), (0, 0.005, 0.027))
-    box(DECK, (0.034, 0.03, 0.018), (0, -0.045, 0.037), round_=0.0015)
-    box(FRAME, (0.036, 0.032, 0.003), (0, -0.045, 0.047), round_=0.001)
-    for y in (-0.01, 0.035):
-        height = 0.17 if y < 0 else 0.13
-        cylinder(TRUNK, 0.0028, height, (0, y, 0.028 + height / 2), vertices=8)
-        for level, width in ((0.45, 0.07), (0.75, 0.05)):
-            bpy.ops.mesh.primitive_grid_add(x_subdivisions=6, y_subdivisions=6, size=1,
-                                            location=(0, y + 0.004, 0.028 + height * level),
-                                            rotation=(math.pi / 2, 0, 0))
-            sail = last()
-            sail.scale = (width, height * 0.28, 1)
-            activate(sail)
-            bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
-            for vertex in sail.data.vertices:
-                vertex.co.y += math.cos(vertex.co.x / width * math.pi) * 0.008
-            modify(sail, "SOLIDIFY", thickness=0.0012)
-            paint(sail, SAIL, 0.03)
-            box(TRUNK, (width * 1.05, 0.002, 0.002), (0, y, 0.028 + height * (level + 0.14)))
-    box(FLAG_RED, (0.002, 0.016, 0.01), (0, -0.002, 0.205))
-    for side in (-1, 1):
-        box(TRUNK, (0.0015, 0.13, 0.006), (side * 0.024, 0.008, 0.032))
+    paint(hull, HULL_PAINT, 0.04)
+    box(FLAG_RED, (0.054, 0.15, 0.006), (0, 0.008, 0.006))
+    box(STEEL, (0.046, 0.14, 0.003), (0, 0.005, 0.027))
+    for row in range(5):
+        for col in (-1, 0, 1):
+            for level in range(1 + (row + col) % 3):
+                color = CONTAINERS[(row * 3 + col + level * 2) % len(CONTAINERS)]
+                box(color, (0.013, 0.021, 0.008), (col * 0.0135, -0.02 + row * 0.022, 0.033 + level * 0.0085),
+                    round_=0.0006, jitter=0.05)
+    box(WHITE, (0.04, 0.022, 0.026), (0, -0.05, 0.041), round_=0.0012)
+    box(WHITE, (0.046, 0.014, 0.01), (0, -0.05, 0.058), round_=0.001)
+    box(GLASS, (0.044, 0.003, 0.004), (0, -0.0565, 0.059))
+    box(PUMP, (0.012, 0.01, 0.02), (0, -0.064, 0.058), round_=0.001)
+    box(FLAG_RED, (0.0125, 0.0105, 0.004), (0, -0.064, 0.066))
+    cylinder(STEEL, 0.0008, 0.02, (0, -0.048, 0.073), vertices=6)
     finish("ship", ground=False)
 
 
@@ -491,6 +512,92 @@ def crane():
     finish("crane")
 
 
+def facade(color, trim, width, depth, height, location, floors, bays):
+    """A block with a cornice and a regular grid of tall windows on its front and back."""
+    x0, y0, z0 = location
+    box(color, (width, depth, height), (x0, y0, z0 + height / 2), round_=0.001, jitter=0.02)
+    box(trim, (width * 1.04, depth * 1.06, 0.004), (x0, y0, z0 + height + 0.002), round_=0.001)
+    for floor in range(floors):
+        z = z0 + height * (floor + 0.55) / floors
+        for bay in range(bays):
+            x = x0 - width / 2 + width * (bay + 0.5) / bays
+            for side in (-1, 1):
+                box(GLASS, (width / bays * 0.42, 0.003, height / floors * 0.5), (x, y0 + side * depth / 2, z))
+
+
+def casa_rosada():
+    """Casa Rosada: pink palace with a central arch, wings, balustrade and the flag."""
+    box(PAVING, (0.2, 0.12, 0.004), (0, 0, 0.002))
+    facade(PINK, PINK_DARK, 0.17, 0.06, 0.05, (0, 0.01, 0.004), floors=3, bays=9)
+    for x in (-0.085, 0.085):
+        facade(PINK, PINK_DARK, 0.03, 0.08, 0.058, (x, 0.0, 0.004), floors=3, bays=2)
+    box(PINK_DARK, (0.034, 0.064, 0.07), (0, 0.01, 0.039), round_=0.001)
+    cylinder(DOOR, 0.009, 0.004, (0, -0.0225, 0.022), vertices=16, rotation=(math.pi / 2, 0, 0))
+    box(DOOR, (0.018, 0.004, 0.02), (0, -0.0225, 0.013))
+    for i in range(18):
+        box(FRAME, (0.003, 0.003, 0.006), (-0.085 + i * 0.01, -0.0215, 0.06))
+    cylinder(STEEL, 0.0012, 0.06, (0, 0.03, 0.1), vertices=6)
+    box(SKY, (0.002, 0.022, 0.005), (0, 0.042, 0.124))
+    box(FRAME, (0.002, 0.022, 0.005), (0, 0.042, 0.119))
+    box(SKY, (0.002, 0.022, 0.005), (0, 0.042, 0.114))
+    finish("casa_rosada")
+
+
+def congreso():
+    """Congreso de la Nación: columned front, side wings and a green copper dome on a drum."""
+    box(PAVING, (0.2, 0.14, 0.006), (0, 0, 0.003))
+    facade(PLASTER, STONE, 0.18, 0.09, 0.06, (0, 0.01, 0.006), floors=2, bays=10)
+    box(PLASTER, (0.07, 0.03, 0.068), (0, -0.045, 0.04), round_=0.001)
+    for i in range(6):
+        cylinder(FRAME, 0.0035, 0.055, (-0.025 + i * 0.01, -0.062, 0.034), vertices=10)
+    mesh_object("pediment", [(-0.038, -0.064, 0.062), (0.038, -0.064, 0.062), (0, -0.064, 0.082),
+                             (-0.038, -0.03, 0.062), (0.038, -0.03, 0.062), (0, -0.03, 0.082)],
+                [(0, 1, 2), (5, 4, 3), (0, 3, 4, 1), (1, 4, 5, 2), (2, 5, 3, 0)], PLASTER)
+    for z in (0.006, 0.012, 0.018):
+        box(STONE, (0.08, 0.012 + z * 0.6, 0.006), (0, -0.07 - z * 0.3, z - 0.003), round_=0.0008)
+    cylinder(PLASTER, 0.034, 0.04, (0, 0.012, 0.086), vertices=32, round_=0.001)
+    for i in range(16):
+        a = i * math.pi / 8
+        cylinder(FRAME, 0.0025, 0.034, (math.cos(a) * 0.035, 0.012 + math.sin(a) * 0.035, 0.086), vertices=8)
+    sphere(COPPER, 0.036, (0, 0.012, 0.106), scale=(1, 1, 1.25), subdivisions=3)
+    cylinder(PLASTER, 0.008, 0.016, (0, 0.012, 0.155), vertices=16)
+    sphere(COPPER, 0.009, (0, 0.012, 0.166), scale=(1, 1, 1.3), subdivisions=2)
+    finish("congreso", smooth_angle=50)
+
+
+def wind_turbine():
+    """Modern wind turbine tower and nacelle; the rotor is a separate model so the map can spin it."""
+    cylinder(WHITE, 0.006, 0.26, (0, 0, 0.13), vertices=16, radius2=0.0035)
+    cylinder(STONE, 0.012, 0.004, (0, 0, 0.002), vertices=16)
+    box(WHITE, (0.012, 0.028, 0.01), (0, 0.004, 0.264), round_=0.004)
+    finish("wind_turbine")
+
+
+def wind_rotor():
+    """Three tapered blades on a nose cone, centred on the hub."""
+    sphere(WHITE, 0.006, (0, -0.002, 0), scale=(1, 1.4, 1), subdivisions=2)
+    for i in range(3):
+        a = i * 2 * math.pi / 3
+        blade = cylinder(WHITE, 0.004, 0.11, (math.sin(a) * 0.058, 0, math.cos(a) * 0.058), vertices=8,
+                         rotation=(0, a, 0), radius2=0.0012)
+        blade.scale.y = 0.35
+    finish("wind_rotor", ground=False)
+
+
+def silo():
+    """Grain silos: three corrugated steel bins with conical roofs, an elevator leg and a truck bay."""
+    box(PAVING, (0.12, 0.08, 0.003), (0, 0, 0.0015))
+    for i, x in enumerate((-0.035, 0.0, 0.035)):
+        bin_ = cylinder(STEEL, 0.016, 0.07, (x, 0.008, 0.038), vertices=28)
+        roughen(bin_, 0.0006, size=0.004)
+        paint(bin_, STEEL, 0.06)
+        cylinder(STEEL, 0.017, 0.016, (x, 0.008, 0.081), vertices=28, radius2=0.002)
+    box(STUCCO, (0.008, 0.008, 0.11), (0.058, -0.012, 0.056), round_=0.001)
+    box(STEEL, (0.07, 0.002, 0.003), (0.024, -0.004, 0.1), rotation=(0, 0.25, 0))
+    box(FLAG_RED, (0.028, 0.02, 0.016), (-0.035, -0.03, 0.009), round_=0.0015)
+    finish("silo")
+
+
 def oil_pump():
     """Pumpjack (cigüeña): skid, A-frame, walking beam, horse head, crank and counterweights."""
     box(PUMP, (0.034, 0.12, 0.008), (0, 0, 0.004), round_=0.0015)
@@ -514,24 +621,22 @@ def oil_pump():
     finish("oil_pump")
 
 
-def cannon():
-    cylinder(BRONZE, 0.0105, 0.09, (0, 0.012, 0.036), vertices=20, rotation=(math.pi / 2 - 0.25, 0, 0),
-             radius2=0.008)
-    for offset in (-0.02, 0.0, 0.025):
-        torus(BRONZE, 0.0105 - offset * 0.05, 0.0018, (0, 0.012 + offset * 0.97, 0.036 + offset * 0.25),
-              rotation=(math.pi / 2 - 0.25, 0, 0))
-    sphere(BRONZE, 0.009, (0, -0.032, 0.025), subdivisions=2)
-    for x in (-0.021, 0.021):
-        torus(PLANK, 0.02, 0.0028, (x, -0.004, 0.022), rotation=(0, math.pi / 2, 0))
-        cylinder(PLANK, 0.005, 0.008, (x, -0.004, 0.022), vertices=12, rotation=(0, math.pi / 2, 0))
-        for spoke in range(6):
-            angle = spoke * math.pi / 3
-            box(PLANK, (0.002, 0.0025, 0.036), (x, -0.004, 0.022), rotation=(angle, 0, 0))
-    cylinder(STEEL, 0.002, 0.046, (0, -0.004, 0.022), vertices=8, rotation=(0, math.pi / 2, 0))
-    box(PLANK, (0.026, 0.07, 0.01), (0, -0.04, 0.014), rotation=(0.22, 0, 0), round_=0.002)
-    for i in range(4):
-        sphere(PUMP, 0.0065, (0.034 + (i % 2) * 0.012, -0.04 + (i // 2) * 0.012, 0.0065), subdivisions=2)
-    finish("cannon")
+def tank():
+    """Main battle tank: tracked hull with road wheels, sloped glacis, turret, gun barrel and hatch."""
+    for x in (-0.022, 0.022):
+        box(OLIVE_DARK, (0.012, 0.11, 0.018), (x, 0, 0.011), round_=0.004)
+        for i in range(6):
+            cylinder(PUMP, 0.007, 0.004, (x * 1.28, -0.045 + i * 0.018, 0.009), vertices=14,
+                     rotation=(0, math.pi / 2, 0))
+    box(OLIVE, (0.046, 0.1, 0.016), (0, 0, 0.026), round_=0.002, jitter=0.03)
+    box(OLIVE, (0.046, 0.02, 0.012), (0, -0.056, 0.024), rotation=(0.6, 0, 0), round_=0.0015)
+    box(OLIVE, (0.036, 0.044, 0.014), (0, 0.006, 0.041), round_=0.003, jitter=0.03)
+    cylinder(OLIVE_DARK, 0.0022, 0.07, (0, -0.048, 0.042), vertices=10, rotation=(math.pi / 2, 0, 0))
+    cylinder(OLIVE_DARK, 0.0035, 0.008, (0, -0.02, 0.042), vertices=10, rotation=(math.pi / 2, 0, 0))
+    cylinder(OLIVE_DARK, 0.006, 0.004, (0.008, 0.014, 0.05), vertices=14)
+    box(OLIVE_DARK, (0.02, 0.012, 0.006), (0, 0.034, 0.04), round_=0.001)
+    cylinder(STEEL, 0.0006, 0.03, (-0.012, 0.028, 0.062), vertices=4)
+    finish("tank")
 
 
 def barricade():
@@ -550,7 +655,8 @@ def barricade():
 
 BUILDERS = (
     house, tower, keep, pine, broadleaf, ship, soldier, infantry, obelisk,
-    windmill, windmill_rotor, crane, oil_pump, cannon, barricade,
+    windmill, windmill_rotor, crane, oil_pump, tank, barricade, casa_rosada, congreso,
+    wind_turbine, wind_rotor, silo,
 )
 
 reset()

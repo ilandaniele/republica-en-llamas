@@ -58,7 +58,7 @@ describe('3D campaign map layers', () => {
     expect(spots.filter(({ quay }) => quay).length).toBeGreaterThanOrEqual(3);
   });
 
-  it('stands every windmill and oil pump on land', () => {
+  it('stands every rural landmark on land', () => {
     const spots = landmarkSpots();
     expect(spots.length).toBeGreaterThan(10);
     const terrain = getTerrain();
