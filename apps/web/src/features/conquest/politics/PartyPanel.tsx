@@ -174,7 +174,7 @@ export function PartyPanel({ game }: { game: ConquestState }) {
       <div className="conquest-own-body">
         {founded && (
           <>
-            <EmblemPicker color={game.playerParty!.color} />
+            {game.playerParty && <EmblemPicker color={game.playerParty.color} />}
             <LeadershipSection game={game} />
             <LineSection game={game} />
             <NomineesSection game={game} />

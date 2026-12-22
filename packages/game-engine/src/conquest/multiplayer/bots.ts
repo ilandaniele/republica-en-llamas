@@ -1,5 +1,6 @@
+import type { ConquestBallot } from '../politics/types.js';
 import type { PresidentialDecision } from '../types.js';
-import { planEventChoiceAi, planSeatAi } from './ai.js';
+import { planEventChoiceAi, planSeatAi, planVoteAi } from './ai.js';
 import type { ConquestAiPolicy } from './ai.js';
 import { resolveSeatEvent } from './events.js';
 import { planPresidentialDecisionAi } from './presidency.js';
@@ -11,18 +12,20 @@ export interface ConquestBotTurn {
   plan: ConquestMatchAction[];
   choice?: EventChoice;
   decision?: PresidentialDecision;
+  vote?: ConquestBallot;
 }
 
-const WAR_STYLES: readonly ConquestAiPolicy[] = ['aggressive', 'politician', 'builder'];
+const PEACE_STYLES: readonly ConquestAiPolicy[] = ['politician', 'politician', 'plotter'];
+const WAR_STYLES: readonly ConquestAiPolicy[] = ['aggressive', 'politician', 'builder', 'plotter'];
 
 /**
- * At war styles rotate over the seats from the hidden seed, so clients cannot tell which one a bot
- * plays. At peace there are no armies to tell them apart and every bot plays politics.
+ * Styles rotate over the seats from the hidden seed, so clients cannot tell which one a bot plays. At
+ * peace there are no armies: bots play politics, and some would rather rise if their province follows.
  */
 function botStyle(match: ConquestMatch, seatId: string): ConquestAiPolicy {
-  if (!match.war) return 'politician';
+  const styles = match.war ? WAR_STYLES : PEACE_STYLES;
   const index = match.seats.findIndex((seat) => seat.id === seatId);
-  return WAR_STYLES[(match.seed + index) % WAR_STYLES.length]!;
+  return styles[(match.seed + index) % styles.length]!;
 }
 
 /**
@@ -33,10 +36,12 @@ export function planBotTurn(match: ConquestMatch, seatId: string): ConquestBotTu
   const visible = redactMatchFor(match, seatId);
   const choice = findSeat(visible, seatId)?.event ? planEventChoiceAi(visible, seatId) : undefined;
   const decision = planPresidentialDecisionAi(match, seatId);
+  const vote = planVoteAi(visible, seatId);
   return {
     plan: planSeatAi(resolveSeatEvent(visible, seatId, choice), seatId, botStyle(match, seatId)),
     ...(choice !== undefined && { choice }),
     ...(decision && { decision }),
+    ...(vote && { vote }),
   };
 }
 
@@ -47,11 +52,13 @@ export function withBotTurns(match: ConquestMatch, input: ConquestRoundInput): C
   const plans = { ...input.plans };
   const choices = { ...input.choices };
   const decisions = { ...input.decisions };
+  const votes = { ...input.votes };
   for (const { id } of bots) {
     const turn = planBotTurn(match, id);
     plans[id] = turn.plan;
     if (turn.choice !== undefined) choices[id] = turn.choice;
     if (turn.decision) decisions[id] = turn.decision;
+    if (turn.vote) votes[id] = turn.vote;
   }
-  return { plans, choices, decisions };
+  return { plans, choices, decisions, votes };
 }

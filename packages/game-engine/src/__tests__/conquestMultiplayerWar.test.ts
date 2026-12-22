@@ -22,13 +22,8 @@ import {
   seatView,
   turnPoints,
 } from '../index.js';
-import type {
-  ConquestMatch,
-  ConquestMatchLogEntry,
-  ConquestProvince,
-  ConquestSeat,
-  ConquestSeatOptions,
-} from '../index.js';
+import type { ConquestMatch, ConquestMatchLogEntry, ConquestSeatOptions } from '../index.js';
+import { editSeat, editProvince, seat } from './matchEdits.js';
 
 const HOME_1 = '50';
 const HOME_2 = '70';
@@ -44,29 +39,10 @@ function warMatch(seed = 7, events = false): ConquestMatch {
   return createConquestMatch(seed, { seats: seats(), warMode: true, events });
 }
 
-function editSeat(
-  match: ConquestMatch,
-  id: string,
-  career: Partial<ConquestSeat['career']>,
-  extra: Partial<ConquestSeat> = {},
-): ConquestMatch {
-  return {
-    ...match,
-    seats: match.seats.map((seat) =>
-      seat.id === id ? { ...seat, ...extra, career: { ...seat.career, ...career } } : seat,
-    ),
-  };
-}
-
-function editProvince(match: ConquestMatch, id: string, update: Partial<ConquestProvince>): ConquestMatch {
-  return { ...match, provinces: { ...match.provinces, [id]: { ...match.provinces[id]!, ...update } } };
-}
-
 function withHolders(match: ConquestMatch, holders: Record<string, string>): ConquestMatch {
   return { ...match, war: { holders } };
 }
 
-const seat = (match: ConquestMatch, id: string) => match.seats.find((entry) => entry.id === id)!;
 const battles = (match: ConquestMatch) =>
   match.log.filter(
     (entry): entry is Extract<ConquestMatchLogEntry, { kind: 'battle' }> => entry.kind === 'battle',
@@ -264,13 +240,13 @@ describe('rebels, coups and the resistance', () => {
     expect(seat(gone, 's2').bot).toBe(true);
   });
 
-  it('pays no seat for the provinces another resistance holds', () => {
+  it('pays each resistance for its own provinces and never for another one’s', () => {
     let match = editSeat(warMatch(), 's1', { status: 'resistance', funds: 10 });
     match = editSeat(match, 's2', { status: 'resistance', funds: 10 });
     match = withHolders(match, { [HOME_1]: 's1', [HOME_2]: 's2' });
     for (const id of [HOME_1, HOME_2]) match = editProvince(match, id, { force: 'resistance' });
     const next = resolveConquestRound(match, { s1: [], s2: [] });
-    expect([seat(next, 's1').career.funds, seat(next, 's2').career.funds]).toEqual([10, 10]);
+    expect([seat(next, 's1').career.funds, seat(next, 's2').career.funds]).toEqual([14, 14]);
   });
 
   it('turns a dead resistance seat’s cells into rebels', () => {
@@ -398,11 +374,13 @@ describe('online civil war', () => {
     expect(strongholds).not.toContain(CAPITAL);
     const next = resolveConquestRound(match, { s1: [{ type: 'civil_war' }], s2: [] });
     expect(seat(next, 's1').career.status).toBe('resistance');
-    for (const id of strongholds) {
+    const lost = battles(next).flatMap(({ to, won }) => (won ? [to] : []));
+    const held = strongholds.filter((id) => !lost.includes(id));
+    for (const id of held) {
       expect(provinceHolder(next, id)).toBe('s1');
       expect(next.provinces[id]!.force).toBe('resistance');
     }
-    expect(commandedBy(next, 's1')).toEqual(expect.arrayContaining(strongholds));
+    expect(commandedBy(next, 's1')).toEqual(expect.arrayContaining(held));
     expect(next.log).toContainEqual(expect.objectContaining({ kind: 'civil_war', seat: 's1' }));
   });
 });

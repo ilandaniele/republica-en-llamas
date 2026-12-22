@@ -1,10 +1,16 @@
 import { useId } from 'react';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { conquestActionError } from '@republica/game-engine';
-import type { ConquestAction, ConquestState } from '@republica/game-engine';
-import { useConquestStore } from './conquestStore.js';
+import type { ConquestAction, ConquestMatchError, ConquestState } from '@republica/game-engine';
 import { errorText } from './labels.js';
+import { useConquestPlay } from './conquestPlay.js';
+
+const QUIET_ERRORS: ReadonlySet<string> = new Set<ConquestMatchError>([
+  'no_action_points',
+  'too_many_actions',
+  'event_pending',
+  'game_over',
+]);
 
 interface ActionButtonProps {
   game: ConquestState;
@@ -18,10 +24,10 @@ interface ActionButtonProps {
 /** Applies one engine action; when the engine refuses it, the button is disabled and says why. */
 export function ActionButton({ game, action, children, cost, tone = 'default', onDone }: ActionButtonProps) {
   const { t } = useTranslation();
-  const act = useConquestStore((s) => s.act);
+  const { act, errorOf } = useConquestPlay();
   const reasonId = useId();
-  const error = conquestActionError(game, action);
-  const showReason = error && !['no_action_points', 'event_pending', 'game_over'].includes(error);
+  const error = errorOf(game, action);
+  const showReason = error && !QUIET_ERRORS.has(error);
   return (
     <div className="conquest-action">
       <button

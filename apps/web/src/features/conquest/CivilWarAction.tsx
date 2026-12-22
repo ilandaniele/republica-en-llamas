@@ -4,7 +4,6 @@ import {
   REVOLUTION_POINTS,
   cellsReady,
   civilWarStrongholds,
-  conquestActionError,
   rebelBase,
   risingChance,
   risingFighters,
@@ -12,6 +11,7 @@ import {
 import type { ConquestState } from '@republica/game-engine';
 import { ActionButton } from './ActionButton.js';
 import { RisingEdges } from './RisingEdges.js';
+import { useConquestPlay } from './conquestPlay.js';
 import { provinceName } from './labels.js';
 
 /** The first battle of the cells: its odds, and what the player loses with it. */
@@ -47,6 +47,7 @@ function RisingStakes({ game }: { game: ConquestState }) {
  */
 export function CivilWarAction({ game }: { game: ConquestState }) {
   const { t } = useTranslation();
+  const { errorOf } = useConquestPlay();
   const [confirming, setConfirming] = useState(false);
   const trigger = useRef<HTMLButtonElement>(null);
   const cancel = useRef<HTMLButtonElement>(null);
@@ -72,7 +73,7 @@ export function CivilWarAction({ game }: { game: ConquestState }) {
   const label = ready
     ? t('conquest.uprising.declare', { province: provinceName(rebelBase(game)) })
     : t('conquest.action.civilWar', { count: strongholds });
-  if (conquestActionError(game, { type: 'civil_war' })) {
+  if (errorOf(game, { type: 'civil_war' })) {
     return (
       <ActionButton game={game} action={{ type: 'civil_war' }} tone="war">
         {label}

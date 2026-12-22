@@ -6,14 +6,22 @@ import type {
   ConquestRoomView,
   ConquestState,
 } from '@republica/game-engine';
+import { chronicleText } from '../chronicle.js';
 import { errorText, officeName, provinceName } from '../labels.js';
 import type { Translate } from '../labels.js';
 import { seatName } from './onlineLabels.js';
 
-const SHOWN = 12;
+const SHOWN = 16;
 
 function sideName(t: Translate, side: BattleSideRef, room: ConquestRoomView): string {
   return side.seat ? seatName(room, side.seat) : t(`conquest.force.${side.force}`);
+}
+
+/** Solo news speak to the player they happened to; about anyone else they name them. */
+function rivalVoice(t: Translate, name: string): Translate {
+  const told = (key: string, values: object) =>
+    t([key.replace('conquest.log.', 'conquest.online.log.rival.'), key], { ...values, name });
+  return told as Translate;
 }
 
 function entryText(t: Translate, entry: ConquestMatchLogEntry, room: ConquestRoomView, game: ConquestState) {
@@ -29,6 +37,10 @@ function entryText(t: Translate, entry: ConquestMatchLogEntry, room: ConquestRoo
   if (entry.kind === 'war_outbreak') return t('conquest.online.log.war_outbreak');
   if (entry.kind === 'crisis') return t(`conquest.online.log.crisis.${entry.stage}`);
   if (entry.kind === 'economy') return t(`conquest.online.log.economy.${entry.shock}`);
+  if (entry.kind === 'solo') {
+    const isRival = entry.seat && entry.seat !== room.you;
+    return chronicleText(isRival ? rivalVoice(t, seatName(room, entry.seat!)) : t, entry.entry, game);
+  }
   const name = seatName(room, entry.seat);
   switch (entry.kind) {
     case 'election':
@@ -55,7 +67,7 @@ function entryText(t: Translate, entry: ConquestMatchLogEntry, room: ConquestRoo
   }
 }
 
-/** Latest results first: elections, wars, battles, coups, the economy, event answers, attacks, departures and dropped actions. */
+/** Latest results first: elections, wars, battles, coups, the economy, event answers, attacks, departures, dropped actions and whatever the solo chronicle tells. */
 export function OnlineLog({ room, game }: { room: ConquestRoomView; game: ConquestState }) {
   const { t } = useTranslation();
   const entries = room.match!.log.slice(-SHOWN).reverse();
@@ -68,7 +80,7 @@ export function OnlineLog({ room, game }: { room: ConquestRoomView; game: Conque
       <ol>
         {entries.map((entry, index) => (
           <li key={`${entry.turn}-${index}`} data-kind={entry.kind}>
-            <span className="conquest-muted tabular-nums">{entry.turn}</span>{' '}
+            {entry.kind !== 'solo' && `${t('conquest.online.log.turn', { turn: entry.turn })} `}
             {entryText(t, entry, room, game)}
           </li>
         ))}

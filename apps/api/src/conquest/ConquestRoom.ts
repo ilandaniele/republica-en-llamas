@@ -1,7 +1,7 @@
 import { json } from '../http.js';
 import type { Env } from '../env.js';
 import { ROOM_LIMITS, randomSeed } from './limits.js';
-import { advanceOnDeadline, applyRoomCommand, findMember } from './room.js';
+import { advanceOnDeadline, applyRoomCommand, findMember, upgradeRoom } from './room.js';
 import { parseSocketCommand } from './schema.js';
 import { RoomError } from './types.js';
 import type { RoomCommand, RoomRecord } from './types.js';
@@ -150,7 +150,8 @@ export class ConquestRoom implements DurableObject {
   }
 
   private async load(): Promise<RoomRecord | null> {
-    return (await this.ctx.storage.get<RoomRecord>(ROOM_KEY)) ?? null;
+    const stored = await this.ctx.storage.get<RoomRecord>(ROOM_KEY);
+    return stored ? upgradeRoom(stored) : null;
   }
 
   private async save(room: RoomRecord): Promise<void> {

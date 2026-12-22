@@ -8,14 +8,15 @@ import {
   runNationalTurn,
   syncPresidency,
 } from '../presidency.js';
-import type { ConquestLogEntry, ConquestPresidency, PresidentialDecision } from '../types.js';
-import { absorbView, appendLog, findSeat, isSeatActive, seatView } from './seats.js';
+import type { ConquestPresidency, PresidentialDecision } from '../types.js';
+import { findSeat, isSeatActive } from './seats.js';
 import type {
   ConquestMatch,
-  ConquestMatchLogEntry,
   ConquestPresidencySummary,
   ConquestPresidentialDecisions,
+  ConquestSeat,
 } from './types.js';
+import { playSeat, seatView } from './view.js';
 
 /** The classic card a seat must answer this round, or null when it does not govern the country. */
 export function seatPresidentialCard(match: ConquestMatch, seatId: string): EventCard | null {
@@ -70,33 +71,35 @@ export function resolveRoundPresidencies(
       given && !seatPresidentialError(next, seat.id, given)
         ? given
         : (seat.ai && planPresidentialDecisionAi(next, seat.id)) || defaultPresidentialDecision(card);
-    return absorbView(next, seat.id, resolvePresidentialDecision(seatView(next, seat.id), decision));
+    return playSeat(next, seat.id, (view) => resolvePresidentialDecision(view, decision));
   }, match);
-}
-
-function nationalLog(turn: number, seat: string, entry: ConquestLogEntry): ConquestMatchLogEntry[] {
-  if (entry.kind === 'ousted') return [{ turn, kind: 'ousted', seat, reason: entry.reason }];
-  return entry.kind === 'assassinated' ? [{ turn, kind: 'assassinated', seat }] : [];
 }
 
 /** Each president's classic turn advances; approval moves their party, a classic game over ousts them. */
 export function runRoundNationalTurns(match: ConquestMatch): ConquestMatch {
-  return match.seats.reduce((next, seat) => {
-    if (!seat.presidency) return next;
-    const after = runNationalTurn({ ...seatView(next, seat.id), log: [] });
-    const entries = after.log.flatMap((entry) => nationalLog(match.turn, seat.id, entry));
-    return appendLog(absorbView(next, seat.id, after), ...entries);
-  }, match);
+  return match.seats.reduce(
+    (next, seat) => (seat.presidency ? playSeat(next, seat.id, runNationalTurn) : next),
+    match,
+  );
 }
 
-/** New presidents get a national government, former ones lose it; then each draws its classic card. */
+const governs = ({ career }: ConquestSeat) =>
+  Number(career.status === 'active' && career.office === 'presidente');
+
+/**
+ * Former presidents lose their national government and then the new one opens theirs, so it inherits a
+ * settled country; the president's next classic card follows.
+ */
 export function syncRoundPresidencies(match: ConquestMatch): ConquestMatch {
-  return match.seats.reduce((next, seat) => {
-    const view = seatView(next, seat.id);
-    const synced = syncPresidency(view);
-    const drawn = next.isOver ? synced : drawPresidentialCard(synced);
-    return drawn === view ? next : absorbView(next, seat.id, drawn);
-  }, match);
+  return [...match.seats]
+    .sort((a, b) => governs(a) - governs(b))
+    .reduce(
+      (next, { id }) =>
+        playSeat(next, id, (view) =>
+          next.isOver ? syncPresidency(view) : drawPresidentialCard(syncPresidency(view)),
+        ),
+      match,
+    );
 }
 
 export function presidencySummary(presidency: ConquestPresidency): ConquestPresidencySummary {

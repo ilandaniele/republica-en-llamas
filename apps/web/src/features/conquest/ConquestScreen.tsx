@@ -21,6 +21,7 @@ import { CrisisBanner } from './national/CrisisBanner.js';
 import { EconomyStrip } from './national/EconomyStrip.js';
 import { OrderBar } from './orders/OrderBar.js';
 import { useMapOrders } from './orders/useMapOrders.js';
+import { EndTurnButton } from './politics/EndTurnButton.js';
 import { PresidencyStrip } from './presidency/PresidencyStrip.js';
 import { PresidentialCardModal } from './presidency/PresidentialCardModal.js';
 import './conquest.css';
@@ -35,7 +36,7 @@ function ConquestGame() {
   const order = useConquestStore((s) => s.order);
   const select = useConquestStore((s) => s.select);
   const act = useConquestStore((s) => s.act);
-  const orders = useMapOrders(game, select);
+  const orders = useMapOrders(game, order, select);
   const nationalCard = useMemo(() => presidentialCard(game), [game]);
   return (
     <div className="conquest-screen">
@@ -66,7 +67,11 @@ function ConquestGame() {
           ) : (
             <p className="conquest-panel conquest-muted">{t('conquest.panel.empty')}</p>
           )}
-          {!game.isOver && <ActionBar game={game} />}
+          {!game.isOver && (
+            <ActionBar game={game}>
+              <EndTurnButton game={game} />
+            </ActionBar>
+          )}
           <ConquestLog game={game} />
           <AbandonButton />
         </div>

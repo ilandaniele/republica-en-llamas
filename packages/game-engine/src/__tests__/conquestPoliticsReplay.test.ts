@@ -161,11 +161,11 @@ describe('replaying votes, campaigns and party management', () => {
 });
 
 describe('political move parser', () => {
-  it('keeps known fields only, and the terms only in solo games', () => {
+  it('keeps known fields only, the terms of an alliance included', () => {
     const alliance = { type: 'alliance', party: 'ucr', terms: 'treasury', cost: 0 };
     expect(parseConquestMove(alliance)).toEqual({ type: 'alliance', party: 'ucr', terms: 'treasury' });
     expect(parseConquestMove({ type: 'alliance', party: 'ucr' })).toEqual({ type: 'alliance', party: 'ucr' });
-    expect(parseConquestPlan([alliance])).toEqual([{ type: 'alliance', party: 'ucr' }]);
+    expect(parseConquestPlan([alliance])).toEqual([{ type: 'alliance', party: 'ucr', terms: 'treasury' }]);
     expect(parseConquestMove({ type: 'rally', province: '14', momentum: 8 })).toEqual({
       type: 'rally',
       province: '14',

@@ -44,7 +44,7 @@ export interface TradeChapter {
   rank: number;
 }
 
-/** What a civilian's working life leaves behind; solo only, missing online. */
+/** What a civilian's working life leaves behind. */
 export interface ConquestLife {
   chapters: TradeChapter[];
   /** Turn from which the player can change trade. */
@@ -135,9 +135,9 @@ export interface ConquestProvince {
   unrest: number;
   baseUnrest: number;
   force: ConquestForce;
-  /** Every troop in the province; solo games also sort them in `units`. */
+  /** Every troop in the province; `units` sorts them. */
   troops: number;
-  /** Solo only; missing online, where troops have no types. */
+  /** Missing only in games saved before troops had types. */
   units?: ForceUnits;
 }
 
@@ -176,7 +176,7 @@ export interface ConquestEventChoice {
   rank?: number;
   /** Campaign momentum for the next election. */
   momentum?: number;
-  /** What it does to the whole country; nothing online. */
+  /** What it does to the whole country. */
   nation?: NationalEffect;
 }
 
@@ -280,9 +280,9 @@ export interface ConquestState {
   presidency?: ConquestPresidency;
   /** Missing in online matches from before every seat shared one. */
   economy?: ConquestEconomy;
-  /** Solo only: who governs, the campaign and the player's party. */
+  /** Who governs, the campaign and the player's party; missing in older online matches. */
   politics?: ConquestPolitics;
-  /** Solo only: the player's trades so far and what they left behind. */
+  /** The player's trades so far and what they left behind. */
   life?: ConquestLife;
   /** A state of siege is in force. */
   siege?: boolean;
@@ -292,6 +292,8 @@ export interface ConquestState {
   cells?: number;
   /** No elections before this turn: a government that took the capital by force rules first. */
   electionsFrom?: number;
+  /** Online wars only: provinces under a player's army, true for this player's own. */
+  held?: Record<string, boolean>;
   log: ConquestLogEntry[];
   isOver: boolean;
 }

@@ -15,6 +15,7 @@ import { formatRoomCode, normalizeRoomCode, roomErrorCode } from '../onlineApi.j
 import type { ConquestMapProps } from '../../map/ConquestMap.js';
 import OnlineScreen from '../OnlineScreen.js';
 import { ONLINE_ROOM_KEY, useOnlineStore } from '../onlineStore.js';
+import { CODE, FakeSocket, latestSocket, lobbyView, playingView, warView } from './roomFixtures.js';
 
 vi.mock('../../../../lib/runTicket.js', () => ({ ensureSession: vi.fn(async () => true) }));
 vi.mock('@gsap/react', () => ({ useGSAP: vi.fn() }));
@@ -30,115 +31,6 @@ const entitlements = vi.hoisted(() => ({ owned: [] as string[] }));
 vi.mock('../../../../hooks/useEntitlements.js', () => ({
   useEntitlements: () => ({ hasEntitlement: (id: string) => entitlements.owned.includes(id) }),
 }));
-
-const CODE = 'ABCDEFGH23';
-
-class FakeSocket {
-  static OPEN = 1;
-  static instances: FakeSocket[] = [];
-  readyState = 0;
-  sent: string[] = [];
-  onopen: (() => void) | null = null;
-  onmessage: ((event: { data: string }) => void) | null = null;
-  onclose: ((event: { code: number; reason: string }) => void) | null = null;
-  constructor(readonly url: string) {
-    FakeSocket.instances.push(this);
-  }
-  send(data: string) {
-    this.sent.push(data);
-  }
-  close() {
-    this.readyState = 3;
-  }
-  open() {
-    this.readyState = 1;
-    this.onopen?.();
-  }
-  push(room: ConquestRoomView) {
-    this.onmessage?.({ data: JSON.stringify({ type: 'room', room }) });
-  }
-  drop(code = 1006, reason = '') {
-    this.readyState = 3;
-    this.onclose?.({ code, reason });
-  }
-}
-
-const latestSocket = () => FakeSocket.instances.at(-1)!;
-
-function lobbyView(overrides: Partial<ConquestRoomView> = {}): ConquestRoomView {
-  return {
-    code: CODE,
-    status: 'lobby',
-    maxPlayers: 4,
-    turnSeconds: 120,
-    turnLimit: 20,
-    host: 's1',
-    you: 's1',
-    members: [
-      {
-        seat: 's1',
-        name: 'Ana',
-        party: 'pj',
-        founded: null,
-        home: '02',
-        ready: false,
-        bot: false,
-        online: true,
-        submitted: false,
-      },
-      {
-        seat: 's2',
-        name: 'Beto',
-        party: 'ucr',
-        founded: null,
-        home: '50',
-        ready: false,
-        bot: false,
-        online: true,
-        submitted: false,
-      },
-    ],
-    warMode: false,
-    events: false,
-    scenarioId: null,
-    match: null,
-    plan: [],
-    choice: null,
-    presidentialCard: null,
-    decision: null,
-    nations: {},
-    deadline: null,
-    now: Date.now(),
-    ...overrides,
-  };
-}
-
-function playingView(overrides: Partial<ConquestRoomView> = {}): ConquestRoomView {
-  const match = createConquestMatch(9, {
-    seats: [
-      { id: 's1', name: 'Ana', home: '50', party: 'pj' },
-      { id: 's2', name: 'Beto', home: '50', party: 'ucr' },
-    ],
-  });
-  return lobbyView({
-    status: 'playing',
-    match: { ...match, seed: 0 },
-    deadline: Date.now() + 90_000,
-    ...overrides,
-  });
-}
-
-function warView(overrides: Partial<ConquestRoomView> = {}): ConquestRoomView {
-  const match = createConquestMatch(9, {
-    seats: [
-      { id: 's1', name: 'Ana', home: '50', party: 'pj' },
-      { id: 's2', name: 'Beto', home: '70', party: 'ucr' },
-    ],
-    warMode: true,
-    events: true,
-  });
-  return playingView({ warMode: true, events: true, match: { ...match, seed: 0 }, ...overrides });
-}
 
 /** Ana (s1) governs the country: her view carries her classic card and a seedless government. */
 function presidentView(you = 's1'): ConquestRoomView {
@@ -382,6 +274,7 @@ const BOT = {
   party: 'pro' as const,
   founded: null,
   home: '14',
+  trade: null,
   bot: true,
   ready: true,
   online: true,
@@ -497,11 +390,12 @@ describe('online economy and war on crisis', () => {
 describe('online war and events', () => {
   it('plans troop orders for the provinces you command and shows rival armies', async () => {
     const socket = await enterRoom(warView());
-    fireEvent.click(screen.getByRole('button', { name: /Entrenar tropas en Mendoza/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Entrenar: Ejército/ }));
     expect(JSON.parse(socket.sent.at(-1)!)).toEqual({
       type: 'plan',
-      actions: [{ type: 'train_troops', province: '50' }],
+      actions: [{ type: 'train_troops', province: '50', unit: 'army' }],
     });
+    expect(screen.getByRole('button', { name: 'Quitar Entrenar en Mendoza: Ejército' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Desarrollar medicamentos/ })).toBeEnabled();
     expect(screen.getByRole('group', { name: 'Mover tropas' })).toBeInTheDocument();
     expect(document.querySelectorAll('[data-army="true"]')).toHaveLength(2);

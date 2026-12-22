@@ -53,6 +53,15 @@ Leer primero `CLAUDE.md`, después este archivo y `security_best_practices_repor
 - `redeem_codes.redeemed_by` queda en `null`, así que el código se puede canjear de nuevo salvo que esté anulado. `store_orders` no se toca (pedido y hash del email).
 - Web: `DeleteAccountPanel.tsx`; e2e en `auth.spec.ts`. Sin migración.
 
+## 2026-12-22 — Conquista online: paridad con el modo de un jugador
+
+- Motor (`conquest/multiplayer/`): el asiento juega las reglas solo sobre su `seatView` (`playSeat`); lo nacional corre **una vez por ronda** desde el asiento presidente o desde nadie (`playNation`, `nation.ts`). `ConquestMatch` suma `politics`, `siege`, `electionsFrom`; `ConquestSeat` suma `life`, `cells`, `politics`. `MATCH_ACTION_TYPES` tiene todas las acciones solo menos afiliarse y fundar. `projectConquestPlan` devuelve el estado después del plan, sin dados.
+- Salas viejas: `migrateConquestMatch` se aplica al cargar el Durable Object (con test). Sin migración de D1 ni tag nuevo de DO.
+- Privacidad (`privacy.ts`): de los rivales, `funds`/`heat`/`security`/`supplies` en 0 y sin vida, células, voto, partido ni cartas; las líneas privadas de la crónica solo le llegan a su dueño.
+- API: `trade` en el lobby y comando `vote` (`POST /:code/vote` y socket).
+- Web: `conquestPlay.ts` es el contexto que usan los botones y el mapa para dar órdenes; solo aplica al momento, online suma al plan (`useOnlineTurn.ts`). Los paneles son los del modo de un jugador.
+- Balance: `npx tsx packages/game-engine/scripts/simulate-online-war.ts 600`. Con 20 turnos los bots casi nunca se levantan (≤ 0,01 por partida); en salas de guerra sin eventos el estilo agresivo gana 59 %, cerca del límite de 60 % del test. Pendiente: medir con personas.
+
 ## 2026-12-21 — Conquista: oficios (camino de vida además de la carrera política)
 
 - Motor: `ConquestPath` (`none`, `worker`, `business`, `military`, `police`, `spy`, `criminal`) y en `ConquestPlayer` `path`, `rank` (0-5) y `heat` (0-100). Lógica en `packages/game-engine/src/conquest/paths.ts`. Las partidas guardadas antes de este cambio cargan con `withCareerDefaults` (el store web y `seatView` online).

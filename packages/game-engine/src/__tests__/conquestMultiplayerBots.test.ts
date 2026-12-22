@@ -7,6 +7,7 @@ import {
   createConquestMatch,
   isRoundReady,
   isSeatAwaited,
+  isSeatPlayed,
   nationalEconomy,
   planBotTurn,
   provinceHolder,
@@ -17,7 +18,8 @@ import {
   seatView,
   startingEconomy,
 } from '../index.js';
-import type { ConquestMatch, ConquestMatchOptions, ConquestPlayer, ConquestSeat } from '../index.js';
+import type { ConquestMatch, ConquestMatchOptions } from '../index.js';
+import { editSeat } from './matchEdits.js';
 
 const HOMES = ['50', '70', '14', '82', '06', '90'];
 
@@ -33,13 +35,6 @@ function room(seed: number, humans: number, bots: number, options: Partial<Conqu
     })),
     ...options,
   });
-}
-
-function editSeat(match: ConquestMatch, id: string, career: Partial<ConquestPlayer>, extra = {}) {
-  const seats = match.seats.map((seat) =>
-    seat.id === id ? ({ ...seat, ...extra, career: { ...seat.career, ...career } } as ConquestSeat) : seat,
-  );
-  return { ...match, seats };
 }
 
 function withUnrest(match: ConquestMatch, unrest: number): ConquestMatch {
@@ -83,9 +78,7 @@ describe('online bots', () => {
         const bots = last.seats.filter((seat) => seat.bot);
         expect(bots).toHaveLength(5);
         expect(bots.some((seat) => seat.score > 0)).toBe(true);
-        expect(bots.every((seat) => seat.idleRounds === 0 && !seat.ai)).toBe(true);
-        expect(seatView(last, 's1')).not.toHaveProperty('politics');
-        for (const province of Object.values(last.provinces)) expect(province).not.toHaveProperty('units');
+        expect(bots.filter(isSeatPlayed).every((seat) => seat.idleRounds === 0)).toBe(true);
       }
     });
   }

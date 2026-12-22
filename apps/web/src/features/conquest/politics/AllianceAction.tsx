@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { AI_PARTIES, ALLIANCE_TERMS } from '@republica/game-engine';
 import type { AiPartyId, AllianceTerms, ConquestState } from '@republica/game-engine';
 import { ActionButton } from '../ActionButton.js';
+import { useConquestPlay } from '../conquestPlay.js';
 import { partyName } from '../labels.js';
 
 const TERMS = Object.keys(ALLIANCE_TERMS) as AllianceTerms[];
@@ -10,13 +11,16 @@ const TERMS = Object.keys(ALLIANCE_TERMS) as AllianceTerms[];
 /** Signs an alliance with an established party, on one of two sets of terms. */
 export function AllianceAction({ game }: { game: ConquestState }) {
   const { t } = useTranslation();
+  const { errorOf } = useConquestPlay();
+  const isTaken = (party: AiPartyId) => errorOf(game, { type: 'alliance', party }) === 'party_taken';
   const candidates = AI_PARTIES.filter(
-    (party) => party !== game.player.party && !game.player.allies.includes(party),
+    (party) => party !== game.player.party && !game.player.allies.includes(party) && !isTaken(party),
   );
   const [ally, setAlly] = useState<AiPartyId>(candidates[0] ?? 'pj');
   const [terms, setTerms] = useState<AllianceTerms>('program');
   const chosen = candidates.includes(ally) ? ally : (candidates[0] ?? ally);
   const { cost, upkeep } = ALLIANCE_TERMS[terms];
+  if (!candidates.length) return null;
   return (
     <div className="conquest-alliance">
       <label className="conquest-field conquest-field-inline">

@@ -1,23 +1,17 @@
 import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import {
-  UNIT_TYPES,
-  commandError,
-  conquestActionError,
-  movableTroops,
-  troopDestinations,
-} from '@republica/game-engine';
+import { UNIT_TYPES, commandError, movableTroops, troopDestinations } from '@republica/game-engine';
 import type { ConquestState } from '@republica/game-engine';
-import { useConquestStore } from '../conquestStore.js';
-import type { TroopOrder } from '../conquestStore.js';
+import { useConquestPlay } from '../conquestPlay.js';
 import { errorText, provinceName } from '../labels.js';
 import { UnitPicker } from './UnitPicker.js';
+import type { TroopOrder } from './troopOrder.js';
 import { orderAction } from './useMapOrders.js';
 import './orders.css';
 
 function AmountStepper({ order, max }: { order: TroopOrder; max: number }) {
   const { t } = useTranslation();
-  const updateOrder = useConquestStore((s) => s.updateOrder);
+  const { updateOrder } = useConquestPlay();
   const { amount } = order;
   return (
     <div className="conquest-order-amount" role="group" aria-label={t('conquest.panel.amount')}>
@@ -55,8 +49,7 @@ function AmountStepper({ order, max }: { order: TroopOrder; max: number }) {
 /** The order being given on the map: which troops, how many, and what to tap next. */
 export function OrderBar({ game, order }: { game: ConquestState; order: TroopOrder }) {
   const { t } = useTranslation();
-  const updateOrder = useConquestStore((s) => s.updateOrder);
-  const cancelOrder = useConquestStore((s) => s.cancelOrder);
+  const { errorOf, updateOrder, cancelOrder } = useConquestPlay();
   const bar = useRef<HTMLElement>(null);
   const { from, unit } = order;
   const units = game.provinces[from]!.units!;
@@ -65,7 +58,7 @@ export function OrderBar({ game, order }: { game: ConquestState; order: TroopOrd
     const error = commandError(game, from, type);
     return error ? [errorText(t, error, game)] : [];
   });
-  const error = conquestActionError(game, orderAction(order, troopDestinations(game, from)[0]!.id));
+  const error = errorOf(game, orderAction(order, troopDestinations(game, from)[0]!.id));
 
   useEffect(() => {
     bar.current!.focus({ preventScroll: true });

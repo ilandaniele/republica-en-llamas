@@ -1,12 +1,13 @@
 import { useTranslation } from 'react-i18next';
 import { matchStandings } from '@republica/game-engine';
-import type { ConquestRoomView } from '@republica/game-engine';
+import type { ConquestRoomView, ConquestState } from '@republica/game-engine';
 import { officeName } from '../labels.js';
+import { LifeChapters } from '../trades/LifeStory.js';
 import { useOnlineStore } from './onlineStore.js';
 import { identityColor, seatName } from './onlineLabels.js';
 
-/** Final count: winners by points, full standings, and a way back to a new room. */
-export function OnlineEnd({ room }: { room: ConquestRoomView }) {
+/** Final count: winners by points, full standings, your life, and a way back to a new room. */
+export function OnlineEnd({ room, game }: { room: ConquestRoomView; game: ConquestState }) {
   const { t } = useTranslation();
   const exit = useOnlineStore((s) => s.exit);
   const match = room.match!;
@@ -47,6 +48,12 @@ export function OnlineEnd({ room }: { room: ConquestRoomView }) {
             </li>
           ))}
         </ol>
+        {!!game.life?.chapters.length && (
+          <>
+            <h3 className="conquest-panel-heading">{t('conquest.life.title')}</h3>
+            <LifeChapters game={game} />
+          </>
+        )}
         <button type="button" className="conquest-button" data-tone="primary" onClick={exit}>
           {t('conquest.online.newRoom')}
         </button>

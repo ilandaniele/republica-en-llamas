@@ -4,8 +4,14 @@ import type { ConquestState } from '@republica/game-engine';
 import { nationChips, partyName } from '../labels.js';
 import { partyColor } from '../palette.js';
 
+interface GovernmentLineProps {
+  game: ConquestState;
+  /** Off when another player governs: their orders move the country, not a party's programme. */
+  hasProgram?: boolean;
+}
+
 /** Who governs the country and what their programme does to it every turn. */
-export function GovernmentLine({ game }: { game: ConquestState }) {
+export function GovernmentLine({ game, hasProgram = true }: GovernmentLineProps) {
   const { t } = useTranslation();
   const government = currentGovernment(game);
   if (!government) return null;
@@ -22,10 +28,10 @@ export function GovernmentLine({ game }: { game: ConquestState }) {
         aria-hidden="true"
       />
       {t('conquest.government.rules', { name: government.name, party })}
-      {' · '}
-      {t('conquest.government.effects', {
-        effects: nationChips(t, GOVERNMENT_PROGRAMS[ruling]).join(', '),
-      })}
+      {hasProgram &&
+        ` · ${t('conquest.government.effects', {
+          effects: nationChips(t, GOVERNMENT_PROGRAMS[ruling]).join(', '),
+        })}`}
     </p>
   );
 }

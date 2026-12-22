@@ -20,8 +20,8 @@ import type {
   ConquestPartyId,
   ConquestPlans,
   ConquestPlayer,
-  ConquestSeat,
 } from '../index.js';
+import { editSeat } from './matchEdits.js';
 
 const HOME = '50';
 
@@ -36,20 +36,6 @@ function newMatch(seed = 11, seats = 2, turnLimit?: number): ConquestMatch {
     })),
     ...(turnLimit ? { turnLimit } : {}),
   });
-}
-
-function editSeat(
-  match: ConquestMatch,
-  id: string,
-  career: Partial<ConquestPlayer>,
-  extra: Partial<ConquestSeat> = {},
-) {
-  return {
-    ...match,
-    seats: match.seats.map((seat) =>
-      seat.id === id ? { ...seat, ...extra, career: { ...seat.career, ...career } } : seat,
-    ),
-  } as ConquestMatch;
 }
 
 const TIED_SUPPORT: Record<ConquestPartyId, number> = {
@@ -100,8 +86,7 @@ describe('createConquestMatch', () => {
     expect(Object.keys(match.provinces).sort()).toEqual([...CONQUEST_PROVINCE_IDS].sort());
     const solo = createConquestGame(11, { playerName: 'x', home: HOME }).provinces;
     for (const [id, province] of Object.entries(match.provinces)) {
-      expect(province).not.toHaveProperty('units');
-      expect(solo[id]).toMatchObject(province);
+      expect(solo[id]).toEqual(province);
     }
   });
 

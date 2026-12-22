@@ -350,7 +350,7 @@ describe('conquest neighbouring countries', () => {
 });
 
 describe('conquest national systems online', () => {
-  it('share the economy and the neighbours, but take no national orders', () => {
+  it('share the economy and the neighbours, and take national orders but no votes among them', () => {
     const match = createConquestMatch(3, {
       warMode: true,
       events: true,
@@ -363,16 +363,22 @@ describe('conquest national systems online', () => {
     expect(nationalEconomy(view)).toEqual(nationalEconomy(seatView(match, 'b')));
     for (const id of ['refugees', 'foreign_aid', 'incursion'])
       expect(getConquestCard(id).weight(view)).toBeGreaterThan(0);
-    const actions = [
+    const orders = [
       REPRESS,
       take('print_money'),
       { type: 'state_of_siege', active: true },
       { type: 'move_capital', move: 'inject' },
       { type: 'public_duty', province: '50' },
-      { type: 'cast_vote', ballot: 'blank' },
       { type: 'break_alliance', party: 'ucr' },
     ];
-    expect(actions.map(parseConquestMatchAction)).toEqual(actions.map(() => null));
+    expect(orders.map(parseConquestMatchAction)).toEqual(orders);
+    const solo = [
+      { type: 'cast_vote', ballot: 'blank' },
+      { type: 'join_party', party: 'pj' },
+      { type: 'found_party', name: 'Frente', color: '#ffffff' },
+      { type: 'end_turn' },
+    ];
+    expect(solo.map(parseConquestMatchAction)).toEqual(solo.map(() => null));
   });
 });
 

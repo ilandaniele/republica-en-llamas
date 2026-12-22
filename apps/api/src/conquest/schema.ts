@@ -1,9 +1,11 @@
 import {
+  CONQUEST_TRADES,
   MATCH_TURN_LIMITS,
   isAiParty,
   isProvinceId,
   isScenarioId,
   parseConquestPlan,
+  parseConquestVote,
   parseEventChoice,
   parseFoundedParty,
   parsePresidentialDecision,
@@ -48,6 +50,10 @@ const isOptionalBoolean = (value: unknown) => value === undefined || typeof valu
 /** `null` goes back to the free career of today. */
 const isOptionalScenario = (value: unknown) => value === undefined || value === null || isScenarioId(value);
 
+/** `null` starts without a trade. */
+const isOptionalTrade = (value: unknown) =>
+  value === undefined || value === null || (CONQUEST_TRADES as readonly unknown[]).includes(value);
+
 /** `undefined` keeps the founded party, `null` drops it; anything else must be a valid party. */
 function parseFounded(value: unknown): PlayerParty | null | undefined | false {
   if (value === undefined || value === null) return value;
@@ -55,19 +61,20 @@ function parseFounded(value: unknown): PlayerParty | null | undefined | false {
 }
 
 function parseLobby(body: Record<string, unknown>): RoomCommand | null {
-  const { party, home, ready, warMode, events, scenarioId, bots } = body;
-  const fields = [party, home, ready, body.founded, warMode, events, scenarioId, bots];
+  const { party, home, trade, ready, warMode, events, scenarioId, bots } = body;
+  const fields = [party, home, trade, ready, body.founded, warMode, events, scenarioId, bots];
   if (fields.every((value) => value === undefined)) return null;
   const founded = parseFounded(body.founded);
   const valid =
     (party === undefined || isAiParty(party)) &&
     (home === undefined || isProvinceId(home)) &&
+    isOptionalTrade(trade) &&
     isOptionalScenario(scenarioId) &&
     [ready, warMode, events].every(isOptionalBoolean) &&
     intIn(bots, ROOM_LIMITS.bots) !== null &&
     founded !== false;
   if (!valid) return null;
-  const update = { party, home, ready, founded, warMode, events, scenarioId, bots };
+  const update = { party, home, trade, ready, founded, warMode, events, scenarioId, bots };
   const given = Object.entries(update).filter(([, value]) => value !== undefined);
   return { type: 'lobby', ...Object.fromEntries(given) } as RoomCommand;
 }
@@ -79,7 +86,7 @@ function parseEndTurn(body: Record<string, unknown>): RoomCommand | null {
 }
 
 export type RoomOperation =
-  'join' | 'leave' | 'lobby' | 'start' | 'plan' | 'end_turn' | 'event' | 'presidential' | 'get';
+  'join' | 'leave' | 'lobby' | 'start' | 'plan' | 'end_turn' | 'event' | 'presidential' | 'vote' | 'get';
 
 /** Validates an untrusted request or socket body into a room command; the room code comes from the route. */
 export function parseRoomCommand(operation: RoomOperation, body: unknown): RoomCommand | null {
@@ -105,6 +112,10 @@ export function parseRoomCommand(operation: RoomOperation, body: unknown): RoomC
       const decision = parsePresidentialDecision(body.decision);
       return decision ? { type: 'presidential', decision } : null;
     }
+    case 'vote': {
+      const ballot = parseConquestVote(body);
+      return ballot ? { type: 'vote', ballot } : null;
+    }
     case 'start':
       return { type: 'start' };
     default:
@@ -112,7 +123,14 @@ export function parseRoomCommand(operation: RoomOperation, body: unknown): RoomC
   }
 }
 
-const SOCKET_OPERATIONS: readonly RoomOperation[] = ['plan', 'end_turn', 'event', 'presidential', 'get'];
+const SOCKET_OPERATIONS: readonly RoomOperation[] = [
+  'plan',
+  'end_turn',
+  'event',
+  'presidential',
+  'vote',
+  'get',
+];
 
 /** Socket messages carry `type`; only in-game commands are accepted there. */
 export function parseSocketCommand(raw: string): RoomCommand | null {

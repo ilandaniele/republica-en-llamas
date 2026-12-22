@@ -2,7 +2,6 @@ import { AI_PARTIES, CONQUEST_PROVINCE_IDS, PLAYER_PARTY_COLORS } from '../const
 import type { AiPartyId } from '../constants.js';
 import { MAX_PARTY_NAME } from '../rules.js';
 import type { PlayerParty, PresidentialDecision } from '../types.js';
-import { MATCH_ACTIONS_PER_ROUND } from './constants.js';
 import type { ConquestMatchAction, EventChoice } from './types.js';
 
 export const MIN_PARTY_NAME = 2;
@@ -32,10 +31,10 @@ function parseMove({ from, to, amount }: Record<string, unknown>): ConquestMatch
     : null;
 }
 
-/** Rebuilds an untrusted action from known fields only, or null when it is not a match action. */
-export function parseConquestMatchAction(value: unknown): ConquestMatchAction | null {
+/** Rebuilds one of the plainest orders from known fields only; the rest are read with the solo moves. */
+export function parseBasicAction(value: unknown): ConquestMatchAction | null {
   if (!isRecord(value)) return null;
-  const { type, province, party } = value;
+  const { type, province } = value;
   switch (type) {
     case 'fundraise':
     case 'run_for_office':
@@ -47,19 +46,11 @@ export function parseConquestMatchAction(value: unknown): ConquestMatchAction | 
     case 'campaign':
     case 'train_troops':
       return isProvinceId(province) ? { type, province } : null;
-    case 'alliance':
-      return isAiParty(party) ? { type, party } : null;
     case 'move_troops':
       return parseMove(value);
     default:
       return null;
   }
-}
-
-export function parseConquestPlan(value: unknown): ConquestMatchAction[] | null {
-  if (!Array.isArray(value) || value.length > MATCH_ACTIONS_PER_ROUND) return null;
-  const plan = value.map(parseConquestMatchAction);
-  return plan.every((action) => action !== null) ? (plan as ConquestMatchAction[]) : null;
 }
 
 export function parseEventChoice(value: unknown): EventChoice | null {

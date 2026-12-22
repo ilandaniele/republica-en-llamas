@@ -2,8 +2,6 @@ import { create } from 'zustand';
 import {
   applyConquestMove,
   createConquestGame,
-  commandedUnits,
-  movableTroops,
   newConquestRecord,
   parseConquestSave,
   recordConquestMove,
@@ -15,18 +13,14 @@ import type {
   ConquestRecord,
   ConquestSave,
   ConquestState,
-  UnitType,
 } from '@republica/game-engine';
 import { browserStorage } from '../../lib/browserStorage.js';
 import { trackGameStarted } from '../../lib/analytics.js';
 import { markLocalChange } from './cloud/syncMark.js';
+import { isSidePanelLayout } from './layout.js';
+import { changeTroopOrder, startTroopOrder } from './orders/troopOrder.js';
+import type { TroopOrder, TroopOrderControls } from './orders/troopOrder.js';
 import { clearEmblem } from './politics/emblem/emblemStore.js';
-
-const SIDE_PANEL_QUERY = '(min-width: 1024px)';
-
-function isSidePanelLayout(): boolean {
-  return typeof window.matchMedia !== 'function' || window.matchMedia(SIDE_PANEL_QUERY).matches;
-}
 
 export const CONQUEST_SAVE_KEY = 'conquest.save.v1';
 
@@ -43,13 +37,6 @@ function persist(save: ConquestSave | null) {
   else browserStorage.removeItem(CONQUEST_SAVE_KEY);
 }
 
-/** Troops picked on the map, waiting for a destination. */
-export interface TroopOrder {
-  from: string;
-  unit: UnitType;
-  amount: number;
-}
-
 const NO_SAVE = { game: null, record: null };
 
 /** A server-issued seed: the only games the ranking accepts. */
@@ -58,7 +45,7 @@ export interface ConquestTicket {
   seed: number;
 }
 
-interface ConquestStore {
+interface ConquestStore extends TroopOrderControls {
   game: ConquestState | null;
   /** The moves played so far; null in games from before moves were recorded. */
   record: ConquestRecord | null;
@@ -68,11 +55,6 @@ interface ConquestStore {
   act: (action: ConquestAction) => void;
   endTurn: () => void;
   select: (id: string | null) => void;
-  /** Picks troops of a province to send somewhere, all the player can move of one type. */
-  startOrder: (from: string, unit?: UnitType) => void;
-  updateOrder: (change: Partial<Pick<TroopOrder, 'unit' | 'amount'>>) => void;
-  giveOrder: (to: string) => void;
-  cancelOrder: () => void;
   abandon: () => void;
   /** Replaces the game with one that is already in the cloud. */
   load: (save: ConquestSave) => void;
@@ -111,17 +93,14 @@ export const useConquestStore = create<ConquestStore>((set, get) => {
     act: play,
     endTurn: () => play({ type: 'end_turn' }),
     select: (selected) => set({ selected, order: null }),
-    startOrder: (from, named) => {
+    startOrder: (from, unit) => {
       const { game } = get();
-      if (!game) return;
-      const unit = named ?? commandedUnits(game, from).find((type) => movableTroops(game, from, type) > 0);
-      if (unit) set({ selected: from, order: { from, unit, amount: movableTroops(game, from, unit) } });
+      const order = game && startTroopOrder(game, from, unit);
+      if (order) set({ selected: from, order });
     },
-    updateOrder: ({ unit, amount }) => {
+    updateOrder: (change) => {
       const { game, order } = get();
-      if (!game || !order) return;
-      const type = unit ?? order.unit;
-      set({ order: { ...order, unit: type, amount: amount ?? movableTroops(game, order.from, type) } });
+      if (game && order) set({ order: changeTroopOrder(game, order, change) });
     },
     giveOrder: (to) => {
       const { order, act } = get();

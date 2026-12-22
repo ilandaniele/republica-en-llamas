@@ -40,6 +40,21 @@ function openingGovernment(
   return { party, name: candidates[party] };
 }
 
+/** The part of national politics that belongs to one player, as it opens. */
+export function openingCampaign(turn: number) {
+  return {
+    vote: null,
+    momentum: 0,
+    followUp: null,
+    line: 'moderate',
+    lineReadyAt: 0,
+    leads: true,
+    internalDue: turn + INTERNAL_EVERY,
+    pacts: {},
+    nominees: {},
+  } satisfies Partial<ConquestPolitics>;
+}
+
 function startingPolitics(state: ConquestState): ConquestPolitics {
   const rng = createRng(state.seed ^ POLITICS_SALT);
   const candidates = Object.fromEntries(
@@ -48,17 +63,9 @@ function startingPolitics(state: ConquestState): ConquestPolitics {
   return {
     government: openingGovernment(state, candidates),
     candidates,
-    vote: null,
     wear: {},
     inherited: countryStress(state),
-    momentum: 0,
-    followUp: null,
-    line: 'moderate',
-    lineReadyAt: 0,
-    leads: true,
-    internalDue: state.turn + INTERNAL_EVERY,
-    pacts: {},
-    nominees: {},
+    ...openingCampaign(state.turn),
   };
 }
 

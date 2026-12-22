@@ -6,6 +6,7 @@ import { nationalShare, rollBetween, stepRng } from '../support.js';
 import type { ConquestPartyId, ConquestState } from '../types.js';
 import { presidentialAllies, rivalBonus } from './backing.js';
 import { partyFigure } from './figures.js';
+import { seasonalMood } from './mood.js';
 import { logPolitics, updatePolitics } from './state.js';
 
 export interface Contender {
@@ -50,7 +51,9 @@ export function presidentialContenders(state: ConquestState): Contender[] {
   const running = runsForPresident(state);
   const backers = running ? [player.party, ...presidentialAllies(state)] : [];
   const standing = (party: AiPartyId) => nationalShare(state, (p) => p.support[party]) >= BALLOT_THRESHOLD;
-  const rivals = AI_PARTIES.filter((party) => !backers.includes(party) && standing(party)).map((party) => ({
+  const rivals = AI_PARTIES.filter(
+    (party) => !backers.includes(party) && politics.candidates[party] && standing(party),
+  ).map((party) => ({
     party,
     name: politics.candidates[party],
     share: partyShare(state, party),
@@ -69,19 +72,36 @@ export function presidentialContenders(state: ConquestState): Contender[] {
   return [...own, ...rivals].sort((a, b) => b.share - a.share);
 }
 
+type PartyPoints = Partial<Record<ConquestPartyId, number>>;
+
+function pollErrors(state: ConquestState): PartyPoints {
+  const [rng] = stepRng({ seed: state.seed ^ POLL_SALT, rngStep: state.turn });
+  return Object.fromEntries(CONQUEST_PARTIES.map((party) => [party, (rng() * 2 - 1) * POLL_ERROR]));
+}
+
+/** The national mood with this turn's poll error already in it: all an online client is told of it. */
+export function publishedSeason(state: ConquestState): PartyPoints {
+  const errors = pollErrors(state);
+  return Object.fromEntries(
+    CONQUEST_PARTIES.map((party) => [party, tenths(seasonalMood(state, party) + errors[party]!)]),
+  );
+}
+
 /** This turn's poll: the true shares behind a seeded error that only changes with the turn. */
 export function electionPoll(state: ConquestState): ElectionPoll {
-  const [rng] = stepRng({ seed: state.seed ^ POLL_SALT, rngStep: state.turn });
-  const errors = new Map(CONQUEST_PARTIES.map((party) => [party, (rng() * 2 - 1) * POLL_ERROR]));
+  const errors = state.politics?.season ? {} : pollErrors(state);
   const contenders = presidentialContenders(state)
-    .map((entry) => ({ ...entry, share: Math.max(1, Math.round(entry.share + errors.get(entry.party)!)) }))
+    .map((entry) => ({
+      ...entry,
+      share: Math.max(1, Math.round(entry.share + (errors[entry.party] ?? 0))),
+    }))
     .sort((a, b) => b.share - a.share);
   const decided = contenders.reduce((sum, { share }) => sum + share, 0);
   return { contenders, undecided: Math.max(0, 100 - decided) };
 }
 
 /** Losing parties look for a new face; the winner stands again next time. */
-function renewCandidates(state: ConquestState, winner: Contender | null): ConquestState {
+export function renewCandidates(state: ConquestState, winner: Contender | null): ConquestState {
   const [rng, next] = stepRng(state);
   const { candidates } = state.politics!;
   const renewed = Object.fromEntries(
@@ -94,7 +114,7 @@ function renewCandidates(state: ConquestState, winner: Contender | null): Conque
 }
 
 /** The race among the established parties when the player is not on the ballot. */
-function rollRace(state: ConquestState, contenders: Contender[]): [Contender, ConquestState] {
+export function rollRace(state: ConquestState, contenders: Contender[]): [Contender, ConquestState] {
   const [rng, next] = stepRng(state);
   const results = contenders.map((entry) => ({
     ...entry,

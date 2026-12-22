@@ -25,8 +25,10 @@ function seatMeta(t: Translate, room: ConquestRoomView, seat: ConquestSeat): str
       ? t('conquest.online.status.resistance')
       : officeName(t, seat.career.office);
   const nation = room.nations[seat.id];
+  const { path = 'none' } = seat.career;
   const parts = [
     role,
+    ...(path === 'none' ? [] : [t(`conquest.path.${path}`)]),
     ...(nation ? [t('conquest.online.approval', { approval: nation.approval })] : []),
     ...(match.war ? [t('conquest.online.troops', { count: armyTroops(match, seat.id) })] : []),
   ];

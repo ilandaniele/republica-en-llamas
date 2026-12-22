@@ -106,7 +106,7 @@ export function isConquestProvince(id: string): boolean {
   return ELECTION_DISTRICTS.some(([districtId]) => districtId === id);
 }
 
-function civilian(options: ConquestOptions): ConquestPlayer {
+export function civilian(options: Pick<ConquestOptions, 'playerName' | 'home'>): ConquestPlayer {
   return {
     name: options.playerName.trim().slice(0, 24) || 'Ciudadano',
     home: options.home,

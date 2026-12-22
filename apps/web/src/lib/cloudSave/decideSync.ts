@@ -31,8 +31,9 @@ export function decideSync<T>(
 ): SyncDecision {
   if (!cloud) return local && mark.dirty ? 'push' : 'none';
   const seen = cloud.revision === mark.revision;
-  if (!local) return seen && mark.dirty ? 'delete' : 'pull';
-  if (isSame(local, cloud.save)) return seen && mark.dirty ? 'push' : 'in_sync';
+  const onlyLocalMoved = seen && mark.dirty;
+  if (!local) return onlyLocalMoved ? 'delete' : 'pull';
+  if (isSame(local, cloud.save)) return onlyLocalMoved ? 'push' : 'in_sync';
   if (seen || continues(local, cloud.save)) return 'push';
   const isBehind = continues(cloud.save, local) || (!mark.dirty && looksFurther?.(cloud.save, local));
   return isBehind ? 'pull' : 'ask';

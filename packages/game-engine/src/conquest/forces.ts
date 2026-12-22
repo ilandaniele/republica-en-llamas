@@ -4,7 +4,7 @@ import type { ConquestForce, ConquestProvince, ConquestState, ForceUnits, UnitTy
 /** Every type, strongest in battle first: that is also the order in which survivors are kept. */
 export const UNIT_TYPES: readonly UnitType[] = ['army', 'gendarmerie', 'rebels', 'police'];
 
-/** Troops with their types; online provinces have no `units` and only count. */
+/** Troops with their types; provinces saved before types existed only count them. */
 export type Garrison = Pick<ConquestProvince, 'troops' | 'units'>;
 
 const NO_UNITS: ForceUnits = { army: 0, gendarmerie: 0, police: 0, rebels: 0 };
@@ -57,13 +57,6 @@ export function withForceDefaults(state: ConquestState): ConquestState {
     Object.entries(state.provinces).map(([id, p]) => [id, { ...p, units: p.units ?? splitForces(p) }]),
   );
   return { ...state, provinces };
-}
-
-/** The same provinces with plain troop counts, as online matches play them. */
-export function withoutUnits(provinces: ConquestState['provinces']): ConquestState['provinces'] {
-  return Object.fromEntries(
-    Object.entries(provinces).map(([id, { units: _units, ...province }]) => [id, province]),
-  );
 }
 
 export function joinForces(garrison: Garrison, arriving: Garrison): Garrison {

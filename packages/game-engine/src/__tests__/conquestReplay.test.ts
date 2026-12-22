@@ -291,9 +291,10 @@ describe('conquest move parser', () => {
     expect(parseConquestMove({ ...value, score: 9 })).toEqual(value);
   });
 
-  it('leaves the online action format without types', () => {
-    const order = { type: 'move_troops', from: '14', to: '82', amount: 3 };
-    expect(parseConquestMatchAction({ ...order, unit: 'army' })).toEqual(order);
+  it('keeps the type of troops only in the orders that take one', () => {
+    const order = { type: 'move_troops', from: '14', to: '82', amount: 3, unit: 'army' };
+    expect(parseConquestMatchAction(order)).toEqual(order);
+    expect(parseConquestMatchAction({ ...order, unit: 'marines' })).toBeNull();
     expect(parseConquestMove({ type: 'militate', province: '14', unit: 'army' })).toEqual({
       type: 'militate',
       province: '14',

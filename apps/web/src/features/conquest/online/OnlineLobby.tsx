@@ -1,6 +1,13 @@
 import { useTranslation } from 'react-i18next';
-import { AI_PARTIES, CONQUEST_PROVINCE_IDS, scenarioDrawnParties } from '@republica/game-engine';
-import type { AiPartyId, ConquestRoomMember, ConquestRoomView } from '@republica/game-engine';
+import {
+  AI_PARTIES,
+  CONQUEST_PROVINCE_IDS,
+  CONQUEST_TRADES,
+  TRADES,
+  TRADE_GROUPS,
+  scenarioDrawnParties,
+} from '@republica/game-engine';
+import type { AiPartyId, ConquestRoomMember, ConquestRoomView, ConquestTrade } from '@republica/game-engine';
 import { useTransientValue } from '../../../hooks/useTransientValue.js';
 import { BackLink } from '../BackLink.js';
 import { provinceName } from '../labels.js';
@@ -14,6 +21,8 @@ import { useOnlineStore } from './onlineStore.js';
 import { RoomRules } from './RoomRules.js';
 
 const PROVINCES = [...CONQUEST_PROVINCE_IDS].sort((a, b) => provinceName(a).localeCompare(provinceName(b)));
+
+type LobbyUpdater = (body: LobbyUpdate) => void;
 
 function inviteUrl(code: string): string {
   return `${window.location.origin}/conquista/online?code=${code}`;
@@ -60,6 +69,7 @@ function MemberRow({ member, room }: { member: ConquestRoomMember; room: Conques
       </span>
       <span className="online-member-meta">
         {identityName(t, member)} · {provinceName(member.home)}
+        {member.trade && ` · ${t(`conquest.path.${member.trade}`)}`}
       </span>
       <span className="online-member-state">
         {isHost
@@ -74,6 +84,37 @@ function MemberRow({ member, room }: { member: ConquestRoomMember; room: Conques
   );
 }
 
+/** What you live from: free to pick here, while changing it during the match costs an action and money. */
+function TradeField({ trade, update }: Pick<ConquestRoomMember, 'trade'> & { update: LobbyUpdater }) {
+  const { t } = useTranslation();
+  return (
+    <div className="online-trade">
+      <label className="conquest-field">
+        <span>{t('conquest.path.title')}</span>
+        <select
+          value={trade ?? ''}
+          aria-describedby="online-trade-hint"
+          onChange={(event) => update({ trade: (event.target.value || null) as ConquestTrade | null })}
+        >
+          <option value="">{t('conquest.path.none')}</option>
+          {TRADE_GROUPS.map((group) => (
+            <optgroup key={group} label={t(`conquest.path.group.${group}`)}>
+              {CONQUEST_TRADES.filter((id) => TRADES[id].group === group).map((id) => (
+                <option key={id} value={id}>
+                  {t(`conquest.path.${id}`)}
+                </option>
+              ))}
+            </optgroup>
+          ))}
+        </select>
+      </label>
+      <p id="online-trade-hint" className="conquest-muted">
+        {t(trade ? `conquest.path.good.${trade}` : 'conquest.online.tradeHint')}
+      </p>
+    </div>
+  );
+}
+
 function MySettings({ room, me }: { room: ConquestRoomView; me: ConquestRoomMember }) {
   const { t } = useTranslation();
   const operate = useOnlineStore((s) => s.operate);
@@ -82,7 +123,7 @@ function MySettings({ room, me }: { room: ConquestRoomView; me: ConquestRoomMemb
   const taken = new Set(others.map((member) => member.party));
   const drawn = scenarioDrawnParties(room.scenarioId);
   const parties = AI_PARTIES.filter((party) => !taken.has(party) && !drawn.includes(party));
-  const update = (body: LobbyUpdate) => void operate({ op: 'lobby', body });
+  const update: LobbyUpdater = (body) => void operate({ op: 'lobby', body });
   return (
     <fieldset className="online-card online-settings" disabled={busy}>
       <label className="conquest-field">
@@ -108,6 +149,7 @@ function MySettings({ room, me }: { room: ConquestRoomView; me: ConquestRoomMemb
           ))}
         </select>
       </label>
+      <TradeField trade={me.trade} update={update} />
       <FoundParty room={room} me={me} update={update} />
       {me.seat !== room.host && (
         <label className="conquest-toggle">
@@ -150,7 +192,7 @@ function StartButton({ room }: { room: ConquestRoomView }) {
   );
 }
 
-/** Waiting room: share the code, set the rules, pick or found a party and a home, ready up, host starts. */
+/** Waiting room: share the code, set the rules, pick or found a party, a home and a trade, ready up, host starts. */
 export function OnlineLobby({ room }: { room: ConquestRoomView }) {
   const { t } = useTranslation();
   const me = room.members.find((member) => member.seat === room.you)!;

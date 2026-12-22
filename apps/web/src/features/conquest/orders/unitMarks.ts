@@ -16,7 +16,7 @@ export interface UnitSegment {
   to: number;
 }
 
-/** How a garrison splits by type, for the strip under its badge; empty online, where troops have no type. */
+/** How a garrison splits by type, for the strip under its badge. */
 export function unitSegments({ units, troops }: Pick<ConquestProvince, 'units' | 'troops'>): UnitSegment[] {
   if (!units || !troops) return [];
   let counted = 0;

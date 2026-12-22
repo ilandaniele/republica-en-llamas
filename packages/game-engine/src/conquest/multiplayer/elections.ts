@@ -1,11 +1,14 @@
 import { contest } from '../elections.js';
 import type { ElectionOutcome } from '../elections.js';
+import { governorOutlook } from '../politics/governors.js';
 import { supportLeader } from '../support.js';
-import type { ConquestOffice } from '../types.js';
-import { appendLog, isSeatActive, seatView } from './seats.js';
+import type { ConquestOffice, ConquestPartyId, ConquestProvince } from '../types.js';
+import { ballotView, settleMatchPolitics } from './politics.js';
+import { appendLog, isSeatActive } from './seats.js';
 import type { ConquestMatch, ConquestSeat } from './types.js';
+import { seatView } from './view.js';
 
-interface Ballot {
+export interface Ballot {
   seat: ConquestSeat;
   office: ConquestOffice;
   kind: 'election' | 'reelection';
@@ -31,7 +34,7 @@ function castBallots(match: ConquestMatch): [Ballot[], ConquestMatch] {
     const { candidacy, office } = seat.career;
     if (!isSeatActive(seat) || seat.ai || (!candidacy && office === 'civilian')) continue;
     const contested = candidacy ?? office;
-    const [outcome, view] = contest(seatView(next, seat.id), contested);
+    const [outcome, view] = contest(ballotView(next, seat.id), contested);
     next = { ...next, rngStep: view.rngStep };
     ballots.push({ seat, office: contested, kind: candidacy ? 'election' : 'reelection', outcome });
   }
@@ -55,13 +58,23 @@ function settleSharedSeats(ballots: Ballot[]): Ballot[] {
   });
 }
 
+/** The party whose named candidate wins a province with most votes, if any player's does. */
+function electedNominee(match: ConquestMatch, province: ConquestProvince): ConquestPartyId | undefined {
+  const races = match.seats
+    .filter((seat) => isSeatActive(seat) && seat.politics?.nominees[province.id])
+    .map((seat) => ({ party: seat.career.party, ...governorOutlook(seatView(match, seat.id), province) }))
+    .filter(({ winning }) => winning);
+  return races.sort((a, b) => b.share - a.share)[0]?.party;
+}
+
 function updateGovernors(match: ConquestMatch): ConquestMatch {
   const provinces = Object.fromEntries(
     Object.entries(match.provinces).map(([id, p]) => {
       const holder = match.seats.find(
         (seat) => isSeatActive(seat) && seat.career.office === 'gobernador' && seat.career.home === id,
       );
-      return [id, { ...p, governor: holder ? holder.career.party : supportLeader(p.support) }];
+      const governor = holder?.career.party ?? electedNominee(match, p) ?? supportLeader(p.support);
+      return [id, { ...p, governor }];
     }),
   );
   return { ...match, provinces };
@@ -69,7 +82,8 @@ function updateGovernors(match: ConquestMatch): ConquestMatch {
 
 /**
  * Election day for every player: candidacies and re-elections, then clashes for single-holder seats.
- * Seats run by the AI never stand: an office they kept falls vacant.
+ * Seats run by the AI never stand: an office they kept falls vacant. Then the presidency goes to an
+ * established party if no player won it, and each seat's campaign closes.
  */
 export function holdMatchElections(match: ConquestMatch): ConquestMatch {
   const [cast, next] = castBallots(match);
@@ -88,5 +102,5 @@ export function holdMatchElections(match: ConquestMatch): ConquestMatch {
     office,
     ...outcome,
   }));
-  return updateGovernors(appendLog({ ...next, seats }, ...entries));
+  return settleMatchPolitics(match, updateGovernors(appendLog({ ...next, seats }, ...entries)), ballots);
 }

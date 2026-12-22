@@ -15,7 +15,9 @@ const WALLET_SWING = 6;
 const MOOD_SALT = 0x6d2b79f5;
 
 /** The winds of each election, known to the polls: they turn the turn after people vote. */
-function seasonalMood(state: ConquestState, party: ConquestPartyId): number {
+export function seasonalMood(state: ConquestState, party: ConquestPartyId): number {
+  const published = state.politics?.season;
+  if (published) return published[party] ?? 0;
   const election = Math.ceil(state.turn / state.electionEvery);
   const rng = createRng((state.seed ^ Math.imul(election, MOOD_SALT)) >>> 0);
   const moods = CONQUEST_PARTIES.map(() => (rng() * 2 - 1) * MOOD_SWING);

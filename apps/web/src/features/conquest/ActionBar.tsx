@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { CONQUEST_COSTS, commandedProvinces, nextOffice } from '@republica/game-engine';
 import type { ConquestState } from '@republica/game-engine';
@@ -11,11 +12,10 @@ import { UprisingPanel } from './UprisingPanel.js';
 import { officeName } from './labels.js';
 import { AllianceAction } from './politics/AllianceAction.js';
 import { CampaignPanel } from './politics/CampaignPanel.js';
-import { EndTurnButton } from './politics/EndTurnButton.js';
 import { PartyPanel } from './politics/PartyPanel.js';
 
-/** Career, security and war actions that do not depend on the selected province, plus ending the turn. */
-export function ActionBar({ game }: { game: ConquestState }) {
+/** Career, security and war actions that do not depend on the selected province, plus the way to end the turn. */
+export function ActionBar({ game, children }: { game: ConquestState; children?: ReactNode }) {
   const { t } = useTranslation();
   const [choosingParty, setChoosingParty] = useState(false);
   const target = nextOffice(game.player.office);
@@ -62,7 +62,7 @@ export function ActionBar({ game }: { game: ConquestState }) {
       <PartyPanel game={game} />
       <UprisingPanel game={game} />
       <MeasuresPanel game={game} />
-      <EndTurnButton game={game} />
+      {children}
       {choosingParty && <PartyDialog game={game} onClose={() => setChoosingParty(false)} />}
     </section>
   );

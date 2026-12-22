@@ -113,10 +113,13 @@ function ProvinceActions({ game, province }: { game: ConquestState; province: Co
 /** Side panel on desktop, bottom sheet on phones: the selected province and what you can do there. */
 export function ProvincePanel({
   game,
+  planned = game.isOver ? null : game,
   id,
   onClose,
 }: {
   game: ConquestState;
+  /** What the next order starts from, when some are already planned; null once none can be given. */
+  planned?: ConquestState | null;
   id: string;
   onClose: () => void;
 }) {
@@ -169,7 +172,7 @@ export function ProvincePanel({
           </div>
         </dl>
       )}
-      {!game.isOver && <ProvinceActions game={game} province={province} />}
+      {planned && <ProvinceActions game={planned} province={planned.provinces[id]!} />}
     </aside>
   );
 }

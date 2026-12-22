@@ -1,18 +1,24 @@
 import { createRng } from '../../utils.js';
-import { AI_PARTIES, CAPITAL, CONQUEST_PROVINCE_IDS } from '../constants.js';
+import { AI_PARTIES, CAPITAL, CONQUEST_PROVINCE_IDS, CONQUEST_TRADES } from '../constants.js';
 import type { ScenarioId } from '../../types.js';
 import type { ConquestForce, ConquestStatus } from '../types.js';
-import { planEventChoiceAi, planSeatAi } from './ai.js';
+import { planEventChoiceAi, planSeatAi, planVoteAi } from './ai.js';
 import { MATCH_TURN_LIMITS } from './constants.js';
 import type { ConquestAiPolicy } from './ai.js';
 import { resolveConquestRound } from './round.js';
 import { isSeatActive } from './seats.js';
 import { createConquestMatch } from './setup.js';
-import type { ConquestEventChoices, ConquestMatch, ConquestPlans } from './types.js';
+import type { ConquestEventChoices, ConquestMatch, ConquestPlans, ConquestVotes } from './types.js';
 
 export type BotPolicy = Exclude<ConquestAiPolicy, 'caretaker'>;
 
-export const BOT_POLICIES: readonly BotPolicy[] = ['aggressive', 'builder', 'politician', 'passive'];
+export const BOT_POLICIES: readonly BotPolicy[] = [
+  'aggressive',
+  'builder',
+  'politician',
+  'plotter',
+  'passive',
+];
 
 export interface SimulatedSeat {
   policy: BotPolicy;
@@ -20,6 +26,12 @@ export interface SimulatedSeat {
   score: number;
   status: ConquestStatus;
   won: boolean;
+}
+
+/** How a seat's civil war went: the province it rose in, and then the capital. */
+export interface SimulatedRising {
+  heldProvince: boolean;
+  tookCapital: boolean;
 }
 
 export interface SimulatedMatch {
@@ -31,6 +43,7 @@ export interface SimulatedMatch {
   hostileProvinces: number;
   /** Rounds played when war started: 0 in rooms that start at war, null if peace held. */
   warRound: number | null;
+  risings: SimulatedRising[];
 }
 
 export interface SimulationOptions {
@@ -39,6 +52,8 @@ export interface SimulationOptions {
   events?: boolean;
   /** Opens the match in this era; one that draws over a party slot needs fewer seats. */
   scenarioId?: ScenarioId;
+  /** Styles in play; all of them by default. */
+  styles?: readonly BotPolicy[];
 }
 
 function shuffled<T>(rng: () => number, values: readonly T[]): T[] {
@@ -65,6 +80,28 @@ function botChoices(match: ConquestMatch): ConquestEventChoices {
   );
 }
 
+function botVotes(match: ConquestMatch, policies: readonly BotPolicy[]): ConquestVotes {
+  return Object.fromEntries(
+    match.seats.flatMap((seat, index) => {
+      const vote = policies[index] !== 'passive' && isSeatActive(seat) ? planVoteAi(match, seat.id) : null;
+      return vote ? [[seat.id, vote]] : [];
+    }),
+  );
+}
+
+/** Adds the civil wars declared, crushed or won in the round just played. */
+function trackRisings(risings: Map<string, SimulatedRising>, match: ConquestMatch, round: number): void {
+  for (const entry of match.log) {
+    if (entry.turn < round || !('seat' in entry) || !entry.seat) continue;
+    const { seat } = entry;
+    const crushed = entry.kind === 'solo' && entry.entry.kind === 'rising' && !entry.entry.won;
+    if (crushed) risings.set(seat, { heldProvince: false, tookCapital: false });
+    if (entry.kind === 'civil_war') risings.set(seat, { heldProvince: true, tookCapital: false });
+    if (entry.kind === 'restored' && risings.has(seat))
+      risings.set(seat, { heldProvince: true, tookCapital: true });
+  }
+}
+
 /** One seeded online match where every seat is a bot with the given policy, seat by seat. */
 export function simulateOnlineMatch(
   seed: number,
@@ -74,12 +111,14 @@ export function simulateOnlineMatch(
   const rng = createRng(seed ^ 0x5eed);
   const homes = shuffled(rng, CONQUEST_PROVINCE_IDS);
   const parties = shuffled(rng, AI_PARTIES);
+  const trades = shuffled(rng, CONQUEST_TRADES);
   let match = createConquestMatch(seed, {
     seats: policies.map((_, index) => ({
       id: `s${index + 1}`,
       name: `Bot ${index + 1}`,
       home: homes[index]!,
       party: parties[index]!,
+      trade: trades[index]!,
     })),
     turnLimit: options.turnLimit ?? MATCH_TURN_LIMITS.default,
     warMode: options.warMode ?? true,
@@ -88,8 +127,12 @@ export function simulateOnlineMatch(
   });
   let rounds = 0;
   let warRound = match.war ? 0 : null;
+  const risings = new Map<string, SimulatedRising>();
   while (!match.isOver && rounds <= match.turnLimit) {
-    match = resolveConquestRound(match, botPlans(match, policies), botChoices(match));
+    const { turn } = match;
+    const votes = botVotes(match, policies);
+    match = resolveConquestRound(match, botPlans(match, policies), botChoices(match), {}, votes);
+    trackRisings(risings, match, turn);
     rounds++;
     if (match.war) warRound ??= rounds;
   }
@@ -108,14 +151,15 @@ export function simulateOnlineMatch(
     capital: match.provinces[CAPITAL]!.force,
     hostileProvinces: provinces.filter((p) => p.force === 'rebels' || p.force === 'foreign').length,
     warRound,
+    risings: [...risings.values()],
   };
 }
 
 /** Seat count 2-6 and a policy per seat, spread evenly over the seeds. */
-export function simulationLineup(seed: number): BotPolicy[] {
+export function simulationLineup(seed: number, styles: readonly BotPolicy[] = BOT_POLICIES): BotPolicy[] {
   const rng = createRng(seed ^ 0x11e0);
   const count = 2 + (seed % 5);
-  const pool = Array.from({ length: Math.ceil(count / BOT_POLICIES.length) }, () => BOT_POLICIES).flat();
+  const pool = Array.from({ length: Math.ceil(count / styles.length) }, () => styles).flat();
   return shuffled(rng, pool).slice(0, count);
 }
 
@@ -133,6 +177,10 @@ export interface SimulationReport {
   /** Matches that were or went to war, and how many rounds in on average. */
   warRate: number;
   averageWarRound: number;
+  /** Civil wars declared per match, and the share of them that held a province and took the capital. */
+  risingsPerMatch: number;
+  risingHeldRate: number;
+  risingWonRate: number;
   /** Win share by seat position, scaled so 1 means a fair share. */
   seatAdvantage: number[];
 }
@@ -151,6 +199,7 @@ export function summarizeSimulations(results: readonly SimulatedMatch[]): Simula
   const seatWins = Array.from({ length: 6 }, () => 0);
   const seatFair = Array.from({ length: 6 }, () => 0);
   const wars = results.flatMap(({ warRound }) => (warRound === null ? [] : [warRound]));
+  const risings = results.flatMap((result) => result.risings);
   let seats = 0;
   let fallen = 0;
   for (const result of results) {
@@ -191,6 +240,9 @@ export function summarizeSimulations(results: readonly SimulatedMatch[]): Simula
       wars.reduce((sum, round) => sum + round, 0),
       wars.length,
     ),
+    risingsPerMatch: ratio(risings.length, results.length),
+    risingHeldRate: ratio(risings.filter((rising) => rising.heldProvince).length, risings.length),
+    risingWonRate: ratio(risings.filter((rising) => rising.tookCapital).length, risings.length),
     seatAdvantage: seatWins.map((wins, index) => ratio(wins, seatFair[index]!)),
   };
 }
@@ -202,7 +254,7 @@ export function runOnlineWarSimulation(
 ): SimulationReport {
   const results = Array.from({ length: matches }, (_, offset) => {
     const seed = firstSeed + offset;
-    return simulateOnlineMatch(seed, simulationLineup(seed), options);
+    return simulateOnlineMatch(seed, simulationLineup(seed, options.styles), options);
   });
   return summarizeSimulations(results);
 }

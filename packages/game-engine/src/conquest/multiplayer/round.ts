@@ -1,8 +1,6 @@
 import { ASSASSINATION_CHANCE, ASSASSINATION_THRESHOLD } from '../constants.js';
-import { driftEconomy } from '../economy.js';
 import { isElectionTurn } from '../elections.js';
 import { stepRng } from '../support.js';
-import { drift, payOffice, wearOffice } from '../turn.js';
 import { planSeatAi } from './ai.js';
 import { withBotTurns } from './bots.js';
 import {
@@ -12,18 +10,12 @@ import {
   MATCH_HOLD_POINTS,
 } from './constants.js';
 import { holdMatchElections } from './elections.js';
+import { migrateConquestMatch } from './migrate.js';
+import { payAndWear, runMatchNation } from './nation.js';
 import { applySeatAction } from './plan.js';
+import { castMatchVotes, settleMatchGovernment } from './politics.js';
 import { resolveRoundPresidencies, runRoundNationalTurns, syncRoundPresidencies } from './presidency.js';
-import {
-  absorbView,
-  appendLog,
-  findSeat,
-  isSeatActive,
-  isSeatGone,
-  isSeatPlayed,
-  seatView,
-  updateSeat,
-} from './seats.js';
+import { appendLog, findSeat, isSeatActive, isSeatPlayed, updateSeat } from './seats.js';
 import { drawRoundEvents, resolveRoundEvents } from './events.js';
 import type {
   ConquestEventChoices,
@@ -32,6 +24,7 @@ import type {
   ConquestPlans,
   ConquestPresidentialDecisions,
   ConquestSeat,
+  ConquestVotes,
 } from './types.js';
 import {
   conqueredProvinces,
@@ -109,15 +102,6 @@ function trackIdle(match: ConquestMatch, plans: ConquestPlans): ConquestMatch {
   return appendLog({ ...match, seats }, ...entries);
 }
 
-/** Office pay and wear; seats run by the AI keep their points frozen. */
-function payAndWear(match: ConquestMatch): ConquestMatch {
-  return match.seats.reduce((next, seat) => {
-    if (isSeatGone(seat)) return next;
-    const paid = absorbView(next, seat.id, wearOffice(payOffice(seatView(next, seat.id))));
-    return seat.ai ? updateSeat(paid, seat.id, () => ({ score: seat.score })) : paid;
-  }, match);
-}
-
 /** War rooms count territory on election day: points for each province an army took. */
 function scoreHoldings(match: ConquestMatch): ConquestMatch {
   if (!match.war) return match;
@@ -130,17 +114,6 @@ function scoreHoldings(match: ConquestMatch): ConquestMatch {
           })),
     match,
   );
-}
-
-/**
- * Provinces and the shared economy drift once for everyone, seen from the president's seat when there
- * is one: prices follow the government that runs the country.
- */
-function driftWorld(match: ConquestMatch): ConquestMatch {
-  const seat = match.seats.find(({ presidency }) => presidency) ?? match.seats[0]!;
-  const after = driftEconomy(drift({ ...seatView(match, seat.id), log: [] }));
-  const shocks = after.log.flatMap((entry) => (entry.kind === 'economy' ? [entry] : []));
-  return appendLog(absorbView(match, seat.id, after), ...shocks);
 }
 
 /** Office holders with weak security risk an attack each round. */
@@ -168,29 +141,31 @@ export function finishMatchIfDone(match: ConquestMatch): ConquestMatch {
 }
 
 /**
- * Closes a round: bots submit theirs, then event and presidential answers (missing ones take the
- * default), plans in seeded order (missing plans pass), each president's national turn, office pay
- * and wear, provincial and economic drift, the countdown to war while the country falls apart, rebel and foreign forces
- * and coups while at war, elections every few turns,
- * attacks, the final count at the turn limit, national governments opening or closing, and the
- * next round's event and presidential cards.
+ * Closes a round: bots submit theirs, then votes, presidential and event answers (missing ones take
+ * the default), plans in seeded order (missing plans pass), the president's national turn, each seat's
+ * pay and wear, the country's round, the countdown to war while it falls apart, hostile forces and
+ * coups while at war, elections every few turns, attacks, the final count at the turn limit, national
+ * governments opening or closing, and the next round's event and presidential cards.
  */
 export function resolveConquestRound(
-  match: ConquestMatch,
+  stored: ConquestMatch,
   plans: ConquestPlans,
   choices: ConquestEventChoices = {},
   decisions: ConquestPresidentialDecisions = {},
+  votes: ConquestVotes = {},
 ): ConquestMatch {
-  if (match.isOver) return match;
-  const turns = withBotTurns(match, { plans, choices, decisions });
-  const answered = resolveRoundPresidencies(resolveRoundEvents(match, turns.choices), turns.decisions);
+  if (stored.isOver) return stored;
+  const match = migrateConquestMatch(stored);
+  const turns = withBotTurns(match, { plans, choices, decisions, votes });
+  const voted = castMatchVotes(match, turns.votes);
+  const answered = resolveRoundEvents(resolveRoundPresidencies(voted, turns.decisions), turns.choices);
   let next = playPlans(answered, roundPlans(answered, turns.plans));
-  next = driftWorld(payAndWear(runRoundNationalTurns(trackIdle(next, turns.plans))));
+  next = runMatchNation(payAndWear(runRoundNationalTurns(trackIdle(next, turns.plans))));
   next = runMatchCollapse(next);
   next = { ...settleWar(toppleLostCapitals(runMatchHostiles(next))), turn: next.turn + 1 };
   if (isElectionTurn(next)) next = scoreHoldings(holdMatchElections(next));
   const settled = finishMatchIfDone(settleWar(attackExposed(next)));
-  return drawRoundEvents(syncRoundPresidencies(settled));
+  return drawRoundEvents(settleMatchGovernment(syncRoundPresidencies(settled)));
 }
 
 /**
