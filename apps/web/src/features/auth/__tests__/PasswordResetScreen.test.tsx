@@ -3,6 +3,11 @@ import { MemoryRouter, useLocation } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 const resetPassword = vi.hoisted(() => vi.fn());
 vi.mock('../../../lib/auth.js', () => ({ authClient: { resetPassword } }));
+const apiSend = vi.hoisted(() => vi.fn());
+vi.mock('../../../lib/api.js', async (original) => ({
+  ...(await original<typeof import('../../../lib/api.js')>()),
+  apiSend,
+}));
 import PasswordResetScreen from '../PasswordResetScreen.js';
 
 beforeEach(() => {
@@ -22,18 +27,41 @@ function mount(url = '/reset-password?token=reset-token') {
     </MemoryRouter>,
   );
 }
-function fill(password = 'a-unique-password', confirmation = password) {
+function fill(password = 'a-unique-password', confirmation = password, submit = 'Actualizar contraseña') {
   fireEvent.change(screen.getByLabelText('Nueva contraseña'), { target: { value: password } });
   fireEvent.change(screen.getByLabelText('Confirmar contraseña'), { target: { value: confirmation } });
-  fireEvent.submit(screen.getByRole('button', { name: 'Actualizar contraseña' }).closest('form')!);
+  fireEvent.submit(screen.getByRole('button', { name: submit }).closest('form')!);
 }
 
 describe('password recovery boundary', () => {
-  it('rejects links without a reset token', () => {
+  it('offers the recovery code form when there is no reset token', () => {
     mount('/reset-password?error=INVALID_TOKEN');
-    expect(screen.getByRole('alert')).toHaveTextContent('El enlace no es válido');
-    expect(screen.queryByLabelText('Nueva contraseña')).toBeNull();
+    expect(screen.getByLabelText('Código de recuperación')).toBeInTheDocument();
     expect(resetPassword).not.toHaveBeenCalled();
+  });
+
+  it('changes the password with the email and recovery code', async () => {
+    apiSend.mockResolvedValue({ ok: true });
+    mount('/reset-password');
+    fireEvent.change(screen.getByLabelText('Mail'), { target: { value: 'rocio@example.test' } });
+    fireEvent.change(screen.getByLabelText('Código de recuperación'), { target: { value: 'REC-AAAA' } });
+    fill('a-unique-password', 'a-unique-password', 'Cambiar contraseña');
+    expect(await screen.findByRole('status')).toHaveTextContent('Contraseña actualizada');
+    expect(apiSend).toHaveBeenCalledWith('recover-password', {
+      email: 'rocio@example.test',
+      code: 'REC-AAAA',
+      password: 'a-unique-password',
+    });
+  });
+
+  it('shows the server reason when the recovery code is wrong', async () => {
+    const { ApiError } = await import('../../../lib/api.js');
+    apiSend.mockRejectedValue(new ApiError(400, 'Mail o código de recuperación incorrectos'));
+    mount('/reset-password');
+    fireEvent.change(screen.getByLabelText('Mail'), { target: { value: 'rocio@example.test' } });
+    fireEvent.change(screen.getByLabelText('Código de recuperación'), { target: { value: 'REC-AAAA' } });
+    fill('a-unique-password', 'a-unique-password', 'Cambiar contraseña');
+    expect(await screen.findByRole('alert')).toHaveTextContent('incorrectos');
   });
 
   it('removes the reset token from the URL so analytics never sees it', () => {

@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { authClient } from '../../lib/auth.js';
+import { RecoverWithCodeForm } from './RecoverWithCodeForm.js';
+import { MAX_PASSWORD, MIN_PASSWORD, passwordProblem } from './recovery.js';
 
 export default function PasswordResetScreen() {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -22,12 +24,9 @@ export default function PasswordResetScreen() {
   const submit = async (event: FormEvent) => {
     event.preventDefault();
     if (!token || saving) return;
-    if (password.length < 12 || password.length > 128) {
-      setError('Usá entre 12 y 128 caracteres.');
-      return;
-    }
-    if (password !== confirmation) {
-      setError('Las contraseñas no coinciden.');
+    const problem = passwordProblem(password, confirmation);
+    if (problem) {
+      setError(problem);
       return;
     }
     setSaving(true);
@@ -73,8 +72,8 @@ export default function PasswordResetScreen() {
             <input
               type="password"
               autoComplete="new-password"
-              minLength={12}
-              maxLength={128}
+              minLength={MIN_PASSWORD}
+              maxLength={MAX_PASSWORD}
               required
               value={password}
               onChange={(event) => setPassword(event.target.value)}
@@ -86,8 +85,8 @@ export default function PasswordResetScreen() {
             <input
               type="password"
               autoComplete="new-password"
-              minLength={12}
-              maxLength={128}
+              minLength={MIN_PASSWORD}
+              maxLength={MAX_PASSWORD}
               required
               value={confirmation}
               onChange={(event) => setConfirmation(event.target.value)}
@@ -103,9 +102,7 @@ export default function PasswordResetScreen() {
           </button>
         </form>
       ) : (
-        <p role="alert" className="mb-4 text-xl">
-          El enlace no es válido, ya se usó o venció. Pedí otro desde el inicio de sesión.
-        </p>
+        <RecoverWithCodeForm onDone={() => setSaved(true)} />
       )}
       <Link to="/login" className="mt-5 inline-block text-xl text-celeste-light">
         Volver a iniciar sesión

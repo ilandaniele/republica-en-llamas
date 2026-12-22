@@ -119,7 +119,13 @@ export default function LoginScreen() {
           </button>
         </form>
 
-        <div className="mt-4 flex justify-end">
+        <div className="mt-4 flex justify-between gap-4">
+          <button
+            onClick={() => navigate('/reset-password')}
+            className="font-mono text-xs text-smoke-400 underline hover:text-smoke-200"
+          >
+            ¿Olvidaste tu contraseña?
+          </button>
           <button
             onClick={() => navigate('/register', { state: routeState })}
             className="font-mono text-xs text-gold-400 underline hover:text-gold-300"

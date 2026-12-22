@@ -27,7 +27,7 @@ Salen de [funcionalidad-actual.md](funcionalidad-actual.md), sección 9.
 
 | Ítem | Estado |
 |---|---|
-| Recuperar contraseña: botón y envío de mail | ⏳ |
+| Recuperar contraseña con código de recuperación (sin mail, no hay dominio) | 🔄 PR en curso |
 | Selector de idioma (el inglés ya existe) | ⏳ |
 | "Turno X/50" cuando ninguna partida llega a 50 | ⏳ |
 | Finales de Malvinas y nuclear en cartas que nunca salen | ⏳ |

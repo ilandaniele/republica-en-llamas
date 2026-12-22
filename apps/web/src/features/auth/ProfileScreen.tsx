@@ -10,6 +10,7 @@ import { ProfileStats } from './profile/ProfileStats.js';
 import { RecentRunsList } from './profile/RecentRunsList.js';
 import { LogoutModal } from './profile/LogoutModal.js';
 import { RedeemCodeForm } from './profile/RedeemCodeForm.js';
+import { RecoveryCodePanel } from './profile/RecoveryCodePanel.js';
 import { ApiError, apiSend } from '../../lib/api.js';
 import { entitlementsQuery } from '../../hooks/useEntitlements.js';
 import { translateAuthError } from '../../lib/auth.js';
@@ -87,6 +88,7 @@ export default function ProfileScreen() {
         />
         <ProfileStats recentRuns={recentRuns} totalRuns={runsPage?.total ?? 0} personalBest={personalBest} />
         <RedeemCodeForm onRedeem={redeemCode} />
+        <RecoveryCodePanel userId={user.id} />
         <RecentRunsList runs={recentRuns} loading={loadingRuns} />
       </div>
       <LogoutModal

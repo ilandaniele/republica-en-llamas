@@ -18,6 +18,7 @@ import { conquestRooms, isConquestRoomPath } from './routes/conquestRooms.js';
 import { leaderboard } from './routes/leaderboard.js';
 import { createCheckout, stripeWebhook } from './routes/payments.js';
 import { redeemCode } from './routes/redeem.js';
+import { createRecoveryCode, getRecoveryCode, recoverPassword } from './routes/recovery.js';
 import { claimCode, claimForm, impultiendaWebhook, WEBHOOK_MAX_BYTES } from './routes/store.js';
 import { getEntitlements, getProfile, updateProfile, usernameAvailable } from './routes/profile.js';
 import { listRuns, startRun, submitRun } from './routes/runs.js';
@@ -27,6 +28,8 @@ interface Route {
   maxBytes?: number;
   ipLimited?: boolean;
   ipBucket?: string;
+  /** Requests per minute per IP; the default suits ordinary reads. */
+  ipLimit?: number;
 }
 
 const DEFAULT_MAX_BYTES = 4096;
@@ -36,6 +39,14 @@ const ROUTES: Record<string, Route> = {
   'POST /api/submit-run': { handler: submitRun, maxBytes: 262_144, ipLimited: true },
   'POST /api/create-checkout': { handler: createCheckout, ipLimited: true },
   'POST /api/redeem': { handler: redeemCode, ipLimited: true },
+  'GET /api/recovery-code': { handler: getRecoveryCode, ipLimited: true },
+  'POST /api/recovery-code': { handler: createRecoveryCode, ipLimited: true },
+  'POST /api/recover-password': {
+    handler: recoverPassword,
+    ipLimited: true,
+    ipBucket: 'recover-password',
+    ipLimit: 5,
+  },
   'POST /api/stripe-webhook': { handler: stripeWebhook, maxBytes: 262_144 },
   'POST /api/webhooks/impultienda': { handler: impultiendaWebhook, maxBytes: WEBHOOK_MAX_BYTES },
   'GET /api/store/claim': { handler: claimForm, ipLimited: true },
@@ -92,7 +103,8 @@ async function handleApi(request: Request, env: Env, url: URL): Promise<Response
       assertAllowedWriteOrigin(request, env);
       checkContentLength(request, route.maxBytes ?? DEFAULT_MAX_BYTES);
     }
-    if (route.ipLimited) await enforceIpRateLimit(env.DB, request, route.ipBucket ?? url.pathname);
+    if (route.ipLimited)
+      await enforceIpRateLimit(env.DB, request, route.ipBucket ?? url.pathname, route.ipLimit);
     return await route.handler({
       env,
       request,
