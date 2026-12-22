@@ -88,4 +88,11 @@ describe('signOut', () => {
     expect(state.decisions).toEqual([]);
     expect(state.userId).toBeNull();
   });
+
+  it('keeps the run when signing out fails', async () => {
+    client.signOut.mockResolvedValue({ data: null, error: { message: 'Too many requests' } });
+    useGameStore.setState({ runTicketId: 'ticket-1', userId: 'u1' });
+    await signOut();
+    expect(useGameStore.getState()).toMatchObject({ runTicketId: 'ticket-1', userId: 'u1' });
+  });
 });

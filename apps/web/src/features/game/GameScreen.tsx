@@ -7,6 +7,8 @@ import CareerGameScreen from './career/CareerGameScreen.js';
 import { CareerJourney } from '../../components/career/CareerOverview.js';
 import type { GameState } from '@republica/game-engine';
 import { useGameStore } from '../../stores/gameStore.js';
+import { useClassicCloudStore } from '../../stores/classicCloud.js';
+import { ClassicSaveStatus } from '../../components/classic-cloud/ClassicSaveStatus.js';
 import { VariablesPanel } from './VariablesPanel.js';
 import { CrisisAlert } from './CrisisAlert.js';
 import { TensionMeter } from './TensionMeter.js';
@@ -92,10 +94,16 @@ function PresidentialGameScreen() {
   const [showDiary, setShowDiary] = useState(false);
   const [indicatorsOpen, toggleIndicators] = usePersistentToggle('indicators.panelOpen', false);
   const tutorialComplete = useGameStore((s) => s.tutorialComplete);
+  const hasSaveConflict = useClassicCloudStore((s) => s.conflict !== null);
   const [showMidGamePaywall, closeMidGamePaywall] = useMidGamePaywall(gameState?.turn);
-  const controlsPaused = [isAnimating, showTransition, showDiary, showMidGamePaywall, !tutorialComplete].some(
-    Boolean,
-  );
+  const controlsPaused = [
+    isAnimating,
+    showTransition,
+    showDiary,
+    showMidGamePaywall,
+    hasSaveConflict,
+    !tutorialComplete,
+  ].some(Boolean);
 
   const crisisTimeLeft = useCrisisCountdown({
     card: currentCard,
@@ -190,6 +198,7 @@ function PresidentialGameScreen() {
         )}
 
         <ActiveShocks shocks={gameState.activeShocks} />
+        <ClassicSaveStatus className="mt-4 text-center" />
       </div>
 
       <AnibalTicker isCrisis={hasCrisis} />

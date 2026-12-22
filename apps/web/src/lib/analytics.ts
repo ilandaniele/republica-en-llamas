@@ -76,7 +76,8 @@ export function trackPurchaseStarted(p: { entitlement: string; price: number }) 
   capture('purchase_started', p);
 }
 
-export function trackPurchaseCompleted(p: { entitlement: string; price: number; platform: string }) {
+// Purchases are delivered as codes, so a redeemed one is the only completed purchase the game sees.
+export function trackPurchaseCompleted(p: { entitlement: string; platform: 'code' }) {
   capture('purchase_completed', p);
 }
 

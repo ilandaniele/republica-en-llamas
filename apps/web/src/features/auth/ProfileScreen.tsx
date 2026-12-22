@@ -13,6 +13,7 @@ import { LogoutModal } from './profile/LogoutModal.js';
 import { RedeemCodeForm } from './profile/RedeemCodeForm.js';
 import { DeleteAccountPanel } from './profile/DeleteAccountPanel.js';
 import { RecoveryCodePanel } from './profile/RecoveryCodePanel.js';
+import { trackPurchaseCompleted } from '../../lib/analytics.js';
 import { ApiError, apiSend } from '../../lib/api.js';
 import { entitlementsQuery } from '../../hooks/useEntitlements.js';
 import { translateAuthError } from '../../lib/auth.js';
@@ -65,7 +66,8 @@ export default function ProfileScreen() {
 
   const redeemCode = async (code: string) => {
     try {
-      await apiSend('redeem', { code });
+      const { entitlement } = await apiSend<{ entitlement: string }>('redeem', { code });
+      trackPurchaseCompleted({ entitlement, platform: 'code' });
     } catch (error) {
       const key = error instanceof ApiError ? REDEEM_ERROR_KEYS[error.status] : undefined;
       return t(key ?? 'redeem.error.failed');
