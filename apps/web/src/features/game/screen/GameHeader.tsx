@@ -4,9 +4,9 @@ import { useTranslation } from 'react-i18next';
 import type { GameState } from '@republica/game-engine';
 import { PixelPortrait } from '../../../components/illustrations/PixelPortrait.js';
 import type { PortraitId, PortraitMood } from '../../../components/illustrations/PixelPortrait.js';
-import { UserMenu } from '../../../components/UserMenu.js';
 import { StatStrip } from './StatStrip.js';
 import { formatNumber } from '../../../lib/locale.js';
+import './gameHud.css';
 
 interface GameHeaderProps {
   gameState: GameState;
@@ -51,64 +51,49 @@ export function GameHeader({
   const navigate = useNavigate();
 
   return (
-    <m.header
-      initial={{ y: -20, opacity: 0 }}
-      animate={{ y: 0, opacity: 1 }}
-      className="mb-4 border-4 border-[#111] bg-[#111]/80 p-3"
-    >
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-3">
-          <div className="pixel-border h-12 w-12 overflow-hidden">
-            <PixelPortrait id={presidentId as PortraitId} mood={presidentMood} px={48} />
-          </div>
-          <div>
-            <h1 className="font-serif text-sm font-bold uppercase leading-relaxed text-gold-400 sm:text-[11px]">
-              República en Llamas
-            </h1>
-            <span className="bg-navy-800 px-2 py-0.5 font-mono text-sm text-smoke-400">
-              {t(`difficulty.${gameState.difficulty}.label`)}
-            </span>
-          </div>
+    <m.header initial={{ y: -20, opacity: 0 }} animate={{ y: 0, opacity: 1 }} className="game-hud mb-4">
+      <div className="game-hud-row">
+        <div className="game-hud-portrait">
+          <PixelPortrait id={presidentId as PortraitId} mood={presidentMood} px={48} />
         </div>
-        <div className="flex flex-wrap items-center gap-4">
-          <UserMenu />
-          {/* Diary button */}
-          <button
-            onClick={onOpenDiary}
-            className="flex items-center gap-1 rounded border border-navy-600 bg-navy-800 px-3 py-2 font-mono text-sm text-smoke-400 hover:bg-navy-700"
-            title={t('diary.title')}
-          >
-            {t('diary.open')}
-          </button>
-          {crisisTimeLeft !== null && (
-            <CrisisTimer timeLeft={crisisTimeLeft} label={isCrisisExpress ? 'Crisis Express' : 'Crisis'} />
-          )}
-          <div className="text-right">
-            <p className="font-mono text-sm text-smoke-500">{t('game.turn')}</p>
-            <p className="font-mono font-bold text-gold-400">
+        <dl className="game-hud-facts">
+          <div>
+            <dt>{t('game.turn')}</dt>
+            <dd>
               {gameState.turn}/{isCrisisExpress ? 15 : 50}
-            </p>
+            </dd>
           </div>
           {gameState.currentMonth != null && gameState.currentYear != null && (
-            <div className="text-right">
-              <p className="font-mono text-sm text-smoke-500">{t(`month.${gameState.currentMonth}`)}</p>
-              <p className="font-mono font-bold text-celeste">{gameState.currentYear}</p>
+            <div>
+              <dt>{t(`month.${gameState.currentMonth}`)}</dt>
+              <dd>{gameState.currentYear}</dd>
             </div>
           )}
-          <div className="text-right">
-            <p className="font-mono text-sm text-smoke-500">{t('game.score')}</p>
-            <p className="font-mono font-bold text-gold-400">{formatNumber(gameState.score)}</p>
+          <div>
+            <dt>{t('game.score')}</dt>
+            <dd>{formatNumber(gameState.score)}</dd>
           </div>
-          <button
-            onClick={() => navigate('/')}
-            className="min-h-[44px] min-w-[44px] font-mono text-xs text-smoke-400 hover:text-smoke-200"
-          >
-            <span aria-hidden="true">← </span>
+          <div className="game-hud-difficulty">
+            <dt>{t('difficulty.label')}</dt>
+            <dd>{t(`difficulty.${gameState.difficulty}.label`)}</dd>
+          </div>
+        </dl>
+        {crisisTimeLeft !== null && (
+          <CrisisTimer timeLeft={crisisTimeLeft} label={isCrisisExpress ? 'Crisis Express' : 'Crisis'} />
+        )}
+        <div className="game-hud-actions">
+          <button type="button" onClick={onOpenDiary} title={t('diary.title')}>
+            {t('diary.open')}
+          </button>
+          <button type="button" onClick={() => navigate('/')}>
             {t('game.exit')}
           </button>
         </div>
       </div>
-      <StatStrip gameState={gameState} />
+      <h1 className="sr-only">República en Llamas</h1>
+      <div className="mt-3 max-lg:hidden">
+        <StatStrip gameState={gameState} />
+      </div>
     </m.header>
   );
 }
