@@ -597,12 +597,12 @@ En el código siguen existiendo productos sueltos (Pack Presidentes, Pack Oposic
 ### 7.5 Idiomas
 
 - Existen **castellano** e **inglés** (`packages/game-engine/src/i18n/`), con un **selector ES/EN** en el inicio, el perfil y los términos. El juego recuerda la elección.
-- **En inglés se ven bien** todas las cartas, la Conquista completa, la cuenta, la tienda, el ranking y los términos.
-- **El modo clásico está traducido a medias.** Siguen en castellano: la elección de presidente, el tutorial, Aníbal, parte de los paneles y del Congreso, la pantalla de crisis, el final con la tapa del diario, el historial, la pantalla de error y la página de privacidad.
+- **Todo el juego se ve en inglés:** el modo clásico de punta a punta, la Conquista, la cuenta, la tienda, el ranking, los términos y la privacidad.
+- **Quedan en castellano a propósito** los nombres propios y palabras como cepo, corralito o Rodrigazo, con una aclaración corta donde hace falta. Las partidas viejas se muestran en el idioma elegido.
 
 ### 7.6 Términos y privacidad
 
-- Hay una página de **términos** (`/terminos`) en los dos idiomas y una de **privacidad** (`/privacidad.html`), solo en castellano. Las dos están enlazadas al pie del inicio, el perfil y las pantallas de cuenta.
+- Hay una página de **términos** (`/terminos`) en los dos idiomas y una de **privacidad** (`/privacidad.html`, y `/privacy.html` en inglés). Las dos están enlazadas al pie del inicio, el perfil y las pantallas de cuenta.
 
 ### 7.7 Seguridad (resumen)
 
@@ -656,7 +656,6 @@ Lo de esta lista se verificó en el código, salvo donde se aclara otra cosa.
 **Cuenta, tienda e idiomas**
 - No hay recuperación de contraseña por mail: solo con el código generado antes.
 - No hay botón para borrar la cuenta: la página de privacidad pide escribir al email de soporte.
-- El modo clásico está en inglés solo en parte (ver 7.5).
 - No se registran las compras completadas en las analíticas.
 
 **Plataformas**

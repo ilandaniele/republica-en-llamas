@@ -28,7 +28,7 @@ Salen de [funcionalidad-actual.md](funcionalidad-actual.md), sección 9.
 | Ítem | Estado |
 |---|---|
 | Recuperar contraseña con código de recuperación (sin mail, no hay dominio) | ✅ PR #177 |
-| Selector de idioma (faltan traducir biografías, modo clásico, historial y privacidad) | ✅ PR #184 |
+| Selector de idioma y juego completo en inglés | ✅ PRs #184 y #197 |
 | "Turno X/50" cuando ninguna partida llega a 50 | ✅ PR #179 |
 | Finales de Malvinas y nuclear, y otras seis cartas que nunca salían | ✅ PRs #179 y #183 |
 | Historial con títulos de cartas en vez de identificadores | ✅ PR #179 |
