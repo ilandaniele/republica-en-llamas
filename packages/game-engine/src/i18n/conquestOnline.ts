@@ -156,6 +156,8 @@ export const CONQUEST_ONLINE_ES: Record<string, string> = {
   'conquest.online.scenario': 'Época de inicio',
   'conquest.online.scenarioHint':
     'Se arranca como civil. Ganar la presidencia trae las cartas presidenciales clásicas.',
+  'conquest.online.scenarioHintGoverned':
+    '{{player}} arranca en la presidencia y responde las cartas presidenciales clásicas. El resto arranca como civil y se la puede ganar.',
   'conquest.online.president': 'Quién juega de {{name}}',
   'conquest.online.presidentNobody': 'Nadie: arrancan todos como civiles',
   'conquest.online.presidentHint':
@@ -369,6 +371,8 @@ export const CONQUEST_ONLINE_EN: Record<string, string> = {
   'conquest.online.scenario': 'Starting era',
   'conquest.online.scenarioHint':
     'You start as a civilian. Winning the presidency brings the classic presidential cards.',
+  'conquest.online.scenarioHintGoverned':
+    '{{player}} starts in office and answers the classic presidential cards. Everyone else starts as a civilian and can win it from them.',
   'conquest.online.president': 'Who plays {{name}}',
   'conquest.online.presidentNobody': 'Nobody: everyone starts as a civilian',
   'conquest.online.presidentHint':

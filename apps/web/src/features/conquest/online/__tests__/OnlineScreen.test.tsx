@@ -527,6 +527,10 @@ describe('online scenarios and presidency', () => {
     reply(lobbyView({ scenarioId: 'malvinas_1982', president: 's2' }));
     await act(async () => fireEvent.change(picker, { target: { value: 's2' } }));
     expect(JSON.parse(fetchMock.mock.lastCall![1].body)).toEqual({ president: 's2' });
+    expect(screen.queryByText(/Se arranca como civil/)).toBeNull();
+    expect(
+      screen.getByText(/^Beto arranca en la presidencia .* El resto arranca como civil/),
+    ).toBeInTheDocument();
   });
 
   it('fixes the party and home of whoever starts in office', () => {
