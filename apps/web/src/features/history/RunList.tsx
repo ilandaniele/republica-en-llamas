@@ -9,18 +9,20 @@ function RunDecisions({ events }: { events: readonly RunEventSummary[] }) {
   const { t } = useTranslation();
   const decisions = events.slice(0, SHOWN_DECISIONS).flatMap(({ turn_number, card_id, choice_index }) => {
     const card = CARD_REGISTRY.get(card_id);
-    return card ? [{ turn: turn_number, titleKey: card.titleKey, choice: choice_index }] : [];
+    const choice = card?.choices[choice_index];
+    return card && choice ? [{ turn: turn_number, titleKey: card.titleKey, choiceKey: choice.textKey }] : [];
   });
   return (
     <div className="history-decisions">
       <h3>{t('history.keyDecisions')}</h3>
       <ol>
-        {decisions.map(({ turn, titleKey, choice }) => (
+        {decisions.map(({ turn, titleKey, choiceKey }) => (
           <li key={turn}>
             <span>{t('game.turnNumber', { turn })}</span>
-            <span>
-              {t('history.choice', { event: t(titleKey), option: String.fromCharCode(65 + choice) })}
-            </span>
+            <div>
+              <strong>{t(choiceKey)}</strong>
+              <p>{t(titleKey)}</p>
+            </div>
           </li>
         ))}
       </ol>
