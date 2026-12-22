@@ -39,7 +39,6 @@ export const SHELL_ES: Record<string, string> = {
   'home.playAsGuest': 'Jugar como invitado',
   'home.daily': 'Desafío diario — misma partida para todos hoy',
   'home.continue': 'Continuar Partida — Turno {{turn}}',
-  'home.tryDebate': 'Probar debate presidencial',
 
   'offline.playtest': 'VERSIÓN DE PRUEBA · Milei, Massa y Kicillof gratis · Sin compras ni ranking',
   'offline.banner': 'Modo sin conexión — tu progreso se guarda localmente',
@@ -149,7 +148,6 @@ export const SHELL_EN: Record<string, string> = {
   'home.playAsGuest': 'Play as a guest',
   'home.daily': 'Daily challenge — the same run for everyone today',
   'home.continue': 'Continue Game — Turn {{turn}}',
-  'home.tryDebate': 'Try the presidential debate',
 
   'offline.playtest': 'TEST VERSION · Milei, Massa and Kicillof free · No purchases or leaderboard',
   'offline.banner': 'Offline mode — your progress is saved on this device',

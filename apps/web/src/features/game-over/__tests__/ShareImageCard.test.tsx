@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { initGame } from '@republica/game-engine';
+import { initGame, PRESIDENT_LABELS } from '@republica/game-engine';
 import { ShareImageCard } from '../ShareImageCard.js';
 
 describe('ShareImageCard', () => {
@@ -14,6 +14,16 @@ describe('ShareImageCard', () => {
     expect(screen.getByText('44')).toBeInTheDocument();
     expect(screen.getByText('71')).toBeInTheDocument();
     expect(screen.queryByText(/\d+\.\d+/)).not.toBeInTheDocument();
+  });
+
+  it.each([
+    ['izquierda', 'Myriam Bregman'],
+    ['federal', 'Juan Schiaretti'],
+    ['corporativo', 'Horacio Rodríguez Larreta'],
+    ...Object.entries(PRESIDENT_LABELS),
+  ])('names president %s', (presidentId, name) => {
+    render(<ShareImageCard gameState={initGame('normal', 42)} presidentId={presidentId} score={0} />);
+    expect(screen.getByText(name)).toBeInTheDocument();
   });
 
   it('points players to the host serving the game', () => {

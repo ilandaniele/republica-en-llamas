@@ -25,7 +25,6 @@ import { DailyCapBanner } from './DailyCapBanner.js';
 import { CareerSetup } from './CareerSetup.js';
 import { trackGameStarted } from '../../lib/analytics.js';
 import { usePrefetchLeaderboard } from '../../hooks/useLeaderboard.js';
-import { isPlaytestMode } from '../../lib/playtest.js';
 import { prefetchOnIntent } from '../../app/routes.js';
 
 gsap.registerPlugin(useGSAP);
@@ -443,15 +442,6 @@ export default function HomeScreen() {
               <DailyCapBanner />
 
               <div className="home-actions space-y-3">
-                {isPlaytestMode && (
-                  <button
-                    type="button"
-                    className="w-full border-2 border-celeste-dark bg-navy-800 p-3 text-celeste-light"
-                    onClick={() => navigate('/debate')}
-                  >
-                    {t('home.tryDebate')}
-                  </button>
-                )}
                 {user ? (
                   <m.button
                     whileHover={{ scale: 1.02 }}
@@ -475,6 +465,15 @@ export default function HomeScreen() {
                   className="w-full rounded-lg border-2 border-gold-500 bg-navy-800 px-8 py-3 font-serif font-bold text-gold-400 transition-colors hover:bg-navy-700"
                 >
                   {t('home.daily')}
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => navigate('/debate')}
+                  {...prefetchOnIntent('debatePractice')}
+                  className="w-full border-2 border-celeste-dark bg-navy-800 p-3 text-celeste-light"
+                >
+                  {t('debate.practice.open')}
                 </button>
 
                 {gameState && !gameState.isGameOver && (

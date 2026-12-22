@@ -1,3 +1,4 @@
+import { canonicalPresident, PRESIDENT_LABELS } from '@republica/game-engine';
 import type { GameOverReason, GameState } from '@republica/game-engine';
 
 export const HEADLINES: Record<GameOverReason, string> = {
@@ -10,7 +11,7 @@ export const HEADLINES: Record<GameOverReason, string> = {
   term_complete: '¡MANDATO CUMPLIDO! LA REPÚBLICA SOBREVIVE',
   deflation_spiral: 'ESPIRAL DEFLACIONARIA: LA ECONOMÍA SE CONGELA',
   nuclear_annihilation: 'ANIQUILACIÓN NUCLEAR — LA REPÚBLICA ES CENIZA',
-  military_defeat: 'DERROTA MILITAR — LAS MALVINAS SIGUEN SIENDO MALVINENSES',
+  military_defeat: 'DERROTA MILITAR: LAS MALVINAS SIGUEN BAJO CONTROL BRITÁNICO',
   assassinated: 'MAGNICIDIO: EL PRESIDENTE MUERE EN UN ATENTADO',
 };
 
@@ -28,7 +29,7 @@ export const SUB_HEADLINES: Record<GameOverReason, string> = {
   nuclear_annihilation:
     'Buenos Aires fue borrada del mapa. Tu decisión de ignorar el ultimatum nuclear costó millones de vidas.',
   military_defeat:
-    'La flota fue hundida. Los marines británicos ondean la Union Jack sobre Port Stanley. El sueño soberano tendrá que esperar.',
+    'La flota fue hundida y las tropas se rindieron en Puerto Argentino. El gobierno no sobrevivió a la derrota.',
   assassinated:
     'La custodia estaba desarmada y las alertas se ignoraron. El atentado terminó con el presidente y con el gobierno.',
 };
@@ -40,21 +41,9 @@ export const DIFFICULTY_LABELS: Record<string, string> = {
   crisis: 'Crisis',
 };
 
-const PRESIDENT_NAMES: Record<string, string> = {
-  kicillof: 'Axel Kicillof',
-  grabois: 'Juan Grabois',
-  nestor: 'Néstor Kirchner',
-  cristina: 'Cristina Fernández de Kirchner',
-  macri: 'Mauricio Macri',
-  del_cano: 'Nicolás del Caño',
-
-  ingeniero: 'Javier Milei',
-  populista: 'Sergio Massa',
-  tecnocrata: 'Patricia Bullrich',
-  izquierda: 'Myriam Bregman',
-  federal: 'Juan Schiaretti',
-  corporativo: 'Horacio Larreta',
-};
+export function presidentName(presidentId: string): string {
+  return PRESIDENT_LABELS[canonicalPresident(presidentId) ?? ''] ?? 'El Presidente';
+}
 
 const COLLAPSE_LABELS: Record<Exclude<GameOverReason, 'term_complete'>, string> = {
   hyperinflation: 'hiperinflación',
@@ -97,12 +86,11 @@ export function buildViralText(
   presidentId: string,
   anibalLine: string,
 ): string {
-  const presidentName = PRESIDENT_NAMES[presidentId] ?? 'El Presidente';
   return [
-    `Bajo el gobierno de ${presidentName}, Argentina sobrevivió ${gameState.turn} turnos ${describeEnding(reason)}.`,
+    `Bajo el gobierno de ${presidentName(presidentId)}, Argentina sobrevivió ${gameState.turn} turnos ${describeEnding(reason)}.`,
     `La inflación llegó al ${Math.round(gameState.economic.inflation)}%.`,
     anibalLine ? `El Gordo Aníbal lo resumió mejor: "${anibalLine}"` : '',
-    `\nPuntaje: ${gameState.score.toLocaleString()} | Dificultad: ${gameState.difficulty}`,
+    `\nPuntaje: ${gameState.score.toLocaleString()} | Dificultad: ${DIFFICULTY_LABELS[gameState.difficulty]}`,
     `\n¡Jugá República en Llamas!`,
   ]
     .filter(Boolean)

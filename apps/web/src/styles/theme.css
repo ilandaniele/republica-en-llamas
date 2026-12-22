@@ -586,3 +586,12 @@ html.reduce-motion *::after {
     font-family: 'VT323', monospace;
   }
 }
+
+/* iOS zooms the page into any field under 16px, so this beats the text-sm utilities. */
+@media (pointer: coarse) {
+  input,
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+}

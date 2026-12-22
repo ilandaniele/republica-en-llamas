@@ -1,22 +1,28 @@
 import { useRef, useState } from 'react';
-import { Link, Navigate, useSearchParams } from 'react-router';
+import { Link, useSearchParams } from 'react-router';
+import { useTranslation } from 'react-i18next';
 import {
+  canPlayPresident,
   drawNextCard,
   calculateScore,
+  DEBATE_START_TURN,
   endTurn,
   initGame,
   PRESIDENT_IDS,
   PRESIDENT_LABELS,
+  PRESIDENTIAL_ELECTION_TURN,
   resolveTurn,
   type GameState,
 } from '@republica/game-engine';
-import { isPlaytestMode } from '../../../lib/playtest.js';
+import { useEntitlements } from '../../../hooks/useEntitlements.js';
 import { DebateCard } from './DebateCard.js';
 import { DebateSummary } from './DebateSummary.js';
 import { ElectionCard } from './ElectionCard.js';
 
-function practiceState(id: string, turn = 37): GameState {
-  const state = initGame('normal', 42, 'es', undefined, id);
+const FIRST_SEED = 42;
+
+function practiceState(id: string, turn: number, seed = FIRST_SEED): GameState {
+  const state = initGame('normal', seed, 'es', undefined, id);
   const practice = {
     ...state,
     turn,
@@ -34,18 +40,20 @@ function practiceState(id: string, turn = 37): GameState {
 }
 
 export default function DebatePracticeScreen() {
+  const { t } = useTranslation();
+  const { entitlements } = useEntitlements();
   const [searchParams, setSearchParams] = useSearchParams();
-  const electionOnly = searchParams.get('view') === 'elecciones';
+  const startTurn =
+    searchParams.get('view') === 'elecciones' ? PRESIDENTIAL_ELECTION_TURN : DEBATE_START_TURN;
   const [candidate, setCandidate] = useState('milei');
-  const [state, setState] = useState(() => practiceState('milei', electionOnly ? 40 : 37));
+  const [state, setState] = useState(() => practiceState('milei', startTurn));
   const [selected, setSelected] = useState<number | null>(null);
   const [showResult, setShowResult] = useState(false);
   const committed = useRef(false);
-  if (!isPlaytestMode) return <Navigate to="/" replace />;
   const card = drawNextCard(state);
-  function reset(id: string) {
+  function reset(id: string, turn = startTurn) {
     setCandidate(id);
-    setState(practiceState(id, electionOnly ? 40 : 37));
+    setState(practiceState(id, turn, state.seed + 1));
     setSelected(null);
     setShowResult(false);
     committed.current = false;
@@ -62,20 +70,18 @@ export default function DebatePracticeScreen() {
   return (
     <div className="mx-auto max-w-4xl p-4">
       <Link to="/" className="text-celeste-light">
-        ← Volver al juego
+        {t('debate.practice.back')}
       </Link>
-      <h1 className="my-4 text-3xl text-gold-400">Prueba del debate presidencial</h1>
-      <p className="mb-4 text-lg">
-        Práctica local: tres cruces y escrutinio. No modifica tu partida ni envía puntajes.
-      </p>
+      <h1 className="my-4 text-3xl text-gold-400">{t('debate.practice.title')}</h1>
+      <p className="mb-4 text-lg">{t('debate.practice.intro')}</p>
       <label className="mb-4 block text-lg">
-        Personaje
+        {t('debate.practice.candidate')}
         <select
           className="ml-3 border-2 border-celeste-dark bg-navy-800 p-2"
           value={candidate}
           onChange={(event) => reset(event.target.value)}
         >
-          {PRESIDENT_IDS.map((id) => (
+          {PRESIDENT_IDS.filter((id) => canPlayPresident(id, entitlements)).map((id) => (
             <option key={id} value={id}>
               {PRESIDENT_LABELS[id]}
             </option>
@@ -83,21 +89,21 @@ export default function DebatePracticeScreen() {
         </select>
       </label>
       <p className="mb-4 text-xl">
-        Popularidad: {state.political.popularity.toFixed(1)} · Puntaje: {state.score}
+        {t('debate.practice.status', {
+          popularity: state.political.popularity.toFixed(1),
+          score: state.score,
+        })}
       </p>
-      {state.turn < 40 && (
+      {state.turn < PRESIDENTIAL_ELECTION_TURN && (
         <button
           type="button"
           className="election-skip"
           onClick={() => {
-            setState(practiceState(candidate, 40));
             setSearchParams({ view: 'elecciones' });
-            setSelected(null);
-            setShowResult(false);
-            committed.current = false;
+            reset(candidate, PRESIDENTIAL_ELECTION_TURN);
           }}
         >
-          Probar solo el escrutinio
+          {t('debate.practice.tallyOnly')}
         </button>
       )}
       {showResult ? (
@@ -105,9 +111,7 @@ export default function DebatePracticeScreen() {
           {state.debate && <DebateSummary debate={state.debate} />}
           {state.isGameOver || state.lameDuckMode ? (
             <p className="mb-4 text-2xl">
-              {state.lameDuckMode
-                ? 'Derrota electoral: comienza la transición.'
-                : 'Victoria electoral: nuevo mandato.'}
+              {t(state.lameDuckMode ? 'debate.practice.lost' : 'debate.practice.won')}
             </p>
           ) : (
             <button
@@ -118,7 +122,11 @@ export default function DebatePracticeScreen() {
                 committed.current = false;
               }}
             >
-              {state.turn === 40 ? 'Ir a las elecciones' : 'Siguiente cruce'}
+              {t(
+                state.turn === PRESIDENTIAL_ELECTION_TURN
+                  ? 'debate.practice.toElection'
+                  : 'debate.practice.next',
+              )}
             </button>
           )}
           <button
@@ -126,7 +134,7 @@ export default function DebatePracticeScreen() {
             className="mt-4 min-h-11 border-2 border-celeste p-3"
             onClick={() => reset(candidate)}
           >
-            Reiniciar práctica
+            {t('debate.practice.restart')}
           </button>
         </>
       ) : card.id === 'pol_election_result' ? (

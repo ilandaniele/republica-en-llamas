@@ -1,5 +1,6 @@
 import React, { forwardRef } from 'react';
 import type { GameOverReason, GameState } from '@republica/game-engine';
+import { presidentName } from './gameOverCopy.js';
 
 interface Props {
   gameState: GameState;
@@ -21,23 +22,9 @@ const HEADLINES: Record<GameOverReason, string> = {
   assassinated: 'MAGNICIDIO',
 };
 
-const PRESIDENT_LABELS: Record<string, string> = {
-  kicillof: 'Axel Kicillof',
-  grabois: 'Juan Grabois',
-  nestor: 'Néstor Kirchner',
-  cristina: 'Cristina Fernández de Kirchner',
-  macri: 'Mauricio Macri',
-  del_cano: 'Nicolás del Caño',
-
-  ingeniero: 'J. Milei — La Motosierra',
-  populista: 'S. Massa — El Candidato',
-  tecnocrata: 'P. Bullrich — La Mano Dura',
-};
-
 export const ShareImageCard = forwardRef<HTMLDivElement, Props>(({ gameState, presidentId, score }, ref) => {
   const reason = gameState.gameOverReason ?? 'term_complete';
   const headline = HEADLINES[reason];
-  const presidentLabel = PRESIDENT_LABELS[presidentId] ?? presidentId;
   const isWin = reason === 'term_complete';
   const date = new Date().toLocaleDateString('es-AR', {
     weekday: 'long',
@@ -134,7 +121,8 @@ export const ShareImageCard = forwardRef<HTMLDivElement, Props>(({ gameState, pr
               fontFamily: 'var(--font-readable)',
             }}
           >
-            Bajo el mandato de <strong>{presidentLabel}</strong>, Argentina llegó al turno {gameState.turn}{' '}
+            Bajo el mandato de <strong>{presidentName(presidentId)}</strong>, Argentina llegó al turno{' '}
+            {gameState.turn}{' '}
             {isWin ? 'completando el período con éxito.' : 'antes de un colapso sin precedentes.'}
           </p>
 

@@ -5,9 +5,11 @@ import DebatePracticeScreen from '../DebatePracticeScreen.js';
 import { initI18n } from '../../../../lib/i18n.js';
 import { useGameStore } from '../../../../stores/gameStore.js';
 
-vi.mock('../../../../lib/playtest.js', () => ({ isPlaytestMode: true }));
+const access = vi.hoisted(() => ({ entitlements: [] as string[] }));
+vi.mock('../../../../hooks/useEntitlements.js', () => ({ useEntitlements: () => access }));
 beforeEach(async () => {
   localStorage.setItem('language', 'es');
+  access.entitlements = ['presidents_pack'];
   await initI18n();
 });
 afterEach(cleanup);
@@ -28,6 +30,19 @@ describe('isolated local debate practice', () => {
     expect(screen.getByText('Axel Kicillof · Vos')).toBeTruthy();
     expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '100');
     expect(useGameStore.getState().gameState).toBe(original);
+  });
+  it('offers only the presidents the player can use', () => {
+    access.entitlements = [];
+    render(
+      <MemoryRouter>
+        <DebatePracticeScreen />
+      </MemoryRouter>,
+    );
+    expect(screen.getAllByRole('option').map((option) => option.textContent)).toEqual([
+      'Javier Milei',
+      'Sergio Massa',
+      'Axel Kicillof',
+    ]);
   });
   it.each([
     [/Defender mi gestión/, 'Victoria electoral: nuevo mandato.'],

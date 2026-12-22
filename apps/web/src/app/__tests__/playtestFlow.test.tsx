@@ -164,10 +164,10 @@ describe('local playable review', { timeout: 30000 }, () => {
     const apiFetch = vi.spyOn(globalThis, 'fetch');
     const stateBefore = useGameStore.getState().gameState;
     mountGame();
-    fireEvent.click(await screen.findByRole('button', { name: 'Probar debate presidencial' }));
-    expect(await screen.findByRole('heading', { name: 'Prueba del debate presidencial' })).toBeTruthy();
+    fireEvent.click(await screen.findByRole('button', { name: 'Practicar el debate presidencial' }));
+    expect(await screen.findByRole('heading', { name: 'Práctica del debate presidencial' })).toBeTruthy();
     expect(await screen.findByText('Cruce 1 de 3')).toBeTruthy();
-    fireEvent.change(screen.getByRole('combobox'), { target: { value: 'macri' } });
+    fireEvent.change(screen.getByRole('combobox'), { target: { value: 'kicillof' } });
     fireEvent.click(screen.getByRole('button', { name: /Defender mi gestión/ }));
     fireEvent.click(screen.getByRole('button', { name: 'Responder en el debate' }));
     expect(useGameStore.getState().gameState).toBe(stateBefore);
