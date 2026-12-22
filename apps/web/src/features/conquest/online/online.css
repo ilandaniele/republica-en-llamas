@@ -282,5 +282,12 @@
 }
 
 .conquest-event .online-timer {
-  justify-self: start;
+  margin: 14px 20px 0;
+  border-color: #111;
+  color: #111;
+}
+
+.conquest-event .online-timer[data-urgent='true'] {
+  border-color: #8b0000;
+  color: #8b0000;
 }

@@ -44,13 +44,13 @@ function UsernameEditor({
 
   return (
     <>
-      <div className="flex items-center gap-2">
+      <div className="flex flex-wrap items-center gap-2">
         <input
           type="text"
           aria-label={t('auth.username')}
           value={newUsername}
           onChange={(e) => setNewUsername(e.target.value)}
-          className="rounded border border-navy-500 bg-navy-900 px-3 py-1 font-mono text-sm text-smoke-100 focus:border-gold-500 focus:outline-none"
+          className="min-w-0 rounded border border-navy-500 bg-navy-900 px-3 py-1 font-mono text-sm text-smoke-100 focus:border-gold-500 focus:outline-none"
           // eslint-disable-next-line jsx-a11y/no-autofocus -- inline edit opened by explicit user click
           autoFocus
         />
@@ -82,14 +82,14 @@ export function ProfileHeader({
   const [editingUsername, setEditingUsername] = useState(false);
 
   return (
-    <div className="pixel-border mb-6 flex items-center gap-6 bg-navy-800 p-6">
+    <div className="pixel-border mb-6 flex flex-wrap items-center gap-x-6 gap-y-4 bg-navy-800 p-6">
       <div
         className="pixel-border flex h-14 w-14 shrink-0 items-center justify-center text-xl font-bold text-white"
         style={{ backgroundColor: generateAvatarColor(displayName) }}
       >
         {displayName.slice(0, 2).toUpperCase()}
       </div>
-      <div className="flex-1">
+      <div className="min-w-0 flex-1 basis-40">
         {editingUsername ? (
           <UsernameEditor
             initialUsername={initialUsername}
@@ -98,7 +98,7 @@ export function ProfileHeader({
           />
         ) : (
           <div className="flex items-center gap-2">
-            <h2 className="font-serif text-xl font-bold text-smoke-100">{displayName}</h2>
+            <h2 className="min-w-0 break-words font-serif text-xl font-bold text-smoke-100">{displayName}</h2>
             <button
               onClick={() => setEditingUsername(true)}
               aria-label={t('profile.editUsername')}
@@ -108,11 +108,11 @@ export function ProfileHeader({
             </button>
           </div>
         )}
-        <p className="mt-1 font-mono text-xs text-smoke-500">{email}</p>
+        <p className="mt-1 break-all font-mono text-xs text-smoke-500">{email}</p>
       </div>
       <button
         onClick={onLogoutClick}
-        className="shrink-0 rounded border border-navy-500 bg-navy-700 px-4 py-2 font-mono text-xs text-smoke-400 transition-colors hover:bg-navy-600"
+        className="min-h-[44px] shrink-0 rounded border border-navy-500 bg-navy-700 px-4 py-2 font-mono text-xs text-smoke-400 transition-colors hover:bg-navy-600"
       >
         {t('auth.logout')}
       </button>

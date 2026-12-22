@@ -2,11 +2,15 @@ import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { canChooseEventOption, getConquestCard } from '@republica/game-engine';
 import type { ConquestState } from '@republica/game-engine';
+import { EventIllustration } from '../../components/illustrations/EventIllustration.js';
 import { Modal } from '../../components/Modal.js';
+import { cardScene } from './cardScenes.js';
 import { useConquestStore } from './conquestStore.js';
+import { IllustratedCard } from './IllustratedCard.js';
 import { cardPlaces, effectChips, errorText, eventChoiceLabel } from './labels.js';
 
 const EVENT_CHOICES = [0, 1] as const;
+const CHOICE_COLORS = ['choice-orange', 'choice-blue'] as const;
 type EventChoice = (typeof EVENT_CHOICES)[number];
 
 interface EventCardDialogProps {
@@ -20,7 +24,7 @@ interface EventCardDialogProps {
   footer?: ReactNode;
 }
 
-/** An event card: what happened, and two answers with their visible costs. */
+/** An illustrated event card: what happened, and two answers with their visible costs. */
 export function EventCardDialog({
   game,
   onChoose,
@@ -34,51 +38,56 @@ export function EventCardDialog({
   const card = getConquestCard(pending.cardId);
   const values = cardPlaces(t, pending.province);
   const key = `conquest.card.${pending.cardId}`;
+  const { scene, category } = cardScene(pending.cardId);
   return (
-    <div className="conquest-backdrop">
+    <div className="conquest-backdrop conquest-backdrop-scroll">
       <Modal
-        className="conquest-dialog conquest-event"
+        className="event-card conquest-event"
         aria-labelledby="conquest-event-title"
         aria-describedby="conquest-event-body"
         {...(onEscape && { onEscape })}
       >
         {header}
-        <h2 id="conquest-event-title" className="conquest-dialog-title">
-          {t(`${key}.title`, values)}
-        </h2>
-        <p id="conquest-event-body" className="conquest-event-body">
-          {t(`${key}.body`, values)}
-        </p>
-        {pending.outcome && (
-          <p className="conquest-event-outcome" data-outcome={pending.outcome} role="status">
-            {t(`conquest.event.${pending.outcome}`)}
+        <IllustratedCard
+          category={category}
+          titleId="conquest-event-title"
+          title={t(`${key}.title`, values)}
+          illustration={<EventIllustration eventCategory={category} scene={scene} />}
+        >
+          <p id="conquest-event-body" className="event-description">
+            {t(`${key}.body`, values)}
           </p>
-        )}
-        {!game.isOver && (
-          <fieldset className="conquest-event-choices">
-            <legend className="sr-only">{t('conquest.event.choose')}</legend>
-            {EVENT_CHOICES.map((choice) => {
-              const allowed = canChooseEventOption(game, choice);
-              return (
-                <button
-                  key={choice}
-                  type="button"
-                  className="conquest-choice"
-                  disabled={!allowed}
-                  aria-pressed={chosen === null ? undefined : chosen === choice}
-                  onClick={() => onChoose(choice)}
-                >
-                  <span className="conquest-choice-label">{eventChoiceLabel(t, game, choice)}</span>
-                  <span className="conquest-choice-effects">
-                    {effectChips(t, card.choices[choice]).join(' · ')}
-                    {!allowed && ` · ${errorText(t, 'needs_funds', game)}`}
-                  </span>
-                </button>
-              );
-            })}
-          </fieldset>
-        )}
-        {footer}
+          {pending.outcome && (
+            <p className="conquest-event-outcome" data-outcome={pending.outcome} role="status">
+              {t(`conquest.event.${pending.outcome}`)}
+            </p>
+          )}
+          {!game.isOver && (
+            <fieldset className="conquest-event-choices">
+              <legend className="sr-only">{t('conquest.event.choose')}</legend>
+              {EVENT_CHOICES.map((choice) => {
+                const allowed = canChooseEventOption(game, choice);
+                return (
+                  <button
+                    key={choice}
+                    type="button"
+                    className={`pixel-choice-card conquest-event-choice ${CHOICE_COLORS[choice]}`}
+                    disabled={!allowed}
+                    aria-pressed={chosen === null ? undefined : chosen === choice}
+                    onClick={() => onChoose(choice)}
+                  >
+                    <span className="choice-description">{eventChoiceLabel(t, game, choice)}</span>
+                    <span className="conquest-event-effects">
+                      {effectChips(t, card.choices[choice]).join(' · ')}
+                      {!allowed && ` · ${errorText(t, 'needs_funds', game)}`}
+                    </span>
+                  </button>
+                );
+              })}
+            </fieldset>
+          )}
+          {footer}
+        </IllustratedCard>
       </Modal>
     </div>
   );
