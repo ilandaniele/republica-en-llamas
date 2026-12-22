@@ -534,18 +534,21 @@ Está en `apps/web/src/features/conquest/map3d/` y usa three.js.
 - **Toda Sudamérica:** Argentina es el tablero y el resto del continente es paisaje, con relieve, fronteras, ríos y nombres de países y mares.
 - **Cámara:** se puede girar, acercar, alejar y mover sin perder el mapa. Al elegir una provincia, vuela hacia ella, salvo que el dispositivo pida reducir animaciones. La provincia de la carta del turno se marca con un haz de luz.
 - **Terreno:** relieve con dos imágenes tipo satélite, una de Argentina y otra del continente (`apps/web/public/textures/terrain-argentina.jpg` y `apps/web/public/textures/terrain.jpg`).
-- **Ciudades:** 23 capitales provinciales, otras 24 ciudades argentinas y 54 ciudades de países vecinos. Las capitales provinciales llevan la bandera del partido que gobierna.
+- **Ciudades:** 23 capitales provinciales, otras 24 ciudades argentinas y 54 ciudades de países vecinos. Cada una es una grilla de manzanas con calles, plaza e iglesia, sobre un suelo urbano (veredas, baldíos y jardines) que se funde con el campo. Las capitales provinciales tienen su casa de gobierno con la bandera del partido que gobierna; las ciudades chicas llevan tanque de agua y las grandes, estadio.
 - **Casas según la región:** chalets y estancias en la pampa, ranchos en el noroeste, casas sobre pilotes en el noreste y cabañas en la Patagonia, además de casas modernas, edificios y torres.
 - **Capital Federal:** el Obelisco, la Casa Rosada y el Congreso.
-- **Campo, energía y puertos:** 7 molinos, 7 aerogeneradores, 6 bombas de petróleo, 6 silos y 7 puertos sobre el Atlántico con su barco. Hasta 2.300 árboles.
+- **Campo, energía y puertos:** parcelas sembradas en la pampa, 7 molinos, 7 aerogeneradores, 6 bombas de petróleo, 6 silos, 5 viñedos, 2 represas y 7 puertos con barco y grúa. Hasta 2.300 árboles.
+- **Rutas:** unen las capitales por tierra, con camiones de granos y micros.
+- **Todo pisa el suelo:** vehículos, tropas, casas y columnas en marcha se apoyan en el terreno que se dibuja, se inclinan con la pendiente y tienen sombra al pie. Al elegir una provincia, suben con ella.
 - **El malestar se ve por escalones** alrededor de cada capital provincial: patrulleros desde 40, marcha desde 50, piquetes con gomas quemadas desde 60, y barricada con fuego y humo desde 65. Una provincia ocupada siempre muestra patrulleros y fuego.
 - **Tropas:** cada tipo tiene su figura (tanques y soldados, gendarmes, patrulleros y rebeldes) y una insignia con el número. Se pueden tocar para elegirlas.
-- **Movimientos y batallas:** arcos con columnas en marcha, polvo, fogonazos y espadas cruzadas.
-- **Nombres:** cuando no entran todos, se muestran primero los más importantes. De lejos, los modelos se cambian por versiones simples para que el mapa ande liviano.
+- **Movimientos y batallas:** flechas sobre el terreno con columnas en marcha, polvo, fogonazos y espadas cruzadas.
+- **Nombres:** cuando no entran todos, se muestran primero los más importantes. Cada modelo tiene tres niveles: forma simple de lejos, versión liviana a media distancia y detalle completo de cerca.
 
 ### 6.4 Modelos 3D hechos en Blender
 
-- `art/blender/map_models.py` genera **31 modelos**: casas y edificios de cada región, árboles, barco, grúa, molinos, energía, los edificios históricos de la Capital, tropas, vehículos, barricada y manifestantes.
+- `art/blender/map_models.py` (con el paquete `art/blender/mapkit/`) genera **42 modelos**: manzanas de casas y edificios de cada región, casa de gobierno, iglesia, plaza, estadio, los edificios históricos de la Capital, campo, energía, puertos, árboles, tropas, vehículos, barricada y manifestantes. Pesan unos 2 MB en total.
+- `art/blender/model_sheet.py` arma una lámina con todos los modelos para revisarlos.
 - Los archivos ya generados viven en `apps/web/public/models/`.
 - Si no cargan, el juego usa formas simples dibujadas por código.
 

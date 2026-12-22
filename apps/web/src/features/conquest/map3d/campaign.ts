@@ -100,7 +100,7 @@ export function treeSpots(): Point[] {
 
 /** Main Atlantic ports (lon, lat): Buenos Aires, Mar del Plata, Bahía Blanca, Madryn, Comodoro, Gallegos, Ushuaia. */
 const PORTS: readonly Point[] = [
-  [-58.3, -34.6],
+  [-58.36, -34.42],
   [-57.55, -38.0],
   [-62.27, -38.72],
   [-65.03, -42.77],
