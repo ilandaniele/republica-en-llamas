@@ -17,15 +17,24 @@ gsap.registerPlugin(useGSAP);
 
 interface Props {
   eventCategory: string;
-  presidentId: string;
+  presidentId?: string;
   eventId?: string;
+  /** Shows this scene instead of choosing one from the event. */
+  scene?: string;
   gameState?: GameState | null | undefined;
   label?: string;
 }
 
-export function EventIllustration({ eventCategory, presidentId, eventId = '', gameState, label }: Props) {
-  const baseScene = selectScene(eventCategory, eventId, gameState);
-  const scene = selectPresidentScene(baseScene, eventId, presidentId);
+export function EventIllustration({
+  eventCategory,
+  presidentId = '',
+  eventId = '',
+  scene: fixedScene,
+  gameState,
+  label,
+}: Props) {
+  const baseScene = fixedScene ?? selectScene(eventCategory, eventId, gameState);
+  const scene = fixedScene ?? selectPresidentScene(baseScene, eventId, presidentId);
   const aiUrl = (imageManifest as Record<string, string>)[scene] ?? null;
   const Scene = SCENES[baseScene];
   const containerRef = useRef<HTMLDivElement>(null);

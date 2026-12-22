@@ -11,6 +11,7 @@ import { CharacterPortrait } from '../illustrations/characters/CharacterPortrait
 import { EventCharacterBadge } from '../illustrations/characters/EventCharacterBadge.js';
 import { EventIllustration } from '../illustrations/EventIllustration.js';
 import { CardParticles } from './CardParticles.js';
+import { CategoryBadge } from './CategoryBadge.js';
 import { PixelPortrait } from '../illustrations/PixelPortrait.js';
 import type { PortraitId } from '../illustrations/PixelPortrait.js';
 import { prefersReducedMotion } from '../../lib/reducedMotion.js';
@@ -32,27 +33,14 @@ interface Props {
   advice?: ReactNode;
 }
 
-interface CategoryStyle {
-  badge: string;
-}
-
-const CATEGORY_STYLES: Record<string, CategoryStyle> = {
-  political: { badge: 'bg-[#1a237e]' },
-  economic: { badge: 'bg-[#1b5e20]' },
-  social: { badge: 'bg-[#a33f00]' },
-  international: { badge: 'bg-[#5b2a86]' },
-  crisis: { badge: 'bg-[#8B0000]' },
-};
-
 const CHOICE_COLORS = ['choice-orange', 'choice-blue', 'choice-pink', 'choice-purple'];
 
 interface CardHeadingProps {
   card: EventCard;
   contextPrefix: string | null | undefined;
-  style: CategoryStyle;
 }
 
-function CardHeading({ card, contextPrefix, style }: CardHeadingProps) {
+function CardHeading({ card, contextPrefix }: CardHeadingProps) {
   const { t } = useTranslation();
   const isCrisis = card.category === 'crisis';
   return (
@@ -67,9 +55,7 @@ function CardHeading({ card, contextPrefix, style }: CardHeadingProps) {
           <span>{t('card.consequence')}</span>
         </div>
       )}
-      <span className={`mb-3 inline-block px-2 py-1 text-white ${style.badge}`}>
-        {t(`card.category.${card.category}`)}
-      </span>
+      <CategoryBadge category={card.category} />
       <h2 className={`event-title uppercase ${isCrisis ? 'text-[#8B0000]' : 'text-[#111]'}`}>
         {t(card.titleKey)}
       </h2>
@@ -89,7 +75,6 @@ export function EventCardComponent({
   advice,
 }: Props) {
   const { t } = useTranslation();
-  const style = CATEGORY_STYLES[card.category] ?? CATEGORY_STYLES['crisis']!;
   const isCrisis = card.category === 'crisis';
   const isEasy = gameState?.difficulty === 'easy';
   const isCharacterPanicked = isCrisis || (gameState?.political.socialStability ?? 50) < 25;
@@ -207,7 +192,7 @@ export function EventCardComponent({
       )}
 
       <CardParticles category={card.category} />
-      <CardHeading card={card} contextPrefix={contextPrefix} style={style} />
+      <CardHeading card={card} contextPrefix={contextPrefix} />
       {card.requiredParty && (
         <p className="border-b border-navy-600 bg-navy-800 px-4 py-2 font-mono text-xs text-gold-400">
           {t('card.agenda', { party: t(`party.${card.requiredParty}.label`) })}
