@@ -1,11 +1,12 @@
 import type { useTranslation } from 'react-i18next';
-import { RENOWN_REQUIRED, conquestProvinceName, nextOffice } from '@republica/game-engine';
+import { RENOWN_REQUIRED, conquestProvinceName, neighbourCountry, nextOffice } from '@republica/game-engine';
 import type {
   ConquestEventChoice,
   ConquestMatchError,
   ConquestOffice,
   ConquestPartyId,
   ConquestState,
+  NationalEffect,
 } from '@republica/game-engine';
 
 export type Translate = ReturnType<typeof useTranslation>['t'];
@@ -29,18 +30,28 @@ export function errorText(t: Translate, error: ConquestMatchError, game: Conques
   return t(`conquest.error.${error}`, { renown: target ? RENOWN_REQUIRED[target] : 0 });
 }
 
+/** Names an event card's texts may mention: its province and the country across the border. */
+export function cardPlaces(t: Translate, province: string) {
+  const country = neighbourCountry(province);
+  return { province: provinceName(province), country: country ? t(`conquest.country.${country}`) : '' };
+}
+
 /** The text of answer A or B on the pending event card. */
 export function eventChoiceLabel(t: Translate, game: ConquestState, choice: 0 | 1) {
   const pending = game.pendingEvent!;
-  return t(`conquest.card.${pending.cardId}.${choice === 0 ? 'a' : 'b'}`, {
-    province: provinceName(pending.province),
-  });
+  return t(`conquest.card.${pending.cardId}.${choice === 0 ? 'a' : 'b'}`, cardPlaces(t, pending.province));
 }
 
 const signed = (value: number) => (value > 0 ? `+${value}` : `${value}`);
 
-export function effectChips(t: Translate, choice: ConquestEventChoice): string[] {
-  return (Object.entries(choice) as [keyof ConquestEventChoice, number][])
+function chips(t: Translate, prefix: string, effect: ConquestEventChoice | NationalEffect): string[] {
+  return (Object.entries(effect) as [string, number][])
     .filter(([, value]) => value)
-    .map(([key, value]) => t(`conquest.effect.${key}`, { value: signed(value) }));
+    .map(([key, value]) => t(`${prefix}.${key}`, { value: signed(value) }));
 }
+
+export const effectChips = (t: Translate, choice: ConquestEventChoice) => chips(t, 'conquest.effect', choice);
+
+/** Effects on the whole country rather than on the player. */
+export const nationChips = (t: Translate, effect: NationalEffect) =>
+  chips(t, 'conquest.nation.effect', effect);

@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import type { ConquestLogEntry, ConquestState } from '@republica/game-engine';
-import { officeName, provinceName } from './labels.js';
+import { cardPlaces, officeName, provinceName } from './labels.js';
 import type { Translate } from './labels.js';
 
 const VISIBLE_ENTRIES = 6;
@@ -27,12 +27,27 @@ function describe(t: Translate, entry: ConquestLogEntry): string {
     case 'event':
       return t('conquest.log.event', {
         turn: entry.turn,
-        title: t(`conquest.card.${entry.cardId}.title`, { province: provinceName(entry.province) }),
+        title: t(`conquest.card.${entry.cardId}.title`, cardPlaces(t, entry.province)),
       });
     case 'ousted':
       return t('conquest.log.ousted', {
         turn: entry.turn,
         headline: t(`gameover.${entry.reason}.headline`),
+      });
+    case 'measure':
+    case 'bill':
+      return t(`conquest.log.${entry.kind}`, {
+        turn: entry.turn,
+        measure: t(`conquest.measure.${entry.measure}`),
+      });
+    case 'economy':
+      return t(`conquest.log.economy.${entry.shock}`, { turn: entry.turn });
+    case 'capital':
+      return t(`conquest.log.capital.${entry.move}`, { turn: entry.turn });
+    case 'protest':
+      return t(`conquest.log.protest.${entry.backfired ? 'backfired' : entry.method}`, {
+        turn: entry.turn,
+        province: provinceName(entry.province),
       });
     default:
       return t(`conquest.log.${entry.kind}`, { turn: entry.turn });

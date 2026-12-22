@@ -13,9 +13,11 @@ import { ProvincePanel } from './ProvincePanel.js';
 import { BackLink } from './BackLink.js';
 import { useConquestStore } from './conquestStore.js';
 import { ConquestMapView } from './map/ConquestMapView.js';
+import { EconomyStrip } from './national/EconomyStrip.js';
 import { PresidencyStrip } from './presidency/PresidencyStrip.js';
 import { PresidentialCardModal } from './presidency/PresidentialCardModal.js';
 import './conquest.css';
+import './national/national.css';
 
 function ConquestGame() {
   const { t } = useTranslation();
@@ -30,7 +32,8 @@ function ConquestGame() {
         <BackLink />
       </div>
       <ConquestHud game={game} />
-      {game.presidency && <PresidencyStrip game={game.presidency.game} />}
+      <EconomyStrip game={game} />
+      {game.presidency && <PresidencyStrip game={game.presidency.game} showInflation={false} />}
       <div className="conquest-layout">
         <div className="conquest-map-column">
           <ConquestMapView game={game} selected={selected} onSelect={select} />

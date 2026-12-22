@@ -6,10 +6,12 @@ import {
   canArmRebels,
   commandedProvinces,
   troopCommandLimit,
+  unrestLevel,
 } from '@republica/game-engine';
 import type { ConquestProvince, ConquestState } from '@republica/game-engine';
 import { ActionButton } from './ActionButton.js';
 import { MoveTroops } from './MoveTroops.js';
+import { ProtestActions } from './national/ProtestActions.js';
 import { partyName, provinceName } from './labels.js';
 import { partyColor } from './palette.js';
 
@@ -79,6 +81,7 @@ function ProvinceActions({ game, province }: { game: ConquestState; province: Co
   const { path, rank } = game.player;
   return (
     <div className="conquest-panel-actions">
+      <ProtestActions game={game} province={province} />
       <ActionButton game={game} action={{ type: 'militate', province: province.id }}>
         {t('conquest.action.militate')}
       </ActionButton>
@@ -140,6 +143,7 @@ export function ProvincePanel({
 }) {
   const { t } = useTranslation();
   const province = game.provinces[id]!;
+  const level = unrestLevel(province);
   return (
     <aside className="conquest-panel" aria-labelledby="conquest-panel-title">
       <header className="conquest-panel-header">
@@ -169,7 +173,11 @@ export function ProvincePanel({
         </button>
       </header>
       <SupportBars game={game} province={province} />
-      <Meter label={t('conquest.panel.unrest')} value={province.unrest} danger={province.unrest >= 60} />
+      <Meter
+        label={`${t('conquest.panel.unrest')} · ${t(`conquest.unrest.${level}`)}`}
+        value={province.unrest}
+        danger={level === 'riot' || level === 'revolt'}
+      />
       {game.warMode && (
         <dl className="conquest-facts">
           <div>

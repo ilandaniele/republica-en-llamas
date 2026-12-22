@@ -4,7 +4,7 @@ import { canChooseEventOption, getConquestCard } from '@republica/game-engine';
 import type { ConquestState } from '@republica/game-engine';
 import { Modal } from '../../components/Modal.js';
 import { useConquestStore } from './conquestStore.js';
-import { effectChips, errorText, eventChoiceLabel, provinceName } from './labels.js';
+import { cardPlaces, effectChips, errorText, eventChoiceLabel } from './labels.js';
 
 const EVENT_CHOICES = [0, 1] as const;
 type EventChoice = (typeof EVENT_CHOICES)[number];
@@ -32,7 +32,7 @@ export function EventCardDialog({
   const { t } = useTranslation();
   const pending = game.pendingEvent!;
   const card = getConquestCard(pending.cardId);
-  const values = { province: provinceName(pending.province) };
+  const values = cardPlaces(t, pending.province);
   const key = `conquest.card.${pending.cardId}`;
   return (
     <div className="conquest-backdrop">

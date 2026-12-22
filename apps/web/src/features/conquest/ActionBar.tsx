@@ -10,6 +10,7 @@ import {
 import type { AiPartyId, ConquestState } from '@republica/game-engine';
 import { ActionButton } from './ActionButton.js';
 import { PartyDialog } from './PartyDialog.js';
+import { MeasuresPanel } from './national/MeasuresPanel.js';
 import { PathPanel } from './PathPanel.js';
 import { useConquestStore } from './conquestStore.js';
 import { officeName, partyName } from './labels.js';
@@ -97,6 +98,7 @@ export function ActionBar({ game }: { game: ConquestState }) {
         <CivilWarAction game={game} />
         {game.player.party && game.player.allies.length < 2 && <AllianceAction game={game} />}
       </div>
+      <MeasuresPanel game={game} />
       <button
         type="button"
         className="conquest-button conquest-end-turn"
