@@ -89,6 +89,7 @@ function possibleMoves(game: ConquestState): ConquestMove[] {
     ...votes,
     { type: 'buy_ads' },
     { type: 'call_internal' },
+    { type: 'leave_party' },
     ...CONQUEST_TRADES.map((path) => ({ type: 'choose_path' as const, path })),
     ...ECONOMIC_MEASURE_IDS.map((measure) => ({ type: 'economic_measure' as const, measure })),
     { type: 'found_party', name: 'Frente Sur', color: '#14b8a6' },
@@ -187,6 +188,7 @@ describe('conquest replay', () => {
     for (const kind of [
       'found_party',
       'join_party',
+      'leave_party',
       'choose_path',
       'signature',
       'presidential_decision',

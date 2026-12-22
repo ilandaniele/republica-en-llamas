@@ -49,6 +49,7 @@ export type PoliticsLogEntry =
   | { turn: number; kind: 'interim'; party: ConquestPartyId; name: string }
   | { turn: number; kind: 'debate'; won: boolean }
   | { turn: number; kind: 'internal'; rival: string; won: boolean }
+  | { turn: number; kind: 'left_party'; party: ConquestPartyId; name: string | null }
   | { turn: number; kind: 'line'; line: PartyLine }
   | { turn: number; kind: 'pact_broken'; party: ConquestPartyId; reason: PactBreakReason }
   | { turn: number; kind: 'governor_race'; province: string; name: string; won: boolean };
@@ -59,6 +60,7 @@ export type PoliticsAction =
   | { type: 'buy_ads' }
   | { type: 'set_line'; line: PartyLine }
   | { type: 'call_internal' }
+  | { type: 'leave_party' }
   | { type: 'break_alliance'; party: AiPartyId }
   | { type: 'nominate_governor'; province: string };
 
@@ -72,6 +74,7 @@ export type PoliticsActionError =
   | 'needs_own_party'
   | 'not_leader'
   | 'already_leader'
+  | 'party_in_government'
   | 'bad_line'
   | 'line_cooldown'
   | 'no_pact'

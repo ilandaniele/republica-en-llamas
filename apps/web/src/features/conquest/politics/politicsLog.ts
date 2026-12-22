@@ -7,6 +7,7 @@ const POLITICS_KINDS: ReadonlySet<string> = new Set<PoliticsLogEntry['kind']>([
   'interim',
   'debate',
   'internal',
+  'left_party',
   'line',
   'pact_broken',
   'governor_race',
@@ -34,6 +35,8 @@ export function politicsLogText(t: Translate, entry: PoliticsLogEntry, game: Con
       return t(`conquest.log.debate${outcome(entry.won)}`, { turn });
     case 'internal':
       return t(`conquest.log.internal${outcome(entry.won)}`, { turn, rival: entry.rival });
+    case 'left_party':
+      return t('conquest.log.left_party', { turn, party: entry.name ?? partyName(t, entry.party, game) });
     case 'line':
       return t('conquest.log.line', { turn, line: t(`conquest.line.${entry.line}`).toLowerCase() });
     case 'pact_broken':

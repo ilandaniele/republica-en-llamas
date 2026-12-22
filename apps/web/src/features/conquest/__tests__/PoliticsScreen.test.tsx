@@ -163,6 +163,28 @@ describe('Conquest party management', () => {
     mount(game({ party: 'pj' }));
     expect(screen.queryByText('Manejar el partido')).not.toBeInTheDocument();
   });
+
+  it('asks before leaving a party and then offers another', () => {
+    mount(game({ party: 'pj', renown: 30 }));
+    fireEvent.click(screen.getByRole('button', { name: 'Dejar el partido' }));
+    expect(screen.getByText(/Perdés -10 renombre/)).toBeInTheDocument();
+    expect(current().player.party).toBe('pj');
+    fireEvent.click(screen.getByRole('button', { name: 'Dejar el partido' }));
+    expect(current().player).toMatchObject({ party: null, renown: 20 });
+    expect(screen.getByRole('button', { name: /Afiliarte/ })).toBeInTheDocument();
+    expect(screen.getByText(/^Turno 1: dejaste/)).toBeInTheDocument();
+  });
+
+  it('dissolves a founded party, emblem included', () => {
+    useEmblemStore.getState().setEmblem({ kind: 'builtin', id: 'sun' });
+    mount(founder());
+    fireEvent.click(screen.getByRole('button', { name: 'Dejar el partido' }));
+    expect(screen.getByText(/el partido se disuelve/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Dejar el partido' }));
+    expect(current().playerParty).toBeNull();
+    expect(useEmblemStore.getState().emblem).toBeNull();
+    expect(screen.getByText('Turno 1: dejaste Frente Serrano.')).toBeInTheDocument();
+  });
 });
 
 describe('Party emblem', () => {

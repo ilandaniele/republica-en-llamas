@@ -23,6 +23,7 @@ export function parsePoliticsMove(value: Record<string, unknown>): PoliticsActio
   switch (type) {
     case 'buy_ads':
     case 'call_internal':
+    case 'leave_party':
       return { type };
     case 'cast_vote': {
       const ballot = BALLOTS.find((option) => option === value.ballot);
