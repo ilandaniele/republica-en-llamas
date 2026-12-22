@@ -41,6 +41,14 @@ describe('requestRunTicket', () => {
     expect(apiSend).not.toHaveBeenCalled();
   });
 
+  it('never replaces an account with a guest session when the session check fails', async () => {
+    getSession.mockResolvedValue({ data: null, error: { status: 429 } });
+    apiSend.mockResolvedValue({ ticketId: 'ticket-1', seed: 42 });
+
+    expect(await requestRunTicket()).toEqual({ ticket: { id: 'ticket-1', seed: 42 }, error: null });
+    expect(anonymous).not.toHaveBeenCalled();
+  });
+
   it('returns the server-issued ticket for signed-in players', async () => {
     signedIn();
     apiSend.mockResolvedValue({ ticketId: 'ticket-1', seed: 42 });
