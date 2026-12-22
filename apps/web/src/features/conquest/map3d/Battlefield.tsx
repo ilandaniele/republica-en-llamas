@@ -1,10 +1,14 @@
 import { useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
-import { BoxGeometry, IcosahedronGeometry, MeshBasicMaterial, MeshStandardMaterial } from 'three';
+import { BoxGeometry, IcosahedronGeometry, MeshBasicMaterial, MeshStandardMaterial, Vector3 } from 'three';
 import type { Group, Mesh } from 'three';
 import { cityAnchor } from './campaign.js';
+import { groundAt } from './ground.js';
+import { Instances } from './Instances.js';
+import type { Standing } from './placement.js';
 import { useMapModels } from './models.js';
 import { useDisposable } from './resources.js';
+import { ZoomGroup } from './ZoomGroup.js';
 
 const DUST_PUFFS = 6;
 const DUST_RADIUS = 0.24;
@@ -13,6 +17,11 @@ const FLASH_SPEED = 7;
 const SWORDS_HEIGHT = 0.55;
 /** Battles are fought on the defender's side of the border, halfway to the attacker. */
 const FRONT = 0.5;
+const BATTLE_SCALE = 1.2;
+const TANKS: readonly Standing[] = [
+  { at: [0.1, -0.05], turn: 0.8, scale: 1 },
+  { at: [-0.1, 0.06], turn: 3.7, scale: 1 },
+];
 
 /** A recent battle: dust swirling over the field, gun flashes and crossed swords above it. */
 export function Battlefield({
@@ -29,7 +38,10 @@ export function Battlefield({
   const models = useMapModels();
   const dust = useRef<Group>(null);
   const flash = useRef<Mesh<IcosahedronGeometry, MeshBasicMaterial>>(null);
-  const base = useMemo(() => cityAnchor(to).lerp(cityAnchor(from), FRONT), [from, to]);
+  const base = useMemo(() => {
+    const { x, z } = cityAnchor(to).lerp(cityAnchor(from), FRONT);
+    return new Vector3(x, groundAt(x, z).y, z);
+  }, [from, to]);
   const puff = useDisposable(useMemo(() => new IcosahedronGeometry(0.11, 1), []));
   const blade = useDisposable(useMemo(() => new BoxGeometry(0.03, 0.34, 0.015), []));
   const dustMaterial = useDisposable(
@@ -63,7 +75,7 @@ export function Battlefield({
   });
 
   return (
-    <group position={base} raycast={() => null}>
+    <ZoomGroup position={base} base={BATTLE_SCALE} max={1}>
       <group ref={dust}>
         {Array.from({ length: DUST_PUFFS }, (_, index) => {
           const angle = (index / DUST_PUFFS) * Math.PI * 2;
@@ -83,16 +95,7 @@ export function Battlefield({
           );
         })}
       </group>
-      {models && (
-        <mesh
-          geometry={models.geometry.tank}
-          material={models.material}
-          position={[0.07, 0, -0.05]}
-          rotation={[0, 0.8, 0]}
-          scale={1.8}
-          raycast={() => null}
-        />
-      )}
+      {models && <Instances name="tank" models={models} origin={base} copies={TANKS} />}
       <mesh
         ref={flash}
         geometry={puff}
@@ -104,6 +107,6 @@ export function Battlefield({
         <mesh geometry={blade} material={steel} rotation={[0, 0, Math.PI / 4]} raycast={() => null} />
         <mesh geometry={blade} material={steel} rotation={[0, 0, -Math.PI / 4]} raycast={() => null} />
       </group>
-    </group>
+    </ZoomGroup>
   );
 }

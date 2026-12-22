@@ -7,6 +7,7 @@ import type { Point } from '../map/rings.js';
 import { LAND_ARGENTINA, getTerrain, landAt } from '../map/terrain.js';
 import { argentineCitySpots, cityPoint, landmarkSpots } from './campaign.js';
 import type { MapModelName } from './models.js';
+import { groundAt } from './ground.js';
 import { terrainY } from './terrainMesh.js';
 import { toWorld } from './world.js';
 
@@ -26,16 +27,21 @@ export function regionAt([lon, lat]: Point): Region {
 export const regionOfPoint = (point: Point) => regionAt(unproject(...point));
 export const provinceRegion = (id: string) => regionOfPoint(cityPoint(id));
 
-/** The homes that fill a town of each region, next to its modern houses and apartment blocks. */
+/** The blocks of homes that fill a town of each region, next to its modern houses and apartment blocks. */
 export const TOWN_HOME = {
   pampa: 'chalet',
+  northwest: 'adobe_block',
+  northeast: 'timber_block',
+  patagonia: 'cabin_block',
+} as const satisfies Record<Region, MapModelName>;
+
+/** What stands alone in the open country of each region. */
+export const RURAL_HOME = {
+  pampa: 'estancia',
   northwest: 'rancho',
   northeast: 'stilt_house',
   patagonia: 'cabin',
 } as const satisfies Record<Region, MapModelName>;
-
-/** What stands alone in the open country of each region. */
-export const RURAL_HOME = { ...TOWN_HOME, pampa: 'estancia' } as const satisfies Record<Region, MapModelName>;
 
 const RURAL_SPACING = 20;
 /** Share of the country cells left empty, so homesteads never read as a grid. */
@@ -66,6 +72,8 @@ export interface RuralSpot {
   point: Point;
   position: Vector3;
   turn: number;
+  /** Upward direction of the ground, which the homestead leans with. */
+  normal: Vector3;
 }
 
 /** Scattered homesteads of one province: on a loose lattice, off the towns, the landmarks and the slopes. */
@@ -89,9 +97,11 @@ export function ruralSpots(id: string): RuralSpot[] {
       if (towns.some((town) => near(point, town, TOWN_CLEARANCE))) continue;
       if (landmarks.some((landmark) => near(point, landmark, LANDMARK_CLEARANCE))) continue;
       const [x, z] = toWorld(...point);
+      const { y, normal } = groundAt(x, z);
       spots.push({
         point,
-        position: new Vector3(x, terrainY(...point), z),
+        position: new Vector3(x, y, z),
+        normal,
         turn: hash(column, row, seed + 3) - 0.5,
       });
     }

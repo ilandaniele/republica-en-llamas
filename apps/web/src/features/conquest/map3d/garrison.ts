@@ -4,7 +4,7 @@ import type { MapModelName } from './models.js';
 /** One model standing for some troops, placed around the garrison's flag. */
 export interface TroopFigure {
   model: MapModelName;
-  at: readonly [number, number, number];
+  at: readonly [x: number, z: number];
   turn: number;
   scale: number;
 }
@@ -20,7 +20,7 @@ interface Squad {
 }
 
 const TANK_TROOPS = 3;
-const TANK: TroopFigure = { model: 'tank', at: [-0.11, 0, -0.03], turn: 0.35, scale: 1.1 };
+const TANK: TroopFigure = { model: 'tank', at: [-0.11, -0.03], turn: 0.35, scale: 1.1 };
 
 const SQUADS: Record<UnitType, Squad> = {
   army: {
@@ -69,7 +69,7 @@ function squad(unit: UnitType, count: number): TroopFigure[] {
   const { model, scale, spots, each } = SQUADS[unit];
   return spots
     .slice(0, Math.ceil(count / each))
-    .map(([x, z, turn]) => ({ model, at: [x, 0, z] as const, turn, scale }));
+    .map(([x, z, turn]) => ({ model, at: [x, z] as const, turn, scale }));
 }
 
 /** The models that show a garrison: a tank leads a big army, and each type looks like itself. */

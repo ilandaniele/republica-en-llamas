@@ -3,7 +3,8 @@ import type { ThreeEvent } from '@react-three/fiber';
 import type { Object3D } from 'three';
 import type { ConquestState } from '@republica/game-engine';
 import type { MapOrders } from '../orders/useMapOrders.js';
-import { CLICK_SLOP_PX, badgeAnchor, troopAnchor } from './geometry.js';
+import { badgeAnchor, troopAnchor } from './anchors.js';
+import { CLICK_SLOP_PX } from './geometry.js';
 import { badgeSize } from './labelLayout.js';
 import { toScreen, troopsAt } from './troopPicking.js';
 

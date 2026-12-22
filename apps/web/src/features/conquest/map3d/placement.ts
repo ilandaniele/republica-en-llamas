@@ -1,13 +1,38 @@
-import { Object3D } from 'three';
-import type { Matrix4 } from 'three';
+import { Matrix4, Quaternion, Vector3 } from 'three';
+import type { GroundAt } from './ground.js';
 
-const placer = new Object3D();
+/** Where a copy stands around its group's origin, before the group's own scale. */
+export interface Standing {
+  at: readonly [x: number, z: number];
+  turn: number;
+  scale: number;
+}
 
-/** Transform of a prop standing on the map. */
-export function placed(at: readonly [number, number, number], turn = 0, scale = 1): Matrix4 {
-  placer.position.set(...at);
-  placer.rotation.set(0, turn, 0);
-  placer.scale.setScalar(scale);
-  placer.updateMatrix();
-  return placer.matrix.clone();
+const UP = new Vector3(0, 1, 0);
+const tilt = new Quaternion();
+const heading = new Quaternion();
+const position = new Vector3();
+const size = new Vector3();
+
+/** Transform of a prop standing on the map, leaning with the ground when given its normal. */
+export function placed(
+  at: readonly [number, number, number],
+  turn = 0,
+  scale = 1,
+  normal: Vector3 = UP,
+): Matrix4 {
+  heading.setFromAxisAngle(UP, turn);
+  tilt.setFromUnitVectors(UP, normal).multiply(heading);
+  return new Matrix4().compose(position.set(...at), tilt, size.setScalar(scale));
+}
+
+/** Transform inside a group, itself scaled over `origin`, that puts a copy's feet on the ground. */
+export function standOn(
+  ground: GroundAt,
+  origin: Vector3,
+  groupScale: number,
+  { at: [x, z], turn, scale }: Standing,
+): Matrix4 {
+  const { y, normal } = ground(origin.x + x * groupScale, origin.z + z * groupScale);
+  return placed([x, (y - origin.y) / groupScale, z], turn, scale, normal);
 }

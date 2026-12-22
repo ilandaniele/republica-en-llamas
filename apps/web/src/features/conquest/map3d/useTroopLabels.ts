@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import type { ConquestState } from '@republica/game-engine';
-import { badgeAnchor } from './geometry.js';
+import { badgeAnchor } from './anchors.js';
 import { badgeSize, labelRank, sameLabels, visibleLabels } from './labelLayout.js';
 import type { LabelCandidate } from './labelLayout.js';
 import { toScreen } from './troopPicking.js';

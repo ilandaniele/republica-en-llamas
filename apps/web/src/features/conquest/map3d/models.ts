@@ -1,49 +1,64 @@
 import { useEffect, useState } from 'react';
-import { MeshStandardMaterial } from 'three';
+import { BufferGeometry, MeshStandardMaterial } from 'three';
 import type { ConquestForce } from '@republica/game-engine';
 import { FORCE_BADGE } from '../map/warMarks.js';
-import type { BufferGeometry, Mesh } from 'three';
+import type { Mesh } from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 
-/** Low-poly props built in Blender by `art/blender/map_models.py`; each is one vertex-coloured mesh. */
-const MODEL_NAMES = [
+/** Props built in Blender by `art/blender/map_models.py`; each is one vertex-coloured mesh. */
+export const MODEL_NAMES = [
   'house',
   'chalet',
   'apartment',
   'tower',
-  'keep',
-  'pine',
-  'broadleaf',
-  'ship',
-  'soldier',
-  'infantry',
+  'adobe_block',
+  'timber_block',
+  'cabin_block',
+  'statehouse',
+  'church',
+  'plaza',
+  'street',
+  'stadium',
   'obelisk',
-  'windmill',
-  'windmill_rotor',
-  'crane',
   'casa_rosada',
   'congreso',
-  'oil_pump',
-  'tank',
-  'apc',
-  'police_car',
-  'wind_turbine',
-  'wind_rotor',
-  'silo',
-  'barricade',
-  'protest',
   'estancia',
   'rancho',
   'cabin',
   'stilt_house',
-  'gendarme',
+  'windmill',
+  'windmill_rotor',
+  'wind_turbine',
+  'wind_rotor',
+  'silo',
+  'oil_pump',
+  'water_tower',
+  'vineyard',
+  'dam',
+  'pine',
+  'broadleaf',
+  'soldier',
   'rebel',
+  'gendarme',
+  'tank',
+  'apc',
+  'police_car',
+  'barricade',
+  'protest',
+  'grain_truck',
+  'coach',
+  'ship',
+  'crane',
 ] as const;
 
 export type MapModelName = (typeof MODEL_NAMES)[number];
 
+type Geometries = Record<MapModelName, BufferGeometry>;
+
 export interface MapModels {
-  geometry: Record<MapModelName, BufferGeometry>;
+  geometry: Geometries;
+  /** The same models without their smallest parts, for anything but a close look. */
+  light: Geometries;
   /** One material for every model: colours come from the vertices, tinted per instance. */
   material: MeshStandardMaterial;
   /** The infantry pawn's greys tinted with each force's badge colour. */
@@ -61,15 +76,27 @@ async function loadGeometry(loader: GLTFLoader, name: MapModelName): Promise<Buf
   return geometry!;
 }
 
+/** The first triangles of a model are its light version: how many indices they take comes in the file. */
+export function lightGeometry(full: BufferGeometry): BufferGeometry {
+  const core = full.userData.core as number | undefined;
+  if (!core || core === full.index!.count) return full;
+  const light = new BufferGeometry();
+  light.setIndex(full.index);
+  for (const [name, attribute] of Object.entries(full.attributes)) light.setAttribute(name, attribute);
+  light.setDrawRange(0, core);
+  return light;
+}
+
+const byName = (geometries: BufferGeometry[]) =>
+  Object.fromEntries(MODEL_NAMES.map((name, index) => [name, geometries[index]])) as Geometries;
+
 async function loadModels(): Promise<MapModels | null> {
   try {
     const loader = new GLTFLoader();
     const geometries = await Promise.all(MODEL_NAMES.map((name) => loadGeometry(loader, name)));
     return {
-      geometry: Object.fromEntries(MODEL_NAMES.map((name, index) => [name, geometries[index]])) as Record<
-        MapModelName,
-        BufferGeometry
-      >,
+      geometry: byName(geometries),
+      light: byName(geometries.map(lightGeometry)),
       material: new MeshStandardMaterial({ vertexColors: true, roughness: 0.85 }),
       forceMaterials: Object.fromEntries(
         Object.entries(FORCE_BADGE).map(([force, { text }]) => [

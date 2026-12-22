@@ -2,7 +2,8 @@ import { useMemo } from 'react';
 import { Line } from '@react-three/drei';
 import type { TroopDestination } from '@republica/game-engine';
 import type { MapOrders } from '../orders/useMapOrders.js';
-import { anchor3d, provinceOutlines } from './geometry.js';
+import { anchor3d } from './anchors.js';
+import { provinceOutlines } from './geometry.js';
 
 const TARGET_COLORS: Record<TroopDestination['kind'], string> = { move: '#f5d020', attack: '#ff6a4d' };
 /** Above the terrain and the province's own outline. */
