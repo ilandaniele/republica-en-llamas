@@ -1,6 +1,7 @@
 import React, { useId, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { m } from 'framer-motion';
+import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../hooks/useAuth.js';
 import { MIN_USERNAME_LENGTH, useUsernameAvailability } from './useUsernameAvailability.js';
 import { isOfflineMode } from '../../lib/api.js';
@@ -9,11 +10,13 @@ import { useGameStore } from '../../stores/gameStore.js';
 import { GoogleSignIn } from './GoogleSignIn.js';
 import { useAuthDestination } from './useAuthDestination.js';
 import { OfflineNotice } from './OfflineNotice.js';
+import { SiteFooter } from '../../components/SiteFooter.js';
 import { UsernameField } from './register/UsernameField.js';
 import { PasswordField } from './register/PasswordField.js';
 import { validateRegistration } from './register/validateRegistration.js';
 
 export default function RegisterScreen() {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const { routeState, continueAfterAuth } = useAuthDestination();
   const { signUp } = useAuth();
@@ -58,7 +61,7 @@ export default function RegisterScreen() {
     try {
       await register();
     } catch {
-      setError('Error inesperado. Intentá de nuevo.');
+      setError(t('auth.error.unexpected'));
     } finally {
       setLoading(false);
     }
@@ -77,14 +80,12 @@ export default function RegisterScreen() {
           onClick={() => navigate(-1)}
           className="mb-6 inline-flex min-h-[44px] min-w-[44px] items-center gap-1 font-mono text-xs text-smoke-500 hover:text-smoke-300"
         >
-          ← Volver
+          ← {t('common.back')}
         </button>
-        <h1 className="mb-2 font-serif text-3xl font-bold text-smoke-100">Crear cuenta</h1>
-        <p className="mb-6 font-mono text-xs text-smoke-400">
-          Tu historial de partidas se guarda automáticamente.
-        </p>
+        <h1 className="mb-2 font-serif text-3xl font-bold text-smoke-100">{t('auth.createAccount')}</h1>
+        <p className="mb-6 font-mono text-xs text-smoke-400">{t('auth.registerSubtitle')}</p>
 
-        <GoogleSignIn dividerLabel="o registrate con email" className="mb-4 space-y-4" />
+        <GoogleSignIn dividerLabel={t('auth.orWithEmail')} className="mb-4 space-y-4" />
 
         <form
           onSubmit={(e) => {
@@ -100,13 +101,13 @@ export default function RegisterScreen() {
           />
           <div>
             <label htmlFor={emailId} className="sr-only">
-              Email
+              {t('auth.email')}
             </label>
             <input
               id={emailId}
               type="email"
               autoComplete="email"
-              placeholder="Email"
+              placeholder={t('auth.email')}
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               required
@@ -129,16 +130,17 @@ export default function RegisterScreen() {
             }
             className="w-full rounded-lg bg-crimson-600 px-6 py-3 font-serif font-bold uppercase tracking-wider text-smoke-100 transition-colors hover:bg-crimson-500 disabled:opacity-50"
           >
-            {accountCreated ? 'Continuar' : loading ? 'Creando cuenta...' : 'Registrarse y jugar'}
+            {t(accountCreated ? 'auth.continue' : loading ? 'auth.registering' : 'auth.registerAndPlay')}
           </button>
         </form>
 
         <p className="mt-6 text-center font-mono text-xs text-smoke-500">
-          ¿Ya tenés cuenta?{' '}
+          {t('auth.haveAccount')}{' '}
           <button onClick={goToLogin} className="text-gold-400 underline hover:text-gold-300">
-            Iniciá sesión
+            {t('auth.goToLogin')}
           </button>
         </p>
+        <SiteFooter />
       </div>
     </m.div>
   );

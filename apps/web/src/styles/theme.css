@@ -76,6 +76,10 @@ html.reduce-motion *::after {
   html {
     height: 100%;
     overflow-x: clip;
+    overscroll-behavior-y: none;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
   }
 
   body {
@@ -92,6 +96,7 @@ html.reduce-motion *::after {
     min-height: 100dvh;
     display: flex;
     flex-direction: column;
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);
   }
 
   h1,
@@ -106,8 +111,20 @@ html.reduce-motion *::after {
   textarea {
     font: inherit;
   }
-  button {
+  button,
+  a,
+  summary {
     touch-action: manipulation;
+  }
+  button,
+  summary {
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+  }
+  button:active:not(:disabled),
+  summary:active {
+    filter: brightness(0.85);
   }
   button:disabled {
     cursor: not-allowed;
@@ -115,6 +132,10 @@ html.reduce-motion *::after {
 }
 
 @layer components {
+  .site-footer {
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+
   .home-actions button,
   .home-tabs button,
   .account-menu button,
@@ -248,7 +269,7 @@ html.reduce-motion *::after {
   }
 
   .game-screen {
-    padding-bottom: 48px;
+    padding-bottom: calc(48px + env(safe-area-inset-bottom));
   }
 
   @media (min-width: 1024px) {
@@ -279,10 +300,12 @@ html.reduce-motion *::after {
     transition: all 0.15s ease;
   }
 
-  .choice-card:hover {
-    @apply border-gold-400;
-    transform: translateY(-4px);
-    box-shadow: 0 8px 25px rgba(212, 175, 55, 0.3);
+  @media (hover: hover) and (pointer: fine) {
+    .choice-card:hover {
+      @apply border-gold-400;
+      transform: translateY(-4px);
+      box-shadow: 0 8px 25px rgba(212, 175, 55, 0.3);
+    }
   }
 
   /* ─── Pixel border (Argentine flag colors) ─── */
@@ -357,10 +380,16 @@ html.reduce-motion *::after {
       box-shadow 0.12s steps(2);
   }
 
-  .pixel-choice-card:hover,
   .pixel-choice-card:focus-visible {
     transform: translate(-2px, -2px);
     box-shadow: 4px 4px 0 #111;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .pixel-choice-card:hover {
+      transform: translate(-2px, -2px);
+      box-shadow: 4px 4px 0 #111;
+    }
   }
 
   .pixel-choice-card.selected {
@@ -555,5 +584,14 @@ html.reduce-motion *::after {
 
   .font-vt323 {
     font-family: 'VT323', monospace;
+  }
+}
+
+/* iOS zooms the page into any field under 16px, so this beats the text-sm utilities. */
+@media (pointer: coarse) {
+  input,
+  select,
+  textarea {
+    font-size: 16px !important;
   }
 }

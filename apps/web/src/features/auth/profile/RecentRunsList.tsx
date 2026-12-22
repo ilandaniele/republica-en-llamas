@@ -1,6 +1,8 @@
+import { useTranslation } from 'react-i18next';
 import type { RecentRun } from '../useProfile.js';
 
 function RecentRunRow({ run }: { run: RecentRun }) {
+  const { t } = useTranslation();
   return (
     <div className="pixel-border flex items-center justify-between bg-navy-900/60 px-3 py-2">
       <div>
@@ -9,7 +11,9 @@ function RecentRunRow({ run }: { run: RecentRun }) {
         >
           {run.is_win ? '✓' : '✗'}
         </span>
-        <span className="ml-2 font-mono text-xs capitalize text-smoke-400">{run.difficulty}</span>
+        <span className="ml-2 font-mono text-xs text-smoke-400">
+          {t(`difficulty.${run.difficulty}.name`)}
+        </span>
         <span className="ml-2 font-mono text-xs text-smoke-600">T{run.turns_survived}</span>
       </div>
       <span className="font-mono text-xs font-bold text-gold-400">{run.score.toLocaleString()}</span>
@@ -18,11 +22,12 @@ function RecentRunRow({ run }: { run: RecentRun }) {
 }
 
 function RecentRunsBody({ runs, loading }: { runs: RecentRun[]; loading: boolean }) {
+  const { t } = useTranslation();
   if (loading) {
-    return <p className="animate-pulse font-mono text-xs text-smoke-500">Cargando historial...</p>;
+    return <p className="animate-pulse font-mono text-xs text-smoke-500">{t('profile.loadingRuns')}</p>;
   }
   if (runs.length === 0) {
-    return <p className="font-mono text-xs text-smoke-500">Sin partidas registradas aún.</p>;
+    return <p className="font-mono text-xs text-smoke-500">{t('profile.noRuns')}</p>;
   }
   return (
     <div className="space-y-2">
@@ -34,6 +39,7 @@ function RecentRunsBody({ runs, loading }: { runs: RecentRun[]; loading: boolean
 }
 
 export function RecentRunsList({ runs, loading }: { runs: RecentRun[]; loading: boolean }) {
+  const { t } = useTranslation();
   return (
     <div className="pixel-border bg-navy-800 p-4">
       <h3
@@ -46,7 +52,7 @@ export function RecentRunsList({ runs, loading }: { runs: RecentRun[]; loading: 
           textTransform: 'uppercase',
         }}
       >
-        Últimas Partidas
+        {t('profile.recentRuns')}
       </h3>
       <RecentRunsBody runs={runs} loading={loading} />
     </div>

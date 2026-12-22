@@ -1,4 +1,5 @@
 import { Suspense, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { BrowserRouter, Routes, Route, Navigate, useSearchParams } from 'react-router';
 import { useGameStore } from './stores/gameStore.js';
 import { SoundProvider } from './components/SoundManager.js';
@@ -25,9 +26,11 @@ const {
   ProfileScreen,
   ConquestScreen,
   ConquestOnlineScreen,
+  TermsScreen,
 } = screens;
 
 function LoadingSpinner() {
+  const { t } = useTranslation();
   return (
     <div
       role="status"
@@ -43,7 +46,7 @@ function LoadingSpinner() {
           lineHeight: 2,
         }}
       >
-        Cargando...
+        {t('common.loading')}
       </div>
     </div>
   );
@@ -52,24 +55,20 @@ function LoadingSpinner() {
 export function PurchaseSuccessToast() {
   const [params] = useSearchParams();
   const { refetch } = useEntitlements();
+  const { t } = useTranslation();
   const [message, flash] = useTransientValue<string | null>(null);
   useEffect(() => {
     let active = true;
     if (params.get('purchase_success') === '1') {
-      flash('Verificando compra...', 4000);
+      flash(t('store.verifying'), 4000);
       const entitlement = params.get('entitlement');
-      const failed = () => flash('No se pudo verificar la compra. Revisá tu conexión.', 6000);
+      const failed = () => flash(t('store.verifyFailed'), 6000);
       void refetch()
         .then(({ data, error }) => {
           if (!active) return;
           if (error) return failed();
           const confirmed = data?.some((id) => id === entitlement || id === 'full_access');
-          flash(
-            confirmed
-              ? 'Compra confirmada — contenido desbloqueado'
-              : 'Compra pendiente de confirmación. Revisá tu cuenta en unos momentos.',
-            6000,
-          );
+          flash(t(confirmed ? 'store.confirmed' : 'store.pending'), 6000);
         })
         .catch(() => {
           if (active) failed();
@@ -117,6 +116,7 @@ export default function App() {
               <Route path="/profile" element={<ProfileScreen />} />
               <Route path="/conquista" element={<ConquestScreen />} />
               <Route path="/conquista/online" element={<ConquestOnlineScreen />} />
+              <Route path="/terminos" element={<TermsScreen />} />
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
           </Suspense>
