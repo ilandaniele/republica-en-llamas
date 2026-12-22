@@ -1305,8 +1305,9 @@
   margin-bottom: 8px;
 }
 
-.conquest-concession {
+.conquest-ballot.conquest-concession {
   grid-template-columns: auto minmax(0, 1fr);
+  align-content: center;
 }
 
 .conquest-ballot.conquest-concession strong,

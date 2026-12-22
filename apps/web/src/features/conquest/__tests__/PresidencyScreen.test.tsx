@@ -60,6 +60,7 @@ describe('Conquest presidency', () => {
     mount(game);
     expect(screen.getByRole('heading', { name: 'Gobierno nacional' })).toBeInTheDocument();
     expect(screen.getByText('Aprobación')).toBeInTheDocument();
+    expect(screen.queryByText(/card\.president/)).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Terminar turno' })).toBeDisabled();
 
     const dialog = screen.getByRole('dialog', { name: 'Decisión presidencial' });
