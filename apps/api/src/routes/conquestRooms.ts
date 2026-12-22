@@ -5,6 +5,7 @@ import { ROOM_USER_HEADER } from '../conquest/ConquestRoom.js';
 import type { RoomCommandRequest } from '../conquest/ConquestRoom.js';
 import { ROOM_LIMITS, isRoomCode, newRoomCode } from '../conquest/limits.js';
 import { listPublicRooms } from '../conquest/listing.js';
+import { onlineLeaderboard } from '../conquest/ranking.js';
 import { parseCreateRoom, parseRoomCommand } from '../conquest/schema.js';
 import type { RoomOperation } from '../conquest/schema.js';
 import type { RoomCommand } from '../conquest/types.js';
@@ -109,6 +110,11 @@ function routeOperation(method: string, action: string | undefined): RoomOperati
 /** GET /api/conquest/rooms: the public rooms waiting for players, for anyone, like the rankings. */
 export async function publicConquestRooms({ env }: RouteContext): Promise<Response> {
   return json(await listPublicRooms(env.DB, Date.now()));
+}
+
+/** GET /api/conquest/online-leaderboard: wins in finished online matches, by public name only. */
+export async function conquestOnlineLeaderboard({ env }: RouteContext): Promise<Response> {
+  return json(await onlineLeaderboard(env.DB), 200, { 'Cache-Control': 'no-cache' });
 }
 
 /**

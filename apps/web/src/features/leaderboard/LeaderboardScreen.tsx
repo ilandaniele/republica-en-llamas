@@ -5,14 +5,16 @@ import type { ConquestStart } from '@republica/game-engine';
 import { ClassicBoard } from './ClassicBoard.js';
 import { ConquestBoard } from './ConquestBoard.js';
 import { FilterButtons } from './FilterButtons.js';
+import { OnlineBoard } from './OnlineBoard.js';
 
-type Mode = 'classic' | 'conquest';
+const MODES = ['classic', 'conquest', 'online'] as const;
+type Mode = (typeof MODES)[number];
 
 export default function LeaderboardScreen() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
-  const mode: Mode = params.get('mode') === 'conquest' ? 'conquest' : 'classic';
+  const mode = MODES.find((option) => option === params.get('mode')) ?? 'classic';
   const start: ConquestStart = params.get('start') === 'president' ? 'president' : 'civilian';
   const show = (next: { mode?: Mode; start?: ConquestStart }) =>
     setParams(next.mode === 'classic' ? {} : { mode: 'conquest', ...next }, { replace: true });
@@ -34,18 +36,13 @@ export default function LeaderboardScreen() {
         </div>
         <FilterButtons
           label={t('leaderboard.mode')}
-          options={[
-            { id: 'classic', label: t('leaderboard.mode.classic') },
-            { id: 'conquest', label: t('leaderboard.mode.conquest') },
-          ]}
+          options={MODES.map((id) => ({ id, label: t(`leaderboard.mode.${id}`) }))}
           value={mode}
           onChange={(next) => show({ mode: next })}
         />
-        {mode === 'conquest' ? (
-          <ConquestBoard start={start} onStart={(next) => show({ start: next })} />
-        ) : (
-          <ClassicBoard />
-        )}
+        {mode === 'classic' && <ClassicBoard />}
+        {mode === 'conquest' && <ConquestBoard start={start} onStart={(next) => show({ start: next })} />}
+        {mode === 'online' && <OnlineBoard />}
       </m.div>
     </div>
   );

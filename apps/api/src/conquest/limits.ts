@@ -12,6 +12,7 @@ export const ROOM_LIMITS = {
   messageWindowMs: 10_000,
   lobbyTtlMs: 2 * 3_600_000,
   finishedTtlMs: 3_600_000,
+  rankingRetryMs: 60_000,
 } as const;
 
 export const ROOM_CODE_LENGTH = 10;
