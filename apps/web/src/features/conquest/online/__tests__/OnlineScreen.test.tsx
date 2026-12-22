@@ -12,11 +12,19 @@ import type { ConquestRoomView } from '@republica/game-engine';
 import { ApiError } from '../../../../lib/api.js';
 import { initI18n } from '../../../../lib/i18n.js';
 import { formatRoomCode, normalizeRoomCode, roomErrorCode } from '../onlineApi.js';
+import type { ConquestMapProps } from '../../map/ConquestMap.js';
 import OnlineScreen from '../OnlineScreen.js';
 import { ONLINE_ROOM_KEY, useOnlineStore } from '../onlineStore.js';
 
 vi.mock('../../../../lib/runTicket.js', () => ({ ensureSession: vi.fn(async () => true) }));
 vi.mock('@gsap/react', () => ({ useGSAP: vi.fn() }));
+vi.mock('../../map3d/ConquestMap3D.js', () => ({
+  default: ({ game, commanded, armyColors }: ConquestMapProps) => (
+    <div data-testid="map-3d">
+      {JSON.stringify({ commanded, armyColors, event: game.pendingEvent?.province })}
+    </div>
+  ),
+}));
 
 const entitlements = vi.hoisted(() => ({ owned: [] as string[] }));
 vi.mock('../../../../hooks/useEntitlements.js', () => ({
@@ -74,6 +82,7 @@ function lobbyView(overrides: Partial<ConquestRoomView> = {}): ConquestRoomView 
         founded: null,
         home: '02',
         ready: false,
+        bot: false,
         online: true,
         submitted: false,
       },
@@ -84,6 +93,7 @@ function lobbyView(overrides: Partial<ConquestRoomView> = {}): ConquestRoomView 
         founded: null,
         home: '50',
         ready: false,
+        bot: false,
         online: true,
         submitted: false,
       },
@@ -327,7 +337,7 @@ describe('online rules and founded parties', () => {
     show(lobbyView({ members: lobbyView().members.map((member) => ({ ...member, ready: true })) }));
     mount();
     reply(lobbyView({ warMode: true }));
-    await act(async () => fireEvent.click(screen.getByLabelText('Modo guerra')));
+    await act(async () => fireEvent.click(screen.getByLabelText('Empezar en guerra')));
     expect(fetchMock.mock.calls[0]![0]).toBe(`/api/conquest/rooms/${CODE}/lobby`);
     expect(JSON.parse(fetchMock.mock.calls[0]![1].body)).toEqual({ warMode: true });
 
@@ -341,8 +351,8 @@ describe('online rules and founded parties', () => {
   it('shows guests the rules read-only', () => {
     show(lobbyView({ you: 's2', events: true }));
     mount();
-    expect(screen.queryByLabelText('Modo guerra')).not.toBeInTheDocument();
-    expect(screen.getByText('Modo guerra: no')).toBeInTheDocument();
+    expect(screen.queryByLabelText('Empezar en guerra')).not.toBeInTheDocument();
+    expect(screen.getByText('Empezar en guerra: no')).toBeInTheDocument();
     expect(screen.getByText('Cartas de evento: sí')).toBeInTheDocument();
   });
 
@@ -363,6 +373,124 @@ describe('online rules and founded parties', () => {
     expect(JSON.parse(fetchMock.mock.calls[0]![1].body)).toEqual({
       founded: { name: 'Movimiento Norte', color: '#14b8a6' },
     });
+  });
+});
+
+const BOT = {
+  seat: 's3',
+  name: 'Bot 1',
+  party: 'pro' as const,
+  founded: null,
+  home: '14',
+  bot: true,
+  ready: true,
+  online: true,
+  submitted: false,
+};
+
+describe('online bots', () => {
+  it('lets the host choose how many free seats they fill', async () => {
+    show(lobbyView({ members: [...lobbyView().members, BOT] }));
+    mount();
+    const bots = screen.getByLabelText('Bots');
+    expect(bots).toHaveValue('1');
+    expect(within(bots).getAllByRole('option')).toHaveLength(3);
+    expect(within(screen.getByRole('list')).getByText('Bot')).toBeInTheDocument();
+    expect(
+      within(screen.getByLabelText('Tu partido')).getByRole('option', { name: 'PRO' }),
+    ).toBeInTheDocument();
+    reply(lobbyView());
+    await act(async () => fireEvent.change(bots, { target: { value: '2' } }));
+    expect(JSON.parse(fetchMock.mock.calls[0]![1].body)).toEqual({ bots: 2 });
+  });
+
+  it('starts alone against bots', () => {
+    show(lobbyView({ members: [lobbyView().members[0]!, BOT] }));
+    mount();
+    expect(screen.getByRole('button', { name: 'Empezar partida' })).toBeEnabled();
+  });
+
+  it('tells guests how many there are without letting them change it', () => {
+    show(lobbyView({ you: 's2', members: [...lobbyView().members, BOT] }));
+    mount();
+    expect(screen.queryByLabelText('Bots')).not.toBeInTheDocument();
+    expect(screen.getByText('Bots: 1')).toBeInTheDocument();
+  });
+
+  it('marks them in the match and never waits for them', () => {
+    const view = playingView({ plan: [] });
+    view.match!.seats[1]!.bot = true;
+    view.members = [
+      { ...view.members[0]!, submitted: true },
+      { ...BOT, seat: 's2' },
+    ];
+    show(view);
+    mount();
+    expect(document.querySelector('[data-state="bot"]')).toHaveTextContent('Bot 1');
+    expect(screen.getByText('Turno enviado. Esperando a 0 más.')).toBeInTheDocument();
+  });
+});
+
+describe('online 3D map', () => {
+  const getContext = HTMLCanvasElement.prototype.getContext;
+
+  beforeEach(() => {
+    vi.stubGlobal('WebGL2RenderingContext', function WebGL2RenderingContext() {});
+    HTMLCanvasElement.prototype.getContext = vi.fn(() => ({
+      getExtension: () => ({ loseContext: vi.fn() }),
+    })) as unknown as typeof getContext;
+  });
+  afterEach(() => {
+    HTMLCanvasElement.prototype.getContext = getContext;
+  });
+
+  it('switches to the solo 3D map with your armies, everyone’s colours and your card', async () => {
+    const view = warView();
+    view.match!.seats[0]!.event = { cardId: 'donor', province: '14' };
+    view.choice = 0;
+    show(view);
+    mount();
+    fireEvent.click(screen.getByRole('button', { name: '3D' }));
+    const map = await screen.findByTestId('map-3d');
+    const { commanded, armyColors, event } = JSON.parse(map.textContent!);
+    expect(commanded).toEqual(['50']);
+    expect(Object.keys(armyColors).sort()).toEqual(['50', '70']);
+    expect(event).toBe('14');
+    fireEvent.click(screen.getByRole('button', { name: '2D' }));
+    expect(document.querySelectorAll('[data-province]')).toHaveLength(24);
+  });
+});
+
+describe('online economy and war on crisis', () => {
+  it('shows the shared economy and tells when war breaks out', () => {
+    const view = playingView();
+    view.match!.log = [
+      { turn: 3, kind: 'economy', shock: 'run' },
+      { turn: 4, kind: 'war_outbreak' },
+    ];
+    show(view);
+    mount();
+    expect(screen.getByRole('region', { name: 'Economía del país' })).toBeInTheDocument();
+    expect(screen.getByText(/estalla la guerra/)).toBeInTheDocument();
+    expect(screen.getByText(/Corrida cambiaria/)).toBeInTheDocument();
+  });
+
+  it('counts down to war while the country is on the brink', () => {
+    const view = playingView();
+    view.match!.crisisTurns = 2;
+    view.match!.log = [{ turn: 3, kind: 'crisis', stage: 'riots' }];
+    show(view);
+    mount();
+    expect(screen.getByText('Turnos hasta la guerra si nada cambia: 4')).toBeInTheDocument();
+    expect(screen.getByText(/La crisis se agrava/)).toBeInTheDocument();
+  });
+
+  it('hides the economy in matches from before it was shared', () => {
+    const view = playingView();
+    delete view.match!.economy;
+    show(view);
+    mount();
+    expect(document.querySelector('.conquest-economy')).toBeNull();
   });
 });
 

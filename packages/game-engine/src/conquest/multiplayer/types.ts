@@ -3,11 +3,13 @@ import type { AiPartyId } from '../constants.js';
 import type { ConquestActionError } from '../rules.js';
 import type {
   ConquestAction,
+  ConquestEconomy,
   ConquestForce,
   ConquestOffice,
   ConquestPlayer,
   ConquestPresidency,
   ConquestProvince,
+  CrisisStage,
   PendingConquestEvent,
   PlayerParty,
   PresidentialDecision,
@@ -55,8 +57,10 @@ export interface ConquestSeat {
   /** Consecutive rounds closed without a submission; at MATCH_AFK_ROUNDS the seat stops blocking rounds. */
   idleRounds: number;
   left: boolean;
-  /** Played by the caretaker AI after the player left or went away; its points are frozen meanwhile. */
+  /** Played by the caretaker AI while its player is away; its points are frozen meanwhile. */
   ai?: boolean;
+  /** Played by a bot that competes for real: added by the host, or replacing a player who left. */
+  bot?: boolean;
   /** Party founded in the lobby, drawn over the `career.party` slot it replaced. */
   founded?: PlayerParty | null;
   /** This round's event card; only its owner sees it until it is resolved. */
@@ -99,6 +103,9 @@ export type ConquestMatchLogEntry =
     }
   | { turn: number; kind: 'event'; seat: string; cardId: string; province: string; choice: EventChoice }
   | { turn: number; kind: 'ousted'; seat: string; reason: GameOverReason }
+  | { turn: number; kind: 'war_outbreak' }
+  | { turn: number; kind: 'crisis'; stage: CrisisStage }
+  | { turn: number; kind: 'economy'; shock: 'run' | 'relief' }
   | {
       turn: number;
       kind:
@@ -130,8 +137,17 @@ export interface ConquestMatch {
   log: ConquestMatchLogEntry[];
   isOver: boolean;
   winners: string[];
-  /** Null (or missing in rooms created before war online) when the room plays without war. */
+  /** Null (or missing in rooms created before war online) while the country is at peace. */
   war?: ConquestMatchWar | null;
+  /** War breaks out if a crisis lasts; missing in matches that agreed to play without war. */
+  warOnCrisis?: boolean;
+  /** Rounds spent on the brink of war; missing while the country is calm. */
+  crisisTurns?: number;
+  /**
+   * The economy every seat lives in, public. A sitting president's government moves it; missing in
+   * matches started before it came online.
+   */
+  economy?: ConquestEconomy;
   /** Each seat draws an event card at the end of every round. */
   events?: boolean;
   /** Historical scenario the shared world started from; every seat still starts as a civilian. */
@@ -144,11 +160,13 @@ export interface ConquestSeatOptions {
   home: string;
   party: AiPartyId;
   founded?: PlayerParty | null;
+  bot?: boolean;
 }
 
 export interface ConquestMatchOptions {
   seats: readonly ConquestSeatOptions[];
   turnLimit?: number;
+  /** Start at war; otherwise war breaks out only if the country falls apart. */
   warMode?: boolean;
   events?: boolean;
   scenarioId?: ScenarioId;
@@ -162,6 +180,13 @@ export type ConquestEventChoices = Readonly<Record<string, EventChoice>>;
 
 /** Answers to this round's classic presidential cards; missing ones take the default (or the AI's). */
 export type ConquestPresidentialDecisions = Readonly<Record<string, PresidentialDecision>>;
+
+/** Everything submitted for one round, by seat. */
+export interface ConquestRoundInput {
+  plans: ConquestPlans;
+  choices: ConquestEventChoices;
+  decisions: ConquestPresidentialDecisions;
+}
 
 /** What everyone may see of a seat's national government: no seed and no upcoming cards. */
 export interface ConquestPresidencySummary {
@@ -178,6 +203,7 @@ export interface ConquestRoomMember {
   party: AiPartyId | null;
   founded: PlayerParty | null;
   home: string;
+  bot: boolean;
   ready: boolean;
   online: boolean;
   submitted: boolean;
@@ -190,6 +216,7 @@ export interface ConquestRoomView {
   maxPlayers: number;
   turnSeconds: number;
   turnLimit: number;
+  /** The match starts at war instead of waiting for a crisis. */
   warMode: boolean;
   events: boolean;
   scenarioId: ScenarioId | null;

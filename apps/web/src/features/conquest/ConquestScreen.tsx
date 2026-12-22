@@ -19,6 +19,7 @@ import { ConquestMapView } from './map/ConquestMapView.js';
 import { CrisisBanner } from './national/CrisisBanner.js';
 import { EconomyStrip } from './national/EconomyStrip.js';
 import { OrderBar } from './orders/OrderBar.js';
+import { useMapOrders } from './orders/useMapOrders.js';
 import { PresidencyStrip } from './presidency/PresidencyStrip.js';
 import { PresidentialCardModal } from './presidency/PresidentialCardModal.js';
 import './conquest.css';
@@ -33,6 +34,7 @@ function ConquestGame() {
   const order = useConquestStore((s) => s.order);
   const select = useConquestStore((s) => s.select);
   const act = useConquestStore((s) => s.act);
+  const orders = useMapOrders(game, select);
   const nationalCard = useMemo(() => presidentialCard(game), [game]);
   return (
     <div className="conquest-screen">
@@ -46,7 +48,7 @@ function ConquestGame() {
       {game.presidency && <PresidencyStrip game={game.presidency.game} showInflation={false} />}
       <div className="conquest-layout">
         <div className="conquest-map-column">
-          <ConquestMapView game={game} selected={selected} onSelect={select} />
+          <ConquestMapView game={game} selected={selected} onSelect={select} orders={orders} />
           {order && !game.isOver && <OrderBar key={order.from} game={game} order={order} />}
           <MapLegend game={game} />
         </div>

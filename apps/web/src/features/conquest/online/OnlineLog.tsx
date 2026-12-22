@@ -26,6 +26,9 @@ function entryText(t: Translate, entry: ConquestMatchLogEntry, room: ConquestRoo
     };
     return t(entry.won ? 'conquest.online.log.battleWon' : 'conquest.online.log.battleHeld', values);
   }
+  if (entry.kind === 'war_outbreak') return t('conquest.online.log.war_outbreak');
+  if (entry.kind === 'crisis') return t(`conquest.online.log.crisis.${entry.stage}`);
+  if (entry.kind === 'economy') return t(`conquest.online.log.economy.${entry.shock}`);
   const name = seatName(room, entry.seat);
   switch (entry.kind) {
     case 'election':
@@ -52,7 +55,7 @@ function entryText(t: Translate, entry: ConquestMatchLogEntry, room: ConquestRoo
   }
 }
 
-/** Latest results first: elections, battles, coups, event answers, attacks, departures and dropped actions. */
+/** Latest results first: elections, wars, battles, coups, the economy, event answers, attacks, departures and dropped actions. */
 export function OnlineLog({ room, game }: { room: ConquestRoomView; game: ConquestState }) {
   const { t } = useTranslation();
   const entries = room.match!.log.slice(-SHOWN).reverse();

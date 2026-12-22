@@ -9,6 +9,7 @@ import { EventHighlight } from './EventHighlight.js';
 import { spotlightBox, useEventSpotlight } from './eventSpotlight.js';
 import { MapControls } from './MapControls.js';
 import { MapDefs } from './MapDefs.js';
+import { selectionOnly } from '../orders/selectionOnly.js';
 import { TargetOutlines } from '../orders/TargetOutlines.js';
 import type { MapOrders } from '../orders/useMapOrders.js';
 import { MapBasemap, MapRelief } from './MapTerrain.js';
@@ -19,34 +20,23 @@ import { useMapViewport } from './useMapViewport.js';
 import { useTerrainImages } from './terrainImages.js';
 import './eventHighlight.css';
 
-interface ConquestMapProps {
+/** What both map views need; the online game adds who commands which army. */
+export interface ConquestMapProps {
   game: ConquestState;
   selected: string | null;
   onSelect: (id: string) => void;
   /** Provinces whose troops you move; defaults to the solo rules. */
-  commanded?: readonly string[];
+  commanded?: readonly string[] | undefined;
   /** Online war: province id to the colour of the player whose army holds it. */
-  armyColors?: Readonly<Record<string, string>>;
-  /** Solo: picking troops and their destination on the map. */
-  orders?: MapOrders;
+  armyColors?: Readonly<Record<string, string>> | undefined;
+  /** Picking troops and their destination on the map; without it, picking only selects provinces. */
+  orders?: MapOrders | undefined;
 }
 
 const FORCE_PATTERN: Partial<Record<ConquestProvince['force'], string>> = {
   rebels: REBELS_PATTERN_ID,
   foreign: FOREIGN_PATTERN_ID,
 };
-
-const NO_TARGETS: MapOrders['targets'] = new Map();
-const NO_TROOPS: MapOrders['orderable'] = new Set();
-
-/** Online, picking on the map only selects provinces. */
-const selectionOnly = (onSelect: (id: string) => void): MapOrders => ({
-  order: null,
-  targets: NO_TARGETS,
-  orderable: NO_TROOPS,
-  onProvince: onSelect,
-  onTroops: onSelect,
-});
 
 /** Box around the origin of an order and everywhere it can go. */
 function orderBox(from: string, targets: MapOrders['targets']): [number, number, number, number] {

@@ -5,10 +5,12 @@ import { officeName } from '../labels.js';
 import type { Translate } from '../labels.js';
 import { identityColor } from './onlineLabels.js';
 
-type SeatState = 'ai' | 'left' | 'dead' | 'eliminated' | 'offline' | 'away' | 'submitted' | 'thinking';
+type SeatState =
+  'ai' | 'bot' | 'left' | 'dead' | 'eliminated' | 'offline' | 'away' | 'submitted' | 'thinking';
 
 function seatState(seat: ConquestSeat, member: ConquestRoomMember): SeatState {
   if (seat.career.status === 'dead' || seat.career.status === 'eliminated') return seat.career.status;
+  if (seat.bot) return 'bot';
   if (seat.ai) return 'ai';
   if (seat.left) return 'left';
   if (!member.online) return 'offline';
