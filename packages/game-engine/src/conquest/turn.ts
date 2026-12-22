@@ -1,11 +1,15 @@
 import { clamp } from '../utils.js';
 import {
   AI_PARTIES,
+  CAPITAL,
   CONQUEST_DEFAULTS,
+  COUP_UNREST,
+  CRISIS_PROVINCES,
   EXPOSURE,
   OFFICE_LADDER,
   OFFICE_POINTS,
   OFFICE_WEAR,
+  REBELLION_UNREST,
   WAR_UNREST_PRESSURE,
 } from './constants.js';
 import { foundedOwnParty, holdElections, isElectionTurn } from './elections.js';
@@ -63,6 +67,19 @@ function driftProvince(province: ConquestProvince, rng: () => number, pressure: 
   return { ...province, unrest, support };
 }
 
+/** True when the country has come apart: many provinces near revolt, or the capital near a coup. */
+export function inCrisis(state: ConquestState): boolean {
+  const provinces = Object.values(state.provinces);
+  const boiling = provinces.filter((province) => province.unrest >= REBELLION_UNREST).length;
+  return boiling >= CRISIS_PROVINCES || (state.provinces[CAPITAL]?.unrest ?? 0) >= COUP_UNREST;
+}
+
+/** A calm game turns into a war game the first turn the country is in crisis. */
+function breakOutWar(state: ConquestState): ConquestState {
+  if (state.warMode || !inCrisis(state)) return state;
+  return { ...state, warMode: true, log: [...state.log, { turn: state.turn, kind: 'war_outbreak' }] };
+}
+
 export function drift(state: ConquestState): ConquestState {
   const [rng, next] = stepRng(state);
   const provinces = Object.fromEntries(
@@ -89,7 +106,7 @@ function finishIfDone(state: ConquestState): ConquestState {
  */
 export function endConquestTurn(state: ConquestState): ConquestState {
   if (state.isOver || state.pendingEvent || state.presidency?.cardId) return state;
-  let next = drift(wearOffice(payOffice(runNationalTurn(state))));
+  let next = breakOutWar(drift(wearOffice(payOffice(runNationalTurn(state)))));
   if (next.warMode) next = checkUprising(runHostileForces(next));
   next = { ...next, turn: next.turn + 1, actionPoints: CONQUEST_DEFAULTS.actionPoints };
   if (isElectionTurn(next)) next = holdElections(next);
