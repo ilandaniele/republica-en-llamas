@@ -1,11 +1,12 @@
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Html, Line } from '@react-three/drei';
+import { Line } from '@react-three/drei';
 import { BufferGeometry, LineBasicMaterial, MeshStandardMaterial } from 'three';
 import { CONQUEST_MAP } from '../palette.js';
 import { GEO_LABELS, NEIGHBOURS, RIVERS } from '../map/geography.js';
 import { parseRings } from '../map/rings.js';
 import { LAND_ARGENTINA, getTerrain, landAt } from '../map/terrain.js';
+import { PlaceLabel } from './MapLabel.js';
 import { useDisposable } from './resources.js';
 import { withRelief } from './relief.js';
 import type { ReliefUniforms } from './relief.js';
@@ -73,17 +74,12 @@ function GeoLabels() {
   return GEO_LABELS.map(({ key, es, en, kind, at: [x, y] }) => {
     const [wx, wz] = toWorld(x, y);
     return (
-      <Html
+      <PlaceLabel
         key={key}
         position={[wx, kind === 'sea' ? LABEL_LIFT : terrainY(x, y) + LABEL_LIFT, wz]}
-        center
-        zIndexRange={[1, 0]}
-        pointerEvents="none"
-      >
-        <span className="conquest-3d-place" data-kind={kind}>
-          {english ? en : es}
-        </span>
-      </Html>
+        name={english ? en : es}
+        kind={kind}
+      />
     );
   });
 }

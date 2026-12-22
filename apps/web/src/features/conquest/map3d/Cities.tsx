@@ -1,10 +1,12 @@
 import { useMemo } from 'react';
-import { Html } from '@react-three/drei';
 import type { Matrix4, Vector3 } from 'three';
 import { neighbourCitySpots } from './campaign.js';
 import type { CitySpot } from './campaign.js';
 import { useMapModels } from './models.js';
 import type { MapModels } from './models.js';
+import { PlaceLabel } from './MapLabel.js';
+import { regionOfPoint } from './regions.js';
+import type { Region } from './regions.js';
 import { Buildings } from './Town.js';
 import { placements } from './townLayout.js';
 import type { BuildingKind } from './townLayout.js';
@@ -19,16 +21,18 @@ const LABEL_OFFSET = [0, -0.02, 0.09] as const;
 function City({
   name,
   position,
+  region,
   layout,
   models,
 }: {
   name: string;
   position: Vector3;
+  region: Region;
   layout: Record<BuildingKind, Matrix4[]>;
   models: MapModels;
 }) {
   const zoom = useZoomScale(CITY_SCALE);
-  const kinds = useMemo(() => buildingLayers(models), [models]);
+  const kinds = useMemo(() => buildingLayers(models, region), [models, region]);
   return (
     <group position={position}>
       <group ref={zoom}>
@@ -36,11 +40,7 @@ function City({
           <Buildings key={kind} layers={kinds[kind]} placements={layout[kind]} />
         ))}
       </group>
-      <Html position={LABEL_OFFSET} center zIndexRange={[1, 0]} pointerEvents="none">
-        <span className="conquest-3d-place" data-kind="city">
-          {name}
-        </span>
-      </Html>
+      <PlaceLabel position={LABEL_OFFSET} name={name} kind="city" />
     </group>
   );
 }
@@ -52,6 +52,7 @@ export function CityCluster({ spots }: { spots: readonly CitySpot[] }) {
     () =>
       spots.map((city) => ({
         ...city,
+        region: regionOfPoint(city.point),
         layout: placements(
           Math.round(MIN_BUILDINGS + Math.sqrt(city.size) * (MAX_BUILDINGS - MIN_BUILDINGS)),
           Math.round(city.size * 5),
@@ -63,8 +64,8 @@ export function CityCluster({ spots }: { spots: readonly CitySpot[] }) {
   if (!models) return null;
   return (
     <group raycast={() => null}>
-      {cities.map(({ name, position, layout }) => (
-        <City key={name} name={name} position={position} layout={layout} models={models} />
+      {cities.map(({ name, position, region, layout }) => (
+        <City key={name} name={name} position={position} region={region} layout={layout} models={models} />
       ))}
     </group>
   );

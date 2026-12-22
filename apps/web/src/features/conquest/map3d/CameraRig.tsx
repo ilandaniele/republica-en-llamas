@@ -7,6 +7,8 @@ import { HOME_POSITION, HOME_TARGET, MAX_DISTANCE, MIN_DISTANCE } from './camera
 import { MAP_HALF_DEPTH, MAP_HALF_WIDTH } from './geometry.js';
 
 const FOCUS_DISTANCE = 5.5;
+/** Wide enough to place the card's province among its neighbours. */
+const VISIT_DISTANCE = 9;
 const FLIGHT_SECONDS = 0.65;
 
 export interface CameraRigHandle {
@@ -14,11 +16,14 @@ export interface CameraRigHandle {
   reset: () => void;
 }
 
+interface Pose {
+  target: Vector3;
+  position: Vector3;
+}
+
 interface Flight {
-  fromTarget: Vector3;
-  fromPosition: Vector3;
-  toTarget: Vector3;
-  toPosition: Vector3;
+  from: Pose;
+  to: Pose;
   t: number;
 }
 
@@ -39,33 +44,39 @@ function clampTarget(controls: OrbitControls) {
 
 export function CameraRig({
   focus,
+  visit,
   reducedMotion,
   handle,
 }: {
   focus: Vector3 | null;
+  /** Looked at while set; then the camera returns, unless the player has moved it. */
+  visit: Vector3 | null;
   reducedMotion: boolean;
   handle: Ref<CameraRigHandle>;
 }) {
   const controls = useThree((state) => state.controls) as OrbitControls | null;
   const invalidate = useThree((state) => state.invalidate);
   const flight = useRef<Flight | null>(null);
+  const visitedFrom = useRef<Pose | null>(null);
 
-  const flyTo = (toTarget: Vector3, toPosition: Vector3) => {
+  const pose = (): Pose => ({
+    target: controls!.target.clone(),
+    position: controls!.object.position.clone(),
+  });
+
+  const fly = (to: Pose) => {
     if (!controls) return;
     if (reducedMotion) {
-      controls.target.copy(toTarget);
-      controls.object.position.copy(toPosition);
+      controls.target.copy(to.target);
+      controls.object.position.copy(to.position);
       controls.update();
-    } else {
-      flight.current = {
-        fromTarget: controls.target.clone(),
-        fromPosition: controls.object.position.clone(),
-        toTarget,
-        toPosition,
-        t: 0,
-      };
-    }
+    } else flight.current = { from: pose(), to, t: 0 };
     invalidate();
+  };
+
+  const flyTo = (target: Vector3, position: Vector3) => {
+    visitedFrom.current = null;
+    fly({ target, position });
   };
 
   const orbitAt = (target: Vector3, distance: number) => {
@@ -85,7 +96,10 @@ export function CameraRig({
 
   useEffect(() => {
     if (!controls) return;
-    const cancel = () => (flight.current = null);
+    const cancel = () => {
+      flight.current = null;
+      visitedFrom.current = null;
+    };
     const clamp = () => clampTarget(controls);
     controls.addEventListener('start', cancel);
     controls.addEventListener('change', clamp);
@@ -100,13 +114,24 @@ export function CameraRig({
     if (focus && controls) flyTo(focus, orbitAt(focus, FOCUS_DISTANCE));
   }, [focusKey, controls]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  useEffect(() => {
+    if (!controls) return;
+    if (visit) {
+      visitedFrom.current ??= flight.current?.to ?? pose();
+      fly({ target: visit, position: orbitAt(visit, VISIT_DISTANCE) });
+    } else if (visitedFrom.current) {
+      fly(visitedFrom.current);
+      visitedFrom.current = null;
+    }
+  }, [visit, controls]); // eslint-disable-line react-hooks/exhaustive-deps
+
   useFrame((_, delta) => {
     const current = flight.current;
     if (!current || !controls) return;
     current.t = Math.min(1, current.t + Math.min(delta, 1 / 30) / FLIGHT_SECONDS);
     const k = easeInOutCubic(current.t);
-    controls.target.lerpVectors(current.fromTarget, current.toTarget, k);
-    controls.object.position.lerpVectors(current.fromPosition, current.toPosition, k);
+    controls.target.lerpVectors(current.from.target, current.to.target, k);
+    controls.object.position.lerpVectors(current.from.position, current.to.position, k);
     controls.update();
     if (current.t < 1) invalidate();
     else flight.current = null;

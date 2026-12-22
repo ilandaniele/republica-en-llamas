@@ -7,6 +7,7 @@ import { ProvincePicker } from '../map/ProvincePicker.js';
 import { HOME_POSITION } from './camera.js';
 import type { CameraRigHandle } from './CameraRig.js';
 import { MapScene } from './MapScene.js';
+import '../map/eventHighlight.css';
 
 const ZOOM_STEP = 0.72;
 
