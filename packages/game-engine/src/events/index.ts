@@ -171,9 +171,9 @@ function isWithinTurnAndDifficulty(card: EventCard, state: GameState): boolean {
   return card.minDifficulty === undefined || difficultyAtLeast(state.difficulty, card.minDifficulty);
 }
 
-// A crisis card needs either an active crisis or an earlier decision that leads to it.
+// A crisis card needs an active crisis, an earlier decision or a story flag that leads to it.
 function isUntriggeredCrisisCard(card: EventCard): boolean {
-  return card.category === 'crisis' && !card.requiredCrisis && !card.requiredChoice;
+  return card.category === 'crisis' && !card.requiredCrisis && !card.requiredChoice && !card.requiredFlags;
 }
 
 function meetsRequirements(
@@ -205,6 +205,21 @@ function isOnCooldown(card: EventCard, turn: number, cooldowns: Record<string, n
   return lastFiredTurn !== undefined && turn - lastFiredTurn < CARD_COOLDOWN_TURNS;
 }
 
+/** Cards the deck can deal this turn. */
+export function eligibleCards(state: GameState): EventCard[] {
+  const activeCrisisTypes = new Set<CrisisType>(state.activeCrises.map((c) => c.type));
+  const cooldowns = state.cardCooldowns ?? {};
+  const matchesStory = createStoryMatcher(state);
+  const drawnIds = new Set(state.drawnCardIds);
+  return ALL_CARDS.filter(
+    (card) =>
+      isWithinTurnAndDifficulty(card, state) &&
+      matchesStory(card) &&
+      meetsRequirements(card, state, activeCrisisTypes, drawnIds) &&
+      !isOnCooldown(card, state.turn, cooldowns),
+  );
+}
+
 /**
  * Draw a card for the current turn using weighted random selection.
  * Priority: lifeline cards when 2+ variables in red zone (or forceLifeline), then weighted random.
@@ -213,21 +228,11 @@ function isOnCooldown(card: EventCard, turn: number, cooldowns: Record<string, n
  * State-aware: card category weights shift based on current economic and political health.
  */
 export function drawCard(state: GameState, rng: () => number, forceLifeline = false): EventCard {
-  const activeCrisisTypes = new Set<CrisisType>(state.activeCrises.map((c) => c.type));
   const cooldowns = state.cardCooldowns ?? {};
-  const matchesStory = createStoryMatcher(state);
-  const drawnIds = new Set(state.drawnCardIds);
-
-  // Eligible cards (base filter + cooldown)
-  const eligible = ALL_CARDS.filter(
-    (card) =>
-      isWithinTurnAndDifficulty(card, state) &&
-      matchesStory(card) &&
-      meetsRequirements(card, state, activeCrisisTypes, drawnIds) &&
-      !isOnCooldown(card, state.turn, cooldowns),
-  );
+  const eligible = eligibleCards(state);
 
   if (eligible.length === 0) {
+    const matchesStory = createStoryMatcher(state);
     const fallback = ALL_CARDS.filter(
       (c) =>
         c.category !== 'crisis' &&

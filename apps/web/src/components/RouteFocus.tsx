@@ -1,21 +1,21 @@
 import { useEffect, useRef } from 'react';
 import { useLocation } from 'react-router';
-
-const APP_NAME = 'República en Llamas';
+import { useTranslation } from 'react-i18next';
 
 const ROUTE_TITLES: Record<string, string> = {
-  '/': 'Inicio',
-  '/debate': 'Práctica de debate',
-  '/president': 'Elegí presidente',
-  '/game': 'Partida',
-  '/gameover': 'Fin de la partida',
-  '/leaderboard': 'Ranking',
-  '/history': 'Historial',
-  '/auth': 'Cuenta',
-  '/register': 'Registro',
-  '/login': 'Iniciar sesión',
-  '/reset-password': 'Restablecer contraseña',
-  '/profile': 'Perfil',
+  '/': 'route.home',
+  '/debate': 'route.debate',
+  '/president': 'route.president',
+  '/game': 'route.game',
+  '/gameover': 'route.gameOver',
+  '/leaderboard': 'route.leaderboard',
+  '/history': 'route.history',
+  '/auth': 'route.account',
+  '/register': 'route.register',
+  '/login': 'route.login',
+  '/reset-password': 'route.resetPassword',
+  '/profile': 'route.profile',
+  '/terminos': 'route.terms',
 };
 
 function focusPageHeading() {
@@ -27,11 +27,16 @@ function focusPageHeading() {
 
 export function RouteFocus() {
   const { pathname } = useLocation();
+  const { t } = useTranslation();
   const isFirstRender = useRef(true);
 
   useEffect(() => {
-    const section = ROUTE_TITLES[pathname];
-    document.title = section ? `${section} · ${APP_NAME}` : APP_NAME;
+    const titleKey = ROUTE_TITLES[pathname];
+    const appName = t('app.title');
+    document.title = titleKey ? `${t(titleKey)} · ${appName}` : appName;
+  }, [pathname, t]);
+
+  useEffect(() => {
     if (isFirstRender.current) {
       isFirstRender.current = false;
       return;

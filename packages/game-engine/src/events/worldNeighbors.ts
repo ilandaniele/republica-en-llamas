@@ -493,9 +493,9 @@ export const WORLD_NEIGHBOR_CARDS: EventCard[] = [
     category: 'international',
     titleKey: 'event.vecinos_chile_conflicto.title',
     bodyKey: 'event.vecinos_chile_conflicto.body',
-    weight: 4,
+    weight: 120,
     minTurn: 6,
-    requiredWorld: 'hostile:chile',
+    requiredChoice: { cardId: 'vecinos_hielos_continentales', choiceIndexes: [1, 2] },
     choices: [
       {
         id: 'vecinos_chile_conflicto_a',

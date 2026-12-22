@@ -1,19 +1,19 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router';
+import { useTranslation } from 'react-i18next';
 import { m } from 'framer-motion';
 import { DAILY_LEADERBOARD, useLeaderboard } from '../../hooks/useLeaderboard.js';
 import { useAuth } from '../../hooks/useAuth.js';
+import { DIFFICULTIES } from '../../lib/difficulties.js';
 
 const DIFFICULTY_FILTERS = [
-  { id: '', label: 'Todos' },
-  { id: DAILY_LEADERBOARD, label: 'Desafío de hoy' },
-  { id: 'easy', label: 'Fácil' },
-  { id: 'normal', label: 'Normal' },
-  { id: 'hard', label: 'Difícil' },
-  { id: 'crisis', label: 'Crisis' },
+  { id: '', labelKey: 'leaderboard.all' },
+  { id: DAILY_LEADERBOARD, labelKey: 'leaderboard.today' },
+  ...DIFFICULTIES.map(({ id }) => ({ id, labelKey: `difficulty.${id}.name` })),
 ];
 
 export default function LeaderboardScreen() {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const { user } = useAuth();
   const [difficultyFilter, setDifficultyFilter] = useState('');
@@ -25,14 +25,14 @@ export default function LeaderboardScreen() {
         {/* Header */}
         <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
           <div>
-            <h1 className="font-serif text-3xl font-bold text-gold-400">Tabla de Líderes</h1>
-            <p className="mt-1 font-mono text-sm text-smoke-500">Los mejores presidentes de la historia</p>
+            <h1 className="font-serif text-3xl font-bold text-gold-400">{t('leaderboard.title')}</h1>
+            <p className="mt-1 font-mono text-sm text-smoke-500">{t('leaderboard.subtitle')}</p>
           </div>
           <button
             onClick={() => navigate('/')}
             className="font-mono text-sm text-smoke-400 hover:text-smoke-200"
           >
-            ← Volver
+            ← {t('common.back')}
           </button>
         </div>
 
@@ -49,26 +49,26 @@ export default function LeaderboardScreen() {
                   : 'border border-navy-600 bg-navy-800 text-smoke-400 hover:border-gold-600'
               }`}
             >
-              {f.label}
+              {t(f.labelKey)}
             </button>
           ))}
         </div>
 
         {/* Table */}
         {isLoading && (
-          <div className="animate-pulse py-12 text-center font-mono text-smoke-400">Cargando tabla...</div>
+          <div className="animate-pulse py-12 text-center font-mono text-smoke-400">
+            {t('leaderboard.loading')}
+          </div>
         )}
 
         {error && (
           <div className="py-12 text-center font-mono text-sm text-crimson-400">
-            Error al cargar el ranking. Intentá de nuevo.
+            {t('leaderboard.failed')}
           </div>
         )}
 
         {entries && entries.length === 0 && (
-          <div className="py-12 text-center font-mono text-smoke-500">
-            Aún no hay puntajes registrados. ¡Sé el primero!
-          </div>
+          <div className="py-12 text-center font-mono text-smoke-500">{t('leaderboard.empty')}</div>
         )}
 
         {entries && entries.length > 0 && (
@@ -109,13 +109,15 @@ export default function LeaderboardScreen() {
                     </span>
                     {isCurrentUser && (
                       <span className="ml-2 rounded bg-gold-600 px-2 py-0.5 font-mono text-xs text-navy-900">
-                        Tú
+                        {t('leaderboard.you')}
                       </span>
                     )}
                   </div>
 
                   {/* Difficulty */}
-                  <span className="w-16 font-mono text-xs text-smoke-500">{entry.difficulty}</span>
+                  <span className="w-16 font-mono text-xs text-smoke-500">
+                    {t(`difficulty.${entry.difficulty}.name`)}
+                  </span>
 
                   {/* Win indicator */}
                   <span className={`text-lg ${entry.is_win ? 'opacity-100' : 'opacity-20'}`}>👑</span>

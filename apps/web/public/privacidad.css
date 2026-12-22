@@ -1,0 +1,19 @@
+body {
+  margin: 0;
+  padding: 32px 16px;
+  background: #0f1626;
+  color: #e8e6e1;
+  font:
+    16px/1.6 system-ui,
+    sans-serif;
+}
+main {
+  max-width: 680px;
+  margin: 0 auto;
+}
+h1 {
+  font-family: Georgia, serif;
+}
+a {
+  color: #e0b04a;
+}

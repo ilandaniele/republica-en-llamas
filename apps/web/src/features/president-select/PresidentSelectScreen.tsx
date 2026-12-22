@@ -13,7 +13,6 @@ import {
   partyForPresident,
   canPlayPresident,
   isFree,
-  ENTITLEMENT_PRODUCTS,
 } from '@republica/game-engine';
 import { useTranslation } from 'react-i18next';
 
@@ -240,7 +239,7 @@ export default function PresidentSelectScreen() {
   const setScenario = useGameStore((s) => s.setScenario);
   const [selected, setSelected] = useState<string>('populista');
   const [paywall, setPaywall] = useState<{
-    entitlement: import('@republica/game-engine').EntitlementId;
+    entitlement: 'presidents_pack' | 'mode_crisis_express';
     trigger: string;
   } | null>(null);
   const { hasEntitlement, entitlements } = useEntitlements();
@@ -289,22 +288,19 @@ export default function PresidentSelectScreen() {
         {/* Historical scenario badge */}
         {scenarioId && (
           <div className="pixel-border-gold mb-6 bg-navy-800 px-3 py-2 text-center font-serif text-sm tracking-wide text-gold-400">
-            MODO HISTÓRICO: {t(HISTORICAL_SCENARIOS[scenarioId].labelKey)}
+            {t('presidentSelect.scenario', { scenario: t(HISTORICAL_SCENARIOS[scenarioId].labelKey) })}
           </div>
         )}
 
         {/* Header */}
         <div className="mb-10 text-center">
           <p className="mb-2 font-mono text-xs uppercase tracking-widest text-smoke-500">
-            Elecciones presidenciales
+            {t('presidentSelect.eyebrow')}
           </p>
           <h1 className="mb-3 font-serif text-base font-black leading-relaxed text-smoke-100 sm:text-xl">
-            ¿Quién va a <span className="text-crimson-400">gobernar</span>?
+            {t('presidentSelect.title')}
           </h1>
-          <p className="mx-auto max-w-lg text-sm text-smoke-400">
-            Cada espacio tiene decisiones propias, con beneficios y costos. Las consecuencias son reglas de
-            esta simulación. El país se acuerda de quién lo llevó a la gloria o al desastre.
-          </p>
+          <p className="mx-auto max-w-lg text-sm text-smoke-400">{t('presidentSelect.intro')}</p>
         </div>
 
         {/* Archetype grid */}
@@ -322,15 +318,13 @@ export default function PresidentSelectScreen() {
                   />
                   {isFree(a.id) && (
                     <span className="pointer-events-none absolute left-3 top-3 rounded bg-emerald-900 px-2 py-1 text-sm text-emerald-200">
-                      Gratis
+                      {t('presidentSelect.free')}
                     </span>
                   )}
                   {locked && (
                     <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center rounded-xl bg-navy-900/70">
                       <span className="text-3xl">🔒</span>
-                      <span className="mt-1 font-mono text-xs text-gold-400">
-                        Pack Presidentes · {ENTITLEMENT_PRODUCTS.presidents_pack.priceLabel}
-                      </span>
+                      <span className="mt-1 font-mono text-xs text-gold-400">{t('store.fullAccess')}</span>
                     </div>
                   )}
                 </div>
@@ -361,10 +355,12 @@ export default function PresidentSelectScreen() {
                 className={`font-mono text-sm font-bold uppercase tracking-widest ${isCrisisExpress ? 'text-crimson-300' : 'text-smoke-400'}`}
               >
                 ⚡ Crisis Express{' '}
-                {!canUseCrisisExpress && <span className="ml-2 text-gold-400">🔒 $1.99</span>}
+                {!canUseCrisisExpress && (
+                  <span className="ml-2 text-gold-400">🔒 {t('store.fullAccess')}</span>
+                )}
               </p>
               <p className="mt-0.5 font-mono text-xs text-smoke-500">
-                {crisisSeconds}s por turno · 15 turnos · ×1.5 daño · ×2 puntaje
+                {t('presidentSelect.crisisExpress', { seconds: crisisSeconds })}
               </p>
             </div>
             <div
@@ -385,9 +381,10 @@ export default function PresidentSelectScreen() {
             onClick={handleConfirm}
             className="w-full rounded-xl bg-gold-400 px-6 py-4 font-serif text-sm font-bold uppercase leading-relaxed tracking-wide text-navy-900 shadow-lg transition-colors hover:bg-gold-300"
           >
-            {selectedArchetype
-              ? `Asumir como ${selectedArchetype.name} ${selectedArchetype.lastName} →`
-              : 'Seleccioná un presidente'}
+            {t('presidentSelect.confirm', {
+              name: `${selectedArchetype.name} ${selectedArchetype.lastName}`,
+            })}{' '}
+            →
           </button>
         </m.div>
 
@@ -398,7 +395,7 @@ export default function PresidentSelectScreen() {
           }}
           className="mt-3 w-full py-2 font-mono text-xs text-smoke-500 hover:text-smoke-300"
         >
-          ← Volver al inicio
+          ← {t('common.backHome')}
         </button>
       </div>
 

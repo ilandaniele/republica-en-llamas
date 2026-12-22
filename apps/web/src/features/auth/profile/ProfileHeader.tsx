@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { MIN_USERNAME_LENGTH } from '../useUsernameAvailability.js';
 
 interface ProfileHeaderProps {
@@ -27,12 +28,13 @@ function UsernameEditor({
   onRename: ProfileHeaderProps['onRename'];
   onClose: () => void;
 }) {
+  const { t } = useTranslation();
   const [newUsername, setNewUsername] = useState(initialUsername);
   const [usernameError, setUsernameError] = useState('');
 
   const handleSave = async () => {
     if (newUsername.trim().length < MIN_USERNAME_LENGTH) {
-      setUsernameError('Al menos 3 caracteres');
+      setUsernameError(t('profile.usernameTooShort'));
       return;
     }
     const error = await onRename(newUsername);
@@ -45,7 +47,7 @@ function UsernameEditor({
       <div className="flex items-center gap-2">
         <input
           type="text"
-          aria-label="Nombre de usuario"
+          aria-label={t('auth.username')}
           value={newUsername}
           onChange={(e) => setNewUsername(e.target.value)}
           className="rounded border border-navy-500 bg-navy-900 px-3 py-1 font-mono text-sm text-smoke-100 focus:border-gold-500 focus:outline-none"
@@ -58,10 +60,10 @@ function UsernameEditor({
           }}
           className="font-mono text-xs text-gold-400 hover:text-gold-300"
         >
-          Guardar
+          {t('common.save')}
         </button>
         <button onClick={onClose} className="font-mono text-xs text-smoke-500 hover:text-smoke-300">
-          Cancelar
+          {t('common.cancel')}
         </button>
       </div>
       {usernameError && <p className="mt-1 font-mono text-xs text-crimson-400">{usernameError}</p>}
@@ -76,6 +78,7 @@ export function ProfileHeader({
   onRename,
   onLogoutClick,
 }: ProfileHeaderProps) {
+  const { t } = useTranslation();
   const [editingUsername, setEditingUsername] = useState(false);
 
   return (
@@ -98,7 +101,7 @@ export function ProfileHeader({
             <h2 className="font-serif text-xl font-bold text-smoke-100">{displayName}</h2>
             <button
               onClick={() => setEditingUsername(true)}
-              aria-label="Editar nombre de usuario"
+              aria-label={t('profile.editUsername')}
               className="font-mono text-xs text-smoke-600 hover:text-smoke-400"
             >
               <span aria-hidden="true">✎</span>
@@ -111,7 +114,7 @@ export function ProfileHeader({
         onClick={onLogoutClick}
         className="shrink-0 rounded border border-navy-500 bg-navy-700 px-4 py-2 font-mono text-xs text-smoke-400 transition-colors hover:bg-navy-600"
       >
-        Cerrar sesión
+        {t('auth.logout')}
       </button>
     </div>
   );

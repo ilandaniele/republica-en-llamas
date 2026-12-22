@@ -1,5 +1,5 @@
 ---
-applyTo: "apps/web/src/lib/analytics.ts, apps/web/src/components/PaywallModal.tsx, apps/web/src/components/BuyButton.tsx, apps/web/src/hooks/useEntitlements.ts, apps/web/src/features/game-over/GameOverScreen.tsx"
+applyTo: "apps/web/src/lib/analytics.ts, apps/web/src/components/PaywallModal.tsx, apps/web/src/components/StoreLink.tsx, apps/web/src/hooks/useEntitlements.ts, apps/web/src/features/game-over/GameOverScreen.tsx"
 ---
 
 # Analytics & Monetization — Contributor Instructions
@@ -43,8 +43,8 @@ Always fire `$experiment_started` on component mount when a flag is read. Test o
 
 ## Paywall UI Rules
 
-- Always show `full_access` product first and visually largest — anchoring effect
-- Pricing order guideline: `full_access` → `presidents_pack` → individual packs (highest price first)
+- The web only offers `full_access`, sold in the external store (`STORE_URL` in `apps/web/src/lib/store.ts`) through `StoreLink`; the store delivers a code that is redeemed in the profile
+- Never advertise `opposition_pack` or `remove_ads` on the web: they have no effect there. The ids of the other products stay valid for players who already own them
 - The `ENTITLEMENT_PRODUCTS` record in `packages/game-engine/src/entitlements.ts` is the source of truth for prices and `stripePriceId`
 
 ## KPIs to Keep Instrumented

@@ -76,12 +76,12 @@ export default function HistoryScreen() {
                     <span className={`text-xl ${isWin ? '' : 'grayscale'}`}>{isWin ? '👑' : '💀'}</span>
                     <div className="text-left">
                       <p className="font-serif font-bold text-smoke-100">
-                        {run.difficulty as string} — Turno {run.turns_survived as number}
+                        {t(`difficulty.${run.difficulty}.label`)} — Turno {run.turns_survived as number}
                       </p>
                       <p className="font-mono text-xs text-smoke-500">
                         {new Date(run.created_at as string).toLocaleDateString('es')}
                         {' · '}
-                        {(run.game_over_reason as string) ?? 'En curso'}
+                        {run.game_over_reason ? t(`gameover.${run.game_over_reason}.label`) : 'En curso'}
                       </p>
                     </div>
                   </div>

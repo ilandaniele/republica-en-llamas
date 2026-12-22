@@ -1,17 +1,11 @@
 import { lazy } from 'react';
-import { isPlaytestMode } from '../lib/playtest.js';
-
-export const DebatePracticeScreen = import.meta.env.PROD
-  ? null
-  : isPlaytestMode
-    ? lazy(() => import('../features/game/debate/DebatePracticeScreen.js'))
-    : null;
 
 // Single source for route chunks, so React.lazy and prefetching share one import() per screen.
 export const routeLoaders = {
   home: () => import('../features/home/HomeScreen.js'),
   game: () => import('../features/game/GameScreen.js'),
   crisis: () => import('../features/game/CrisisScreen.js'),
+  debatePractice: () => import('../features/game/debate/DebatePracticeScreen.js'),
   gameOver: () => import('../features/game-over/GameOverScreen.js'),
   leaderboard: () => import('../features/leaderboard/LeaderboardScreen.js'),
   history: () => import('../features/history/HistoryScreen.js'),
@@ -23,6 +17,7 @@ export const routeLoaders = {
   profile: () => import('../features/auth/ProfileScreen.js'),
   conquest: () => import('../features/conquest/ConquestScreen.js'),
   conquestOnline: () => import('../features/conquest/online/OnlineScreen.js'),
+  terms: () => import('../features/legal/TermsScreen.js'),
 };
 
 export type RouteName = keyof typeof routeLoaders;
@@ -31,6 +26,7 @@ export const screens = {
   HomeScreen: lazy(routeLoaders.home),
   GameScreen: lazy(routeLoaders.game),
   CrisisScreen: lazy(routeLoaders.crisis),
+  DebatePracticeScreen: lazy(routeLoaders.debatePractice),
   GameOverScreen: lazy(routeLoaders.gameOver),
   LeaderboardScreen: lazy(routeLoaders.leaderboard),
   HistoryScreen: lazy(routeLoaders.history),
@@ -42,6 +38,7 @@ export const screens = {
   ProfileScreen: lazy(routeLoaders.profile),
   ConquestScreen: lazy(routeLoaders.conquest),
   ConquestOnlineScreen: lazy(routeLoaders.conquestOnline),
+  TermsScreen: lazy(routeLoaders.terms),
 };
 
 export function prefetchRoute(name: RouteName) {
