@@ -8,6 +8,8 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 /** Low-poly props built in Blender by `art/blender/map_models.py`; each is one vertex-coloured mesh. */
 const MODEL_NAMES = [
   'house',
+  'chalet',
+  'apartment',
   'tower',
   'keep',
   'pine',

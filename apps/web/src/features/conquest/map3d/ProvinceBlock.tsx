@@ -12,7 +12,8 @@ import { CapitalMarker } from './CapitalMarker.js';
 import { TroopMarkers } from './TroopMarkers.js';
 import { Town } from './Town.js';
 import { Turmoil } from './Turmoil.js';
-import { inTurmoil, policed } from './campaign.js';
+import { argentineCitySpots, inTurmoil, policed } from './campaign.js';
+import { CityCluster } from './Cities.js';
 import { PoliceLine } from './PoliceLine.js';
 import { useDisposable } from './resources.js';
 import type { MapResources } from './resources.js';
@@ -110,6 +111,7 @@ export function ProvinceBlock(props: ProvinceBlockProps) {
   const outlines = useMemo(() => (selected || own ? provinceOutlines(id) : []), [id, selected, own]);
   const anchor = useMemo(() => anchor3d(id, height), [id, height]);
   const troopBase = useMemo(() => troopAnchor(id, height), [id, height]);
+  const cities = useMemo(() => argentineCitySpots(id), [id]);
   const materials = useProvinceMaterials(props);
   const group = useLift(selected ? SELECTED_LIFT : 0, reducedMotion);
 
@@ -143,6 +145,7 @@ export function ProvinceBlock(props: ProvinceBlockProps) {
       )}
       {inTurmoil(province) && <Turmoil id={id} reducedMotion={reducedMotion} />}
       {policed(province) && <PoliceLine id={id} />}
+      <CityCluster spots={cities} />
       {warMode && (
         <TroopMarkers
           province={province}

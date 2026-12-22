@@ -3,10 +3,12 @@ import { useLayoutEffect, useMemo, useRef } from 'react';
 import { useThree } from '@react-three/fiber';
 import { Color } from 'three';
 import { useZoomScale } from './zoomScale.js';
-import type { BufferGeometry, InstancedMesh, Material, Matrix4 } from 'three';
+import type { InstancedMesh, Matrix4 } from 'three';
 import { CAPITAL_NAMES, cityAnchor } from './campaign.js';
 import { useMapModels } from './models.js';
 import { MAX_HOUSES, placements } from './townLayout.js';
+import { BUILDING_KINDS, buildingLayers } from './buildingLayers.js';
+import type { Layer } from './buildingLayers.js';
 import type { MapResources } from './resources.js';
 
 const MIN_HOUSES = 3;
@@ -19,8 +21,6 @@ const FLAG_WIDTH = 0.13;
 const TOWN_SCALE = 1;
 /** Clears the coarser province surface so walls never sink into it. */
 const TOWN_LIFT = 0.03;
-
-type Layer = readonly [BufferGeometry, Material];
 
 /** Facade colours multiplied into the light model colours so no two neighbouring buildings match. */
 const FACADES = ['#ffffff', '#f3e6cf', '#e9c7a8', '#d9e4ec', '#e7dccb', '#cfd3d6', '#f0d6c8'].map(
@@ -92,19 +92,18 @@ export function Town({
       [resources.roof, resources.roofMaterial],
     ];
     if (!models)
-      return { house: shapes, tower: shapes, keep: [resources.keep, resources.houseMaterial] as Layer };
-    const { geometry, material } = models;
-    return {
-      house: [[geometry.house, material]] as Layer[],
-      tower: [[geometry.tower, material]] as Layer[],
-      keep: [geometry.keep, material] as Layer,
-    };
+      return {
+        kinds: { tall: shapes, apartments: shapes, houses: shapes, chalets: shapes },
+        keep: [resources.keep, resources.houseMaterial] as Layer,
+      };
+    return { kinds: buildingLayers(models), keep: [models.geometry.keep, models.material] as Layer };
   }, [models, resources]);
 
   return (
     <group ref={zoom} position={base} scale={TOWN_SCALE}>
-      <Buildings layers={layers.house} placements={layout.houses} />
-      <Buildings layers={layers.tower} placements={layout.tall} />
+      {BUILDING_KINDS.map((kind) => (
+        <Buildings key={kind} layers={layers.kinds[kind]} placements={layout[kind]} />
+      ))}
       <mesh geometry={layers.keep[0]} material={layers.keep[1]} />
       <mesh position={[FLAG_WIDTH / 2, KEEP_HEIGHT + 0.03, 0]}>
         <planeGeometry args={[FLAG_WIDTH, FLAG_WIDTH * 0.62]} />
