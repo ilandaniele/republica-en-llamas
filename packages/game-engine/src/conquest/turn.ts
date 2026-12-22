@@ -22,7 +22,7 @@ import { drawPresidentialCard, presidencyBonus, runNationalTurn, syncPresidency 
 import { runSiege } from './siege.js';
 import { runCells } from './uprising.js';
 import { rollBetween, shiftSupport, stepRng } from './support.js';
-import { checkUprising, resistanceLevy, runHostileForces, settleResistance } from './war.js';
+import { checkUprising, collectLevy, runHostileForces, settleResistance } from './war.js';
 import type { ConquestProvince, ConquestState } from './types.js';
 
 /**
@@ -45,7 +45,7 @@ export function payOffice(state: ConquestState): ConquestState {
     score: state.score + turnPoints(state),
     player: {
       ...player,
-      funds: player.funds + (inOffice ? realIncome(state, rank * 2) : resistanceLevy(state)),
+      funds: player.funds + (inOffice ? realIncome(state, rank * 2) : 0),
       renown: clamp(player.renown + (inOffice ? 1 : 0), 0, 100),
       security: Math.max(0, player.security - EXPOSURE[player.office]),
     },
@@ -107,7 +107,7 @@ function finishIfDone(state: ConquestState): ConquestState {
  */
 export function endConquestTurn(state: ConquestState): ConquestState {
   if (state.isOver || state.pendingEvent || state.presidency?.cardId) return state;
-  let next = runCollapse(runNation(wearOffice(payOffice(runCells(runNationalTurn(state))))));
+  let next = runCollapse(runNation(wearOffice(collectLevy(payOffice(runCells(runNationalTurn(state)))))));
   if (next.warMode) next = checkUprising(runHostileForces(next));
   next = { ...next, turn: next.turn + 1, actionPoints: CONQUEST_DEFAULTS.actionPoints };
   if (isElectionTurn(next)) next = settleElectionDay(next, holdElections(next));

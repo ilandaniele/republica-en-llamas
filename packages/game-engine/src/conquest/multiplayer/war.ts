@@ -70,7 +70,7 @@ export function commandedBy(match: ConquestMatch, seatId: string): string[] {
     .sort();
 }
 
-/** Provinces a seat's army took beyond its home: each pays MATCH_HOLD_POINTS a round. */
+/** Provinces a seat's army took beyond its home: each pays MATCH_HOLD_POINTS on election day. */
 export function conqueredProvinces(match: ConquestMatch, seatId: string): number {
   const home = findSeat(match, seatId)?.career.home;
   return Object.entries(match.war?.holders ?? {}).filter(([id, holder]) => holder === seatId && id !== home)
