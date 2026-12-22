@@ -1,5 +1,6 @@
 import { WRECKED_ECONOMY, runPathSimulation, warOutbreaks } from '../src/conquest/pathSimulation.js';
 import type { SimulatedStart } from '../src/conquest/pathSimulation.js';
+import { PLOTTERS, uprisingBalance } from '../src/conquest/uprisingSimulation.js';
 import { SCENARIO_IDS } from '../src/conquest/simulation.js';
 
 const runs = Number(process.argv[2] ?? 200);
@@ -20,6 +21,19 @@ const turn = (value: number | null) => String(value ?? '-').padStart(6);
 function printOutbreaks(name: string, start: SimulatedStart) {
   const { rate, first, median } = warOutbreaks(runs, start);
   print(`${name.padEnd(22)} ${percent(rate)}  ${turn(first)}  ${turn(median)}`);
+}
+
+const CROWDS: Record<string, SimulatedStart> = { free: {}, calm: { unrest: -15 }, angry: { unrest: 10 } };
+
+print('\nPlotting an uprising, against the plain career on the same seeds');
+print('rising games: first battle won, capital taken, career beaten, score (career)');
+for (const plotter of Object.keys(PLOTTERS) as (keyof typeof PLOTTERS)[]) {
+  for (const [crowd, start] of Object.entries(CROWDS)) {
+    const plot = uprisingBalance(plotter, runs, start);
+    print(
+      `${plotter.padEnd(9)} ${crowd.padEnd(6)} found ${percent(plot.exposed)}  rose ${percent(plot.rose)}  battle ${percent(plot.wonBattle)}  capital ${percent(plot.tookCapital)}  beat career ${percent(plot.beatCareer)}  score ${whole(plot.score)} (${whole(plot.careerScore)})  every game ${whole(plot.planScore)} (${whole(plot.planCareerScore)})`,
+    );
+  }
 }
 
 print('\nWar outbreaks as a civilian');

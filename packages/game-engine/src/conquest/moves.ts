@@ -101,6 +101,8 @@ export function parseConquestMove(value: unknown): ConquestMove | null {
   switch (type) {
     case 'end_turn':
     case 'work':
+    case 'organize_cell':
+    case 'disband_cells':
       return { type };
     case 'resolve_event': {
       const choice = parseEventChoice(value.choice);

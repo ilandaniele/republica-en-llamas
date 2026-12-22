@@ -43,7 +43,8 @@ export const CONQUEST_FORCES_ES: Record<string, string> = {
   'conquest.error.police_command': 'La Policía responde al gobernador y a los policías con rango.',
   'conquest.error.rebels_need_leader':
     'Los rebeldes siguen a un civil con partido y {{rebelRenown}} de renombre.',
-  'conquest.error.rebels_need_base': 'Solo podés armar rebeldes si ya controlan tu provincia.',
+  'conquest.error.rebels_need_base':
+    'Los rebeldes no controlan tu provincia. Levantala primero con células secretas.',
   'conquest.error.rebels_only': 'La resistencia solo entrena rebeldes.',
   'conquest.error.enemy_troops': 'Esas tropas no son de tu bando.',
   'conquest.error.needs_command_rank': 'Para mandar necesitás rango {{commandRank}} en tu oficio.',
@@ -95,7 +96,7 @@ export const CONQUEST_FORCES_EN: Record<string, string> = {
   'conquest.error.gendarmerie_command': 'The gendarmerie answers to the president.',
   'conquest.error.police_command': 'The police answer to the governor and to ranking officers.',
   'conquest.error.rebels_need_leader': 'Rebels follow a civilian with a party and {{rebelRenown}} renown.',
-  'conquest.error.rebels_need_base': 'You can only arm rebels who already hold your province.',
+  'conquest.error.rebels_need_base': 'Rebels do not hold your province. Raise it first with secret cells.',
   'conquest.error.rebels_only': 'The resistance only trains rebels.',
   'conquest.error.enemy_troops': 'Those troops are not on your side.',
   'conquest.error.needs_command_rank': 'You need rank {{commandRank}} in your trade to command.',

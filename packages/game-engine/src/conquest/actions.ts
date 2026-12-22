@@ -1,17 +1,10 @@
 import { clamp } from '../utils.js';
-import {
-  COSTS,
-  OFFICE_LADDER,
-  SECURITY_HIRE_GAIN,
-  SUPPLIES_PER_DEVELOPMENT,
-  TROOPS_PER_TRAINING,
-} from './constants.js';
+import { COSTS, OFFICE_LADDER, SECURITY_HIRE_GAIN, SUPPLIES_PER_DEVELOPMENT } from './constants.js';
 import { defaultMarch, defaultRecruit } from './command.js';
 import { applyPublicDuty } from './duty.js';
 import { nextOffice } from './elections.js';
 import { resolveConquestEvent } from './events.js';
 import { realIncome } from './economy.js';
-import { recruit } from './forces.js';
 import { applyNationalAction } from './national.js';
 import { applyInvest, applySpyOn, applyWork } from './paths.js';
 import { allianceCost, signPact } from './politics/pacts.js';
@@ -20,7 +13,10 @@ import { castVote } from './politics/vote.js';
 import { resolvePresidentialDecision } from './presidency.js';
 import { conquestActionError } from './rules.js';
 import { rollBetween, shiftSupport, stepRng, withProvince } from './support.js';
-import { advanceTroops, commandedProvinces, declareCivilWar, settleResistance } from './war.js';
+import { applyTraining } from './training.js';
+import { startCivilWar } from './rising.js';
+import { disbandCells, organizeCell } from './uprising.js';
+import { advanceTroops, commandedProvinces, settleResistance } from './war.js';
 import type { ConquestAction, ConquestPlayer, ConquestState } from './types.js';
 
 function updatePlayer(state: ConquestState, update: Partial<ConquestPlayer>): ConquestState {
@@ -107,10 +103,7 @@ function applyWarAction(state: ConquestState, action: ConquestAction): ConquestS
   switch (action.type) {
     case 'train_troops': {
       const unit = action.unit ?? defaultRecruit(state, action.province)!;
-      return updatePlayer(
-        withProvince(state, action.province, (p) => recruit(p, TROOPS_PER_TRAINING, unit)),
-        { funds: player.funds - COSTS.train },
-      );
+      return applyTraining(state, action.province, unit);
     }
     case 'develop_supplies': {
       const calmed = commandedProvinces(state).reduce(
@@ -131,7 +124,11 @@ function applyWarAction(state: ConquestState, action: ConquestAction): ConquestS
         action.unit ?? defaultMarch(state, action.from),
       );
     case 'civil_war':
-      return declareCivilWar(state);
+      return startCivilWar(state);
+    case 'organize_cell':
+      return organizeCell(state);
+    case 'disband_cells':
+      return disbandCells(state);
     default:
       return applyCareerAction(state, action);
   }
