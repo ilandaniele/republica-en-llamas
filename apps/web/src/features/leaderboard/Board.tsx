@@ -70,7 +70,7 @@ export function Board<T extends BoardEntry>({
                   {entry.username}
                 </span>
                 {isCurrentUser && (
-                  <span className="ml-2 rounded bg-gold-600 px-2 py-0.5 font-mono text-xs text-navy-900">
+                  <span className="ml-2 inline-block rounded bg-gold-600 px-2 py-0.5 font-mono text-xs text-navy-900">
                     {t('leaderboard.you')}
                   </span>
                 )}
