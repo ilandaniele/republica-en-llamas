@@ -259,31 +259,31 @@ export function harborSpots(): { position: Vector3; heading: number; quay: Vecto
 
 /** Main cities of the neighbouring countries, sized 0–1 like provinces, so the continent around Argentina is lived in. */
 /** Large Argentine cities that are not provincial capitals. */
-const ARGENTINE_CITIES: readonly { name: string; at: Point; size: number }[] = [
-  { name: 'Rosario', at: [-60.65, -32.95], size: 0.7 },
-  { name: 'Mar del Plata', at: [-57.55, -38.0], size: 0.55 },
-  { name: 'Bahía Blanca', at: [-62.27, -38.72], size: 0.4 },
-  { name: 'Río Cuarto', at: [-64.35, -33.12], size: 0.3 },
-  { name: 'Villa María', at: [-63.24, -32.41], size: 0.2 },
-  { name: 'Tandil', at: [-59.13, -37.32], size: 0.2 },
-  { name: 'San Rafael', at: [-68.33, -34.62], size: 0.2 },
-  { name: 'Bariloche', at: [-71.31, -41.13], size: 0.25 },
-  { name: 'Comodoro Rivadavia', at: [-67.48, -45.86], size: 0.3 },
-  { name: 'Puerto Madryn', at: [-65.04, -42.77], size: 0.2 },
-  { name: 'Trelew', at: [-65.3, -43.25], size: 0.2 },
-  { name: 'Concordia', at: [-58.02, -31.39], size: 0.2 },
-  { name: 'San Nicolás', at: [-60.22, -33.33], size: 0.2 },
-  { name: 'Junín', at: [-60.95, -34.59], size: 0.15 },
-  { name: 'Olavarría', at: [-60.32, -36.89], size: 0.15 },
-  { name: 'Pergamino', at: [-60.57, -33.89], size: 0.15 },
-  { name: 'Reconquista', at: [-59.65, -29.15], size: 0.12 },
-  { name: 'Oberá', at: [-55.12, -27.49], size: 0.12 },
-  { name: 'General Roca', at: [-67.58, -39.03], size: 0.15 },
-  { name: 'Río Grande', at: [-67.7, -53.79], size: 0.15 },
-  { name: 'Caleta Olivia', at: [-67.53, -46.44], size: 0.12 },
-  { name: 'Tartagal', at: [-63.8, -22.52], size: 0.1 },
-  { name: 'San Francisco', at: [-62.08, -31.43], size: 0.12 },
-  { name: 'Zárate', at: [-59.03, -34.1], size: 0.12 },
+const ARGENTINE_CITIES: readonly { name: string; province: string; at: Point; size: number }[] = [
+  { name: 'Rosario', province: '82', at: [-60.65, -32.95], size: 0.7 },
+  { name: 'Mar del Plata', province: '06', at: [-57.55, -38.0], size: 0.55 },
+  { name: 'Bahía Blanca', province: '06', at: [-62.27, -38.72], size: 0.4 },
+  { name: 'Río Cuarto', province: '14', at: [-64.35, -33.12], size: 0.3 },
+  { name: 'Villa María', province: '14', at: [-63.24, -32.41], size: 0.2 },
+  { name: 'Tandil', province: '06', at: [-59.13, -37.32], size: 0.2 },
+  { name: 'San Rafael', province: '50', at: [-68.33, -34.62], size: 0.2 },
+  { name: 'Bariloche', province: '62', at: [-71.31, -41.13], size: 0.25 },
+  { name: 'Comodoro Rivadavia', province: '26', at: [-67.48, -45.86], size: 0.3 },
+  { name: 'Puerto Madryn', province: '26', at: [-65.04, -42.77], size: 0.2 },
+  { name: 'Trelew', province: '26', at: [-65.3, -43.25], size: 0.2 },
+  { name: 'Concordia', province: '30', at: [-58.02, -31.39], size: 0.2 },
+  { name: 'San Nicolás', province: '06', at: [-60.22, -33.33], size: 0.2 },
+  { name: 'Junín', province: '06', at: [-60.95, -34.59], size: 0.15 },
+  { name: 'Olavarría', province: '06', at: [-60.32, -36.89], size: 0.15 },
+  { name: 'Pergamino', province: '06', at: [-60.57, -33.89], size: 0.15 },
+  { name: 'Reconquista', province: '82', at: [-59.65, -29.15], size: 0.12 },
+  { name: 'Oberá', province: '54', at: [-55.12, -27.49], size: 0.12 },
+  { name: 'General Roca', province: '62', at: [-67.58, -39.03], size: 0.15 },
+  { name: 'Río Grande', province: '94', at: [-67.7, -53.79], size: 0.15 },
+  { name: 'Caleta Olivia', province: '78', at: [-67.53, -46.44], size: 0.12 },
+  { name: 'Tartagal', province: '66', at: [-63.8, -22.52], size: 0.1 },
+  { name: 'San Francisco', province: '14', at: [-62.08, -31.43], size: 0.12 },
+  { name: 'Zárate', province: '06', at: [-59.03, -34.1], size: 0.12 },
 ];
 
 const NEIGHBOUR_CITIES: readonly { name: string; at: Point; size: number }[] = [
@@ -350,7 +350,8 @@ export function neighbourCitySpots(): CitySpot[] {
   return citySpots(NEIGHBOUR_CITIES, LAND_NEIGHBOUR);
 }
 
-/** Argentine cities beyond the provincial capitals, on Argentine land. */
-export function argentineCitySpots(): CitySpot[] {
-  return citySpots(ARGENTINE_CITIES, LAND_ARGENTINA);
+/** Argentine cities beyond the provincial capitals, on Argentine land; one province's when given. */
+export function argentineCitySpots(province?: string): CitySpot[] {
+  const cities = province ? ARGENTINE_CITIES.filter((city) => city.province === province) : ARGENTINE_CITIES;
+  return citySpots(cities, LAND_ARGENTINA);
 }

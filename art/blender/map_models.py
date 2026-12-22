@@ -63,6 +63,7 @@ STUCCO_WARM = (0.88, 0.80, 0.68)
 CURTAIN = (0.32, 0.45, 0.55)
 CURTAIN_LIGHT = (0.55, 0.68, 0.76)
 MULLION = (0.78, 0.80, 0.82)
+GLASS_RAIL = (0.62, 0.74, 0.80)
 ASPHALT = (0.22, 0.23, 0.24)
 OLIVE = (0.33, 0.37, 0.24)
 OLIVE_DARK = (0.22, 0.25, 0.16)
@@ -331,6 +332,54 @@ def keep():
     finish("keep")
 
 
+def chalet():
+    """Suburban chalet: white walls, red clay tile roof with chimney, shuttered windows, lawn and a garage."""
+    box(GRASS, (0.09, 0.1, 0.003), (0, 0, 0.0015), jitter=0.08)
+    box(PAVING, (0.016, 0.03, 0.002), (0.006, -0.036, 0.0035))
+    box(PLASTER, (0.06, 0.05, 0.042), (-0.006, 0.006, 0.024), round_=0.001, jitter=0.02)
+    box(STONE, (0.062, 0.052, 0.006), (-0.006, 0.006, 0.006), round_=0.0008)
+    for part in gable_roof(0.06, 0.05, 0.03, 0.045):
+        part.location.x -= 0.006
+        part.location.y += 0.006
+    box(ROOF_DARK, (0.008, 0.008, 0.02), (0.008, 0.02, 0.072), round_=0.001)
+    window(-0.02, -0.0195, 0.028, width=0.011, height=0.014)
+    window(0.008, -0.0195, 0.028, width=0.011, height=0.014)
+    box(DOOR, (0.009, 0.003, 0.02), (-0.006, -0.0195, 0.016))
+    window(0.0245, 0.0, 0.028, facing_y=False, width=0.012, height=0.013)
+    box(STUCCO_WARM, (0.024, 0.032, 0.022), (0.035, -0.006, 0.013), round_=0.001)
+    box(ROOF_DARK, (0.027, 0.035, 0.003), (0.035, -0.006, 0.0255), round_=0.0008)
+    box(STEEL, (0.018, 0.003, 0.016), (0.035, -0.0225, 0.01))
+    for x, y in ((-0.038, -0.035), (0.038, 0.04)):
+        sphere(BROADLEAF, 0.009, (x, y, 0.01), scale=(1, 1, 0.8), subdivisions=1, rough=0.002, jitter=0.12)
+    finish("chalet")
+
+
+def apartment():
+    """Mid-rise apartment block: ground-floor shops, balconies on every floor and rooftop water tanks."""
+    width, depth, floors, storey = 0.066, 0.056, 8, 0.0175
+    height = floors * storey + 0.02
+    box(PAVING, (0.08, 0.075, 0.003), (0, 0, 0.0015))
+    box(STONE_DARK, (width, depth, 0.02), (0, 0, 0.01), round_=0.001)
+    box(GLASS, (width * 0.86, 0.003, 0.013), (0, -depth / 2 - 0.0005, 0.009))
+    box(STONE, (width + 0.006, 0.014, 0.002), (0, -depth / 2 - 0.004, 0.019))
+    box(STUCCO_WARM, (width, depth, height - 0.02), (0, 0, 0.02 + (height - 0.02) / 2), round_=0.0012, jitter=0.02)
+    for floor in range(floors):
+        z = 0.026 + floor * storey
+        for x in (-0.02, 0.0, 0.02):
+            box(GLASS, (0.014, 0.003, 0.01), (x, -depth / 2 - 0.0005, z + 0.004))
+            box(GLASS, (0.014, 0.003, 0.01), (x, depth / 2 + 0.0005, z + 0.004))
+        box(WHITE, (width * 0.9, 0.009, 0.0016), (0, -depth / 2 - 0.0045, z - 0.001))
+        box(GLASS_RAIL, (width * 0.9, 0.0012, 0.005), (0, -depth / 2 - 0.0085, z + 0.0015))
+        for y in (-0.014, 0.014):
+            box(GLASS, (0.003, 0.012, 0.01), (width / 2 + 0.0005, y, z + 0.004))
+            box(GLASS, (0.003, 0.012, 0.01), (-width / 2 - 0.0005, y, z + 0.004))
+    box(STONE_DARK, (width + 0.002, depth + 0.002, 0.004), (0, 0, height + 0.002), round_=0.0008)
+    box(STUCCO, (0.024, 0.02, 0.014), (0.012, 0.01, height + 0.011), round_=0.001)
+    for x in (-0.018, -0.006):
+        cylinder(STEEL, 0.005, 0.01, (x, -0.01, height + 0.009), vertices=14, round_=0.0008)
+    finish("apartment")
+
+
 def pine():
     cylinder(TRUNK, 0.011, 0.07, (0, 0, 0.035), vertices=8, radius2=0.007)
     layers = ((0.078, 0.065), (0.066, 0.1), (0.052, 0.135), (0.036, 0.168), (0.02, 0.196))
@@ -342,15 +391,19 @@ def pine():
 
 
 def broadleaf():
-    cylinder(TRUNK, 0.011, 0.085, (0, 0, 0.0425), vertices=8, radius2=0.007)
+    """Deciduous tree: forked trunk and a lumpy crown of many overlapping leaf clusters."""
+    cylinder(TRUNK, 0.011, 0.085, (0, 0, 0.0425), vertices=10, radius2=0.007)
     for angle in (0.5, 2.6, 4.4):
         cylinder(TRUNK, 0.004, 0.05, (math.cos(angle) * 0.012, math.sin(angle) * 0.012, 0.095), vertices=6,
                  rotation=(math.sin(angle) * 0.7, -math.cos(angle) * 0.7, 0), radius2=0.002)
-    blobs = ((0, 0, 0.13, 0.055), (0.035, 0.015, 0.12, 0.04), (-0.03, -0.022, 0.118, 0.04), (0.008, -0.03, 0.15, 0.035),
-             (-0.015, 0.03, 0.148, 0.035))
-    for i, (x, y, z, r) in enumerate(blobs):
-        sphere(BROADLEAF if i % 2 else LEAF_LIGHT, r, (x, y, z), scale=(1, 1, 0.85), subdivisions=2, rough=r * 0.35,
-               jitter=0.12)
+    clusters = [(0, 0, 0.135, 0.05)]
+    for i in range(9):
+        angle = i * 2.399963
+        ring = 0.026 + (i % 3) * 0.007
+        clusters.append((math.cos(angle) * ring, math.sin(angle) * ring, 0.11 + (i % 4) * 0.014, 0.026 + (i % 2) * 0.008))
+    shades = (BROADLEAF, LEAF_LIGHT, LEAF)
+    for i, (x, y, z, r) in enumerate(clusters):
+        sphere(shades[i % 3], r, (x, y, z), scale=(1, 1, 0.82), subdivisions=2, rough=r * 0.3, jitter=0.14)
     finish("broadleaf", smooth_angle=70)
 
 
@@ -692,7 +745,7 @@ def barricade():
 
 
 BUILDERS = (
-    house, tower, keep, pine, broadleaf, ship, soldier, infantry, obelisk,
+    house, chalet, apartment, tower, keep, pine, broadleaf, ship, soldier, infantry, obelisk,
     windmill, windmill_rotor, crane, oil_pump, tank, barricade, casa_rosada, congreso,
     wind_turbine, wind_rotor, silo, apc, police_car,
 )
