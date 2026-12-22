@@ -12,6 +12,7 @@ import {
   createConquestGame,
   createRng,
   endConquestTurn,
+  inCrisis,
   projectElection,
   resolveBattle,
   startResistance,
@@ -457,5 +458,34 @@ describe('conquest determinism', () => {
     const first = play();
     expect(first.turn).toBe(21);
     expect(JSON.parse(JSON.stringify(first))).toEqual(play());
+  });
+});
+
+describe('war breaking out', () => {
+  function withUnrest(game: ConquestState, ids: string[], unrest: number): ConquestState {
+    const provinces = { ...game.provinces };
+    for (const id of ids) provinces[id] = { ...provinces[id]!, unrest, baseUnrest: unrest };
+    return { ...game, provinces };
+  }
+
+  it('starts at peace and stays at peace while the country holds together', () => {
+    let game = newGame();
+    for (let turn = 0; turn < 6; turn++) game = endConquestTurn({ ...game, pendingEvent: null });
+    expect(game.warMode).toBe(false);
+    expect(game.log.some((entry) => entry.kind === 'war_outbreak')).toBe(false);
+  });
+
+  it('breaks out when many provinces are close to revolt', () => {
+    const burning = CONQUEST_PROVINCE_IDS.filter((id) => id !== CAPITAL).slice(0, 6);
+    const game = withUnrest(newGame(), burning, 90);
+    expect(inCrisis(game)).toBe(true);
+    const next = endConquestTurn(game);
+    expect(next.warMode).toBe(true);
+    expect(next.log).toContainEqual({ turn: game.turn, kind: 'war_outbreak' });
+  });
+
+  it('breaks out when the capital is on the brink of a coup', () => {
+    const next = endConquestTurn(withUnrest(newGame(), [CAPITAL], 95));
+    expect(next.warMode).toBe(true);
   });
 });

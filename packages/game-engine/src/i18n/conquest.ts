@@ -7,9 +7,9 @@ export const CONQUEST_ES: Record<string, string> = {
   'conquest.setup.name': 'Tu nombre',
   'conquest.setup.namePlaceholder': 'Ej.: Rocío Benítez',
   'conquest.setup.home': 'Provincia de origen',
-  'conquest.setup.war': 'Modo guerra',
+  'conquest.setup.war': 'Empezar en guerra',
   'conquest.setup.warHint':
-    'Como gobernador o presidente podés entrenar tropas, desarrollar insumos y mover ejércitos. Puede haber rebeliones, secesiones, incursiones y golpes.',
+    'El país arranca en guerra. Sin marcar, arranca en paz y la guerra estalla sola si se desmadra: muchas provincias al borde de la rebelión o la Capital al borde del golpe.',
   'conquest.setup.start': 'Empezar la carrera',
   'conquest.setup.continue': 'Continuar partida — turno {{turn}}',
   'conquest.setup.origin': 'Punto de partida',
@@ -274,6 +274,8 @@ export const CONQUEST_ES: Record<string, string> = {
   'conquest.log.uprising': 'Turno {{turn}}: perdiste la presidencia por un levantamiento.',
   'conquest.log.restored': 'Turno {{turn}}: recuperaste la Capital y la presidencia.',
   'conquest.log.civil_war': 'Turno {{turn}}: tu partido partió el país. Tomá la Capital para gobernar.',
+  'conquest.log.war_outbreak':
+    'Turno {{turn}}: el país se desmadró. Estalla la guerra: hay tropas, rebeliones y golpes.',
   'conquest.log.assassinated': 'Turno {{turn}}: fuiste asesinado.',
   'conquest.log.ousted': 'Turno {{turn}}: te sacaron de la presidencia. {{headline}}',
 
@@ -312,9 +314,9 @@ export const CONQUEST_EN: Record<string, string> = {
   'conquest.setup.name': 'Your name',
   'conquest.setup.namePlaceholder': 'E.g. Rocío Benítez',
   'conquest.setup.home': 'Home province',
-  'conquest.setup.war': 'War mode',
+  'conquest.setup.war': 'Start at war',
   'conquest.setup.warHint':
-    'As governor or president you can train troops, develop supplies and move armies. Rebellions, secessions, incursions and coups can happen.',
+    'The country starts at war. Unticked, it starts at peace and war breaks out on its own if things fall apart: many provinces near revolt or the capital near a coup.',
   'conquest.setup.start': 'Start the career',
   'conquest.setup.continue': 'Continue game — turn {{turn}}',
   'conquest.setup.origin': 'Starting point',
@@ -575,6 +577,8 @@ export const CONQUEST_EN: Record<string, string> = {
   'conquest.log.uprising': 'Turn {{turn}}: you lost the presidency to an uprising.',
   'conquest.log.restored': 'Turn {{turn}}: you retook the capital and the presidency.',
   'conquest.log.civil_war': 'Turn {{turn}}: your party split the country. Take the capital to rule.',
+  'conquest.log.war_outbreak':
+    'Turn {{turn}}: the country fell apart. War breaks out: troops, rebellions and coups.',
   'conquest.log.assassinated': 'Turn {{turn}}: you were assassinated.',
   'conquest.log.ousted': 'Turn {{turn}}: you were forced out of the presidency. {{headline}}',
 

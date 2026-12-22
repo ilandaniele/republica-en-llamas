@@ -2,7 +2,7 @@ export { createConquestGame, isConquestProvince } from './setup.js';
 export { CONQUEST_SCENARIOS, conquestYear, isScenarioId, scenarioEventBias } from './scenarios.js';
 export type { ConquestScenario } from './scenarios.js';
 export { applyConquestAction } from './actions.js';
-export { endConquestTurn, turnPoints } from './turn.js';
+export { endConquestTurn, inCrisis, turnPoints } from './turn.js';
 export { conquestActionError, reachableProvinces, MAX_PARTY_NAME } from './rules.js';
 export type { ConquestActionError } from './rules.js';
 export { isElectionTurn, nextOffice, projectElection, turnsUntilElection } from './elections.js';

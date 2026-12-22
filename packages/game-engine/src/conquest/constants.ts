@@ -170,5 +170,7 @@ export const MAX_BATTLE_CLASHES = 6;
 export const MAX_HOSTILE_TROOPS = 12;
 export const REBELLION_UNREST = 45;
 export const COUP_UNREST = 55;
+/** A calm country tips into war when this many provinces sit at rebellion unrest, or the capital at coup unrest. */
+export const CRISIS_PROVINCES = 5;
 /** In war mode the whole country runs hotter. */
 export const WAR_UNREST_PRESSURE = 15;

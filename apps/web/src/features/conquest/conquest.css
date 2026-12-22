@@ -769,6 +769,7 @@
 }
 
 .conquest-log li[data-kind='uprising'],
+.conquest-log li[data-kind='war_outbreak'],
 .conquest-log li[data-kind='assassinated'] {
   color: #ffb3a3;
 }
