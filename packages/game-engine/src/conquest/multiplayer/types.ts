@@ -88,6 +88,8 @@ export interface ConquestSeat {
   ai?: boolean;
   /** Played by a bot that competes for real: added by the host, or replacing a player who left. */
   bot?: boolean;
+  /** Started the match as the scenario's sitting president, an office that pays it less. */
+  incumbent?: boolean;
   /** Party founded in the lobby, drawn over the `career.party` slot it replaced. */
   founded?: PlayerParty | null;
   /** This round's event card; only its owner sees it until it is resolved. */

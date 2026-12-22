@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
   CONQUEST_SCENARIOS,
+  INCUMBENT_POINTS,
+  OFFICE_POINTS,
   canPlayScenario,
   createConquestGame,
   createConquestMatch,
@@ -11,12 +13,14 @@ import {
   presidencySummaries,
   redactMatchFor,
   resolveConquestRound,
+  rivalHeadStart,
   scenarioDrawnParties,
   scenarioPresidentSeat,
   seatPresidentialCard,
   seatPresidentialError,
   seatView,
 } from '../index.js';
+import { runPresidentSimulation } from '../conquest/multiplayer/presidentSimulation.js';
 import type { ConquestMatch, ConquestMatchOptions, ScenarioId } from '../index.js';
 
 const SEATS: ConquestMatchOptions['seats'] = [
@@ -184,6 +188,39 @@ describe('a seat as the historical president', () => {
     expect(next.turn).toBe(2);
     expect(next).toEqual(resolveConquestRound(ruled('malvinas_1982', { warMode: true }), { s1: [], s2: [] }));
   });
+
+  it('gives the others a head start and earns less from the office than a president who won it', () => {
+    const match = ruled('convertibilidad', { events: true });
+    const headStart = rivalHeadStart('convertibilidad', { events: true });
+    expect(match.seats.map(({ score }) => score)).toEqual([headStart, 0]);
+    expect(rivalHeadStart('convertibilidad', { warMode: true, events: false })).toBeGreaterThan(headStart);
+    const idle = { s1: [], s2: [] };
+    expect(seat(resolveConquestRound(match, idle), 's2').score).toBe(INCUMBENT_POINTS);
+
+    const elected = {
+      ...match,
+      seats: match.seats.map((entry) => {
+        const { incumbent: _incumbent, ...rest } = entry;
+        return rest;
+      }),
+    };
+    expect(seat(resolveConquestRound(elected, idle), 's2').score).toBeGreaterThanOrEqual(
+      OFFICE_POINTS.presidente,
+    );
+  });
+
+  it('leaves rooms without a sitting president as they were', () => {
+    const match = createConquestMatch(7, { seats: SEATS, scenarioId: 'convertibilidad' });
+    expect(match.seats.every(({ score, incumbent }) => score === 0 && incumbent === undefined)).toBe(true);
+  });
+
+  it('can be beaten: four bots win with it about as often as not', () => {
+    for (const scenarioId of ['malvinas_1982', 'corrida_2018'] as const) {
+      const { winRate } = runPresidentSimulation(60, scenarioId);
+      expect(winRate, scenarioId).toBeGreaterThan(0.25);
+      expect(winRate, scenarioId).toBeLessThan(0.65);
+    }
+  }, 30_000);
 
   it('needs an era and the governing party in the capital', () => {
     expect(() => createConquestMatch(7, { seats: SEATS, president: 's1' })).toThrow();

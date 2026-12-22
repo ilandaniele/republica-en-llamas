@@ -521,6 +521,9 @@ describe('online scenarios and presidency', () => {
     const picker = screen.getByLabelText('Quién juega de Leopoldo Galtieri');
     expect(picker).toHaveValue('');
     expect(within(picker).queryByRole('option', { name: 'Bot 1' })).toBeNull();
+    expect(
+      screen.getByText(/le paga 3 puntos por turno en vez de 10 y los demás arrancan con \d+/),
+    ).toBeInTheDocument();
     reply(lobbyView({ scenarioId: 'malvinas_1982', president: 's2' }));
     await act(async () => fireEvent.change(picker, { target: { value: 's2' } }));
     expect(JSON.parse(fetchMock.mock.lastCall![1].body)).toEqual({ president: 's2' });
@@ -562,7 +565,10 @@ describe('online scenarios and presidency', () => {
   });
 
   it('can put the classic card off and shows the default answer', async () => {
-    await enterRoom(presidentView());
+    const view = presidentView();
+    const [ana, ...others] = view.match!.seats;
+    await enterRoom({ ...view, match: { ...view.match!, seats: [{ ...ana!, incumbent: true }, ...others] } });
+    expect(screen.getByText(/\+3 puntos por turno en el cargo/)).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Decidir después' }));
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     expect(screen.getByText(/^Sin respuesta se elige:/)).toBeInTheDocument();

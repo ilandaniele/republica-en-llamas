@@ -7,6 +7,7 @@ import { openingCampaign } from '../politics/state.js';
 import { CONQUEST_SCENARIOS } from '../scenarios.js';
 import { createConquestGame, isConquestProvince } from '../setup.js';
 import { shiftSupport } from '../support.js';
+import { rivalHeadStart } from './incumbent.js';
 import { MATCH_MAX_SEATS, MATCH_MIN_SEATS, MATCH_TURN_LIMITS } from './constants.js';
 import { foundedPartyKey, parseFoundedParty } from './schema.js';
 import { interimGovernment, settleMatchGovernment } from './politics.js';
@@ -130,6 +131,7 @@ function newSeat(seed: number, options: ConquestSeatOptions, governed?: Scenario
     life: life!,
     politics: openingCampaign(solo.turn),
     ...(options.bot && { bot: true }),
+    ...(governed && { incumbent: true }),
   };
 }
 
@@ -143,7 +145,8 @@ function keepEstablishedRuler(match: ConquestMatch): ConquestMatch {
 
 /**
  * Shared world from the solo setup, optionally painted with a historical scenario; every seat starts
- * as a civilian member of its lobby party, except the one that plays the scenario's sitting president.
+ * as a civilian member of its lobby party, except the one that plays the scenario's sitting president,
+ * who gives the others a head start in points.
  */
 export function createConquestMatch(seed: number, options: ConquestMatchOptions): ConquestMatch {
   assertSeats(options);
@@ -157,6 +160,7 @@ export function createConquestMatch(seed: number, options: ConquestMatchOptions)
     turnLimit: matchTurnLimit(options.turnLimit),
     ...(scenarioId && { scenarioId }),
   });
+  const headStart = scenarioId && president ? rivalHeadStart(scenarioId, options) : 0;
   const match: ConquestMatch = {
     version: 1,
     seed,
@@ -165,7 +169,7 @@ export function createConquestMatch(seed: number, options: ConquestMatchOptions)
     turnLimit: world.turnLimit,
     electionEvery: world.electionEvery,
     provinces: world.provinces,
-    seats,
+    seats: seats.map((seat) => (seat.incumbent ? seat : { ...seat, score: headStart })),
     log: [],
     isOver: false,
     winners: [],

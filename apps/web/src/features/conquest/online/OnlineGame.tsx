@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
+  INCUMBENT_POINTS,
   MATCH_ACTIONS_PER_ROUND,
   commandedBy,
   findSeat,
@@ -52,7 +53,7 @@ function OnlineBoard({ room, turn }: OnlineBoardProps) {
     () => seatView(match, room.you, MATCH_ACTIONS_PER_ROUND - room.plan.length),
     [match, room.you, room.plan.length],
   );
-  const event = findSeat(match, room.you)!.event ?? null;
+  const { event = null, incumbent } = findSeat(match, room.you)!;
   const board = useMemo(() => ({ ...game, pendingEvent: event }), [game, event]);
   const commanded = useMemo(() => commandedBy(match, room.you), [match, room.you]);
   const armies = useMemo(() => armyColors(match), [match]);
@@ -70,7 +71,11 @@ function OnlineBoard({ room, turn }: OnlineBoardProps) {
       <CrisisBanner game={game} />
       <EconomyStrip game={game} />
       {game.presidency && holdsPresidency(game) && (
-        <PresidencyStrip game={game.presidency.game} showInflation={!game.economy} />
+        <PresidencyStrip
+          game={game.presidency.game}
+          showInflation={!game.economy}
+          flatPoints={incumbent ? INCUMBENT_POINTS : undefined}
+        />
       )}
       <div className="conquest-layout">
         <div className="conquest-map-column">

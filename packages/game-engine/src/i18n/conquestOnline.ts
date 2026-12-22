@@ -159,7 +159,7 @@ export const CONQUEST_ONLINE_ES: Record<string, string> = {
   'conquest.online.president': 'Quién juega de {{name}}',
   'conquest.online.presidentNobody': 'Nadie: arrancan todos como civiles',
   'conquest.online.presidentHint':
-    'Arranca en la presidencia, con el partido de gobierno y desde la Capital. Suma puntos por el cargo desde el primer turno, así que lleva mucha ventaja.',
+    'Arranca en la presidencia, con el partido de gobierno y desde la Capital. A cambio, el cargo le paga {{points}} puntos por turno en vez de {{full}} y los demás arrancan con {{headStart}} puntos. Lleva algo de ventaja, pero se le puede ganar.',
   'conquest.online.presidentPicked': '{{player}} arranca como {{name}}, en la presidencia',
   'conquest.online.presidentNone': 'Nadie arranca en la presidencia',
   'conquest.online.presidentSeat': 'Arrancás en la presidencia: {{party}}, desde {{province}}.',
@@ -372,7 +372,7 @@ export const CONQUEST_ONLINE_EN: Record<string, string> = {
   'conquest.online.president': 'Who plays {{name}}',
   'conquest.online.presidentNobody': 'Nobody: everyone starts as a civilian',
   'conquest.online.presidentHint':
-    'They start in office, with the ruling party and from the Capital. The office scores from the first turn, so it is a big head start.',
+    'They start in office, with the ruling party and from the Capital. In return, the office pays them {{points}} points a turn instead of {{full}}, and everyone else starts with {{headStart}} points. They have an edge, but they can be beaten.',
   'conquest.online.presidentPicked': '{{player}} starts as {{name}}, in office',
   'conquest.online.presidentNone': 'Nobody starts in office',
   'conquest.online.presidentSeat': 'You start in office: {{party}}, from {{province}}.',
