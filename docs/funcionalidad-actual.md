@@ -444,7 +444,7 @@ Las que más cambian una partida:
 
 Motor en `packages/game-engine/src/conquest/multiplayer/`. Servidor en `apps/api/src/conquest/`: cada sala es un "Durable Object" de Cloudflare, o sea un mini servidor propio por sala. Pantallas en `apps/web/src/features/conquest/online/`.
 
-Usa el mismo mapa, los mismos cargos y la misma economía, pero **no tiene todos los sistemas del modo de un jugador**: la lista está en 5.6.
+Usa el mismo mapa y **las mismas reglas que el modo de un jugador** (sección 4). Lo que cambia por jugar de a varios está abajo, y lo que falta, en 5.6.
 
 ### 5.1 Entrar y armar la sala
 
@@ -454,7 +454,7 @@ Usa el mismo mapa, los mismos cargos y la misma economía, pero **no tiene todos
   - **Jugadores:** de 2 a 6 (4 por defecto).
   - **Tiempo por turno:** 1, 2 o 5 minutos.
   - **Cantidad de turnos:** 12, 20 o 30.
-- **En el lobby,** cada jugador elige un partido establecido (no se repiten) y su provincia, o **funda su propio partido** con nombre y color únicos.
+- **En el lobby,** cada jugador elige un partido establecido (no se repiten) y su provincia, o **funda su propio partido** con nombre y color únicos. También puede elegir su **oficio**, gratis; los bots traen uno.
 - **Reglas que elige el anfitrión** (`apps/web/src/features/conquest/online/RoomRules.tsx`):
   - **Bots:** ocupan lugares libres y juegan para ganar. Alcanza con una persona y un bot para empezar. Si entra alguien y no hay lugar, un bot le cede el suyo.
   - **Empezar en guerra** (sí o no).
@@ -471,9 +471,15 @@ Usa el mismo mapa, los mismos cargos y la misma economía, pero **no tiene todos
 
 ### 5.3 Acciones online
 
-- **Siempre:** militar, recaudar, alianza, hacer campaña, candidatearse y contratar custodia.
-- **Solo en guerra:** entrenar tropas, insumos, mover tropas y declarar la guerra civil.
-- El servidor revisa cada plan, así que no se puede inventar una jugada.
+- Son **las mismas acciones que en el modo de un jugador**, menos afiliarse o fundar un partido, que se hace en el lobby. Cada orden se arma sobre la anterior: si planeás cambiar de oficio, la segunda ya puede ser trabajar.
+- **Oficios:** trabajo, acción propia, historia de vida y cartas de oficio y de época.
+- **Voto:** en la ronda de elecciones, terminar el turno pasa por el cuarto oscuro. Si se acaba el reloj sin tu voto, no votás. El voto, la campaña y la plata son secretos para los demás.
+- **Candidatos:** los partidos sin jugador llevan un candidato con nombre. Si un jugador se postula a presidente, es el candidato de su partido.
+- **Partido:** condiciones de las alianzas y, si lo fundaste, línea, internas y candidatos a gobernador. No se puede hacer alianza con el partido de otro jugador.
+- **Presidente:** medidas económicas y estado de sitio sobre la única economía de la sala. También responde a las protestas, como los demás que mandan en la calle.
+- **Tropas por tipo** con la cadena de mando, y órdenes tocando el destino en el mapa.
+- **En paz:** entrenar, armar células secretas y levantarse. Un levantamiento que gana la provincia **lleva la guerra a toda la sala**; si pierde y no le queda ninguna provincia, ese jugador queda eliminado.
+- El servidor revisa cada plan y cada voto, así que no se puede inventar una jugada.
 
 ### 5.4 Cartas, economía, presidencia y guerra online
 
@@ -483,6 +489,7 @@ Usa el mismo mapa, los mismos cargos y la misma economía, pero **no tiene todos
 - **Guerra:** puede estar desde el inicio o **estallar sola**, con la misma cuenta de 5 rondas y los mismos avisos que en el modo de un jugador.
   - Si se empieza en guerra, cada jugador necesita una provincia distinta.
   - En guerra, cada provincia que controlás además de la tuya vale **3 puntos** el día de cada elección.
+  - Las guarniciones locales se defienden con +1 frente a un ejército, y la Capital, con +2 frente a la resistencia.
   - La **guerra civil** la puede declarar un jugador que no sea presidente y cuyo partido gobierne provincias fuera de la Capital.
 
 ### 5.5 Final, abandono y reconexión
@@ -496,11 +503,8 @@ Usa el mismo mapa, los mismos cargos y la misma economía, pero **no tiene todos
 
 ### 5.6 Lo que hoy es solo del modo de un jugador
 
-- Oficios, historia de vida y las cartas de oficio y de época.
-- Voto propio, campaña, encuestas, candidatos con nombre, línea del partido, internas, candidatos a gobernador y emblema.
-- Medidas económicas, estado de sitio, respuesta a las protestas y movimientos de capital.
-- Tipos de fuerza (online las tropas son un solo número) y órdenes tocando el destino en el mapa.
-- Entrenar en paz, células secretas y levantamientos.
+- Dibujar el emblema del partido.
+- Empezar como presidente histórico.
 - Ranking y guardado en la cuenta.
 
 ---
