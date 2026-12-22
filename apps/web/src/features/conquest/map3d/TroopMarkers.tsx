@@ -87,7 +87,7 @@ export function TroopMarkers({
           background: badge.fill,
           color: badge.text,
           borderColor: armyColor ?? badge.text,
-          borderWidth: armyColor ? 2 : 1,
+          borderWidth: armyColor ? '2px' : '1px',
           opacity: showCount ? 1 : 0,
           transition: reducedMotion ? 'none' : 'opacity 160ms cubic-bezier(0.23, 1, 0.32, 1)',
         }}
