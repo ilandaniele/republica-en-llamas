@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState } from 'react';
+import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   REVOLUTION_POINTS,
@@ -13,6 +13,7 @@ import { ActionButton } from './ActionButton.js';
 import { RisingEdges } from './RisingEdges.js';
 import { useConquestPlay } from './conquestPlay.js';
 import { provinceName } from './labels.js';
+import { useConfirmStep } from './useConfirmStep.js';
 
 /** The first battle of the cells: its odds, and what the player loses with it. */
 function RisingStakes({ game }: { game: ConquestState }) {
@@ -48,23 +49,8 @@ function RisingStakes({ game }: { game: ConquestState }) {
 export function CivilWarAction({ game }: { game: ConquestState }) {
   const { t } = useTranslation();
   const { errorOf } = useConquestPlay();
-  const [confirming, setConfirming] = useState(false);
-  const trigger = useRef<HTMLButtonElement>(null);
-  const cancel = useRef<HTMLButtonElement>(null);
+  const { confirming, trigger, cancel, toggle, close } = useConfirmStep();
   const titleId = useId();
-  const close = () => {
-    setConfirming(false);
-    trigger.current?.focus();
-  };
-  useEffect(() => {
-    if (!confirming) return;
-    cancel.current?.focus();
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') close();
-    };
-    document.addEventListener('keydown', onKey);
-    return () => document.removeEventListener('keydown', onKey);
-  }, [confirming]);
 
   const { party, status, office } = game.player;
   const ready = cellsReady(game);
@@ -88,7 +74,7 @@ export function CivilWarAction({ game }: { game: ConquestState }) {
         className="conquest-button"
         data-tone="war"
         aria-expanded={confirming}
-        onClick={() => setConfirming((open) => !open)}
+        onClick={toggle}
       >
         {label}
       </button>

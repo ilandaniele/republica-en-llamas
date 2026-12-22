@@ -3,6 +3,7 @@ import type {
   Difficulty,
   Language,
   ChoiceEffect,
+  EventCard,
   TurnEvent,
   RecurringCharacter,
   ScenarioId,
@@ -571,6 +572,11 @@ function settleScore(s: GameState): GameState {
   return { ...s, isGameOver: true, gameOverReason: gameOverResult.reason, score: gameOverResult.score };
 }
 
+/** The bill a won popular consultation sends back to Congress, if there is one. */
+export function retreatedLaw({ congress }: GameState): EventCard | undefined {
+  return congress.consultaBonus && CARD_REGISTRY.get(congress.consultaBonus.lawId);
+}
+
 export function drawNextCard(state: GameState): ReturnType<typeof drawCard> {
   if (isLowerOffice(state)) return drawCareerCard(state);
   const mod = DIFFICULTY_MODIFIERS[state.difficulty] ?? DIFFICULTY_MODIFIERS['normal']!;
@@ -585,7 +591,7 @@ export function drawNextCard(state: GameState): ReturnType<typeof drawCard> {
     if (elCard) return elCard;
   }
 
-  const retreated = state.congress.consultaBonus && CARD_REGISTRY.get(state.congress.consultaBonus.lawId);
+  const retreated = retreatedLaw(state);
   if (retreated) return retreated;
 
   // Every CONGRESS_SESSION_INTERVAL turns, force a rotating session law card

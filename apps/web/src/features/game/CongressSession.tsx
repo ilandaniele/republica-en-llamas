@@ -9,7 +9,7 @@ import type {
   LawResponse,
   SwingChoice,
 } from '@republica/game-engine';
-import { SWING_POOL } from './congress/congressData.js';
+import { SWING_POOL } from '../../components/congress/legislators.js';
 import type { Phase, NEG_ACTIONS } from './congress/congressData.js';
 import { computeSeats, seatStatuses } from './congress/computeSeats.js';
 import { useCongressVote } from './congress/useCongressVote.js';

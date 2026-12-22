@@ -15,7 +15,7 @@ interface Props {
   card: EventCard;
   game: GameState;
   onDecide: (decision: PresidentialDecision) => void;
-  /** Solo: a bill gets a session with its count and a concession, not only a vote. */
+  /** Solo: a bill gets a session with its count and every tool of Congress, not only a vote. */
   session?: boolean;
   docked?: boolean;
   /** Online: the round timer above the card and a way to put it off below. */

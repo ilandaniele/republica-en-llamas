@@ -60,9 +60,13 @@ export function parseEventChoice(value: unknown): EventChoice | null {
 /** Classic cards have a handful of options; anything larger is not a real answer. */
 const MAX_PRESIDENTIAL_CHOICE = 9;
 
+/** Law tools whose odds hang on the government's seed, which online players never see. */
+const SOLO_LAW_TOOLS = ['bought', 'consulta'];
+
 /** Rebuilds an untrusted answer to a classic card: `{ choice }` or `{ congress }`, never both. */
 export function parsePresidentialDecision(value: unknown): PresidentialDecision | null {
   if (!isRecord(value) || ('choice' in value && 'congress' in value)) return null;
+  if (SOLO_LAW_TOOLS.some((tool) => tool in value)) return null;
   const { choice, congress } = value;
   if (Number.isInteger(choice) && (choice as number) >= 0 && (choice as number) <= MAX_PRESIDENTIAL_CHOICE)
     return { choice: choice as number };

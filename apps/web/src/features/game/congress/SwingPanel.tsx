@@ -1,7 +1,8 @@
 import { m } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import type { ChamberTally, SwingChoice } from '@republica/game-engine';
-import type { Seat, SwingSen, VoteStatus } from './congressData.js';
+import type { SwingSen } from '../../../components/congress/legislators.js';
+import type { Seat, VoteStatus } from './congressData.js';
 import { Hemicycle } from './Hemicycle.js';
 
 interface SwingPanelProps {
