@@ -14,7 +14,8 @@ import { resolvePresidentialDecision } from './presidency.js';
 import { conquestActionError } from './rules.js';
 import { rollBetween, shiftSupport, stepRng, withProvince } from './support.js';
 import { applyTraining } from './training.js';
-import { organizeCell, startCivilWar } from './uprising.js';
+import { startCivilWar } from './rising.js';
+import { disbandCells, organizeCell } from './uprising.js';
 import { advanceTroops, commandedProvinces, settleResistance } from './war.js';
 import type { ConquestAction, ConquestPlayer, ConquestState } from './types.js';
 
@@ -126,6 +127,8 @@ function applyWarAction(state: ConquestState, action: ConquestAction): ConquestS
       return startCivilWar(state);
     case 'organize_cell':
       return organizeCell(state);
+    case 'disband_cells':
+      return disbandCells(state);
     default:
       return applyCareerAction(state, action);
   }

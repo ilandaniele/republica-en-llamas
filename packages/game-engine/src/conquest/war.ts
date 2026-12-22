@@ -18,6 +18,7 @@ import {
 } from './forces.js';
 import type { Garrison } from './forces.js';
 import { pathCommandLimit } from './paths.js';
+import { seizePower } from './revolution.js';
 import { stepRng, withProvince } from './support.js';
 import type {
   BattleResult,
@@ -98,9 +99,13 @@ export function civilWarStrongholds(state: ConquestState): string[] {
 }
 
 const MIN_UPRISING = 3;
+/** Unrest from which rebels find recruits, and below which a loyal army does. */
+const ANGRY_UNREST = 50;
+const LOYAL_UNREST = 26;
+const LEVY_PER_PROVINCE = 4;
 
 /** A province that rises has at least a few rebels under arms. */
-function risingGarrison(province: ConquestProvince): Garrison {
+export function risingGarrison(province: ConquestProvince): Garrison {
   return recruit(province, Math.max(0, MIN_UPRISING - province.troops), 'rebels');
 }
 
@@ -204,11 +209,16 @@ function growHostile(province: ConquestProvince): Garrison {
     : keepStrongest(province, MAX_HOSTILE_TROOPS);
 }
 
+/** Rebels recruit where people are angry, a loyal army where they are not, and invaders bring their own. */
+function findsRecruits({ force, unrest }: ConquestProvince): boolean {
+  if (force === 'foreign') return true;
+  return force === 'state' ? unrest < LOYAL_UNREST : unrest >= ANGRY_UNREST;
+}
+
 export function hostileTurn(state: ConquestState, id: string): ConquestState {
   const province = state.provinces[id]!;
   if (!hostileForces(state).includes(province.force)) return state;
-  const grows = province.force === 'foreign' || province.unrest >= 50;
-  let next = grows ? withProvince(state, id, growHostile) : state;
+  let next = findsRecruits(province) ? withProvince(state, id, growHostile) : state;
   const attacker = next.provinces[id]!;
   const target = attacker.adjacent
     .map((adjacentId) => next.provinces[adjacentId]!)
@@ -259,6 +269,12 @@ export function startResistance(state: ConquestState): ConquestState {
   };
 }
 
+/** What the provinces the resistance holds give its cause every turn. */
+export function resistanceLevy({ player, provinces }: ConquestState): number {
+  if (player.status !== 'resistance') return 0;
+  return Object.values(provinces).filter((p) => p.force === 'resistance').length * LEVY_PER_PROVINCE;
+}
+
 /** Checks the resistance win (capital retaken) and loss (no province left) conditions. */
 export function settleResistance(state: ConquestState): ConquestState {
   if (state.player.status !== 'resistance') return state;
@@ -267,11 +283,7 @@ export function settleResistance(state: ConquestState): ConquestState {
       (next, id) => withProvince(next, id, (p) => (p.force === 'state' ? enlistRebels(p) : {})),
       remapForces(state, { rebels: 'state', resistance: 'state' }),
     );
-    return {
-      ...restored,
-      player: { ...restored.player, status: 'active', office: 'presidente' },
-      log: [...restored.log, { turn: state.turn, kind: 'restored' }],
-    };
+    return seizePower(restored);
   }
   if (!Object.values(state.provinces).some((p) => p.force === 'resistance')) {
     return { ...state, player: { ...state.player, status: 'eliminated' }, isOver: true };

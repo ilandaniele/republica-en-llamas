@@ -25,7 +25,7 @@ type Json = Record<string, unknown>;
 const FORCES: readonly ConquestForce[] = ['state', 'rebels', 'foreign', 'resistance'];
 const STATUSES: readonly ConquestStatus[] = ['active', 'resistance', 'dead', 'eliminated', 'finished'];
 const CRISIS_STAGES: readonly CrisisStage[] = ['protests', 'riots', 'siege'];
-const UPRISING_ENTRIES: readonly unknown[] = ['cells_exposed', 'rising'];
+const UPRISING_ENTRIES: readonly unknown[] = ['cells_exposed', 'rising', 'joined'];
 
 const areNumbers = (values: Json, keys: readonly string[]) =>
   keys.every((key) => Number.isFinite(values[key]));
@@ -148,9 +148,10 @@ function hasValidExtras(game: Json): boolean {
   );
 }
 
-function hasValidTurmoil({ crisisTurns, cells }: Json): boolean {
+function hasValidTurmoil({ crisisTurns, cells, electionsFrom }: Json): boolean {
   return (
     (crisisTurns === undefined || isCount(crisisTurns)) &&
+    (electionsFrom === undefined || isCount(electionsFrom)) &&
     (cells === undefined || (isCount(cells) && (cells as number) <= CELLS_TO_RISE))
   );
 }

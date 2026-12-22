@@ -94,6 +94,7 @@ function possibleMoves(game: ConquestState): ConquestMove[] {
     { type: 'develop_supplies' },
     { type: 'civil_war' },
     { type: 'organize_cell' },
+    { type: 'disband_cells' },
     { type: 'move_capital', move: 'inject' },
     { type: 'move_capital', move: 'withdraw' },
     { type: 'state_of_siege', active: !game.siege },
@@ -121,9 +122,10 @@ const kindOf = (move: ConquestMove) => ('unit' in move ? `${move.type} unit` : m
 /** Narrows down the kinds of move a random player picks from. */
 type Taste = (kinds: string[], game: ConquestState) => string[];
 
-/** Someone who only wants an uprising and then fights at random. */
-const plotter: Taste = (kinds, { player }) => {
+/** Someone who only wants an uprising, has second thoughts once, and then fights at random. */
+const plotter: Taste = (kinds, { player, turn, cells = 0 }) => {
   if (player.status !== 'active') return kinds;
+  if (cells === 1 && turn < 10) return kinds.includes('disband_cells') ? ['disband_cells'] : kinds;
   const urgent = kinds.find((kind) => ['civil_war', 'organize_cell', 'join_party'].includes(kind));
   if (urgent) return [urgent];
   const patient = kinds.filter((kind) => kind === 'militate' || kind === 'fundraise');
@@ -182,6 +184,7 @@ describe('conquest replay', () => {
       'presidential_decision',
       'move_troops',
       'organize_cell',
+      'disband_cells',
       'civil_war',
     ])
       expect(kinds).toContain(kind);

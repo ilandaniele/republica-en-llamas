@@ -21,13 +21,16 @@ export function nextOffice(office: ConquestOffice): ConquestOffice | null {
   return OFFICE_LADDER[OFFICE_LADDER.indexOf(office) + 1] ?? null;
 }
 
-export function isElectionTurn(state: Pick<ConquestState, 'turn' | 'electionEvery'>): boolean {
-  return state.turn % state.electionEvery === 0;
+type ElectionCalendar = Pick<ConquestState, 'turn' | 'electionEvery' | 'electionsFrom'>;
+
+export function isElectionTurn({ turn, electionEvery, electionsFrom = 0 }: ElectionCalendar): boolean {
+  return turn % electionEvery === 0 && turn >= electionsFrom;
 }
 
 /** Turns left before the one whose close holds the elections; 0 when it is this one. */
-export function turnsUntilElection(state: Pick<ConquestState, 'turn' | 'electionEvery'>): number {
-  return state.electionEvery - 1 - (state.turn % state.electionEvery);
+export function turnsUntilElection({ turn, electionEvery, electionsFrom = 0 }: ElectionCalendar): number {
+  const from = Math.max(turn + 1, electionsFrom);
+  return Math.ceil(from / electionEvery) * electionEvery - turn - 1;
 }
 
 /** A party the player founded: the solo `player` slot, or an online slot replaced in the lobby. */

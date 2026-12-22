@@ -20,7 +20,7 @@ import type { PoliticsActionError } from './politics/types.js';
 import { voteError } from './politics/vote.js';
 import { presidentialDecisionError } from './presidency.js';
 import { trainingCost } from './training.js';
-import { cellsError, cellsReady } from './uprising.js';
+import { cellsError, cellsReady, disbandError } from './uprising.js';
 import { civilWarStrongholds, commandedProvinces } from './war.js';
 import type { AiPartyId } from './constants.js';
 import type { ConquestAction, ConquestState, UnitType } from './types.js';
@@ -73,6 +73,7 @@ export type ConquestActionError =
   | 'war_duty'
   | 'cells_ready'
   | 'cells_needed'
+  | 'no_cells'
   | PoliticsActionError;
 
 export const MAX_PARTY_NAME = 24;
@@ -230,6 +231,8 @@ function warError(state: ConquestState, action: ConquestAction): ConquestActionE
       return moveError(state, action);
     case 'organize_cell':
       return cellsError(state);
+    case 'disband_cells':
+      return disbandError(state);
     case 'civil_war':
       return civilWarError(state);
     default:

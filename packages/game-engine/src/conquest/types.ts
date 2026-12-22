@@ -149,7 +149,7 @@ export type ConquestLogEntry =
   | { turn: number; kind: 'capital'; move: CapitalMove }
   | { turn: number; kind: 'protest'; province: string; method: ProtestMethod; backfired: boolean }
   | { turn: number; kind: 'crisis'; stage: CrisisStage }
-  | { turn: number; kind: 'cells_exposed'; province: string }
+  | { turn: number; kind: 'cells_exposed' | 'joined'; province: string }
   | { turn: number; kind: 'rising'; province: string; won: boolean }
   | { turn: number; kind: 'siege_declared' | 'siege_lifted' | 'botched' }
   | { turn: number; kind: 'uprising' | 'restored' | 'assassinated' | 'civil_war' | 'war_outbreak' }
@@ -212,6 +212,8 @@ export interface ConquestState {
   crisisTurns?: number;
   /** Secret rebel cells the player has set up; missing when there are none. */
   cells?: number;
+  /** No elections before this turn: a government that took the capital by force rules first. */
+  electionsFrom?: number;
   log: ConquestLogEntry[];
   isOver: boolean;
 }
@@ -229,7 +231,7 @@ export type ConquestAction =
   | { type: 'develop_supplies' }
   | { type: 'move_troops'; from: string; to: string; amount: number; unit?: UnitType }
   | { type: 'civil_war' }
-  | { type: 'organize_cell' }
+  | { type: 'organize_cell' | 'disband_cells' }
   | { type: 'choose_path'; path: ConquestTrade }
   | { type: 'work' }
   | { type: 'invest'; province: string }
