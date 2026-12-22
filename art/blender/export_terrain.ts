@@ -1,0 +1,35 @@
+/**
+ * Dumps the conquest terrain raster for Blender: a little header then, per cell, elevation (m, float32),
+ * land kind (uint8), biome RGB (uint8 x3), longitude and latitude (float32).
+ * Run: npx tsx art/blender/export_terrain.ts <out file>
+ */
+import { writeFileSync } from 'node:fs';
+import { unproject } from '../../apps/web/src/features/conquest/map/geography.js';
+import { TERRAIN_BOUNDS, getTerrain } from '../../apps/web/src/features/conquest/map/terrain.js';
+import { terrainBiome } from '../../apps/web/src/features/conquest/map/terrainImages.js';
+
+const terrain = getTerrain();
+const { cols, rows, land, elevation } = terrain;
+const cells = cols * rows;
+const RECORD = 16;
+const step = TERRAIN_BOUNDS.width / cols;
+const buffer = Buffer.alloc(8 + cells * RECORD);
+buffer.writeUInt32LE(cols, 0);
+buffer.writeUInt32LE(rows, 4);
+for (let i = 0; i < cells; i++) {
+  const offset = 8 + i * RECORD;
+  buffer.writeFloatLE(elevation[i]!, offset);
+  buffer.writeUInt8(land[i]!, offset + 4);
+  const [r, g, b] = land[i] ? terrainBiome(terrain, i) : [0, 0, 0];
+  buffer.writeUInt8(r, offset + 5);
+  buffer.writeUInt8(g, offset + 6);
+  buffer.writeUInt8(b, offset + 7);
+  const [lon, lat] = unproject(
+    TERRAIN_BOUNDS.x + ((i % cols) + 0.5) * step,
+    TERRAIN_BOUNDS.y + (Math.floor(i / cols) + 0.5) * step,
+  );
+  buffer.writeFloatLE(lon, offset + 8);
+  buffer.writeFloatLE(lat, offset + 12);
+}
+writeFileSync(process.argv[2]!, buffer);
+console.log(`TERRAIN ${cols}x${rows}`);

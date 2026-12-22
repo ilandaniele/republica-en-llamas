@@ -1,6 +1,7 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import type { Ref } from 'react';
 import { OrbitControls, useCursor } from '@react-three/drei';
+import { useThree } from '@react-three/fiber';
 import { commandedProvinces } from '@republica/game-engine';
 import type { ConquestState } from '@republica/game-engine';
 import { STRIPED_PARTY, partyColor } from '../palette.js';
@@ -17,6 +18,7 @@ import { Landscape } from './Landscape.js';
 import { ProvinceBlock } from './ProvinceBlock.js';
 import { Cities } from './Cities.js';
 import { Roads } from './Roads.js';
+import { loadSatellite } from './relief.js';
 import { useMapResources } from './resources.js';
 import { SEA_DEEP, Sea } from './Sea.js';
 import { useTroopLabels } from './useTroopLabels.js';
@@ -42,6 +44,8 @@ export function MapScene({ game, selected, onSelect, rig }: MapSceneProps) {
   const [finePointer] = useState(hasFinePointer);
   const [hovered, setHovered] = useState<string | null>(null);
   const resources = useMapResources();
+  const invalidate = useThree((state) => state.invalidate);
+  useEffect(() => loadSatellite(resources.relief, invalidate), [resources, invalidate]);
   const labels = useTroopLabels(game, heights, selected, hovered);
   useCursor(hovered !== null);
 
