@@ -88,6 +88,10 @@
   font-size: 0.9rem;
 }
 
+.online-member-remove {
+  grid-column: 2 / -1;
+}
+
 .online-member .conquest-swatch {
   grid-area: swatch;
   width: 14px;

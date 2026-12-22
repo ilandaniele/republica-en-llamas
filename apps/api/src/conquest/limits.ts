@@ -3,6 +3,7 @@ export const ROOM_LIMITS = {
   bots: { min: 0, max: 5, default: 0 },
   turnSeconds: { min: 30, max: 600, default: 120 },
   nameLength: 20,
+  removedKept: 100,
   bodyBytes: 2048,
   messageBytes: 2048,
   socketsPerUser: 2,

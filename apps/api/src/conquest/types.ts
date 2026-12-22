@@ -47,6 +47,8 @@ export interface RoomRecord {
   openedAt?: number;
   status: RoomStatus;
   members: RoomMember[];
+  /** User ids the host sent away, newest last; they cannot join again. Never leaves the room. */
+  removed?: string[];
   match: ConquestMatch | null;
   plans: Record<string, ConquestMatchAction[]>;
   submitted: string[];
@@ -64,6 +66,8 @@ export type RoomCommand =
   | { type: 'create'; code: string; name: string; maxPlayers: number; turnSeconds: number; turnLimit: number }
   | { type: 'join'; name: string }
   | { type: 'leave' }
+  /** The host sends another person away from the lobby. */
+  | { type: 'remove'; seat: string }
   | {
       type: 'lobby';
       party?: AiPartyId;

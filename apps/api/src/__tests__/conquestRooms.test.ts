@@ -878,6 +878,44 @@ describe('ConquestRoom durable object', () => {
   });
 });
 
+describe('removing a player', () => {
+  const removal = (seat: string) => ({ type: 'remove', seat }) as const;
+
+  it('frees the seat and its role, keeps the rest ready and shuts the door on that account', () => {
+    let room = run(lobbyOf('alice', 'bob', 'carol'), 'carol', { type: 'lobby', ready: true });
+    room = run(room, 'alice', { type: 'lobby', scenarioId: 'convertibilidad', president: 's2' });
+    room = run(room, 'carol', { type: 'lobby', ready: true });
+    room = run(room, 'alice', removal('s2'));
+    expect(room.members.map(({ userId, ready }) => [userId, ready])).toEqual([
+      ['alice', false],
+      ['carol', true],
+    ]);
+    expect(room.president).toBeNull();
+    for (const command of [{ type: 'join', name: 'Bob' }, { type: 'get' }, { type: 'leave' }] as const)
+      expectRoomError(() => run(room, 'bob', command), 'removed');
+    expect(run(room, 'dave', { type: 'join', name: 'Dave' }).members).toHaveLength(3);
+    const view = roomView(room, 'alice', new Set(), now);
+    expect(JSON.stringify(view)).not.toContain('bob');
+  });
+
+  it('is only for the host, about someone else, before the match', () => {
+    const room = lobbyOf('alice', 'bob', 'carol');
+    expectRoomError(() => run(room, 'bob', removal('s3')), 'not_host');
+    expectRoomError(() => run(room, 'mallory', removal('s2')), 'not_member');
+    expectRoomError(() => run(room, 'alice', removal('s1')), 'remove_self');
+    expectRoomError(() => run(room, 'alice', removal('s9')), 'player_gone');
+    const withBot = run(lobbyOf('alice', 'bob'), 'alice', { type: 'lobby', bots: 1 });
+    expectRoomError(() => run(withBot, 'alice', removal(withBot.members[2]!.seat)), 'player_gone');
+    const started = run(run(lobbyOf('alice', 'bob'), 'bob', { type: 'lobby', ready: true }), 'alice', {
+      type: 'start',
+    });
+    expectRoomError(() => run(started, 'alice', removal('s2')), 'game_started');
+    expect(parseRoomCommand('remove', { seat: 's2', userId: 'bob' })).toEqual(removal('s2'));
+    expect(parseRoomCommand('remove', { seat: 'bob' })).toBeNull();
+    expect(parseSocketCommand(JSON.stringify(removal('s2')))).toBeNull();
+  });
+});
+
 describe('public rooms', () => {
   const HOST_LISTING = {
     code: CODE,
@@ -942,6 +980,20 @@ describe('public rooms', () => {
     await command('alice', { type: 'lobby', bots: 1 });
     await command('alice', { type: 'start' });
     expect(await listed(db)).toEqual([]);
+  });
+
+  it('come back to the list, and close the socket, when the host removes someone', async () => {
+    const { command, db, attach } = await publicRoom();
+    await command('bob', { type: 'join', name: 'Bob' });
+    const socket = attach('bob');
+    expect(await listed(db)).toEqual([]);
+    await command('alice', { type: 'remove', seat: 's2' });
+    expect(socket.closed).toEqual({ code: 1000, reason: 'removed' });
+    expect(await listed(db)).toMatchObject([{ players: 1 }]);
+    expect(await command('bob', { type: 'join', name: 'Bob' })).toMatchObject({
+      status: 403,
+      body: { error: 'removed' },
+    });
   });
 
   it('leave the list when they turn private, empty or lose their host, and come back with it', async () => {

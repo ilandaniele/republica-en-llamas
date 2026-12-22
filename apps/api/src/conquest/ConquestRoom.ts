@@ -3,7 +3,7 @@ import type { Env } from '../env.js';
 import { ROOM_LIMITS, randomSeed } from './limits.js';
 import { publishListing, roomListing, withdrawListing } from './listing.js';
 import type { RoomListing } from './listing.js';
-import { advanceOnDeadline, applyRoomCommand, findMember, upgradeRoom } from './room.js';
+import { absenceReason, advanceOnDeadline, applyRoomCommand, findMember, upgradeRoom } from './room.js';
 import { parseSocketCommand } from './schema.js';
 import { RoomError } from './types.js';
 import type { RoomCommand, RoomRecord } from './types.js';
@@ -115,7 +115,7 @@ export class ConquestRoom implements DurableObject {
     const userId = request.headers.get(ROOM_USER_HEADER);
     const room = await this.load();
     if (!room) return json({ error: 'room_not_found' }, 404);
-    if (!userId || !findMember(room, userId)) return json({ error: 'not_member' }, 403);
+    if (!userId || !findMember(room, userId)) return json({ error: absenceReason(room, userId ?? '') }, 403);
     if (request.headers.get('Upgrade')?.toLowerCase() !== 'websocket')
       return json({ error: 'upgrade_required' }, 426);
     this.trimSockets(userId);
@@ -217,7 +217,7 @@ export class ConquestRoom implements DurableObject {
   private sendView(ws: WebSocket, room: RoomRecord, online = this.online()): void {
     const { userId } = ws.deserializeAttachment() as SocketAttachment;
     if (!findMember(room, userId)) {
-      ws.close(1000, 'not_member');
+      ws.close(1000, absenceReason(room, userId));
       return;
     }
     try {

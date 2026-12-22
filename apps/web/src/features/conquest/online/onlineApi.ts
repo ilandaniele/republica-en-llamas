@@ -73,6 +73,7 @@ export function getPublicRooms(): Promise<ConquestPublicRoom[]> {
 
 export type RoomOperation =
   | { op: 'leave' }
+  | { op: 'remove'; body: { seat: string } }
   | { op: 'start' }
   | {
       op: 'lobby';

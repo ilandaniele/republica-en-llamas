@@ -16,6 +16,7 @@ export const CONQUEST_ROOMS_PATH = '/api/conquest/rooms';
 const OPERATIONS: Readonly<Record<string, RoomOperation>> = {
   join: 'join',
   leave: 'leave',
+  remove: 'remove',
   lobby: 'lobby',
   start: 'start',
   actions: 'plan',
@@ -112,7 +113,7 @@ export async function publicConquestRooms({ env }: RouteContext): Promise<Respon
 
 /**
  * /api/conquest/rooms: POST creates a room; /:code is GET (state), /:code/ws (socket) and
- * POST /:code/{join,leave,lobby,start,actions,end-turn,event,presidential,vote}. The session user id is
+ * POST /:code/{join,leave,remove,lobby,start,actions,end-turn,event,presidential,vote}. The session user id is
  * the only identity passed to the room; membership and every game rule are checked inside it.
  */
 export async function conquestRooms(ctx: RouteContext): Promise<Response> {

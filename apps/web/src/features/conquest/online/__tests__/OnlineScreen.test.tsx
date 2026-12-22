@@ -182,12 +182,42 @@ describe('public rooms', () => {
   });
 });
 
+describe('removing a player', () => {
+  it('asks the host first, and only offers it for other people', async () => {
+    const [ana, beto] = lobbyView().members;
+    const bot = { ...beto!, seat: 's3', name: 'Bot 1', party: 'pro' as const, bot: true };
+    await enterRoom(lobbyView({ members: [ana!, beto!, bot] }));
+    const before = fetchMock.mock.calls.length;
+    expect(screen.getAllByRole('button', { name: /^Sacar a/ })).toHaveLength(1);
+    fireEvent.click(screen.getByRole('button', { name: 'Sacar a Beto' }));
+    const question = screen.getByRole('group', { name: /¿Sacar a Beto\? No va a poder volver/ });
+    fireEvent.click(within(question).getByRole('button', { name: 'Cancelar' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Sacar a Beto' }));
+    expect(fetchMock.mock.calls).toHaveLength(before);
+    reply(lobbyView({ members: [ana!] }));
+    await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Sacar a Beto' })));
+    expect(fetchMock.mock.lastCall![0]).toBe(`/api/conquest/rooms/${CODE}/remove`);
+    expect(JSON.parse(fetchMock.mock.lastCall![1].body)).toEqual({ seat: 's2' });
+    show(lobbyView({ you: 's2' }));
+    expect(screen.queryByRole('button', { name: /^Sacar a/ })).toBeNull();
+  });
+
+  it('tells the removed player and takes them back to the entry screen', async () => {
+    await enterRoom(lobbyView({ you: 's2' }));
+    act(() => latestSocket().drop(1000, 'removed'));
+    expect(screen.getByRole('alert')).toHaveTextContent('El anfitrión te sacó de la sala');
+    expect(screen.getByRole('heading', { name: 'Conquista online' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Salas abiertas' })).toBeInTheDocument();
+    expect(localStorage.getItem(ONLINE_ROOM_KEY)).toBeNull();
+  });
+});
+
 describe('online lobby', () => {
   it('lists players with parties and lets the host start only when everyone is ready', async () => {
     show(lobbyView());
     mount();
     const players = screen.getByRole('list');
-    expect(within(players).getByText(/Beto/)).toBeInTheDocument();
+    expect(within(players).getByText(/^Beto/)).toBeInTheDocument();
     expect(within(players).getByText(/UCR/)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Empezar partida' })).toBeDisabled();
 
