@@ -61,6 +61,9 @@ Leer primero `CLAUDE.md`, después este archivo y `security_best_practices_repor
 - API: `trade` en el lobby y comando `vote` (`POST /:code/vote` y socket).
 - Web: `conquestPlay.ts` es el contexto que usan los botones y el mapa para dar órdenes; solo aplica al momento, online suma al plan (`useOnlineTurn.ts`). Los paneles son los del modo de un jugador.
 - Balance: `npx tsx packages/game-engine/scripts/simulate-online-war.ts 600`. Con 20 turnos los bots casi nunca se levantan (≤ 0,01 por partida); en salas de guerra sin eventos el estilo agresivo gana 59 %, cerca del límite de 60 % del test. Pendiente: medir con personas.
+- **Cartas de evento encendidas por defecto** en cada sala nueva (`apps/api/src/conquest/room.ts`); antes el anfitrión tenía que marcarlas y casi nadie las veía. Las salas ya creadas conservan su opción.
+- **Sesión pisada por un invitado:** `ensureSession` (`apps/web/src/lib/runTicket.ts`) creaba una sesión anónima cuando `get-session` devolvía 429, encima de la cuenta iniciada, y el guardado empezaba a dar 403. Ahora un error de esa consulta no crea invitado.
+- `npm run test:e2e --workspace=apps/web` completo puede fallar en `cloud-save.spec.ts` por el límite de pedidos de `get-session` (44 pruebas desde una sola dirección); sola, la prueba pasa. `e2e/server.ts` reusa `apps/web/dist`: usar `E2E_REBUILD=1` después de cambiar código.
 
 ## 2026-12-21 — Conquista: oficios (camino de vida además de la carrera política)
 
