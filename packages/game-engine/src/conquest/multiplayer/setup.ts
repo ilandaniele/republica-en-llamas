@@ -1,6 +1,6 @@
 import type { ScenarioId } from '../../types.js';
 import { clamp } from '../../utils.js';
-import { AI_PARTIES, CONQUEST_TRADES, COSTS } from '../constants.js';
+import { AI_PARTIES, CAPITAL, CONQUEST_TRADES, COSTS } from '../constants.js';
 import type { AiPartyId } from '../constants.js';
 import { withLifeDefaults } from '../life.js';
 import { openingCampaign } from '../politics/state.js';
@@ -9,8 +9,9 @@ import { createConquestGame, isConquestProvince } from '../setup.js';
 import { shiftSupport } from '../support.js';
 import { MATCH_MAX_SEATS, MATCH_MIN_SEATS, MATCH_TURN_LIMITS } from './constants.js';
 import { foundedPartyKey, parseFoundedParty } from './schema.js';
-import { interimGovernment } from './politics.js';
+import { interimGovernment, settleMatchGovernment } from './politics.js';
 import { sharedPolitics } from './politicsView.js';
+import { syncRoundPresidencies } from './presidency.js';
 import { updateProvince, updateSeat } from './seats.js';
 import type { ConquestMatch, ConquestMatchOptions, ConquestSeat, ConquestSeatOptions } from './types.js';
 import { startingArmies } from './war.js';
@@ -19,18 +20,36 @@ function assertUnique(values: readonly string[], message: string): void {
   if (new Set(values).size !== values.length) throw new Error(message);
 }
 
-/** Party slots a scenario draws an era party over (the 1982 junta); no seat can play them. */
+/** Party slots a scenario draws an era party over (the 1982 junta); only its sitting president plays them. */
 export function scenarioDrawnParties(scenarioId: ScenarioId | null | undefined): AiPartyId[] {
   if (!scenarioId) return [];
   return Object.keys(CONQUEST_SCENARIOS[scenarioId].customParties ?? {}) as AiPartyId[];
 }
 
+/** What a seat plays when it starts as the scenario's sitting president: the governing party, from the capital. */
+export function scenarioPresidentSeat(
+  scenarioId: ScenarioId,
+): Required<Pick<ConquestSeatOptions, 'party' | 'home' | 'founded'>> {
+  return { party: CONQUEST_SCENARIOS[scenarioId].president.party, home: CAPITAL, founded: null };
+}
+
+function assertPresident({ seats, scenarioId, president }: ConquestMatchOptions): void {
+  if (president === undefined) return;
+  if (!scenarioId) throw new Error('Only a scenario has a sitting president');
+  const seat = seats.find(({ id }) => id === president);
+  const { party, home } = scenarioPresidentSeat(scenarioId);
+  if (!seat || seat.party !== party || seat.home !== home || seat.founded)
+    throw new Error('The sitting president leads the governing party from the capital');
+}
+
 function assertSeats(options: ConquestMatchOptions): void {
-  const { seats } = options;
+  const { seats, president } = options;
   if (options.scenarioId !== undefined && !Object.hasOwn(CONQUEST_SCENARIOS, options.scenarioId))
     throw new Error(`Unknown scenario: ${String(options.scenarioId)}`);
   const drawn = scenarioDrawnParties(options.scenarioId);
-  if (seats.some((seat) => drawn.includes(seat.party))) throw new Error('Party unavailable in this scenario');
+  if (seats.some((seat) => seat.id !== president && drawn.includes(seat.party)))
+    throw new Error('Party unavailable in this scenario');
+  assertPresident(options);
   if (seats.length < MATCH_MIN_SEATS || seats.length > MATCH_MAX_SEATS)
     throw new Error(`A match needs ${MATCH_MIN_SEATS}-${MATCH_MAX_SEATS} seats`);
   assertUnique(
@@ -86,10 +105,19 @@ function foundParty(match: ConquestMatch, seat: ConquestSeat): ConquestMatch {
   }));
 }
 
-function newSeat(seed: number, options: ConquestSeatOptions): ConquestSeat {
-  const solo = createConquestGame(seed, { playerName: options.name, home: options.home });
+/** A civilian, or the sitting president of the scenario given, as the solo game starts them. */
+function newSeat(seed: number, options: ConquestSeatOptions, governed?: ScenarioId): ConquestSeat {
+  const solo = createConquestGame(seed, {
+    playerName: options.name,
+    home: options.home,
+    ...(governed && { scenarioId: governed, startAs: 'president' }),
+  });
   const { life: _unlived, ...blank } = solo;
-  const player = { ...solo.player, path: options.trade ?? ('none' as const) };
+  const player = {
+    ...solo.player,
+    ...(governed && { name: options.name }),
+    path: options.trade ?? ('none' as const),
+  };
   const { life } = withLifeDefaults({ ...blank, player });
   return {
     id: options.id,
@@ -115,16 +143,19 @@ function keepEstablishedRuler(match: ConquestMatch): ConquestMatch {
 
 /**
  * Shared world from the solo setup, optionally painted with a historical scenario; every seat starts
- * as a civilian member of its lobby party (a scenario's sitting president is never a player online).
+ * as a civilian member of its lobby party, except the one that plays the scenario's sitting president.
  */
 export function createConquestMatch(seed: number, options: ConquestMatchOptions): ConquestMatch {
   assertSeats(options);
-  const seats = options.seats.map((seat) => newSeat(seed, seat));
+  const { scenarioId, president } = options;
+  const seats = options.seats.map((seat) =>
+    newSeat(seed, seat, seat.id === president ? scenarioId : undefined),
+  );
   const world = createConquestGame(seed, {
     playerName: '',
     home: options.seats[0]!.home,
     turnLimit: matchTurnLimit(options.turnLimit),
-    ...(options.scenarioId && { scenarioId: options.scenarioId }),
+    ...(scenarioId && { scenarioId }),
   });
   const match: ConquestMatch = {
     version: 1,
@@ -143,8 +174,9 @@ export function createConquestMatch(seed: number, options: ConquestMatchOptions)
     ...(world.economy && { economy: world.economy }),
     ...(world.politics && { politics: sharedPolitics(world.politics) }),
     events: options.events ?? false,
-    ...(options.scenarioId && { scenarioId: options.scenarioId }),
+    ...(scenarioId && { scenarioId }),
   };
   const founded = keepEstablishedRuler(seats.filter((seat) => seat.founded).reduce(foundParty, match));
-  return options.warMode ? startingArmies(founded) : founded;
+  const governed = president ? settleMatchGovernment(syncRoundPresidencies(founded)) : founded;
+  return options.warMode ? startingArmies(governed) : governed;
 }

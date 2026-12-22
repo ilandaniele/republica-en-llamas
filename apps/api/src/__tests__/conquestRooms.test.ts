@@ -601,6 +601,71 @@ describe('scenario starts online', () => {
   });
 });
 
+describe('the historical president in a room', () => {
+  const era = (scenarioId: 'convertibilidad' | 'malvinas_1982' = 'convertibilidad') =>
+    run(lobbyOf('alice', 'bob'), 'alice', { type: 'lobby', scenarioId });
+
+  it('parses a seat or nobody', () => {
+    for (const president of ['s2', null])
+      expect(parseRoomCommand('lobby', { president })).toEqual({ type: 'lobby', president });
+    for (const president of ['bob', 's', 's1234', 1, {}])
+      expect(parseRoomCommand('lobby', { president })).toBeNull();
+  });
+
+  it('is nobody until the host gives the role to a person in an era', () => {
+    const room = era();
+    expect(roomView(room, 'alice', new Set(), now).president).toBeNull();
+    const pick = (user: string, president: string, from = room) =>
+      run(from, user, { type: 'lobby', president });
+    expectRoomError(() => pick('bob', 's2'), 'not_host');
+    expectRoomError(() => pick('alice', 's9'), 'president_unavailable');
+    expectRoomError(() => pick('alice', 's1', lobbyOf('alice')), 'president_needs_scenario');
+    const withBot = run(room, 'alice', { type: 'lobby', bots: 1 });
+    expectRoomError(() => pick('alice', 's3', withBot), 'president_unavailable');
+  });
+
+  it('casts the player, moves over whoever led that party and asks for Ready again', () => {
+    let room = run(era(), 'bob', { type: 'lobby', ready: true, home: HOME, party: 'izquierda' });
+    room = run(room, 'alice', { type: 'lobby', party: 'pj' });
+    room = run(room, 'alice', { type: 'lobby', president: 's2' });
+    const [alice, bob] = room.members;
+    expect(bob).toMatchObject({ party: 'pj', home: '02', founded: null, ready: false });
+    expect(alice!.party).not.toBe('pj');
+    expectRoomError(() => run(room, 'bob', { type: 'lobby', party: 'ucr' }), 'president_seat');
+    expectRoomError(() => run(room, 'bob', { type: 'lobby', home: HOME }), 'president_seat');
+    expectRoomError(() => run(room, 'alice', { type: 'lobby', party: 'pj' }), 'party_taken');
+    room = run(room, 'bob', { type: 'lobby', ready: true, trade: 'teacher' });
+    const started = run(room, 'alice', { type: 'start', entitlements: ['full_access'] });
+    expect(started.match!.seats.map((seat) => seat.career.office)).toEqual(['civilian', 'presidente']);
+    expect(roomView(started, 'bob', new Set(), now).presidentialCard).not.toBeNull();
+    expect(roomView(started, 'alice', new Set(), now).presidentialCard).toBeNull();
+  });
+
+  it('needs the host entitlement on start, like the era itself', () => {
+    let room = run(era(), 'alice', { type: 'lobby', president: 's1' });
+    room = run(room, 'bob', { type: 'lobby', ready: true });
+    expectRoomError(() => run(room, 'alice', { type: 'start' }), 'scenario_locked');
+  });
+
+  it('leads the party an era draws for the government, and only that seat does', () => {
+    let room = run(era('malvinas_1982'), 'alice', { type: 'lobby', president: 's1' });
+    expect(room.members[0]!.party).toBe('libertarios');
+    room = run(room, 'alice', { type: 'lobby', events: false });
+    expect(room.members[0]!.party).toBe('libertarios');
+    room = run(room, 'bob', { type: 'lobby', ready: true });
+    expect(run(room, 'alice', { type: 'start', entitlements: ['full_access'] }).status).toBe('playing');
+    const dropped = run(room, 'alice', { type: 'lobby', president: null });
+    expect(dropped.members[0]!.party).not.toBe('libertarios');
+  });
+
+  it('falls vacant when the era changes or the player leaves', () => {
+    const room = run(era(), 'alice', { type: 'lobby', president: 's2' });
+    expect(run(room, 'alice', { type: 'lobby', scenarioId: 'corralito_2001' }).president).toBeNull();
+    expect(run(room, 'alice', { type: 'lobby', warMode: true }).president).toBe('s2');
+    expect(run(room, 'bob', { type: 'leave' }).president).toBeNull();
+  });
+});
+
 class FakeSocket {
   sent: unknown[] = [];
   readyState = 1;

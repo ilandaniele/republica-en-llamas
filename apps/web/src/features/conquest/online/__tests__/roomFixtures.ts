@@ -73,6 +73,7 @@ export function lobbyView(overrides: Partial<ConquestRoomView> = {}): ConquestRo
     warMode: false,
     events: false,
     scenarioId: null,
+    president: null,
     match: null,
     plan: [],
     choice: null,

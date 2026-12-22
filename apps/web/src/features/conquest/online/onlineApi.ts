@@ -80,6 +80,7 @@ export type RoomOperation =
         warMode?: boolean;
         events?: boolean;
         scenarioId?: ScenarioId | null;
+        president?: string | null;
         bots?: number;
       };
     }

@@ -1,4 +1,4 @@
-export { createConquestMatch, matchTurnLimit, scenarioDrawnParties } from './setup.js';
+export { createConquestMatch, matchTurnLimit, scenarioDrawnParties, scenarioPresidentSeat } from './setup.js';
 export {
   defaultPresidentialDecision,
   planPresidentialDecisionAi,

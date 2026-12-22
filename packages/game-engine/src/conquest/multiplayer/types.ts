@@ -190,7 +190,7 @@ export interface ConquestMatch {
   electionsFrom?: number;
   /** Each seat draws an event card at the end of every round. */
   events?: boolean;
-  /** Historical scenario the shared world started from; every seat still starts as a civilian. */
+  /** Historical scenario the shared world started from. */
   scenarioId?: ScenarioId;
 }
 
@@ -212,6 +212,8 @@ export interface ConquestMatchOptions {
   warMode?: boolean;
   events?: boolean;
   scenarioId?: ScenarioId;
+  /** Seat that plays the scenario's sitting president; without one everybody starts as a civilian. */
+  president?: string;
 }
 
 /** Actions a seat submits for one round, at most MATCH_ACTIONS_PER_ROUND. */
@@ -267,6 +269,8 @@ export interface ConquestRoomView {
   warMode: boolean;
   events: boolean;
   scenarioId: ScenarioId | null;
+  /** Seat that starts as the scenario's sitting president, if the host gave the role to anyone. */
+  president: string | null;
   host: string;
   you: string;
   members: ConquestRoomMember[];

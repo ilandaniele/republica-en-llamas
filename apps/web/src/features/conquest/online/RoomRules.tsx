@@ -6,6 +6,7 @@ import { ScenarioPicker } from '../ScenarioPicker.js';
 import { homesClash } from './onlineLabels.js';
 import { useOnlineStore } from './onlineStore.js';
 import { RoomBots } from './RoomBots.js';
+import { RoomPresident } from './RoomPresident.js';
 
 type Rule = 'warMode' | 'events';
 
@@ -18,7 +19,7 @@ export interface RoomRuleProps {
 
 /**
  * Starting era: the host picks it (locked scenarios show locked; the server checks the host's
- * entitlement again), everyone else reads it. Rooms always start every player as a civilian.
+ * entitlement again), everyone else reads it.
  */
 function RoomScenario({ room, isHost }: RoomRuleProps) {
   const { t } = useTranslation();
@@ -48,6 +49,7 @@ function RoomScenario({ room, isHost }: RoomRuleProps) {
         </p>
       )}
       <p className="conquest-muted">{t('conquest.online.scenarioHint')}</p>
+      <RoomPresident room={room} isHost={isHost} />
     </div>
   );
 }

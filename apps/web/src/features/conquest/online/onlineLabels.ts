@@ -1,8 +1,9 @@
-import { CONQUEST_PARTY_COLORS, findSeat } from '@republica/game-engine';
+import { CONQUEST_PARTY_COLORS, CONQUEST_SCENARIOS, findSeat } from '@republica/game-engine';
 import type {
   AiPartyId,
   ConquestMatch,
   ConquestMatchError,
+  ConquestRoomMember,
   ConquestRoomView,
   ConquestState,
   EventCard,
@@ -49,6 +50,13 @@ export function seatName(room: ConquestRoomView, seat: string): string {
 interface PartyIdentity {
   party: AiPartyId | null;
   founded?: PlayerParty | null | undefined;
+}
+
+/** A lobby member's party as the picked era draws it: the 1982 president leads the junta. */
+export function lobbyIdentity({ scenarioId }: ConquestRoomView, member: ConquestRoomMember): PartyIdentity {
+  const { party, founded } = member;
+  const era = scenarioId && party ? CONQUEST_SCENARIOS[scenarioId].customParties?.[party] : null;
+  return { party, founded: founded ?? era };
 }
 
 /** A seat's colour: the party it founded in the lobby, or the established party it plays. */

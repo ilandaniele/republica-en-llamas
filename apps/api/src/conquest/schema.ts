@@ -50,6 +50,12 @@ const isOptionalBoolean = (value: unknown) => value === undefined || typeof valu
 /** `null` goes back to the free career of today. */
 const isOptionalScenario = (value: unknown) => value === undefined || value === null || isScenarioId(value);
 
+const SEAT_ID = /^s\d{1,3}$/;
+
+/** `null` leaves the scenario's president to the game. */
+const isOptionalSeat = (value: unknown) =>
+  value === undefined || value === null || (typeof value === 'string' && SEAT_ID.test(value));
+
 /** `null` starts without a trade. */
 const isOptionalTrade = (value: unknown) =>
   value === undefined || value === null || (CONQUEST_TRADES as readonly unknown[]).includes(value);
@@ -61,8 +67,8 @@ function parseFounded(value: unknown): PlayerParty | null | undefined | false {
 }
 
 function parseLobby(body: Record<string, unknown>): RoomCommand | null {
-  const { party, home, trade, ready, warMode, events, scenarioId, bots } = body;
-  const fields = [party, home, trade, ready, body.founded, warMode, events, scenarioId, bots];
+  const { party, home, trade, ready, warMode, events, scenarioId, president, bots } = body;
+  const fields = [party, home, trade, ready, body.founded, warMode, events, scenarioId, president, bots];
   if (fields.every((value) => value === undefined)) return null;
   const founded = parseFounded(body.founded);
   const valid =
@@ -70,11 +76,12 @@ function parseLobby(body: Record<string, unknown>): RoomCommand | null {
     (home === undefined || isProvinceId(home)) &&
     isOptionalTrade(trade) &&
     isOptionalScenario(scenarioId) &&
+    isOptionalSeat(president) &&
     [ready, warMode, events].every(isOptionalBoolean) &&
     intIn(bots, ROOM_LIMITS.bots) !== null &&
     founded !== false;
   if (!valid) return null;
-  const update = { party, home, trade, ready, founded, warMode, events, scenarioId, bots };
+  const update = { party, home, trade, ready, founded, warMode, events, scenarioId, president, bots };
   const given = Object.entries(update).filter(([, value]) => value !== undefined);
   return { type: 'lobby', ...Object.fromEntries(given) } as RoomCommand;
 }

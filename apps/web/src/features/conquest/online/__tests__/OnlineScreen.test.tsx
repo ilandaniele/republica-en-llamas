@@ -458,7 +458,7 @@ describe('online scenarios and presidency', () => {
     const picker = screen.getByLabelText('Punto de partida') as HTMLSelectElement;
     const convertibilidad = within(picker).getByRole('option', { name: /La Convertibilidad/ });
     expect(convertibilidad).toBeDisabled();
-    expect(screen.getByText(/Todos arrancan como civiles/)).toBeInTheDocument();
+    expect(screen.getByText(/Se arranca como civil/)).toBeInTheDocument();
     expect(screen.queryByRole('radio')).not.toBeInTheDocument();
     cleanup();
     entitlements.owned = ['mode_historical'];
@@ -476,6 +476,30 @@ describe('online scenarios and presidency', () => {
     mount();
     expect(screen.queryByLabelText('Punto de partida')).not.toBeInTheDocument();
     expect(screen.getByText(/Época: 1991 · La Convertibilidad/)).toBeInTheDocument();
+  });
+
+  it('lets the host give the historical presidency to a person', async () => {
+    const [ana, beto] = lobbyView().members;
+    const bot = { ...beto!, seat: 's3', name: 'Bot 1', party: 'pro' as const, bot: true };
+    await enterRoom(lobbyView({ scenarioId: 'malvinas_1982', members: [ana!, beto!, bot] }));
+    const picker = screen.getByLabelText('Quién juega de Leopoldo Galtieri');
+    expect(picker).toHaveValue('');
+    expect(within(picker).queryByRole('option', { name: 'Bot 1' })).toBeNull();
+    reply(lobbyView({ scenarioId: 'malvinas_1982', president: 's2' }));
+    await act(async () => fireEvent.change(picker, { target: { value: 's2' } }));
+    expect(JSON.parse(fetchMock.mock.lastCall![1].body)).toEqual({ president: 's2' });
+  });
+
+  it('fixes the party and home of whoever starts in office', () => {
+    mount();
+    const [ana, beto] = lobbyView().members;
+    const junta = { ...beto!, party: 'libertarios' as const, home: '02' };
+    show(lobbyView({ you: 's2', scenarioId: 'malvinas_1982', president: 's2', members: [ana!, junta] }));
+    expect(screen.getByText('Beto arranca como Leopoldo Galtieri, en la presidencia')).toBeInTheDocument();
+    expect(screen.getByText(/^Arrancás en la presidencia: Junta Militar/)).toBeInTheDocument();
+    expect(screen.queryByLabelText('Tu partido')).toBeNull();
+    expect(screen.queryByLabelText('Provincia de origen')).toBeNull();
+    expect(screen.getByLabelText('Estoy listo')).toBeEnabled();
   });
 
   it('gives the president the national strip and the classic card, answered over the socket', async () => {
