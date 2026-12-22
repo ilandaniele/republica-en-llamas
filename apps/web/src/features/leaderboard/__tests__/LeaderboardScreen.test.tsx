@@ -68,10 +68,9 @@ describe('LeaderboardScreen', () => {
     ]);
     mount('/leaderboard');
     fireEvent.click(screen.getByRole('button', { name: 'Online' }));
-    expect(await screen.findByText('5 partidas · mejor puntaje: 1.240')).toBeInTheDocument();
-    expect(screen.getByText('1 partida · mejor puntaje: 80')).toBeInTheDocument();
-    expect(screen.getByText('victorias').nextSibling).toHaveTextContent('3');
-    expect(screen.getByText('victoria').nextSibling).toHaveTextContent('1');
+    expect(await screen.findByText('Ganó 3 de 5 partidas')).toBeInTheDocument();
+    expect(screen.getByText('Mejor puntaje: 1.240')).toBeInTheDocument();
+    expect(screen.getByText('Ganó 1 de 1 partida')).toBeInTheDocument();
     expect(screen.queryByText('Vos')).not.toBeInTheDocument();
     expect(apiGet).toHaveBeenLastCalledWith('conquest/online-leaderboard', { cache: 'no-cache' });
   });

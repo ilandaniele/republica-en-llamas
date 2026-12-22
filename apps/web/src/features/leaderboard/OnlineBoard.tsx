@@ -9,22 +9,18 @@ export function OnlineBoard() {
   const { data, isLoading, error, refetch } = useOnlineLeaderboard();
   return (
     <>
-      <p className="mb-6 text-sm leading-relaxed text-smoke-400">{t('leaderboard.online.rules')}</p>
+      <p className="board-rules">{t('leaderboard.online.rules')}</p>
       <Board
         entries={data?.map((entry) => ({ ...entry, id: entry.username, score: entry.wins }))}
         isLoading={isLoading}
         error={error}
         emptyText={t('leaderboard.online.empty')}
         onRetry={() => void refetch()}
-        renderSubtitle={({ matches, best_score }) => (
-          <div className="mt-1 font-mono text-xs text-smoke-400">
-            {t('leaderboard.online.detail', { count: matches, best: formatNumber(best_score) })}
+        renderSubtitle={({ wins, matches, best_score }) => (
+          <div>
+            <div>{t('leaderboard.online.wins', { wins, count: matches })}</div>
+            <div>{t('leaderboard.online.best', { score: formatNumber(best_score) })}</div>
           </div>
-        )}
-        renderDetail={({ wins }) => (
-          <span className="font-mono text-xs text-smoke-400">
-            {t('leaderboard.online.wins', { count: wins })}
-          </span>
         )}
       />
     </>
