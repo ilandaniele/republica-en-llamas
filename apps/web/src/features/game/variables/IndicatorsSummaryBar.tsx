@@ -93,7 +93,7 @@ export function IndicatorsSummaryBar({ state, open, controlsId, onToggle }: Indi
   const prevSnapshot = useGameStore((s) => s.prevVarSnapshot);
 
   return (
-    <div className="sticky top-14 z-20 -mx-4 mb-4 bg-navy-800/95 px-4 py-2 shadow-[0_4px_0_var(--celeste-dark)] lg:hidden">
+    <div className="indicators-summary sticky top-0 z-20 -mx-4 mb-4 bg-navy-800 px-4 pb-2 shadow-[0_4px_0_var(--celeste-dark)] lg:hidden">
       <button
         type="button"
         aria-expanded={open}

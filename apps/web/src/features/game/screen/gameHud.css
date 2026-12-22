@@ -84,3 +84,7 @@
     flex: 1;
   }
 }
+
+.indicators-summary {
+  padding-top: max(8px, env(safe-area-inset-top, 0px));
+}
