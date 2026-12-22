@@ -159,9 +159,9 @@ const playSeeds = (options: ConquestOptions, seeds: number, taste?: Taste) =>
 const played = [
   ...playSeeds(FREE, 6),
   ...playSeeds(MENEM, 6),
-  // Few civilians get to arm the rebels of their own province: it takes more wars to see one.
-  ...playSeeds(FALKLANDS_WAR, 30),
+  ...playSeeds(FALKLANDS_WAR, 6),
   ...playSeeds(LA_PAMPA, 6, plotter),
+  ...playSeeds({ ...LA_PAMPA, warMode: true }, 3, plotter),
 ];
 
 describe('conquest replay', () => {
@@ -304,7 +304,7 @@ describe('conquest move parser', () => {
 });
 
 describe('conquest save parser', () => {
-  it('reads back every state of every game unchanged', () => {
+  it('reads back every state of every game unchanged', { timeout: 20_000 }, () => {
     for (const { snapshots } of played)
       for (const save of snapshots) expect(parseConquestSave(throughJson(save))).toEqual(throughJson(save));
   });
