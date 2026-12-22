@@ -14,6 +14,55 @@ export type ConquestPath = 'none' | 'worker' | 'business' | 'military' | 'police
 
 export type ConquestTrade = Exclude<ConquestPath, 'none'>;
 
+/** Steps of the unrest ladder, from calm streets to open revolt. */
+export type UnrestLevel = 'calm' | 'protest' | 'riot' | 'revolt';
+
+export type ProtestMethod = 'negotiate' | 'repress';
+
+export type CapitalMove = 'inject' | 'withdraw';
+
+export type NeighbourCountry = 'chile' | 'bolivia' | 'paraguay' | 'brasil';
+
+export type EconomicMeasure =
+  'raise_rates' | 'lower_rates' | 'print_money' | 'currency_controls' | 'subsidies' | 'public_works';
+
+export interface EconomyIndicators {
+  /** Yearly inflation in %, on the classic scale (-20 to 200). */
+  inflation: number;
+  /** Pressure on the dollar, 0 to 100: the reverse of the classic currency strength. */
+  dollar: number;
+  /** Jobless share of the workforce in %, 2 to 40. */
+  unemployment: number;
+}
+
+/**
+ * The national economy of a solo game. While the player is president its inflation and dollar are
+ * read from the classic government: always read it through `nationalEconomy`.
+ */
+export interface ConquestEconomy extends EconomyIndicators {
+  /** Currency controls (cepo) in force. */
+  controls: boolean;
+  /** Turn from which each measure can be used again. */
+  readyAt: Partial<Record<EconomicMeasure, number>>;
+  /** Delayed effects of past measures. */
+  bills: { measure: EconomicMeasure; due: number }[];
+}
+
+/**
+ * A push on the whole country. Deficit, markets, reserves and approval belong to the classic
+ * government, so they only count while the player is president.
+ */
+export interface NationalEffect extends Partial<EconomyIndicators> {
+  deficit?: number;
+  markets?: number;
+  reserves?: number;
+  approval?: number;
+  /** Unrest in every state-held province. */
+  unrest?: number;
+  /** Support for the player's party in every province. */
+  support?: number;
+}
+
 export interface ConquestProvince {
   id: string;
   weight: number;
@@ -73,6 +122,11 @@ export type ConquestLogEntry =
   | { turn: number; kind: 'reelection'; office: ConquestOffice; won: boolean; share: number; rival: number }
   | { turn: number; kind: 'battle'; from: string; to: string; attacker: ConquestForce; won: boolean }
   | { turn: number; kind: 'event'; cardId: string; province: string }
+  | { turn: number; kind: 'measure' | 'bill' | 'controls_lifted'; measure: EconomicMeasure }
+  | { turn: number; kind: 'economy'; shock: 'run' | 'relief' }
+  | { turn: number; kind: 'capital'; move: CapitalMove }
+  | { turn: number; kind: 'protest'; province: string; method: ProtestMethod; backfired: boolean }
+  | { turn: number; kind: 'siege_declared' | 'siege_lifted' | 'botched' }
   | { turn: number; kind: 'uprising' | 'restored' | 'assassinated' | 'civil_war' | 'war_outbreak' }
   | { turn: number; kind: 'ousted'; reason: GameOverReason };
 
@@ -122,6 +176,10 @@ export interface ConquestState {
   pendingEvent: PendingConquestEvent | null;
   /** Present only while the player is president. */
   presidency?: ConquestPresidency;
+  /** Solo only; missing online, where the national systems are off. */
+  economy?: ConquestEconomy;
+  /** A state of siege is in force. */
+  siege?: boolean;
   log: ConquestLogEntry[];
   isOver: boolean;
 }
@@ -143,6 +201,10 @@ export type ConquestAction =
   | { type: 'work' }
   | { type: 'invest'; province: string }
   | { type: 'spy_on'; province: string }
+  | { type: 'move_capital'; move: CapitalMove }
+  | { type: 'economic_measure'; measure: EconomicMeasure }
+  | { type: 'state_of_siege'; active: boolean }
+  | { type: 'handle_protest'; province: string; method: ProtestMethod }
   | { type: 'resolve_event'; choice: 0 | 1 }
   | { type: 'presidential_decision'; decision: PresidentialDecision };
 

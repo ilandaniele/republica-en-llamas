@@ -1,31 +1,21 @@
 import { clamp } from '../utils.js';
+import { pick, raiseUnrest, stateProvinces } from './cards.js';
+import type { ConquestCard } from './cards.js';
 import {
   ARREST_HEAT,
   ASSASSINATION_CHANCE,
   ASSASSINATION_THRESHOLD,
-  BORDER_PROVINCES,
   CAPITAL,
   COUP_UNREST,
   EXPOSURE,
   REBELLION_UNREST,
 } from './constants.js';
+import { NEIGHBOUR_CARDS } from './neighbours.js';
 import { shiftCareer } from './paths.js';
 import { scenarioEventBias } from './scenarios.js';
-import { rollBetween, shiftSupport, stepRng, withProvince } from './support.js';
+import { shiftSupport, stepRng, withProvince } from './support.js';
 import { startResistance } from './war.js';
-import type { ConquestEventChoice, ConquestState, PendingConquestEvent } from './types.js';
-
-interface ConquestCard {
-  id: string;
-  weight: (state: ConquestState) => number;
-  target: (state: ConquestState, rng: () => number) => string | null;
-  onDraw?: (
-    state: ConquestState,
-    province: string,
-    rng: () => number,
-  ) => [ConquestState, PendingConquestEvent['outcome']];
-  choices: readonly [ConquestEventChoice, ConquestEventChoice];
-}
+import type { ConquestState, PendingConquestEvent } from './types.js';
 
 const home = (state: ConquestState) => state.player.home;
 const always = () => 1;
@@ -43,23 +33,6 @@ const GRASSROOTS_WEIGHT: Record<ConquestState['player']['office'], number> = {
 };
 const grassroots = (state: ConquestState) => GRASSROOTS_WEIGHT[state.player.office];
 const grassrootsInParty = (state: ConquestState) => (state.player.party ? grassroots(state) : 0);
-
-function pick<T>(items: readonly T[], rng: () => number): T | null {
-  return items.length ? items[Math.floor(rng() * items.length)]! : null;
-}
-
-function stateProvinces(state: ConquestState, filter: (unrest: number, id: string) => boolean): string[] {
-  return Object.values(state.provinces)
-    .filter((p) => p.force === 'state' && filter(p.unrest, p.id))
-    .map((p) => p.id);
-}
-
-function raiseUnrest(amount: number): NonNullable<ConquestCard['onDraw']> {
-  return (state, province) => [
-    withProvince(state, province, (p) => ({ unrest: clamp(p.unrest + amount, 0, 100) })),
-    undefined,
-  ];
-}
 
 function attack(
   state: ConquestState,
@@ -89,17 +62,6 @@ function revolt(state: ConquestState, province: string): [ConquestState, Pending
     troops: Math.max(3, 2 + Math.floor(p.unrest / 20)),
   }));
   return [next, undefined];
-}
-
-function foreignIncursion(
-  state: ConquestState,
-  province: string,
-  rng: () => number,
-): [ConquestState, PendingConquestEvent['outcome']] {
-  return [
-    withProvince(state, province, () => ({ force: 'foreign', troops: rollBetween(rng, 4, 6) })),
-    undefined,
-  ];
 }
 
 const GRASSROOTS_CARDS: readonly ConquestCard[] = [
@@ -280,20 +242,7 @@ export const CONQUEST_CARDS: readonly ConquestCard[] = [
     onDraw: revolt,
     choices: [{ funds: -15, unrest: -15 }, { renown: 3 }],
   },
-  {
-    id: 'incursion',
-    weight: (s) => (s.warMode && isLeader(s) ? 0.6 : 0),
-    target: (s, rng) =>
-      pick(
-        stateProvinces(s, (_, id) => BORDER_PROVINCES.includes(id)),
-        rng,
-      ),
-    onDraw: foreignIncursion,
-    choices: [
-      { funds: -10, renown: 3 },
-      { renown: 5, security: -5 },
-    ],
-  },
+  ...NEIGHBOUR_CARDS,
   {
     id: 'coup',
     weight: (s) =>

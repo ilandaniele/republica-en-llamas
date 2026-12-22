@@ -1,5 +1,5 @@
 import { ELECTION_DISTRICTS } from '../electionNight.js';
-import type { ConquestOffice, ConquestPartyId, ConquestTrade } from './types.js';
+import type { ConquestOffice, ConquestPartyId, ConquestTrade, NeighbourCountry } from './types.js';
 
 export type AiPartyId = Exclude<ConquestPartyId, 'player'>;
 
@@ -71,7 +71,17 @@ export const STRONGHOLDS: Record<string, AiPartyId> = {
   '94': 'libertarios',
 };
 
-export const BORDER_PROVINCES: readonly string[] = ['34', '38', '50', '54', '58', '66', '78', '94'];
+/** The country across each border province. */
+export const BORDER_COUNTRIES: Readonly<Record<string, NeighbourCountry>> = {
+  '34': 'paraguay',
+  '38': 'bolivia',
+  '50': 'chile',
+  '54': 'brasil',
+  '58': 'chile',
+  '66': 'bolivia',
+  '78': 'chile',
+  '94': 'chile',
+};
 
 export const OFFICE_LADDER: readonly ConquestOffice[] = [
   'civilian',
@@ -199,6 +209,7 @@ export const MAX_BATTLE_CLASHES = 6;
 export const MAX_HOSTILE_TROOPS = 12;
 export const REBELLION_UNREST = 45;
 export const COUP_UNREST = 55;
+export const REVOLT_UNREST = 60;
 /** A calm country tips into war when this many provinces sit at rebellion unrest, or the capital at coup unrest. */
 export const CRISIS_PROVINCES = 5;
 /** In war mode the whole country runs hotter. */

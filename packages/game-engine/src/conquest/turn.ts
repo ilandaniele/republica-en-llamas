@@ -1,21 +1,21 @@
 import { clamp } from '../utils.js';
 import {
   AI_PARTIES,
-  CAPITAL,
   CONQUEST_DEFAULTS,
-  COUP_UNREST,
-  CRISIS_PROVINCES,
   EXPOSURE,
   OFFICE_LADDER,
   OFFICE_POINTS,
   OFFICE_WEAR,
-  REBELLION_UNREST,
   WAR_UNREST_PRESSURE,
 } from './constants.js';
+import { inCrisis } from './crisis.js';
+import { driftEconomy, economicPressure, realIncome } from './economy.js';
 import { foundedOwnParty, holdElections, isElectionTurn } from './elections.js';
 import { drawConquestEvent } from './events.js';
+import { settleMeasures } from './measures.js';
 import { settlePath } from './paths.js';
 import { drawPresidentialCard, presidencyBonus, runNationalTurn, syncPresidency } from './presidency.js';
+import { runSiege } from './siege.js';
 import { rollBetween, shiftSupport, stepRng } from './support.js';
 import { checkUprising, runHostileForces, settleResistance } from './war.js';
 import type { ConquestProvince, ConquestState } from './types.js';
@@ -32,7 +32,7 @@ export function turnPoints(state: ConquestState): number {
 }
 
 export function payOffice(state: ConquestState): ConquestState {
-  const player = settlePath(state.player);
+  const player = settlePath(state);
   const inOffice = player.status === 'active' && player.office !== 'civilian';
   const rank = OFFICE_LADDER.indexOf(player.office);
   return {
@@ -40,7 +40,7 @@ export function payOffice(state: ConquestState): ConquestState {
     score: state.score + turnPoints(state),
     player: {
       ...player,
-      funds: player.funds + (inOffice ? rank * 2 : 0),
+      funds: player.funds + (inOffice ? realIncome(state, rank * 2) : 0),
       renown: clamp(player.renown + (inOffice ? 1 : 0), 0, 100),
       security: Math.max(0, player.security - EXPOSURE[player.office]),
     },
@@ -68,13 +68,6 @@ function driftProvince(province: ConquestProvince, rng: () => number, pressure: 
   return { ...province, unrest, support };
 }
 
-/** True when the country has come apart: many provinces near revolt, or the capital near a coup. */
-export function inCrisis(state: ConquestState): boolean {
-  const provinces = Object.values(state.provinces);
-  const boiling = provinces.filter((province) => province.unrest >= REBELLION_UNREST).length;
-  return boiling >= CRISIS_PROVINCES || (state.provinces[CAPITAL]?.unrest ?? 0) >= COUP_UNREST;
-}
-
 /** A calm game turns into a war game the first turn the country is in crisis. */
 function breakOutWar(state: ConquestState): ConquestState {
   if (state.warMode || !inCrisis(state)) return state;
@@ -83,12 +76,18 @@ function breakOutWar(state: ConquestState): ConquestState {
 
 export function drift(state: ConquestState): ConquestState {
   const [rng, next] = stepRng(state);
+  const pressure = economicPressure(state) + (state.warMode ? WAR_UNREST_PRESSURE : 0);
   const provinces = Object.fromEntries(
     Object.keys(state.provinces)
       .sort()
-      .map((id) => [id, driftProvince(state.provinces[id]!, rng, state.warMode ? WAR_UNREST_PRESSURE : 0)]),
+      .map((id) => [id, driftProvince(state.provinces[id]!, rng, pressure)]),
   );
   return { ...next, provinces };
+}
+
+/** What the country lives through this turn: provinces, the bills of past measures, siege and economy. */
+function runNation(state: ConquestState): ConquestState {
+  return driftEconomy(runSiege(settleMeasures(drift(state))));
 }
 
 function finishIfDone(state: ConquestState): ConquestState {
@@ -101,13 +100,13 @@ function finishIfDone(state: ConquestState): ConquestState {
 }
 
 /**
- * Closes the turn: the national government while president, scoring and pay, provincial drift,
- * hostile forces, elections, uprising and resistance checks, then the next event card (and the
+ * Closes the turn: the national government while president, scoring and pay, provincial drift, the
+ * national economy, hostile forces, elections, uprising and resistance checks, then the next event card (and the
  * president's classic card). Requires both pending cards answered.
  */
 export function endConquestTurn(state: ConquestState): ConquestState {
   if (state.isOver || state.pendingEvent || state.presidency?.cardId) return state;
-  let next = breakOutWar(drift(wearOffice(payOffice(runNationalTurn(state)))));
+  let next = breakOutWar(runNation(wearOffice(payOffice(runNationalTurn(state)))));
   if (next.warMode) next = checkUprising(runHostileForces(next));
   next = { ...next, turn: next.turn + 1, actionPoints: CONQUEST_DEFAULTS.actionPoints };
   if (isElectionTurn(next)) next = holdElections(next);

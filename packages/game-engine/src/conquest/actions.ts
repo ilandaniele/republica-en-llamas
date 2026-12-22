@@ -8,6 +8,8 @@ import {
 } from './constants.js';
 import { nextOffice } from './elections.js';
 import { resolveConquestEvent } from './events.js';
+import { realIncome } from './economy.js';
+import { applyNationalAction } from './national.js';
 import { applyInvest, applySpyOn, applyWork } from './paths.js';
 import { resolvePresidentialDecision } from './presidency.js';
 import { conquestActionError } from './rules.js';
@@ -43,7 +45,7 @@ function applyPathAction(state: ConquestState, action: ConquestAction): Conquest
     case 'spy_on':
       return applySpyOn(state, action.province);
     default:
-      return state;
+      return applyNationalAction(state, action);
   }
 }
 
@@ -69,7 +71,9 @@ export function applyCareerAction(state: ConquestState, action: ConquestAction):
     case 'fundraise': {
       const [rng, next] = stepRng(state);
       const rank = OFFICE_LADDER.indexOf(player.office);
-      return updatePlayer(next, { funds: player.funds + 8 + rank * 3 + rollBetween(rng, 0, 4) });
+      return updatePlayer(next, {
+        funds: player.funds + realIncome(state, 8 + rank * 3 + rollBetween(rng, 0, 4)),
+      });
     }
     case 'alliance':
       return updatePlayer(state, {

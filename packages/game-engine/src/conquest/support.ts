@@ -56,6 +56,26 @@ export function rivalShare(
   return support[supportLeader(support, [party, ...allies])];
 }
 
+/** Moves the unrest of every state-held province and the player's party support everywhere. */
+export function shiftEverywhere(
+  state: ConquestState,
+  { unrest = 0, support = 0 }: { unrest?: number; support?: number },
+): ConquestState {
+  const { party } = state.player;
+  if (!unrest && !(support && party)) return state;
+  const provinces = Object.fromEntries(
+    Object.entries(state.provinces).map(([id, p]) => [
+      id,
+      {
+        ...p,
+        unrest: p.force === 'state' ? clamp(p.unrest + unrest, 0, 100) : p.unrest,
+        support: support && party ? shiftSupport(p.support, party, support) : p.support,
+      },
+    ]),
+  );
+  return { ...state, provinces };
+}
+
 export function withProvince(
   state: ConquestState,
   id: string,

@@ -8,6 +8,7 @@ import {
   PATH_REGIONAL_RANK,
   REBEL_LEADER_RENOWN,
 } from './constants.js';
+import { realIncome, shiftNation } from './economy.js';
 import { shiftSupport, stepRng, withProvince } from './support.js';
 import type {
   ConquestEventChoice,
@@ -61,6 +62,15 @@ const PROMOTION_CHANCE: Partial<Record<ConquestTrade, number>> = {
 
 const SPY_COURSE: CareerDelta = { funds: -PATH_COSTS.spyCourse, rank: 1 };
 
+/** A job gone wrong: no loot, bail to pay and the police a step closer. */
+const BOTCHED_JOB: CareerDelta = { funds: -10, renown: -2, heat: 15 };
+const HEAT_PER_CERTAIN_FAILURE = 150;
+
+/** Chance that a criminal's next job goes wrong: none when cold, two in three when burning. */
+export function botchChance({ path, heat }: ConquestPlayer): number {
+  return path === 'criminal' ? heat / HEAT_PER_CERTAIN_FAILURE : 0;
+}
+
 /** A spy's first shift is the intelligence course. */
 export function takesSpyCourse(player: ConquestPlayer): boolean {
   return player.path === 'spy' && player.rank === 0;
@@ -75,21 +85,25 @@ export function workCost(player: ConquestPlayer): number {
 export function applyWork(state: ConquestState): ConquestState {
   const [rng, next] = stepRng(state);
   const { player } = state;
+  if (rng() < botchChance(player)) {
+    return {
+      ...next,
+      player: shiftCareer(player, BOTCHED_JOB),
+      log: [...next.log, { turn: state.turn, kind: 'botched' }],
+    };
+  }
   const course = takesSpyCourse(player);
   const pay = course ? SPY_COURSE : WORK_PAY[player.path as ConquestTrade];
   const chance = course ? 0 : (PROMOTION_CHANCE[player.path as ConquestTrade] ?? 0);
   const promoted = rng() < chance ? 1 : 0;
-  return { ...next, player: shiftCareer(next.player, { ...pay, rank: (pay.rank ?? 0) + promoted }) };
-}
-
-function liftMarkets(state: ConquestState): ConquestState {
-  const { presidency } = state;
-  if (!presidency) return state;
-  const { economic } = presidency.game;
-  const marketConfidence = clamp(economic.marketConfidence + 1, 0, 100);
+  const { funds = 0 } = pay;
   return {
-    ...state,
-    presidency: { ...presidency, game: { ...presidency.game, economic: { ...economic, marketConfidence } } },
+    ...next,
+    player: shiftCareer(next.player, {
+      ...pay,
+      funds: funds > 0 ? realIncome(state, funds) : funds,
+      rank: (pay.rank ?? 0) + promoted,
+    }),
   };
 }
 
@@ -100,7 +114,10 @@ export function applyInvest(state: ConquestState, province: string): ConquestSta
     unrest: clamp(p.unrest - 8, 0, 100),
     ...(party && { support: shiftSupport(p.support, party, 2) }),
   }));
-  return liftMarkets({ ...invested, player: shiftCareer(invested.player, { funds: -PATH_COSTS.invest }) });
+  return shiftNation(
+    { ...invested, player: shiftCareer(invested.player, { funds: -PATH_COSTS.invest }) },
+    { markets: 1 },
+  );
 }
 
 /** Leaked files cost the province's governing party support; the snooping draws attention. */
@@ -112,8 +129,9 @@ export function applySpyOn(state: ConquestState, province: string): ConquestStat
 }
 
 /** End of turn for the path: business dividends and cooling heat. */
-export function settlePath(player: ConquestPlayer): ConquestPlayer {
-  const dividends = player.path === 'business' ? player.rank * DIVIDEND_PER_RANK : 0;
+export function settlePath(state: ConquestState): ConquestPlayer {
+  const { player } = state;
+  const dividends = player.path === 'business' ? realIncome(state, player.rank * DIVIDEND_PER_RANK) : 0;
   return { ...player, funds: player.funds + dividends, heat: Math.max(0, player.heat - HEAT_DECAY) };
 }
 

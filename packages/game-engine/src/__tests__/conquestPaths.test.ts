@@ -5,6 +5,7 @@ import {
   CONQUEST_TRADES,
   MAX_PATH_RANK,
   applyConquestAction,
+  botchChance,
   commandedProvinces,
   conquestActionError,
   createConquestGame,
@@ -132,6 +133,22 @@ describe('conquest career paths', () => {
     expect(next.player.heat).toBe(15);
     expect(applyConquestAction(withPlayer(game, { heat: 95 }), WORK).player.heat).toBe(100);
     expect(promotions({ path: 'criminal' })).toBeGreaterThan(5);
+  });
+
+  it('makes crime riskier the hotter the player is', () => {
+    const botched = (heat: number) =>
+      Array.from({ length: 60 }, (_, seed) => {
+        const game = withPlayer(newGame(seed), { path: 'criminal', heat, renown: 10 });
+        const next = applyConquestAction(game, WORK);
+        const failed = next.log.some((entry) => entry.kind === 'botched');
+        expect(next.player.funds).toBe(game.player.funds + (failed ? -10 : 18));
+        expect(next.player.renown).toBe(failed ? 8 : 12);
+        return failed;
+      }).filter(Boolean).length;
+    expect(botched(0)).toBe(0);
+    expect(botched(30)).toBeGreaterThan(3);
+    expect(botched(90)).toBeGreaterThan(botched(30));
+    expect(botchChance(withPlayer(newGame(), { path: 'worker', heat: 90 }).player)).toBe(0);
   });
 
   it('lets a business invest in a province', () => {
