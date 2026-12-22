@@ -28,17 +28,17 @@ Salen de [funcionalidad-actual.md](funcionalidad-actual.md), sección 9.
 | Ítem | Estado |
 |---|---|
 | Recuperar contraseña con código de recuperación (sin mail, no hay dominio) | ✅ PR #177 |
-| Selector de idioma (el inglés ya existe) | ⏳ |
-| "Turno X/50" cuando ninguna partida llega a 50 | ⏳ |
-| Finales de Malvinas y nuclear en cartas que nunca salen | ⏳ |
-| Historial con títulos de cartas en vez de identificadores | ⏳ |
-| Textos rotos: titular de deflación, "colapsó por mandato cumplido", personajes inexistentes | ⏳ |
-| Botones "Comprar" con Stripe: pasar a Impultienda o esconderlos | ⏳ |
-| Pack Oposición y "Sin Publicidad" sin efecto visible | ⏳ |
-| Conquista online: mapa 3D y bots | ⏳ |
-| Conquista: guardado en la nube y ranking | ⏳ |
-| App de celular que no compila | ⏳ |
-| PWA, términos y enlace a privacidad | ⏳ |
+| Selector de idioma (faltan traducir biografías, modo clásico, historial y privacidad) | ✅ PR #184 |
+| "Turno X/50" cuando ninguna partida llega a 50 | ✅ PR #179 |
+| Finales de Malvinas y nuclear, y otras seis cartas que nunca salían | ✅ PRs #179 y #183 |
+| Historial con títulos de cartas en vez de identificadores | ✅ PR #179 |
+| Textos rotos: titular de deflación, "colapsó por mandato cumplido", personajes inexistentes | ✅ PR #179 |
+| Botones "Comprar": van a Impultienda | ✅ PR #184 |
+| Pack Oposición y "Sin Publicidad": ya no se ofrecen en la web | ✅ PR #184 |
+| Conquista online: mapa 3D y bots | 🔄 |
+| Conquista: guardado en la nube y ranking | ✅ PR #185 |
+| App de celular que no compila (falta probarla en un teléfono) | ✅ PR #182 |
+| App instalable, términos (a revisar por el dueño) y enlace a privacidad | ✅ PR #184 |
 
 ## Fase 1: Mapa realista (Rome Total War / TEG, pero moderno)
 
@@ -57,9 +57,9 @@ Salen de [funcionalidad-actual.md](funcionalidad-actual.md), sección 9.
 | Patrulleros en provincias con malestar | ✅ |
 | Terreno más realista con Blender: textura satelital horneada con luz, sombras y biomas | ✅ PR #173 |
 | Más variedad de edificios: chalets con techo de teja, edificios de departamentos y árboles más frondosos | ✅ PR #175 |
-| Modelos por región: estancias, ranchos del norte, cabañas patagónicas | ⏳ |
-| El mapa muestra el efecto de cada carta: resalta la provincia afectada y el malestar se ve en escalones | ⏳ |
-| Mapa más grande: Sudamérica completa y, más adelante, el mundo | ⏳ (a decidir) |
+| Modelos por región: estancias, ranchos del norte, cabañas patagónicas | ✅ PR #181 |
+| El mapa muestra el efecto de cada carta: resalta la provincia afectada y el malestar se ve en escalones | ✅ PR #181 |
+| Mapa más grande: Sudamérica completa | 🔄 |
 
 ## Fase 2: Partida tranquila, la guerra solo si se desmadra
 
@@ -68,8 +68,8 @@ Salen de [funcionalidad-actual.md](funcionalidad-actual.md), sección 9.
 | La partida arranca en paz salvo que marques "Empezar en guerra" | ✅ PR #171 |
 | La guerra estalla sola en caso de crisis: 5 provincias al borde de la rebelión o la Capital al borde del golpe | ✅ PR #171 |
 | Lo mismo para partidas online, que hoy fijan la guerra al crear la sala | ⏳ |
-| Niveles intermedios antes de la guerra: protesta, represión policial y estado de sitio | ⏳ |
-| La crisis económica también empuja a la guerra (inflación y estabilidad de la presidencia) | ⏳ |
+| Niveles intermedios antes de la guerra: protesta, represión policial y estado de sitio | ✅ PR #180 |
+| La crisis económica también empuja a la guerra (inflación y estabilidad de la presidencia) | ✅ PR #180 |
 
 ## Fase 3: Modo historia / leyenda, la vida de un civil
 
@@ -95,7 +95,7 @@ Salen de [funcionalidad-actual.md](funcionalidad-actual.md), sección 9.
 | Civil con mucho poder (renombre y partido): entrena rebeldes | ✅ PR #174 |
 | Tipos de fuerza separados (ejército, policía, gendarmería, rebeldes), cada uno con su modelo: tanque, tanqueta o patrullero | ⏳ |
 | Seleccionar tropas en el mapa y darles órdenes desde ahí | ⏳ |
-| Usar la policía o el ejército contra una protesta, con costo de popularidad | ⏳ |
+| Usar la policía o el ejército contra una protesta, con costo de popularidad | ✅ PR #180 |
 
 ## Fase 5: Partido propio
 
@@ -110,9 +110,9 @@ Salen de [funcionalidad-actual.md](funcionalidad-actual.md), sección 9.
 | Ítem | Estado |
 |---|---|
 | Como presidente: inflación, déficit, reservas, mercados (mediante las cartas del modo clásico) | ✅ |
-| Medidas económicas directas como presidente: tasas, emisión, cepo, subsidios y obra pública | ⏳ |
-| Economía nacional visible fuera de la presidencia: inflación, dólar y desempleo que afectan a todos | ⏳ |
-| Un empresario grande puede inyectar o sacar capital y mover la economía | 🔄 (primer paso: invertir) |
+| Medidas económicas directas como presidente: tasas, emisión, cepo, subsidios y obra pública | ✅ PR #180 |
+| Economía nacional visible fuera de la presidencia: inflación, dólar y desempleo que afectan a todos | ✅ PR #180 |
+| Un empresario grande puede inyectar o sacar capital y mover la economía | ✅ PR #180 |
 
 ## Fase 7: Elecciones donde votás
 
@@ -128,17 +128,17 @@ Salen de [funcionalidad-actual.md](funcionalidad-actual.md), sección 9.
 | Ítem | Estado |
 |---|---|
 | Rebeliones, incursiones extranjeras, golpes, resistencia y guerra civil | ✅ (con guerra activa) |
-| Protestas con gente en la calle, piquetes y represión | ⏳ |
+| Protestas con gente en la calle, piquetes y represión | ✅ PRs #180 y #181 |
 | Guerra civil: dividir el país o pasar de un partido a otro | ✅ (solo y online) |
-| Países vecinos que reaccionan: refugiados, apoyo o invasión | ⏳ |
+| Países vecinos que reaccionan: refugiados, apoyo o invasión | ✅ PR #180 |
 
 ## Fase 9: Balance
 
 | Ítem | Estado |
 |---|---|
 | Simulaciones de bots por escenario (`simulation.ts`) | ✅ |
-| Simulaciones por oficio: que cada camino pueda llegar lejos sin ser trivial | ⏳ |
-| Delincuente: hoy gana 18 fondos por turno sin costo, más del doble que recaudar | ⏳ revisar |
+| Simulaciones por oficio: que cada camino pueda llegar lejos sin ser trivial | ✅ PR #180 |
+| Delincuente: ganaba 18 fondos por turno sin riesgo; ahora los robos pueden salir mal | ✅ PR #180 |
 | Ajuste de cartas buenas y malas por oficio y por época | ⏳ |
 
 ## Ideas por ubicar
