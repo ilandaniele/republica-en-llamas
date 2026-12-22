@@ -3,9 +3,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { applyConquestAction, createConquestGame } from '@republica/game-engine';
 import type { ConquestState } from '@republica/game-engine';
 import { initI18n } from '../../../lib/i18n.js';
-import { ConquestMap } from '../map/ConquestMap.js';
-import { EFFECT_MS, EXIT_MS, resolvedSpotlight } from '../map/eventSpotlight.js';
-import { UNREST_STEPS, unrestScenes } from '../map/unrestScenes.js';
+import { ConquestMap } from '../../../components/country-map/map/ConquestMap.js';
+import { EFFECT_MS, EXIT_MS, resolvedSpotlight } from '../../../components/country-map/map/eventSpotlight.js';
+import { UNREST_STEPS, unrestScenes } from '../../../components/country-map/map/unrestScenes.js';
 
 const calm = createConquestGame(3, { playerName: 'Ana', home: '14' });
 const flood: ConquestState = {

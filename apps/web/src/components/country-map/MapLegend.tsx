@@ -3,6 +3,7 @@ import { CONQUEST_PARTIES } from '@republica/game-engine';
 import type { ConquestState } from '@republica/game-engine';
 import { partyName } from './labels.js';
 import { partyColor } from './palette.js';
+import './countryMap.css';
 
 const UCR_SWATCH = 'repeating-linear-gradient(45deg, #e5484d 0 4px, #fdf2f2 4px 6px)';
 

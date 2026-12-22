@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { visibleCities } from '../map/cityLabels.js';
+import { visibleCities } from '../../../components/country-map/map/cityLabels.js';
 
 const names = (k: number) => visibleCities(k).map((city) => city.name);
 

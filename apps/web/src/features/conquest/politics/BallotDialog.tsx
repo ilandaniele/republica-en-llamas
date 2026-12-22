@@ -6,7 +6,7 @@ import type { ConquestBallot, ConquestState, Contender } from '@republica/game-e
 import { Modal } from '../../../components/Modal.js';
 import { partyName } from '../labels.js';
 import type { Translate } from '../labels.js';
-import { partyColor } from '../palette.js';
+import { partyColor } from '../../../components/country-map/palette.js';
 
 function relation(t: Translate, game: ConquestState, { party, isPlayer }: Contender): string | null {
   if (isPlayer) return t('conquest.vote.you');

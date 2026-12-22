@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { elevationAt } from '../map/elevation.js';
-import { GEO_LABELS, NEIGHBOURS, RIVERS, project, unproject } from '../map/geography.js';
+import { elevationAt } from '../../../components/country-map/map/elevation.js';
+import {
+  GEO_LABELS,
+  NEIGHBOURS,
+  RIVERS,
+  project,
+  unproject,
+} from '../../../components/country-map/map/geography.js';
 import {
   LAND_ARGENTINA,
   LAND_NEIGHBOUR,
@@ -8,10 +14,10 @@ import {
   getTerrain,
   landAt,
   sampleElevation,
-} from '../map/terrain.js';
-import { biomeColor, reliefPixels, seaPixels } from '../map/terrainImages.js';
-import { tropical, tropicalHumidity } from '../map/tropics.js';
-import { MAP_PROVINCES } from '../palette.js';
+} from '../../../components/country-map/map/terrain.js';
+import { biomeColor, reliefPixels, seaPixels } from '../../../components/country-map/map/terrainImages.js';
+import { tropical, tropicalHumidity } from '../../../components/country-map/map/tropics.js';
+import { MAP_PROVINCES } from '../../../components/country-map/palette.js';
 
 const cellAt = (lon: number, lat: number) => {
   const terrain = getTerrain();

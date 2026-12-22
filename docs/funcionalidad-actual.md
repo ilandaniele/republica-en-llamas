@@ -37,6 +37,7 @@ Además, el modo clásico tiene sistemas de **"país y mundo"**: diplomacia con 
 - Después de cada decisión "el mundo se mueve": avanzan las crisis, la inflación se acomoda según déficit, confianza de los mercados y fortaleza de la moneda, el déficit alto baja un poco solo, se aplican la regla del escenario, la pandemia, la guerra, la inseguridad y las provincias, y baja un poco tu seguridad personal.
 - Hay un 7 % de chance por turno de un **shock externo** al azar (12 tipos, buenos o malos, de 1 a 5 turnos). Se ven como chips con los turnos que les quedan.
 - Al final de cada turno aparece una pantalla de resumen.
+- **Mapa del país:** al lado de la carta (debajo, en pantallas chicas) está el mismo mapa 2D/3D de Conquista. Cada provincia lleva el color del partido que la ganaría hoy según tu popularidad, se marca dónde pasa la carta y, después de decidir, qué cambió ahí. Es solo una vista: no se dan órdenes. Se puede ocultar.
 - **Guardado:** siempre queda en el navegador. **Con sesión iniciada también se guarda en tu cuenta** al terminar cada turno, para seguir en otro dispositivo. Hay una partida en curso por cuenta, compartida con la carrera. Si dos dispositivos tienen partidas distintas, el juego pregunta con cuál seguís y la otra se borra. Al terminar, la copia de la cuenta se borra; si empezás otra, la reemplaza. Al cerrar sesión, la partida sale del navegador y queda en la cuenta.
 - **Calendario:** por defecto 3 turnos por mes desde enero de 2024 (los 40 turnos hasta la elección son unos 13 meses). En los escenarios históricos suelen ser 2 turnos por mes.
 
@@ -151,6 +152,7 @@ Hay 5 crisis (`packages/game-engine/src/crises.ts`): deuda, espiral hiperinflaci
 - **Puntaje** (`packages/game-engine/src/scoring.ts`): turno × 100, más aprobación × 2, estabilidad × 1,5 y mercados × 1,5, más 50 por ley aprobada, menos 75 por decreto, menos inflación × 10, menos déficit × 5, más o menos el bono del debate. Crisis Express lo duplica.
 - **Tapa de diario** con titular según el final y un repaso de las 3 decisiones que más pesaron.
 - **Informe final:** dificultad, indicadores, resultado del debate, mejor momento, el "error fatal" y una línea de "Si hubieras…" para 27 cartas puntuales.
+- **Así quedó el país:** el mapa con el que terminaste.
 - **Medallas de la partida:** Superviviente, Economista, Popular, Crisis Express y Resistencia.
 - **Botones:** jugar de nuevo, guardar en el ranking (con cuenta), historial y **rebobinar la última decisión** (juega una alternativa que no cuenta para el ranking).
 - **Compartir:** copiar texto, X, WhatsApp o una imagen PNG "EDICIÓN ESPECIAL" con los números finales.
@@ -230,7 +232,7 @@ Además hay una casilla **"Empezar en guerra"**. Si no la marcás, el país arra
 ### 4.2 Turnos
 
 - La partida dura **40 turnos**, con **elecciones cada 4** y **2 acciones por turno**.
-- Cada turno sale **una carta de conquista** que hay que responder. No gasta acción. Si sos presidente, además te llega una carta del modo clásico (ver 4.8).
+- Cada turno, desde el primero, sale **una carta de conquista** que hay que responder. No gasta acción. Si sos presidente, además te llega una carta del modo clásico (ver 4.8).
 - Al cerrar el turno se cobran sueldos y ganancias, se mueve la economía, cambian el malestar y los apoyos, actúan las fuerzas hostiles si hay guerra, se vota si toca y sale la carta siguiente.
 
 ### 4.3 Cargos y acciones básicas
@@ -412,7 +414,7 @@ Un civil sin cargo, con partido y 40 de renombre, puede **preparar un levantamie
 
 ### 4.11 Cartas de conquista
 
-Todas se ven con la ilustración del modo clásico. Hay **108 cartas** (`packages/game-engine/src/conquest/events.ts` y archivos vecinos). No podés elegir una opción que no te alcanza para pagar. En el mapa se marca la provincia de la que habla la carta y, después de responder, qué cambió ahí.
+Todas se ven con la ilustración del modo clásico. En pantallas anchas la carta va al lado del mapa; en las chicas se abre encima. Las del turno quedan a la vista después de responder. Hay **108 cartas** (`packages/game-engine/src/conquest/events.ts` y archivos vecinos). No podés elegir una opción que no te alcanza para pagar. En el mapa se marca la provincia de la que habla la carta y, después de responder, qué cambió ahí.
 
 | Grupo | Cantidad | Cuándo salen |
 |---|---|---|
@@ -517,9 +519,9 @@ Usa el mismo mapa y **las mismas reglas que el modo de un jugador** (sección 4)
 
 ---
 
-## 6. Mapas 2D y 3D (Conquista)
+## 6. Mapas 2D y 3D
 
-Los dos mapas sirven para un jugador y para online.
+Los dos mapas sirven para Conquista de un jugador, para online y para el modo presidente.
 
 ### 6.1 Cambio entre 2D y 3D
 
@@ -530,7 +532,7 @@ Los dos mapas sirven para un jugador y para online.
 
 ### 6.2 Mapa 2D
 
-Está en `apps/web/src/features/conquest/map/`.
+Está en `apps/web/src/components/country-map/map/`.
 
 - Nombra las capitales y las ciudades; al acercar aparecen más.
 - Las 24 jurisdicciones pintadas con el color del partido que gobierna. La UCR va rayada en rojo y blanco. La Capital aparece en un círculo ampliado con una línea que la señala.
@@ -542,7 +544,7 @@ Está en `apps/web/src/features/conquest/map/`.
 
 ### 6.3 Mapa 3D
 
-Está en `apps/web/src/features/conquest/map3d/` y usa three.js.
+Está en `apps/web/src/components/country-map/map3d/` y usa three.js.
 
 - **Toda Sudamérica:** Argentina es el tablero y el resto del continente es paisaje, con relieve, fronteras, ríos y nombres de países y mares.
 - **Cámara:** se puede girar, acercar, alejar y mover sin perder el mapa. Al elegir una provincia, vuela hacia ella, salvo que el dispositivo pida reducir animaciones. La provincia de la carta del turno se marca con un haz de luz.

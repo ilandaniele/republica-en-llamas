@@ -3,7 +3,7 @@ import { ADS_MOMENTUM, CAMPAIGN_COSTS, electionPoll, hasRace, inCampaign } from 
 import type { ConquestState, Contender } from '@republica/game-engine';
 import { ActionButton } from '../ActionButton.js';
 import { effectChips, partyName, signed } from '../labels.js';
-import { partyColor } from '../palette.js';
+import { partyColor } from '../../../components/country-map/palette.js';
 
 function PollRow({ game, contender }: { game: ConquestState; contender: Contender }) {
   const { t } = useTranslation();

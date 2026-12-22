@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { UNIT_TYPES } from '@republica/game-engine';
-import { COLUMNS, troopFigures } from '../map3d/garrison.js';
-import { unitSegments } from '../orders/unitMarks.js';
+import { COLUMNS, troopFigures } from '../../../components/country-map/map3d/garrison.js';
+import { unitSegments } from '../../../components/country-map/orders/unitMarks.js';
 
 const NONE = { army: 0, gendarmerie: 0, police: 0, rebels: 0 };
 const models = (units: Partial<typeof NONE>) => troopFigures({ ...NONE, ...units }).map(({ model }) => model);

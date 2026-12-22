@@ -82,6 +82,9 @@ export const CONQUEST_ES: Record<string, string> = {
   'conquest.legend': 'Referencias',
   'conquest.legend.rebels': 'Rayado oscuro: rebeldes',
   'conquest.legend.foreign': 'Cuadriculado: fuerza extranjera',
+  'conquest.settled.title': 'Cartas de este turno',
+  'conquest.settled.nation': 'Todo el país',
+  'conquest.settled.next': 'Terminá el turno para recibir la próxima carta.',
 
   'conquest.panel.close': 'Cerrar',
   'conquest.panel.governor': 'Gobierna',
@@ -456,6 +459,9 @@ export const CONQUEST_EN: Record<string, string> = {
   'conquest.legend': 'Legend',
   'conquest.legend.rebels': 'Dark stripes: rebels',
   'conquest.legend.foreign': 'Grid: foreign force',
+  'conquest.settled.title': "This turn's cards",
+  'conquest.settled.nation': 'The whole country',
+  'conquest.settled.next': 'End the turn to get the next card.',
 
   'conquest.panel.close': 'Close',
   'conquest.panel.governor': 'Governed by',

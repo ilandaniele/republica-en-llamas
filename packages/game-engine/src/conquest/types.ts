@@ -254,6 +254,8 @@ export interface ConquestOptions {
   scenarioId?: ScenarioId;
   /** With a scenario, 'president' starts as that era's sitting president. */
   startAs?: ConquestStart;
+  /** Deals a card before the first turn; a sitting president always has theirs. */
+  openingCard?: boolean;
 }
 
 export type ConquestStart = 'civilian' | 'president';

@@ -5,7 +5,7 @@ import type { ConquestState } from '@republica/game-engine';
 import { useConquestPlay } from '../conquestPlay.js';
 import { errorText, provinceName } from '../labels.js';
 import { UnitPicker } from './UnitPicker.js';
-import type { TroopOrder } from './troopOrder.js';
+import type { TroopOrder } from '../../../components/country-map/orders/mapOrders.js';
 import { orderAction } from './useMapOrders.js';
 import './orders.css';
 

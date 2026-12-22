@@ -1,13 +1,6 @@
 /* Conquest mode: a night war-room table in the game's pixel world. */
 .conquest-screen,
 .conquest-setup {
-  --cq-ink: #e8edf4;
-  --cq-muted: #a9b6c8;
-  --cq-line: #22364f;
-  --cq-surface: #0b1626;
-  --cq-raised: #10213a;
-  --cq-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
-  --cq-ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
   min-height: 100dvh;
   background: radial-gradient(120% 80% at 30% 0%, #132a46 0%, var(--night-blue) 60%);
   color: var(--cq-ink);
@@ -60,7 +53,6 @@
 
 .conquest-field input,
 .conquest-field select,
-.conquest-picker select,
 .conquest-move select {
   width: 100%;
   min-height: 44px;
@@ -201,8 +193,7 @@
 
 /* Buttons: instant press feedback, hover only where a real pointer exists. */
 .conquest-button,
-.conquest-choice,
-.conquest-icon-button {
+.conquest-choice {
   -webkit-tap-highlight-color: transparent;
   touch-action: manipulation;
   user-select: none;
@@ -255,8 +246,7 @@
 }
 
 .conquest-button:active:not(:disabled),
-.conquest-choice:active:not(:disabled),
-.conquest-icon-button:active {
+.conquest-choice:active:not(:disabled) {
   transform: scale(0.97);
 }
 
@@ -274,9 +264,6 @@
   .conquest-link:hover {
     color: var(--gold);
   }
-  .conquest-province path[role='button']:hover {
-    filter: brightness(1.18);
-  }
 }
 
 .conquest-button-cost {
@@ -293,16 +280,6 @@
   margin-top: 4px;
   font-size: 0.75rem;
   color: #f0a58f;
-}
-
-.conquest-icon-button {
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  border: 2px solid var(--cq-line);
-  background: var(--cq-surface);
-  color: var(--cq-ink);
 }
 
 /* Layout */
@@ -414,202 +391,6 @@
     position: sticky;
     top: 12px;
   }
-}
-
-/* Map */
-.conquest-map {
-  position: relative;
-  border: 2px solid var(--cq-line);
-  background: radial-gradient(ellipse at 55% 45%, #0b1a2b 0%, #08121f 70%);
-}
-
-.conquest-map-svg {
-  display: block;
-  width: 100%;
-  height: min(72dvh, 46rem);
-  touch-action: none;
-  cursor: grab;
-}
-
-.conquest-map-svg:active {
-  cursor: grabbing;
-}
-
-.conquest-province path[role='button'] {
-  stroke: rgb(8 18 31 / 0.7);
-  stroke-width: 0.8;
-  cursor: pointer;
-  transition: fill 320ms var(--cq-ease-out);
-}
-
-.conquest-province path[role='button']:focus-visible {
-  outline: none;
-  stroke: var(--gold);
-  stroke-width: 3;
-}
-
-.conquest-province[data-home='true'] path[role='button'] {
-  stroke: #e8edf4;
-  stroke-width: 1.5;
-}
-
-.conquest-province[data-selected='true'] path[role='button'],
-.conquest-capital[data-selected='true'] circle {
-  stroke: var(--gold);
-  stroke-width: 3;
-}
-
-.conquest-capital circle {
-  stroke: #08121f;
-  stroke-width: 1.5;
-  cursor: pointer;
-}
-
-.conquest-capital-leader {
-  stroke: var(--cq-muted);
-  stroke-width: 1;
-  stroke-dasharray: 2 2;
-}
-
-/* Map terrain: sea floor, neighbours, hillshade, rivers and place names (map/MapTerrain.tsx). */
-.conquest-terrain {
-  image-rendering: auto;
-  animation: conquest-terrain-in 420ms var(--cq-ease-out);
-}
-
-@keyframes conquest-terrain-in {
-  from {
-    opacity: 0;
-  }
-}
-
-.conquest-neighbours {
-  fill: #232c2b;
-  stroke: #3d4a49;
-  stroke-width: 0.8;
-  stroke-linejoin: round;
-}
-
-.conquest-river {
-  fill: none;
-  stroke: #5fa3cc;
-  stroke-width: 0.9;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  stroke-opacity: 0.85;
-}
-
-.conquest-river[data-major='true'] {
-  stroke-width: 1.6;
-}
-
-.conquest-geo-label {
-  font-family: var(--font-readable);
-  letter-spacing: 0.18em;
-  text-anchor: middle;
-  dominant-baseline: middle;
-  fill: #93a59f;
-  fill-opacity: 0.75;
-  user-select: none;
-}
-
-.conquest-geo-label[data-kind='sea'] {
-  fill: #6f9cc0;
-  letter-spacing: 0.32em;
-}
-
-.conquest-geo-label[data-kind='islands'] {
-  fill: #c9d4e0;
-  letter-spacing: 0.08em;
-}
-
-/* The dark outline keeps names readable over any party color. */
-.conquest-city text {
-  font-family: var(--font-readable);
-  text-anchor: middle;
-  dominant-baseline: middle;
-  fill: #dfe7f0;
-  stroke: #0a1420;
-  stroke-linejoin: round;
-  paint-order: stroke;
-  user-select: none;
-}
-
-.conquest-city circle {
-  fill: #dfe7f0;
-  stroke: #0a1420;
-}
-
-.conquest-city[data-capital='true'] text {
-  fill: #ffffff;
-}
-
-.conquest-highlight {
-  fill: none;
-  stroke: #e8edf4;
-  stroke-width: 1.5;
-  stroke-linejoin: round;
-}
-
-.conquest-highlight[data-selected='true'] {
-  stroke: var(--gold);
-  stroke-width: 3;
-}
-
-.conquest-war-overlay text {
-  font-family: var(--font-readable);
-}
-
-.conquest-map-controls {
-  position: absolute;
-  top: 8px;
-  right: 8px;
-  display: grid;
-  gap: 6px;
-}
-
-.conquest-map-footer {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px 12px;
-  padding: 8px;
-  border-top: 2px solid var(--cq-line);
-}
-
-.conquest-picker {
-  flex: 1 1 12rem;
-}
-
-.conquest-map-hint {
-  flex: 1 1 14rem;
-  font-size: 0.75rem;
-  color: var(--cq-muted);
-}
-
-.conquest-legend {
-  margin-top: 8px;
-}
-
-.conquest-legend ul {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px 14px;
-  font-size: 0.8rem;
-}
-
-.conquest-legend li {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.conquest-swatch {
-  display: inline-block;
-  flex: none;
-  width: 12px;
-  height: 12px;
-  border: 1px solid rgb(0 0 0 / 0.5);
 }
 
 /* Province panel: side column on desktop, bottom sheet on phones. */
@@ -916,6 +697,53 @@
   aspect-ratio: 16 / 9;
 }
 
+/* The card beside the map: as wide as its column and outlined like the province it is about. */
+.conquest-docked {
+  width: 100%;
+  scroll-margin-top: 12px;
+}
+
+.conquest-docked:focus {
+  outline: none;
+}
+
+.conquest-docked:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 2px;
+}
+
+.conquest-settled {
+  display: grid;
+  gap: 10px;
+}
+
+.conquest-settled li {
+  display: grid;
+  grid-template-columns: 7rem minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+}
+
+.conquest-settled p {
+  display: grid;
+  gap: 2px;
+  font-size: 0.85rem;
+  color: var(--cq-muted);
+}
+
+.conquest-settled strong {
+  color: var(--cq-ink);
+  font-size: 0.95rem;
+  line-height: 1.25;
+}
+
+.conquest-settled-art {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border: 2px solid var(--cq-line);
+}
+
 .conquest-card-content {
   display: grid;
   gap: 12px;
@@ -1078,114 +906,6 @@
     transition: opacity 150ms ease;
     transform: none;
   }
-  .conquest-terrain {
-    animation: none;
-  }
-}
-
-/* 2D / 3D map switch and the lazily loaded 3D table. */
-.conquest-map-view {
-  position: relative;
-}
-
-.conquest-view-toggle {
-  position: absolute;
-  top: 8px;
-  left: 8px;
-  z-index: 2;
-  display: flex;
-  border: 2px solid var(--cq-line);
-  background: var(--cq-surface);
-}
-
-.conquest-view-toggle button {
-  min-width: 48px;
-  height: 40px;
-  padding: 0 12px;
-  border: 0;
-  background: transparent;
-  color: var(--cq-muted);
-  font: inherit;
-  font-size: 0.8rem;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  -webkit-tap-highlight-color: transparent;
-  touch-action: manipulation;
-  user-select: none;
-  transition:
-    transform 140ms var(--cq-ease-out),
-    color 150ms ease,
-    background-color 150ms ease;
-}
-
-.conquest-view-toggle button + button {
-  border-left: 2px solid var(--cq-line);
-}
-
-.conquest-view-toggle button[aria-pressed='true'] {
-  background: var(--cq-raised);
-  color: var(--gold);
-  box-shadow: inset 0 -2px 0 var(--gold);
-}
-
-.conquest-view-toggle button:active:not(:disabled) {
-  transform: scale(0.97);
-}
-
-.conquest-view-toggle button:disabled {
-  opacity: 0.4;
-  cursor: not-allowed;
-}
-
-.conquest-view-toggle button:focus-visible {
-  outline: 2px solid var(--gold);
-  outline-offset: -2px;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .conquest-view-toggle button:hover:not(:disabled, [aria-pressed='true']) {
-    color: var(--cq-ink);
-  }
-}
-
-.conquest-map-3d {
-  height: min(72dvh, 46rem);
-  touch-action: none;
-  cursor: grab;
-  opacity: 0;
-  transition: opacity 240ms var(--cq-ease-out);
-}
-
-.conquest-map-3d:active {
-  cursor: grabbing;
-}
-
-.conquest-map-3d[data-ready='true'] {
-  opacity: 1;
-}
-
-.conquest-map-loading {
-  display: grid;
-  place-items: center;
-  min-height: min(72dvh, 46rem);
-}
-
-.conquest-map-notice {
-  padding: 8px;
-  font-size: 0.8rem;
-  color: var(--cq-muted);
-}
-
-.conquest-3d-badge {
-  display: inline-block;
-  min-width: 22px;
-  padding: 1px 5px;
-  border: 1px solid;
-  font: 700 0.7rem/1.3 var(--font-readable);
-  font-variant-numeric: tabular-nums;
-  text-align: center;
-  box-shadow: 0 2px 6px rgb(0 0 0 / 0.45);
-  user-select: none;
 }
 
 /* National government while president: classic indicators and the presidential card. */
@@ -1379,48 +1099,6 @@
   .conquest-count-bar::before {
     transition: none;
   }
-}
-
-.conquest-3d-place {
-  display: block;
-  font: 0.72rem/1 var(--font-readable);
-  letter-spacing: 0.18em;
-  white-space: nowrap;
-  color: #cdd8cf;
-  opacity: 0;
-  text-shadow:
-    0 0 3px rgb(4 10 18 / 0.9),
-    0 1px 3px rgb(4 10 18 / 0.9);
-  pointer-events: none;
-  user-select: none;
-  transition: opacity 200ms var(--cq-ease-out);
-}
-
-.conquest-3d-place[data-shown='true'] {
-  opacity: 0.9;
-}
-
-.conquest-3d-place[data-kind='sea'] {
-  color: #7fa9c9;
-  letter-spacing: 0.3em;
-}
-
-.conquest-3d-place[data-kind='city'],
-.conquest-3d-place[data-kind='capital'] {
-  color: #d5dcd6;
-  font-size: 0.6rem;
-  letter-spacing: 0.08em;
-}
-
-.conquest-3d-place[data-kind='capital'] {
-  color: #f3ead0;
-  font-size: 0.65rem;
-}
-
-.conquest-3d-place[data-kind='islands'] {
-  color: #d5dee8;
-  font-size: 0.65rem;
-  letter-spacing: 0.06em;
 }
 
 .conquest-path {

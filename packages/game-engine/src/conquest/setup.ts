@@ -14,6 +14,7 @@ import {
 } from './constants.js';
 import type { AiPartyId } from './constants.js';
 import { startingEconomy } from './economy.js';
+import { drawConquestEvent } from './events.js';
 import { splitForces } from './forces.js';
 import { withLifeDefaults } from './life.js';
 import { CAREER_DEFAULTS } from './paths.js';
@@ -30,7 +31,7 @@ import type {
 } from './types.js';
 
 // The main game's six simulated provinces keep their documented base unrest here.
-const WORLD_PROVINCE_CODES: Record<string, ProvinceId> = {
+export const WORLD_PROVINCE_CODES: Record<string, ProvinceId> = {
   '06': 'buenos_aires',
   '14': 'cordoba',
   '82': 'santa_fe',
@@ -173,5 +174,6 @@ export function createConquestGame(seed: number, options: ConquestOptions): Conq
     isOver: false,
   });
   const living = withLifeDefaults(game);
-  return asPresident ? drawPresidentialCard(syncPresidency(living)) : living;
+  if (asPresident) return drawPresidentialCard(syncPresidency(living));
+  return options.openingCard ? drawConquestEvent(living) : living;
 }

@@ -1,12 +1,6 @@
 import { commandedUnits, movableTroops } from '@republica/game-engine';
 import type { ConquestState, UnitType } from '@republica/game-engine';
-
-/** Troops picked on the map, waiting for a destination. */
-export interface TroopOrder {
-  from: string;
-  unit: UnitType;
-  amount: number;
-}
+import type { TroopOrder } from '../../../components/country-map/orders/mapOrders.js';
 
 export type TroopOrderChange = Partial<Pick<TroopOrder, 'unit' | 'amount'>>;
 

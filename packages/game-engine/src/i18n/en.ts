@@ -18,6 +18,7 @@ import { GAME_OVER_SCREEN_EN } from './gameOver.js';
 import { COUNTERFACTUALS_EN } from './counterfactuals.js';
 import { HISTORY_EN } from './history.js';
 import { CONQUEST_EN } from './conquest.js';
+import { COUNTRY_MAP_EN } from './countryMap.js';
 import { CONQUEST_CLOUD_EN } from './conquestCloud.js';
 import { CONQUEST_FORCES_EN } from './conquestForces.js';
 import { CONQUEST_UPRISING_EN } from './conquestUprising.js';
@@ -33,6 +34,7 @@ export const en: Record<string, string> = withNewsEn({
   ...CAREER_EN,
   ...SECURITY_EN,
   ...CONQUEST_EN,
+  ...COUNTRY_MAP_EN,
   ...CONQUEST_CLOUD_EN,
   ...CONQUEST_NATION_EN,
   ...CONQUEST_FORCES_EN,

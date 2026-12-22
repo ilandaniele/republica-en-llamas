@@ -1,7 +1,7 @@
 import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { ForceUnits, UnitType } from '@republica/game-engine';
-import { UNIT_COLORS } from './unitMarks.js';
+import { UNIT_COLORS } from '../../../components/country-map/orders/unitMarks.js';
 
 /** Radio chips to choose a type of troops, each with how many there are. */
 export function UnitPicker({

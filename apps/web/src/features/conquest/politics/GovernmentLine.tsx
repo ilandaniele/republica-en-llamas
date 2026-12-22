@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { AI_PARTIES, GOVERNMENT_PROGRAMS, currentGovernment } from '@republica/game-engine';
 import type { ConquestState } from '@republica/game-engine';
 import { nationChips, partyName } from '../labels.js';
-import { partyColor } from '../palette.js';
+import { partyColor } from '../../../components/country-map/palette.js';
 
 interface GovernmentLineProps {
   game: ConquestState;

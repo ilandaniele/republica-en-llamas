@@ -11,7 +11,7 @@ import {
 } from '@republica/game-engine';
 import type { ConquestState } from '@republica/game-engine';
 import { officeName, partyName } from './labels.js';
-import { partyColor } from './palette.js';
+import { partyColor } from '../../components/country-map/palette.js';
 import { PartyEmblem } from './politics/emblem/PartyEmblem.js';
 import { useEmblemStore } from './politics/emblem/emblemStore.js';
 import { GovernmentLine } from './politics/GovernmentLine.js';

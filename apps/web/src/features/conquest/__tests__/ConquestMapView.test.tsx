@@ -2,12 +2,17 @@ import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createConquestGame } from '@republica/game-engine';
 import { initI18n } from '../../../lib/i18n.js';
-import { ConquestMapView } from '../map/ConquestMapView.js';
-import { MAP_VIEW_KEY, loadMapViewMode, saveMapViewMode, supportsWebGL } from '../map/mapViewMode.js';
+import { ConquestMapView } from '../../../components/country-map/map/ConquestMapView.js';
+import {
+  MAP_VIEW_KEY,
+  loadMapViewMode,
+  saveMapViewMode,
+  supportsWebGL,
+} from '../../../components/country-map/map/mapViewMode.js';
 
 const map3d = vi.hoisted(() => ({ imports: 0, fail: false }));
 
-vi.mock('../map3d/ConquestMap3D.js', () => {
+vi.mock('../../../components/country-map/map3d/ConquestMap3D.js', () => {
   map3d.imports += 1;
   return {
     default: ({ selected }: { selected: string | null }) => {

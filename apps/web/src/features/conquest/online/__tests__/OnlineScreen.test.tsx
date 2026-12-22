@@ -12,14 +12,14 @@ import type { ConquestRoomView } from '@republica/game-engine';
 import { ApiError } from '../../../../lib/api.js';
 import { initI18n } from '../../../../lib/i18n.js';
 import { formatRoomCode, normalizeRoomCode, roomErrorCode } from '../onlineApi.js';
-import type { ConquestMapProps } from '../../map/ConquestMap.js';
+import type { ConquestMapProps } from '../../../../components/country-map/map/ConquestMap.js';
 import OnlineScreen from '../OnlineScreen.js';
 import { ONLINE_ROOM_KEY, useOnlineStore } from '../onlineStore.js';
 import { CODE, FakeSocket, latestSocket, lobbyView, playingView, warView } from './roomFixtures.js';
 
 vi.mock('../../../../lib/runTicket.js', () => ({ ensureSession: vi.fn(async () => true) }));
 vi.mock('@gsap/react', () => ({ useGSAP: vi.fn() }));
-vi.mock('../../map3d/ConquestMap3D.js', () => ({
+vi.mock('../../../../components/country-map/map3d/ConquestMap3D.js', () => ({
   default: ({ game, commanded, armyColors }: ConquestMapProps) => (
     <div data-testid="map-3d">
       {JSON.stringify({ commanded, armyColors, event: game.pendingEvent?.province })}

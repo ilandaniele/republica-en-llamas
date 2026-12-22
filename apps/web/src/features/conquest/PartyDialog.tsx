@@ -13,7 +13,7 @@ import { Modal } from '../../components/Modal.js';
 import { ActionButton } from './ActionButton.js';
 import { useConquestStore } from './conquestStore.js';
 import { errorText, partyName } from './labels.js';
-import { partyColor } from './palette.js';
+import { partyColor } from '../../components/country-map/palette.js';
 
 /** Choose the career's political home: join an established party or found your own. */
 export function PartyDialog({ game, onClose }: { game: ConquestState; onClose: () => void }) {

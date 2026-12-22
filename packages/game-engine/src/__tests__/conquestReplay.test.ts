@@ -166,6 +166,7 @@ const played = [
   ...playSeeds(FREE, 6),
   ...playSeeds(MENEM, 6),
   ...playSeeds(FALKLANDS_WAR, 6),
+  ...playSeeds({ ...FREE, openingCard: true }, 4),
   ...playSeeds(LA_PAMPA, 6, plotter),
   ...playSeeds({ ...LA_PAMPA, warMode: true }, 3, plotter),
 ];
@@ -308,12 +309,21 @@ describe('conquest move parser', () => {
     expect(parseConquestMoves([{ type: 'end_turn' }, { type: 'win' }])).toBeNull();
   });
 
+  it('deals the opening card only to games that asked for it', () => {
+    const opening = createConquestGame(3, { ...FREE, openingCard: true });
+    expect(opening.pendingEvent).not.toBeNull();
+    expect(opening).toMatchObject({ turn: 1, isOver: false });
+    expect(createConquestGame(3, FREE).pendingEvent).toBeNull();
+    expect(conquestSetupRecord(FREE)).not.toHaveProperty('openingCard');
+  });
+
   it('refuses setups that do not exist', () => {
     const setup = conquestSetupRecord(MENEM);
     expect(parseConquestSetupRecord(setup)).toEqual(setup);
     expect(parseConquestSetupRecord({ ...setup, scenarioId: 'constructor' })).toBeNull();
     expect(parseConquestSetupRecord({ ...setup, scenarioId: null })).toBeNull();
     expect(parseConquestSetupRecord({ ...setup, home: '99' })).toBeNull();
+    expect(parseConquestSetupRecord({ ...setup, openingCard: 'yes' })).toBeNull();
     expect(parseConquestSetupRecord({ ...setup, turnLimit: 400 })).toEqual(setup);
   });
 });

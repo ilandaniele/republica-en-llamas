@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { CAPITAL, CONQUEST_PROVINCE_IDS } from '@republica/game-engine';
-import { MAP_PROVINCES } from '../palette.js';
-import { parseRings, pointInRing } from '../map/rings.js';
-import { provinceRegion, ruralSpots } from '../map3d/regions.js';
+import { MAP_PROVINCES } from '../../../components/country-map/palette.js';
+import { parseRings, pointInRing } from '../../../components/country-map/map/rings.js';
+import { provinceRegion, ruralSpots } from '../../../components/country-map/map3d/regions.js';
 
 describe('regional buildings', () => {
   it('gives each part of the country its own building tradition', () => {

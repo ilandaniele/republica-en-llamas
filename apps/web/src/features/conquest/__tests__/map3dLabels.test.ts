@@ -1,11 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import { CAPITAL } from '@republica/game-engine';
-import { CONQUEST_MAP } from '../palette.js';
-import { CAPITAL_CALLOUT_SVG, anchor3d, troopAnchor } from '../map3d/anchors.js';
-import { parseRings } from '../map3d/geometry.js';
-import { badgeSize, labelRank, layoutPlaces, visibleLabels } from '../map3d/labelLayout.js';
-import { cityRank, provincialCapitalRank } from '../map3d/placeRanks.js';
-import type { LabelCandidate, PlaceCandidate } from '../map3d/labelLayout.js';
+import { CONQUEST_MAP } from '../../../components/country-map/palette.js';
+import { CAPITAL_CALLOUT_SVG, anchor3d, troopAnchor } from '../../../components/country-map/map3d/anchors.js';
+import { parseRings } from '../../../components/country-map/map3d/geometry.js';
+import {
+  badgeSize,
+  labelRank,
+  layoutPlaces,
+  visibleLabels,
+} from '../../../components/country-map/map3d/labelLayout.js';
+import { cityRank, provincialCapitalRank } from '../../../components/country-map/map3d/placeRanks.js';
+import type { LabelCandidate, PlaceCandidate } from '../../../components/country-map/map3d/labelLayout.js';
 
 const viewport = { width: 800, height: 600 };
 

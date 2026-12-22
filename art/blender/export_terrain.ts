@@ -4,13 +4,13 @@
  * Run: npx tsx art/blender/export_terrain.ts <out file>
  */
 import { writeFileSync } from 'node:fs';
-import { unproject } from '../../apps/web/src/features/conquest/map/geography.js';
+import { unproject } from '../../apps/web/src/components/country-map/map/geography.js';
 import {
   DETAIL_BOUNDS,
   TERRAIN_BOUNDS,
   getTerrain,
-} from '../../apps/web/src/features/conquest/map/terrain.js';
-import { tropicalHumidity } from '../../apps/web/src/features/conquest/map/tropics.js';
+} from '../../apps/web/src/components/country-map/map/terrain.js';
+import { tropicalHumidity } from '../../apps/web/src/components/country-map/map/tropics.js';
 
 const terrain = getTerrain();
 const { cols, rows, land, elevation } = terrain;

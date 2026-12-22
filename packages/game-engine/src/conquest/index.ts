@@ -101,6 +101,8 @@ export {
 export type { SignaturePreview, TradeError } from './signatures.js';
 export { TRADE_CARDS } from './tradeCards.js';
 export { ERA_CARDS } from './eraCards.js';
+export { cardProvince, countryMood, presidentMap } from './presidentMap/index.js';
+export type { CountryMood } from './presidentMap/index.js';
 export { NEWS_CARDS, NEWS_CARD_PREFIX } from './newsCards.js';
 export {
   CAREER_DEFAULTS,

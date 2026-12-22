@@ -8,13 +8,25 @@ import {
   Vector3,
 } from 'three';
 import { describe, expect, it } from 'vitest';
-import { SOUTH_AMERICA } from '../map/southAmerica.js';
-import { HOME_DISTANCE, HOME_TARGET, MAX_DISTANCE, clampToContinent, viewDepth } from '../map3d/camera.js';
-import { FULL_DETAIL, fillLayers, planCrowd, presence, updateSites } from '../map3d/crowdPlan.js';
-import { FAR_GEOMETRY } from '../map3d/farModels.js';
-import type { MapModels } from '../map3d/models.js';
-import { TOWN_NEAR, provinceSites } from '../map3d/settlements.js';
-import { toWorld } from '../map3d/world.js';
+import { SOUTH_AMERICA } from '../../../components/country-map/map/southAmerica.js';
+import {
+  HOME_DISTANCE,
+  HOME_TARGET,
+  MAX_DISTANCE,
+  clampToContinent,
+  viewDepth,
+} from '../../../components/country-map/map3d/camera.js';
+import {
+  FULL_DETAIL,
+  fillLayers,
+  planCrowd,
+  presence,
+  updateSites,
+} from '../../../components/country-map/map3d/crowdPlan.js';
+import { FAR_GEOMETRY } from '../../../components/country-map/map3d/farModels.js';
+import type { MapModels } from '../../../components/country-map/map3d/models.js';
+import { TOWN_NEAR, provinceSites } from '../../../components/country-map/map3d/settlements.js';
+import { toWorld } from '../../../components/country-map/map3d/world.js';
 
 describe('3D map camera', () => {
   it('leaves the home view alone and lets the player pan over the whole continent', () => {
