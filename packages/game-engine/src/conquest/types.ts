@@ -7,6 +7,11 @@ export type ConquestOffice =
 
 export type ConquestForce = 'state' | 'rebels' | 'foreign' | 'resistance';
 
+/** Kinds of troops, each with its own role in battle and on the streets. */
+export type UnitType = 'army' | 'police' | 'gendarmerie' | 'rebels';
+
+export type ForceUnits = Record<UnitType, number>;
+
 export type ConquestStatus = 'active' | 'resistance' | 'dead' | 'eliminated' | 'finished';
 
 /** A trade outside politics: a civilian can build a life, not only a career. */
@@ -16,6 +21,9 @@ export type ConquestTrade = Exclude<ConquestPath, 'none'>;
 
 /** Steps of the unrest ladder, from calm streets to open revolt. */
 export type UnrestLevel = 'calm' | 'protest' | 'riot' | 'revolt';
+
+/** Warnings a country at peace goes through before war breaks out. */
+export type CrisisStage = 'protests' | 'riots' | 'siege';
 
 export type ProtestMethod = 'negotiate' | 'repress';
 
@@ -72,7 +80,10 @@ export interface ConquestProvince {
   unrest: number;
   baseUnrest: number;
   force: ConquestForce;
+  /** Every troop in the province; solo games also sort them in `units`. */
   troops: number;
+  /** Solo only; missing online, where troops have no types. */
+  units?: ForceUnits;
 }
 
 export interface PlayerParty {
@@ -120,12 +131,21 @@ export interface PendingConquestEvent {
 export type ConquestLogEntry =
   | { turn: number; kind: 'election'; office: ConquestOffice; won: boolean; share: number; rival: number }
   | { turn: number; kind: 'reelection'; office: ConquestOffice; won: boolean; share: number; rival: number }
-  | { turn: number; kind: 'battle'; from: string; to: string; attacker: ConquestForce; won: boolean }
+  | {
+      turn: number;
+      kind: 'battle';
+      from: string;
+      to: string;
+      attacker: ConquestForce;
+      won: boolean;
+      unit?: UnitType;
+    }
   | { turn: number; kind: 'event'; cardId: string; province: string }
   | { turn: number; kind: 'measure' | 'bill' | 'controls_lifted'; measure: EconomicMeasure }
   | { turn: number; kind: 'economy'; shock: 'run' | 'relief' }
   | { turn: number; kind: 'capital'; move: CapitalMove }
   | { turn: number; kind: 'protest'; province: string; method: ProtestMethod; backfired: boolean }
+  | { turn: number; kind: 'crisis'; stage: CrisisStage }
   | { turn: number; kind: 'siege_declared' | 'siege_lifted' | 'botched' }
   | { turn: number; kind: 'uprising' | 'restored' | 'assassinated' | 'civil_war' | 'war_outbreak' }
   | { turn: number; kind: 'ousted'; reason: GameOverReason };
@@ -180,6 +200,8 @@ export interface ConquestState {
   economy?: ConquestEconomy;
   /** A state of siege is in force. */
   siege?: boolean;
+  /** Turns the country has spent on the brink of war; missing while it is calm. */
+  crisisTurns?: number;
   log: ConquestLogEntry[];
   isOver: boolean;
 }
@@ -193,9 +215,9 @@ export type ConquestAction =
   | { type: 'campaign'; province: string }
   | { type: 'run_for_office' }
   | { type: 'hire_security' }
-  | { type: 'train_troops'; province: string }
+  | { type: 'train_troops'; province: string; unit?: UnitType }
   | { type: 'develop_supplies' }
-  | { type: 'move_troops'; from: string; to: string; amount: number }
+  | { type: 'move_troops'; from: string; to: string; amount: number; unit?: UnitType }
   | { type: 'civil_war' }
   | { type: 'choose_path'; path: ConquestTrade }
   | { type: 'work' }
@@ -204,7 +226,8 @@ export type ConquestAction =
   | { type: 'move_capital'; move: CapitalMove }
   | { type: 'economic_measure'; measure: EconomicMeasure }
   | { type: 'state_of_siege'; active: boolean }
-  | { type: 'handle_protest'; province: string; method: ProtestMethod }
+  | { type: 'handle_protest'; province: string; method: ProtestMethod; unit?: UnitType }
+  | { type: 'public_duty'; province: string }
   | { type: 'resolve_event'; choice: 0 | 1 }
   | { type: 'presidential_decision'; decision: PresidentialDecision };
 
