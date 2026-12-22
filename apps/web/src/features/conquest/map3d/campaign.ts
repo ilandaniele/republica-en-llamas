@@ -135,7 +135,9 @@ const PORTS: readonly Point[] = [
   [-68.3, -54.8],
 ];
 /** Pampas windmills and oil fields (lon, lat): Vaca Muerta, Catriel, Malargüe and the San Jorge gulf. */
-const LANDMARKS: readonly { model: 'windmill' | 'oil_pump'; at: Point }[] = [
+export type LandmarkModel = 'windmill' | 'oil_pump' | 'wind_turbine' | 'silo';
+
+const LANDMARKS: readonly { model: LandmarkModel; at: Point }[] = [
   { model: 'windmill', at: [-61.2, -35.2] },
   { model: 'windmill', at: [-62.9, -36.4] },
   { model: 'windmill', at: [-60.1, -37.4] },
@@ -149,11 +151,24 @@ const LANDMARKS: readonly { model: 'windmill' | 'oil_pump'; at: Point }[] = [
   { model: 'oil_pump', at: [-69.6, -35.6] },
   { model: 'oil_pump', at: [-68.0, -45.9] },
   { model: 'oil_pump', at: [-68.9, -46.5] },
+  { model: 'wind_turbine', at: [-65.2, -43.2] },
+  { model: 'wind_turbine', at: [-65.5, -43.3] },
+  { model: 'wind_turbine', at: [-65.3, -42.8] },
+  { model: 'wind_turbine', at: [-67.7, -45.7] },
+  { model: 'wind_turbine', at: [-67.5, -45.9] },
+  { model: 'wind_turbine', at: [-62.4, -38.5] },
+  { model: 'wind_turbine', at: [-62.2, -38.6] },
+  { model: 'silo', at: [-60.9, -33.3] },
+  { model: 'silo', at: [-60.6, -33.9] },
+  { model: 'silo', at: [-64.3, -33.2] },
+  { model: 'silo', at: [-62.0, -33.7] },
+  { model: 'silo', at: [-61.6, -31.4] },
+  { model: 'silo', at: [-63.2, -35.6] },
 ];
 
 /** World positions of rural landmarks, on the terrain, each turned a little differently. */
 export function landmarkSpots(): {
-  model: 'windmill' | 'oil_pump';
+  model: LandmarkModel;
   point: Point;
   position: Vector3;
   turn: number;

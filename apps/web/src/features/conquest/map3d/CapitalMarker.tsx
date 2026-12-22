@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { Line } from '@react-three/drei';
-import type { Vector3 } from 'three';
+import { Vector3 } from 'three';
 import { useMapModels } from './models.js';
 
 const STONE = '#f1ead8';
@@ -9,6 +9,12 @@ const LEADER = '#9fb3c8';
 const SHAFT_HEIGHT = 0.3;
 const SHAFT_WIDTH = 0.022;
 const CALLOUT_RADIUS = 0.19;
+/** Casa Rosada toward the river and the Congreso inland, either side of the Obelisco. */
+const MONUMENTS = [
+  { model: 'casa_rosada', offset: [0.11, 0, -0.03], turn: 0 },
+  { model: 'congreso', offset: [-0.12, 0, 0.02], turn: 0 },
+] as const;
+const MONUMENT_SCALE = 1.1;
 
 /** The Obelisco fits inside the tiny CABA block; its army stands on an offshore callout tied back by a leader line. */
 export function CapitalMarker({ base, callout }: { base: Vector3; callout: Vector3 | null }) {
@@ -23,7 +29,19 @@ export function CapitalMarker({ base, callout }: { base: Vector3; callout: Vecto
   return (
     <>
       {models ? (
-        <mesh position={base} geometry={models.geometry.obelisk} material={models.material} />
+        <>
+          <mesh position={base} geometry={models.geometry.obelisk} material={models.material} />
+          {MONUMENTS.map(({ model, offset, turn }) => (
+            <mesh
+              key={model}
+              position={base.clone().add(new Vector3(...offset))}
+              rotation={[0, turn, 0]}
+              scale={MONUMENT_SCALE}
+              geometry={models.geometry[model]}
+              material={models.material}
+            />
+          ))}
+        </>
       ) : (
         <group position={base}>
           <mesh position={[0, SHAFT_HEIGHT / 2, 0]}>
