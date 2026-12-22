@@ -1,14 +1,16 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router';
+import { useTranslation } from 'react-i18next';
 import { m, AnimatePresence } from 'framer-motion';
 import { useAuth } from '../../hooks/useAuth.js';
 import { useRunHistory } from './useRunHistory.js';
 import { useAchievements } from './useAchievements.js';
 import { ScenarioAchievements } from './ScenarioAchievements.js';
-import { getCard } from '@republica/game-engine';
+import { CARD_REGISTRY } from '@republica/game-engine';
 
 export default function HistoryScreen() {
   const navigate = useNavigate();
+  const { t } = useTranslation();
   const { user } = useAuth();
   const { data: runs, isLoading } = useRunHistory(user?.id);
   const { data: achievements } = useAchievements(user?.id);
@@ -74,7 +76,7 @@ export default function HistoryScreen() {
                     <span className={`text-xl ${isWin ? '' : 'grayscale'}`}>{isWin ? '👑' : '💀'}</span>
                     <div className="text-left">
                       <p className="font-serif font-bold text-smoke-100">
-                        {run.difficulty as string} — Turno {run.turns_survived as number}/50
+                        {run.difficulty as string} — Turno {run.turns_survived as number}
                       </p>
                       <p className="font-mono text-xs text-smoke-500">
                         {new Date(run.created_at as string).toLocaleDateString('es')}
@@ -105,16 +107,13 @@ export default function HistoryScreen() {
                         </p>
                         {((run.run_events as unknown[]) ?? []).slice(0, 10).map((ev) => {
                           const event = ev as { turn_number: number; card_id: string; choice_index: number };
-                          try {
-                            getCard(event.card_id);
-                          } catch {
-                            return null;
-                          }
+                          const card = CARD_REGISTRY.get(event.card_id);
+                          if (!card) return null;
                           return (
                             <div key={`${event.turn_number}`} className="flex gap-3 text-sm">
                               <span className="w-12 font-mono text-smoke-600">T{event.turn_number}</span>
                               <span className="truncate text-smoke-400">
-                                {event.card_id} → Opción {String.fromCharCode(65 + event.choice_index)}
+                                {t(card.titleKey)} → Opción {String.fromCharCode(65 + event.choice_index)}
                               </span>
                             </div>
                           );

@@ -102,7 +102,7 @@ function InstantDeathBanner({ reason }: { reason: GameOverReason }) {
             style={{
               fontFamily: 'var(--font-readable)',
               fontSize: '14px',
-              color: '#B3D4F0',
+              color: '#1565C0',
               marginTop: 12,
               textAlign: 'center',
               lineHeight: 2,
@@ -130,8 +130,8 @@ function InstantDeathBanner({ reason }: { reason: GameOverReason }) {
 }
 
 function Headline({ presidentId, isWin, reason }: Omit<NewspaperFrontProps, 'turn'>) {
-  const headline = HEADLINES[reason] ?? 'EL GOBIERNO HA CAÍDO';
-  const subHeadline = SUB_HEADLINES[reason] ?? '';
+  const headline = HEADLINES[reason];
+  const subHeadline = SUB_HEADLINES[reason];
   return (
     <>
       <div className="pixel-border shrink-0">
@@ -172,8 +172,8 @@ export function NewspaperFront({ turn, reason, presidentId, isWin }: NewspaperFr
   return (
     <>
       <Masthead turn={turn} />
+      <InstantDeathBanner reason={reason} />
       <div className="flex items-start gap-4 px-6 pt-4">
-        <InstantDeathBanner reason={reason} />
         <Headline presidentId={presidentId} isWin={isWin} reason={reason} />
       </div>
     </>

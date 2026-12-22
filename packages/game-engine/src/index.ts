@@ -137,6 +137,7 @@ export {
   applyCrisisExpressMultiplier,
   findWorstChoiceIndex,
   CRISIS_EXPRESS_TURNS,
+  lastTurnOfRun,
   TIMEOUT_POPULARITY_PENALTY,
 } from './run.js';
 export type { TurnDecision, TurnResult, RunConfig } from './run.js';

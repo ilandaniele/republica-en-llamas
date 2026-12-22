@@ -1,6 +1,6 @@
 import type { GameOverReason, GameState } from '@republica/game-engine';
 
-export const HEADLINES: Record<string, string> = {
+export const HEADLINES: Record<GameOverReason, string> = {
   hyperinflation: 'LA HIPERINFLACIÓN DERRUMBA LA REPÚBLICA',
   popularityCollapse: 'EL PUEBLO ABANDONA AL PRESIDENTE',
   socialCollapse: 'COLAPSO TOTAL: LA REPÚBLICA EN ANARQUÍA',
@@ -8,12 +8,13 @@ export const HEADLINES: Record<string, string> = {
   impeachment: 'EL CONGRESO DESTITUYE AL PRESIDENTE',
   election_loss: 'DERROTA ELECTORAL: EL PUEBLO HA DECIDIDO',
   term_complete: '¡MANDATO CUMPLIDO! LA REPÚBLICA SOBREVIVE',
+  deflation_spiral: 'ESPIRAL DEFLACIONARIA: LA ECONOMÍA SE CONGELA',
   nuclear_annihilation: 'ANIQUILACIÓN NUCLEAR — LA REPÚBLICA ES CENIZA',
   military_defeat: 'DERROTA MILITAR — LAS MALVINAS SIGUEN SIENDO MALVINENSES',
   assassinated: 'MAGNICIDIO: EL PRESIDENTE MUERE EN UN ATENTADO',
 };
 
-export const SUB_HEADLINES: Record<string, string> = {
+export const SUB_HEADLINES: Record<GameOverReason, string> = {
   hyperinflation:
     'El precio del pan supera los ingresos mensuales. La gente llena carretillas con billetes inútiles.',
   popularityCollapse: 'Sin apoyo ciudadano, el gobierno pierde toda legitimidad democrática.',
@@ -22,6 +23,8 @@ export const SUB_HEADLINES: Record<string, string> = {
   impeachment: 'El Congreso ejerció su poder constitucional. Un capítulo oscuro cierra.',
   election_loss: 'Las urnas hablaron. La oposición festeja. El mandato termina sin renovarse.',
   term_complete: 'Contra todo pronóstico, la república sobrevivió. La historia te recordará.',
+  deflation_spiral:
+    'Los precios caen mes a mes y nadie compra ni invierte. Las persianas bajan y el país queda en pausa.',
   nuclear_annihilation:
     'Buenos Aires fue borrada del mapa. Tu decisión de ignorar el ultimatum nuclear costó millones de vidas.',
   military_defeat:
@@ -53,14 +56,14 @@ const PRESIDENT_NAMES: Record<string, string> = {
   corporativo: 'Horacio Larreta',
 };
 
-const REASON_LABELS: Record<string, string> = {
+const COLLAPSE_LABELS: Record<Exclude<GameOverReason, 'term_complete'>, string> = {
   hyperinflation: 'hiperinflación',
   popularityCollapse: 'impopularidad',
   socialCollapse: 'colapso social',
   bankrupt: 'bancarrota',
   impeachment: 'juicio político',
   election_loss: 'derrota electoral',
-  term_complete: 'mandato completo',
+  deflation_spiral: 'una espiral deflacionaria',
   nuclear_annihilation: 'aniquilación nuclear',
   military_defeat: 'derrota militar',
   assassinated: 'magnicidio',
@@ -82,6 +85,12 @@ export function getRunMedals(gs: GameState, isCrisisExpress: boolean): Medal[] {
   return medals;
 }
 
+function describeEnding(reason: GameOverReason): string {
+  return reason === 'term_complete'
+    ? 'y completó el mandato'
+    : `antes de colapsar por ${COLLAPSE_LABELS[reason]}`;
+}
+
 export function buildViralText(
   gameState: GameState,
   reason: GameOverReason,
@@ -89,9 +98,8 @@ export function buildViralText(
   anibalLine: string,
 ): string {
   const presidentName = PRESIDENT_NAMES[presidentId] ?? 'El Presidente';
-  const reasonLabel = REASON_LABELS[reason] ?? reason;
   return [
-    `Bajo el gobierno de ${presidentName}, Argentina sobrevivió ${gameState.turn} turnos antes de colapsar por ${reasonLabel}.`,
+    `Bajo el gobierno de ${presidentName}, Argentina sobrevivió ${gameState.turn} turnos ${describeEnding(reason)}.`,
     `La inflación llegó al ${Math.round(gameState.economic.inflation)}%.`,
     anibalLine ? `El Gordo Aníbal lo resumió mejor: "${anibalLine}"` : '',
     `\nPuntaje: ${gameState.score.toLocaleString()} | Dificultad: ${gameState.difficulty}`,

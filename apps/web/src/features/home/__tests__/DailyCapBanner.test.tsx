@@ -32,10 +32,12 @@ describe('DailyCapBanner', () => {
     expect(screen.queryByRole('status')).toBeNull();
   });
 
-  it('stays hidden for full-access players', () => {
+  it('tells full-access players about their cap without selling them what they own', () => {
     state.runTicketError = 'daily_cap';
     state.hasPremium = true;
     render(<DailyCapBanner />);
-    expect(screen.queryByRole('status')).toBeNull();
+    expect(screen.getByRole('status')).toHaveTextContent('Límite diario alcanzado');
+    expect(screen.getByRole('status')).not.toHaveTextContent('acceso total');
+    expect(screen.queryByRole('button')).toBeNull();
   });
 });

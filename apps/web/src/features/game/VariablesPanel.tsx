@@ -1,3 +1,4 @@
+import { lastTurnOfRun } from '@republica/game-engine';
 import type { GameState } from '@republica/game-engine';
 import { useGameStore } from '../../stores/gameStore.js';
 import { CasaRosadaScene } from '../../components/casa-rosada/CasaRosadaScene.js';
@@ -50,16 +51,20 @@ function TemperatureBox({ state }: Props) {
   );
 }
 
-function TurnScore({ turn, score }: { turn: number; score: number }) {
+function TurnScore({ state }: Props) {
+  const isCrisisExpress = useGameStore((s) => s.isCrisisExpress);
+  const lastTurn = lastTurnOfRun(state, isCrisisExpress);
   return (
     <div className="flex justify-between pt-3" style={{ borderTop: '2px solid var(--celeste-dark)' }}>
       <div>
         <p className="text-smoke-300">TURNO</p>
-        <p style={{ color: 'var(--gold)' }}>{turn}/50</p>
+        <p style={{ color: 'var(--gold)' }}>
+          {Math.min(state.turn, lastTurn)}/{lastTurn}
+        </p>
       </div>
       <div className="text-right">
         <p className="text-smoke-300">Puntaje</p>
-        <p style={{ color: 'var(--gold)' }}>{score.toLocaleString()}</p>
+        <p style={{ color: 'var(--gold)' }}>{state.score.toLocaleString()}</p>
       </div>
     </div>
   );
@@ -96,7 +101,7 @@ export function VariablesPanel({ state }: Props) {
         </CollapsibleSection>
       )}
       <TemperatureBox state={state} />
-      <TurnScore turn={state.turn} score={state.score} />
+      <TurnScore state={state} />
     </div>
   );
 }

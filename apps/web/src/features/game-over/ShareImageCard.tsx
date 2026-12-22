@@ -1,5 +1,5 @@
 import React, { forwardRef } from 'react';
-import type { GameState } from '@republica/game-engine';
+import type { GameOverReason, GameState } from '@republica/game-engine';
 
 interface Props {
   gameState: GameState;
@@ -7,13 +7,18 @@ interface Props {
   score: number;
 }
 
-const HEADLINES: Record<string, string> = {
+const HEADLINES: Record<GameOverReason, string> = {
   hyperinflation: 'LA INFLACIÓN SE COMIÓ TODO',
   popularityCollapse: 'EL PUEBLO HABLÓ — Y NO FUE AMABLE',
   socialCollapse: 'LAS CALLES NO MIENTEN',
   bankrupt: 'LAS ARCAS VACÍAS',
   impeachment: 'JUICIO POLÍTICO: CULPABLE',
   term_complete: 'SOBREVIVISTE AL MANDATO',
+  election_loss: 'LAS URNAS DIJERON BASTA',
+  deflation_spiral: 'LA ECONOMÍA SE CONGELÓ',
+  nuclear_annihilation: 'BUENOS AIRES, BORRADA DEL MAPA',
+  military_defeat: 'LA FLOTA, EN EL FONDO DEL MAR',
+  assassinated: 'MAGNICIDIO',
 };
 
 const PRESIDENT_LABELS: Record<string, string> = {
@@ -31,7 +36,7 @@ const PRESIDENT_LABELS: Record<string, string> = {
 
 export const ShareImageCard = forwardRef<HTMLDivElement, Props>(({ gameState, presidentId, score }, ref) => {
   const reason = gameState.gameOverReason ?? 'term_complete';
-  const headline = HEADLINES[reason] ?? 'EL MANDATO LLEGÓ A SU FIN';
+  const headline = HEADLINES[reason];
   const presidentLabel = PRESIDENT_LABELS[presidentId] ?? presidentId;
   const isWin = reason === 'term_complete';
   const date = new Date().toLocaleDateString('es-AR', {

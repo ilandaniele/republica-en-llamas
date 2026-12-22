@@ -1,32 +1,33 @@
 import React, { useId } from 'react';
 import { m, AnimatePresence } from 'framer-motion';
+import { CONGRESS_ACTION_POINTS } from '@republica/game-engine';
 import { useGameStore } from '../../stores/gameStore.js';
 import { Modal } from '../../components/Modal.js';
 
 const TUTORIAL_STEPS = [
   {
     title: 'Bienvenido a República en Llamas',
-    body: 'Eres el presidente. Cada turno recibirás una situación crítica y deberás tomar una decisión que afectará el destino de la nación.',
+    body: 'Sos el presidente. Cada turno recibirás una situación crítica y deberás tomar una decisión que afectará el destino de la nación.',
     target: null,
   },
   {
     title: 'Panel de Variables',
-    body: 'A la izquierda verás el estado de la república: popularidad, estabilidad social, inflación y más. Mantén el equilibrio.',
+    body: 'A la izquierda verás el estado de la república: popularidad, estabilidad social, inflación y más. Mantené el equilibrio.',
     target: 'variables',
   },
   {
     title: 'Cartas de Evento',
-    body: 'En el centro aparece el evento del turno. Lee la situación con cuidado antes de decidir. Las consecuencias son reales.',
+    body: 'En el centro aparece el evento del turno. Leé la situación con cuidado antes de decidir. Las consecuencias son reales.',
     target: 'card',
   },
   {
     title: 'Congreso',
-    body: 'Algunas decisiones requieren votación. Si no tienes mayoría, puedes negociar: pactos políticos, concesiones presupuestarias o decretos de emergencia.',
+    body: `Cada tanto una ley se vota en el Congreso. Si es tuya, antes de votar tenés ${CONGRESS_ACTION_POINTS} acciones para sumar votos: llamar al bloque radical, ofrecer partidas, hablar por cadena nacional o negociar con gobernadores. También podés firmar un DNU, si el tema lo permite, o retirar el proyecto.`,
     target: 'congress',
   },
   {
     title: 'Crisis',
-    body: 'Cuando los indicadores colapsan, se desatan crisis que tienen un tiempo límite para resolverse. ¡Ignóralas y el juego termina!',
+    body: 'Cuando los indicadores colapsan se desatan crisis, que se resuelven mejorando esos números. Ojo con el juicio político: si no lo frenás a tiempo, perdés el cargo. Las demás no terminan la partida solas, pero traen cartas más duras y te complican los votos.',
     target: 'crisis',
   },
 ];
