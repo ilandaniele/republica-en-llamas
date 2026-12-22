@@ -138,8 +138,13 @@ describe('conquest trades', () => {
     expect(lifted.player.funds).toBeGreaterThan(held.player.funds);
     expect(home(lifted).unrest).toBeLessThan(home(held).unrest);
 
+    const armed = { ...held, cells: 4 };
+    expect(errorOf(armed, { type: 'civil_war' })).toBe('strike_running');
+    expect(errorOf(applyConquestAction(armed, SIGNATURE), { type: 'civil_war' })).toBeNull();
+
     const broke = nextTurn(withPlayer(called, { funds: 0, office: 'civilian' }));
     expect(broke.life!.strike).toBeNull();
+    expect(home(broke).unrest).toBeLessThanOrEqual(home(called).unrest);
     expect(broke.player.renown).toBeLessThan(called.player.renown);
     expect(broke.log).toContainEqual({ turn: 1, kind: 'strike', province: HOME, step: 'broken' });
   });

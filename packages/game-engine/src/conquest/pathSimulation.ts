@@ -1,4 +1,5 @@
 import type { ScenarioId } from '../types.js';
+import { clamp } from '../utils.js';
 import {
   CONQUEST_DEFAULTS,
   CONQUEST_PROVINCE_IDS,
@@ -14,6 +15,7 @@ import { SIGNATURES, strikeTurns } from './signatures.js';
 import { createConquestGame } from './setup.js';
 import { nextAction, playBotTurn, seedRange } from './simulation.js';
 import type { ActionPlanner } from './simulation.js';
+import { withProvince } from './support.js';
 import type {
   ConquestAction,
   ConquestOffice,
@@ -101,11 +103,22 @@ export interface SimulatedStart {
   scenarioId?: ScenarioId;
   /** Opens the game with this economy instead of the era's. */
   economy?: EconomyIndicators;
+  /** Makes every province this much angrier, or calmer when negative, for the whole game. */
+  unrest?: number;
 }
 
-function startGame(seed: number, { scenarioId, economy }: SimulatedStart = {}): ConquestState {
+function shiftBaseUnrest(state: ConquestState, shift: number): ConquestState {
+  const move = (value: number) => clamp(value + shift, 0, 100);
+  return Object.keys(state.provinces).reduce(
+    (next, id) => withProvince(next, id, (p) => ({ unrest: move(p.unrest), baseUnrest: move(p.baseUnrest) })),
+    state,
+  );
+}
+
+function startGame(seed: number, { scenarioId, economy, unrest = 0 }: SimulatedStart = {}): ConquestState {
   const home = CONQUEST_PROVINCE_IDS[seed % CONQUEST_PROVINCE_IDS.length]!;
-  const game = createConquestGame(seed, { playerName: 'Bot', home, ...(scenarioId && { scenarioId }) });
+  const opened = createConquestGame(seed, { playerName: 'Bot', home, ...(scenarioId && { scenarioId }) });
+  const game = shiftBaseUnrest(opened, unrest);
   return economy ? { ...game, economy: { ...game.economy!, ...economy } } : game;
 }
 

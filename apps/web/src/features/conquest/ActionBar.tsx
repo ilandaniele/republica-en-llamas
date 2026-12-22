@@ -1,28 +1,18 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { CONQUEST_COSTS, civilWarStrongholds, commandedProvinces, nextOffice } from '@republica/game-engine';
+import { CONQUEST_COSTS, commandedProvinces, nextOffice } from '@republica/game-engine';
 import type { ConquestState } from '@republica/game-engine';
 import { ActionButton } from './ActionButton.js';
 import { PartyDialog } from './PartyDialog.js';
 import { MeasuresPanel } from './national/MeasuresPanel.js';
 import { PathPanel } from './PathPanel.js';
+import { CivilWarAction } from './CivilWarAction.js';
+import { UprisingPanel } from './UprisingPanel.js';
 import { officeName } from './labels.js';
 import { AllianceAction } from './politics/AllianceAction.js';
 import { CampaignPanel } from './politics/CampaignPanel.js';
 import { EndTurnButton } from './politics/EndTurnButton.js';
 import { PartyPanel } from './politics/PartyPanel.js';
-
-/** Lets a party below the presidency split the country and march on the capital. */
-function CivilWarAction({ game }: { game: ConquestState }) {
-  const { t } = useTranslation();
-  const { party, status, office } = game.player;
-  if (!game.warMode || !party || status !== 'active' || office === 'presidente') return null;
-  return (
-    <ActionButton game={game} action={{ type: 'civil_war' }} tone="war">
-      {t('conquest.action.civilWar', { count: civilWarStrongholds(game).length })}
-    </ActionButton>
-  );
-}
 
 /** Career, security and war actions that do not depend on the selected province, plus ending the turn. */
 export function ActionBar({ game }: { game: ConquestState }) {
@@ -70,6 +60,7 @@ export function ActionBar({ game }: { game: ConquestState }) {
       </div>
       <CampaignPanel game={game} />
       <PartyPanel game={game} />
+      <UprisingPanel game={game} />
       <MeasuresPanel game={game} />
       <EndTurnButton game={game} />
       {choosingParty && <PartyDialog game={game} onClose={() => setChoosingParty(false)} />}

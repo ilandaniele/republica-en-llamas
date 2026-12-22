@@ -74,10 +74,16 @@ export {
   civilWarStrongholds,
   commandedProvinces,
   playerForce,
+  rebelBase,
   resolveBattle,
   startResistance,
   troopCommandLimit,
 } from './war.js';
+export { PEACE_TRAINING, trainingCost } from './training.js';
+export { CELLS_TO_RISE, CELL_EFFECT, EXPOSURE_EFFECT, cellsReady, exposureRisk } from './uprising.js';
+export { RISING_CONDITIONS, risingChance, risingEdge, risingFighters, risingNeighbours } from './rising.js';
+export type { RisingEdge } from './rising.js';
+export { REVOLUTION_COST, REVOLUTION_POINTS } from './revolution.js';
 export { stepRng } from './support.js';
 export { TRADES, TRADE_GROUPS } from './trades.js';
 export type { TradeGroup } from './trades.js';
@@ -91,6 +97,7 @@ export {
   CAREER_DEFAULTS,
   botchChance,
   canArmRebels,
+  leadsRebels,
   pathCommandedProvinces,
   pathCommandLimit,
   takesSpyCourse,

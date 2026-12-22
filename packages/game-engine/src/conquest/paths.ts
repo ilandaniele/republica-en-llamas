@@ -140,16 +140,18 @@ export function pathCommandedProvinces(state: ConquestState): string[] {
   return region.filter((id) => state.provinces[id]!.force === 'state');
 }
 
+/** A civilian who moves enough people to raise rebels: a known member of a party, out of office. */
+export function leadsRebels({ status, office, party, renown }: ConquestPlayer): boolean {
+  return status === 'active' && office === 'civilian' && !!party && renown >= REBEL_LEADER_RENOWN;
+}
+
 /** A well-known civilian party leader may arm the rebels holding their home province. */
 export function canArmRebels(state: ConquestState, province: string): boolean {
   const { player } = state;
   const held = state.provinces[province]?.force;
   return (
     state.warMode &&
-    player.status === 'active' &&
-    player.office === 'civilian' &&
-    !!player.party &&
-    player.renown >= REBEL_LEADER_RENOWN &&
+    leadsRebels(player) &&
     province === player.home &&
     (held === 'rebels' || held === 'resistance')
   );

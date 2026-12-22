@@ -248,13 +248,10 @@ describe('conquest chain of command', () => {
     expect(Object.values(won.provinces).every(({ units }) => units!.rebels === 0)).toBe(true);
   });
 
-  it('lets forces march at peace, but only trains them in wartime', () => {
+  it('lets forces march at peace, but only under their commanders', () => {
     const peace = president(false);
     expect(orderableProvinces(peace)).toContain(HOME);
     expect(applyConquestAction(peace, move('army', 2)).provinces[NEXT]!.units!.army).toBe(6);
-    expect(conquestActionError(peace, { type: 'train_troops', province: HOME, unit: 'army' })).toBe(
-      'war_disabled',
-    );
     expect(orderableProvinces(game({}, false))).toEqual([]);
     expect(orderableProvinces(game({ party: 'pj', office: 'diputado' }, false))).toEqual([]);
   });

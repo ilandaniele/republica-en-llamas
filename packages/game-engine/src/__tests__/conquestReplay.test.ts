@@ -21,9 +21,12 @@ import {
   recordConquestMove,
   replayConquest,
 } from '../index.js';
+import { seedRange } from '../conquest/simulation.js';
 import type { ConquestMove, ConquestOptions, ConquestRecord, ConquestSave, ConquestState } from '../index.js';
 
 const FREE: ConquestOptions = { playerName: 'Ana', home: '14' };
+/** A small garrison, within reach of an uprising. */
+const LA_PAMPA: ConquestOptions = { ...FREE, home: '42' };
 const MENEM: ConquestOptions = { ...FREE, scenarioId: 'convertibilidad', startAs: 'president' };
 const FALKLANDS_WAR: ConquestOptions = { ...FREE, scenarioId: 'malvinas_1982', warMode: true };
 
@@ -92,6 +95,8 @@ function possibleMoves(game: ConquestState): ConquestMove[] {
     { type: 'hire_security' },
     { type: 'develop_supplies' },
     { type: 'civil_war' },
+    { type: 'organize_cell' },
+    { type: 'disband_cells' },
     { type: 'move_capital', move: 'inject' },
     { type: 'move_capital', move: 'withdraw' },
     { type: 'state_of_siege', active: !game.siege },
@@ -116,15 +121,28 @@ interface PlayedGame extends ConquestSave {
 /** Orders that name a force count as a kind of their own. */
 const kindOf = (move: ConquestMove) => ('unit' in move ? `${move.type} unit` : move.type);
 
+/** Narrows down the kinds of move a random player picks from. */
+type Taste = (kinds: string[], game: ConquestState) => string[];
+
+/** Someone who only wants an uprising, has second thoughts once, and then fights at random. */
+const plotter: Taste = (kinds, { player, turn, cells = 0 }) => {
+  if (player.status !== 'active') return kinds;
+  if (cells === 1 && turn < 10) return kinds.includes('disband_cells') ? ['disband_cells'] : kinds;
+  const urgent = kinds.find((kind) => ['civil_war', 'organize_cell', 'join_party'].includes(kind));
+  if (urgent) return [urgent];
+  const patient = kinds.filter((kind) => kind === 'militate' || kind === 'fundraise');
+  return patient.length ? patient : kinds;
+};
+
 /** Plays random legal moves to the end, one kind of move at a time so rare ones come up too. */
-function playRandomly(seed: number, options: ConquestOptions): PlayedGame {
+function playRandomly(seed: number, options: ConquestOptions, taste: Taste = (kinds) => kinds): PlayedGame {
   const rng = createRng(seed + 1000);
   let game = createConquestGame(seed, options);
   let record: ConquestRecord = { ticketId: null, setup: conquestSetupRecord(options), moves: [] };
   const snapshots: ConquestSave[] = [{ game, record }];
   while (!game.isOver) {
     const legal = possibleMoves(game).filter((move) => applyConquestMove(game, move) !== game);
-    const kinds = [...new Set(legal.map(kindOf))];
+    const kinds = taste([...new Set(legal.map(kindOf))], game);
     const kind = kinds[Math.floor(rng() * kinds.length)];
     const options = legal.filter((move) => kindOf(move) === kind);
     const move = options[Math.floor(rng() * options.length)]!;
@@ -136,13 +154,14 @@ function playRandomly(seed: number, options: ConquestOptions): PlayedGame {
 }
 
 const throughJson = <T>(value: T): unknown => JSON.parse(JSON.stringify(value));
-const playSeeds = (options: ConquestOptions, seeds: number) =>
-  Array.from({ length: seeds }, (_, index) => ({ seed: index + 1, ...playRandomly(index + 1, options) }));
+const playSeeds = (options: ConquestOptions, seeds: number, taste?: Taste) =>
+  seedRange(seeds, 1).map((seed) => ({ seed, ...playRandomly(seed, options, taste) }));
 const played = [
   ...playSeeds(FREE, 6),
   ...playSeeds(MENEM, 6),
   // Few civilians get to arm the rebels of their own province: it takes more wars to see one.
   ...playSeeds(FALKLANDS_WAR, 30),
+  ...playSeeds(LA_PAMPA, 6, plotter),
 ];
 
 describe('conquest replay', () => {
@@ -169,6 +188,9 @@ describe('conquest replay', () => {
       'signature',
       'presidential_decision',
       'move_troops',
+      'organize_cell',
+      'disband_cells',
+      'civil_war',
     ])
       expect(kinds).toContain(kind);
   });

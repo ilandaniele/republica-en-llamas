@@ -13,6 +13,7 @@ import { parseConquestRecord } from './replay.js';
 import type { ConquestRecord } from './replay.js';
 import { isCount, isName, isOneOf, isParty } from './saveChecks.js';
 import { isScenarioId } from './scenarios.js';
+import { CELLS_TO_RISE } from './uprising.js';
 import type { ConquestForce, ConquestState, ConquestStatus, CrisisStage } from './types.js';
 
 /** A solo game as stored. Games begun before moves were recorded, or under older rules, cannot rank. */
@@ -26,6 +27,7 @@ type Json = Record<string, unknown>;
 const FORCES: readonly ConquestForce[] = ['state', 'rebels', 'foreign', 'resistance'];
 const STATUSES: readonly ConquestStatus[] = ['active', 'resistance', 'dead', 'eliminated', 'finished'];
 const CRISIS_STAGES: readonly CrisisStage[] = ['protests', 'riots', 'siege'];
+const UPRISING_ENTRIES: readonly unknown[] = ['cells_exposed', 'rising', 'joined'];
 
 const areNumbers = (values: Json, keys: readonly string[]) =>
   keys.every((key) => Number.isFinite(values[key]));
@@ -137,7 +139,7 @@ function hasValidClock(game: Json): boolean {
 }
 
 function hasValidExtras(game: Json): boolean {
-  const { playerParty, customParties, scenarioId, siege, crisisTurns, politics, life } = game;
+  const { playerParty, customParties, scenarioId, siege, politics, life } = game;
   return (
     (playerParty === null || isFoundedParty(playerParty)) &&
     (customParties === undefined ||
@@ -145,8 +147,15 @@ function hasValidExtras(game: Json): boolean {
     (scenarioId === undefined || isScenarioId(scenarioId)) &&
     (siege === undefined || typeof siege === 'boolean') &&
     (politics === undefined || isRecord(politics)) &&
-    (life === undefined || isRecord(life)) &&
-    (crisisTurns === undefined || isCount(crisisTurns))
+    (life === undefined || isRecord(life))
+  );
+}
+
+function hasValidTurmoil({ crisisTurns, cells, electionsFrom }: Json): boolean {
+  return (
+    (crisisTurns === undefined || isCount(crisisTurns)) &&
+    (electionsFrom === undefined || isCount(electionsFrom)) &&
+    (cells === undefined || (isCount(cells) && (cells as number) <= CELLS_TO_RISE))
   );
 }
 
@@ -157,6 +166,7 @@ function isLogEntry(entry: unknown): boolean {
     typeof entry.kind === 'string' &&
     (entry.unit === undefined || isOneOf(UNIT_TYPES, entry.unit)) &&
     (entry.kind !== 'crisis' || isOneOf(CRISIS_STAGES, entry.stage)) &&
+    (!UPRISING_ENTRIES.includes(entry.kind) || isProvinceId(entry.province)) &&
     isLifeEntry(entry)
   );
 }
@@ -172,7 +182,8 @@ function parseGame(value: unknown): ConquestState | null {
   const { provinces } = value;
   if (!isRecord(provinces) || !CONQUEST_PROVINCE_IDS.every((id) => isProvince(provinces[id], id)))
     return null;
-  if (!hasValidClock(value) || !hasValidExtras(value) || !hasValidStory(value)) return null;
+  if (!hasValidClock(value) || !hasValidExtras(value) || !hasValidTurmoil(value) || !hasValidStory(value))
+    return null;
   const saved = value as unknown as ConquestState;
   const player = withCareerDefaults(saved.player);
   const game = withLifeDefaults(

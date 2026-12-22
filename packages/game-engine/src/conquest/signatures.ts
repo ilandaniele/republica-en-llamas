@@ -40,9 +40,10 @@ const CLASSROOM_SUPPORT = 0.5;
 const SATURATED_SUPPORT = 50;
 const LEAST_FOOTING = 0.25;
 
-const STRIKE_TURN: ConquestEventChoice = { funds: -3, support: 1, unrest: 5 };
+const STRIKE_CALL = { renown: 2, unrest: 4 } as const satisfies ConquestEventChoice;
+const STRIKE_TURN = { funds: -3, support: 1, unrest: 5 } as const satisfies ConquestEventChoice;
 const STRIKE_GOVERNOR_LOSS = 2;
-const STRIKE_BROKEN: ConquestEventChoice = { renown: -6, support: -3, unrest: -5 };
+const STRIKE_BROKEN: ConquestEventChoice = { renown: -6, support: -3 };
 const STRIKE_RISK_PER_TURN = 0.18;
 const STRIKE_RANK_RELIEF = 0.04;
 /** Turns after which holding out wins nothing more. */
@@ -70,13 +71,17 @@ export function strikeRisk(state: ConquestState): number {
 }
 
 /** What the employers sign today: more for every turn the strike held. */
+/** Anger the strike has put on the streets: it goes home when the strike ends, won or lost. */
+const strikeUnrest = (state: ConquestState): number =>
+  STRIKE_CALL.unrest + STRIKE_TURN.unrest * strikeTurns(state);
+
 function settlement(state: ConquestState): ConquestEventChoice {
   const held = Math.min(LONGEST_STRIKE, strikeTurns(state));
   return {
     funds: realIncome(state, held * (5 + state.player.rank)),
     renown: held * 2,
     support: held,
-    unrest: -7 * held,
+    unrest: -strikeUnrest(state) - held,
   };
 }
 
@@ -137,9 +142,7 @@ export const SIGNATURES: Partial<Record<ConquestPath, Signature>> = {
     error: ({ life }, province) =>
       life?.strike && life.strike.province !== province ? 'strike_running' : null,
     preview: (state) =>
-      state.life?.strike
-        ? { effect: settlement(state) }
-        : { effect: { renown: 2, unrest: 4 }, risk: strikeRisk(state) },
+      state.life?.strike ? { effect: settlement(state) } : { effect: STRIKE_CALL, risk: strikeRisk(state) },
     apply: toggleStrike,
   },
   journalist: {
@@ -215,8 +218,9 @@ function runStrike(state: ConquestState): ConquestState {
     logLife(updateLife(ended, { strike: null }), { kind: 'strike', province, step: 'broken' });
   if (force !== 'state') return end(state);
   const [rng, next] = stepRng(state);
-  const isBroke = state.player.funds < -STRIKE_TURN.funds!;
-  if (isBroke || rng() < strikeRisk(state)) return end(applyEffect(next, province, STRIKE_BROKEN));
+  const isBroke = state.player.funds < -STRIKE_TURN.funds;
+  if (isBroke || rng() < strikeRisk(state))
+    return end(applyEffect(next, province, { ...STRIKE_BROKEN, unrest: -strikeUnrest(state) }));
   const held = applyEffect(next, province, STRIKE_TURN);
   if (governor === state.player.party) return held;
   return withProvince(held, province, (p) => ({
