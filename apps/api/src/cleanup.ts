@@ -1,4 +1,5 @@
 import { RATE_LIMIT_WINDOW_MS } from './rateLimit.js';
+import { conquestTicketCutoff } from './tickets.js';
 
 const HOUR_MS = 3_600_000;
 const DAY_MS = 24 * HOUR_MS;
@@ -30,6 +31,12 @@ const TASKS: CleanupTask[] = [
     sql: `delete from run_tickets where rowid in (
       select rowid from run_tickets where created_at < ?1 limit ?2)`,
     cutoff: (now) => iso(now - DAY_MS),
+  },
+  {
+    table: 'conquest_tickets',
+    sql: `delete from conquest_tickets where rowid in (
+      select rowid from conquest_tickets where created_at < ?1 limit ?2)`,
+    cutoff: conquestTicketCutoff,
   },
   {
     table: 'verification',

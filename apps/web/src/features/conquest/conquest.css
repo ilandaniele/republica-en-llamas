@@ -931,6 +931,31 @@
   font-size: 1.6rem;
 }
 
+.conquest-cloud-status {
+  color: var(--cq-muted);
+  font-size: 0.8rem;
+}
+
+.conquest-cloud-status[data-status='failed'] {
+  color: #f0a58f;
+}
+
+/* The choice covers setup and game alike, so it brings the screen's tokens but not its page layout. */
+.conquest-conflict {
+  z-index: 60;
+  min-height: 0;
+  background: rgb(4 12 23 / 0.8);
+}
+
+.conquest-rank {
+  display: grid;
+  gap: 6px;
+}
+
+.conquest-rank-submit {
+  justify-content: center;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .conquest-dialog,
   aside.conquest-panel {

@@ -15,6 +15,18 @@ import { enforceIpRateLimit } from './rateLimit.js';
 import { ROOM_LIMITS } from './conquest/limits.js';
 import { listAchievements } from './routes/achievements.js';
 import { conquestRooms, isConquestRoomPath } from './routes/conquestRooms.js';
+import {
+  CONQUEST_RUN_MAX_BYTES,
+  conquestLeaderboard,
+  startConquest,
+  submitConquest,
+} from './routes/conquestRuns.js';
+import {
+  CONQUEST_SAVE_BODY_BYTES,
+  deleteConquestSave,
+  getConquestSave,
+  putConquestSave,
+} from './routes/conquestSaves.js';
 import { leaderboard } from './routes/leaderboard.js';
 import { createCheckout, stripeWebhook } from './routes/payments.js';
 import { redeemCode } from './routes/redeem.js';
@@ -58,6 +70,20 @@ const ROUTES: Record<string, Route> = {
   'GET /api/runs': { handler: listRuns, ipLimited: true },
   'GET /api/achievements': { handler: listAchievements, ipLimited: true },
   'GET /api/entitlements': { handler: getEntitlements, ipLimited: true },
+  'GET /api/conquest/save': { handler: getConquestSave, ipLimited: true },
+  'PUT /api/conquest/save': {
+    handler: putConquestSave,
+    maxBytes: CONQUEST_SAVE_BODY_BYTES,
+    ipLimited: true,
+  },
+  'DELETE /api/conquest/save': { handler: deleteConquestSave, ipLimited: true },
+  'POST /api/conquest/start': { handler: startConquest, ipLimited: true },
+  'POST /api/conquest/submit': {
+    handler: submitConquest,
+    maxBytes: CONQUEST_RUN_MAX_BYTES,
+    ipLimited: true,
+  },
+  'GET /api/conquest/leaderboard': { handler: conquestLeaderboard, ipLimited: true },
   'GET /api/health': { handler: health },
 };
 
