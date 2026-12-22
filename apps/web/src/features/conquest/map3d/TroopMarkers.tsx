@@ -24,12 +24,15 @@ export function TroopMarkers({
   province,
   base,
   resources,
+  armyColor,
   showCount,
   reducedMotion,
 }: {
   province: ConquestProvince;
   base: Vector3;
   resources: MapResources;
+  /** Flies the flag and outlines the count in the colour of the player who commands the army. */
+  armyColor?: string | undefined;
   showCount: boolean;
   reducedMotion: boolean;
 }) {
@@ -72,7 +75,7 @@ export function TroopMarkers({
         </mesh>
         <mesh position={[FLAG[0] / 2, POLE_HEIGHT - FLAG[1] / 2, 0]}>
           <planeGeometry args={FLAG} />
-          <meshBasicMaterial color={badge.fill} side={2} />
+          <meshBasicMaterial color={armyColor ?? badge.fill} side={2} />
         </mesh>
       </ZoomGroup>
       <MapLabel
@@ -83,7 +86,8 @@ export function TroopMarkers({
         style={{
           background: badge.fill,
           color: badge.text,
-          borderColor: badge.text,
+          borderColor: armyColor ?? badge.text,
+          borderWidth: armyColor ? 2 : 1,
           opacity: showCount ? 1 : 0,
           transition: reducedMotion ? 'none' : 'opacity 160ms cubic-bezier(0.23, 1, 0.32, 1)',
         }}

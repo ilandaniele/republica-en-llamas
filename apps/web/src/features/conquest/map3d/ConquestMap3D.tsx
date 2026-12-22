@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Canvas } from '@react-three/fiber';
-import type { ConquestState } from '@republica/game-engine';
+import type { ConquestMapProps } from '../map/ConquestMap.js';
 import { MapControls } from '../map/MapControls.js';
 import { ProvincePicker } from '../map/ProvincePicker.js';
 import { HOME_POSITION } from './camera.js';
@@ -11,14 +11,9 @@ import '../map/eventHighlight.css';
 
 const ZOOM_STEP = 0.72;
 
-interface ConquestMap3DProps {
-  game: ConquestState;
-  selected: string | null;
-  onSelect: (id: string) => void;
-}
-
 /** Tilted 3D table of the 24 jurisdictions; renders only on demand and frees the GPU on unmount. */
-export default function ConquestMap3D({ game, selected, onSelect }: ConquestMap3DProps) {
+export default function ConquestMap3D(props: ConquestMapProps) {
+  const { selected, onSelect } = props;
   const { t } = useTranslation();
   const rig = useRef<CameraRigHandle>(null);
   const [ready, setReady] = useState(false);
@@ -33,7 +28,7 @@ export default function ConquestMap3D({ game, selected, onSelect }: ConquestMap3
           camera={{ position: HOME_POSITION.toArray(), fov: 38, near: 0.04, far: 140 }}
           onCreated={() => setReady(true)}
         >
-          <MapScene game={game} selected={selected} onSelect={onSelect} rig={rig} />
+          <MapScene {...props} rig={rig} />
         </Canvas>
       </div>
       <MapControls

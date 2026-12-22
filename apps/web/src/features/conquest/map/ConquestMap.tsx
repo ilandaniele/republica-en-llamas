@@ -17,14 +17,15 @@ import { useMapViewport } from './useMapViewport.js';
 import { useTerrainImages } from './terrainImages.js';
 import './eventHighlight.css';
 
-interface ConquestMapProps {
+/** What both map views need; the online game adds who commands which army. */
+export interface ConquestMapProps {
   game: ConquestState;
   selected: string | null;
   onSelect: (id: string) => void;
   /** Provinces whose troops you move; defaults to the solo rules. */
-  commanded?: readonly string[];
+  commanded?: readonly string[] | undefined;
   /** Online war: province id to the colour of the player whose army holds it. */
-  armyColors?: Readonly<Record<string, string>>;
+  armyColors?: Readonly<Record<string, string>> | undefined;
 }
 
 const FORCE_PATTERN: Partial<Record<ConquestProvince['force'], string>> = {

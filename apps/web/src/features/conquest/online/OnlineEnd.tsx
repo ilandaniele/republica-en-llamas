@@ -34,7 +34,11 @@ export function OnlineEnd({ room }: { room: ConquestRoomView }) {
               />
               <span className="online-member-name">
                 {seatName(room, seat.id)}{' '}
-                {seat.ai && <span className="conquest-muted">{t('conquest.online.status.ai')}</span>}
+                {(seat.bot || seat.ai) && (
+                  <span className="conquest-muted">
+                    {t(`conquest.online.status.${seat.bot ? 'bot' : 'ai'}`)}
+                  </span>
+                )}
               </span>
               <span className="online-member-meta">{officeName(t, seat.career.office)}</span>
               <span className="online-member-score tabular-nums">

@@ -1,5 +1,6 @@
 export const ROOM_LIMITS = {
   players: { min: 2, max: 6 },
+  bots: { min: 0, max: 5, default: 0 },
   turnSeconds: { min: 30, max: 600, default: 120 },
   nameLength: 20,
   bodyBytes: 2048,

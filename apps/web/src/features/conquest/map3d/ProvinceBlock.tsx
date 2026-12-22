@@ -42,6 +42,8 @@ export interface ProvinceBlockProps {
   /** Province weight relative to the heaviest one, 0 to 1: how big its capital town is. */
   size: number;
   warMode: boolean;
+  /** Online: the party colour of the player whose army holds the province. */
+  armyColor?: string | undefined;
   showCount: boolean;
   reducedMotion: boolean;
   resources: MapResources;
@@ -109,6 +111,7 @@ export function ProvinceBlock(props: ProvinceBlockProps) {
     size,
     color,
     warMode,
+    armyColor,
     showCount,
     reducedMotion,
     resources,
@@ -167,6 +170,7 @@ export function ProvinceBlock(props: ProvinceBlockProps) {
           province={province}
           base={troopBase}
           resources={resources}
+          armyColor={armyColor}
           showCount={showCount}
           reducedMotion={reducedMotion}
         />

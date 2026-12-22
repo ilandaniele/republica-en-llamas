@@ -1,6 +1,5 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
-import { commandedProvinces } from '@republica/game-engine';
 import type { ConquestState } from '@republica/game-engine';
 import { BADGE_HEIGHT, SELECTED_LIFT, troopAnchor } from './geometry.js';
 import { badgeSize, labelRank, sameLabels, visibleLabels } from './labelLayout.js';
@@ -14,12 +13,12 @@ export function useTroopLabels(
   heights: Record<string, number>,
   selected: string | null,
   hovered: string | null,
+  commanded: readonly string[],
 ): ReadonlySet<string> {
   const camera = useThree((state) => state.camera);
   const size = useThree((state) => state.size);
   const invalidate = useThree((state) => state.invalidate);
   const [visible, setVisible] = useState(NO_LABELS);
-  const commanded = useMemo(() => new Set(commandedProvinces(game)), [game]);
 
   useEffect(() => invalidate(), [game, selected, hovered, invalidate]);
 
@@ -37,7 +36,7 @@ export function useTroopLabels(
         depth: point.z,
         ...badgeSize(province.troops),
         forced: province.id === selected || province.id === hovered,
-        rank: labelRank(commanded.has(province.id), province.troops),
+        rank: labelRank(commanded.includes(province.id), province.troops),
       };
     });
     const next = visibleLabels(candidates, size);

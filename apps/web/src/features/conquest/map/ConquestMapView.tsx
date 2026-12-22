@@ -1,7 +1,7 @@
 import { Suspense, lazy, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { ConquestState } from '@republica/game-engine';
 import { ConquestMap } from './ConquestMap.js';
+import type { ConquestMapProps } from './ConquestMap.js';
 import { Map3DBoundary } from './Map3DBoundary.js';
 import { MapViewToggle } from './MapViewToggle.js';
 import { loadMapViewMode, saveMapViewMode, supportsWebGL } from './mapViewMode.js';
@@ -9,12 +9,6 @@ import type { MapViewMode } from './mapViewMode.js';
 
 const loadMap3D = () => import('../map3d/ConquestMap3D.js');
 const ConquestMap3D = lazy(loadMap3D);
-
-interface ConquestMapViewProps {
-  game: ConquestState;
-  selected: string | null;
-  onSelect: (id: string) => void;
-}
 
 function MapNotice({ children }: { children: string }) {
   return (
@@ -25,12 +19,12 @@ function MapNotice({ children }: { children: string }) {
 }
 
 /** 2D SVG map by default; the 3D view is a separate chunk loaded only when the player picks it. */
-export function ConquestMapView({ game, selected, onSelect }: ConquestMapViewProps) {
+export function ConquestMapView(props: ConquestMapProps) {
   const { t } = useTranslation();
   const [can3d] = useState(supportsWebGL);
   const [mode, setMode] = useState(loadMapViewMode);
   const show3d = mode === '3d' && can3d;
-  const map2d = <ConquestMap game={game} selected={selected} onSelect={onSelect} />;
+  const map2d = <ConquestMap {...props} />;
 
   const choose = (next: MapViewMode) => {
     setMode(next);
@@ -61,7 +55,7 @@ export function ConquestMapView({ game, selected, onSelect }: ConquestMapViewPro
               </div>
             }
           >
-            <ConquestMap3D game={game} selected={selected} onSelect={onSelect} />
+            <ConquestMap3D {...props} />
           </Suspense>
         </Map3DBoundary>
       ) : (
