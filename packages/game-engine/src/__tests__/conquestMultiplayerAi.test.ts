@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  CELLS_TO_RISE,
   CONQUEST_AI_POLICIES,
   MATCH_AFK_ROUNDS,
   MATCH_HOLD_POINTS,
@@ -12,7 +13,7 @@ import {
   provinceHolder,
   resolveConquestRound,
 } from '../index.js';
-import type { ConquestMatch } from '../index.js';
+import type { ConquestAiPolicy, ConquestMatch, ConquestSeat } from '../index.js';
 import { editProvince, editSeat, seat } from './matchEdits.js';
 import { planEventChoiceAi } from '../conquest/multiplayer/ai.js';
 import { BOT_POLICIES, runOnlineWarSimulation } from '../conquest/multiplayer/simulation.js';
@@ -65,6 +66,43 @@ describe('AI seat plans', () => {
     );
     expect(planEventChoiceAi(protest, 's1')).toBe(0);
     expect(planEventChoiceAi(editSeat(protest, 's1', { funds: 0 }), 's1')).toBe(1);
+  });
+});
+
+describe('AI uprisings', () => {
+  const REAL_STYLES = ['aggressive', 'builder', 'politician', 'plotter'] as const;
+  const leader = (support: number, extra: Partial<ConquestSeat> = {}, turn = 1) => {
+    const known = editSeat({ ...newMatch(), turn }, 's1', { renown: 90, funds: 90 }, extra);
+    return editProvince(known, HOME_1, {
+      unrest: support,
+      support: { ...known.provinces[HOME_1]!.support, pj: support },
+    });
+  };
+  const planned = (match: ConquestMatch, policy: ConquestAiPolicy) =>
+    planSeatAi(match, 's1', policy).map(({ type }) => type);
+
+  it('makes any bot plant cells and rise when its province would follow', () => {
+    for (const style of REAL_STYLES) {
+      expect(planned(leader(70), style)).toContain('organize_cell');
+      expect(planned(leader(70, { cells: CELLS_TO_RISE }), style)).toContain('civil_war');
+    }
+  });
+
+  it('keeps bots at their careers when the province would not follow or time is short', () => {
+    const { turnLimit } = newMatch();
+    for (const style of REAL_STYLES) {
+      expect(planned(leader(5), style)).not.toContain('organize_cell');
+      expect(planned(leader(70, {}, turnLimit - 2), style)).not.toContain('organize_cell');
+      expect(planned(leader(5, { cells: 2 }), style)).toContain('disband_cells');
+    }
+  });
+
+  it('never risks the seat of a player who is away', () => {
+    for (const cells of [0, CELLS_TO_RISE]) {
+      const plan = planned(leader(70, { cells }), 'caretaker');
+      expect(plan).not.toContain('organize_cell');
+      expect(plan).not.toContain('civil_war');
+    }
   });
 });
 

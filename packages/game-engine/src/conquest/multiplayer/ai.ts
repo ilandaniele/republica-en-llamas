@@ -4,6 +4,7 @@ import type { ConquestBallot } from '../politics/types.js';
 import { mustVote } from '../politics/vote.js';
 import type { ConquestEventChoice } from '../types.js';
 import {
+  FAIR_ODDS,
   calmStreets,
   earn,
   govern,
@@ -84,9 +85,12 @@ const POLICIES: Record<ConquestAiPolicy, readonly Candidates[]> = {
   aggressive: [conquer, guard, train, govern, standForOffice, militate, earn],
   builder: [guard, supplies, conquerSafely, train, govern, standForOffice, militate, earn],
   politician: POLITICS,
-  plotter: [standDown, ...POLITICS],
+  plotter: POLITICS,
   passive: [],
 };
+
+/** A plotter gives up its career for odds at home that the other styles would not. */
+const PLOTTER_ODDS = 0.25;
 
 /** A rebel has a war to win, whatever it was before. */
 const INSURGENT: readonly Candidates[] = [marchOnCapital, marchOnCapital, train, earn];
@@ -95,7 +99,8 @@ const PLOTTING: readonly Candidates[] = [guard, plot, plot, prepareRising, prepa
 function candidatesFor(match: ConquestMatch, seatId: string, policy: ConquestAiPolicy) {
   if (policy === 'caretaker' || policy === 'passive') return POLICIES[policy];
   if (career(match, seatId).status === 'resistance') return INSURGENT;
-  return policy === 'plotter' && isPlotting(seatView(match, seatId)) ? PLOTTING : POLICIES[policy];
+  const odds = policy === 'plotter' ? PLOTTER_ODDS : FAIR_ODDS;
+  return isPlotting(seatView(match, seatId), odds) ? PLOTTING : [standDown, ...POLICIES[policy]];
 }
 
 /**

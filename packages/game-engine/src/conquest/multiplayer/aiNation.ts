@@ -8,6 +8,7 @@ import { SIGNATURES, strikeTurns } from '../signatures.js';
 import { withProvince } from '../support.js';
 import type { ConquestState } from '../types.js';
 import { CELLS_TO_RISE, CELL_EFFECT, cellsReady, exposureRisk } from '../uprising.js';
+import { distancesToCapital } from '../uprisingSimulation.js';
 import { rebelBase } from '../war.js';
 import type { Candidates } from './ai.js';
 import type { ConquestMatchAction } from './types.js';
@@ -88,16 +89,16 @@ export const earn: Candidates = seenBy(({ player: { path, rank } }) => [
   { type: 'fundraise' },
 ]);
 
-/** Odds, once prepared, for which a plotter puts off its career, and for which it plants the cells. */
-const PROMISING_ODDS = 0.4;
-const RIPE_ODDS = 0.5;
-const PLOT_CHEST = 60;
+/** Odds of taking its province for which a bot plants the cells and rises. */
+export const FAIR_ODDS = 0.4;
+/** Funds for every cell at once: the fewer rounds they stay hidden, the fewer the police find. */
+const PLOT_CHEST = CELLS_TO_RISE * -CELL_EFFECT.funds;
 const BEARABLE_RISK = 0.45;
-/** Rounds a rising needs ahead to reach the capital and pay off. */
-const TIME_TO_WIN = 5;
+/** Rounds a rising needs to raise an army, besides one for each march to the capital. */
+const ROUNDS_TO_ARM = 1;
 /** What a round of preparation usually brings: renown on the streets, funds or cells. */
-const PREPARED_PER_ROUND = { renown: 6, funds: 14, cells: 2 } as const;
-/** Party support at home a plotter works for before planting cells. */
+const PREPARED_PER_ROUND = { renown: 6, funds: 20, cells: 2 } as const;
+/** Party support at home that militancy can reach before the rising. */
 const HOME_WORK = 45;
 
 /** The seat with its cells planted and, if there is still time, its party at work at home. */
@@ -120,29 +121,33 @@ function timeToRise({ player, cells = 0 }: ConquestState): number {
   return Math.ceil(unknown / renown + unpaid / funds + missing / planted);
 }
 
-/** True while a rising is worth more to a seat than a career: out of office, in time and with fair odds. */
-export function isPlotting(view: ConquestState): boolean {
-  if (!isCivilian(view) || view.turnLimit - view.turn < TIME_TO_WIN + timeToRise(view)) return false;
-  return risingChance(prepared(view, HOME_WORK)) >= PROMISING_ODDS;
+/** Rounds a rising needs ahead to reach the capital and pay off. */
+const timeToWin = (view: ConquestState) => ROUNDS_TO_ARM + distancesToCapital(view)[rebelBase(view)]!;
+
+/** True while a rising is worth more to a seat than a career: out of office, in time and with these odds. */
+export function isPlotting(view: ConquestState, odds: number): boolean {
+  if (!isCivilian(view) || view.turnLimit - view.turn < timeToWin(view) + timeToRise(view)) return false;
+  return risingChance(prepared(view, HOME_WORK)) >= odds;
 }
+
+const wouldFollow = (view: ConquestState) => risingChance(prepared(view)) >= FAIR_ODDS;
 
 /** Plants cells once the province would follow and rises when they are ready. */
 export const plot: Candidates = seenBy((view) => {
-  const isRipe = risingChance(prepared(view)) >= RIPE_ODDS;
+  const isRipe = wouldFollow(view);
   if (cellsReady(view)) return isRipe ? [{ type: 'civil_war' }] : [];
   const isSafe = exposureRisk(prepared(view)) <= BEARABLE_RISK;
   const canPay = view.cells || view.player.funds >= PLOT_CHEST;
   return isRipe && isSafe && canPay ? [{ type: 'organize_cell' }] : [];
 });
 
-/** A plotter whose moment passed sends its cells home. */
+/** A bot whose moment passed sends its cells home. */
 export const standDown: Candidates = seenBy(({ cells }) => (cells ? [{ type: 'disband_cells' }] : []));
 
-/** Works in the open for a rising: a name and militants at home, then money. */
+/** Works in the open for a rising: a name and militants at home until the province would follow, then money. */
 export const prepareRising: Candidates = seenBy((view) => {
-  const { player, provinces } = view;
-  const base = rebelBase(view);
-  const isKnown = player.renown >= REBEL_LEADER_RENOWN;
-  if (isKnown && provinces[base]!.support[player.party!] >= HOME_WORK) return [{ type: 'fundraise' }];
-  return [{ type: 'militate', province: base }];
+  const isKnown = view.player.renown >= REBEL_LEADER_RENOWN;
+  return isKnown && wouldFollow(view)
+    ? [{ type: 'fundraise' }]
+    : [{ type: 'militate', province: rebelBase(view) }];
 });
