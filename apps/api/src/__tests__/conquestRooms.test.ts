@@ -283,6 +283,12 @@ function warRoom(options: { events?: boolean } = {}): RoomRecord {
 }
 
 describe('war, events and founded parties online', () => {
+  it('deals event cards unless the host turns them off', () => {
+    const room = lobbyOf('alice');
+    expect(room.events).toBe(true);
+    expect(run(room, 'alice', { type: 'lobby', events: false }).events).toBe(false);
+  });
+
   it('lets only the host set options and asks everyone to ready up again', () => {
     let room = run(lobbyOf('alice', 'bob'), 'bob', { type: 'lobby', ready: true });
     expectRoomError(() => run(room, 'bob', { type: 'lobby', warMode: true }), 'not_host');

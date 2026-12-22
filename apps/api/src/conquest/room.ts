@@ -56,7 +56,7 @@ function createRoom(command: Command<'create'>, userId: string, now: number): Ro
     turnSeconds: command.turnSeconds,
     turnLimit: command.turnLimit,
     warMode: false,
-    events: false,
+    events: true,
     status: 'lobby',
     members: [],
     match: null,

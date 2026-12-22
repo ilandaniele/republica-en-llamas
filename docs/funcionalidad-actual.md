@@ -491,7 +491,7 @@ Usa el mismo mapa y **las mismas reglas que el modo de un jugador** (sección 4)
 
 ### 5.4 Cartas, economía, presidencia y guerra online
 
-- **Cartas de evento:** cada jugador recibe la suya, que nadie más ve. Si no contesta, se elige la segunda opción, o la primera si no le alcanza la plata.
+- **Cartas de evento:** vienen encendidas en cada sala nueva y quien la crea puede apagarlas. Cada jugador recibe la suya, que nadie más ve. Si no contesta, se elige la segunda opción, o la primera si no le alcanza la plata.
 - **Economía:** es **una sola para toda la sala** y la ven todos. Cuando un jugador es presidente, su gobierno la mueve.
 - **Presidencia:** quien gana recibe el gobierno clásico y sus cartas. Los demás ven cómo le va, pero no sus cartas.
 - **Guerra:** puede estar desde el inicio o **estallar sola**, con la misma cuenta de 5 rondas y los mismos avisos que en el modo de un jugador.
