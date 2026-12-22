@@ -41,3 +41,31 @@ test('rejects a wrong password', async ({ page }) => {
   await expect(page.getByRole('alert')).toBeVisible();
   await expect(page).toHaveURL(/\/login$/);
 });
+
+test('deletes the account for good, only with the right password', async ({ page }, testInfo) => {
+  const account = newAccount();
+  await page.goto('/register');
+  await fillRegisterForm(page, account);
+  await expect(page).toHaveURL(/\/president$/);
+
+  await page.goto('/profile');
+  await expect(page.getByRole('button', { name: 'Cerrar sesión' })).toBeInViewport({ ratio: 1 });
+  await page.getByRole('button', { name: 'Quiero borrar mi cuenta' }).click();
+  const proof = page.getByLabel('Escribí tu contraseña para confirmar');
+  await expect(proof).toBeFocused();
+  await proof.fill('no-es-esta-clave');
+  await page.getByRole('button', { name: 'Borrar para siempre' }).click();
+  await expect(page.getByText('La contraseña no es correcta.')).toBeVisible();
+  await page.screenshot({ path: testInfo.outputPath('delete-account.png'), fullPage: true });
+
+  await proof.fill(account.password);
+  await page.getByRole('button', { name: 'Borrar para siempre' }).click();
+  await expect(page).not.toHaveURL(/\/profile$/);
+  await expect(page.getByRole('button', { name: 'Iniciar sesión' }).first()).toBeVisible();
+
+  await page.goto('/login');
+  await page.getByLabel('Email').fill(account.email);
+  await page.getByLabel('Contraseña').fill(account.password);
+  await page.getByRole('button', { name: 'Entrar y jugar' }).click();
+  await expect(page.getByRole('alert')).toBeVisible();
+});

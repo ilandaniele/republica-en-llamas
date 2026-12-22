@@ -30,6 +30,7 @@ import {
 import { leaderboard } from './routes/leaderboard.js';
 import { createCheckout, stripeWebhook } from './routes/payments.js';
 import { redeemCode } from './routes/redeem.js';
+import { deleteAccount } from './routes/account.js';
 import { createRecoveryCode, getRecoveryCode, recoverPassword } from './routes/recovery.js';
 import { claimCode, claimForm, impultiendaWebhook, WEBHOOK_MAX_BYTES } from './routes/store.js';
 import { getEntitlements, getProfile, updateProfile, usernameAvailable } from './routes/profile.js';
@@ -53,6 +54,7 @@ const ROUTES: Record<string, Route> = {
   'POST /api/redeem': { handler: redeemCode, ipLimited: true },
   'GET /api/recovery-code': { handler: getRecoveryCode, ipLimited: true },
   'POST /api/recovery-code': { handler: createRecoveryCode, ipLimited: true },
+  'DELETE /api/account': { handler: deleteAccount, ipLimited: true },
   'POST /api/recover-password': {
     handler: recoverPassword,
     ipLimited: true,
