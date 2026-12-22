@@ -1,44 +1,33 @@
 import { useLayoutEffect, useMemo, useRef } from 'react';
 import { useThree } from '@react-three/fiber';
-import { Color, Object3D } from 'three';
+import { Color } from 'three';
 import type { BufferGeometry, InstancedMesh, Material, Matrix4 } from 'three';
 import { cityAnchor } from './campaign.js';
 import { useMapModels } from './models.js';
+import { MAX_HOUSES, placements } from './townLayout.js';
 import type { MapResources } from './resources.js';
 
 const MIN_HOUSES = 3;
-const MAX_HOUSES = 17;
 /** Provinces heavier than this grow a tall centre: one tower per step above it. */
 const TOWER_FROM = 0.3;
 const TOWER_STEP = 0.1;
-const TOWER_HEIGHT = 2.6;
 const KEEP_HEIGHT = 0.17;
 const FLAG_WIDTH = 0.13;
 /** Board-game scale: towns read at the default camera distance. */
-const TOWN_SCALE = 1.9;
+const TOWN_SCALE = 1.6;
 /** Clears the coarser province surface so walls never sink into it. */
 const TOWN_LIFT = 0.03;
-
-const placer = new Object3D();
-
-function houseLayout(count: number, towers: number) {
-  return Array.from({ length: count }, (_, index) => {
-    const angle = index * 2.399963;
-    const radius = 0.07 * Math.sqrt(index + 1.5);
-    return {
-      x: Math.cos(angle) * radius,
-      z: Math.sin(angle) * radius,
-      scale: 0.8 + ((index * 37) % 5) * 0.08,
-      turn: (index * 53) % 90,
-      height: index < towers ? TOWER_HEIGHT : 1,
-    };
-  });
-}
 
 type Layer = readonly [BufferGeometry, Material];
 
 /** One instanced mesh per layer, each drawn at every placement. */
-function Buildings({ layers, placements }: { layers: readonly Layer[]; placements: readonly Matrix4[] }) {
+export function Buildings({
+  layers,
+  placements,
+}: {
+  layers: readonly Layer[];
+  placements: readonly Matrix4[];
+}) {
   const meshes = useRef<(InstancedMesh | null)[]>([]);
   const invalidate = useThree((state) => state.invalidate);
 
@@ -61,19 +50,6 @@ function Buildings({ layers, placements }: { layers: readonly Layer[]; placement
       dispose={null}
     />
   ));
-}
-
-function placements(count: number, towers: number, tallTowers: boolean) {
-  const houses: Matrix4[] = [];
-  const tall: Matrix4[] = [];
-  houseLayout(count, towers).forEach(({ x, z, scale, turn, height }) => {
-    placer.position.set(x, 0, z);
-    placer.rotation.set(0, (turn * Math.PI) / 180, 0);
-    placer.scale.set(scale, scale * (tallTowers ? height : 1), scale);
-    placer.updateMatrix();
-    (height > 1 ? tall : houses).push(placer.matrix.clone());
-  });
-  return { houses, tall };
 }
 
 /**

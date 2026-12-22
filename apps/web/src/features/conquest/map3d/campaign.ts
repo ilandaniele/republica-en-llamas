@@ -3,7 +3,7 @@ import { CAPITAL, CONQUEST_ADJACENCY } from '@republica/game-engine';
 import type { ConquestProvince } from '@republica/game-engine';
 import { project, unproject } from '../map/geography.js';
 import type { Point } from '../map/rings.js';
-import { TERRAIN_BOUNDS, getTerrain, landAt, sampleElevation } from '../map/terrain.js';
+import { LAND_NEIGHBOUR, TERRAIN_BOUNDS, getTerrain, landAt, sampleElevation } from '../map/terrain.js';
 import { drape, terrainY } from './terrainMesh.js';
 import { toWorld } from './world.js';
 
@@ -213,5 +213,59 @@ export function harborSpots(): { position: Vector3; heading: number; quay: Vecto
     const [cx, cz] = toWorld(px, py);
     const quay = landAt(getTerrain(), px, py) ? new Vector3(cx, terrainY(px, py), cz) : null;
     return [{ position: new Vector3(x, 0, z), heading: Math.atan2(x - cx, z - cz), quay }];
+  });
+}
+
+/** Main cities of the neighbouring countries, sized 0–1 like provinces, so the continent around Argentina is lived in. */
+const NEIGHBOUR_CITIES: readonly { name: string; at: Point; size: number }[] = [
+  { name: 'Santiago', at: [-70.65, -33.45], size: 0.9 },
+  { name: 'Valparaíso', at: [-71.4, -33.1], size: 0.35 },
+  { name: 'Concepción', at: [-72.9, -36.8], size: 0.35 },
+  { name: 'Temuco', at: [-72.6, -38.7], size: 0.2 },
+  { name: 'Puerto Montt', at: [-72.9, -41.45], size: 0.2 },
+  { name: 'Punta Arenas', at: [-70.9, -53.15], size: 0.15 },
+  { name: 'Antofagasta', at: [-70.35, -23.65], size: 0.25 },
+  { name: 'Iquique', at: [-70.1, -20.25], size: 0.15 },
+  { name: 'Montevideo', at: [-56.15, -34.85], size: 0.7 },
+  { name: 'Punta del Este', at: [-54.95, -34.95], size: 0.15 },
+  { name: 'Salto', at: [-57.95, -31.4], size: 0.15 },
+  { name: 'Asunción', at: [-57.6, -25.3], size: 0.55 },
+  { name: 'Ciudad del Este', at: [-54.6, -25.5], size: 0.25 },
+  { name: 'Encarnación', at: [-55.9, -27.35], size: 0.15 },
+  { name: 'Santa Cruz', at: [-63.2, -17.8], size: 0.5 },
+  { name: 'Sucre', at: [-65.25, -19.05], size: 0.2 },
+  { name: 'Tarija', at: [-64.7, -21.55], size: 0.15 },
+  { name: 'Potosí', at: [-65.75, -19.6], size: 0.15 },
+  { name: 'São Paulo', at: [-46.65, -23.55], size: 1 },
+  { name: 'Río de Janeiro', at: [-43.2, -22.9], size: 0.9 },
+  { name: 'Curitiba', at: [-49.25, -25.45], size: 0.45 },
+  { name: 'Florianópolis', at: [-48.55, -27.6], size: 0.3 },
+  { name: 'Porto Alegre', at: [-51.2, -30.05], size: 0.55 },
+  { name: 'Campo Grande', at: [-54.6, -20.45], size: 0.3 },
+];
+
+const CITY_SEARCH_RADIUS = 30;
+
+/** The point itself, or the nearest neighbouring-country cell when the coarse coastline or border misses it. */
+function onNeighbourLand([px, py]: Point): Point {
+  const terrain = getTerrain();
+  if (landAt(terrain, px, py) === LAND_NEIGHBOUR) return [px, py];
+  for (let radius = 2; radius <= CITY_SEARCH_RADIUS; radius += 2) {
+    for (let step = 0; step < 16; step++) {
+      const angle = (step / 16) * Math.PI * 2;
+      const x = px + Math.cos(angle) * radius;
+      const y = py + Math.sin(angle) * radius;
+      if (landAt(terrain, x, y) === LAND_NEIGHBOUR) return [x, y];
+    }
+  }
+  return [px, py];
+}
+
+/** Neighbouring cities on the terrain, nudged onto their own country's land. */
+export function neighbourCitySpots(): { name: string; size: number; point: Point; position: Vector3 }[] {
+  return NEIGHBOUR_CITIES.map(({ name, at, size }) => {
+    const [x, y] = onNeighbourLand(project(...at));
+    const [wx, wz] = toWorld(x, y);
+    return { name, size, point: [x, y], position: new Vector3(wx, terrainY(x, y), wz) };
   });
 }
