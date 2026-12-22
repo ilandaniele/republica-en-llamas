@@ -39,6 +39,12 @@ const TASKS: CleanupTask[] = [
     cutoff: conquestTicketCutoff,
   },
   {
+    table: 'conquest_public_rooms',
+    sql: `delete from conquest_public_rooms where rowid in (
+      select rowid from conquest_public_rooms where expires_at < ?1 limit ?2)`,
+    cutoff: (now) => now,
+  },
+  {
     table: 'verification',
     sql: `delete from "verification" where rowid in (
       select rowid from "verification" where "expiresAt" < ?1 limit ?2)`,

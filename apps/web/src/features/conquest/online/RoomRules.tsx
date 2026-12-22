@@ -1,15 +1,16 @@
 import { useTranslation } from 'react-i18next';
-import { HISTORICAL_SCENARIOS, SCENARIO_CALENDARS } from '@republica/game-engine';
+import { HISTORICAL_SCENARIOS } from '@republica/game-engine';
 import type { ConquestRoomView, ScenarioId } from '@republica/game-engine';
 import { useEntitlements } from '../../../hooks/useEntitlements.js';
 import { ScenarioPicker } from '../ScenarioPicker.js';
-import { homesClash } from './onlineLabels.js';
+import { eraLabel, homesClash } from './onlineLabels.js';
 import { useOnlineStore } from './onlineStore.js';
 import { RoomBots } from './RoomBots.js';
+import { RoomPresident } from './RoomPresident.js';
 
-type Rule = 'warMode' | 'events';
+type Rule = 'warMode' | 'events' | 'isPublic';
 
-const RULES: readonly Rule[] = ['warMode', 'events'];
+const RULES: readonly Rule[] = ['warMode', 'events', 'isPublic'];
 
 export interface RoomRuleProps {
   room: ConquestRoomView;
@@ -18,7 +19,7 @@ export interface RoomRuleProps {
 
 /**
  * Starting era: the host picks it (locked scenarios show locked; the server checks the host's
- * entitlement again), everyone else reads it. Rooms always start every player as a civilian.
+ * entitlement again), everyone else reads it.
  */
 function RoomScenario({ room, isHost }: RoomRuleProps) {
   const { t } = useTranslation();
@@ -27,12 +28,6 @@ function RoomScenario({ room, isHost }: RoomRuleProps) {
   const { hasEntitlement } = useEntitlements();
   const isLocked = (id: ScenarioId) => !hasEntitlement(HISTORICAL_SCENARIOS[id].entitlementRequired);
   const { scenarioId } = room;
-  const label = scenarioId
-    ? t('conquest.setup.scenarioOption', {
-        year: SCENARIO_CALENDARS[scenarioId].startYear,
-        label: t(HISTORICAL_SCENARIOS[scenarioId].labelKey),
-      })
-    : t('conquest.setup.free');
   return (
     <div className="online-scenario">
       {isHost ? (
@@ -44,15 +39,16 @@ function RoomScenario({ room, isHost }: RoomRuleProps) {
         />
       ) : (
         <p className="online-rule" data-on={scenarioId !== null}>
-          {t('conquest.online.scenarioPicked', { label })}
+          {t('conquest.online.scenarioPicked', { label: eraLabel(t, scenarioId) })}
         </p>
       )}
       <p className="conquest-muted">{t('conquest.online.scenarioHint')}</p>
+      <RoomPresident room={room} isHost={isHost} />
     </div>
   );
 }
 
-/** Bots, starting at war and event cards: the host sets them, everyone else sees what was picked. */
+/** Bots, starting at war, event cards and the public list: the host sets them, everyone else sees what was picked. */
 export function RoomRules({ room }: { room: ConquestRoomView }) {
   const { t } = useTranslation();
   const operate = useOnlineStore((s) => s.operate);

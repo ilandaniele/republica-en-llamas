@@ -39,6 +39,12 @@ export interface RoomRecord {
   events?: boolean;
   /** Historical start picked by the host; missing means the free career of today. */
   scenarioId?: ScenarioId | null;
+  /** Seat that starts as the scenario's sitting president; missing or null means nobody. */
+  president?: string | null;
+  /** Listed for strangers while it waits for players; private unless the host says otherwise. */
+  isPublic?: boolean;
+  /** Missing in rooms stored before the public list. */
+  openedAt?: number;
   status: RoomStatus;
   members: RoomMember[];
   match: ConquestMatch | null;
@@ -68,6 +74,8 @@ export type RoomCommand =
       warMode?: boolean;
       events?: boolean;
       scenarioId?: ScenarioId | null;
+      president?: string | null;
+      isPublic?: boolean;
       bots?: number;
     }
   /** `entitlements` are the host's, read from D1 by the Worker; never taken from the request body. */

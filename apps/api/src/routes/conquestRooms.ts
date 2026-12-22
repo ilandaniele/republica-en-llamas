@@ -4,10 +4,11 @@ import type { RouteContext } from '../context.js';
 import { ROOM_USER_HEADER } from '../conquest/ConquestRoom.js';
 import type { RoomCommandRequest } from '../conquest/ConquestRoom.js';
 import { ROOM_LIMITS, isRoomCode, newRoomCode } from '../conquest/limits.js';
+import { listPublicRooms } from '../conquest/listing.js';
 import { parseCreateRoom, parseRoomCommand } from '../conquest/schema.js';
 import type { RoomOperation } from '../conquest/schema.js';
 import type { RoomCommand } from '../conquest/types.js';
-import { allowedOrigins, assertAllowedOrigin, readJsonBody, RequestError } from '../http.js';
+import { allowedOrigins, assertAllowedOrigin, json, readJsonBody, RequestError } from '../http.js';
 import { enforceUserRateLimit } from '../rateLimit.js';
 
 export const CONQUEST_ROOMS_PATH = '/api/conquest/rooms';
@@ -102,6 +103,11 @@ async function memberCommand(
 function routeOperation(method: string, action: string | undefined): RoomOperation | 'ws' | null {
   if (method === 'GET') return action === undefined ? 'get' : action === 'ws' ? 'ws' : null;
   return method === 'POST' && action ? (OPERATIONS[action] ?? null) : null;
+}
+
+/** GET /api/conquest/rooms: the public rooms waiting for players, for anyone, like the rankings. */
+export async function publicConquestRooms({ env }: RouteContext): Promise<Response> {
+  return json(await listPublicRooms(env.DB, Date.now()));
 }
 
 /**

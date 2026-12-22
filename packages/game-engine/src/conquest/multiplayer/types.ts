@@ -190,7 +190,7 @@ export interface ConquestMatch {
   electionsFrom?: number;
   /** Each seat draws an event card at the end of every round. */
   events?: boolean;
-  /** Historical scenario the shared world started from; every seat still starts as a civilian. */
+  /** Historical scenario the shared world started from. */
   scenarioId?: ScenarioId;
 }
 
@@ -212,6 +212,8 @@ export interface ConquestMatchOptions {
   warMode?: boolean;
   events?: boolean;
   scenarioId?: ScenarioId;
+  /** Seat that plays the scenario's sitting president; without one everybody starts as a civilian. */
+  president?: string;
 }
 
 /** Actions a seat submits for one round, at most MATCH_ACTIONS_PER_ROUND. */
@@ -267,6 +269,10 @@ export interface ConquestRoomView {
   warMode: boolean;
   events: boolean;
   scenarioId: ScenarioId | null;
+  /** Seat that starts as the scenario's sitting president, if the host gave the role to anyone. */
+  president: string | null;
+  /** Anyone can find the room in the public list while it waits for players. */
+  isPublic: boolean;
   host: string;
   you: string;
   members: ConquestRoomMember[];
@@ -284,6 +290,20 @@ export interface ConquestRoomView {
   nations: Record<string, ConquestPresidencySummary>;
   deadline: number | null;
   now: number;
+}
+
+/** A public room waiting for players, as anyone sees it in the list. */
+export interface ConquestPublicRoom {
+  code: string;
+  /** The host's display name, or null when it does not meet the rules for public names. */
+  host: string | null;
+  scenarioId: ScenarioId | null;
+  warMode: boolean;
+  /** People in the room; bots give up their seat to whoever joins. */
+  players: number;
+  maxPlayers: number;
+  /** Seconds since the room opened. */
+  openedAgo: number;
 }
 
 export type ConquestRoomMessage = { type: 'room'; room: ConquestRoomView } | { type: 'error'; error: string };

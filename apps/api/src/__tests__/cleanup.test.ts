@@ -113,6 +113,20 @@ describe('cleanupStaleRows', () => {
     expect(await ids('select id from run_tickets')).toEqual(['fresh']);
   });
 
+  it('removes public rooms past their expiry', async () => {
+    await db
+      .prepare(
+        `insert into conquest_public_rooms (code, war_mode, players, max_players, opened_at, expires_at)
+         values ('OLD', 0, 1, 4, 0, ?1), ('OPEN', 0, 1, 4, 0, ?2)`,
+      )
+      .bind(NOW - 1, NOW + 1)
+      .run();
+
+    await cleanupStaleRows(db, NOW);
+
+    expect(await ids('select code as id from conquest_public_rooms')).toEqual(['OPEN']);
+  });
+
   it('removes expired sessions of registered users', async () => {
     await addUser('member', false);
     await addSession('member', NOW - HOUR_MS);

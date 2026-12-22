@@ -20,7 +20,7 @@ import {
   getClassicSave,
   putClassicSave,
 } from './routes/classicSaves.js';
-import { conquestRooms, isConquestRoomPath } from './routes/conquestRooms.js';
+import { conquestRooms, isConquestRoomPath, publicConquestRooms } from './routes/conquestRooms.js';
 import {
   CONQUEST_RUN_MAX_BYTES,
   conquestLeaderboard,
@@ -103,6 +103,7 @@ const ROUTES: Record<string, Route> = {
     ipLimited: true,
   },
   'GET /api/conquest/leaderboard': { handler: conquestLeaderboard, ipLimited: true },
+  'GET /api/conquest/rooms': { handler: publicConquestRooms, ipLimited: true },
   'GET /api/health': { handler: health },
 };
 

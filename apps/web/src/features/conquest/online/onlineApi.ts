@@ -1,6 +1,7 @@
 import type {
   ConquestBallot,
   ConquestMatchAction,
+  ConquestPublicRoom,
   ConquestRoomView,
   ConquestTrade,
   EventChoice,
@@ -66,6 +67,10 @@ export function getRoom(code: string): Promise<ConquestRoomView> {
   return apiGet<ConquestRoomView>(`${ROOMS}/${code}`, { cache: 'no-store' });
 }
 
+export function getPublicRooms(): Promise<ConquestPublicRoom[]> {
+  return apiGet<ConquestPublicRoom[]>(ROOMS, { cache: 'no-store' });
+}
+
 export type RoomOperation =
   | { op: 'leave' }
   | { op: 'start' }
@@ -80,6 +85,8 @@ export type RoomOperation =
         warMode?: boolean;
         events?: boolean;
         scenarioId?: ScenarioId | null;
+        president?: string | null;
+        isPublic?: boolean;
         bots?: number;
       };
     }

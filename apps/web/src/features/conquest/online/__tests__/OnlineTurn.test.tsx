@@ -1,5 +1,4 @@
-import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
-import { MemoryRouter } from 'react-router';
+import { act, cleanup, fireEvent, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createConquestMatch, redactMatchFor, resolveConquestRound } from '@republica/game-engine';
 import type {
@@ -9,8 +8,8 @@ import type {
   ConquestSeat,
 } from '@republica/game-engine';
 import { initI18n } from '../../../../lib/i18n.js';
-import OnlineScreen from '../OnlineScreen.js';
 import { ONLINE_ROOM_KEY, useOnlineStore } from '../onlineStore.js';
+import { mountOnline, stubFetch } from './onlineHarness.js';
 import { CODE, FakeSocket, latestSocket, lobbyView, playingView, warView } from './roomFixtures.js';
 
 vi.mock('../../../../lib/runTicket.js', () => ({ ensureSession: vi.fn(async () => true) }));
@@ -47,11 +46,7 @@ async function play(match: ConquestMatch, overrides: Partial<ConquestRoomView> =
   const room = playingView({ match: redactMatchFor(match, 's1'), ...overrides });
   localStorage.setItem(ONLINE_ROOM_KEY, room.code);
   fetchMock.mockResolvedValueOnce(new Response(JSON.stringify(room)));
-  render(
-    <MemoryRouter initialEntries={['/conquista/online']}>
-      <OnlineScreen />
-    </MemoryRouter>,
-  );
+  mountOnline();
   await act(async () => {});
   act(() => latestSocket().open());
   return latestSocket();
@@ -67,7 +62,7 @@ beforeEach(async () => {
   await initI18n();
   FakeSocket.instances = [];
   fetchMock.mockReset();
-  vi.stubGlobal('fetch', fetchMock);
+  stubFetch(fetchMock);
   vi.stubGlobal('WebSocket', FakeSocket);
   useOnlineStore.getState().exit();
 });
@@ -82,11 +77,7 @@ describe('online trades', () => {
     const [ana, beto] = lobbyView().members;
     const room = lobbyView({ members: [ana!, { ...beto!, trade: 'journalist' }] });
     act(() => useOnlineStore.setState({ room, connection: 'open', error: null, busy: false }));
-    render(
-      <MemoryRouter>
-        <OnlineScreen />
-      </MemoryRouter>,
-    );
+    mountOnline();
     expect(within(screen.getByRole('list')).getByText(/UCR · Mendoza · Periodista/)).toBeInTheDocument();
     fetchMock.mockResolvedValueOnce(new Response(JSON.stringify(room)));
     await act(async () =>
