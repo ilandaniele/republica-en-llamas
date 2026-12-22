@@ -1,4 +1,5 @@
-import { expect, test } from '@playwright/test';
+import { expect } from '@playwright/test';
+import { test } from './support/test.js';
 
 test('moves between home, leaderboard and login with in-app and browser back', async ({ page }) => {
   await page.goto('/');

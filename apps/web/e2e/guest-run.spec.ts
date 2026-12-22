@@ -1,4 +1,5 @@
-import { expect, test } from '@playwright/test';
+import { expect } from '@playwright/test';
+import { test } from './support/test.js';
 import { fillRegisterForm, newAccount } from './support/accounts.js';
 import { playUntilGameOver, startGuestRun } from './support/game.js';
 

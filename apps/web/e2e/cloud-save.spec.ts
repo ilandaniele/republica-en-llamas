@@ -1,4 +1,5 @@
-import { expect, test, type Browser, type Page } from '@playwright/test';
+import { expect, type Browser, type Page } from '@playwright/test';
+import { test } from './support/test.js';
 import { fillRegisterForm, logIn, newAccount, type TestAccount } from './support/accounts.js';
 import { choosePresident, decisionsPlayed, playTurns, startGuestRun } from './support/game.js';
 

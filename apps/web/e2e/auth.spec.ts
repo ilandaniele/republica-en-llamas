@@ -1,4 +1,5 @@
-import { expect, test } from '@playwright/test';
+import { expect } from '@playwright/test';
+import { test } from './support/test.js';
 import { fillRegisterForm, logIn, newAccount } from './support/accounts.js';
 
 test('registers, logs out, logs back in and renames the profile', async ({ page }) => {

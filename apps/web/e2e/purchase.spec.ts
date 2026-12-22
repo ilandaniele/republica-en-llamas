@@ -1,4 +1,5 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, type Page } from '@playwright/test';
+import { test } from './support/test.js';
 import { fillRegisterForm, newAccount } from './support/accounts.js';
 import { newOrder, sendStoreEvent } from './support/store.js';
 
