@@ -70,11 +70,11 @@ export function strikeRisk(state: ConquestState): number {
   return clamp((strikeTurns(state) + 1) * STRIKE_RISK_PER_TURN - relief, 0, 0.9);
 }
 
-/** What the employers sign today: more for every turn the strike held. */
 /** Anger the strike has put on the streets: it goes home when the strike ends, won or lost. */
 const strikeUnrest = (state: ConquestState): number =>
   STRIKE_CALL.unrest + STRIKE_TURN.unrest * strikeTurns(state);
 
+/** What the employers sign today: more for every turn the strike held. */
 function settlement(state: ConquestState): ConquestEventChoice {
   const held = Math.min(LONGEST_STRIKE, strikeTurns(state));
   return {
