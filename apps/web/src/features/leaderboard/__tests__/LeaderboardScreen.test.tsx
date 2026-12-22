@@ -82,7 +82,7 @@ describe('LeaderboardScreen', () => {
     expect(screen.getByText('Cargando tabla...')).toBeInTheDocument();
     expect(await screen.findByRole('alert')).toHaveTextContent('No se pudo cargar la tabla');
     apiGet.mockResolvedValue([]);
-    fireEvent.click(screen.getByRole('button', { name: 'Reintentar' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Probar otra vez' }));
     expect(await screen.findByText(/Todavía no hay partidas online/)).toBeInTheDocument();
   });
 });
