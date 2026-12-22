@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, render, screen } from '@testing-library/react';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { QueryClient, QueryClientProvider, useQuery } from '@tanstack/react-query';
 
 interface SessionResult {
   data: { user: { id: string; email: string; name: string; isAnonymous?: boolean } } | null;
@@ -29,6 +29,16 @@ const { useAuth } = await import('../../hooks/useAuth.js');
 function UserId() {
   const { user, loading } = useAuth();
   return <span>{loading ? 'loading' : (user?.id ?? 'signed out')}</span>;
+}
+
+function Entitlements() {
+  const { user } = useAuth();
+  const { data } = useQuery({
+    queryKey: ['entitlements', user?.id],
+    queryFn: () => Promise.resolve(['full_access']),
+    enabled: !!user,
+  });
+  return <span>{data?.join() ?? 'locked'}</span>;
 }
 
 function tree(client: QueryClient) {
@@ -75,6 +85,36 @@ describe('AuthProvider', () => {
     for (const root of ['entitlements', 'profile-username', 'recent-runs', 'run-history'])
       expect(client.getQueryData([root, 'u1'])).toBeUndefined();
     expect(client.getQueryData(['leaderboard', 'u1'])).toEqual(['private']);
+    client.clear();
+  });
+
+  it('delivers what the first screen asked for when the session arrives', async () => {
+    const client = new QueryClient();
+    const screenTree = () => (
+      <QueryClientProvider client={client}>
+        <AuthProvider>
+          <Entitlements />
+        </AuthProvider>
+      </QueryClientProvider>
+    );
+    useSession.mockReturnValue({ data: null, isPending: true });
+    const view = render(screenTree());
+    useSession.mockReturnValue(signedIn);
+    view.rerender(screenTree());
+    expect(await screen.findByText('full_access')).toBeTruthy();
+    client.clear();
+  });
+
+  it('removes the private data of the previous account when another one signs in', () => {
+    const client = new QueryClient();
+    const view = render(tree(client));
+    client.setQueryData(['entitlements', 'u1'], ['full_access']);
+    useSession.mockReturnValue({
+      data: { user: { id: 'u2', email: 'u2@example.test', name: 'u2', isAnonymous: false } },
+      isPending: false,
+    });
+    view.rerender(tree(client));
+    expect(client.getQueryData(['entitlements', 'u1'])).toBeUndefined();
     client.clear();
   });
 

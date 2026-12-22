@@ -43,6 +43,8 @@ const server = spawn(
     `BETTER_AUTH_SECRET:${randomBytes(36).toString('base64url')}`,
     '--var',
     `WEB_URL:http://localhost:${PORT}`,
+    '--var',
+    `IMPULTIENDA_WEBHOOK_SECRET:${process.env['E2E_STORE_SECRET'] ?? randomBytes(24).toString('hex')}`,
   ],
   { cwd: API_DIR, stdio: 'inherit', shell: true },
 );

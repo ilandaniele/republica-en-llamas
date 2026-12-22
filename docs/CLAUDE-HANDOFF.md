@@ -2,6 +2,11 @@
 
 Leer primero `CLAUDE.md`, después este archivo y `security_best_practices_report.md`.
 
+## 2026-12-22 — Compra probada de punta a punta y datos de la cuenta que no llegaban
+
+- **Falla corregida:** al abrir una pantalla con la sesión iniciada, `AuthProvider` borraba las consultas privadas que esa pantalla acababa de pedir. El perfil quedaba en «Cargando historial...» y quien había comprado Acceso Total veía los escenarios bloqueados. Ahora solo borra los datos de otra cuenta.
+- `e2e/purchase.spec.ts`: evento de pago firmado como el de Impultienda, página de canje, código en el perfil, escenarios desbloqueados, reembolso y vuelta a bloquear. Usa un secreto al azar por corrida (`E2E_STORE_SECRET`). No cubre el cobro en MercadoPago ni la entrega del aviso desde la tienda real.
+
 ## 2026-12-22 — Mapa 3D: modelos nuevos, ciudades con suelo y nada flotando
 
 - Modelos: `art/blender/map_models.py` + `mapkit/` (42 GLB, ~2,0 MB; antes 31, 2,1 MB). Cada GLB trae `extras.core` = índices de la versión liviana (`lightGeometry` en `models.ts`). `keep` pasó a `statehouse`; `infantry` se borró. Generar: `blender -b --factory-startup --python art/blender/map_models.py -- <salida> [modelo ...]`; lámina: `model_sheet.py`.
