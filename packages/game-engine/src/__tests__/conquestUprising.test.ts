@@ -91,13 +91,14 @@ describe('conquest training at peace', () => {
     expect(conquestActionError(short, train('army'))).toBe('needs_funds');
   });
 
-  it('is a worse plan than the career when done every turn', () => {
+  it('is a worse plan than the career when done every turn', { timeout: 60_000 }, () => {
     const drill = (state: ConquestState) => {
       const order: ConquestAction = { type: 'train_troops', province: state.player.home };
       return state.actionPoints === 2 && !conquestActionError(state, order) ? order : nextAction(state);
     };
     const mean = (plan: typeof nextAction) =>
-      Array.from({ length: 40 }, (_, seed) => playGame(seed + 1, plan).score).reduce((a, b) => a + b, 0) / 40;
+      Array.from({ length: 200 }, (_, seed) => playGame(seed + 1, plan).score).reduce((a, b) => a + b, 0) /
+      200;
     expect(mean(drill)).toBeLessThan(mean(nextAction));
   });
 });

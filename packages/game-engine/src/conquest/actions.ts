@@ -7,6 +7,9 @@ import { resolveConquestEvent } from './events.js';
 import { realIncome } from './economy.js';
 import { applyNationalAction } from './national.js';
 import { applyInvest, applySpyOn, applyWork } from './paths.js';
+import { allianceCost, signPact } from './politics/pacts.js';
+import { openOwnParty } from './politics/party.js';
+import { castVote } from './politics/vote.js';
 import { resolvePresidentialDecision } from './presidency.js';
 import { conquestActionError } from './rules.js';
 import { rollBetween, shiftSupport, stepRng, withProvince } from './support.js';
@@ -59,7 +62,9 @@ export function applyCareerAction(state: ConquestState, action: ConquestAction):
         { ...state, playerParty: { name: action.name.trim(), color: action.color } },
         { party: 'player', funds: player.funds - COSTS.foundParty, renown: gainRenown(state, 2) },
       );
-      return withProvince(founded, player.home, (p) => ({ support: shiftSupport(p.support, 'player', 6) }));
+      return withProvince(openOwnParty(founded), player.home, (p) => ({
+        support: shiftSupport(p.support, 'player', 6),
+      }));
     }
     case 'militate':
       return updatePlayer(boostSupport(state, action.province, 2, 4), { renown: gainRenown(state, 2) });
@@ -76,9 +81,9 @@ export function applyCareerAction(state: ConquestState, action: ConquestAction):
       });
     }
     case 'alliance':
-      return updatePlayer(state, {
+      return updatePlayer(signPact(state, action.party, action.terms), {
         allies: [...player.allies, action.party],
-        funds: player.funds - COSTS.alliance,
+        funds: player.funds - allianceCost(state, action.terms),
       });
     case 'run_for_office':
       return updatePlayer(state, { candidacy: nextOffice(player.office) });
@@ -134,6 +139,7 @@ export function applyConquestAction(state: ConquestState, action: ConquestAction
   if (conquestActionError(state, action)) return state;
   if (action.type === 'resolve_event') return resolveConquestEvent(state, action.choice);
   if (action.type === 'presidential_decision') return resolvePresidentialDecision(state, action.decision);
+  if (action.type === 'cast_vote') return castVote(state, action.ballot);
   const next = applyWarAction(state, action);
   return settleResistance({ ...next, actionPoints: next.actionPoints - 1 });
 }

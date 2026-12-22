@@ -2,12 +2,17 @@ import { useTranslation } from 'react-i18next';
 import type { ConquestLogEntry, ConquestState } from '@republica/game-engine';
 import { cardPlaces, officeName, provinceName } from './labels.js';
 import type { Translate } from './labels.js';
+import { isPoliticsEntry, politicsLogText } from './politics/politicsLog.js';
 
 const VISIBLE_ENTRIES = 6;
 
 const outcome = ({ won }: { won: boolean }) => (won ? 'Won' : 'Lost');
 
 type LocalEntry = Extract<ConquestLogEntry, { kind: 'protest' | 'cells_exposed' | 'rising' }>;
+
+const LOCAL_KINDS: ReadonlySet<string> = new Set<LocalEntry['kind']>(['protest', 'cells_exposed', 'rising']);
+
+const isLocalEntry = (entry: ConquestLogEntry): entry is LocalEntry => LOCAL_KINDS.has(entry.kind);
 
 /** Text key of what happened in one province's streets. */
 function localNews(entry: LocalEntry): string {
@@ -16,16 +21,28 @@ function localNews(entry: LocalEntry): string {
   return entry.kind;
 }
 
-function describe(t: Translate, entry: ConquestLogEntry): string {
+type ElectionEntry = Extract<ConquestLogEntry, { kind: 'election' | 'reelection' }>;
+
+function electionText(t: Translate, entry: ElectionEntry): string {
+  return t(`conquest.log.${entry.kind}${outcome(entry)}`, {
+    turn: entry.turn,
+    office: officeName(t, entry.office),
+    share: Math.round(entry.share),
+    rival: Math.round(entry.rival),
+  });
+}
+
+function describe(t: Translate, entry: ConquestLogEntry, game: ConquestState): string {
+  if (isPoliticsEntry(entry)) return politicsLogText(t, entry, game);
+  if (isLocalEntry(entry))
+    return t(`conquest.log.${localNews(entry)}`, {
+      turn: entry.turn,
+      province: provinceName(entry.province),
+    });
   switch (entry.kind) {
     case 'election':
     case 'reelection':
-      return t(`conquest.log.${entry.kind}${outcome(entry)}`, {
-        turn: entry.turn,
-        office: officeName(t, entry.office),
-        share: Math.round(entry.share),
-        rival: Math.round(entry.rival),
-      });
+      return electionText(t, entry);
     case 'battle':
       return t(`conquest.log.battle${outcome(entry)}`, {
         turn: entry.turn,
@@ -55,13 +72,6 @@ function describe(t: Translate, entry: ConquestLogEntry): string {
       return t(`conquest.log.capital.${entry.move}`, { turn: entry.turn });
     case 'crisis':
       return t(`conquest.log.crisis.${entry.stage}`, { turn: entry.turn });
-    case 'protest':
-    case 'cells_exposed':
-    case 'rising':
-      return t(`conquest.log.${localNews(entry)}`, {
-        turn: entry.turn,
-        province: provinceName(entry.province),
-      });
     default:
       return t(`conquest.log.${entry.kind}`, { turn: entry.turn });
   }
@@ -80,7 +90,7 @@ export function ConquestLog({ game }: { game: ConquestState }) {
         <ol aria-live="polite">
           {entries.map((entry, index) => (
             <li key={game.log.length - index} data-kind={entry.kind}>
-              {describe(t, entry)}
+              {describe(t, entry, game)}
             </li>
           ))}
         </ol>

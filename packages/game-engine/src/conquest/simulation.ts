@@ -4,6 +4,8 @@ import type { EventCard, ScenarioId } from '../types.js';
 import { applyConquestAction } from './actions.js';
 import { AI_PARTIES, COSTS, CONQUEST_PROVINCE_IDS, OFFICE_LADDER } from './constants.js';
 import { canChooseEventOption, getConquestCard } from './events.js';
+import { presidentialContenders } from './politics/race.js';
+import { mustVote } from './politics/vote.js';
 import { presidentialCard, presidentialDecisionError } from './presidency.js';
 import { conquestActionError, reachableProvinces } from './rules.js';
 import { createConquestGame } from './setup.js';
@@ -121,6 +123,14 @@ function spendActions(state: ConquestState, plan: ActionPlanner): ConquestState 
   return next;
 }
 
+/** Goes to the polls for its own side, or for the favourite when its party has no candidate. */
+function goVote(state: ConquestState): ConquestState {
+  if (!mustVote(state)) return state;
+  const contenders = presidentialContenders(state);
+  const own = contenders.find(({ party }) => party === state.player.party) ?? contenders[0];
+  return applyConquestAction(state, { type: 'cast_vote', ballot: own?.party ?? 'blank' });
+}
+
 /** Plays one turn for the bot and closes it. */
 export function playBotTurn(
   state: ConquestState,
@@ -128,7 +138,7 @@ export function playBotTurn(
   plan: ActionPlanner = nextAction,
 ): ConquestState {
   const answered = answerCards(state, policy);
-  return endConquestTurn(policy === 'sensible' ? spendActions(answered, plan) : answered);
+  return endConquestTurn(policy === 'sensible' ? goVote(spendActions(answered, plan)) : answered);
 }
 
 function scenarioStart(seed: number, scenarioId: ScenarioId, startAs: ConquestStart): ConquestState {

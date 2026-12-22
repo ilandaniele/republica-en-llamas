@@ -14,6 +14,10 @@ import { nextOffice } from './elections.js';
 import { canChooseEventOption } from './events.js';
 import { nationalError } from './national.js';
 import { workCost } from './paths.js';
+import { politicsError } from './politics/actions.js';
+import { ALLIANCE_TERMS, DEFAULT_TERMS, allianceCost } from './politics/pacts.js';
+import type { PoliticsActionError } from './politics/types.js';
+import { voteError } from './politics/vote.js';
 import { presidentialDecisionError } from './presidency.js';
 import { trainingCost } from './training.js';
 import { cellsError, cellsReady } from './uprising.js';
@@ -68,7 +72,8 @@ export type ConquestActionError =
   | 'no_units'
   | 'war_duty'
   | 'cells_ready'
-  | 'cells_needed';
+  | 'cells_needed'
+  | PoliticsActionError;
 
 export const MAX_PARTY_NAME = 24;
 
@@ -88,8 +93,19 @@ function joinError(state: ConquestState, party: AiPartyId): ConquestActionError 
   return AI_PARTIES.includes(party) && !state.customParties?.[party] ? null : 'bad_party';
 }
 
-function partyError(state: ConquestState, action: ConquestAction): ConquestActionError | null {
+function allianceError(
+  state: ConquestState,
+  { party: ally, terms = DEFAULT_TERMS }: Extract<ConquestAction, { type: 'alliance' }>,
+): ConquestActionError | null {
   const { party, allies } = state.player;
+  if (!party) return 'needs_party';
+  if (!AI_PARTIES.includes(ally) || ally === party || allies.includes(ally)) return 'bad_party';
+  if (allies.length >= MAX_ALLIES || !Object.hasOwn(ALLIANCE_TERMS, terms)) return 'bad_party';
+  return needFunds(state, allianceCost(state, terms));
+}
+
+function partyError(state: ConquestState, action: ConquestAction): ConquestActionError | null {
+  const { party } = state.player;
   switch (action.type) {
     case 'join_party':
       return party ? 'has_party' : joinError(state, action.party);
@@ -101,11 +117,7 @@ function partyError(state: ConquestState, action: ConquestAction): ConquestActio
       return needFunds(state, COSTS.foundParty);
     }
     case 'alliance':
-      if (!party) return 'needs_party';
-      if (!AI_PARTIES.includes(action.party) || action.party === party || allies.includes(action.party))
-        return 'bad_party';
-      if (allies.length >= MAX_ALLIES) return 'bad_party';
-      return needFunds(state, COSTS.alliance);
+      return allianceError(state, action);
     default:
       return null;
   }
@@ -234,6 +246,7 @@ export function conquestActionError(
   if (action.type === 'resolve_event') return canChooseEventOption(state, action.choice) ? null : 'no_event';
   if (action.type === 'presidential_decision') return presidentialDecisionError(state, action.decision);
   if (state.pendingEvent) return 'event_pending';
+  if (action.type === 'cast_vote') return voteError(state, action.ballot);
   if (state.actionPoints <= 0) return 'no_action_points';
   if (action.type === 'hire_security') return needFunds(state, COSTS.security);
   if (action.type === 'fundraise') return null;
@@ -242,6 +255,7 @@ export function conquestActionError(
     campaignError(state, action) ??
     pathError(state, action) ??
     nationalError(state, action) ??
+    politicsError(state, action) ??
     warError(state, action)
   );
 }

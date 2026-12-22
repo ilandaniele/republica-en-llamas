@@ -20,6 +20,7 @@ import type {
 import { browserStorage } from '../../lib/browserStorage.js';
 import { trackGameStarted } from '../../lib/analytics.js';
 import { markLocalChange } from './cloud/syncMark.js';
+import { clearEmblem } from './politics/emblem/emblemStore.js';
 
 const SIDE_PANEL_QUERY = '(min-width: 1024px)';
 
@@ -103,6 +104,7 @@ export const useConquestStore = create<ConquestStore>((set, get) => {
       const game = createConquestGame(seed, options);
       const record = { ticketId: ticket?.id ?? null, setup: conquestSetupRecord(options), moves: [] };
       update({ game, record });
+      clearEmblem();
       set({ selected: isSidePanelLayout() ? game.player.home : null });
     },
     act: play,
@@ -128,10 +130,12 @@ export const useConquestStore = create<ConquestStore>((set, get) => {
     },
     cancelOrder: () => set({ order: null }),
     abandon: () => {
+      clearEmblem();
       update(null);
       set({ selected: null });
     },
     load: (save) => {
+      if (save.game.seed !== get().game?.seed) clearEmblem();
       persist(save);
       set({ ...save, selected: null, order: null });
     },
