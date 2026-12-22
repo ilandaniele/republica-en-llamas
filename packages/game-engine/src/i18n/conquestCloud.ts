@@ -20,11 +20,11 @@ export const CONQUEST_CLOUD_ES: Record<string, string> = {
 
   'conquest.rank.out': 'Fuera del ranking',
   'conquest.rank.outdated':
-    'Esta partida empez� con reglas anteriores del juego. Pod�s seguir jug�ndola, pero no entra al ranking.',
+    'Esta partida empezó con reglas anteriores del juego. Podés seguir jugándola, pero no entra al ranking.',
   'conquest.rank.startRanked': 'Empezar una para el ranking',
   'conquest.rank.startNew': 'Empezar una nueva',
   'conquest.rank.startConfirm':
-    'Hay una sola partida guardada: si empez�s otra, esta (turno {{turn}}, {{score}} puntos) se borra, tambi�n de tu cuenta.',
+    'Hay una sola partida guardada: si empezás otra, esta (turno {{turn}}, {{score}} puntos) se borra, también de tu cuenta.',
   'conquest.rank.startConfirmed': 'Borrarla y empezar otra',
   'conquest.rank.submit': 'Mandar al ranking',
   'conquest.rank.submitting': 'Validando la partida…',

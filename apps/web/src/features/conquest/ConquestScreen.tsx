@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { presidentialCard } from '@republica/game-engine';
+import { economicVote, presidentialCard } from '@republica/game-engine';
 import { AbandonButton } from './AbandonButton.js';
 import { ActionBar } from './ActionBar.js';
 import { ConquestEnd } from './ConquestEnd.js';
@@ -47,7 +47,13 @@ function ConquestGame() {
       <ConquestHud game={game} />
       <CrisisBanner game={game} />
       <EconomyStrip game={game} />
-      {game.presidency && <PresidencyStrip game={game.presidency.game} showInflation={false} />}
+      {game.presidency && (
+        <PresidencyStrip
+          game={game.presidency.game}
+          showInflation={false}
+          wallet={Math.round(economicVote(game, game.player.party!))}
+        />
+      )}
       <div className="conquest-layout">
         <div className="conquest-map-column">
           <ConquestMapView game={game} selected={selected} onSelect={select} orders={orders} />

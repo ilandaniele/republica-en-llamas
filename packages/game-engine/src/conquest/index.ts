@@ -19,6 +19,7 @@ export {
   ECONOMIC_MEASURE_IDS,
   LIFT_CONTROLS,
   CONTROLS_UPKEEP,
+  MAX_SPENDING_DEFICIT,
   MEASURE_BILL_TURNS,
   measureCooldown,
 } from './measures.js';

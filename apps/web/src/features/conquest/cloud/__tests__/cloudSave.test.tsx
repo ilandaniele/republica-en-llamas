@@ -285,7 +285,7 @@ describe('ranked conquest games', () => {
     localStorage.setItem(CONQUEST_SAVE_KEY, JSON.stringify(stored));
     act(() => useConquestStore.setState(loadConquestSave()!));
     mount();
-    expect(screen.getByText(/empez� con reglas anteriores/)).toBeInTheDocument();
+    expect(screen.getByText(/empezó con reglas anteriores/)).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Empezar una para el ranking' }));
     expect(screen.getByText(/esta \(turno 1, 0 puntos\) se borra/)).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Cancelar' }));
@@ -315,7 +315,7 @@ describe('ranked conquest games', () => {
     act(() => useConquestStore.setState({ record: { ...record!, ticketId: null } }));
     expect(screen.getByText(/queda fuera del ranking/)).toBeInTheDocument();
     act(() => useConquestStore.setState({ record: null }));
-    expect(screen.getByText(/empez� con reglas anteriores/)).toBeInTheDocument();
+    expect(screen.getByText(/empezó con reglas anteriores/)).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Mandar al ranking' })).not.toBeInTheDocument();
   });
 });

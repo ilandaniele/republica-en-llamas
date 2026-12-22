@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { PRESIDENCY_GOOD_APPROVAL, presidencyFeedback } from '@republica/game-engine';
+import { MAX_SPENDING_DEFICIT, PRESIDENCY_GOOD_APPROVAL, presidencyFeedback } from '@republica/game-engine';
 import type { GameState } from '@republica/game-engine';
 
 interface Indicator {
@@ -18,6 +18,11 @@ function indicators(game: GameState): Indicator[] {
     { key: 'inflation', value: `${round(economic.inflation)}%`, alert: economic.inflation > 60 },
     { key: 'stability', value: `${round(political.socialStability)}`, alert: political.socialStability < 30 },
     { key: 'markets', value: `${round(economic.marketConfidence)}`, alert: economic.marketConfidence < 25 },
+    {
+      key: 'deficit',
+      value: `${round(economic.publicDeficit)}`,
+      alert: economic.publicDeficit >= MAX_SPENDING_DEFICIT,
+    },
     { key: 'reserves', value: `${round(economic.foreignReserves)}`, alert: economic.foreignReserves < 15 },
     {
       key: 'congress',
@@ -28,17 +33,20 @@ function indicators(game: GameState): Indicator[] {
 }
 
 const signed = (value: number) => (value > 0 ? `+${value}` : `${value}`);
+const toneOf = (value: number) => (value < 0 ? 'bad' : value > 0 ? 'good' : undefined);
 
 /**
  * The classic national variables, compact, while the player governs the country. The solo game already
- * shows inflation in its economy strip.
+ * shows inflation in its economy strip, and passes the votes the economy is worth.
  */
 export function PresidencyStrip({
   game,
   showInflation = true,
+  wallet,
 }: {
   game: GameState;
   showInflation?: boolean;
+  wallet?: number;
 }) {
   const { t } = useTranslation();
   const { supportDelta, bonus } = presidencyFeedback(game);
@@ -57,9 +65,17 @@ export function PresidencyStrip({
         ))}
       </dl>
       <p className="conquest-presidency-feedback">
-        <span data-tone={supportDelta < 0 ? 'bad' : supportDelta > 0 ? 'good' : undefined}>
+        <span data-tone={toneOf(supportDelta)}>
           {t('conquest.presidency.support', { value: signed(supportDelta) })}
         </span>
+        {wallet !== undefined && (
+          <>
+            {' · '}
+            <span data-tone={toneOf(wallet)}>
+              {t('conquest.presidency.wallet', { value: signed(wallet) })}
+            </span>
+          </>
+        )}
         {' · '}
         {bonus > 0
           ? t('conquest.presidency.bonus', { bonus })

@@ -79,7 +79,14 @@ export type CapitalMove = 'inject' | 'withdraw';
 export type NeighbourCountry = 'chile' | 'bolivia' | 'paraguay' | 'brasil';
 
 export type EconomicMeasure =
-  'raise_rates' | 'lower_rates' | 'print_money' | 'currency_controls' | 'subsidies' | 'public_works';
+  | 'raise_rates'
+  | 'lower_rates'
+  | 'raise_taxes'
+  | 'lower_taxes'
+  | 'print_money'
+  | 'currency_controls'
+  | 'subsidies'
+  | 'public_works';
 
 export interface EconomyIndicators {
   /** Yearly inflation in %, on the classic scale (-20 to 200). */

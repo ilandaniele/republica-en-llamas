@@ -1,4 +1,5 @@
 export { MAX_MOMENTUM, withPoliticsDefaults } from './state.js';
+export { economicVote } from './mood.js';
 export { presidentialAllies, voteWeight } from './backing.js';
 export { electionPoll, presidentialContenders, runsForPresident } from './race.js';
 export type { Contender, ElectionPoll } from './race.js';
