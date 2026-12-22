@@ -6,6 +6,7 @@ interface SessionResult {
   data: { user: { id: string; email: string; name: string; isAnonymous?: boolean } } | null;
   isPending: boolean;
   error?: Error | null;
+  refetch?: () => Promise<void>;
 }
 
 const signedIn: SessionResult = {
@@ -64,6 +65,20 @@ describe('AuthProvider', () => {
     render(tree(new QueryClient()));
     expect(screen.getAllByText('u1')).toHaveLength(3);
     expect(useSession).toHaveBeenCalledTimes(1);
+  });
+
+  it('checks the session again after a failed check', () => {
+    vi.useFakeTimers();
+    const refetch = vi.fn(() => Promise.resolve());
+    useSession.mockReturnValue({ data: null, isPending: false, error: new Error('429'), refetch });
+    const view = render(tree(new QueryClient()));
+    expect(refetch).not.toHaveBeenCalled();
+    vi.advanceTimersByTime(11_000);
+    expect(refetch).toHaveBeenCalledTimes(1);
+    view.unmount();
+    vi.advanceTimersByTime(60_000);
+    expect(refetch).toHaveBeenCalledTimes(1);
+    vi.useRealTimers();
   });
 
   it('treats anonymous guest sessions as signed out', () => {
