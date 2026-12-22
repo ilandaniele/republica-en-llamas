@@ -14,6 +14,12 @@ import {
 import { enforceIpRateLimit } from './rateLimit.js';
 import { ROOM_LIMITS } from './conquest/limits.js';
 import { listAchievements } from './routes/achievements.js';
+import {
+  CLASSIC_SAVE_BODY_BYTES,
+  deleteClassicSave,
+  getClassicSave,
+  putClassicSave,
+} from './routes/classicSaves.js';
 import { conquestRooms, isConquestRoomPath } from './routes/conquestRooms.js';
 import {
   CONQUEST_RUN_MAX_BYTES,
@@ -72,6 +78,13 @@ const ROUTES: Record<string, Route> = {
   'GET /api/runs': { handler: listRuns, ipLimited: true },
   'GET /api/achievements': { handler: listAchievements, ipLimited: true },
   'GET /api/entitlements': { handler: getEntitlements, ipLimited: true },
+  'GET /api/classic/save': { handler: getClassicSave, ipLimited: true },
+  'PUT /api/classic/save': {
+    handler: putClassicSave,
+    maxBytes: CLASSIC_SAVE_BODY_BYTES,
+    ipLimited: true,
+  },
+  'DELETE /api/classic/save': { handler: deleteClassicSave, ipLimited: true },
   'GET /api/conquest/save': { handler: getConquestSave, ipLimited: true },
   'PUT /api/conquest/save': {
     handler: putConquestSave,

@@ -167,5 +167,7 @@ export {
   MAX_RUN_DECISIONS,
   MAX_RANKED_RUN_DECISIONS,
 } from './runValidation.js';
+export { parseClassicSave } from './classicSave.js';
+export type { ClassicSave } from './classicSave.js';
 export { canonicalPresident, isPresidentId, PRESIDENT_IDS, PRESIDENT_LABELS } from './presidents.js';
 export * from './conquest/index.js';

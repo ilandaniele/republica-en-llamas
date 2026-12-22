@@ -60,11 +60,10 @@ export async function signUp(email: string, password: string, username: string) 
 }
 
 export async function signOut() {
+  const { flushClassicCloud, leaveClassicCloud } = await import('../stores/classicCloud.js');
+  await flushClassicCloud();
   const result = await authClient.signOut();
-  const { useGameStore } = await import('../stores/gameStore.js');
-  const { resetGame, setUserId } = useGameStore.getState();
-  resetGame();
-  setUserId(null);
+  if (!result.error) leaveClassicCloud();
   return result;
 }
 

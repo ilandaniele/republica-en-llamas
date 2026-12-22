@@ -64,6 +64,11 @@ Limit: this is a code and local-test review. It does not prove remote D1 has mig
 - Residual: the seed is known to the player, who can search offline for a strong line of play, as in the classic mode. A replay takes 2 ms (p50) to 9 ms warm and about 23 ms cold in local node; Workers Free allows a nominal 10 ms per request, so watch `exceededCpu` on `/api/conquest/submit`.
 - Tests: `conquestCloud.test.ts`, `conquestCloud.integration.ts` (real D1), `conquestReplay.test.ts`.
 
+### 2026-12-22 — Classic cloud save (code review, local tests)
+
+- New table `classic_saves` (migration `0010_classic_cloud.sql`), one row per account, 32 KB cap, `on delete cascade`. `apps/api/src/cloudSave.ts` serves both saves with the same rules: session user id in every query, guests 403, 40 requests/min per user, payload rebuilt by the engine, 409 on a stale revision. The save is never read for scoring.
+- Signing out removes the classic run from the browser, and a run synced by another account is dropped when a different one signs in. Residual: the solo Conquest game still stays in the browser after signing out.
+
 ### Current status and open items
 
 - CSP enforced since 2026-11-11 (`apps/web/public/_headers`); confirmed on the deployed origin 2026-11-24 (`curl -I`). Session cookies are managed by Better Auth.

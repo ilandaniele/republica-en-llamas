@@ -10,6 +10,26 @@ Leer primero `CLAUDE.md`, después este archivo y `security_best_practices_repor
 - Tests: `map3dGround.test.ts` compara cada objeto con un rayo contra la malla dibujada; `map3dTowns.test.ts` revisa que cada GLB apoye en y = 0.
 - Los GLB no llevan versión en la URL: producción los sirve con `max-age=0, must-revalidate` y ETag.
 
+## 2026-12-22 — Clásico y carrera guardados en la cuenta
+
+- D1: migración `0010_classic_cloud.sql` (`classic_saves`, una fila por cuenta, 32 KB, cascade). Clásico y carrera comparten la partida en curso (`useGameStore`), por eso hay una sola fila. API `GET/PUT/DELETE /api/classic/save`; `apps/api/src/cloudSave.ts` arma los handlers de Conquista y del clásico.
+- El guardado es configuración + decisiones (`parseClassicSave` en el motor); el estado se rearma jugándolas de nuevo. El ranking no lo lee: `submit-run` no cambió.
+- Web: motor de sincronización común en `apps/web/src/lib/cloudSave/` (`createCloudSync`, `decideSync`, `syncMark`, `saveApi`). Conquista lo usa desde `features/conquest/cloud/`; el clásico desde `stores/classicCloud.ts`. Diálogo y estado en `components/classic-cloud/`. Para empezar una partida desde la UI usar `startRun` / `routeAfterSignIn` (`stores/startRun.ts`), que esperan la partida de la cuenta.
+- `signOut` guarda lo pendiente (espera 5 s como mucho), cierra la sesión y recién ahí limpia el navegador. El orden importa: limpiar con la sincronización conectada borra la copia de la cuenta.
+- Analítica: `purchase_completed` sale al canjear un código en el perfil, con `entitlement` y `platform: 'code'`.
+- Pendiente en Conquista (no se tocó): al cerrar sesión, su partida sigue en el navegador y la próxima cuenta puede adoptarla. La solución es pasar `discard` a su `createCloudSync` y limpiar en `signOut`.
+- Tests: `classicSave`, `classicCloud` (API, integración con D1 real y web), `RunConflictDialog`, `redeemAnalytics` y `e2e/cloud-save.spec.ts` (dos navegadores). Despliegue: la migración va antes que el Worker (CI ya lo hace).
+
+## 2026-12-22 — Conquista: cartas ilustradas desde el primer turno
+
+- Toda carta de evento de Conquista (civil o presidente, solitario u online) se ve como las clásicas: categoría, ilustración y respuestas de color. `features/conquest/cardScenes.ts` elige la escena; `cardScenes.test.ts` falla si se agrega una carta sin escena.
+- `IllustratedCard.tsx` es el armazón compartido con las leyes del presidente, que antes eran solo texto.
+## 2026-12-22 — Mapa: 3D de entrada y ciudades en 2D
+
+- `loadMapViewMode`: sin elección guardada arranca en 3D si hay WebGL 2 sin render por software y sin ahorro de datos; si no, 2D. La elección guardada manda.
+- 2D: `map/MapCities.tsx` + `map/cityLabels.ts` nombran capitales y ciudades (24 al inicio en teléfono, más al acercar; una capital le gana el lugar a una ciudad). Coordenadas de capitales en `map/capitals.ts`, compartidas con el 3D.
+- Probado en un emulador Android 16 con Chrome 133 (GPU del equipo, no mide la potencia de un teléfono real): solitario, pellizco, 3D y una partida online en producción con dos personas y dos bots; al irse una persona, un bot siguió con su lugar.
+
 ## 2026-12-22 — Borrar la cuenta desde el perfil
 
 - `DELETE /api/account` (`apps/api/src/routes/account.ts`): cuenta con contraseña → `proof` es la contraseña; cuenta de Google → `proof` es su email. Máximo 5 intentos por minuto. Borra la fila de `user`; el resto cae por `on delete cascade`. El test `deleteAccount.test.ts` falla si una tabla nueva con cascada no se agrega a la lista cubierta.
