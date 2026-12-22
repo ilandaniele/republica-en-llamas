@@ -114,7 +114,7 @@ describe('Conquest orders on the map', () => {
     const container = mount({ ...president(), actionPoints: 0 });
     fireEvent.click(badge(container, HOME));
     expect(container.querySelector('[data-target]')).toBeNull();
-    expect(within(orderBar()).getByRole('status')).toHaveAttribute('data-error', 'true');
+    expect(orderBar().querySelector('[data-error="true"]')).toHaveTextContent(/\S/);
   });
 
   it('shows at peace only the troops the player commands', () => {
