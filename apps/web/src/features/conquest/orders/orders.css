@@ -1,0 +1,182 @@
+/* Troop orders: type chips, the order bar over the map and the highlighted destinations. */
+.conquest-troops,
+.conquest-units {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.conquest-troops {
+  padding: 10px;
+  border: 1px solid #6b3a1a;
+}
+
+.conquest-troops > legend {
+  padding: 0 4px;
+  color: var(--cq-muted);
+  font-size: 0.8rem;
+}
+
+.conquest-units {
+  grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr));
+}
+
+.conquest-unit {
+  position: relative;
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border: 2px solid var(--cq-line);
+  background: var(--cq-raised);
+  font-size: 0.85rem;
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 140ms var(--cq-ease-out);
+}
+
+.conquest-unit strong {
+  margin-left: auto;
+}
+
+.conquest-unit input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: inherit;
+}
+
+.conquest-unit:has(input:checked) {
+  border-color: var(--gold);
+}
+
+.conquest-unit:has(input:focus-visible) {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+
+.conquest-unit:has(input:disabled) {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.conquest-unit:active:not(:has(input:disabled)) {
+  transform: scale(0.97);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .conquest-unit:hover:not(:has(input:disabled)) {
+    border-color: var(--gold);
+  }
+}
+
+.conquest-orderbar {
+  position: sticky;
+  bottom: 12px;
+  z-index: 5;
+  display: grid;
+  gap: 10px;
+  margin-top: 12px;
+  padding: 12px;
+  border: 2px solid var(--gold);
+  background: var(--cq-surface);
+}
+
+.conquest-orderbar:focus {
+  outline: none;
+}
+
+.conquest-orderbar-title {
+  color: var(--gold);
+  font-size: 1.05rem;
+  line-height: 1.2;
+}
+
+.conquest-orderbar-hint {
+  margin-top: 4px;
+  font-size: 0.85rem;
+}
+
+.conquest-orderbar-hint[data-error='true'] {
+  color: #f0a58f;
+}
+
+.conquest-orderbar-refusals {
+  color: var(--cq-muted);
+  font-size: 0.75rem;
+}
+
+.conquest-order-amount {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) 44px auto;
+  align-items: center;
+  gap: 8px;
+  text-align: center;
+}
+
+.conquest-order-amount .conquest-button {
+  width: auto;
+}
+
+.conquest-order-amount .conquest-icon-button:disabled {
+  opacity: 0.45;
+}
+
+@media (max-width: 1023px) {
+  .conquest-orderbar {
+    position: fixed;
+    inset: auto 0 0 0;
+    z-index: 31;
+    max-height: 48dvh;
+    margin: 0;
+    padding-bottom: calc(12px + env(safe-area-inset-bottom));
+    border-width: 2px 0 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    box-shadow: 0 -12px 32px rgb(0 0 0 / 0.5);
+  }
+  .conquest-screen:has(.conquest-orderbar) aside.conquest-panel {
+    display: none;
+  }
+}
+
+.conquest-target {
+  fill: rgb(245 208 32 / 0.22);
+  stroke: var(--gold);
+  stroke-width: 3;
+  stroke-dasharray: 6 4;
+  stroke-linejoin: round;
+}
+
+.conquest-target[data-target='attack'] {
+  fill: rgb(224 85 85 / 0.28);
+  stroke: #ff6a4d;
+}
+
+.conquest-troop-badge {
+  cursor: pointer;
+}
+
+.conquest-crisis {
+  max-width: 80rem;
+  margin: 0 auto 12px;
+  padding: 10px 12px;
+  border: 2px solid var(--crisis-red);
+  background: #2a0f0c;
+}
+
+.conquest-crisis h2 {
+  color: #ffb3a3;
+  font-size: 1rem;
+}
+
+.conquest-crisis p {
+  margin-top: 4px;
+  font-size: 0.85rem;
+}

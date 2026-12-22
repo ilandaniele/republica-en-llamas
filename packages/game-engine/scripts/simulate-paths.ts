@@ -1,4 +1,5 @@
-import { WRECKED_ECONOMY, runPathSimulation, warRate } from '../src/conquest/pathSimulation.js';
+import { WRECKED_ECONOMY, runPathSimulation, warOutbreaks } from '../src/conquest/pathSimulation.js';
+import type { SimulatedStart } from '../src/conquest/pathSimulation.js';
 import { SCENARIO_IDS } from '../src/conquest/simulation.js';
 
 const runs = Number(process.argv[2] ?? 200);
@@ -14,7 +15,15 @@ for (const row of runPathSimulation(runs)) {
   );
 }
 
+const turn = (value: number | null) => String(value ?? '-').padStart(6);
+
+function printOutbreaks(name: string, start: SimulatedStart) {
+  const { rate, first, median } = warOutbreaks(runs, start);
+  print(`${name.padEnd(22)} ${percent(rate)}  ${turn(first)}  ${turn(median)}`);
+}
+
 print('\nWar outbreaks as a civilian');
-print(`${'free career'.padEnd(22)} ${percent(warRate(runs))}`);
-print(`${'wrecked economy'.padEnd(22)} ${percent(warRate(runs, { economy: WRECKED_ECONOMY }))}`);
-for (const id of SCENARIO_IDS) print(`${id.padEnd(22)} ${percent(warRate(runs, { scenarioId: id }))}`);
+print(`${'start'.padEnd(22)}  rate   first  median turn`);
+printOutbreaks('free career', {});
+printOutbreaks('wrecked economy', { economy: WRECKED_ECONOMY });
+for (const id of SCENARIO_IDS) printOutbreaks(id, { scenarioId: id });

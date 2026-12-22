@@ -4,6 +4,7 @@ import { QuadraticBezierCurve3, Quaternion, TubeGeometry, Vector3 } from 'three'
 import type { Group, Mesh } from 'three';
 import { ARROW_COLORS } from '../map/mapIds.js';
 import type { WarArrow } from '../map/warMarks.js';
+import { COLUMNS } from './garrison.js';
 import { SELECTED_LIFT, anchor3d } from './geometry.js';
 import { useMapModels } from './models.js';
 import { useDisposable } from './resources.js';
@@ -16,9 +17,8 @@ const UP = new Vector3(0, 1, 0);
 const MARCH_SECONDS = 6;
 const MARCH_LIFT = 0.01;
 const MARCH_SCALE = 1.2;
-/** The column: a vehicle in front, then soldiers, each this far behind along the route (0–1). */
+/** How far behind the one in front each part of the column goes along the route (0–1). */
 const COLUMN_GAP = 0.045;
-const COLUMN = ['vehicle', 'soldier', 'soldier', 'soldier'] as const;
 /** Routes bend sideways like a road instead of flying over the provinces. */
 const BEND = 0.18;
 const ARC_HEIGHT = 0.08;
@@ -105,22 +105,14 @@ function Arc({ arrow, fromHeight, toHeight, reducedMotion }: ArcProps) {
       </mesh>
       {!reducedMotion &&
         models &&
-        COLUMN.map((unit, index) => (
+        COLUMNS[arrow.unit ?? 'army'].map((model, index) => (
           <group
             key={index}
             ref={(group) => void (marchers.current[index] = group)}
             visible={false}
             scale={MARCH_SCALE}
           >
-            <mesh
-              geometry={
-                unit === 'vehicle'
-                  ? models.geometry[arrow.kind === 'move' ? 'apc' : 'tank']
-                  : models.geometry.soldier
-              }
-              material={models.material}
-              rotation={[0, Math.PI, 0]}
-            />
+            <mesh geometry={models.geometry[model]} material={models.material} rotation={[0, Math.PI, 0]} />
             {index === 0 && (
               <mesh position={[0, 0.11, 0]}>
                 <planeGeometry args={[0.06, 0.036]} />

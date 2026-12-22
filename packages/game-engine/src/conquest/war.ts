@@ -5,9 +5,28 @@ import {
   SUPPLIES_PER_BATTLE,
   TROOP_COMMAND,
 } from './constants.js';
-import { pathCommandLimit, pathCommandedProvinces } from './paths.js';
+import { commandedUnits } from './command.js';
+import {
+  FORCE_RECRUITS,
+  combatModifier,
+  detach,
+  enlistRebels,
+  joinForces,
+  keepStrongest,
+  mainUnit,
+  recruit,
+} from './forces.js';
+import type { Garrison } from './forces.js';
+import { pathCommandLimit } from './paths.js';
 import { stepRng, withProvince } from './support.js';
-import type { BattleResult, BattleSide, ConquestForce, ConquestProvince, ConquestState } from './types.js';
+import type {
+  BattleResult,
+  BattleSide,
+  ConquestForce,
+  ConquestProvince,
+  ConquestState,
+  UnitType,
+} from './types.js';
 
 const HOSTILE: readonly ConquestForce[] = ['rebels', 'foreign'];
 
@@ -46,21 +65,13 @@ export function playerForce(state: ConquestState): ConquestForce | null {
   return troopCommandLimit(state) > 0 ? 'state' : null;
 }
 
-function officeCommandedProvinces(state: ConquestState): string[] {
-  const { status, office, home } = state.player;
-  const all = Object.values(state.provinces);
-  if (status === 'resistance') return all.filter((p) => p.force === 'resistance').map((p) => p.id);
-  if (status !== 'active') return [];
-  if (office === 'presidente') return all.filter((p) => p.force === 'state').map((p) => p.id);
-  if (TROOP_COMMAND[office] > 0 && state.provinces[home]!.force === 'state') return [home];
-  return [];
-}
-
-/** Provinces whose troops the player commands through office or a military or police rank. */
+/** Provinces with some force the player commands in wartime, home first. */
 export function commandedProvinces(state: ConquestState): string[] {
   if (!state.warMode) return [];
-  const byOffice = officeCommandedProvinces(state);
-  return [...byOffice, ...pathCommandedProvinces(state).filter((id) => !byOffice.includes(id))];
+  const { home } = state.player;
+  return [home, ...Object.keys(state.provinces).filter((id) => id !== home)].filter(
+    (id) => commandedUnits(state, id).length > 0,
+  );
 }
 
 /**
@@ -81,10 +92,17 @@ export function civilWarStrongholds(state: ConquestState): string[] {
     .map((p) => p.id);
 }
 
+const MIN_UPRISING = 3;
+
+/** A province that rises has at least a few rebels under arms. */
+function risingGarrison(province: ConquestProvince): Garrison {
+  return recruit(province, Math.max(0, MIN_UPRISING - province.troops), 'rebels');
+}
+
 /** The player's party splits the country: its provinces rise against the state and march on the capital. */
 export function declareCivilWar(state: ConquestState): ConquestState {
   const seceded = civilWarStrongholds(state).reduce(
-    (next, id) => withProvince(next, id, (p) => ({ force: 'resistance', troops: Math.max(3, p.troops) })),
+    (next, id) => withProvince(next, id, (p) => ({ force: 'resistance', ...risingGarrison(p) })),
     state,
   );
   return {
@@ -102,7 +120,8 @@ function isEnemy(attacker: ConquestForce, defender: ConquestForce): boolean {
 }
 
 export function defenderModifier(province: ConquestProvince): number {
-  return 1 + (province.force === 'rebels' && province.unrest >= 60 ? 1 : 0);
+  const popular = province.force === 'rebels' && province.unrest >= 60 ? 1 : 0;
+  return 1 + popular + combatModifier(province, province.id);
 }
 
 function attackerModifier(
@@ -115,27 +134,40 @@ function attackerModifier(
   return supplies + (troops > defenders * 2 ? 1 : 0);
 }
 
-/** Moves troops between neighbours, fighting when the destination is held by an enemy force. */
-export function advanceTroops(state: ConquestState, from: string, to: string, amount: number): ConquestState {
+/**
+ * Moves troops between neighbours, of one type or the strongest at hand, fighting when the
+ * destination is held by an enemy force.
+ */
+export function advanceTroops(
+  state: ConquestState,
+  from: string,
+  to: string,
+  amount: number,
+  unit?: UnitType,
+): ConquestState {
   const origin = state.provinces[from]!;
   const target = state.provinces[to]!;
+  const [marching, staying] = detach(origin, amount, unit);
   if (origin.force === target.force) {
-    const moved = withProvince(state, from, (p) => ({ troops: p.troops - amount }));
-    return withProvince(moved, to, (p) => ({ troops: p.troops + amount }));
+    return withProvince(
+      withProvince(state, from, () => staying),
+      to,
+      (p) => joinForces(p, marching),
+    );
   }
   const [rng, next] = stepRng(state);
   const result = resolveBattle(
     rng,
-    { troops: amount, modifier: attackerModifier(state, origin.force, amount, target.troops) },
+    {
+      troops: amount,
+      modifier: attackerModifier(state, origin.force, amount, target.troops) + combatModifier(marching, to),
+    },
     { troops: target.troops, modifier: defenderModifier(target) },
   );
-  let after = withProvince(next, from, (p) => ({
-    troops: p.troops - amount + (result.attackerWon ? 0 : result.attackerLeft),
-  }));
+  const survivors = keepStrongest(marching, result.attackerLeft);
+  let after = withProvince(next, from, () => (result.attackerWon ? staying : joinForces(staying, survivors)));
   after = withProvince(after, to, () =>
-    result.attackerWon
-      ? { force: origin.force, troops: result.attackerLeft }
-      : { troops: result.defenderLeft },
+    result.attackerWon ? { force: origin.force, ...survivors } : keepStrongest(target, result.defenderLeft),
   );
   if (origin.force === playerForce(state)) {
     after = {
@@ -143,22 +175,35 @@ export function advanceTroops(state: ConquestState, from: string, to: string, am
       player: { ...after.player, supplies: Math.max(0, after.player.supplies - SUPPLIES_PER_BATTLE) },
     };
   }
+  const column = mainUnit(marching);
   return {
     ...after,
     log: [
       ...after.log,
-      { turn: state.turn, kind: 'battle', from, to, attacker: origin.force, won: result.attackerWon },
+      {
+        turn: state.turn,
+        kind: 'battle',
+        from,
+        to,
+        attacker: origin.force,
+        won: result.attackerWon,
+        ...(column && { unit: column }),
+      },
     ],
   };
+}
+
+function growHostile(province: ConquestProvince): Garrison {
+  return province.troops < MAX_HOSTILE_TROOPS
+    ? recruit(province, 1, FORCE_RECRUITS[province.force])
+    : keepStrongest(province, MAX_HOSTILE_TROOPS);
 }
 
 export function hostileTurn(state: ConquestState, id: string): ConquestState {
   const province = state.provinces[id]!;
   if (!hostileForces(state).includes(province.force)) return state;
   const grows = province.force === 'foreign' || province.unrest >= 50;
-  let next = grows
-    ? withProvince(state, id, (p) => ({ troops: Math.min(MAX_HOSTILE_TROOPS, p.troops + 1) }))
-    : state;
+  let next = grows ? withProvince(state, id, growHostile) : state;
   const attacker = next.provinces[id]!;
   const target = attacker.adjacent
     .map((adjacentId) => next.provinces[adjacentId]!)
@@ -194,7 +239,7 @@ export function startResistance(state: ConquestState): ConquestState {
   const home = state.provinces[state.player.home]!;
   const baseId = home.id !== CAPITAL && home.force !== 'foreign' ? home.id : '06';
   const regime = remapForces(state, { state: 'rebels' });
-  const based = withProvince(regime, baseId, (p) => ({ force: 'resistance', troops: Math.max(3, p.troops) }));
+  const based = withProvince(regime, baseId, (p) => ({ force: 'resistance', ...risingGarrison(p) }));
   return {
     ...based,
     player: { ...based.player, status: 'resistance', office: 'civilian', candidacy: null },
@@ -206,7 +251,10 @@ export function startResistance(state: ConquestState): ConquestState {
 export function settleResistance(state: ConquestState): ConquestState {
   if (state.player.status !== 'resistance') return state;
   if (state.provinces[CAPITAL]!.force === 'resistance') {
-    const restored = remapForces(state, { rebels: 'state', resistance: 'state' });
+    const restored = Object.keys(state.provinces).reduce(
+      (next, id) => withProvince(next, id, (p) => (p.force === 'state' ? enlistRebels(p) : {})),
+      remapForces(state, { rebels: 'state', resistance: 'state' }),
+    );
     return {
       ...restored,
       player: { ...restored.player, status: 'active', office: 'presidente' },
