@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { isOfflineMode } from '../lib/api.js';
@@ -20,14 +20,13 @@ function SessionProvider({ children }: { children: ReactNode }) {
   if (!error && !isPending && lastAccount !== sessionAccount) setLastAccount(sessionAccount);
   const account = error ? lastAccount : sessionAccount;
   const userId = account?.id ?? null;
-  const ownerRef = useRef<string | null | undefined>(undefined);
 
   useEffect(() => {
     if (isPending || error) return;
-    if (ownerRef.current !== userId || !userId) {
-      queryClient.removeQueries({ predicate: (query) => PRIVATE_QUERY_ROOTS.has(String(query.queryKey[0])) });
-    }
-    ownerRef.current = userId;
+    // The screens may already be loading this account's data; removing it would drop the response.
+    queryClient.removeQueries({
+      predicate: ({ queryKey: [root, owner] }) => PRIVATE_QUERY_ROOTS.has(String(root)) && owner !== userId,
+    });
   }, [isPending, error, userId, queryClient]);
 
   const state = useMemo<AuthState>(
