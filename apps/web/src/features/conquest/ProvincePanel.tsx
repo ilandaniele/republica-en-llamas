@@ -4,6 +4,7 @@ import type { ConquestProvince, ConquestState } from '@republica/game-engine';
 import { ActionButton } from './ActionButton.js';
 import { DutyAction } from './DutyAction.js';
 import { ProtestActions } from './national/ProtestActions.js';
+import { ProvincePolitics } from './politics/ProvincePolitics.js';
 import { partyName, provinceName } from './labels.js';
 import { TroopOrders } from './orders/TroopOrders.js';
 import { partyColor } from './palette.js';
@@ -87,6 +88,7 @@ function ProvinceActions({ game, province }: { game: ConquestState; province: Co
           {t('conquest.action.campaign')}
         </ActionButton>
       )}
+      <ProvincePolitics game={game} province={province} />
       {path === 'business' && rank >= 1 && (
         <ActionButton
           game={game}

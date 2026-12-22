@@ -1,0 +1,150 @@
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import {
+  AI_PARTIES,
+  BROKEN_WORD,
+  GOVERNOR_DUES,
+  INTERNAL_COST,
+  PARTY_LINES,
+  foundedOwnParty,
+  heldProvinces,
+  internalChance,
+  lineRegions,
+} from '@republica/game-engine';
+import type { ConquestState, PartyLine, PartyRegion } from '@republica/game-engine';
+import { ActionButton } from '../ActionButton.js';
+import { effectChips, partyName, provinceName } from '../labels.js';
+import type { Translate } from '../labels.js';
+import { EmblemPicker } from './emblem/EmblemPicker.js';
+
+const regionList = (t: Translate, regions: readonly PartyRegion[]) =>
+  regions.map((region) => t(`conquest.region.${region}`)).join(', ');
+
+function LineSection({ game }: { game: ConquestState }) {
+  const { t } = useTranslation();
+  const { line } = game.politics!;
+  const options = PARTY_LINES.filter((option) => option !== line);
+  const [picked, setPicked] = useState<PartyLine>(options[0]!);
+  const target = options.includes(picked) ? picked : options[0]!;
+  const { wins, loses } = lineRegions(target);
+  return (
+    <section>
+      <h3 className="conquest-panel-heading">{t('conquest.own.line')}</h3>
+      <p>{t('conquest.own.lineNow', { line: t(`conquest.line.${line}`) })}</p>
+      <p className="conquest-muted">{t('conquest.own.lineHint')}</p>
+      <label className="conquest-field conquest-field-inline">
+        <span>{t('conquest.own.newLine')}</span>
+        <select value={target} onChange={(event) => setPicked(event.target.value as PartyLine)}>
+          {options.map((option) => (
+            <option key={option} value={option}>
+              {t(`conquest.line.${option}`)}
+            </option>
+          ))}
+        </select>
+      </label>
+      <ActionButton game={game} action={{ type: 'set_line', line: target }}>
+        {t('conquest.own.setLine')}
+        {wins.length > 0 && (
+          <small className="conquest-action-effects">
+            {t('conquest.own.wins', { regions: regionList(t, wins) })}
+          </small>
+        )}
+        {loses.length > 0 && (
+          <small className="conquest-action-effects">
+            {t('conquest.own.loses', { regions: regionList(t, loses) })}
+          </small>
+        )}
+      </ActionButton>
+    </section>
+  );
+}
+
+function LeadershipSection({ game }: { game: ConquestState }) {
+  const { t } = useTranslation();
+  const { leads, internalDue } = game.politics!;
+  if (leads) return <p className="conquest-muted">{t('conquest.own.leading', { turn: internalDue })}</p>;
+  return (
+    <section>
+      <p className="conquest-hud-warning">{t('conquest.own.deposed')}</p>
+      <ActionButton game={game} action={{ type: 'call_internal' }} cost={INTERNAL_COST}>
+        {t('conquest.own.internal')}
+        <small className="conquest-action-effects">
+          {t('conquest.own.internalChance', { chance: Math.round(internalChance(game) * 100) })}
+        </small>
+      </ActionButton>
+    </section>
+  );
+}
+
+function PactsSection({ game }: { game: ConquestState }) {
+  const { t } = useTranslation();
+  const allies = AI_PARTIES.filter((party) => game.player.allies.includes(party));
+  if (!allies.length) return null;
+  return (
+    <section>
+      <h3 className="conquest-panel-heading">{t('conquest.pact.current')}</h3>
+      <ul className="conquest-own-list">
+        {allies.map((party) => (
+          <li key={party}>
+            <p>
+              {partyName(t, party, game)} · {t(`conquest.pact.${game.politics!.pacts[party] ?? 'open'}`)}
+            </p>
+            <ActionButton game={game} action={{ type: 'break_alliance', party }}>
+              {t('conquest.pact.break', { party: partyName(t, party, game) })}
+              <small className="conquest-action-effects">
+                {effectChips(t, { renown: -BROKEN_WORD }).join(' · ')}
+              </small>
+            </ActionButton>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+function NomineesSection({ game }: { game: ConquestState }) {
+  const { t } = useTranslation();
+  const held = heldProvinces(game);
+  const nominees = Object.entries(game.politics!.nominees);
+  return (
+    <section>
+      <h3 className="conquest-panel-heading">{t('conquest.own.nominees')}</h3>
+      <p className="conquest-muted">{t('conquest.own.nomineesHint', { dues: GOVERNOR_DUES })}</p>
+      {nominees.length > 0 && (
+        <ul className="conquest-own-list">
+          {nominees.map(([id, name]) => (
+            <li key={id}>
+              {provinceName(id)}: {name} ·{' '}
+              {t(held.includes(id) ? 'conquest.own.governs' : 'conquest.own.runs')}
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}
+
+/** Everything about the player's party, folded until opened. Only founders run theirs. */
+export function PartyPanel({ game }: { game: ConquestState }) {
+  const { t } = useTranslation();
+  const founded = foundedOwnParty(game);
+  if (!game.politics || (!founded && !game.player.allies.length)) return null;
+  return (
+    <details className="conquest-measures conquest-own">
+      <summary className="conquest-button">
+        {t(founded ? 'conquest.own.title' : 'conquest.pact.current')}
+      </summary>
+      <div className="conquest-own-body">
+        {founded && (
+          <>
+            <EmblemPicker color={game.playerParty!.color} />
+            <LeadershipSection game={game} />
+            <LineSection game={game} />
+            <NomineesSection game={game} />
+          </>
+        )}
+        <PactsSection game={game} />
+      </div>
+    </details>
+  );
+}

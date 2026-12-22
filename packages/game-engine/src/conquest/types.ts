@@ -1,4 +1,5 @@
 import type { GameOverReason, GameState, ScenarioId } from '../types.js';
+import type { AllianceTerms, ConquestPolitics, PoliticsAction, PoliticsLogEntry } from './politics/types.js';
 
 export type ConquestPartyId = 'libertarios' | 'pj' | 'ucr' | 'pro' | 'izquierda' | 'provinciales' | 'player';
 
@@ -119,6 +120,8 @@ export interface ConquestEventChoice {
   supplies?: number;
   heat?: number;
   rank?: number;
+  /** Campaign momentum for the next election. */
+  momentum?: number;
 }
 
 export interface PendingConquestEvent {
@@ -148,7 +151,8 @@ export type ConquestLogEntry =
   | { turn: number; kind: 'crisis'; stage: CrisisStage }
   | { turn: number; kind: 'siege_declared' | 'siege_lifted' | 'botched' }
   | { turn: number; kind: 'uprising' | 'restored' | 'assassinated' | 'civil_war' | 'war_outbreak' }
-  | { turn: number; kind: 'ousted'; reason: GameOverReason };
+  | { turn: number; kind: 'ousted'; reason: GameOverReason }
+  | PoliticsLogEntry;
 
 /** An answer to the president's classic card: an option, or how to handle a bill in Congress. */
 export type PresidentialDecision = { choice: number } | { congress: 'vote' | 'withdraw' };
@@ -198,6 +202,8 @@ export interface ConquestState {
   presidency?: ConquestPresidency;
   /** Solo only; missing online, where the national systems are off. */
   economy?: ConquestEconomy;
+  /** Solo only: who governs, the campaign and the player's party. */
+  politics?: ConquestPolitics;
   /** A state of siege is in force. */
   siege?: boolean;
   /** Turns the country has spent on the brink of war; missing while it is calm. */
@@ -211,7 +217,7 @@ export type ConquestAction =
   | { type: 'found_party'; name: string; color: string }
   | { type: 'militate'; province: string }
   | { type: 'fundraise' }
-  | { type: 'alliance'; party: Exclude<ConquestPartyId, 'player'> }
+  | { type: 'alliance'; party: Exclude<ConquestPartyId, 'player'>; terms?: AllianceTerms }
   | { type: 'campaign'; province: string }
   | { type: 'run_for_office' }
   | { type: 'hire_security' }
@@ -229,7 +235,8 @@ export type ConquestAction =
   | { type: 'handle_protest'; province: string; method: ProtestMethod; unit?: UnitType }
   | { type: 'public_duty'; province: string }
   | { type: 'resolve_event'; choice: 0 | 1 }
-  | { type: 'presidential_decision'; decision: PresidentialDecision };
+  | { type: 'presidential_decision'; decision: PresidentialDecision }
+  | PoliticsAction;
 
 export interface BattleSide {
   troops: number;

@@ -1,5 +1,6 @@
 import { applyCapital, capitalError } from './capital.js';
 import { applyMeasure, measureError } from './measures.js';
+import { applyPoliticsAction } from './politics/actions.js';
 import { applyProtest, protestError } from './protests.js';
 import type { ConquestActionError } from './rules.js';
 import { applySiege, siegeError } from './siege.js';
@@ -32,6 +33,6 @@ export function applyNationalAction(state: ConquestState, action: ConquestAction
     case 'handle_protest':
       return applyProtest(state, action.province, action.method, action.unit);
     default:
-      return state;
+      return applyPoliticsAction(state, action);
   }
 }
