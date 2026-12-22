@@ -39,6 +39,7 @@ import { redeemCode } from './routes/redeem.js';
 import { deleteAccount } from './routes/account.js';
 import { createRecoveryCode, getRecoveryCode, recoverPassword } from './routes/recovery.js';
 import { claimCode, claimForm, impultiendaWebhook, WEBHOOK_MAX_BYTES } from './routes/store.js';
+import { requestWithdrawal, withdrawalForm, withdrawalsPending } from './routes/withdrawal.js';
 import { getEntitlements, getProfile, updateProfile, usernameAvailable } from './routes/profile.js';
 import { listRuns, startRun, submitRun } from './routes/runs.js';
 
@@ -71,6 +72,9 @@ const ROUTES: Record<string, Route> = {
   'POST /api/webhooks/impultienda': { handler: impultiendaWebhook, maxBytes: WEBHOOK_MAX_BYTES },
   'GET /api/store/claim': { handler: claimForm, ipLimited: true },
   'POST /api/store/claim': { handler: claimCode },
+  'GET /api/store/withdraw': { handler: withdrawalForm, ipLimited: true },
+  'POST /api/store/withdraw': { handler: requestWithdrawal },
+  'GET /api/store/withdrawals-pending': { handler: withdrawalsPending, ipLimited: true },
   'GET /api/leaderboard': { handler: leaderboard, ipLimited: true },
   'GET /api/username-available': { handler: usernameAvailable, ipLimited: true },
   'GET /api/profile': { handler: getProfile, ipLimited: true },

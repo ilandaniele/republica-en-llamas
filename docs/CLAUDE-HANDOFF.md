@@ -2,6 +2,21 @@
 
 Leer primero `CLAUDE.md`, después este archivo y `security_best_practices_report.md`.
 
+## 2026-12-22 — Botón de arrepentimiento
+
+- Página `GET/POST /api/store/withdraw` (`routes/withdrawal.ts`, `withdrawalPage.ts`): email y número de orden; responde con un número de trámite `ARR-XXXXXXXX`. Pedirlo otra vez devuelve el mismo. Vale 10 días corridos sin contar el de la compra. Tabla `store_withdrawals` (migración 0011).
+- **El reembolso lo hace una persona** desde Impultienda. El código sigue sirviendo hasta que llega el aviso de reembolso, que lo anula y da el pedido por cerrado.
+- Aviso: `.github/workflows/withdrawals.yml` mira una vez por día `/api/store/withdrawals-pending` (solo dice sí o no) y abre o cierra un issue sin datos del comprador. GitHub apaga los flujos programados de un repo público tras 60 días sin actividad. Ver los pedidos: `npm run store:withdrawals --workspace=apps/api`.
+- Se llega desde la tienda (HTML propio de Impultienda) y desde los términos del juego.
+
+## 2026-12-22 — El mapa en el modo presidente y las cartas al lado del mapa en Conquista
+
+- **Presidente clásico con mapa:** `presidentMap(game, cardId?)` (`conquest/presidentMap/`) dibuja la partida clásica como un `ConquestState` de solo lectura. No se guarda ni se juega: sale de la partida cada vez. Cada provincia lleva el color de quien ganaría hoy; `cardPlaces.ts` dice en qué provincia pasa cada carta.
+- Panel en `apps/web/src/components/country-map/president/`. `usePresidentMap` espera a que se cierre el resumen del turno, muestra qué cambió y recién después marca la carta siguiente. También sale en la pantalla final.
+- **Mapa compartido:** `features/conquest/map`, `map3d`, `palette.ts` y `MapLegend.tsx` pasaron a `components/country-map/`, porque una feature no puede importar otra. Las entradas viejas de este archivo nombran las rutas anteriores.
+- **Cartas de Conquista:** desde 1024 px la carta va en la columna lateral (`CardFrame`, prop `docked`) y no tapa el mapa; en pantallas chicas sigue siendo un diálogo. `SettledCards` deja a la vista las ya respondidas. En línea siguen como diálogo que abre cada jugador.
+- **Carta en el turno 1:** `ConquestOptions.openingCard`. Va en `ConquestSetupRecord` solo cuando es `true`, así las partidas anteriores se repiten igual y `CONQUEST_RULES` sigue en 3.
+
 ## 2026-12-22 — App móvil en Expo SDK 58 y TypeScript 6 en todo el repo
 
 - `apps/mobile`: Expo 51 a 58, React Native 0.74 a 0.88, React 19.3.0 (exacto, lo pide el SDK), Reanimated 4 con `react-native-worklets`. Reemplaza los PR #121, #122 y #123 de Dependabot.

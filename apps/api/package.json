@@ -10,6 +10,7 @@
     "test": "vitest run",
     "codes": "tsx scripts/generate-codes.ts",
     "db:migrate": "wrangler d1 migrations apply republica-en-llamas --remote",
+    "store:withdrawals": "wrangler d1 execute republica-en-llamas --remote --command \"select o.order_number, w.request_number, w.requested_at from store_withdrawals w join store_orders o on o.order_id = w.order_id join redeem_codes c on c.code_hash = o.code_hash where c.revoked_at is null order by w.requested_at\"",
     "db:migrate:local": "wrangler d1 migrations apply republica-en-llamas --local",
     "test:integration": "vitest run --config vitest.integration.config.ts"
   },
