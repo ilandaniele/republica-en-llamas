@@ -2,6 +2,14 @@
 
 Leer primero `CLAUDE.md`, después este archivo y `security_best_practices_report.md`.
 
+## 2026-12-22 — Mapa 3D: modelos nuevos, ciudades con suelo y nada flotando
+
+- Modelos: `art/blender/map_models.py` + `mapkit/` (42 GLB, ~2,0 MB; antes 31, 2,1 MB). Cada GLB trae `extras.core` = índices de la versión liviana (`lightGeometry` en `models.ts`). `keep` pasó a `statehouse`; `infantry` se borró. Generar: `blender -b --factory-startup --python art/blender/map_models.py -- <salida> [modelo ...]`; lámina: `model_sheet.py`.
+- Suelo: `ground.ts` (`groundAt`) da la altura y la normal de los triángulos que se dibujan. **Nada que se apoye en el mapa debe usar `terrainY`**: la malla corta las lomas y el objeto flota. `Instances` recalcula la altura cuando cambia el zoom; `provinceLift.ts` sube lo que no es hijo del bloque de la provincia; `nearestGround` trae a tierra firme lo que cae en el mar.
+- Ciudades: `townPlan.ts` / `townLayout.ts` (grilla), `townGround.ts` (nivela el terreno), `groundMarks.ts` + `countryMarks.ts` (máscara de 1 texel por unidad de mapa con suelo urbano, rutas y patios; se pinta en `groundDetail.ts`, sin descarga). Sombras al pie: `shadow.ts`.
+- Tests: `map3dGround.test.ts` compara cada objeto con un rayo contra la malla dibujada; `map3dTowns.test.ts` revisa que cada GLB apoye en y = 0.
+- Los GLB no llevan versión en la URL: producción los sirve con `max-age=0, must-revalidate` y ETag.
+
 ## 2026-12-22 — Conquista: noticias nacionales con las cartas clásicas
 
 - `conquest/newsCards.ts`: 27 cartas clásicas (`news_<id clásico>`) salen a quien no es presidente, con dos respuestas propias y en la provincia de la noticia. Las que nombran cosas recientes no salen en épocas anteriores a 2015. También en línea.

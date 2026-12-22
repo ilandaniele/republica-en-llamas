@@ -9,6 +9,8 @@ export interface CityData {
   size: number;
   /** National capitals are named from further away. */
   capital?: true;
+  /** Argentine cities only. */
+  province?: string;
 }
 
 /** Large Argentine cities that are not provincial capitals. */

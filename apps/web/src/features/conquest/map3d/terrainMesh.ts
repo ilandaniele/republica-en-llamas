@@ -1,7 +1,7 @@
 import { BufferGeometry, Float32BufferAttribute, Vector3 } from 'three';
 import { pointInRing, signedArea } from '../map/rings.js';
 import type { Point, Ring } from '../map/rings.js';
-import { getTerrain, sampleElevation } from '../map/terrain.js';
+import { levelled } from './townGround.js';
 import { delaunay } from './delaunay.js';
 import { WORLD_SCALE, toWorld } from './world.js';
 
@@ -11,8 +11,11 @@ export const LAND_BASE = 0.03;
 const NORMAL_STEP = 1.5;
 
 export function terrainY(x: number, y: number): number {
-  return LAND_BASE + sampleElevation(getTerrain(), x, y) * VERTICAL_SCALE;
+  return LAND_BASE + levelled(x, y) * VERTICAL_SCALE;
 }
+
+/** Lattice spacing (map units) of the province surfaces: fine enough for the Andes, cheap on phones. */
+export const PROVINCE_SPACING = 5;
 
 function terrainNormal(x: number, y: number): Vector3 {
   const span = 2 * NORMAL_STEP * WORLD_SCALE;
@@ -141,16 +144,23 @@ export function terrainGeometry(rings: Ring[], options: SurfaceOptions): BufferG
   return geometry;
 }
 
+type HeightAt = (x: number, y: number) => number;
+
 /** Several draped lines as loose segments, to draw them all at once. */
-export function drapedSegments(lines: readonly Ring[], offset: number, step?: number): Vector3[] {
+export function drapedSegments(
+  lines: readonly Ring[],
+  offset: number,
+  step?: number,
+  heightAt?: HeightAt,
+): Vector3[] {
   return lines.flatMap((line) => {
-    const points = drape(line, offset, step);
+    const points = drape(line, offset, step, heightAt);
     return points.slice(1).flatMap((point, index) => [points[index]!, point]);
   });
 }
 
 /** Points along a line, resampled so it can follow the terrain between its vertices. */
-export function drape(points: Ring, offset: number, step = 1.5): Vector3[] {
+export function drape(points: Ring, offset: number, step = 1.5, heightAt: HeightAt = terrainY): Vector3[] {
   const draped: Vector3[] = [];
   points.forEach((point, index) => {
     const next = points[index + 1];
@@ -162,7 +172,7 @@ export function drape(points: Ring, offset: number, step = 1.5): Vector3[] {
       const x = next ? point[0] + (next[0] - point[0]) * t : point[0];
       const y = next ? point[1] + (next[1] - point[1]) * t : point[1];
       const [wx, wz] = toWorld(x, y);
-      draped.push(new Vector3(wx, terrainY(x, y) + offset, wz));
+      draped.push(new Vector3(wx, heightAt(x, y) + offset, wz));
     }
   });
   return draped;

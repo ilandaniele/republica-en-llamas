@@ -2,6 +2,7 @@ import { DataTexture, LinearFilter, RGBAFormat, SRGBColorSpace, TextureLoader, V
 import type { Material, Texture, WebGLProgramParametersWithUniforms } from 'three';
 import { DETAIL_BOUNDS, TERRAIN_BOUNDS, getTerrain } from '../map/terrain.js';
 import { terrainBiome } from '../map/terrainImages.js';
+import { GROUND_DETAIL_FRAGMENT, GROUND_DETAIL_VERTEX } from './groundDetail.js';
 import { WORLD_SCALE, toWorld } from './world.js';
 
 const MAX_ELEVATION = 7000;
@@ -22,6 +23,9 @@ export interface ReliefUniforms {
   uDetail: { value: Texture };
   uDetailMix: { value: number };
   uDetailRect: { value: Vector4 };
+  /** Where people have worn the ground: towns in red, roads and yards in green. */
+  uMarks: { value: Texture };
+  uMarksMix: { value: number };
 }
 
 function rasterTexture(data: Uint8Array, cols: number, rows: number): DataTexture {
@@ -65,6 +69,8 @@ export function createRelief(): ReliefUniforms {
     uSatelliteMix: { value: 0 },
     uDetail: { value: biomeTexture },
     uDetailMix: { value: 0 },
+    uMarks: { value: texture },
+    uMarksMix: { value: 0 },
     uDetailRect: {
       value: new Vector4(
         (DETAIL_BOUNDS.x - TERRAIN_BOUNDS.x) / TERRAIN_BOUNDS.width,
@@ -74,6 +80,12 @@ export function createRelief(): ReliefUniforms {
       ),
     },
   };
+}
+
+/** Paints towns, yards and roads on the ground. */
+export function showGroundMarks(relief: ReliefUniforms, marks: Texture) {
+  relief.uMarks.value = marks;
+  relief.uMarksMix.value = 1;
 }
 
 /** Streams the baked ground in after the map is up; the biome tint shows until then. */
@@ -107,6 +119,8 @@ vec2 reliefUv(vec4 world) {
 
 const GROUND_FRAGMENT = /* glsl */ `
 #define DETAIL_FADE 0.06
+/** How much more of the real ground shows through the party colour up close. */
+#define CLOSE_GROUND 0.22
 uniform sampler2D uRelief;
 uniform sampler2D uBiome;
 uniform sampler2D uSatellite;
@@ -114,6 +128,8 @@ uniform float uSatelliteMix;
 uniform sampler2D uDetail;
 uniform float uDetailMix;
 uniform vec4 uDetailRect;
+uniform sampler2D uMarks;
+uniform float uMarksMix;
 uniform float uReliefSnow;
 uniform float uBiomeMix;
 varying vec2 vReliefUv;
@@ -132,13 +148,13 @@ export function withRelief<T extends Material>(
   material.onBeforeCompile = (shader: WebGLProgramParametersWithUniforms) => {
     Object.assign(shader.uniforms, relief, { uReliefSnow: { value: snow }, uBiomeMix: { value: biome } });
     shader.vertexShader = shader.vertexShader
-      .replace('#include <common>', `#include <common>\n${RELIEF_VERTEX}`)
+      .replace('#include <common>', `#include <common>\n${RELIEF_VERTEX}${GROUND_DETAIL_VERTEX}`)
       .replace(
         '#include <project_vertex>',
-        '#include <project_vertex>\nvReliefUv = reliefUv(modelMatrix * vec4(transformed, 1.0));',
+        '#include <project_vertex>\nvGround = (modelMatrix * vec4(transformed, 1.0)).xz;\nvReliefUv = reliefUv(vec4(vGround.x, 0.0, vGround.y, 1.0));',
       );
     shader.fragmentShader = shader.fragmentShader
-      .replace('#include <common>', `#include <common>\n${GROUND_FRAGMENT}`)
+      .replace('#include <common>', `#include <common>\n${GROUND_FRAGMENT}${GROUND_DETAIL_FRAGMENT}`)
       .replace(
         '#include <map_fragment>',
         `#include <map_fragment>
@@ -150,10 +166,14 @@ float detail = inside.x * inside.y * uDetailMix;
 float baked = mix(uSatelliteMix, 1.0, detail);
 vec3 ground = mix(biome.rgb, texture2D(uSatellite, vReliefUv).rgb * 1.15, uSatelliteMix);
 ground = mix(ground, texture2D(uDetail, detailUv).rgb * 1.15, detail);
-diffuseColor.rgb = mix(diffuseColor.rgb, ground, uBiomeMix * biome.a);
+float eyeDistance = length(vViewPosition);
+float groundMix = uBiomeMix + CLOSE_GROUND * (1.0 - uBiomeMix) * (1.0 - smoothstep(3.0, 9.0, eyeDistance));
+diffuseColor.rgb = mix(diffuseColor.rgb, ground, groundMix * biome.a) * groundDetail(relief.g, eyeDistance);
 float reliefSnow = smoothstep(0.42, 0.66, relief.g) * uReliefSnow * (1.0 - 0.6 * baked);
 diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.93, 0.95, 1.0), reliefSnow);
-float reliefLight = mix(1.3, 0.7, baked);
+vec4 worn = wornGround(texture2D(uMarks, vReliefUv).rg * uMarksMix, eyeDistance);
+diffuseColor.rgb = mix(diffuseColor.rgb, worn.rgb, worn.a);
+float reliefLight = mix(1.3, 0.7, baked) * (1.0 - 0.6 * worn.a);
 diffuseColor.rgb *= clamp(1.0 + (relief.r * 2.0 - 1.0) * reliefLight, 0.22, 1.7);`,
       );
   };

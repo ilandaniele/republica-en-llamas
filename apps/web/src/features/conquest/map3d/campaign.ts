@@ -4,27 +4,28 @@ import { CAPITAL_CITIES, cityPoint } from '../map/capitals.js';
 import { smoothstep } from '../map/elevation.js';
 import { project, unproject } from '../map/geography.js';
 import type { Point, Ring } from '../map/rings.js';
-import {
-  LAND_ARGENTINA,
-  LAND_NEIGHBOUR,
-  TERRAIN_BOUNDS,
-  getTerrain,
-  landAt,
-  sampleElevation,
-} from '../map/terrain.js';
+import { TERRAIN_BOUNDS, getTerrain, landAt, sampleElevation } from '../map/terrain.js';
 import { tropical, tropicalHumidity } from '../map/tropics.js';
 import { ARGENTINE_CITIES, NEIGHBOUR_CITIES } from './cityData.js';
 import type { CityData } from './cityData.js';
-import { terrainY } from './terrainMesh.js';
+import { groundAt, nearestGround } from './ground.js';
 import { toWorld } from './world.js';
 
 export { cityPoint };
 
+/** World position of a map point, on the ground as it is drawn. */
+export function onGround(point: Point): Vector3 {
+  const [x, z] = toWorld(...point);
+  return new Vector3(x, groundAt(x, z).y, z);
+}
+
+/** Dry land every town needs around its main square, in map units. */
+const TOWN_ROOM = 4;
+
 /** World position of the capital city, on the ground of its province before any lift. */
 export function cityAnchor(id: string): Vector3 {
-  const [x, y] = cityPoint(id);
-  const [wx, wz] = toWorld(x, y);
-  return new Vector3(wx, terrainY(x, y), wz);
+  const point = cityPoint(id);
+  return onGround(id === CAPITAL ? point : nearestGround(point, TOWN_ROOM, (province) => province === id));
 }
 
 function overLand(from: Point, to: Point): boolean {
@@ -99,7 +100,7 @@ export function treeSpots(): Point[] {
 
 /** Main Atlantic ports (lon, lat): Buenos Aires, Mar del Plata, Bahía Blanca, Madryn, Comodoro, Gallegos, Ushuaia. */
 const PORTS: readonly Point[] = [
-  [-58.3, -34.6],
+  [-58.36, -34.42],
   [-57.55, -38.0],
   [-62.27, -38.72],
   [-65.03, -42.77],
@@ -107,8 +108,11 @@ const PORTS: readonly Point[] = [
   [-69.2, -51.62],
   [-68.3, -54.8],
 ];
-/** Pampas windmills and oil fields (lon, lat): Vaca Muerta, Catriel, Malargüe and the San Jorge gulf. */
-export type LandmarkModel = 'windmill' | 'oil_pump' | 'wind_turbine' | 'silo';
+/**
+ * What each region lives on (lon, lat): Pampas windmills and silos, oil in Vaca Muerta, Catriel, Malargüe and the
+ * San Jorge gulf, vineyards from Cafayate to San Rafael, and the dams of El Chocón and Yacyretá.
+ */
+export type LandmarkModel = 'windmill' | 'oil_pump' | 'wind_turbine' | 'silo' | 'vineyard' | 'dam';
 
 const LANDMARKS: readonly { model: LandmarkModel; at: Point }[] = [
   { model: 'windmill', at: [-61.2, -35.2] },
@@ -127,17 +131,27 @@ const LANDMARKS: readonly { model: LandmarkModel; at: Point }[] = [
   { model: 'wind_turbine', at: [-65.2, -43.2] },
   { model: 'wind_turbine', at: [-65.5, -43.3] },
   { model: 'wind_turbine', at: [-65.3, -42.8] },
-  { model: 'wind_turbine', at: [-67.7, -45.7] },
-  { model: 'wind_turbine', at: [-67.5, -45.9] },
-  { model: 'wind_turbine', at: [-62.4, -38.5] },
-  { model: 'wind_turbine', at: [-62.2, -38.6] },
+  { model: 'wind_turbine', at: [-68.5, -45.3] },
+  { model: 'wind_turbine', at: [-68.3, -45.6] },
+  { model: 'wind_turbine', at: [-62.9, -38.4] },
+  { model: 'wind_turbine', at: [-62.7, -38.2] },
   { model: 'silo', at: [-60.9, -33.3] },
   { model: 'silo', at: [-60.6, -33.9] },
   { model: 'silo', at: [-64.3, -33.2] },
   { model: 'silo', at: [-62.0, -33.7] },
   { model: 'silo', at: [-61.6, -31.4] },
   { model: 'silo', at: [-63.2, -35.6] },
+  { model: 'vineyard', at: [-68.45, -33.3] },
+  { model: 'vineyard', at: [-68.1, -33.75] },
+  { model: 'vineyard', at: [-68.1, -31.9] },
+  { model: 'vineyard', at: [-67.75, -34.75] },
+  { model: 'vineyard', at: [-65.95, -26.1] },
+  { model: 'dam', at: [-68.75, -39.3] },
+  { model: 'dam', at: [-56.75, -27.55] },
 ];
+
+/** Dry land around a landmark, in map units. */
+const LANDMARK_ROOM = 1.5;
 
 /** World positions of rural landmarks, on the terrain, each turned a little differently. */
 export function landmarkSpots(): {
@@ -147,14 +161,29 @@ export function landmarkSpots(): {
   turn: number;
 }[] {
   return LANDMARKS.map(({ model, at }, index) => {
-    const [x, y] = project(...at);
-    const [wx, wz] = toWorld(x, y);
-    return { model, point: [x, y], position: new Vector3(wx, terrainY(x, y), wz), turn: index * 1.7 };
+    const point = nearestGround(project(...at), LANDMARK_ROOM);
+    return { model, point, position: onGround(point), turn: index * 1.7 };
   });
+}
+
+/** Places along the roads, as shares of the way from one capital to the next, where a vehicle drives. */
+const TRAFFIC = [0.3, 0.52, 0.71] as const;
+
+/** Points on the roads with the way they lead, for the vehicles that travel them. */
+export function trafficSpots(): { position: Vector3; turn: number }[] {
+  return roadPaths().flatMap(([from, to], road) =>
+    TRAFFIC.map((share, index) => {
+      const [x, y] = [from![0] + (to![0] - from![0]) * share, from![1] + (to![1] - from![1]) * share];
+      const heading = Math.atan2(to![0] - from![0], to![1] - from![1]);
+      const turn = (road + index) % 2 ? heading : heading + Math.PI;
+      return { position: onGround([x!, y!]), turn };
+    }),
+  );
 }
 
 const PORT_SEARCH_RADIUS = 24;
 const PORT_OFFSHORE = 3;
+const QUAY_ROOM = 0.8;
 
 /** Nearest open water to a port, a little offshore so moored ships clear the coast. */
 function anchorage(port: Point): Point | null {
@@ -175,35 +204,18 @@ function anchorage(port: Point): Point | null {
 
 /**
  * Ships moored off each port, at sea level and facing away from the coast, plus the quay on land
- * where the port's crane stands (null when the port point itself falls in the water).
+ * where the port's crane stands.
  */
-export function harborSpots(): { position: Vector3; heading: number; quay: Vector3 | null }[] {
+export function harborSpots(): { position: Vector3; heading: number; quay: Vector3 }[] {
   return PORTS.flatMap((port) => {
     const spot = anchorage(port);
     if (!spot) return [];
     const [x, z] = toWorld(...spot);
     const [px, py] = project(...port);
     const [cx, cz] = toWorld(px, py);
-    const quay = landAt(getTerrain(), px, py) ? new Vector3(cx, terrainY(px, py), cz) : null;
+    const quay = onGround(nearestGround([px, py], QUAY_ROOM));
     return [{ position: new Vector3(x, 0, z), heading: Math.atan2(x - cx, z - cz), quay }];
   });
-}
-
-const CITY_SEARCH_RADIUS = 30;
-
-/** The point itself, or the nearest cell of the given land kind when the coarse coastline or border misses it. */
-function onLand([px, py]: Point, land: number): Point {
-  const terrain = getTerrain();
-  if (landAt(terrain, px, py) === land) return [px, py];
-  for (let radius = 2; radius <= CITY_SEARCH_RADIUS; radius += 2) {
-    for (let step = 0; step < 16; step++) {
-      const angle = (step / 16) * Math.PI * 2;
-      const x = px + Math.cos(angle) * radius;
-      const y = py + Math.sin(angle) * radius;
-      if (landAt(terrain, x, y) === land) return [x, y];
-    }
-  }
-  return [px, py];
 }
 
 export interface CitySpot extends CityData {
@@ -211,21 +223,21 @@ export interface CitySpot extends CityData {
   position: Vector3;
 }
 
-function citySpots<T extends CityData>(cities: readonly T[], land: number): (T & CitySpot)[] {
+function citySpots<T extends CityData>(cities: readonly T[]): (T & CitySpot)[] {
   return cities.map((city) => {
-    const [x, y] = onLand(project(...city.at), land);
-    const [wx, wz] = toWorld(x, y);
-    return { ...city, point: [x, y], position: new Vector3(wx, terrainY(x, y), wz) };
+    const home = city.province ?? null;
+    const point = nearestGround(project(...city.at), TOWN_ROOM, (province) => province === home);
+    return { ...city, point, position: onGround(point) };
   });
 }
 
 /** Neighbouring countries' cities, nudged onto their own country's land. */
 export function neighbourCitySpots(): CitySpot[] {
-  return citySpots(NEIGHBOUR_CITIES, LAND_NEIGHBOUR);
+  return citySpots(NEIGHBOUR_CITIES);
 }
 
 /** Argentine cities beyond the provincial capitals, on Argentine land; one province's when given. */
 export function argentineCitySpots(province?: string): CitySpot[] {
   const cities = province ? ARGENTINE_CITIES.filter((city) => city.province === province) : ARGENTINE_CITIES;
-  return citySpots(cities, LAND_ARGENTINA);
+  return citySpots(cities);
 }

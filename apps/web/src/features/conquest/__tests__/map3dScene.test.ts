@@ -8,10 +8,9 @@ import {
   Vector3,
 } from 'three';
 import { describe, expect, it } from 'vitest';
-import { CAPITAL } from '@republica/game-engine';
 import { SOUTH_AMERICA } from '../map/southAmerica.js';
 import { HOME_DISTANCE, HOME_TARGET, MAX_DISTANCE, clampToContinent, viewDepth } from '../map3d/camera.js';
-import { fillLayers, planCrowd, presence, updateSites } from '../map3d/crowdPlan.js';
+import { FULL_DETAIL, fillLayers, planCrowd, presence, updateSites } from '../map3d/crowdPlan.js';
 import { FAR_GEOMETRY } from '../map3d/farModels.js';
 import type { MapModels } from '../map3d/models.js';
 import { TOWN_NEAR, provinceSites } from '../map3d/settlements.js';
@@ -48,6 +47,7 @@ describe('3D map crowds', () => {
   geometry.setAttribute('color', geometry.attributes.normal!.clone());
   const models = {
     geometry: new Proxy({}, { get: () => geometry }),
+    light: new Proxy({}, { get: () => geometry }),
     material: new MeshBasicMaterial(),
   } as unknown as MapModels;
   const sites = provinceSites('14', 0.8);
@@ -65,12 +65,14 @@ describe('3D map crowds', () => {
   it('details a town up close, simplifies it from afar and off screen', () => {
     const plan = planCrowd(sites, models);
     view(plan, 3);
-    expect(plan.sites[0]!.isNear).toBe(true);
+    expect(plan.sites[0]!.level).toBe(1);
+    view(plan, FULL_DETAIL / 2);
+    expect(plan.sites[0]!.level).toBe(2);
     view(plan, 3, 3);
-    expect(plan.sites[0]!.isNear).toBe(false);
+    expect(plan.sites[0]!.level).toBe(0);
     view(plan, 3);
     view(plan, 30);
-    expect(plan.sites[0]!.isNear).toBe(false);
+    expect(plan.sites[0]!.level).toBe(0);
   });
 
   it('does not switch back and forth at the edge, nor redraw a still view', () => {
@@ -78,7 +80,7 @@ describe('3D map crowds', () => {
     view(plan, TOWN_NEAR * 0.99);
     expect(view(plan, TOWN_NEAR * 0.99)).toBe(false);
     view(plan, TOWN_NEAR * 1.03);
-    expect(plan.sites[0]!.isNear).toBe(true);
+    expect(plan.sites[0]!.level).toBe(1);
   });
 
   /** Buildings and marks drawn at a distance, and the added size of the buildings. */
@@ -128,10 +130,9 @@ describe('3D map crowds', () => {
     expect([20, 15, 10].map((distance) => presence([20, 10], distance))).toEqual([1, 0.5, 0]);
   });
 
-  it('has simple towns while the models load, and none where the capital marker stands', () => {
+  it('has simple towns while the models load', () => {
     const plan = planCrowd(sites, null);
     view(plan, 3);
-    expect(plan.sites.every(({ isNear, far }) => !isNear && far.length > 0)).toBe(true);
-    expect(provinceSites(CAPITAL, 1)).toEqual([]);
+    expect(plan.sites.every(({ level, levels }) => level === 0 && levels[0]!.length > 0)).toBe(true);
   });
 });

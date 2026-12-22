@@ -3,20 +3,18 @@ import { useTranslation } from 'react-i18next';
 import { Line } from '@react-three/drei';
 import { BufferGeometry, LineBasicMaterial, MeshStandardMaterial } from 'three';
 import { CONQUEST_MAP } from '../palette.js';
-import { COUNTRY_BORDERS, GEO_LABELS, NEIGHBOURS, RIVERS } from '../map/geography.js';
+import { COUNTRY_BORDERS, GEO_LABELS, RIVERS } from '../map/geography.js';
 import { parseRings } from '../map/rings.js';
-import { LAND_ARGENTINA, getTerrain, landAt } from '../map/terrain.js';
+import { drawnHeight } from './ground.js';
+import { neighbourGeometry } from './geometry.js';
 import { PlaceLabel } from './PlaceLabel.js';
 import { COUNTRY_RANK, ISLANDS_RANK, SEA_RANK } from './placeRanks.js';
 import { useDisposable } from './resources.js';
 import { withRelief } from './relief.js';
 import type { ReliefUniforms } from './relief.js';
-import { drapedSegments, terrainGeometry, terrainY } from './terrainMesh.js';
+import { drapedSegments, terrainY } from './terrainMesh.js';
 import { toWorld } from './world.js';
 
-const NEIGHBOUR_SPACING = 8;
-/** Neighbours sit a hair below the provinces where their traced edges overlap Argentina. */
-const NEIGHBOUR_LIFT = -0.015;
 const LINE_OFFSET = 0.01;
 const RIVER_COLOR = '#69acd4';
 const COUNTRY_BORDER = '#0a1520';
@@ -38,18 +36,7 @@ function provinceBorders(): BufferGeometry {
 }
 
 function Neighbours({ relief }: { relief: ReliefUniforms }) {
-  const geometry = useDisposable(
-    useMemo(
-      () =>
-        terrainGeometry([...NEIGHBOURS], {
-          spacing: NEIGHBOUR_SPACING,
-          lift: NEIGHBOUR_LIFT,
-          bottom: -0.03,
-          hidden: ([x, y]) => landAt(getTerrain(), x, y) === LAND_ARGENTINA,
-        }),
-      [],
-    ),
-  );
+  const geometry = useDisposable(neighbourGeometry());
   const top = useDisposable(
     useMemo(
       () =>
@@ -105,6 +92,8 @@ export function Landscape({ relief }: { relief: ReliefUniforms }) {
         drapedSegments(
           RIVERS.filter((river) => river.major === major).map(({ points }) => points),
           LINE_OFFSET,
+          undefined,
+          drawnHeight,
         ),
       ),
     [],

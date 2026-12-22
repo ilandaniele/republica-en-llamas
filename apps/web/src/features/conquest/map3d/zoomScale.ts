@@ -4,7 +4,7 @@ import { MathUtils, Vector3 } from 'three';
 import type { Group } from 'three';
 import { HOME_DISTANCE } from './camera.js';
 
-const MIN_FACTOR = 0.5;
+export const MIN_FACTOR = 0.5;
 const MAX_FACTOR = 1.5;
 /** Buildings stop growing here: on the wide views a town takes less room than its province's troops. */
 export const BUILDING_FACTOR = 0.6;

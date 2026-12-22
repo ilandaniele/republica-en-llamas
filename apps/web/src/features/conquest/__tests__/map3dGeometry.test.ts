@@ -3,7 +3,8 @@ import { Vector3 } from 'three';
 import { createConquestGame } from '@republica/game-engine';
 import { MAP_PROVINCES } from '../palette.js';
 import { signedArea } from '../map/rings.js';
-import { WORLD_SCALE, parseRings, provinceGeometry, provinceHeights, toWorld } from '../map3d/geometry.js';
+import { provinceHeights } from '../map3d/anchors.js';
+import { WORLD_SCALE, parseRings, provinceGeometry, toWorld } from '../map3d/geometry.js';
 
 describe('3D map geometry', () => {
   it('splits SVG paths into rings, one per island', () => {
