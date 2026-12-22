@@ -1,6 +1,5 @@
 import { clamp } from '../utils.js';
 import {
-  DIVIDEND_PER_RANK,
   HEAT_DECAY,
   MAX_PATH_RANK,
   PATH_COMMAND_RANK,
@@ -10,15 +9,10 @@ import {
 } from './constants.js';
 import { realIncome, shiftNation } from './economy.js';
 import { shiftSupport, stepRng, withProvince } from './support.js';
-import type {
-  ConquestEventChoice,
-  ConquestPath,
-  ConquestPlayer,
-  ConquestState,
-  ConquestTrade,
-} from './types.js';
-
-type CareerDelta = Omit<ConquestEventChoice, 'support' | 'unrest'>;
+import { TRADES } from './trades.js';
+import type { CareerDelta } from './trades.js';
+import { seasonsInTrade } from './life.js';
+import type { ConquestPath, ConquestPlayer, ConquestState, ConquestTrade } from './types.js';
 
 export const CAREER_DEFAULTS: Pick<ConquestPlayer, 'path' | 'rank' | 'heat'> = {
   path: 'none',
@@ -44,21 +38,9 @@ export function shiftCareer(player: ConquestPlayer, delta: CareerDelta): Conques
   };
 }
 
-const WORK_PAY: Record<ConquestTrade, CareerDelta> = {
-  worker: { funds: 8, renown: 1 },
-  business: { funds: -PATH_COSTS.business, rank: 1 },
-  military: { funds: 2, renown: 1 },
-  police: { funds: 2, renown: 1 },
-  spy: { funds: 4 },
-  criminal: { funds: 18, renown: 2, heat: 15 },
-};
-
-export const PROMOTION_CHANCE: Partial<Record<ConquestTrade, number>> = {
-  military: 0.5,
-  police: 0.5,
-  spy: 0.4,
-  criminal: 0.4,
-};
+export const PROMOTION_CHANCE: Partial<Record<ConquestTrade, number>> = Object.fromEntries(
+  Object.entries(TRADES).map(([trade, { promotion = 0 }]) => [trade, promotion]),
+);
 
 const SPY_COURSE: CareerDelta = { funds: -PATH_COSTS.spyCourse, rank: 1 };
 
@@ -93,7 +75,7 @@ export function applyWork(state: ConquestState): ConquestState {
     };
   }
   const course = takesSpyCourse(player);
-  const pay = course ? SPY_COURSE : WORK_PAY[player.path as ConquestTrade];
+  const pay = course ? SPY_COURSE : TRADES[player.path as ConquestTrade].shift;
   const chance = course ? 0 : (PROMOTION_CHANCE[player.path as ConquestTrade] ?? 0);
   const promoted = rng() < chance ? 1 : 0;
   const { funds = 0 } = pay;
@@ -128,11 +110,17 @@ export function applySpyOn(state: ConquestState, province: string): ConquestStat
   return { ...watched, player: shiftCareer(watched.player, { heat: 5 }) };
 }
 
-/** End of turn for the path: business dividends and cooling heat. */
+/** What the player's trade gives or takes on its own at the end of the turn. */
+export function tradeUpkeep(state: ConquestState): CareerDelta {
+  const { path, rank } = state.player;
+  return path === 'none' ? {} : (TRADES[path].upkeep?.(rank, seasonsInTrade(state)) ?? {});
+}
+
+/** End of turn for the path: the trade's upkeep and cooling heat. */
 export function settlePath(state: ConquestState): ConquestPlayer {
-  const { player } = state;
-  const dividends = player.path === 'business' ? realIncome(state, player.rank * DIVIDEND_PER_RANK) : 0;
-  return { ...player, funds: player.funds + dividends, heat: Math.max(0, player.heat - HEAT_DECAY) };
+  const upkeep = tradeUpkeep(state);
+  const funds = realIncome(state, upkeep.funds ?? 0);
+  return shiftCareer(state.player, { ...upkeep, funds, heat: -HEAT_DECAY });
 }
 
 const COMMANDING_PATHS: readonly ConquestPath[] = ['military', 'police'];
@@ -152,16 +140,18 @@ export function pathCommandedProvinces(state: ConquestState): string[] {
   return region.filter((id) => state.provinces[id]!.force === 'state');
 }
 
+/** A civilian who moves enough people to raise rebels: a known member of a party, out of office. */
+export function leadsRebels({ status, office, party, renown }: ConquestPlayer): boolean {
+  return status === 'active' && office === 'civilian' && !!party && renown >= REBEL_LEADER_RENOWN;
+}
+
 /** A well-known civilian party leader may arm the rebels holding their home province. */
 export function canArmRebels(state: ConquestState, province: string): boolean {
   const { player } = state;
   const held = state.provinces[province]?.force;
   return (
     state.warMode &&
-    player.status === 'active' &&
-    player.office === 'civilian' &&
-    !!player.party &&
-    player.renown >= REBEL_LEADER_RENOWN &&
+    leadsRebels(player) &&
     province === player.home &&
     (held === 'rebels' || held === 'resistance')
   );

@@ -11,7 +11,9 @@ import { BackLink } from './BackLink.js';
 import { requestConquestTicket } from './cloud/cloudApi.js';
 import { useConquestStore } from './conquestStore.js';
 import { provinceName } from './labels.js';
+import { SCENARIOS_BY_YEAR } from './scenarioOrder.js';
 import { ScenarioPicker } from './ScenarioPicker.js';
+import { StartModePicker } from './StartModePicker.js';
 
 const PROVINCES = [...CONQUEST_PROVINCE_IDS].sort((a, b) => provinceName(a).localeCompare(provinceName(b)));
 
@@ -30,7 +32,14 @@ export function ConquestSetup() {
   const { hasEntitlement } = useEntitlements();
   const isLocked = (id: ScenarioId) => !hasEntitlement(HISTORICAL_SCENARIOS[id].entitlementRequired);
   const locked = scenarioId !== null && isLocked(scenarioId);
+  const firstUnlocked = SCENARIOS_BY_YEAR.find((id) => !isLocked(id)) ?? null;
   const asPresident = scenarioId !== null && startAs === 'president';
+
+  const chooseMode = (mode: ConquestStart) => {
+    setStartAs(mode);
+    if (mode === 'civilian') setScenarioId(null);
+    else if (scenarioId === null || locked) setScenarioId(firstUnlocked);
+  };
 
   const submit = async (event: FormEvent) => {
     event.preventDefault();
@@ -50,12 +59,12 @@ export function ConquestSetup() {
       <h1 className="conquest-setup-title">{t('conquest.title')}</h1>
       <p className="conquest-setup-intro">{t('conquest.intro')}</p>
       <form onSubmit={submit} className="conquest-setup-form">
+        <StartModePicker value={startAs} presidentLocked={!firstUnlocked} onChange={chooseMode} />
         <ScenarioPicker
           scenarioId={scenarioId}
-          startAs={startAs}
+          asPresident={asPresident}
           isLocked={isLocked}
           onScenario={setScenarioId}
-          onStartAs={setStartAs}
         />
         {!asPresident && (
           <>
@@ -102,7 +111,7 @@ export function ConquestSetup() {
           data-tone="primary"
           disabled={locked || starting}
         >
-          {t('conquest.setup.start')}
+          {t(asPresident ? 'conquest.mode.startPresident' : 'conquest.setup.start')}
         </button>
         <p className="conquest-muted">{t(user ? 'conquest.cloud.account' : 'conquest.cloud.guest')}</p>
       </form>

@@ -12,6 +12,7 @@ import { crisisPressure, runCollapse } from './collapse.js';
 import { driftEconomy, economicPressure, realIncome } from './economy.js';
 import { foundedOwnParty, holdElections, isElectionTurn } from './elections.js';
 import { settleMeasures } from './measures.js';
+import { runLife } from './signatures.js';
 import { settlePath } from './paths.js';
 import { settleElectionDay } from './politics/electionDay.js';
 import { settleGovernment } from './politics/government.js';
@@ -19,8 +20,9 @@ import { drawTurnCard } from './politics/schedule.js';
 import { runPolitics } from './politics/turn.js';
 import { drawPresidentialCard, presidencyBonus, runNationalTurn, syncPresidency } from './presidency.js';
 import { runSiege } from './siege.js';
+import { runCells } from './uprising.js';
 import { rollBetween, shiftSupport, stepRng } from './support.js';
-import { checkUprising, runHostileForces, settleResistance } from './war.js';
+import { checkUprising, resistanceLevy, runHostileForces, settleResistance } from './war.js';
 import type { ConquestProvince, ConquestState } from './types.js';
 
 /**
@@ -43,7 +45,7 @@ export function payOffice(state: ConquestState): ConquestState {
     score: state.score + turnPoints(state),
     player: {
       ...player,
-      funds: player.funds + (inOffice ? realIncome(state, rank * 2) : 0),
+      funds: player.funds + (inOffice ? realIncome(state, rank * 2) : resistanceLevy(state)),
       renown: clamp(player.renown + (inOffice ? 1 : 0), 0, 100),
       security: Math.max(0, player.security - EXPOSURE[player.office]),
     },
@@ -83,9 +85,9 @@ export function drift(state: ConquestState): ConquestState {
   return { ...next, provinces };
 }
 
-/** What the country lives through this turn: provinces, its politics, the bills of past measures, siege and economy. */
+/** What the country lives through this turn: provinces, its politics, the player's strikes and classrooms, the bills of past measures, siege and economy. */
 function runNation(state: ConquestState): ConquestState {
-  return driftEconomy(runSiege(settleMeasures(runPolitics(drift(state)))));
+  return driftEconomy(runSiege(settleMeasures(runPolitics(runLife(drift(state))))));
 }
 
 function finishIfDone(state: ConquestState): ConquestState {
@@ -99,13 +101,13 @@ function finishIfDone(state: ConquestState): ConquestState {
 }
 
 /**
- * Closes the turn: the national government while president, scoring and pay, provincial drift, the
+ * Closes the turn: the national government while president, the search for secret cells, scoring and pay, provincial drift, the
  * national economy, hostile forces, elections, uprising and resistance checks, then the next event card (and the
  * president's classic card). Requires both pending cards answered.
  */
 export function endConquestTurn(state: ConquestState): ConquestState {
   if (state.isOver || state.pendingEvent || state.presidency?.cardId) return state;
-  let next = runCollapse(runNation(wearOffice(payOffice(runNationalTurn(state)))));
+  let next = runCollapse(runNation(wearOffice(payOffice(runCells(runNationalTurn(state))))));
   if (next.warMode) next = checkUprising(runHostileForces(next));
   next = { ...next, turn: next.turn + 1, actionPoints: CONQUEST_DEFAULTS.actionPoints };
   if (isElectionTurn(next)) next = settleElectionDay(next, holdElections(next));

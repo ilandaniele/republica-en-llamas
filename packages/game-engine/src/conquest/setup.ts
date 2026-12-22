@@ -15,6 +15,7 @@ import {
 import type { AiPartyId } from './constants.js';
 import { startingEconomy } from './economy.js';
 import { splitForces } from './forces.js';
+import { withLifeDefaults } from './life.js';
 import { CAREER_DEFAULTS } from './paths.js';
 import { withPoliticsDefaults } from './politics/state.js';
 import { CONQUEST_SCENARIOS } from './scenarios.js';
@@ -171,5 +172,6 @@ export function createConquestGame(seed: number, options: ConquestOptions): Conq
     log: [],
     isOver: false,
   });
-  return asPresident ? drawPresidentialCard(syncPresidency(game)) : game;
+  const living = withLifeDefaults(game);
+  return asPresident ? drawPresidentialCard(syncPresidency(living)) : living;
 }

@@ -1,6 +1,5 @@
 import {
   AI_PARTIES,
-  CONQUEST_TRADES,
   COSTS,
   MAX_ALLIES,
   MAX_PATH_RANK,
@@ -12,6 +11,7 @@ import { commandError, defaultMarch, defaultRecruit, movableTroops, recruitError
 import { publicDutyError } from './duty.js';
 import { nextOffice } from './elections.js';
 import { canChooseEventOption } from './events.js';
+import { changeTradeError } from './life.js';
 import { nationalError } from './national.js';
 import { workCost } from './paths.js';
 import { politicsError } from './politics/actions.js';
@@ -19,6 +19,10 @@ import { ALLIANCE_TERMS, DEFAULT_TERMS, allianceCost } from './politics/pacts.js
 import type { PoliticsActionError } from './politics/types.js';
 import { voteError } from './politics/vote.js';
 import { presidentialDecisionError } from './presidency.js';
+import { signatureError } from './signatures.js';
+import type { TradeError } from './signatures.js';
+import { trainingCost } from './training.js';
+import { cellsError, cellsReady, disbandError } from './uprising.js';
 import { civilWarStrongholds, commandedProvinces } from './war.js';
 import type { AiPartyId } from './constants.js';
 import type { ConquestAction, ConquestState, UnitType } from './types.js';
@@ -69,6 +73,10 @@ export type ConquestActionError =
   | 'outside_command'
   | 'no_units'
   | 'war_duty'
+  | TradeError
+  | 'cells_ready'
+  | 'cells_needed'
+  | 'no_cells'
   | PoliticsActionError;
 
 export const MAX_PARTY_NAME = 24;
@@ -164,8 +172,7 @@ function tradeActionError(
 function pathError(state: ConquestState, action: ConquestAction): ConquestActionError | null {
   switch (action.type) {
     case 'choose_path':
-      if (!CONQUEST_TRADES.includes(action.path)) return 'bad_path';
-      return action.path === state.player.path ? 'same_path' : null;
+      return changeTradeError(state, action.path);
     case 'work':
       return workError(state);
     case 'invest':
@@ -175,6 +182,8 @@ function pathError(state: ConquestState, action: ConquestAction): ConquestAction
       if (error) return error;
       return state.provinces[action.province]!.governor === state.player.party ? 'bad_party' : null;
     }
+    case 'signature':
+      return signatureError(state, action.province);
     case 'public_duty':
       return publicDutyError(state, action.province);
     default:
@@ -182,20 +191,21 @@ function pathError(state: ConquestState, action: ConquestAction): ConquestAction
   }
 }
 
+/** People on strike want wages, not a war: the player settles it before calling them to arms. */
 function civilWarError(state: ConquestState): ConquestActionError | null {
-  if (!state.warMode) return 'war_disabled';
   if (state.player.status !== 'active') return 'not_active';
   if (!state.player.party) return 'needs_party';
   if (state.player.office === 'presidente') return 'top_office';
-  return civilWarStrongholds(state).length ? null : 'no_stronghold';
+  if (state.life?.strike) return 'strike_running';
+  if (cellsReady(state) || civilWarStrongholds(state).length) return null;
+  return state.warMode ? 'no_stronghold' : 'cells_needed';
 }
 
-/** Troops are trained where the player commands them, or by a popular leader arming home rebels. */
+/** Troops are trained, in peace or war, where the player commands them, or by a popular leader arming home rebels. */
 function trainError(state: ConquestState, province: string, named?: UnitType): ConquestActionError | null {
-  if (!state.warMode) return 'war_disabled';
   const unit = named ?? defaultRecruit(state, province);
   if (!unit) return 'not_commanded';
-  return recruitError(state, province, unit) ?? needFunds(state, COSTS.train);
+  return recruitError(state, province, unit) ?? needFunds(state, trainingCost(state));
 }
 
 /** Troops march at peace too, between provinces of the same side; only war gives them enemies. */
@@ -225,6 +235,10 @@ function warError(state: ConquestState, action: ConquestAction): ConquestActionE
       return needFunds(state, COSTS.supplies);
     case 'move_troops':
       return moveError(state, action);
+    case 'organize_cell':
+      return cellsError(state);
+    case 'disband_cells':
+      return disbandError(state);
     case 'civil_war':
       return civilWarError(state);
     default:
