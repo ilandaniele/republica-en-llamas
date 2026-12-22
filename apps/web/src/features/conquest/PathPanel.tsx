@@ -62,7 +62,7 @@ export function PathPanel({ game }: { game: ConquestState }) {
       <CapitalActions game={game} />
       {(path === 'none' || changing) && <TradePicker game={game} onDone={() => setChanging(false)} />}
       {!!life?.chapters.length && (
-        <details className="conquest-life-details">
+        <details className="conquest-measures conquest-life-details">
           <summary className="conquest-panel-heading">{t('conquest.life.title')}</summary>
           <LifeChapters game={game} />
           {life.convicted && <p className="conquest-muted">{t('conquest.life.record')}</p>}

@@ -2,7 +2,7 @@ export const CONQUEST_ES: Record<string, string> = {
   'conquest.title': 'Modo Conquista',
   'conquest.menu': 'Modo Conquista — del llano al poder',
   'conquest.intro':
-    'Empezás como civil en una provincia. Afiliate o fundá tu partido, militá, recaudá y candidateate: concejal, intendente, diputado, gobernador y presidente. Sumás puntos solo mientras tenés un cargo.',
+    'La Argentina entera es el tablero. Militá, recaudá y ganá elecciones: concejal, intendente, diputado, gobernador y presidente. Sumás puntos solo mientras tenés un cargo.',
   'conquest.setup.name': 'Tu nombre',
   'conquest.setup.namePlaceholder': 'Ej.: Rocío Benítez',
   'conquest.setup.home': 'Provincia de origen',
@@ -346,7 +346,7 @@ export const CONQUEST_EN: Record<string, string> = {
   'conquest.title': 'Conquest Mode',
   'conquest.menu': 'Conquest Mode — from the street to power',
   'conquest.intro':
-    'You start as a civilian in one province. Join or found a party, organize, raise funds and run: councillor, mayor, deputy, governor and president. You only score while holding office.',
+    'All of Argentina is the board. Organize, raise funds and win elections: councillor, mayor, deputy, governor and president. You only score while holding office.',
   'conquest.setup.name': 'Your name',
   'conquest.setup.namePlaceholder': 'E.g. Rocío Benítez',
   'conquest.setup.home': 'Home province',
