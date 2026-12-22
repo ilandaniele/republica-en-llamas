@@ -82,8 +82,8 @@ Salen de [funcionalidad-actual.md](funcionalidad-actual.md), sección 9.
 | Empresario: invertir capital que baja el malestar y mueve la economía | ✅ PR #174 |
 | Espía: el curso en la SIDE y después espiar o hundir a rivales | ✅ PR #174 |
 | Cartas según tu oficio: ascensos, grandes negocios y arrestos | ✅ PR #174 |
-| Más oficios y rubros (médico, docente, sindicalista, periodista, deportista, influencer…) | ⏳ |
-| Cambiar de oficio a lo largo de la vida, con historial | ⏳ |
+| Más oficios y rubros (médico, docente, sindicalista, periodista, deportista, influencer…) | ✅ PR #194 |
+| Cambiar de oficio a lo largo de la vida, con historial | ✅ PR #194 |
 
 ## Fase 4: Tropas según quién sos
 
@@ -139,7 +139,7 @@ Salen de [funcionalidad-actual.md](funcionalidad-actual.md), sección 9.
 | Simulaciones de bots por escenario (`simulation.ts`) | ✅ |
 | Simulaciones por oficio: que cada camino pueda llegar lejos sin ser trivial | ✅ PR #180 |
 | Delincuente: ganaba 18 fondos por turno sin riesgo; ahora los robos pueden salir mal | ✅ PR #180 |
-| Ajuste de cartas buenas y malas por oficio y por época | ⏳ |
+| Ajuste de cartas buenas y malas por oficio y por época | ✅ PR #194 |
 
 ## Ideas por ubicar
 
