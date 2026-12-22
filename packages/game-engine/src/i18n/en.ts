@@ -9,6 +9,7 @@ import { RUN_SAVE_EN } from './runSave.js';
 import { SHELL_EN } from './shell.js';
 import { ACCOUNT_EN } from './account.js';
 import { CONQUEST_EN } from './conquest.js';
+import { CONQUEST_NATION_EN } from './conquestNation.js';
 import { CONQUEST_ONLINE_EN } from './conquestOnline.js';
 import { LEGACY_EVENTS_EN } from './legacyEvents.js';
 
@@ -16,6 +17,7 @@ export const en: Record<string, string> = {
   ...CAREER_EN,
   ...SECURITY_EN,
   ...CONQUEST_EN,
+  ...CONQUEST_NATION_EN,
   ...CONQUEST_ONLINE_EN,
   ...RUN_SAVE_EN,
   ...SHELL_EN,

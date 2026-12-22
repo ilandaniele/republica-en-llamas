@@ -29,17 +29,27 @@ function indicators(game: GameState): Indicator[] {
 
 const signed = (value: number) => (value > 0 ? `+${value}` : `${value}`);
 
-/** The classic national variables, compact, while the player governs the country. */
-export function PresidencyStrip({ game }: { game: GameState }) {
+/**
+ * The classic national variables, compact, while the player governs the country. The solo game already
+ * shows inflation in its economy strip.
+ */
+export function PresidencyStrip({
+  game,
+  showInflation = true,
+}: {
+  game: GameState;
+  showInflation?: boolean;
+}) {
   const { t } = useTranslation();
   const { supportDelta, bonus } = presidencyFeedback(game);
+  const shown = indicators(game).filter(({ key }) => showInflation || key !== 'inflation');
   return (
     <section className="conquest-presidency" aria-labelledby="conquest-presidency-title">
       <h2 id="conquest-presidency-title" className="conquest-presidency-title">
         {t('conquest.presidency.title')}
       </h2>
       <dl className="conquest-presidency-stats">
-        {indicators(game).map(({ key, value, alert }) => (
+        {shown.map(({ key, value, alert }) => (
           <div key={key} className="conquest-presidency-stat" data-alert={alert}>
             <dt>{t(`conquest.presidency.${key}`)}</dt>
             <dd className="tabular-nums">{value}</dd>

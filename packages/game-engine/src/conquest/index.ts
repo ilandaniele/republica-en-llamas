@@ -2,7 +2,31 @@ export { createConquestGame, isConquestProvince } from './setup.js';
 export { CONQUEST_SCENARIOS, conquestYear, isScenarioId, scenarioEventBias } from './scenarios.js';
 export type { ConquestScenario } from './scenarios.js';
 export { applyConquestAction } from './actions.js';
-export { endConquestTurn, inCrisis, turnPoints } from './turn.js';
+export { endConquestTurn, turnPoints } from './turn.js';
+export { UNREST_LADDER, inCrisis, isTroubled, unrestLevel } from './crisis.js';
+export {
+  RUNAWAY_STRESS,
+  economicPressure,
+  economicStress,
+  isRunawayEconomy,
+  nationalEconomy,
+  purchasingPower,
+  startingEconomy,
+  withEconomyDefaults,
+} from './economy.js';
+export {
+  ECONOMIC_MEASURES,
+  ECONOMIC_MEASURE_IDS,
+  LIFT_CONTROLS,
+  CONTROLS_UPKEEP,
+  MEASURE_BILL_TURNS,
+  measureCooldown,
+} from './measures.js';
+export type { EconomicMeasureInfo } from './measures.js';
+export { CAPITAL_RANK, capitalMove } from './capital.js';
+export { SIEGE_DECLARED, SIEGE_UPKEEP } from './siege.js';
+export { NEGOTIATION, REPRESSION, REPRESSION_APPROVAL, backfireChance, policesProvince } from './protests.js';
+export { neighbourCountry } from './neighbours.js';
 export { conquestActionError, reachableProvinces, MAX_PARTY_NAME } from './rules.js';
 export type { ConquestActionError } from './rules.js';
 export { isElectionTurn, nextOffice, projectElection, turnsUntilElection } from './elections.js';
@@ -36,6 +60,7 @@ export {
 export { stepRng } from './support.js';
 export {
   CAREER_DEFAULTS,
+  botchChance,
   canArmRebels,
   pathCommandedProvinces,
   pathCommandLimit,

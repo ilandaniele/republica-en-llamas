@@ -10,6 +10,7 @@ import {
 } from './constants.js';
 import { nextOffice } from './elections.js';
 import { canChooseEventOption } from './events.js';
+import { nationalError } from './national.js';
 import { canArmRebels, workCost } from './paths.js';
 import { presidentialDecisionError } from './presidency.js';
 import { civilWarStrongholds, commandedProvinces, troopCommandLimit } from './war.js';
@@ -43,7 +44,14 @@ export type ConquestActionError =
   | 'same_path'
   | 'needs_path'
   | 'needs_rank'
-  | 'max_rank';
+  | 'max_rank'
+  | 'not_president'
+  | 'cooldown'
+  | 'no_treasury'
+  | 'no_protest'
+  | 'too_calm'
+  | 'siege_active'
+  | 'no_siege';
 
 export const MAX_PARTY_NAME = 24;
 
@@ -203,6 +211,7 @@ export function conquestActionError(
     partyError(state, action) ??
     campaignError(state, action) ??
     pathError(state, action) ??
+    nationalError(state, action) ??
     warError(state, action)
   );
 }

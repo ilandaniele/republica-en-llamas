@@ -4,11 +4,13 @@ import {
   ARREST_HEAT,
   CONQUEST_TRADES,
   MAX_PATH_RANK,
+  botchChance,
   takesSpyCourse,
   workCost,
 } from '@republica/game-engine';
 import type { ConquestState } from '@republica/game-engine';
 import { ActionButton } from './ActionButton.js';
+import { CapitalActions } from './national/CapitalActions.js';
 
 function PathPicker({ game, onDone }: { game: ConquestState; onDone: () => void }) {
   const { t } = useTranslation();
@@ -30,6 +32,7 @@ export function PathPanel({ game }: { game: ConquestState }) {
   const [changing, setChanging] = useState(false);
   const { path, rank, heat } = game.player;
   const cost = workCost(game.player);
+  const botch = Math.round(botchChance(game.player) * 100);
   const workKey = takesSpyCourse(game.player) ? 'spyCourse' : path;
   return (
     <div className="conquest-path">
@@ -51,6 +54,11 @@ export function PathPanel({ game }: { game: ConquestState }) {
         <div className="conquest-path-actions">
           <ActionButton game={game} action={{ type: 'work' }} {...(cost > 0 && { cost })}>
             {t(`conquest.action.work.${workKey}`)}
+            {botch > 0 && (
+              <small className="conquest-action-effects">
+                {t('conquest.path.botchRisk', { chance: botch })}
+              </small>
+            )}
           </ActionButton>
           <button
             type="button"
@@ -62,6 +70,7 @@ export function PathPanel({ game }: { game: ConquestState }) {
           </button>
         </div>
       )}
+      <CapitalActions game={game} />
       {(path === 'none' || changing) && <PathPicker game={game} onDone={() => setChanging(false)} />}
     </div>
   );

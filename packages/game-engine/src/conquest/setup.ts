@@ -13,6 +13,7 @@ import {
   STRONGHOLDS,
 } from './constants.js';
 import type { AiPartyId } from './constants.js';
+import { startingEconomy } from './economy.js';
 import { CAREER_DEFAULTS } from './paths.js';
 import { CONQUEST_SCENARIOS } from './scenarios.js';
 import type { ConquestScenario } from './scenarios.js';
@@ -163,6 +164,7 @@ export function createConquestGame(seed: number, options: ConquestOptions): Conq
     ...(scenarioId && { scenarioId }),
     ...(scenario?.customParties && { customParties: scenario.customParties }),
     pendingEvent: null,
+    economy: startingEconomy(scenarioId),
     log: [],
     isOver: false,
   };

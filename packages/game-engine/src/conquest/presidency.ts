@@ -3,7 +3,8 @@ import { endTurn, resolveTurn } from '../run.js';
 import type { TurnDecision } from '../run.js';
 import type { EventCard, GameState } from '../types.js';
 import { clamp } from '../utils.js';
-import { shiftSupport, stepRng } from './support.js';
+import { nationalEconomy } from './economy.js';
+import { shiftEverywhere, stepRng } from './support.js';
 import type { ConquestState, PresidentialDecision } from './types.js';
 
 export const PRESIDENCY_DIFFICULTY = 'normal';
@@ -83,15 +84,24 @@ export function resolvePresidentialDecision(
   return { ...state, presidency: { ...state.presidency!, game, cardId: null } };
 }
 
+/** Ends the government; the country keeps its economy, but not the siege or the currency controls. */
 function dropPresidency(state: ConquestState): ConquestState {
-  const { presidency: _dropped, ...rest } = state;
-  return rest;
+  const { presidency: _dropped, siege: _siege, ...rest } = state;
+  const economy = nationalEconomy(state);
+  return economy ? { ...rest, economy: { ...economy, controls: false } } : rest;
+}
+
+/** A new president inherits the prices and the dollar the country already has. */
+function inheritEconomy(game: GameState, { economy }: ConquestState): GameState {
+  if (!economy) return game;
+  const { inflation, dollar } = economy;
+  return { ...game, economic: { ...game.economic, inflation, currencyStrength: 100 - dollar } };
 }
 
 function startPresidency(state: ConquestState): ConquestState {
   const [rng, next] = stepRng(state);
   const game = initGame(PRESIDENCY_DIFFICULTY, Math.floor(rng() * 2 ** 31), 'es', state.scenarioId);
-  return { ...next, presidency: { game, cardId: null, since: state.turn } };
+  return { ...next, presidency: { game: inheritEconomy(game, state), cardId: null, since: state.turn } };
 }
 
 /** Creates the national government when the player takes office and drops it when they leave. */
@@ -109,20 +119,9 @@ export function drawPresidentialCard(state: ConquestState): ConquestState {
   return { ...state, presidency: { ...presidency, cardId: drawNextCard(presidency.game).id } };
 }
 
-function shiftPartyEverywhere(state: ConquestState, delta: number): ConquestState {
-  const party = state.player.party;
-  if (!party || delta === 0) return state;
-  const provinces = Object.fromEntries(
-    Object.entries(state.provinces).map(([id, p]) => [
-      id,
-      { ...p, support: shiftSupport(p.support, party, delta) },
-    ]),
-  );
-  return { ...state, provinces };
-}
-
-function oust(state: ConquestState, game: GameState): ConquestState {
-  const shaken = shiftPartyEverywhere(state, -OUSTER_SUPPORT_LOSS);
+function oust(state: ConquestState): ConquestState {
+  const { game } = state.presidency!;
+  const shaken = shiftEverywhere(state, { support: -OUSTER_SUPPORT_LOSS });
   return dropPresidency({
     ...shaken,
     player: {
@@ -153,10 +152,10 @@ export function runNationalTurn(state: ConquestState): ConquestState {
   if (!state.presidency) return state;
   if (!holdsPresidency(state)) return dropPresidency(state);
   const game = endTurn(state.presidency.game);
-  if (game.isGameOver) {
-    if (game.gameOverReason === 'term_complete') return dropPresidency(state);
-    return game.gameOverReason === 'assassinated' ? assassinate(state) : oust(state, game);
-  }
   const advanced = { ...state, presidency: { ...state.presidency, game, cardId: null } };
-  return shiftPartyEverywhere(advanced, presidencyFeedback(game).supportDelta);
+  if (game.isGameOver) {
+    if (game.gameOverReason === 'term_complete') return dropPresidency(advanced);
+    return game.gameOverReason === 'assassinated' ? assassinate(advanced) : oust(advanced);
+  }
+  return shiftEverywhere(advanced, { support: presidencyFeedback(game).supportDelta });
 }

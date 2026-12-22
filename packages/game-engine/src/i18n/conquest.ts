@@ -9,7 +9,7 @@ export const CONQUEST_ES: Record<string, string> = {
   'conquest.setup.home': 'Provincia de origen',
   'conquest.setup.war': 'Empezar en guerra',
   'conquest.setup.warHint':
-    'El país arranca en guerra. Sin marcar, arranca en paz y la guerra estalla sola si se desmadra: muchas provincias al borde de la rebelión o la Capital al borde del golpe.',
+    'El país arranca en guerra. Sin marcar, arranca en paz y la guerra estalla sola si se desmadra: muchas provincias al borde de la rebelión, la Capital al borde del golpe o una economía fuera de control.',
   'conquest.setup.start': 'Empezar la carrera',
   'conquest.setup.continue': 'Continuar partida — turno {{turn}}',
   'conquest.setup.origin': 'Punto de partida',
@@ -360,7 +360,7 @@ export const CONQUEST_EN: Record<string, string> = {
   'conquest.setup.home': 'Home province',
   'conquest.setup.war': 'Start at war',
   'conquest.setup.warHint':
-    'The country starts at war. Unticked, it starts at peace and war breaks out on its own if things fall apart: many provinces near revolt or the capital near a coup.',
+    'The country starts at war. Unticked, it starts at peace and war breaks out on its own if things fall apart: many provinces near revolt, the capital near a coup or a runaway economy.',
   'conquest.setup.start': 'Start the career',
   'conquest.setup.continue': 'Continue game — turn {{turn}}',
   'conquest.setup.origin': 'Starting point',
