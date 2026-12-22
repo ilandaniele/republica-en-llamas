@@ -2,6 +2,12 @@
 
 Leer primero `CLAUDE.md`, después este archivo y `security_best_practices_report.md`.
 
+## 2026-12-22 — Mapa: 3D de entrada y ciudades en 2D
+
+- `loadMapViewMode`: sin elección guardada arranca en 3D si hay WebGL 2 sin render por software y sin ahorro de datos; si no, 2D. La elección guardada manda.
+- 2D: `map/MapCities.tsx` + `map/cityLabels.ts` nombran capitales y ciudades (24 al inicio en teléfono, más al acercar; una capital le gana el lugar a una ciudad). Coordenadas de capitales en `map/capitals.ts`, compartidas con el 3D.
+- Probado en un emulador Android 16 con Chrome 133 (GPU del equipo, no mide la potencia de un teléfono real): solitario, pellizco, 3D y una partida online en producción con dos personas y dos bots; al irse una persona, un bot siguió con su lugar.
+
 ## 2026-12-22 — Borrar la cuenta desde el perfil
 
 - `DELETE /api/account` (`apps/api/src/routes/account.ts`): cuenta con contraseña → `proof` es la contraseña; cuenta de Google → `proof` es su email. Máximo 5 intentos por minuto. Borra la fila de `user`; el resto cae por `on delete cascade`. El test `deleteAccount.test.ts` falla si una tabla nueva con cascada no se agrega a la lista cubierta.
