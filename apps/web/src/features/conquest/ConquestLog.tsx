@@ -51,6 +51,13 @@ function describe(t: Translate, entry: ConquestLogEntry): string {
         turn: entry.turn,
         province: provinceName(entry.province),
       });
+    case 'cells_exposed':
+      return t('conquest.log.cells_exposed', { turn: entry.turn, province: provinceName(entry.province) });
+    case 'rising':
+      return t(entry.won ? 'conquest.log.risingWon' : 'conquest.log.risingLost', {
+        turn: entry.turn,
+        province: provinceName(entry.province),
+      });
     default:
       return t(`conquest.log.${entry.kind}`, { turn: entry.turn });
   }

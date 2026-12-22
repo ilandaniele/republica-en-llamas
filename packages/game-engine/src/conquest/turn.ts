@@ -16,6 +16,7 @@ import { settleMeasures } from './measures.js';
 import { settlePath } from './paths.js';
 import { drawPresidentialCard, presidencyBonus, runNationalTurn, syncPresidency } from './presidency.js';
 import { runSiege } from './siege.js';
+import { runCells } from './uprising.js';
 import { rollBetween, shiftSupport, stepRng } from './support.js';
 import { checkUprising, runHostileForces, settleResistance } from './war.js';
 import type { ConquestProvince, ConquestState } from './types.js';
@@ -95,13 +96,13 @@ function finishIfDone(state: ConquestState): ConquestState {
 }
 
 /**
- * Closes the turn: the national government while president, scoring and pay, provincial drift, the
+ * Closes the turn: the national government while president, the search for secret cells, scoring and pay, provincial drift, the
  * national economy, hostile forces, elections, uprising and resistance checks, then the next event card (and the
  * president's classic card). Requires both pending cards answered.
  */
 export function endConquestTurn(state: ConquestState): ConquestState {
   if (state.isOver || state.pendingEvent || state.presidency?.cardId) return state;
-  let next = runCollapse(runNation(wearOffice(payOffice(runNationalTurn(state)))));
+  let next = runCollapse(runNation(wearOffice(payOffice(runCells(runNationalTurn(state))))));
   if (next.warMode) next = checkUprising(runHostileForces(next));
   next = { ...next, turn: next.turn + 1, actionPoints: CONQUEST_DEFAULTS.actionPoints };
   if (isElectionTurn(next)) next = holdElections(next);

@@ -12,6 +12,7 @@ import { crowdUnits } from './protests.js';
 import { conquestActionError } from './rules.js';
 import { createConquestGame } from './setup.js';
 import { nextAction, playBotTurn, seedRange } from './simulation.js';
+import type { ActionPlanner } from './simulation.js';
 import type { ConquestAction, ConquestPath, ConquestState, EconomyIndicators } from './types.js';
 
 /** Heat at which a careful criminal lies low. */
@@ -74,13 +75,15 @@ function startGame(seed: number, { scenarioId, economy }: SimulatedStart = {}): 
   return economy ? { ...game, economy: { ...game.economy!, ...economy } } : game;
 }
 
-/** A whole game played as one trade: one action a turn for it, the other for politics. */
-export function playPath(seed: number, path: ConquestPath, start?: SimulatedStart): ConquestState {
+export function playGame(seed: number, plan: ActionPlanner, start?: SimulatedStart): ConquestState {
   let state = startGame(seed, start);
-  const plan = planPath(path);
   while (!state.isOver) state = playBotTurn(state, 'sensible', plan);
   return state;
 }
+
+/** A whole game played as one trade: one action a turn for it, the other for politics. */
+export const playPath = (seed: number, path: ConquestPath, start?: SimulatedStart): ConquestState =>
+  playGame(seed, planPath(path), start);
 
 const GRIND_TURNS = 10;
 

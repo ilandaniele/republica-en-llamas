@@ -23,6 +23,8 @@ import {
 import type { ConquestMove, ConquestOptions, ConquestRecord, ConquestSave, ConquestState } from '../index.js';
 
 const FREE: ConquestOptions = { playerName: 'Ana', home: '14' };
+/** A small garrison, within reach of an uprising. */
+const LA_PAMPA: ConquestOptions = { ...FREE, home: '42' };
 const MENEM: ConquestOptions = { ...FREE, scenarioId: 'convertibilidad', startAs: 'president' };
 const FALKLANDS_WAR: ConquestOptions = { ...FREE, scenarioId: 'malvinas_1982', warMode: true };
 
@@ -80,6 +82,7 @@ function possibleMoves(game: ConquestState): ConquestMove[] {
     { type: 'hire_security' },
     { type: 'develop_supplies' },
     { type: 'civil_war' },
+    { type: 'organize_cell' },
     { type: 'move_capital', move: 'inject' },
     { type: 'move_capital', move: 'withdraw' },
     { type: 'state_of_siege', active: !game.siege },
@@ -101,15 +104,29 @@ interface PlayedGame extends ConquestSave {
   snapshots: ConquestSave[];
 }
 
+type MoveKind = ConquestMove['type'];
+
+/** Narrows down the kinds of move a random player picks from. */
+type Taste = (kinds: MoveKind[], game: ConquestState) => MoveKind[];
+
+/** Someone who only wants an uprising, and then fights at random. */
+const plotter: Taste = (kinds, { player }) => {
+  if (player.status !== 'active') return kinds;
+  const urgent = kinds.find((kind) => ['civil_war', 'organize_cell', 'join_party'].includes(kind));
+  if (urgent) return [urgent];
+  const patient = kinds.filter((kind) => kind === 'militate' || kind === 'fundraise');
+  return patient.length ? patient : kinds;
+};
+
 /** Plays random legal moves to the end, one kind of move at a time so rare ones come up too. */
-function playRandomly(seed: number, options: ConquestOptions): PlayedGame {
+function playRandomly(seed: number, options: ConquestOptions, taste: Taste = (kinds) => kinds): PlayedGame {
   const rng = createRng(seed + 1000);
   let game = createConquestGame(seed, options);
   let record: ConquestRecord = { ticketId: null, setup: conquestSetupRecord(options), moves: [] };
   const snapshots: ConquestSave[] = [{ game, record }];
   while (!game.isOver) {
     const legal = possibleMoves(game).filter((move) => applyConquestMove(game, move) !== game);
-    const types = [...new Set(legal.map((move) => move.type))];
+    const types = taste([...new Set(legal.map((move) => move.type))], game);
     const type = types[Math.floor(rng() * types.length)];
     const options = legal.filter((move) => move.type === type);
     const move = options[Math.floor(rng() * options.length)]!;
@@ -122,9 +139,12 @@ function playRandomly(seed: number, options: ConquestOptions): PlayedGame {
 
 const throughJson = <T>(value: T): unknown => JSON.parse(JSON.stringify(value));
 const seeds = [1, 2, 3, 4, 5, 6];
-const played = [FREE, MENEM, FALKLANDS_WAR].flatMap((options) =>
-  seeds.map((seed) => ({ seed, ...playRandomly(seed, options) })),
-);
+const played = [
+  ...[FREE, MENEM, FALKLANDS_WAR].flatMap((options) =>
+    seeds.map((seed) => ({ seed, ...playRandomly(seed, options) })),
+  ),
+  ...seeds.map((seed) => ({ seed, ...playRandomly(seed, LA_PAMPA, plotter) })),
+];
 
 describe('conquest replay', () => {
   it('reaches the same end from the seed, the setup and the moves alone', () => {
@@ -143,7 +163,15 @@ describe('conquest replay', () => {
 
   it('covers every kind of move the player has', () => {
     const kinds = new Set(played.flatMap(({ record }) => record.moves.map((move) => move.type)));
-    for (const kind of ['found_party', 'join_party', 'choose_path', 'presidential_decision', 'move_troops'])
+    for (const kind of [
+      'found_party',
+      'join_party',
+      'choose_path',
+      'presidential_decision',
+      'move_troops',
+      'organize_cell',
+      'civil_war',
+    ])
       expect(kinds).toContain(kind);
   });
 

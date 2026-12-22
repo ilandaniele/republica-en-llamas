@@ -8,6 +8,7 @@ import { withCareerDefaults } from './paths.js';
 import { parseConquestRecord } from './replay.js';
 import type { ConquestRecord } from './replay.js';
 import { isScenarioId } from './scenarios.js';
+import { CELLS_TO_RISE } from './uprising.js';
 import type { ConquestForce, ConquestState, ConquestStatus, CrisisStage } from './types.js';
 
 /** A solo game as stored. Games from before moves were recorded have no record and cannot rank. */
@@ -21,6 +22,7 @@ type Json = Record<string, unknown>;
 const FORCES: readonly ConquestForce[] = ['state', 'rebels', 'foreign', 'resistance'];
 const STATUSES: readonly ConquestStatus[] = ['active', 'resistance', 'dead', 'eliminated', 'finished'];
 const CRISIS_STAGES: readonly CrisisStage[] = ['protests', 'riots', 'siege'];
+const UPRISING_ENTRIES: readonly unknown[] = ['cells_exposed', 'rising'];
 const MAX_NAME = 64;
 
 const isOneOf = (options: readonly unknown[], value: unknown) => options.includes(value);
@@ -137,14 +139,15 @@ function hasValidClock(game: Json): boolean {
 }
 
 function hasValidExtras(game: Json): boolean {
-  const { playerParty, customParties, scenarioId, siege, crisisTurns } = game;
+  const { playerParty, customParties, scenarioId, siege, crisisTurns, cells } = game;
   return (
     (playerParty === null || isFoundedParty(playerParty)) &&
     (customParties === undefined ||
       (isRecord(customParties) && Object.values(customParties).every(isFoundedParty))) &&
     (scenarioId === undefined || isScenarioId(scenarioId)) &&
     (siege === undefined || typeof siege === 'boolean') &&
-    (crisisTurns === undefined || isCount(crisisTurns))
+    (crisisTurns === undefined || isCount(crisisTurns)) &&
+    (cells === undefined || (isCount(cells) && (cells as number) <= CELLS_TO_RISE))
   );
 }
 
@@ -154,7 +157,8 @@ function isLogEntry(entry: unknown): boolean {
     isCount(entry.turn) &&
     typeof entry.kind === 'string' &&
     (entry.unit === undefined || isOneOf(UNIT_TYPES, entry.unit)) &&
-    (entry.kind !== 'crisis' || isOneOf(CRISIS_STAGES, entry.stage))
+    (entry.kind !== 'crisis' || isOneOf(CRISIS_STAGES, entry.stage)) &&
+    (!UPRISING_ENTRIES.includes(entry.kind) || isProvinceId(entry.province))
   );
 }
 

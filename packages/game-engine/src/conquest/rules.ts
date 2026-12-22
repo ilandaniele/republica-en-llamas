@@ -15,6 +15,8 @@ import { canChooseEventOption } from './events.js';
 import { nationalError } from './national.js';
 import { workCost } from './paths.js';
 import { presidentialDecisionError } from './presidency.js';
+import { trainingCost } from './training.js';
+import { cellsError, cellsReady } from './uprising.js';
 import { civilWarStrongholds, commandedProvinces } from './war.js';
 import type { AiPartyId } from './constants.js';
 import type { ConquestAction, ConquestState, UnitType } from './types.js';
@@ -64,7 +66,9 @@ export type ConquestActionError =
   | 'needs_command_rank'
   | 'outside_command'
   | 'no_units'
-  | 'war_duty';
+  | 'war_duty'
+  | 'cells_ready'
+  | 'cells_needed';
 
 export const MAX_PARTY_NAME = 24;
 
@@ -171,19 +175,18 @@ function pathError(state: ConquestState, action: ConquestAction): ConquestAction
 }
 
 function civilWarError(state: ConquestState): ConquestActionError | null {
-  if (!state.warMode) return 'war_disabled';
   if (state.player.status !== 'active') return 'not_active';
   if (!state.player.party) return 'needs_party';
   if (state.player.office === 'presidente') return 'top_office';
-  return civilWarStrongholds(state).length ? null : 'no_stronghold';
+  if (cellsReady(state) || civilWarStrongholds(state).length) return null;
+  return state.warMode ? 'no_stronghold' : 'cells_needed';
 }
 
-/** Troops are trained where the player commands them, or by a popular leader arming home rebels. */
+/** Troops are trained, in peace or war, where the player commands them, or by a popular leader arming home rebels. */
 function trainError(state: ConquestState, province: string, named?: UnitType): ConquestActionError | null {
-  if (!state.warMode) return 'war_disabled';
   const unit = named ?? defaultRecruit(state, province);
   if (!unit) return 'not_commanded';
-  return recruitError(state, province, unit) ?? needFunds(state, COSTS.train);
+  return recruitError(state, province, unit) ?? needFunds(state, trainingCost(state));
 }
 
 /** Troops march at peace too, between provinces of the same side; only war gives them enemies. */
@@ -213,6 +216,8 @@ function warError(state: ConquestState, action: ConquestAction): ConquestActionE
       return needFunds(state, COSTS.supplies);
     case 'move_troops':
       return moveError(state, action);
+    case 'organize_cell':
+      return cellsError(state);
     case 'civil_war':
       return civilWarError(state);
     default:

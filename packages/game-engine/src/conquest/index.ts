@@ -67,15 +67,27 @@ export {
   civilWarStrongholds,
   commandedProvinces,
   playerForce,
+  rebelBase,
   resolveBattle,
   startResistance,
   troopCommandLimit,
 } from './war.js';
+export { PEACE_TRAINING, trainingCost } from './training.js';
+export {
+  CELLS_TO_RISE,
+  CELL_EFFECT,
+  EXPOSURE_EFFECT,
+  cellsReady,
+  exposureRisk,
+  risingChance,
+  risingFighters,
+} from './uprising.js';
 export { stepRng } from './support.js';
 export {
   CAREER_DEFAULTS,
   botchChance,
   canArmRebels,
+  leadsRebels,
   pathCommandedProvinces,
   pathCommandLimit,
   takesSpyCourse,

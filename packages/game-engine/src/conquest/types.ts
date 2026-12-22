@@ -146,6 +146,8 @@ export type ConquestLogEntry =
   | { turn: number; kind: 'capital'; move: CapitalMove }
   | { turn: number; kind: 'protest'; province: string; method: ProtestMethod; backfired: boolean }
   | { turn: number; kind: 'crisis'; stage: CrisisStage }
+  | { turn: number; kind: 'cells_exposed'; province: string }
+  | { turn: number; kind: 'rising'; province: string; won: boolean }
   | { turn: number; kind: 'siege_declared' | 'siege_lifted' | 'botched' }
   | { turn: number; kind: 'uprising' | 'restored' | 'assassinated' | 'civil_war' | 'war_outbreak' }
   | { turn: number; kind: 'ousted'; reason: GameOverReason };
@@ -202,6 +204,8 @@ export interface ConquestState {
   siege?: boolean;
   /** Turns the country has spent on the brink of war; missing while it is calm. */
   crisisTurns?: number;
+  /** Secret rebel cells the player has set up; missing when there are none. */
+  cells?: number;
   log: ConquestLogEntry[];
   isOver: boolean;
 }
@@ -219,6 +223,7 @@ export type ConquestAction =
   | { type: 'develop_supplies' }
   | { type: 'move_troops'; from: string; to: string; amount: number; unit?: UnitType }
   | { type: 'civil_war' }
+  | { type: 'organize_cell' }
   | { type: 'choose_path'; path: ConquestTrade }
   | { type: 'work' }
   | { type: 'invest'; province: string }
