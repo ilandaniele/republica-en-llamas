@@ -11,6 +11,9 @@ export function OnlineEnd({ room, game }: { room: ConquestRoomView; game: Conque
   const { t } = useTranslation();
   const exit = useOnlineStore((s) => s.exit);
   const match = room.match!;
+  const standings = matchStandings(match);
+  const [first, second] = standings;
+  const wasTied = match.winners.length === 1 && first?.score === second?.score;
   const names = match.winners.map((seat) => seatName(room, seat)).join(', ');
   const title = match.winners.includes(room.you)
     ? t('conquest.online.youWon')
@@ -30,8 +33,9 @@ export function OnlineEnd({ room, game }: { room: ConquestRoomView; game: Conque
           </p>
         )}
         <h3 className="conquest-panel-heading">{t('conquest.online.standings')}</h3>
+        {wasTied && <p className="conquest-muted">{t('conquest.online.tieBreak')}</p>}
         <ol className="online-members">
-          {matchStandings(match).map((seat) => (
+          {standings.map((seat) => (
             <li key={seat.id} className="online-member" data-you={seat.id === room.you}>
               <span
                 className="conquest-swatch"

@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { CONGRESS_ACTIONS, LAW_CONCESSIONS } from '@republica/game-engine';
+import { CONGRESS_ACTIONS, LAW_CONCESSIONS, LEGISLATOR_BLOC } from '@republica/game-engine';
 import type { LawConcession, SwingLegislatorId } from '@republica/game-engine';
 import { SWING_POOL } from '../../../components/congress/legislators.js';
 
@@ -67,7 +67,9 @@ export function LegislatorPicker({
           <strong>
             {t(titleKey, { name })} ({province})
           </strong>
-          <small>{t('congress.swing.acceptEffect', { cost: t(`congress.swing.${id}.cost`) })}</small>
+          <small>
+            {t('conquest.law.buyEffect', { cost: t(`congress.swing.${id}.cost`), ...LEGISLATOR_BLOC })}
+          </small>
         </label>
       ))}
     </fieldset>

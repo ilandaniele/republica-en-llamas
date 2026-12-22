@@ -160,7 +160,7 @@ describe('Conquest presidency', () => {
     const game = presidentWithNarrowBill();
     mount(game);
     const { swingCandidates } = lawSession(...openSession(game), { congress: 'vote' })!;
-    const legislators = screen.getAllByRole('checkbox', { name: /\+1 voto/ });
+    const legislators = screen.getAllByRole('checkbox', { name: /en Diputados/ });
     expect(legislators).toHaveLength(swingCandidates.length);
     expect(screen.queryByText('Con estos votos, sale.')).not.toBeInTheDocument();
     legislators.forEach((legislator) => fireEvent.click(legislator));

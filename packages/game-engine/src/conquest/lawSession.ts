@@ -8,6 +8,9 @@ export const LAW_ROUTES: readonly LawDecision['congress'][] = ['vote', 'withdraw
 /** What the government can trade for votes; ruling by decree skips the session. */
 export const LAW_CONCESSIONS: readonly LawConcession[] = ['radical', 'presupuesto', 'cadena', 'gobernadores'];
 
+/** An undecided legislator votes with their whole bloc. */
+export const LEGISLATOR_BLOC = { diputados: 2, senado: 1 } as const;
+
 function isBroken(card: EventCard, decision: LawDecision): boolean {
   const { congress, concession, bought, consulta, veto } = decision;
   const wantsVotes = !!concession || !!bought || !!consulta;
@@ -51,6 +54,7 @@ export function congressDecisions(
   const opening: CongressDecisions = {
     actions: negotiated(decision),
     swingChoices: [],
+    swingBloc: LEGISLATOR_BLOC,
     withdraw: congress === 'withdraw',
   };
   const session = bought ? withBought(game, card, opening, bought) : opening;

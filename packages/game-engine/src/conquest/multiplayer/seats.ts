@@ -70,7 +70,22 @@ export function appendLog(match: ConquestMatch, ...entries: ConquestMatchLogEntr
   return { ...match, log: [...match.log, ...entries].slice(-MATCH_LOG_LIMIT) };
 }
 
-/** Seats by score, best first; ties keep seat order. */
-export function matchStandings(match: ConquestMatch): ConquestSeat[] {
-  return [...match.seats].sort((a, b) => b.score - a.score);
+type Standings = Pick<ConquestMatch, 'seats' | 'provinces'>;
+
+/** Points decide; renown and then the party's support in the seat's own province break a tie. */
+function compareSeats({ provinces }: Standings, a: ConquestSeat, b: ConquestSeat): number {
+  const homeSupport = ({ career }: ConquestSeat) => provinces[career.home]?.support[career.party] ?? 0;
+  return b.score - a.score || b.career.renown - a.career.renown || homeSupport(b) - homeSupport(a);
+}
+
+/** Seats by final position, best first; what is still tied keeps seat order. */
+export function matchStandings(match: Standings): ConquestSeat[] {
+  return [...match.seats].sort((a, b) => compareSeats(match, a, b));
+}
+
+/** Whoever leads the standings, shared only by seats level on everything; nobody without points. */
+export function matchLeaders(match: Standings): ConquestSeat[] {
+  const [best] = matchStandings(match);
+  if (!best?.score) return [];
+  return match.seats.filter((seat) => compareSeats(match, best, seat) === 0);
 }

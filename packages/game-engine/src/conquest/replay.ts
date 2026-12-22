@@ -22,7 +22,7 @@ export interface ConquestSetupRecord {
  * Version of the solo rules. Raise it with any change that makes the same moves end differently: numbers,
  * cards, dice. Games recorded under another version can be played on, but never replayed or ranked.
  */
-export const CONQUEST_RULES = 3;
+export const CONQUEST_RULES = 4;
 
 /** What it takes to play a solo game again, move by move. Only a server-issued ticket can rank. */
 export interface ConquestRecord {

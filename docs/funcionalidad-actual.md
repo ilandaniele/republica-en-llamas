@@ -377,7 +377,7 @@ Al llegar a presidente se abre un **gobierno del modo clásico** dentro de la Co
 - Las **leyes** abren una **sesión corta**: ves el recuento de votos por cámara antes de votar, podés ofrecer **una concesión** (cada una suma votos y tiene un costo) y llamás a votar o retirás el proyecto. El recuento es el resultado: no hay azar después. A una ley de la oposición la dejás pasar o la **vetás**.
 - Además, jugando solo, el Congreso tiene las tres herramientas del clásico:
   - **DNU:** sale sin votar, con −15 estabilidad, −12 credibilidad y los efectos de la ley. No vale para leyes penales, tributarias, electorales ni de la oposición. Muestra los cambios antes de firmar.
-  - **Compra de legisladores:** si la votación está pareja aparecen 3 indecisos con precio, +1 voto cada uno. El que no comprás vota como estaba contado. Se suma a la concesión.
+  - **Compra de legisladores:** si a tu ley le faltan pocos votos (hasta 6 en Diputados, 3 en el Senado) aparecen 3 indecisos con precio. Cada uno trae a su bloque: +2 votos en Diputados y +1 en el Senado, en las cámaras que falten votar. El que no comprás vota como estaba contado. Se suma a la concesión.
   - **Consulta popular:** solo después de perder. Cuesta −6 estabilidad y muestra la chance, que depende de tu aprobación. Si la ganás, el proyecto vuelve el turno siguiente con 15 votos más; si la perdés, −8 aprobación.
 - En una presidencia larga (turnos 36 a 40) ya no salen la campaña, los debates ni la elección del modo clásico: esa carrera se juega en el mapa.
 - **La aprobación mueve el mapa:** cada 12 puntos por encima o por debajo de 50 son ±1 de apoyo por turno en todo el país, hasta ±3. Con 55 o más sumás **+4 puntos** por turno.
@@ -674,10 +674,11 @@ Lo de esta lista se verificó en el código, salvo donde se aclara otra cosa.
 - **Reelegirse depende de cómo manejes la economía.** Un presidente que cuida el bolsillo retiene el cargo el 64 % de las veces en 1989 y el 51 % en 2001 (800 partidas, ±3). Uno que solo mira la aprobación, el 29 % y el 25 %. En 1983 (79 %), 2023 (74 %) y 1982 (67 %) sigue siendo más fácil.
 - **Partidas viejas:** las que empezaron con reglas anteriores se pueden seguir jugando, pero no entran al ranking. El juego lo avisa. La tabla no separa los puntajes logrados con reglas viejas de los nuevos.
 - **La imagen del emblema** no viaja si la partida es muy larga y no entra junto con ella en 64 KB.
-- **Comprar legisladores rinde poco:** en la simulación salvó 2 de 94 leyes.
+- **Comprar legisladores ya sirve, pero no siempre alcanza:** de 381 leyes que se perdían en simulación, comprar a los tres salvó 100 (antes, 12). Una concesión sola salva 144, y las dos cosas juntas rescatan otras 74.
 
 **Conquista online**
-- **Presidente histórico:** suma 3 puntos fijos por turno y el resto empieza con puntos de ventaja según la época. En simulaciones con 4 bots y cartas de evento gana el 49 % de las veces (antes, el 99 %). La excepción es el Corralito: 76 % contando empates, 21 % en solitario. Sin cartas de evento varía más, de 24 a 68 %. No se midió con otra cantidad de jugadores ni con personas.
+- **Presidente histórico:** suma 3 puntos fijos por turno y el resto empieza con puntos de ventaja según la época. En simulaciones con 4 bots y cartas de evento gana el 47 % de las veces en promedio (de 36 a 58 % según la época). Sin cartas de evento varía de 30 a 63 %. No se midió con otra cantidad de jugadores ni con personas.
+- **Desempate:** a igualdad de puntos define el renombre y después el apoyo al partido en la provincia de cada jugador. Solo se comparte la victoria si también empatan en eso.
 - **Un invitado que sacaron de la sala puede volver** si borra las cookies, porque pasa a ser otro invitado. Una cuenta no puede.
 - **La tabla online no marca tu fila**, porque el servidor solo publica nombres.
 

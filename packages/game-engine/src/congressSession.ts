@@ -39,6 +39,11 @@ export type SessionStatus =
 export interface CongressDecisions {
   actions: CongressActionId[];
   swingChoices: SwingChoice[];
+  /**
+   * Votes each undecided legislator brings, in every chamber still to vote, to a bill that falls short.
+   * Without it, they bring one in any close vote.
+   */
+  swingBloc?: Readonly<Record<ChamberId, number>>;
   withdraw?: boolean;
   response?: LawResponse;
 }
@@ -224,7 +229,19 @@ function consultaVotes(state: GameState, card: EventCard): number {
   return bonus?.lawId === card.id ? bonus.votes : 0;
 }
 
-function voteBill(state: GameState, card: EventCard, bonusVotes: number, swingChoices: SwingChoice[]) {
+/** Whether the undecided legislators of a chamber can still change how it votes. */
+function isWithinReach({ yes, required, quorumReached, chamber }: ChamberTally, bloc?: number): boolean {
+  if (!quorumReached) return false;
+  if (!bloc) return Math.abs(yes - required) <= SWING_MARGIN[chamber];
+  return yes < required && required - yes <= bloc * SWING_CANDIDATE_COUNT;
+}
+
+function voteBill(
+  state: GameState,
+  card: EventCard,
+  bonusVotes: number,
+  { swingChoices, swingBloc }: CongressDecisions,
+) {
   const climate = voteClimate(state, card);
   const majority = card.law?.majority ?? 'simple';
   const swingRng = sessionRng(state, 53);
@@ -232,6 +249,7 @@ function voteBill(state: GameState, card: EventCard, bonusVotes: number, swingCh
   let swingChamber: ChamberId | null = null;
   let swingCandidates: SwingLegislatorId[] = [];
   let effects: ChoiceEffect = {};
+  let blocs = 0;
 
   for (const [index, chamber] of chamberOrder(card).entries()) {
     const rng = createRng(state.seed + state.turn * 31 + index);
@@ -239,12 +257,14 @@ function voteBill(state: GameState, card: EventCard, bonusVotes: number, swingCh
       voteChamber(state.congress, chamber, majority, climate, rng),
       scaleVotes(bonusVotes, chamber),
     );
-    const close = tally.quorumReached && Math.abs(tally.yes - tally.required) <= SWING_MARGIN[chamber];
-    if (!swingChamber && climate.initiative === 'executive' && close) {
+    const bloc = swingBloc?.[chamber];
+    if (bloc) tally = shiftVotes(tally, blocs * bloc);
+    if (!swingChamber && climate.initiative === 'executive' && isWithinReach(tally, bloc)) {
       swingChamber = chamber;
       swingCandidates = pickSwingCandidates(swingRng);
       const swing = lobbySwingVotes(swingCandidates, swingChoices, swingRng);
-      tally = shiftVotes(tally, swing.netVotes);
+      tally = shiftVotes(tally, swing.netVotes * (bloc ?? 1));
+      blocs = swing.netVotes;
       effects = swing.effects;
     }
     chambers.push(tally);
@@ -379,7 +399,7 @@ export function resolveCongressSession(
   const skipsVote = negotiation.usedDecree || decisions.withdraw === true;
   if (skipsVote && decisions.swingChoices.length > 0) throw new Error('No swing legislators in this session');
   const bonusVotes = negotiation.bonusVotes + consultaVotes(state, card);
-  const vote = skipsVote ? null : voteBill(state, card, bonusVotes, decisions.swingChoices);
+  const vote = skipsVote ? null : voteBill(state, card, bonusVotes, decisions);
   const base = sessionBase(card, negotiation, vote, bonusVotes);
   const responses = availableResponses(base);
   if (decisions.response && !responses.includes(decisions.response)) {
