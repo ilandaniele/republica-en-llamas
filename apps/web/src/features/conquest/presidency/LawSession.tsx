@@ -13,6 +13,7 @@ import { EffectsList } from '../../../components/congress/EffectsList.js';
 import { DecreeAction } from './DecreeAction.js';
 import { SessionResult } from './SessionResult.js';
 import { VoteCount } from './VoteCount.js';
+import { useClosedSession } from './useClosedSession.js';
 import { ConcessionPicker, LegislatorPicker } from './VoteTrades.js';
 
 interface Props {
@@ -67,7 +68,7 @@ export function LawSession({ card, game, onDecide }: Props) {
   const { t } = useTranslation();
   const [concession, setConcession] = useState<LawConcession | null>(null);
   const [bought, setBought] = useState<SwingLegislatorId[]>([]);
-  const [closing, setClosing] = useState<LawDecision | null>(null);
+  const { decision: closing, close, forget } = useClosedSession(game, card);
   const opposition = lawInitiative(card) === 'opposition';
   const consultaBonus = game.congress.consultaBonus;
   const offer: LawDecision = { congress: 'vote', ...(concession && { concession }) };
@@ -90,8 +91,11 @@ export function LawSession({ card, game, onDecide }: Props) {
           card={card}
           outcome={result}
           popularity={game.political.popularity}
-          onConsulta={() => setClosing({ ...closing, consulta: true })}
-          onContinue={() => onDecide(closing)}
+          onConsulta={() => close({ ...closing, consulta: true })}
+          onContinue={() => {
+            forget();
+            onDecide(closing);
+          }}
         />
       ) : (
         <>
@@ -113,13 +117,13 @@ export function LawSession({ card, game, onDecide }: Props) {
           </section>
           {!opposition && <ConcessionPicker picked={concession} onPick={offerConcession} />}
           {forSale.length > 0 && <LegislatorPicker forSale={forSale} bought={deals} onChange={setBought} />}
-          {!opposition && <DecreeAction card={card} game={game} onSign={setClosing} />}
+          {!opposition && <DecreeAction card={card} game={game} onSign={close} />}
           <div className="conquest-dialog-actions">
             {opposition && projected.approved && (
               <button
                 type="button"
                 className="conquest-button"
-                onClick={() => setClosing({ congress: 'vote', veto: true })}
+                onClick={() => close({ congress: 'vote', veto: true })}
               >
                 {t('conquest.law.veto')}
               </button>
@@ -128,17 +132,12 @@ export function LawSession({ card, game, onDecide }: Props) {
               <button
                 type="button"
                 className="conquest-button"
-                onClick={() => setClosing({ congress: 'withdraw' })}
+                onClick={() => close({ congress: 'withdraw' })}
               >
                 {t('conquest.presidency.withdraw')}
               </button>
             )}
-            <button
-              type="button"
-              className="conquest-button"
-              data-tone="primary"
-              onClick={() => setClosing(vote)}
-            >
+            <button type="button" className="conquest-button" data-tone="primary" onClick={() => close(vote)}>
               {t(opposition ? 'conquest.law.letVote' : 'conquest.law.vote')}
             </button>
           </div>

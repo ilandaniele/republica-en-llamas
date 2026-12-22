@@ -193,6 +193,19 @@ describe('Conquest presidency', () => {
     expect(screen.getByText(/^Turno 1: perdiste «.*consulta popular\.$/)).toBeInTheDocument();
   });
 
+  it('keeps a vote already cast when the page reloads', () => {
+    const game = presidentWithBill(MINORITY);
+    mount(game);
+    fireEvent.click(screen.getByRole('button', { name: 'Llamar a votar' }));
+    cleanup();
+    mount(game);
+    expect(screen.queryByRole('button', { name: 'Llamar a votar' })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Seguir gobernando' }));
+    cleanup();
+    mount(game);
+    expect(screen.getByRole('button', { name: 'Llamar a votar' })).toBeInTheDocument();
+  });
+
   it('logs the ouster when the national government collapses', () => {
     const base = president(3);
     const presidency = base.presidency!;
