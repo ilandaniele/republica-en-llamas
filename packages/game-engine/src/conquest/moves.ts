@@ -1,5 +1,6 @@
 import { applyConquestAction } from './actions.js';
 import { CONQUEST_DEFAULTS, CONQUEST_TRADES, PLAYER_PARTY_COLORS } from './constants.js';
+import { UNIT_TYPES } from './forces.js';
 import { ECONOMIC_MEASURE_IDS } from './measures.js';
 import {
   isAiParty,
@@ -48,6 +49,7 @@ function parseCareerMove(value: Record<string, unknown>): ConquestMove | null {
     }
     case 'invest':
     case 'spy_on':
+    case 'public_duty':
       return isProvinceId(province) ? { type, province } : null;
     default:
       return null;
@@ -76,6 +78,15 @@ function parseNationalMove(value: Record<string, unknown>): ConquestMove | null 
   }
 }
 
+/** Adds the type of troops a solo order may name; the online action format has none. */
+function withUnit(move: ConquestMove | null, unit: unknown): ConquestMove | null {
+  if (unit === undefined || !move) return move;
+  if (move.type !== 'train_troops' && move.type !== 'move_troops' && move.type !== 'handle_protest')
+    return move;
+  const known = memberOf(UNIT_TYPES, unit);
+  return known && { ...move, unit: known };
+}
+
 /** Rebuilds an untrusted solo move from known fields only, or null when it is not one. */
 export function parseConquestMove(value: unknown): ConquestMove | null {
   if (!isRecord(value)) return null;
@@ -93,7 +104,10 @@ export function parseConquestMove(value: unknown): ConquestMove | null {
       return decision && { type, decision };
     }
     default:
-      return parseConquestMatchAction(value) ?? parseCareerMove(value) ?? parseNationalMove(value);
+      return withUnit(
+        parseConquestMatchAction(value) ?? parseCareerMove(value) ?? parseNationalMove(value),
+        value.unit,
+      );
   }
 }
 

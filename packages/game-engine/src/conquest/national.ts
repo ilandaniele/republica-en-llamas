@@ -15,7 +15,7 @@ export function nationalError(state: ConquestState, action: ConquestAction): Con
     case 'state_of_siege':
       return siegeError(state, action.active);
     case 'handle_protest':
-      return protestError(state, action.province, action.method);
+      return protestError(state, action.province, action.method, action.unit);
     default:
       return null;
   }
@@ -30,7 +30,7 @@ export function applyNationalAction(state: ConquestState, action: ConquestAction
     case 'state_of_siege':
       return applySiege(state, action.active);
     case 'handle_protest':
-      return applyProtest(state, action.province, action.method);
+      return applyProtest(state, action.province, action.method, action.unit);
     default:
       return state;
   }

@@ -53,7 +53,7 @@ const WORK_PAY: Record<ConquestTrade, CareerDelta> = {
   criminal: { funds: 18, renown: 2, heat: 15 },
 };
 
-const PROMOTION_CHANCE: Partial<Record<ConquestTrade, number>> = {
+export const PROMOTION_CHANCE: Partial<Record<ConquestTrade, number>> = {
   military: 0.5,
   police: 0.5,
   spy: 0.4,

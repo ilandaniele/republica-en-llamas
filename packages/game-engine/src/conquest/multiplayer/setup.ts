@@ -2,6 +2,7 @@ import type { ScenarioId } from '../../types.js';
 import { clamp } from '../../utils.js';
 import { AI_PARTIES, COSTS } from '../constants.js';
 import type { AiPartyId } from '../constants.js';
+import { withoutUnits } from '../forces.js';
 import { CONQUEST_SCENARIOS } from '../scenarios.js';
 import { createConquestGame, isConquestProvince } from '../setup.js';
 import { shiftSupport } from '../support.js';
@@ -114,7 +115,7 @@ export function createConquestMatch(seed: number, options: ConquestMatchOptions)
     turn: world.turn,
     turnLimit: world.turnLimit,
     electionEvery: world.electionEvery,
-    provinces: world.provinces,
+    provinces: withoutUnits(world.provinces),
     seats,
     log: [],
     isOver: false,
