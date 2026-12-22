@@ -10,22 +10,24 @@ import {
 import type { BufferGeometry } from 'three';
 
 const TEXELS = 32;
-const DARKNESS = 0.5;
+const DARKNESS = 0.68;
 /** The sun is in the north-west: shadows fall a little to the south-east of what casts them. */
 const FALL = { x: 0.07, z: 0.06 } as const;
 /** The soft edge reaches past the footprint of the model. */
 const SPREAD = 1.45;
 /** Tall models keep a shadow at their foot instead of one as wide as they look from the side. */
 const LIFT = 0.0012;
+/** Half the side of the dark middle: it reaches the wheels, or what a model stands on seems to float. */
+const CORE = 0.27;
 
-/** A soft round spot, dark in the middle. */
+/** A soft spot with the shape of a footprint: dark under all of it and fading right past its edge. */
 function spot(): DataTexture {
   const data = new Uint8Array(TEXELS * TEXELS);
   for (let i = 0; i < data.length; i++) {
     const x = ((i % TEXELS) + 0.5) / TEXELS - 0.5;
     const y = (Math.floor(i / TEXELS) + 0.5) / TEXELS - 0.5;
-    const edge = Math.max(0, 1 - 2 * Math.hypot(x, y));
-    data[i] = 255 * Math.min(1, edge * 1.9) ** 1.5;
+    const past = Math.hypot(Math.max(0, Math.abs(x) - CORE), Math.max(0, Math.abs(y) - CORE));
+    data[i] = 255 * Math.max(0, 1 - past / (0.5 - CORE)) ** 1.5;
   }
   const texture = new DataTexture(data, TEXELS, TEXELS, RedFormat);
   texture.magFilter = texture.minFilter = LinearFilter;
