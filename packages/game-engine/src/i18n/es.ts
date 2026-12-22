@@ -24,6 +24,7 @@ import { CONQUEST_UPRISING_ES } from './conquestUprising.js';
 import { CONQUEST_NATION_ES } from './conquestNation.js';
 import { CONQUEST_ONLINE_ES } from './conquestOnline.js';
 import { CONQUEST_POLITICS_ES } from './conquestPolitics.js';
+import { CONQUEST_TRADE_CARDS_ES } from './conquestTradeCards.js';
 import { CONQUEST_TRADES_ES } from './conquestTrades.js';
 
 export const es: Record<string, string> = {
@@ -37,6 +38,7 @@ export const es: Record<string, string> = {
   ...CONQUEST_ONLINE_ES,
   ...CONQUEST_POLITICS_ES,
   ...CONQUEST_TRADES_ES,
+  ...CONQUEST_TRADE_CARDS_ES,
   ...RUN_SAVE_ES,
   ...SHELL_ES,
   ...ACCOUNT_ES,

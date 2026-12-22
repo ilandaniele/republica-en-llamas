@@ -1,6 +1,12 @@
 import { clamp } from '../utils.js';
 import { withProvince } from './support.js';
-import type { ConquestEventChoice, ConquestPath, ConquestState, PendingConquestEvent } from './types.js';
+import type {
+  ConquestEventChoice,
+  ConquestPath,
+  ConquestState,
+  ConquestTrade,
+  PendingConquestEvent,
+} from './types.js';
 
 export interface ConquestCard {
   id: string;
@@ -37,4 +43,17 @@ export function raiseUnrest(amount: number): NonNullable<ConquestCard['onDraw']>
     withProvince(state, province, (p) => ({ unrest: clamp(p.unrest + amount, 0, 100) })),
     undefined,
   ];
+}
+
+const TRADE_CARD_WEIGHT = 1.2;
+
+type TradeCard = Pick<ConquestCard, 'id' | 'choices' | 'onDraw'> & { minRank?: number };
+
+/** Cards only one trade is dealt, in the player's home province. */
+export function cardsFor(trade: ConquestTrade, cards: readonly TradeCard[]): ConquestCard[] {
+  return cards.map(({ minRank = 0, ...card }) => ({
+    ...card,
+    weight: (state) => (inTrade(state, [trade], minRank) ? TRADE_CARD_WEIGHT : 0),
+    target: (state) => state.player.home,
+  }));
 }

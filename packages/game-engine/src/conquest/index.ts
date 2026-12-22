@@ -90,7 +90,13 @@ export { TRADES, TRADE_GROUPS } from './trades.js';
 export type { TradeGroup } from './trades.js';
 export { TRADE_COOLDOWN, lifeHistory, startingRank, tradeChangeCost, withLifeDefaults } from './life.js';
 export type { LifeChapter } from './life.js';
-export { MAX_CLASSROOMS_PER_PROVINCE, SIGNATURES, strikeRisk, strikeTurns } from './signatures.js';
+export {
+  MAX_CLASSROOMS_PER_PROVINCE,
+  SIGNATURES,
+  hasSignature,
+  strikeRisk,
+  strikeTurns,
+} from './signatures.js';
 export type { SignaturePreview, TradeError } from './signatures.js';
 export { TRADE_CARDS } from './tradeCards.js';
 export { ERA_CARDS } from './eraCards.js';

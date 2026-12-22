@@ -4,6 +4,7 @@ import { applyEffect } from './effects.js';
 import { logLife, updateLife } from './life.js';
 import { currentGovernment } from './politics/government.js';
 import { updatePolitics } from './politics/state.js';
+import { botchChance, botchJob } from './paths.js';
 import { reachableProvinces } from './rules.js';
 import type { ConquestActionError } from './rules.js';
 import { shiftSupport, stepRng, withProvince } from './support.js';
@@ -21,6 +22,8 @@ export interface SignaturePreview {
 interface Signature {
   /** Turns before it can be used again. */
   cooldown?: number;
+  /** Rank it opens at, 1 unless said otherwise: a worker has none to climb. */
+  minRank?: number;
   error?: (state: ConquestState, province: string) => ConquestActionError | null;
   preview: (state: ConquestState, province: string) => SignaturePreview;
   /** Everything beyond the previewed effect; without it, the effect is all there is. */
@@ -56,6 +59,17 @@ const FLOP_RISK = 0.45;
 const FLOP_RANK_RELIEF = 0.04;
 const VIRAL: ConquestEventChoice = { renown: 6, support: 2, momentum: 1, nation: { support: 0.3 } };
 const CANCELLED: ConquestEventChoice = { renown: -8, support: -2, momentum: -1, nation: { support: -0.4 } };
+
+/** Neighbours keep a closed plant running: work for the province, and a little for the country. */
+const RECOVERED_FACTORY: ConquestEventChoice = {
+  funds: -8,
+  renown: 2,
+  support: 3,
+  unrest: -5,
+  nation: { unemployment: -0.3 },
+};
+/** What the shops of a territory pay, and what it stirs up. */
+const PROTECTION = { funds: 9, fundsPerRank: 3, support: -2, unrest: 3, heat: 10 } as const;
 
 const countClassrooms = (classrooms: Record<string, number>) =>
   Object.values(classrooms).reduce((sum, count) => sum + count, 0);
@@ -114,7 +128,21 @@ function goLive(state: ConquestState, province: string, { risk = 0 }: SignatureP
   return logLife(applyEffect(next, province, viral ? VIRAL : CANCELLED), { kind: 'stream', viral });
 }
 
+function collectProtection(
+  state: ConquestState,
+  province: string,
+  { effect, risk = 0 }: SignaturePreview,
+): ConquestState {
+  const [rng, next] = stepRng(state);
+  return rng() < risk ? botchJob(next) : applyEffect(next, province, effect);
+}
+
 export const SIGNATURES: Partial<Record<ConquestPath, Signature>> = {
+  worker: {
+    cooldown: 4,
+    minRank: 0,
+    preview: () => ({ effect: RECOVERED_FACTORY }),
+  },
   doctor: {
     preview: ({ player, warMode }) => ({
       effect: { ...(warMode ? FIELD_HOSPITAL : CLINIC_VISIT), unrest: -4 - player.rank },
@@ -171,13 +199,28 @@ export const SIGNATURES: Partial<Record<ConquestPath, Signature>> = {
     preview: ({ player }) => ({ effect: VIRAL, risk: FLOP_RISK - player.rank * FLOP_RANK_RELIEF }),
     apply: goLive,
   },
+  criminal: {
+    cooldown: 3,
+    preview: (state) => {
+      const { funds, fundsPerRank, ...stir } = PROTECTION;
+      const collected = realIncome(state, funds + fundsPerRank * state.player.rank);
+      return { effect: { funds: collected, ...stir }, risk: botchChance(state.player) };
+    },
+    apply: collectProtection,
+  },
 };
+
+/** Whether the player's rank already opens the action of their trade. */
+export function hasSignature({ player }: Pick<ConquestState, 'player'>): boolean {
+  const signature = SIGNATURES[player.path];
+  return !!signature && player.rank >= (signature.minRank ?? 1);
+}
 
 export function signatureError(state: ConquestState, province: string): ConquestActionError | null {
   const { life, player, turn } = state;
   const signature = SIGNATURES[player.path];
   if (!signature || !life) return 'needs_path';
-  if (player.rank < 1) return 'needs_rank';
+  if (!hasSignature(state)) return 'needs_rank';
   const isLifting = life.strike?.province === province;
   if (!isLifting && !reachableProvinces(state).includes(province)) return 'out_of_reach';
   if (turn < life.signatureReadyAt) return 'signature_cooldown';
