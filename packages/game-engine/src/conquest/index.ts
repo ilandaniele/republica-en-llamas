@@ -132,7 +132,9 @@ export { CONQUEST_ADJACENCY } from './adjacency.js';
 export { MAX_CONQUEST_MOVES, applyConquestMove, parseConquestMove } from './moves.js';
 export type { ConquestMove } from './moves.js';
 export {
+  CONQUEST_RULES,
   conquestSetupRecord,
+  newConquestRecord,
   parseConquestMoves,
   parseConquestSetupRecord,
   recordConquestMove,

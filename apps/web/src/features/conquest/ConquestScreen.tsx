@@ -12,6 +12,7 @@ import { MapLegend } from './MapLegend.js';
 import { ProvincePanel } from './ProvincePanel.js';
 import { BackLink } from './BackLink.js';
 import { CloudStatus } from './cloud/CloudStatus.js';
+import { OutdatedNotice } from './cloud/OutdatedNotice.js';
 import { SaveConflictDialog } from './cloud/SaveConflictDialog.js';
 import { useCloudSave } from './cloud/useCloudSave.js';
 import { useConquestStore } from './conquestStore.js';
@@ -42,6 +43,7 @@ function ConquestGame() {
         <BackLink />
         <CloudStatus />
       </div>
+      <OutdatedNotice game={game} />
       <ConquestHud game={game} />
       <CrisisBanner game={game} />
       <EconomyStrip game={game} />

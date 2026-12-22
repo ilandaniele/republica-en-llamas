@@ -175,6 +175,30 @@
   color: #ff8a73;
 }
 
+.conquest-outdated {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 16px;
+  max-width: 80rem;
+  margin: 4px auto 0;
+  padding: 4px 12px;
+  border: 1px solid var(--gold);
+  background: var(--cq-surface);
+  font-size: 0.85rem;
+  line-height: 1.5;
+}
+
+.conquest-outdated > p {
+  flex: 1 1 18rem;
+  padding-block: 6px;
+}
+
+.conquest-outdated .conquest-link:not(.conquest-link-danger) {
+  color: var(--gold);
+}
+
 /* Buttons: instant press feedback, hover only where a real pointer exists. */
 .conquest-button,
 .conquest-choice,

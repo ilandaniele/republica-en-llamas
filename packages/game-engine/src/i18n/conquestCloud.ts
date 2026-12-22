@@ -19,6 +19,13 @@ export const CONQUEST_CLOUD_ES: Record<string, string> = {
   'conquest.conflict.savedAt': 'Guardada el {{date}}',
 
   'conquest.rank.out': 'Fuera del ranking',
+  'conquest.rank.outdated':
+    'Esta partida empez� con reglas anteriores del juego. Pod�s seguir jug�ndola, pero no entra al ranking.',
+  'conquest.rank.startRanked': 'Empezar una para el ranking',
+  'conquest.rank.startNew': 'Empezar una nueva',
+  'conquest.rank.startConfirm':
+    'Hay una sola partida guardada: si empez�s otra, esta (turno {{turn}}, {{score}} puntos) se borra, tambi�n de tu cuenta.',
+  'conquest.rank.startConfirmed': 'Borrarla y empezar otra',
   'conquest.rank.submit': 'Mandar al ranking',
   'conquest.rank.submitting': 'Validando la partida…',
   'conquest.rank.submitted': 'Tu partida ya está en el ranking.',
@@ -61,6 +68,13 @@ export const CONQUEST_CLOUD_EN: Record<string, string> = {
   'conquest.conflict.savedAt': 'Saved on {{date}}',
 
   'conquest.rank.out': 'Outside the ranking',
+  'conquest.rank.outdated':
+    'This game began under earlier rules. You can keep playing it, but it cannot enter the ranking.',
+  'conquest.rank.startRanked': 'Start one for the ranking',
+  'conquest.rank.startNew': 'Start a new one',
+  'conquest.rank.startConfirm':
+    'There is only one saved game: if you start another, this one (turn {{turn}}, {{score}} points) is deleted, also from your account.',
+  'conquest.rank.startConfirmed': 'Delete it and start another',
   'conquest.rank.submit': 'Send to the ranking',
   'conquest.rank.submitting': 'Checking the game…',
   'conquest.rank.submitted': 'Your game is in the ranking.',

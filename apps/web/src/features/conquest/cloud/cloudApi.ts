@@ -51,6 +51,6 @@ export function requestConquestTicket(): Promise<ConquestTicket | null> {
   return Promise.race([fetchTicket(), timeout(TICKET_TIMEOUT_MS)]);
 }
 
-export function submitConquestRun({ ticketId, setup, moves }: ConquestRecord): Promise<{ score: number }> {
-  return apiSend('conquest/submit', { ticketId, setup, moves });
+export function submitConquestRun(record: ConquestRecord): Promise<{ score: number }> {
+  return apiSend('conquest/submit', record);
 }

@@ -197,13 +197,9 @@ function parseGame(value: unknown): ConquestState | null {
   return isValid ? game : null;
 }
 
-/** Games from before troops had types, politics or a life story cannot be replayed move by move. */
-const followsCurrentRules = ({ provinces, politics, life }: ConquestState) =>
-  !!politics && !!life && Object.values(provinces).every(({ units }) => units);
-
 /**
- * Reads an untrusted solo save, the bare state older versions stored included. A broken record
- * only costs the game its place in the ranking; a broken game is refused.
+ * Reads an untrusted solo save, the bare state older versions stored included. A broken record, or one
+ * from older rules, only costs the game its place in the ranking; a broken game is refused.
  */
 export function parseConquestSave(value: unknown): ConquestSave | null {
   if (!isRecord(value)) return null;
@@ -211,6 +207,5 @@ export function parseConquestSave(value: unknown): ConquestSave | null {
   const saved = isBareState ? value : value.game;
   const game = parseGame(saved);
   if (!game) return null;
-  const canRank = !isBareState && followsCurrentRules(saved as ConquestState);
-  return { game, record: canRank ? parseConquestRecord(value.record) : null };
+  return { game, record: isBareState ? null : parseConquestRecord(value.record) };
 }

@@ -16,9 +16,16 @@ export interface ConquestSetupRecord {
   startAs: ConquestStart;
 }
 
+/**
+ * Version of the solo rules. Raise it with any change that makes the same moves end differently: numbers,
+ * cards, dice. Games recorded under another version can be played on, but never replayed or ranked.
+ */
+export const CONQUEST_RULES = 2;
+
 /** What it takes to play a solo game again, move by move. Only a server-issued ticket can rank. */
 export interface ConquestRecord {
   ticketId: string | null;
+  rules: number;
   setup: ConquestSetupRecord;
   moves: ConquestMove[];
 }
@@ -34,6 +41,11 @@ export function conquestSetupRecord(options: ConquestOptions): ConquestSetupReco
   const { home, warMode = false, scenarioId = null, startAs } = options;
   const asPresident = scenarioId !== null && startAs === 'president';
   return { home, warMode, scenarioId, startAs: asPresident ? 'president' : 'civilian' };
+}
+
+/** The empty record of a game about to start. */
+export function newConquestRecord(options: ConquestOptions, ticketId: string | null = null): ConquestRecord {
+  return { ticketId, rules: CONQUEST_RULES, setup: conquestSetupRecord(options), moves: [] };
 }
 
 export function parseConquestSetupRecord(value: unknown): ConquestSetupRecord | null {
@@ -57,13 +69,14 @@ export function parseConquestMoves(value: unknown): ConquestMove[] | null {
   return moves;
 }
 
+/** Reads a record played under the current rules; any other cannot be replayed. */
 export function parseConquestRecord(value: unknown): ConquestRecord | null {
-  if (!isRecord(value)) return null;
+  if (!isRecord(value) || value.rules !== CONQUEST_RULES) return null;
   const { ticketId } = value;
   if (ticketId !== null && (typeof ticketId !== 'string' || ticketId.length > MAX_TICKET_ID)) return null;
   const setup = parseConquestSetupRecord(value.setup);
   const moves = parseConquestMoves(value.moves);
-  return setup && moves && { ticketId, setup, moves };
+  return setup && moves && { ticketId, rules: CONQUEST_RULES, setup, moves };
 }
 
 /** Adds a move in its canonical form; a move that cannot be recorded ends the record for good. */

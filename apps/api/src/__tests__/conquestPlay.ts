@@ -1,7 +1,7 @@
 import {
   applyConquestMove,
-  conquestSetupRecord,
   createConquestGame,
+  newConquestRecord,
   presidentialCard,
   recordConquestMove,
 } from '@republica/game-engine';
@@ -43,7 +43,7 @@ export function playConquest(
   } = {},
 ): ConquestSave & { record: ConquestRecord } {
   let game = createConquestGame(seed, options);
-  let record: ConquestRecord = { ticketId, setup: conquestSetupRecord(options), moves: [] };
+  let record = newConquestRecord(options, ticketId);
   while (!game.isOver && game.turn <= turns) {
     const current = game;
     const move = nextMoves({ game, record }).find(
