@@ -3,7 +3,6 @@ export const CONQUEST_ES: Record<string, string> = {
   'conquest.menu': 'Modo Conquista — del llano al poder',
   'conquest.intro':
     'Empezás como civil en una provincia. Afiliate o fundá tu partido, militá, recaudá y candidateate: concejal, intendente, diputado, gobernador y presidente. Sumás puntos solo mientras tenés un cargo.',
-  'conquest.localOnly': 'Guardado local, fuera del ranking competitivo.',
   'conquest.setup.name': 'Tu nombre',
   'conquest.setup.namePlaceholder': 'Ej.: Rocío Benítez',
   'conquest.setup.home': 'Provincia de origen',
@@ -27,7 +26,7 @@ export const CONQUEST_ES: Record<string, string> = {
   'conquest.hud.era': '{{year}} · {{label}}',
   'conquest.back': 'Volver al menú',
   'conquest.abandon': 'Abandonar partida',
-  'conquest.abandonConfirm': '¿Abandonar? Se borra el guardado.',
+  'conquest.abandonConfirm': '¿Abandonar? Se borra el guardado, también el de tu cuenta.',
 
   'conquest.party.libertarios': 'Libertarios',
   'conquest.party.pj': 'PJ',
@@ -354,7 +353,6 @@ export const CONQUEST_EN: Record<string, string> = {
   'conquest.menu': 'Conquest Mode — from the street to power',
   'conquest.intro':
     'You start as a civilian in one province. Join or found a party, organize, raise funds and run: councillor, mayor, deputy, governor and president. You only score while holding office.',
-  'conquest.localOnly': 'Saved locally, outside the competitive leaderboard.',
   'conquest.setup.name': 'Your name',
   'conquest.setup.namePlaceholder': 'E.g. Rocío Benítez',
   'conquest.setup.home': 'Home province',
@@ -378,7 +376,7 @@ export const CONQUEST_EN: Record<string, string> = {
   'conquest.hud.era': '{{year}} · {{label}}',
   'conquest.back': 'Back to menu',
   'conquest.abandon': 'Abandon game',
-  'conquest.abandonConfirm': 'Abandon? The save will be deleted.',
+  'conquest.abandonConfirm': 'Abandon? The save will be deleted, also from your account.',
 
   'conquest.party.libertarios': 'Libertarians',
   'conquest.party.pj': 'PJ',

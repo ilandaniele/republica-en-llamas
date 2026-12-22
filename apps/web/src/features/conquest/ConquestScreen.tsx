@@ -11,6 +11,9 @@ import { EventCardModal } from './EventCardModal.js';
 import { MapLegend } from './MapLegend.js';
 import { ProvincePanel } from './ProvincePanel.js';
 import { BackLink } from './BackLink.js';
+import { CloudStatus } from './cloud/CloudStatus.js';
+import { SaveConflictDialog } from './cloud/SaveConflictDialog.js';
+import { useCloudSave } from './cloud/useCloudSave.js';
 import { useConquestStore } from './conquestStore.js';
 import { ConquestMapView } from './map/ConquestMapView.js';
 import { EconomyStrip } from './national/EconomyStrip.js';
@@ -30,6 +33,7 @@ function ConquestGame() {
     <div className="conquest-screen">
       <div className="conquest-topbar">
         <BackLink />
+        <CloudStatus />
       </div>
       <ConquestHud game={game} />
       <EconomyStrip game={game} />
@@ -66,5 +70,11 @@ function ConquestGame() {
 
 export default function ConquestScreen() {
   const hasGame = useConquestStore((s) => s.game !== null);
-  return hasGame ? <ConquestGame /> : <ConquestSetup />;
+  const conflict = useCloudSave();
+  return (
+    <>
+      {hasGame ? <ConquestGame /> : <ConquestSetup />}
+      {conflict && <SaveConflictDialog conflict={conflict} />}
+    </>
+  );
 }

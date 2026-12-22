@@ -90,5 +90,17 @@ export {
 } from './constants.js';
 export type { AiPartyId } from './constants.js';
 export { CONQUEST_ADJACENCY } from './adjacency.js';
+export { MAX_CONQUEST_MOVES, applyConquestMove, parseConquestMove } from './moves.js';
+export type { ConquestMove } from './moves.js';
+export {
+  conquestSetupRecord,
+  parseConquestMoves,
+  parseConquestSetupRecord,
+  recordConquestMove,
+  replayConquest,
+} from './replay.js';
+export type { ConquestRecord, ConquestReplay, ConquestSetupRecord } from './replay.js';
+export { parseConquestSave } from './save.js';
+export type { ConquestSave } from './save.js';
 export type * from './types.js';
 export * from './multiplayer/index.js';
