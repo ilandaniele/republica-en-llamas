@@ -1,25 +1,25 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { DAILY_LEADERBOARD, useLeaderboard } from '../../hooks/useLeaderboard.js';
+import { DIFFICULTIES } from '../../lib/difficulties.js';
 import { Board } from './Board.js';
 import { FilterButtons } from './FilterButtons.js';
 
 const DIFFICULTY_FILTERS = [
-  { id: '', label: 'Todos' },
-  { id: DAILY_LEADERBOARD, label: 'Desafío de hoy' },
-  { id: 'easy', label: 'Fácil' },
-  { id: 'normal', label: 'Normal' },
-  { id: 'hard', label: 'Difícil' },
-  { id: 'crisis', label: 'Crisis' },
+  { id: '', labelKey: 'leaderboard.all' },
+  { id: DAILY_LEADERBOARD, labelKey: 'leaderboard.today' },
+  ...DIFFICULTIES.map(({ id }) => ({ id, labelKey: `difficulty.${id}.name` })),
 ];
 
 export function ClassicBoard() {
+  const { t } = useTranslation();
   const [difficulty, setDifficulty] = useState('');
   const { data, isLoading, error } = useLeaderboard(difficulty || undefined);
   return (
     <>
       <FilterButtons
-        label="Dificultad"
-        options={DIFFICULTY_FILTERS}
+        label={t('difficulty.label')}
+        options={DIFFICULTY_FILTERS.map(({ id, labelKey }) => ({ id, label: t(labelKey) }))}
         value={difficulty}
         onChange={setDifficulty}
       />
@@ -29,7 +29,9 @@ export function ClassicBoard() {
         error={error}
         renderDetail={(entry) => (
           <>
-            <span className="w-16 font-mono text-xs text-smoke-500">{entry.difficulty}</span>
+            <span className="w-16 font-mono text-xs text-smoke-500">
+              {t(`difficulty.${entry.difficulty}.name`)}
+            </span>
             <span className={`text-lg ${entry.is_win ? 'opacity-100' : 'opacity-20'}`}>👑</span>
           </>
         )}

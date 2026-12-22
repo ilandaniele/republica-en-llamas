@@ -63,6 +63,7 @@ export {
   GAME_OVER,
   SCORE_CONFIG,
   HISTORICAL_SCENARIOS,
+  PRESIDENTIAL_ELECTION_TURN,
   SCENARIO_CALENDARS,
 } from './constants.js';
 export type { DifficultyModifiers } from './constants.js';

@@ -1,5 +1,6 @@
 import { useId, useRef } from 'react';
 import { m, AnimatePresence } from 'framer-motion';
+import { useTranslation } from 'react-i18next';
 import { Modal } from '../../../components/Modal.js';
 
 interface LogoutModalProps {
@@ -9,6 +10,7 @@ interface LogoutModalProps {
 }
 
 export function LogoutModal({ open, onConfirm, onCancel }: LogoutModalProps) {
+  const { t } = useTranslation();
   const titleId = useId();
   const cancelRef = useRef<HTMLButtonElement>(null);
   return (
@@ -38,18 +40,16 @@ export function LogoutModal({ open, onConfirm, onCancel }: LogoutModalProps) {
                 marginBottom: '12px',
               }}
             >
-              ¿Cerrar sesión?
+              {t('profile.logoutConfirm')}
             </h3>
-            <p className="mb-6 font-mono text-xs text-smoke-400">
-              Tu progreso guardado se mantendrá en el servidor. Podés volver cuando quieras.
-            </p>
+            <p className="mb-6 font-mono text-xs text-smoke-400">{t('profile.logoutBody')}</p>
             <div className="flex gap-3">
               <button
                 onClick={onConfirm}
                 className="pixel-border-crisis flex-1 px-4 py-2 text-smoke-100 transition-colors"
                 style={{ fontFamily: 'var(--font-readable)', fontSize: '14px' }}
               >
-                Cerrar sesión
+                {t('auth.logout')}
               </button>
               <button
                 ref={cancelRef}
@@ -57,7 +57,7 @@ export function LogoutModal({ open, onConfirm, onCancel }: LogoutModalProps) {
                 className="pixel-border flex-1 bg-navy-700 px-4 py-2 text-smoke-300 transition-colors hover:bg-navy-600"
                 style={{ fontFamily: 'var(--font-readable)', fontSize: '14px' }}
               >
-                Cancelar
+                {t('common.cancel')}
               </button>
             </div>
           </m.div>

@@ -58,6 +58,6 @@ describe('LeaderboardScreen', () => {
     expect(await screen.findByText('jugador_ana')).toBeInTheDocument();
     expect(screen.getByText('Presidente · 12 turnos')).toBeInTheDocument();
     expect(screen.getByText('La Convertibilidad · empezó en guerra')).toBeInTheDocument();
-    expect(screen.getByText('Tú')).toBeInTheDocument();
+    expect(screen.getByText('Vos')).toBeInTheDocument();
   });
 });

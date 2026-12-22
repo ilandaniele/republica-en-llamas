@@ -6,6 +6,8 @@ import { ELECTION_EN } from './election.js';
 import { CAREER_EN } from './career.js';
 import { SECURITY_EN } from './security.js';
 import { RUN_SAVE_EN } from './runSave.js';
+import { SHELL_EN } from './shell.js';
+import { ACCOUNT_EN } from './account.js';
 import { CONQUEST_EN } from './conquest.js';
 import { CONQUEST_CLOUD_EN } from './conquestCloud.js';
 import { CONQUEST_NATION_EN } from './conquestNation.js';
@@ -20,6 +22,8 @@ export const en: Record<string, string> = {
   ...CONQUEST_NATION_EN,
   ...CONQUEST_ONLINE_EN,
   ...RUN_SAVE_EN,
+  ...SHELL_EN,
+  ...ACCOUNT_EN,
   ...LEGACY_EVENTS_EN,
   ...ELECTION_EN,
   ...DEBATE_EN,
@@ -30,6 +34,10 @@ export const en: Record<string, string> = {
   'event.geo_002.choice_d': 'Request foreign aid and restrict new admissions',
   'event.geo_005.choice_d': 'Diversify suppliers and arrange joint purchases',
   // ─── Difficulty ────────────────────────────────────────────────────────────
+  'difficulty.easy.label': 'Easy',
+  'difficulty.normal.label': 'Normal',
+  'difficulty.hard.label': 'Hard',
+  'difficulty.crisis.label': 'Crisis',
   'difficulty.easy.flavor': 'The wind is at your back. For now.',
   'difficulty.normal.flavor': 'The republic trembles. You decide if it falls.',
   'difficulty.hard.flavor': 'The abyss stares at you. Will you stare back?',
@@ -1246,6 +1254,18 @@ export const en: Record<string, string> = {
   'event.malvinas_004.choice_b': 'Resign',
 
   // ─── Game over strings ───────────────────────────────────────────────────
+  'gameover.election_loss.headline': 'ELECTION LOST: Voters Choose the Opposition',
+  'gameover.hyperinflation.label': 'Hyperinflation',
+  'gameover.popularityCollapse.label': 'Popularity collapse',
+  'gameover.socialCollapse.label': 'Social collapse',
+  'gameover.bankrupt.label': 'Bankruptcy',
+  'gameover.impeachment.label': 'Impeachment',
+  'gameover.term_complete.label': 'Term completed',
+  'gameover.election_loss.label': 'Election defeat',
+  'gameover.deflation_spiral.label': 'Deflationary spiral',
+  'gameover.nuclear_annihilation.label': 'Nuclear annihilation',
+  'gameover.military_defeat.label': 'Military defeat',
+  'gameover.assassinated.label': 'Assassination',
   'gameover.nuclear_annihilation.headline': 'NUCLEAR ANNIHILATION',
   'gameover.nuclear_annihilation.sub': "You didn't survive the bomb. Neither did the country.",
   'gameover.military_defeat.headline': 'MILITARY DEFEAT',

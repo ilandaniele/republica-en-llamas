@@ -1,20 +1,22 @@
 import type { BufferGeometry, Material } from 'three';
 import type { MapModels } from './models.js';
+import { TOWN_HOME } from './regions.js';
+import type { Region } from './regions.js';
 import type { BuildingKind } from './townLayout.js';
 
 export type Layer = readonly [BufferGeometry, Material];
 
-export const BUILDING_KINDS: readonly BuildingKind[] = ['tall', 'apartments', 'houses', 'chalets'];
+export const BUILDING_KINDS: readonly BuildingKind[] = ['tall', 'apartments', 'houses', 'regional'];
 
-const MODEL_OF = { tall: 'tower', apartments: 'apartment', houses: 'house', chalets: 'chalet' } as const;
-
-/** The Blender model each kind of town building is drawn with. */
-export function buildingLayers({ geometry, material }: MapModels): Record<BuildingKind, Layer[]> {
-  const layer = (kind: BuildingKind): Layer[] => [[geometry[MODEL_OF[kind]], material]];
+/** The Blender model each kind of town building is drawn with in a region. */
+export function buildingLayers(
+  { geometry, material }: MapModels,
+  region: Region,
+): Record<BuildingKind, Layer[]> {
   return {
-    tall: layer('tall'),
-    apartments: layer('apartments'),
-    houses: layer('houses'),
-    chalets: layer('chalets'),
+    tall: [[geometry.tower, material]],
+    apartments: [[geometry.apartment, material]],
+    houses: [[geometry.house, material]],
+    regional: [[geometry[TOWN_HOME[region]], material]],
   };
 }

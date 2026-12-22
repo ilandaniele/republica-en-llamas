@@ -1,12 +1,19 @@
 import { useState } from 'react';
 import type { FormEvent } from 'react';
+import { useTranslation } from 'react-i18next';
 import { ApiError } from '../../lib/api.js';
 import { MAX_PASSWORD, MIN_PASSWORD, passwordProblem, recoverPassword } from './recovery.js';
+
+const RECOVERY_ERROR_KEYS: Record<number, string> = {
+  400: 'reset.error.code',
+  429: 'auth.error.tooManyRequests',
+};
 
 const FIELD = 'mt-2 block w-full border-2 border-celeste-dark bg-navy-800 p-3 text-xl';
 
 /** Resets a forgotten password with the account's email and its recovery code. */
 export function RecoverWithCodeForm({ onDone }: { onDone: () => void }) {
+  const { t } = useTranslation();
   const [email, setEmail] = useState('');
   const [code, setCode] = useState('');
   const [password, setPassword] = useState('');
@@ -25,11 +32,8 @@ export function RecoverWithCodeForm({ onDone }: { onDone: () => void }) {
       await recoverPassword(email, code, password);
       onDone();
     } catch (failure) {
-      setError(
-        failure instanceof ApiError
-          ? `${failure.message}.`
-          : 'No se pudo completar la operación. Revisá tu conexión e intentá nuevamente.',
-      );
+      const key = failure instanceof ApiError ? RECOVERY_ERROR_KEYS[failure.status] : undefined;
+      setError(t(key ?? 'reset.error.connection'));
     } finally {
       setSaving(false);
     }
@@ -37,17 +41,14 @@ export function RecoverWithCodeForm({ onDone }: { onDone: () => void }) {
 
   return (
     <form onSubmit={(event) => void submit(event)} className="space-y-4">
-      <p>
-        Ingresá el mail de tu cuenta y el código de recuperación que generaste en tu perfil. Si entrás con
-        Google, no necesitás contraseña.
-      </p>
+      <p>{t('reset.codeIntro')}</p>
       {error && (
         <p role="alert" className="text-xl text-crimson-300">
           {error}
         </p>
       )}
       <label className="block">
-        Mail
+        {t('reset.mail')}
         <input
           type="email"
           autoComplete="email"
@@ -58,7 +59,7 @@ export function RecoverWithCodeForm({ onDone }: { onDone: () => void }) {
         />
       </label>
       <label className="block">
-        Código de recuperación
+        {t('recovery.title')}
         <input
           autoComplete="off"
           spellCheck={false}
@@ -71,7 +72,7 @@ export function RecoverWithCodeForm({ onDone }: { onDone: () => void }) {
         />
       </label>
       <label className="block">
-        Nueva contraseña
+        {t('reset.newPassword')}
         <input
           type="password"
           autoComplete="new-password"
@@ -84,7 +85,7 @@ export function RecoverWithCodeForm({ onDone }: { onDone: () => void }) {
         />
       </label>
       <label className="block">
-        Confirmar contraseña
+        {t('reset.confirmPassword')}
         <input
           type="password"
           autoComplete="new-password"
@@ -101,7 +102,7 @@ export function RecoverWithCodeForm({ onDone }: { onDone: () => void }) {
         disabled={saving}
         className="w-full bg-gold-400 p-3 text-xl text-navy-900 disabled:opacity-50"
       >
-        {saving ? 'Actualizando...' : 'Cambiar contraseña'}
+        {t(saving ? 'reset.saving' : 'reset.submitCode')}
       </button>
     </form>
   );

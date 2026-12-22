@@ -22,14 +22,14 @@ export default function LeaderboardScreen() {
       <m.div initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }}>
         <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
           <div>
-            <h1 className="font-serif text-3xl font-bold text-gold-400">Tabla de Líderes</h1>
-            <p className="mt-1 font-mono text-sm text-smoke-500">Los mejores presidentes de la historia</p>
+            <h1 className="font-serif text-3xl font-bold text-gold-400">{t('leaderboard.title')}</h1>
+            <p className="mt-1 font-mono text-sm text-smoke-500">{t('leaderboard.subtitle')}</p>
           </div>
           <button
             onClick={() => navigate('/')}
             className="font-mono text-sm text-smoke-400 hover:text-smoke-200"
           >
-            ← Volver
+            ← {t('common.back')}
           </button>
         </div>
         <FilterButtons

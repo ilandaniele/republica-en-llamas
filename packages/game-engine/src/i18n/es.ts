@@ -6,6 +6,8 @@ import { ELECTION_ES } from './election.js';
 import { CAREER_ES } from './career.js';
 import { SECURITY_ES } from './security.js';
 import { RUN_SAVE_ES } from './runSave.js';
+import { SHELL_ES } from './shell.js';
+import { ACCOUNT_ES } from './account.js';
 import { CONQUEST_ES } from './conquest.js';
 import { CONQUEST_CLOUD_ES } from './conquestCloud.js';
 import { CONQUEST_NATION_ES } from './conquestNation.js';
@@ -19,15 +21,21 @@ export const es: Record<string, string> = {
   ...CONQUEST_NATION_ES,
   ...CONQUEST_ONLINE_ES,
   ...RUN_SAVE_ES,
+  ...SHELL_ES,
+  ...ACCOUNT_ES,
   ...ELECTION_ES,
   ...DEBATE_ES,
   ...CONGRESS_ES,
   ...PRESIDENT_STORY_ES,
   ...PRESIDENT_EXPANSION_ES,
   // ─── Difficulty ────────────────────────────────────────────────────────────
+  'difficulty.easy.label': 'Fácil',
+  'difficulty.normal.label': 'Normal',
+  'difficulty.hard.label': 'Difícil',
+  'difficulty.crisis.label': 'Crisis',
   'difficulty.easy.flavor': 'El viento sopla a tu favor. Por ahora.',
-  'difficulty.normal.flavor': 'La república tiembla. Tú decides si cae.',
-  'difficulty.hard.flavor': 'El abismo te mira. ¿Lo mirarás tú también?',
+  'difficulty.normal.flavor': 'La república tiembla. Vos decidís si cae.',
+  'difficulty.hard.flavor': 'El abismo te mira. ¿Lo vas a mirar vos también?',
   'difficulty.crisis.flavor': 'Todo está en llamas. Bienvenido.',
 
   // ─── Shocks ────────────────────────────────────────────────────────────────
@@ -1948,11 +1956,23 @@ export const es: Record<string, string> = {
   'event.malvinas_004.choice_b': 'Renunciar',
 
   // ─── Game over strings ───────────────────────────────────────────────────
+  'gameover.election_loss.headline': 'ELECCIONES PERDIDAS: Las Urnas Eligen a la Oposición',
+  'gameover.hyperinflation.label': 'Hiperinflación',
+  'gameover.popularityCollapse.label': 'Colapso de popularidad',
+  'gameover.socialCollapse.label': 'Colapso social',
+  'gameover.bankrupt.label': 'Bancarrota',
+  'gameover.impeachment.label': 'Juicio político',
+  'gameover.term_complete.label': 'Mandato cumplido',
+  'gameover.election_loss.label': 'Derrota electoral',
+  'gameover.deflation_spiral.label': 'Espiral deflacionaria',
+  'gameover.nuclear_annihilation.label': 'Aniquilación nuclear',
+  'gameover.military_defeat.label': 'Derrota militar',
+  'gameover.assassinated.label': 'Magnicidio',
   'gameover.nuclear_annihilation.headline': 'ANIQUILACIÓN NUCLEAR',
   'gameover.nuclear_annihilation.sub': 'No sobreviviste la bomba. Tampoco el país.',
   'gameover.military_defeat.headline': 'DERROTA MILITAR',
   'gameover.military_defeat.sub':
-    'Las Malvinas siguen siendo malvinenses. El gobierno no sobrevivió la derrota.',
+    'Las Malvinas siguen bajo control británico. El gobierno no sobrevivió a la derrota.',
 
   // ─── Chained consequence cards ─────────────────────────────────────────────
   // pol_chain_001: sindicalista confrontado retaliates
