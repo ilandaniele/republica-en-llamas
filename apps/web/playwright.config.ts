@@ -1,7 +1,11 @@
+import { randomBytes } from 'node:crypto';
 import { defineConfig, devices } from '@playwright/test';
 
 const PORT = process.env['E2E_PORT'] ?? '8788';
 const BASE_URL = `http://localhost:${PORT}`;
+
+// Shared by the local Worker and the tests that sign store events; a new one for every run.
+process.env['E2E_STORE_SECRET'] ??= randomBytes(24).toString('hex');
 
 export default defineConfig({
   testDir: './e2e',
