@@ -32,7 +32,7 @@ export default function ConquestMap3D({ game, selected, onSelect, orders }: Conq
           frameloop="demand"
           dpr={[1, 2]}
           flat
-          camera={{ position: HOME_POSITION.toArray(), fov: 38, near: 0.04, far: 140 }}
+          camera={{ position: HOME_POSITION.toArray(), fov: 38, near: 0.8, far: 260 }}
           onCreated={() => setReady(true)}
         >
           <MapScene game={game} selected={selected} orders={orders} rig={rig} />

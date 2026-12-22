@@ -2,7 +2,10 @@ import { useMemo } from 'react';
 import { Line } from '@react-three/drei';
 import { Vector3 } from 'three';
 import { useMapModels } from './models.js';
+import { PlaceLabel } from './PlaceLabel.js';
+import { CITY_NAME_DROP, NATIONAL_CAPITAL_RANK } from './placeRanks.js';
 import { ZoomGroup } from './ZoomGroup.js';
+import { BUILDING_FACTOR } from './zoomScale.js';
 
 const STONE = '#f1ead8';
 const PLINTH = '#1b2e47';
@@ -16,6 +19,7 @@ const MONUMENTS = [
   { model: 'congreso', offset: [-0.12, 0, 0.02], turn: 0 },
 ] as const;
 const MONUMENT_SCALE = 0.7;
+const LABEL_OFFSET = new Vector3(0, -0.02, 0.14);
 
 /** The Obelisco fits inside the tiny CABA block; its army stands on an offshore callout tied back by a leader line. */
 export function CapitalMarker({ base, callout }: { base: Vector3; callout: Vector3 | null }) {
@@ -31,7 +35,7 @@ export function CapitalMarker({ base, callout }: { base: Vector3; callout: Vecto
     <>
       {models ? (
         <>
-          <ZoomGroup position={base} base={0.75}>
+          <ZoomGroup position={base} base={0.75} max={BUILDING_FACTOR}>
             <mesh geometry={models.geometry.obelisk} material={models.material} />
           </ZoomGroup>
           {MONUMENTS.map(({ model, offset, turn }) => (
@@ -40,6 +44,7 @@ export function CapitalMarker({ base, callout }: { base: Vector3; callout: Vecto
               position={base.clone().add(new Vector3(...offset).multiplyScalar(0.6))}
               rotation={[0, turn, 0]}
               base={MONUMENT_SCALE}
+              max={BUILDING_FACTOR}
             >
               <mesh geometry={models.geometry[model]} material={models.material} />
             </ZoomGroup>
@@ -57,6 +62,15 @@ export function CapitalMarker({ base, callout }: { base: Vector3; callout: Vecto
           </mesh>
         </group>
       )}
+      <group position={base}>
+        <PlaceLabel
+          position={LABEL_OFFSET}
+          name="Buenos Aires"
+          kind="capital"
+          drop={CITY_NAME_DROP}
+          {...NATIONAL_CAPITAL_RANK}
+        />
+      </group>
       {callout && leader && (
         <>
           <Line points={leader} color={LEADER} lineWidth={1.25} transparent opacity={0.8} />

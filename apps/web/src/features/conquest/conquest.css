@@ -289,6 +289,8 @@
   gap: 4px 16px;
   max-width: 80rem;
   margin: 0 auto;
+  /* Room for the fixed sound button. */
+  padding-right: 92px;
 }
 
 .conquest-hud {
@@ -1180,11 +1182,18 @@
   font: 0.72rem/1 var(--font-readable);
   letter-spacing: 0.18em;
   white-space: nowrap;
-  color: #a9b8ad;
-  opacity: 0.8;
-  text-shadow: 0 1px 3px rgb(0 0 0 / 0.8);
+  color: #cdd8cf;
+  opacity: 0;
+  text-shadow:
+    0 0 3px rgb(4 10 18 / 0.9),
+    0 1px 3px rgb(4 10 18 / 0.9);
   pointer-events: none;
   user-select: none;
+  transition: opacity 200ms var(--cq-ease-out);
+}
+
+.conquest-3d-place[data-shown='true'] {
+  opacity: 0.9;
 }
 
 .conquest-3d-place[data-kind='sea'] {
@@ -1192,11 +1201,16 @@
   letter-spacing: 0.3em;
 }
 
-.conquest-3d-place[data-kind='city'] {
-  color: #c9d2cc;
+.conquest-3d-place[data-kind='city'],
+.conquest-3d-place[data-kind='capital'] {
+  color: #d5dcd6;
   font-size: 0.6rem;
   letter-spacing: 0.08em;
-  opacity: 0.7;
+}
+
+.conquest-3d-place[data-kind='capital'] {
+  color: #f3ead0;
+  font-size: 0.65rem;
 }
 
 .conquest-3d-place[data-kind='islands'] {

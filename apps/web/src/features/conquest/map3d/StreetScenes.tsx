@@ -16,6 +16,8 @@ const GROUND_LIFT = 0.02;
 /** Where each scene stands around the town: degrees clockwise from east, seen from above. */
 const BEARING: Record<UnrestScene, number> = { protest: 48, police: 132, pickets: 340, turmoil: 200 };
 const TOWN_GAP = 0.11;
+/** Larger than the town on the wide views: unrest has to read from there, houses do not. */
+const SCENE_FACTOR = 0.8;
 
 /** Half the width of a scene: it stands on the highest ground under it so no slope swallows it. */
 const SCENE_REACH = 0.08;
@@ -69,14 +71,14 @@ function Scene({
       return (
         <>
           <Instances geometry={geometry.barricade} material={material} matrices={ROADBLOCK} />
-          <Fire flames={BURNING_TYRES} flameSize={0.35} puffs={5} rise={0.45} reducedMotion={reducedMotion} />
+          <Fire flames={BURNING_TYRES} flameSize={0.55} puffs={12} rise={0.6} reducedMotion={reducedMotion} />
         </>
       );
     case 'turmoil':
       return (
         <>
           <Instances geometry={geometry.barricade} material={material} matrices={BARRICADE} />
-          <Fire flames={BLAZE} flameSize={0.8} puffs={7} rise={0.8} reducedMotion={reducedMotion} />
+          <Fire flames={BLAZE} flameSize={1} puffs={16} rise={1.05} reducedMotion={reducedMotion} />
         </>
       );
   }
@@ -98,7 +100,7 @@ export function StreetScenes({
   const scenes = unrestScenes(province);
   if (!models || scenes.length === 0) return null;
   return (
-    <ZoomGroup position={base} base={1}>
+    <ZoomGroup position={base} base={1} max={SCENE_FACTOR}>
       {scenes.map((scene) => (
         <group key={scene} position={standing(id, BEARING[scene], townRadius + TOWN_GAP)}>
           <Scene scene={scene} models={models} reducedMotion={reducedMotion} />

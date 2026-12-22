@@ -19,10 +19,11 @@ import { CapitalMarker } from './CapitalMarker.js';
 import { TroopMarkers } from './TroopMarkers.js';
 import { Town } from './Town.js';
 import { argentineCitySpots } from './campaign.js';
-import { CityCluster } from './Cities.js';
-import { Countryside } from './Countryside.js';
+import { CityNames } from './Cities.js';
+import { Crowd } from './Crowd.js';
 import { EventBeacon } from './EventBeacon.js';
 import { StreetScenes } from './StreetScenes.js';
+import { TOWN_NEAR, provinceSites } from './settlements.js';
 import { townHouses, townRadius } from './townLayout.js';
 import { SPOTLIGHT_COLORS } from '../map/eventSpotlight.js';
 import type { EventSpotlight } from '../map/eventSpotlight.js';
@@ -132,6 +133,7 @@ export function ProvinceBlock(props: ProvinceBlockProps) {
   const anchor = useMemo(() => anchor3d(id, height), [id, height]);
   const troopBase = useMemo(() => troopAnchor(id, height), [id, height]);
   const cities = useMemo(() => argentineCitySpots(id), [id]);
+  const sites = useMemo(() => provinceSites(id, size), [id, size]);
   const materials = useProvinceMaterials({ ...props, accent });
   const group = useLift(selected ? SELECTED_LIFT : 0, reducedMotion);
 
@@ -161,16 +163,16 @@ export function ProvinceBlock(props: ProvinceBlockProps) {
       {id === CAPITAL ? (
         <CapitalMarker base={anchor} callout={showTroops ? troopBase : null} />
       ) : (
-        <Town id={id} size={size} color={color} resources={resources} />
+        <Town id={id} size={size} color={color} />
       )}
       <StreetScenes
         province={province}
         townRadius={id === CAPITAL ? CAPITAL_RADIUS : townRadius(townHouses(size))}
         reducedMotion={reducedMotion}
       />
-      <Countryside id={id} />
       {spotlight && <EventBeacon spotlight={spotlight} position={anchor} reducedMotion={reducedMotion} />}
-      <CityCluster spots={cities} />
+      <Crowd sites={sites} nearDistance={TOWN_NEAR} />
+      <CityNames spots={cities} />
       {showTroops && (
         <TroopMarkers
           province={province}

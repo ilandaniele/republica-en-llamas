@@ -1,10 +1,13 @@
-import { useLayoutEffect, useRef } from 'react';
+import { useContext, useLayoutEffect, useRef } from 'react';
 import type { CSSProperties } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import { Vector3 } from 'three';
 import type { Group } from 'three';
+import type { LabelBox } from './labelLayout.js';
+import { createLabel, labelTransform } from './labelElement.js';
+import { LabelSpace } from './labelSpace.js';
 
-type LabelPosition = Vector3 | readonly [number, number, number];
+export type LabelPosition = Vector3 | readonly [number, number, number];
 
 const point = new Vector3();
 
@@ -30,18 +33,22 @@ export function MapLabel({
 }) {
   const anchor = useRef<Group>(null);
   const holder = useRef<HTMLDivElement>(null);
+  const box = useRef<LabelBox>(null);
+  const size = useRef({ width: 0, height: 0 });
+  const space = useContext(LabelSpace);
   const container = useThree((state) => state.gl.domElement.parentElement);
   const invalidate = useThree((state) => state.invalidate);
 
   useLayoutEffect(() => {
-    const outer = document.createElement('div');
-    outer.className = 'conquest-3d-label';
-    outer.setAttribute('aria-hidden', 'true');
-    outer.append(document.createElement('span'));
-    holder.current = outer;
-    container?.append(outer);
-    return () => outer.remove();
+    const label = createLabel(container);
+    holder.current = label.holder;
+    return () => label.holder.remove();
   }, [container]);
+
+  useLayoutEffect(
+    () => space.addBadge(() => (holder.current?.style.display === 'none' ? null : box.current)),
+    [space],
+  );
 
   useLayoutEffect(() => {
     const label = holder.current!.firstElementChild as HTMLSpanElement;
@@ -56,27 +63,20 @@ export function MapLabel({
     invalidate();
   });
 
-  useFrame(({ camera, size }) => {
+  useLayoutEffect(() => {
+    const label = holder.current!.firstElementChild as HTMLSpanElement;
+    size.current = { width: label.offsetWidth, height: label.offsetHeight };
+  }, [text, className]);
+
+  useFrame(({ camera, size: view }) => {
     if (!anchor.current || !holder.current) return;
     anchor.current.getWorldPosition(point).project(camera);
-    const x = ((point.x + 1) / 2) * size.width;
-    const y = ((1 - point.y) / 2) * size.height;
+    const x = ((point.x + 1) / 2) * view.width;
+    const y = ((1 - point.y) / 2) * view.height;
     holder.current.style.display = point.z > 1 ? 'none' : '';
-    holder.current.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) translate(-50%, -50%)`;
+    holder.current.style.transform = labelTransform(x, y);
+    box.current = style?.opacity === 0 ? null : { x, y, ...size.current };
   });
 
   return <group ref={anchor} position={position} />;
-}
-
-/** The name of a city, country, sea or group of islands. */
-export function PlaceLabel({
-  position,
-  name,
-  kind,
-}: {
-  position: LabelPosition;
-  name: string;
-  kind: string;
-}) {
-  return <MapLabel position={position} text={name} className="conquest-3d-place" data={{ kind }} />;
 }

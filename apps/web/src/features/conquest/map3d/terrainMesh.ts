@@ -141,6 +141,14 @@ export function terrainGeometry(rings: Ring[], options: SurfaceOptions): BufferG
   return geometry;
 }
 
+/** Several draped lines as loose segments, to draw them all at once. */
+export function drapedSegments(lines: readonly Ring[], offset: number, step?: number): Vector3[] {
+  return lines.flatMap((line) => {
+    const points = drape(line, offset, step);
+    return points.slice(1).flatMap((point, index) => [points[index]!, point]);
+  });
+}
+
 /** Points along a line, resampled so it can follow the terrain between its vertices. */
 export function drape(points: Ring, offset: number, step = 1.5): Vector3[] {
   const draped: Vector3[] = [];
