@@ -1,5 +1,6 @@
 import { AI_PARTIES } from '../constants.js';
 import type { AiPartyId } from '../constants.js';
+import { countryStress } from '../economy.js';
 import { voteWeight } from '../politics/backing.js';
 import { settleNominees } from '../politics/nominees.js';
 import { settleWear } from '../politics/mood.js';
@@ -88,7 +89,12 @@ function settlePresidency(
   const { wear, candidates } = renewed.politics!;
   const party = winner?.party as AiPartyId;
   const government = winner ? { party, name: winner.name } : elected ? null : after.politics!.government;
-  const settled = { ...after, rngStep: renewed.rngStep, politics: { government, candidates, wear } };
+  const inherited = countryStress(world);
+  const settled = {
+    ...after,
+    rngStep: renewed.rngStep,
+    politics: { government, candidates, wear, inherited },
+  };
   if (!winner) return settled;
   const told = logPolitics(world, { kind: 'presidential', party, name: winner.name, share: winner.share });
   return appendViewLog(settled, null, told.log);
@@ -133,7 +139,7 @@ export function settleMatchGovernment(match: ConquestMatch): ConquestMatch {
   if (politics.government) return match;
   const government = interimGovernment(match);
   return appendLog(
-    { ...match, politics: { ...politics, government } },
+    { ...match, politics: { ...politics, government, inherited: countryStress(bystanderView(match)) } },
     {
       turn: match.turn,
       kind: 'solo',

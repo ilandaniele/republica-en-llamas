@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   applyConquestMove,
-  conquestSetupRecord,
+  newConquestRecord,
   createConquestGame,
   recordConquestMove,
 } from '@republica/game-engine';
@@ -18,7 +18,7 @@ const SEEN = 'seen';
 function played(moves: ConquestMove[], seed = 1): ConquestSave {
   let save: ConquestSave = {
     game: createConquestGame(seed, OPTIONS),
-    record: { ticketId: null, setup: conquestSetupRecord(OPTIONS), moves: [] },
+    record: newConquestRecord(OPTIONS),
   };
   for (const move of moves)
     save = { game: applyConquestMove(save.game, move), record: recordConquestMove(save.record, move) };
@@ -56,6 +56,8 @@ describe('decideSync', () => {
     expect(decideSync(early, cloudOf(late), dirty)).toBe('pull');
     expect(decideSync(late, cloudOf(early), dirty)).toBe('push');
     expect(decideSync(late, cloudOf(late), dirty)).toBe('in_sync');
+    expect(decideSync(late, cloudOf(late, SEEN), clean)).toBe('in_sync');
+    expect(decideSync(late, cloudOf(late, SEEN), dirty)).toBe('push');
   });
 
   it('asks when the games split or are different, however far each one got', () => {

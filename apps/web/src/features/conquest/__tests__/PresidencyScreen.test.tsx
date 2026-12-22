@@ -60,6 +60,7 @@ describe('Conquest presidency', () => {
     mount(game);
     expect(screen.getByRole('heading', { name: 'Gobierno nacional' })).toBeInTheDocument();
     expect(screen.getByText('Aprobación')).toBeInTheDocument();
+    expect(screen.queryByText(/card\.president/)).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Terminar turno' })).toBeDisabled();
 
     const dialog = screen.getByRole('dialog', { name: 'Decisión presidencial' });
@@ -73,13 +74,30 @@ describe('Conquest presidency', () => {
     expect(screen.getByRole('button', { name: 'Terminar turno' })).toBeEnabled();
   });
 
-  it('sends a bill to Congress', () => {
+  it('counts the votes, trades a concession and calls the vote', () => {
     const game = presidentWithBill();
     expect(presidentialCard(game)?.isLaw).toBe(true);
     mount(game);
-    const dialog = screen.getByRole('dialog');
-    fireEvent.click(within(dialog).getByRole('button', { name: 'Mandar al Congreso' }));
-    expect(useConquestStore.getState().game!.presidency!.cardId).toBeNull();
+    const dialog = within(screen.getByRole('dialog'));
+    const count = () => dialog.getAllByText(/a favor/)[0]!.textContent;
+    const before = count();
+    fireEvent.click(dialog.getByRole('radio', { name: /Ofrecer partida presupuestaria.*déficit/ }));
+    expect(count()).not.toBe(before);
+    fireEvent.click(dialog.getByRole('button', { name: 'Llamar a votar' }));
+    expect(dialog.getByRole('status')).toHaveTextContent(/El Congreso (aprobó|rechazó) la ley/);
+    expect(dialog.getByRole('button', { name: 'Seguir gobernando' })).toHaveFocus();
+    fireEvent.click(dialog.getByRole('button', { name: 'Seguir gobernando' }));
+    const decided = useConquestStore.getState().game!;
+    expect(decided.presidency!.cardId).toBeNull();
+    expect(decided.log.at(-1)).toMatchObject({ kind: 'law' });
+    expect(screen.getByText(/^Turno 1: el Congreso (aprobó|rechazó) «/)).toBeInTheDocument();
+  });
+
+  it('withdraws a bill without a vote', () => {
+    mount(presidentWithBill());
+    fireEvent.click(screen.getByRole('button', { name: 'Retirar el proyecto' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Seguir gobernando' }));
+    expect(useConquestStore.getState().game!.log.at(-1)).toMatchObject({ status: 'withdrawn' });
   });
 
   it('logs the ouster when the national government collapses', () => {

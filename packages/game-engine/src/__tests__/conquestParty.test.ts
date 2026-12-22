@@ -9,6 +9,7 @@ import {
   createConquestGame,
   endConquestTurn,
   heldProvinces,
+  leaveCost,
   presidentialAllies,
   presidentialContenders,
   projectElection,
@@ -252,5 +253,87 @@ describe('candidates for governor', () => {
     const gain = endConquestTurn(held).player.funds - endConquestTurn(game).player.funds;
     expect(gain).toBeGreaterThan(0);
     expect(gain).toBeLessThanOrEqual(GOVERNOR_DUES);
+  });
+});
+
+describe('leaving a party', () => {
+  const leave = { type: 'leave_party' } as const;
+  const member = () => {
+    const game = createConquestGame(7, { playerName: 'Ana', home: HOME });
+    const joined = applyConquestAction(game, { type: 'join_party', party: 'ucr' });
+    return withPolitics(
+      withPlayer(joined, {
+        renown: 50,
+        office: 'diputado',
+        candidacy: 'gobernador',
+        allies: ['pro'],
+        funds: 90,
+      }),
+      { momentum: 4, pacts: { pro: 'treasury' } },
+    );
+  };
+
+  it('costs renown, votes at home, the candidacy, the allies and the campaign, but not the seat', () => {
+    const before = member();
+    const after = applyConquestAction(before, leave);
+    expect(after.player).toMatchObject({ party: null, candidacy: null, allies: [], office: 'diputado' });
+    expect(after.player.renown).toBe(50 + leaveCost(before).renown!);
+    expect(after.politics).toMatchObject({ momentum: 0, pacts: {} });
+    expect(after.provinces[HOME]!.support.ucr).toBeLessThan(before.provinces[HOME]!.support.ucr);
+    expect(after.provinces['02']).toEqual(before.provinces['02']);
+    expect(after.actionPoints).toBe(before.actionPoints - 1);
+    expect(after.log.at(-1)).toMatchObject({ kind: 'left_party', party: 'ucr', name: null });
+  });
+
+  it('costs a civilian less than somebody with a seat', () => {
+    const seated = member();
+    const civilian = withPlayer(seated, { office: 'civilian' });
+    expect(leaveCost(civilian).renown).toBeGreaterThan(leaveCost(seated).renown!);
+  });
+
+  it('leaves the player free to join another party', () => {
+    const alone = applyConquestAction({ ...member(), actionPoints: 2 }, leave);
+    const after = applyConquestAction(alone, { type: 'join_party', party: 'pj' });
+    expect(after.player.party).toBe('pj');
+    expect(after.player.renown).toBeLessThan(50);
+  });
+
+  it('dissolves a founded party with everything it had', () => {
+    const own = founder();
+    const ruling = {
+      ...own,
+      provinces: { ...own.provinces, '02': { ...own.provinces['02']!, governor: 'player' as const } },
+    };
+    const before = withPolitics(ruling, {
+      nominees: { '02': 'Alguien' },
+      vote: 'player',
+      wear: { player: 3 },
+    });
+    const after = applyConquestAction(before, leave);
+    expect(after.playerParty).toBeNull();
+    expect(after.politics).toMatchObject({ nominees: {}, vote: null, wear: {} });
+    expect(after.log.at(-1)).toMatchObject({ kind: 'left_party', name: 'Frente Serrano' });
+    for (const province of Object.values(after.provinces)) {
+      expect(province.governor).not.toBe('player');
+      expect(province.support.player).toBe(0);
+      const total = Object.values(province.support).reduce((sum, share) => sum + share, 0);
+      expect(total).toBeCloseTo(100, 5);
+    }
+    const again = applyConquestAction(after, { type: 'found_party', name: 'Otro', color: '#14b8a6' });
+    expect(again.playerParty?.name).toBe('Otro');
+  });
+
+  it('keeps going to the end of the turn as an independent', () => {
+    const alone = applyConquestAction(member(), leave);
+    expect(endConquestTurn(alone).turn).toBe(alone.turn + 1);
+  });
+
+  it('is refused to presidents, independents, fighters and online seats', () => {
+    const { politics: _politics, ...online } = member();
+    const error = (state: ConquestState) => conquestActionError(state, leave);
+    expect(error(withPlayer(member(), { office: 'presidente' }))).toBe('party_in_government');
+    expect(error(withPlayer(member(), { party: null }))).toBe('needs_party');
+    expect(error(withPlayer(member(), { status: 'resistance' }))).toBe('not_active');
+    expect(error(online as ConquestState)).toBe('politics_off');
   });
 });

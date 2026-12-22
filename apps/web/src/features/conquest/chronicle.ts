@@ -2,6 +2,7 @@ import type { ConquestLogEntry, ConquestState } from '@republica/game-engine';
 import { cardPlaces, officeName, provinceName } from './labels.js';
 import type { Translate } from './labels.js';
 import { isPoliticsEntry, politicsLogText } from './politics/politicsLog.js';
+import { lawNewsText } from './presidency/lawNews.js';
 import { isLifeEntry, lifeLogText } from './trades/lifeLog.js';
 
 const outcome = ({ won }: { won: boolean }) => (won ? 'Won' : 'Lost');
@@ -65,6 +66,8 @@ export function chronicleText(t: Translate, entry: ConquestLogEntry, game: Conqu
         turn: entry.turn,
         headline: t(`gameover.${entry.reason}.headline`),
       });
+    case 'law':
+      return lawNewsText(t, entry);
     case 'measure':
     case 'bill':
       return t(`conquest.log.${entry.kind}`, {

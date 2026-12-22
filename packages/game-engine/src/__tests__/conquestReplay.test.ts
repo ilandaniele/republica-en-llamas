@@ -3,6 +3,7 @@ import {
   AI_PARTIES,
   CONQUEST_DEFAULTS,
   CONQUEST_PROVINCE_IDS,
+  CONQUEST_RULES,
   CONQUEST_TRADES,
   ECONOMIC_MEASURE_IDS,
   MAX_CONQUEST_MOVES,
@@ -12,6 +13,7 @@ import {
   conquestSetupRecord,
   createConquestGame,
   createRng,
+  newConquestRecord,
   parseConquestMatchAction,
   parseConquestMove,
   parseConquestMoves,
@@ -21,6 +23,7 @@ import {
   recordConquestMove,
   replayConquest,
 } from '../index.js';
+import savedUnderFirstRules from './fixtures/conquestSaveRules1.json';
 import { seedRange } from '../conquest/simulation.js';
 import type { ConquestMove, ConquestOptions, ConquestRecord, ConquestSave, ConquestState } from '../index.js';
 
@@ -37,6 +40,8 @@ function pendingAnswers(game: ConquestState): ConquestMove[] | null {
     { type: 'presidential_decision', decision: { choice: 0 } },
     { type: 'presidential_decision', decision: { choice: 1 } },
     { type: 'presidential_decision', decision: { congress: 'vote' } },
+    { type: 'presidential_decision', decision: { congress: 'vote', concession: 'radical' } },
+    { type: 'presidential_decision', decision: { congress: 'vote', veto: true } },
   ];
 }
 
@@ -86,6 +91,7 @@ function possibleMoves(game: ConquestState): ConquestMove[] {
     ...votes,
     { type: 'buy_ads' },
     { type: 'call_internal' },
+    { type: 'leave_party' },
     ...CONQUEST_TRADES.map((path) => ({ type: 'choose_path' as const, path })),
     ...ECONOMIC_MEASURE_IDS.map((measure) => ({ type: 'economic_measure' as const, measure })),
     { type: 'found_party', name: 'Frente Sur', color: '#14b8a6' },
@@ -138,7 +144,7 @@ const plotter: Taste = (kinds, { player, turn, cells = 0 }) => {
 function playRandomly(seed: number, options: ConquestOptions, taste: Taste = (kinds) => kinds): PlayedGame {
   const rng = createRng(seed + 1000);
   let game = createConquestGame(seed, options);
-  let record: ConquestRecord = { ticketId: null, setup: conquestSetupRecord(options), moves: [] };
+  let record = newConquestRecord(options);
   const snapshots: ConquestSave[] = [{ game, record }];
   while (!game.isOver) {
     const legal = possibleMoves(game).filter((move) => applyConquestMove(game, move) !== game);
@@ -184,6 +190,7 @@ describe('conquest replay', () => {
     for (const kind of [
       'found_party',
       'join_party',
+      'leave_party',
       'choose_path',
       'signature',
       'presidential_decision',
@@ -202,17 +209,24 @@ describe('conquest replay', () => {
     for (const unit of UNIT_TYPES) expect(typed).toContainEqual(expect.objectContaining({ unit }));
   });
 
+  it('covers bills that were negotiated', () => {
+    const decisions = played.flatMap(({ record }) =>
+      record.moves.flatMap((move) => (move.type === 'presidential_decision' ? [move.decision] : [])),
+    );
+    expect(decisions).toContainEqual({ congress: 'vote', concession: 'radical' });
+  });
+
   it('fits a game made of the longest orders in one submission', () => {
     const turn: ConquestMove[] = [
       ...Array.from({ length: CONQUEST_DEFAULTS.actionPoints }, () => LONGEST_ORDER),
       { type: 'resolve_event', choice: 1 },
-      { type: 'presidential_decision', decision: { congress: 'withdraw' } },
+      { type: 'presidential_decision', decision: { congress: 'vote', concession: 'gobernadores' } },
       { type: 'end_turn' },
     ];
     const moves = Array.from({ length: CONQUEST_DEFAULTS.turnLimit }, () => turn).flat();
     expect(parseConquestMoves(moves)).toEqual(moves);
     const setup = conquestSetupRecord({ ...MENEM, warMode: true });
-    const body = JSON.stringify({ ticketId: crypto.randomUUID(), setup, moves });
+    const body = JSON.stringify({ ticketId: crypto.randomUUID(), rules: CONQUEST_RULES, setup, moves });
     expect(new TextEncoder().encode(body).length).toBeLessThan(MAX_SUBMISSION_BYTES);
   });
 
@@ -324,12 +338,33 @@ describe('conquest save parser', () => {
     const provinces = Object.fromEntries(
       Object.entries(game.provinces).map(([id, { units: _units, ...province }]) => [id, province]),
     );
-    const save = parseConquestSave(throughJson({ game: { ...game, provinces }, record }))!;
+    const { rules: _rules, ...old } = record!;
+    const save = parseConquestSave(throughJson({ game: { ...game, provinces }, record: old }))!;
     expect(save.record).toBeNull();
     for (const [id, { troops, units }] of Object.entries(save.game.provinces)) {
       expect(troops).toBe(game.provinces[id]!.troops);
       expect(UNIT_TYPES.reduce((sum, unit) => sum + units![unit], 0)).toBe(troops);
     }
+  });
+
+  it('plays on a game from before the rules changed, without a place in the ranking', () => {
+    const save = parseConquestSave(throughJson(savedUnderFirstRules))!;
+    expect(save.record).toBeNull();
+    expect(save.game).toMatchObject({ turn: 6, score: savedUnderFirstRules.game.score });
+    let { game } = save;
+    while (!game.isOver) {
+      const legal = possibleMoves(game).find((move) => applyConquestMove(game, move) !== game)!;
+      game = applyConquestMove(game, legal);
+    }
+    expect(game.turn).toBe(game.turnLimit);
+    expect(parseConquestSave(throughJson({ game, record: null }))).toEqual({ game, record: null });
+  });
+
+  it('drops the record of any other version of the rules', () => {
+    const { game, record } = played[0]!;
+    for (const rules of [undefined, null, 1, CONQUEST_RULES + 1, String(CONQUEST_RULES)])
+      expect(parseConquestSave({ game, record: { ...record, rules } })).toEqual({ game, record: null });
+    expect(parseConquestSave({ game, record })!.record).toEqual(record);
   });
 
   it('refuses troops by type that do not add up', () => {

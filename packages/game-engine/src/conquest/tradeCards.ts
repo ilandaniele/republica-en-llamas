@@ -1,21 +1,9 @@
-import { inTrade, raiseUnrest } from './cards.js';
+import { cardsFor, raiseUnrest } from './cards.js';
 import type { ConquestCard } from './cards.js';
-import type { ConquestTrade } from './types.js';
-
-const TRADE_CARD_WEIGHT = 1.2;
-
-type TradeCard = Pick<ConquestCard, 'id' | 'choices' | 'onDraw'> & { minRank?: number };
-
-/** Cards only one trade is dealt, in the player's home province. */
-function cardsFor(trade: ConquestTrade, cards: readonly TradeCard[]): ConquestCard[] {
-  return cards.map(({ minRank = 0, ...card }) => ({
-    ...card,
-    weight: (state) => (inTrade(state, [trade], minRank) ? TRADE_CARD_WEIGHT : 0),
-    target: (state) => state.player.home,
-  }));
-}
+import { EVERYDAY_TRADE_CARDS } from './everydayTradeCards.js';
 
 export const TRADE_CARDS: readonly ConquestCard[] = [
+  ...EVERYDAY_TRADE_CARDS,
   ...cardsFor('doctor', [
     {
       id: 'doctor_outbreak',

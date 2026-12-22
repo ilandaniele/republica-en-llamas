@@ -24,9 +24,11 @@ import { CONQUEST_UPRISING_ES } from './conquestUprising.js';
 import { CONQUEST_NATION_ES } from './conquestNation.js';
 import { CONQUEST_ONLINE_ES } from './conquestOnline.js';
 import { CONQUEST_POLITICS_ES } from './conquestPolitics.js';
+import { CONQUEST_TRADE_CARDS_ES } from './conquestTradeCards.js';
 import { CONQUEST_TRADES_ES } from './conquestTrades.js';
+import { withNewsEs } from './conquestNewsCards.js';
 
-export const es: Record<string, string> = {
+export const es: Record<string, string> = withNewsEs({
   ...CAREER_ES,
   ...SECURITY_ES,
   ...CONQUEST_ES,
@@ -37,6 +39,7 @@ export const es: Record<string, string> = {
   ...CONQUEST_ONLINE_ES,
   ...CONQUEST_POLITICS_ES,
   ...CONQUEST_TRADES_ES,
+  ...CONQUEST_TRADE_CARDS_ES,
   ...RUN_SAVE_ES,
   ...SHELL_ES,
   ...ACCOUNT_ES,
@@ -2666,4 +2669,4 @@ export const es: Record<string, string> = {
   'event.cri_hyper_011.choice_b': 'Imponer un tope paritario a todos los gremios',
   'event.cri_hyper_011.choice_c': 'Bono fijo en negro, no remunerativo',
   'event.cri_hyper_011.choice_d': 'Pacto social con la CGT y los empresarios',
-};
+});

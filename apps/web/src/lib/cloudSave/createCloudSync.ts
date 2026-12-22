@@ -20,6 +20,8 @@ export interface LocalGame<T> {
   /** The game in progress in this browser. */
   read: () => T | null;
   load: (save: T) => void;
+  /** Takes what travels with a save without being part of the game, when both sides hold the same one. */
+  adopt?: (save: T) => void;
   /** Reports every change, and whether it is one worth saving right away. */
   subscribe: (onChange: (isCheckpoint: boolean) => void) => void;
   /** False while the player still needs what a download would replace. */
@@ -99,6 +101,7 @@ export function createCloudSync<T>({ api, mark, local, comparison }: CloudSyncOp
         remember(current, { revision: null, dirty: false });
         break;
       case 'in_sync':
+        if (!current.mark.dirty && local.adopt) replaceLocal(() => local.adopt!(cloud!.save));
         remember(current, { revision: cloud!.revision, dirty: false });
         break;
       case 'push':

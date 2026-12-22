@@ -24,6 +24,14 @@ export const ECONOMIC_MEASURES: Record<EconomicMeasure, EconomicMeasureInfo> = {
     now: { unemployment: -1.5, approval: 2, dollar: 6 },
     later: { inflation: 8, dollar: 3 },
   },
+  raise_taxes: {
+    now: { deficit: -9, approval: -4, unrest: 3, markets: -3 },
+    later: { deficit: -4, unemployment: 0.8, markets: 4 },
+  },
+  lower_taxes: {
+    now: { deficit: 8, approval: 4, unrest: -3, markets: 4 },
+    later: { deficit: 4, unemployment: -0.8, inflation: 3 },
+  },
   print_money: {
     now: { deficit: -8, approval: 3, unrest: -4 },
     later: { inflation: 18, dollar: 10, unrest: 3 },
@@ -49,7 +57,9 @@ export const LIFT_CONTROLS: NationalEffect = { dollar: 15, inflation: 5, markets
 /** What every turn under currency controls costs. */
 export const CONTROLS_UPKEEP: NationalEffect = { markets: -1, unemployment: 0.3 };
 
-const SPENDING: readonly EconomicMeasure[] = ['subsidies', 'public_works'];
+const SPENDING: readonly EconomicMeasure[] = ['subsidies', 'public_works', 'lower_taxes'];
+/** Two ways to move the same thing: after either one, both wait. */
+const TAXES: readonly EconomicMeasure[] = ['raise_taxes', 'lower_taxes'];
 
 /** Turns left before a measure can be used again, 0 when it is ready. */
 export function measureCooldown(state: ConquestState, measure: EconomicMeasure): number {
@@ -64,6 +74,11 @@ export function measureError(state: ConquestState, measure: EconomicMeasure): Co
   return broke && SPENDING.includes(measure) ? 'no_treasury' : null;
 }
 
+function measuresOnHold(measure: EconomicMeasure, until: number): Partial<Record<EconomicMeasure, number>> {
+  const held = TAXES.includes(measure) ? TAXES : [measure];
+  return Object.fromEntries(held.map((id) => [id, until]));
+}
+
 /** Takes an economic measure: its effect now, a bill for later, and a wait before using it again. */
 export function applyMeasure(state: ConquestState, measure: EconomicMeasure): ConquestState {
   const economy = state.economy!;
@@ -76,7 +91,7 @@ export function applyMeasure(state: ConquestState, measure: EconomicMeasure): Co
     economy: {
       ...economy,
       controls: toggles ? !economy.controls : economy.controls,
-      readyAt: { ...economy.readyAt, [measure]: state.turn + MEASURE_COOLDOWN },
+      readyAt: { ...economy.readyAt, ...measuresOnHold(measure, state.turn + MEASURE_COOLDOWN) },
       bills: [...economy.bills, ...bill],
     },
     log: [...state.log, { turn: state.turn, kind: lifting ? 'controls_lifted' : 'measure', measure }],

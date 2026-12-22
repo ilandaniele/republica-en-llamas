@@ -3,6 +3,7 @@ import { endTurn } from '../run.js';
 import type { EventCard, ScenarioId } from '../types.js';
 import { applyConquestAction } from './actions.js';
 import { AI_PARTIES, COSTS, CONQUEST_PROVINCE_IDS, OFFICE_LADDER } from './constants.js';
+import { countryStress } from './economy.js';
 import { canChooseEventOption, getConquestCard } from './events.js';
 import { presidentialContenders } from './politics/race.js';
 import { mustVote } from './politics/vote.js';
@@ -29,6 +30,11 @@ export const CIVILIAN_SIMULATION_TURNS = 16;
 
 const LOW_SECURITY = 40;
 const LOW_FUNDS = 15;
+/** Votes a sensible president sees in a point of approval, and loses to a point of economic stress. */
+const APPROVAL_VALUE = 0.2;
+const STRESS_VALUE = 0.4;
+/** Stress from which a sensible president puts the economy before the party. */
+const PAINFUL_STRESS = 12;
 
 function eventScore(effect: ConquestEventChoice): number {
   const { support = 0, renown = 0, funds = 0, security = 0, unrest = 0 } = effect;
@@ -47,15 +53,17 @@ function decisionsFor(card: EventCard): PresidentialDecision[] {
   return card.choices.map((_, choice) => ({ choice }));
 }
 
-function approvalAfter(state: ConquestState, decision: PresidentialDecision): number {
+/** What a decision is worth at the polls one turn later: approval, and the wallet voters judge by. */
+function votesAfter(state: ConquestState, decision: PresidentialDecision): number {
   if (presidentialDecisionError(state, decision)) return -Infinity;
-  const game = endTurn(
-    applyConquestAction(state, { type: 'presidential_decision', decision }).presidency!.game,
-  );
-  return game.isGameOver ? -Infinity : game.political.popularity;
+  const decided = applyConquestAction(state, { type: 'presidential_decision', decision });
+  const game = endTurn(decided.presidency!.game);
+  if (game.isGameOver) return -Infinity;
+  const stress = countryStress({ ...decided, presidency: { ...decided.presidency!, game } });
+  return game.political.popularity * APPROVAL_VALUE - stress * STRESS_VALUE;
 }
 
-/** Passive answers the first option (bills go to a vote); sensible looks one turn ahead for approval. */
+/** Passive answers the first option (bills go to a vote); sensible looks one turn ahead for votes. */
 function presidentialDecision(
   state: ConquestState,
   card: EventCard,
@@ -64,7 +72,7 @@ function presidentialDecision(
   const [first, ...rest] = decisionsFor(card);
   if (policy === 'passive') return first!;
   return rest.reduce(
-    (best, decision) => (approvalAfter(state, decision) > approvalAfter(state, best) ? decision : best),
+    (best, decision) => (votesAfter(state, decision) > votesAfter(state, best) ? decision : best),
     first!,
   );
 }
@@ -94,6 +102,8 @@ export function nextAction(state: ConquestState): ConquestAction {
   const run: ConquestAction = { type: 'run_for_office' };
   if (!conquestActionError(state, run)) return run;
   if (player.candidacy && player.funds >= COSTS.campaign) return { type: 'campaign', province: player.home };
+  const stabilise: ConquestAction = { type: 'economic_measure', measure: 'raise_rates' };
+  if (countryStress(state) >= PAINFUL_STRESS && !conquestActionError(state, stabilise)) return stabilise;
   return { type: 'militate', province: militancyTarget(state) };
 }
 

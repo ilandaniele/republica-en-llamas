@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { SIGNATURES, strikeTurns, tradeUpkeep } from '@republica/game-engine';
+import { SIGNATURES, hasSignature, strikeTurns, tradeUpkeep } from '@republica/game-engine';
 import type { ConquestState } from '@republica/game-engine';
 import { provinceName } from '../labels.js';
 import { SignatureAction } from './SignatureAction.js';
@@ -11,7 +11,7 @@ function classroomCount(game: ConquestState): number {
 /** What the player's trade has going on right now: its special action, a strike, study centres or fading fame. */
 export function TradeStatus({ game }: { game: ConquestState }) {
   const { t } = useTranslation();
-  const { path, rank } = game.player;
+  const { path } = game.player;
   const strike = game.life?.strike;
   const classrooms = classroomCount(game);
   const { renown = 0 } = tradeUpkeep(game);
@@ -19,7 +19,7 @@ export function TradeStatus({ game }: { game: ConquestState }) {
     <>
       {SIGNATURES[path] && !strike && (
         <p className="conquest-muted">
-          {t(rank < 1 ? 'conquest.signature.locked' : 'conquest.signature.where', {
+          {t(hasSignature(game) ? 'conquest.signature.where' : 'conquest.signature.locked', {
             action: t(`conquest.signature.${path}`),
           })}
         </p>

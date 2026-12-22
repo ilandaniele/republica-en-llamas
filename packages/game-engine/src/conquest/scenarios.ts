@@ -53,15 +53,15 @@ const MILEI_ERA = {
  */
 export const CONQUEST_SCENARIOS: Record<ScenarioId, ConquestScenario> = {
   rodrigazo_1975: {
-    president: { name: 'Isabel Perón', party: 'pj', allies: [] },
-    support: vote({ pj: 42, ucr: 29, provinciales: 13, izquierda: 10, libertarios: 6 }),
+    president: { name: 'Isabel Perón', party: 'pj', allies: ['provinciales'] },
+    support: vote({ pj: 31, ucr: 27, provinciales: 19, izquierda: 14, libertarios: 9 }),
     governors: govern('pj', { '58': 'provinciales' }),
     unrest: 10,
     eventBias: { union: 2, protest: 1.8, rebellion: 1.6, coup: 1.8, threat: 1.4, donor: 0.6 },
   },
   malvinas_1982: {
     president: { name: 'Leopoldo Galtieri', party: 'libertarios', allies: [] },
-    support: vote({ pj: 32, ucr: 23, libertarios: 26, provinciales: 12, izquierda: 7 }),
+    support: vote({ pj: 28, ucr: 25, libertarios: 24, provinciales: 15, izquierda: 8 }),
     governors: govern('libertarios', {}),
     appointedGovernors: true,
     unrest: 5,
@@ -70,7 +70,7 @@ export const CONQUEST_SCENARIOS: Record<ScenarioId, ConquestScenario> = {
   },
   primavera_1983: {
     president: { name: 'Raúl Alfonsín', party: 'ucr', allies: [] },
-    support: vote({ pj: 44, ucr: 40, provinciales: 8, libertarios: 5, izquierda: 3 }),
+    support: vote({ pj: 31, ucr: 32, provinciales: 16, izquierda: 11, libertarios: 10 }),
     governors: govern('pj', {
       '02': 'ucr',
       '06': 'ucr',
@@ -90,7 +90,7 @@ export const CONQUEST_SCENARIOS: Record<ScenarioId, ConquestScenario> = {
   },
   hiperinflacion_1989: {
     president: { name: 'Raúl Alfonsín', party: 'ucr', allies: ['provinciales'] },
-    support: vote({ ucr: 56, pj: 27, provinciales: 8, libertarios: 5, izquierda: 4 }),
+    support: vote({ ucr: 42, pj: 24, provinciales: 15, libertarios: 10, izquierda: 9 }),
     governors: govern('pj', {
       '02': 'ucr',
       '14': 'ucr',
@@ -105,7 +105,7 @@ export const CONQUEST_SCENARIOS: Record<ScenarioId, ConquestScenario> = {
   },
   convertibilidad: {
     president: { name: 'Carlos Menem', party: 'pj', allies: ['libertarios'] },
-    support: vote({ pj: 36, ucr: 35, provinciales: 12, libertarios: 10, izquierda: 7 }),
+    support: vote({ pj: 31, ucr: 29, provinciales: 17, izquierda: 13, libertarios: 10 }),
     governors: govern('pj', {
       '10': 'ucr',
       '14': 'ucr',
@@ -121,7 +121,7 @@ export const CONQUEST_SCENARIOS: Record<ScenarioId, ConquestScenario> = {
   },
   corralito_2001: {
     president: { name: 'Fernando de la Rúa', party: 'ucr', allies: ['izquierda'] },
-    support: vote({ ucr: 62, pj: 21, izquierda: 10, provinciales: 4, libertarios: 3 }),
+    support: vote({ ucr: 49, pj: 18, izquierda: 14, provinciales: 11, libertarios: 8 }),
     governors: govern('pj', {
       '02': 'ucr',
       '10': 'ucr',
@@ -140,7 +140,7 @@ export const CONQUEST_SCENARIOS: Record<ScenarioId, ConquestScenario> = {
   },
   kirchnerismo_boom: {
     president: { name: 'Néstor Kirchner', party: 'pj', allies: [] },
-    support: vote({ pj: 29, ucr: 26, pro: 14, provinciales: 14, izquierda: 11, libertarios: 6 }),
+    support: vote({ pj: 25, ucr: 24, pro: 15, provinciales: 15, izquierda: 13, libertarios: 8 }),
     governors: govern('pj', {
       '10': 'ucr',
       '18': 'ucr',
@@ -203,14 +203,14 @@ export const CONQUEST_SCENARIOS: Record<ScenarioId, ConquestScenario> = {
   },
   pandemia_2020: {
     president: { name: 'Alberto Fernández', party: 'pj', allies: [] },
-    support: vote({ pro: 30, pj: 29, ucr: 18, provinciales: 10, izquierda: 8, libertarios: 5 }),
+    support: vote({ pro: 30, pj: 27, ucr: 18, provinciales: 11, izquierda: 9, libertarios: 5 }),
     governors: govern('pj', { ...MACRI_ERA, '54': 'provinciales', '62': 'provinciales' }),
     unrest: 5,
     eventBias: { scandal: 1.4, media: 1.3, protest: 1.3, flood: 1.2, union: 0.7, donor: 0.6 },
   },
   guerra_ucrania_2022: {
     president: { name: 'Alberto Fernández', party: 'pj', allies: [] },
-    support: vote({ pj: 34, pro: 26, ucr: 15, libertarios: 9, provinciales: 9, izquierda: 7 }),
+    support: vote({ pj: 30, pro: 26, ucr: 17, libertarios: 10, provinciales: 10, izquierda: 7 }),
     governors: govern('pj', { ...MACRI_ERA, '54': 'provinciales', '62': 'provinciales' }),
     unrest: 5,
     eventBias: { protest: 1.4, union: 1.4, harvest: 1.3, incursion: 1.2 },

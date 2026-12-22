@@ -6,16 +6,21 @@ import {
   GOVERNOR_DUES,
   INTERNAL_COST,
   PARTY_LINES,
+  conquestActionError,
   foundedOwnParty,
   heldProvinces,
   internalChance,
+  leaveCost,
   lineRegions,
 } from '@republica/game-engine';
 import type { ConquestState, PartyLine, PartyRegion } from '@republica/game-engine';
 import { ActionButton } from '../ActionButton.js';
+import { ConfirmAction } from '../ConfirmAction.js';
+import { useConquestStore } from '../conquestStore.js';
 import { effectChips, partyName, provinceName } from '../labels.js';
 import type { Translate } from '../labels.js';
 import { EmblemPicker } from './emblem/EmblemPicker.js';
+import { clearEmblem } from './emblem/emblemStore.js';
 
 const regionList = (t: Translate, regions: readonly PartyRegion[]) =>
   regions.map((region) => t(`conquest.region.${region}`)).join(', ');
@@ -124,15 +129,47 @@ function NomineesSection({ game }: { game: ConquestState }) {
   );
 }
 
+function LeaveSection({ game }: { game: ConquestState }) {
+  const { t } = useTranslation();
+  const act = useConquestStore((s) => s.act);
+  const leave = { type: 'leave_party' } as const;
+  const founded = foundedOwnParty(game);
+  const cost = {
+    party: partyName(t, game.player.party!, game),
+    effects: effectChips(t, leaveCost(game)).join(', '),
+  };
+  return (
+    <section>
+      {conquestActionError(game, leave) ? (
+        <ActionButton game={game} action={leave}>
+          {t('conquest.own.leave')}
+        </ActionButton>
+      ) : (
+        <ConfirmAction
+          label={t('conquest.own.leave')}
+          question={t(founded ? 'conquest.own.dissolveAsk' : 'conquest.own.leaveAsk', cost)}
+          confirmLabel={t('conquest.own.leaveConfirm')}
+          onConfirm={() => {
+            act(leave);
+            if (founded) clearEmblem();
+          }}
+        />
+      )}
+      <p className="conquest-muted">{t('conquest.own.leaveHint')}</p>
+    </section>
+  );
+}
+
 /** Everything about the player's party, folded until opened. Only founders run theirs. */
 export function PartyPanel({ game }: { game: ConquestState }) {
   const { t } = useTranslation();
   const founded = foundedOwnParty(game);
-  if (!game.politics || (!founded && !game.player.allies.length)) return null;
+  const { party } = game.player;
+  if (!game.politics || !party) return null;
   return (
     <details className="conquest-measures conquest-own">
       <summary className="conquest-button">
-        {t(founded ? 'conquest.own.title' : 'conquest.pact.current')}
+        {founded ? t('conquest.own.title') : t('conquest.own.member', { party: partyName(t, party, game) })}
       </summary>
       <div className="conquest-own-body">
         {founded && (
@@ -144,6 +181,7 @@ export function PartyPanel({ game }: { game: ConquestState }) {
           </>
         )}
         <PactsSection game={game} />
+        <LeaveSection game={game} />
       </div>
     </details>
   );

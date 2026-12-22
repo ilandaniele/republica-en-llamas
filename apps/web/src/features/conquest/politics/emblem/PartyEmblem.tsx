@@ -1,4 +1,4 @@
-import type { BuiltInEmblem, Emblem } from './emblem.js';
+import type { BuiltInEmblem, Emblem } from '@republica/game-engine';
 
 const DRAWINGS: Record<BuiltInEmblem, string> = {
   sun: 'M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10ZM11 1h2v4h-2zM11 19h2v4h-2zM1 11h4v2H1zM19 11h4v2h-4zM3.5 5l1.5-1.5L7.8 6.3 6.3 7.8zM16.2 17.7l1.5-1.5 2.8 2.8-1.5 1.5zM19 3.5 20.5 5l-2.8 2.8-1.5-1.5zM6.3 16.2l1.5 1.5L5 20.5 3.5 19z',

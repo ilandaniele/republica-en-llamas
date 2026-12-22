@@ -69,7 +69,10 @@ export type ConquestMatchError =
 export type EventChoice = 0 | 1;
 
 /** National politics every seat lives in; `government` is null while a seat governs. */
-export type ConquestMatchPolitics = Pick<ConquestPolitics, 'government' | 'candidates' | 'wear' | 'season'>;
+export type ConquestMatchPolitics = Pick<
+  ConquestPolitics,
+  'government' | 'candidates' | 'wear' | 'inherited' | 'season'
+>;
 
 /** A seat's own vote, campaign, party and pacts; private to its owner. */
 export type ConquestSeatPolitics = Omit<ConquestPolitics, keyof ConquestMatchPolitics | 'backing'>;

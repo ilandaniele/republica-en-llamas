@@ -43,12 +43,25 @@ export function viewPolitics(
 }
 
 /** The part of national politics that a match keeps once for everyone. */
-export function sharedPolitics({ government, candidates, wear }: ConquestPolitics): ConquestMatchPolitics {
-  return { government, candidates, wear };
+export function sharedPolitics({
+  government,
+  candidates,
+  wear,
+  inherited,
+}: ConquestPolitics): ConquestMatchPolitics {
+  return { government, candidates, wear, inherited };
 }
 
 /** The seat's own part of a view's politics; the rest belongs to the match. */
 export function personalPolitics(politics: ConquestPolitics): ConquestSeatPolitics {
-  const { government: _g, candidates: _c, wear: _w, season: _s, backing: _b, ...own } = politics;
+  const {
+    government: _g,
+    candidates: _c,
+    wear: _w,
+    inherited: _i,
+    season: _s,
+    backing: _b,
+    ...own
+  } = politics;
   return own;
 }

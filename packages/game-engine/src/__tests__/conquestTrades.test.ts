@@ -87,7 +87,7 @@ describe('conquest trades', () => {
 
   it('keeps the action away from other trades and from online matches', () => {
     expect(errorOf(newGame())).toBe('needs_path');
-    expect(errorOf(inTrade('worker'))).toBe('needs_path');
+    expect(errorOf(inTrade('spy'))).toBe('needs_path');
     const { life: _life, ...online } = inTrade('doctor');
     expect(errorOf(online)).toBe('needs_path');
   });
@@ -178,6 +178,34 @@ describe('conquest trades', () => {
     expect(played.player.funds).toBeGreaterThan(100);
     expect(errorOf(played)).toBe('signature_cooldown');
     expect(errorOf({ ...played, turn: 5 })).toBeNull();
+  });
+
+  it('worker: reopens a factory from the first day, for the barrio and a little for the country', () => {
+    const game = inTrade('worker', { rank: 0 });
+    const angry = { ...game, provinces: { ...game.provinces, [HOME]: { ...home(game), unrest: 40 } } };
+    const next = applyConquestAction(angry, SIGNATURE);
+    expect(next.player.funds).toBe(92);
+    expect(home(next).unrest).toBe(35);
+    expect(home(next).support.provinciales).toBeGreaterThan(home(game).support.provinciales);
+    expect(next.economy!.unemployment).toBeLessThan(game.economy!.unemployment);
+    expect(errorOf(next)).toBe('signature_cooldown');
+    expect(errorOf(withPlayer(game, { funds: 7 }))).toBe('needs_funds');
+  });
+
+  it('criminal: shops pay more to a feared name, and a hot one gets reported', () => {
+    const collect = (player: Partial<ConquestPlayer>, seed = 7) =>
+      applyConquestAction(inTrade('criminal', player, seed), SIGNATURE);
+    expect(errorOf(inTrade('criminal', { rank: 0 }))).toBe('needs_rank');
+    const cold = collect({ rank: 1 });
+    expect(cold.player.funds).toBeGreaterThan(100);
+    expect(cold.player.heat).toBeGreaterThan(0);
+    expect(home(cold).unrest).toBeGreaterThan(home(inTrade('criminal')).unrest);
+    expect(collect({ rank: 4 }).player.funds).toBeGreaterThan(cold.player.funds);
+    const burning = Array.from({ length: 30 }, (_, seed) => collect({ heat: 75 }, seed));
+    const reported = burning.filter(({ log }) => log.some(({ kind }) => kind === 'botched'));
+    expect(reported.length).toBeGreaterThan(5);
+    expect(reported.length).toBeLessThan(25);
+    expect(reported[0]!.player.funds).toBeLessThan(100);
   });
 
   it('influencer: a stream moves the whole country, up or down', () => {
@@ -318,7 +346,7 @@ describe('trade and era texts', () => {
         ['title', 'body', 'a', 'b'].map((part) => `conquest.card.${id}.${part}`),
       ),
       ...CONQUEST_TRADES.flatMap((trade) => [`conquest.path.${trade}`, `conquest.path.good.${trade}`]),
-      ...NEW_TRADES.flatMap((trade) => [
+      ...[...NEW_TRADES, 'worker', 'criminal'].flatMap((trade) => [
         `conquest.action.work.${trade}`,
         `conquest.signature.${trade}`,
         `conquest.signature.${trade}.hint`,

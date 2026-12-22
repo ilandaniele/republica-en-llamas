@@ -114,6 +114,44 @@ describe('conquest economic measures', () => {
     expect(measureCooldown({ ...printed, turn: 5 }, 'print_money')).toBe(0);
   });
 
+  it('move taxes both ways: the treasury against the street and the markets', () => {
+    const base = president();
+    const raised = applyConquestAction(base, take('raise_taxes'));
+    const cut = applyConquestAction(base, take('lower_taxes'));
+    const figures = (state: ConquestState) => {
+      const { political, economic } = state.presidency!.game;
+      return {
+        deficit: economic.publicDeficit,
+        approval: political.popularity,
+        markets: economic.marketConfidence,
+        unrest: averageUnrest(state),
+      };
+    };
+    const [before, up, down] = [base, raised, cut].map(figures) as [
+      ReturnType<typeof figures>,
+      ReturnType<typeof figures>,
+      ReturnType<typeof figures>,
+    ];
+    expect(up.deficit).toBeLessThan(before.deficit);
+    expect(up.approval).toBeLessThan(before.approval);
+    expect(up.unrest).toBeGreaterThan(before.unrest);
+    expect(up.markets).toBeLessThan(before.markets);
+    expect(down.deficit).toBeGreaterThan(before.deficit);
+    expect(down.approval).toBeGreaterThan(before.approval);
+    expect(down.unrest).toBeLessThan(before.unrest);
+    expect(down.markets).toBeGreaterThan(before.markets);
+  });
+
+  it('do not let taxes go up and down at once', () => {
+    const raised = applyConquestAction(president(), take('raise_taxes'));
+    expect(conquestActionError(raised, take('lower_taxes'))).toBe('cooldown');
+    expect(measureCooldown(raised, 'lower_taxes')).toBe(measureCooldown(raised, 'raise_taxes'));
+    expect(conquestActionError(raised, take('raise_rates'))).toBeNull();
+    const { now, later } = ECONOMIC_MEASURES.raise_taxes;
+    const undone = ECONOMIC_MEASURES.lower_taxes;
+    expect(now.deficit! + later.deficit! + undone.now.deficit! + undone.later.deficit!).toBeGreaterThan(-3);
+  });
+
   it('refuse to spend without a treasury', () => {
     const base = president();
     const { game } = base.presidency!;
@@ -126,6 +164,8 @@ describe('conquest economic measures', () => {
     };
     expect(conquestActionError(broke, take('public_works'))).toBe('no_treasury');
     expect(conquestActionError(broke, take('subsidies'))).toBe('no_treasury');
+    expect(conquestActionError(broke, take('lower_taxes'))).toBe('no_treasury');
+    expect(conquestActionError(broke, take('raise_taxes'))).toBeNull();
     expect(conquestActionError(broke, take('print_money'))).toBeNull();
   });
 

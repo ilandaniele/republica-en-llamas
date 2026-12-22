@@ -21,7 +21,7 @@ export interface ElectionPoll {
   undecided: number;
 }
 
-/** Parties below this national share do not make it to the ballot. */
+/** Parties with less than this share of the country behind them do not make it to the ballot. */
 const BALLOT_THRESHOLD = 2;
 const RACE_SWING = 5;
 const POLL_ERROR = 3;
@@ -41,7 +41,7 @@ function partyShare(state: ConquestState, party: AiPartyId): number {
   const lent = own === 'player' && allies.includes(party);
   const campaign = own === party ? (state.politics?.momentum ?? 0) / 2 : 0;
   const votes = nationalShare(state, (p) => p.support[party] + (lent ? p.support.player / 2 : 0));
-  return tenths(votes + campaign + rivalBonus(state, party));
+  return Math.max(0, tenths(votes + campaign + rivalBonus(state, party)));
 }
 
 /** Everyone on the next presidential ballot with their true share today, strongest first. */
@@ -50,14 +50,15 @@ export function presidentialContenders(state: ConquestState): Contender[] {
   if (!politics) return [];
   const running = runsForPresident(state);
   const backers = running ? [player.party, ...presidentialAllies(state)] : [];
-  const rivals = AI_PARTIES.filter((party) => !backers.includes(party) && politics.candidates[party])
-    .map((party) => ({
-      party,
-      name: politics.candidates[party],
-      share: partyShare(state, party),
-      isPlayer: false,
-    }))
-    .filter(({ share }) => share >= BALLOT_THRESHOLD);
+  const standing = (party: AiPartyId) => nationalShare(state, (p) => p.support[party]) >= BALLOT_THRESHOLD;
+  const rivals = AI_PARTIES.filter(
+    (party) => !backers.includes(party) && politics.candidates[party] && standing(party),
+  ).map((party) => ({
+    party,
+    name: politics.candidates[party],
+    share: partyShare(state, party),
+    isPlayer: false,
+  }));
   const own = running
     ? [
         {

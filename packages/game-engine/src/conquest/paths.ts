@@ -64,16 +64,19 @@ export function workCost(player: ConquestPlayer): number {
   return takesSpyCourse(player) ? PATH_COSTS.spyCourse : 0;
 }
 
+/** The job goes wrong: bail to pay, and the police watching closer. */
+export function botchJob(state: ConquestState): ConquestState {
+  return {
+    ...state,
+    player: shiftCareer(state.player, BOTCHED_JOB),
+    log: [...state.log, { turn: state.turn, kind: 'botched' }],
+  };
+}
+
 export function applyWork(state: ConquestState): ConquestState {
   const [rng, next] = stepRng(state);
   const { player } = state;
-  if (rng() < botchChance(player)) {
-    return {
-      ...next,
-      player: shiftCareer(player, BOTCHED_JOB),
-      log: [...next.log, { turn: state.turn, kind: 'botched' }],
-    };
-  }
+  if (rng() < botchChance(player)) return botchJob(next);
   const course = takesSpyCourse(player);
   const pay = course ? SPY_COURSE : TRADES[player.path as ConquestTrade].shift;
   const chance = course ? 0 : (PROMOTION_CHANCE[player.path as ConquestTrade] ?? 0);

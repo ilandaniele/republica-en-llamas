@@ -1,8 +1,8 @@
 import { create } from 'zustand';
 import {
   applyConquestMove,
-  conquestSetupRecord,
   createConquestGame,
+  newConquestRecord,
   parseConquestSave,
   recordConquestMove,
 } from '@republica/game-engine';
@@ -58,6 +58,8 @@ interface ConquestStore extends TroopOrderControls {
   abandon: () => void;
   /** Replaces the game with one that is already in the cloud. */
   load: (save: ConquestSave) => void;
+  /** Drops the game from this browser only. */
+  clear: () => void;
 }
 
 export const useConquestStore = create<ConquestStore>((set, get) => {
@@ -84,8 +86,7 @@ export const useConquestStore = create<ConquestStore>((set, get) => {
       });
       const seed = ticket?.seed ?? Math.floor(Date.now() % 2147483647);
       const game = createConquestGame(seed, options);
-      const record = { ticketId: ticket?.id ?? null, setup: conquestSetupRecord(options), moves: [] };
-      update({ game, record });
+      update({ game, record: newConquestRecord(options, ticket?.id) });
       clearEmblem();
       set({ selected: isSidePanelLayout() ? game.player.home : null });
     },
@@ -117,6 +118,11 @@ export const useConquestStore = create<ConquestStore>((set, get) => {
       if (save.game.seed !== get().game?.seed) clearEmblem();
       persist(save);
       set({ ...save, selected: null, order: null });
+    },
+    clear: () => {
+      clearEmblem();
+      persist(null);
+      set({ ...NO_SAVE, selected: null, order: null });
     },
   };
 });

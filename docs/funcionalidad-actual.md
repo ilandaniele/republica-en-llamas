@@ -268,7 +268,7 @@ Hay **12 oficios** en 4 grupos (`packages/game-engine/src/conquest/trades.ts`). 
 
 | Grupo | Oficio | Cada jornada de trabajo | Chance de ascenso | Lo que lo hace distinto |
 |---|---|---|---|---|
-| Barrio | Laburante | +8 fondos, +1 renombre | No asciende | Sueldo seguro, sin riesgos |
+| Barrio | Laburante | +8 fondos, +1 renombre | No asciende | Sueldo seguro, sin riesgos. **Recuperar una fábrica cerrada**, desde el primer día y cada 4 turnos |
 | Barrio | Médico | +7 fondos, +1 renombre | 40 % | **Abrir una salita:** baja el malestar, y una parte baja para siempre. En guerra es un hospital de campaña gratis |
 | Barrio | Docente | +5 fondos, +1 renombre | 50 % | **Centro de estudiantes:** suma apoyo a tu partido cada turno, aunque cambies de oficio |
 | Fuerzas | Militar | +2 fondos, +1 renombre | 50 % | Con rango 2 manda al Ejército en su provincia y hace ayuda social en paz |
@@ -279,9 +279,9 @@ Hay **12 oficios** en 4 grupos (`packages/game-engine/src/conquest/trades.ts`). 
 | Fama | Influencer | +9 fondos, +3 renombre | 50 % | **Salir en vivo:** explota (+6 renombre) o te cancelan (−8). Pierde 1 de renombre por turno |
 | Plata | Empresario | −20 fondos, +1 rango seguro | — | Gana 4 fondos por rango cada turno. Puede **invertir** (25 fondos: −8 malestar, +2 apoyo) |
 | Plata | Sindicalista | +4 fondos, +2 renombre | 50 % | **Llamar al paro:** cada turno que aguanta sube el malestar y mejora lo que cobrás al levantarlo, pero se puede quebrar |
-| Plata | Delincuente | +18 fondos, +2 renombre, +15 de calor | 40 % | Plata rápida. El golpe puede salir mal: más chance cuanto más calor |
+| Plata | Delincuente | +18 fondos, +2 renombre, +15 de calor | 40 % | Plata rápida. El golpe puede salir mal: más chance cuanto más calor. **Cobrar protección a los comercios**, cada 3 turnos, con el mismo riesgo |
 
-- Las acciones especiales piden **rango 1**, salvo donde dice otra cosa. Laburante y delincuente no tienen una acción aparte en el mapa.
+- Las acciones especiales piden **rango 1**, salvo donde dice otra cosa.
 - **Cambiar de oficio:** el primero es gratis. Después cuesta 10 fondos y 2 de renombre por rango, y hay que esperar 5 turnos. Algunos oficios se ayudan (por ejemplo, de docente a periodista) y arrancás con rango 1. Si volvés a uno viejo, empezás con la mitad de tu mejor rango.
 - **Calor policial:** baja 3 por turno. Desde 60 puede caerte la carta de arresto: pagás un abogado o cumplís condena. Con **antecedentes** ya no podés ser militar, policía ni espía.
 - **Empresario grande (rango 3 o más):** puede **inyectar capital** (baja la inflación y el dólar) o **fugar capitales** (cobra, pero suben la inflación, el dólar y el desempleo de todos).
@@ -307,23 +307,28 @@ La economía existe para todos, no solo para el presidente (`packages/game-engin
 | Subsidiar tarifas | −3 inflación, +3 aprobación, −5 malestar, +7 déficit | +6 inflación, +4 déficit, +2 malestar |
 | Lanzar obra pública | −2 desempleo, +2 aprobación, −2 malestar, +9 déficit | +3 inflación, +0,8 desempleo |
 
-Subsidios y obra pública no se pueden lanzar con el déficit en 80 o más. **No hay una medida para subir o bajar impuestos** en Conquista: los impuestos solo aparecen en cartas del modo clásico.
+| Subir impuestos | −9 déficit, −4 aprobación, +3 malestar, −3 mercados | −4 déficit, +0,8 desempleo, +4 mercados |
+| Bajar impuestos | +8 déficit, +4 aprobación, −3 malestar, +4 mercados | +4 déficit, −0,8 desempleo, +3 inflación |
+
+Subsidios, obra pública y baja de impuestos no se pueden lanzar con el déficit en 80 o más. Subir y bajar impuestos comparten la espera: no se puede hacer una justo después de la otra.
 
 ### 4.6 Partidos, campaña y elecciones
 
 **Los partidos**
 
 - Hay **seis partidos establecidos:** Libertarios, PJ, UCR, PRO, Izquierda y Provinciales. Cada uno lleva **candidatos ficticios con nombre** y **siempre hay alguien gobernando el país** (en los escenarios, al principio, el presidente de la época), con un programa que mueve la economía. Por ejemplo, un gobierno del PJ suma 1,2 de inflación por turno y baja 0,3 el desempleo.
-- Cada mandato le cuesta 2,5 puntos al partido que gobierna, por el resto de la partida. Además hay un humor del país que cambia de elección en elección (±6).
+- Cada mandato le cuesta 4 puntos al partido que gobierna, por el resto de la partida. **El bolsillo también vota:** si la economía está mejor que la que recibió, el gobierno suma hasta 6 puntos; si está peor, los pierde. La tira de la presidencia muestra ese número. Además hay un humor del país que cambia de elección en elección (±6).
 - **Si te afiliás**, el voto del partido te sigue de a poco: lo tenés entero recién con 30 de renombre por encima del mínimo del cargo.
 - **Si fundás el tuyo**, todo el voto es tuyo y cada turno en un cargo suma 50 % más de puntos (redondeado para abajo).
+
+- **Podés renunciar a tu partido**, salvo mientras gobernás el país, y después seguir independiente o afiliarte a otro. Cuesta 10 de renombre (15 si tenés un cargo) y 4 de apoyo del partido que dejás en tu provincia; perdés candidatura, alianzas y envión, pero conservás el cargo hasta la próxima elección. Si lo habías fundado, el partido se disuelve.
 
 **Manejar tu propio partido** (solo si lo fundaste)
 
 - **Línea política:** moderada, popular, liberal o federal. Cada una suma en unas regiones y resta en otras. Se puede cambiar cada 4 turnos; abandonar una línea que no sea la moderada cuesta 5 de renombre.
 - **Internas:** cada 8 turnos te desafían. Podés competir o repartir lugares en las listas (15 fondos y 2 de apoyo). Si perdés, otro conduce el partido, y pedir la revancha cuesta 15 fondos.
 - **Candidatos a gobernador:** hasta 3 en otras provincias, a 12 fondos cada uno y con al menos 8 % de apoyo ahí. Cada gobernación ganada aporta 2 fondos por turno.
-- **Emblema:** 6 dibujos o una imagen tuya (PNG, JPG o WebP de hasta 8 MB). La imagen queda **solo en ese dispositivo**.
+- **Emblema:** 6 dibujos o una imagen tuya (PNG, JPG o WebP de hasta 8 MB). Con cuenta, el emblema viaja con la partida guardada: el servidor vuelve a validar la imagen y, si no entra en los 64 KB, guarda la partida sin ella. Las imágenes elegidas antes de este cambio se quedan en el dispositivo. Los otros jugadores no lo ven.
 
 **Alianzas:** hasta 2, y cada aliado aporta la mitad de su voto. Hay dos tratos: **programa común** (20 fondos una sola vez, se rompe si cambiás de línea o votás en contra) y **plata por turno** (10 fondos de entrada y 3 por turno). Después de una derrota, cada aliado tiene 35 % de chance de irse. Romper vos cuesta 3 de renombre. Para presidente, un aliado más grande que tu partido lleva su propio candidato.
 
@@ -359,7 +364,8 @@ Al llegar a presidente se abre un **gobierno del modo clásico** dentro de la Co
 
 - Cada turno llega **una carta clásica** que hay que responder. No gasta acción.
 - Una tira muestra aprobación, paz social, mercados, reservas y bancas propias. La inflación está en la franja de economía.
-- Las **leyes** no tienen la sesión completa: solo podés **mandarlas al Congreso** o **retirarlas**.
+- Las **leyes** abren una **sesión corta**: ves el recuento de votos por cámara antes de votar, podés ofrecer **una sola concesión** (cada una suma votos y tiene un costo) y llamás a votar o retirás el proyecto. El recuento es el resultado: no hay azar después. A una ley de la oposición la dejás pasar o la **vetás**.
+- En una presidencia larga (turnos 36 a 40) ya no salen la campaña, los debates ni la elección del modo clásico: esa carrera se juega en el mapa.
 - **La aprobación mueve el mapa:** cada 12 puntos por encima o por debajo de 50 son ±1 de apoyo por turno en todo el país, hasta ±3. Con 55 o más sumás **+4 puntos** por turno.
 - Tenés las medidas económicas (4.5), el estado de sitio (4.7) y el mando del Ejército y la Gendarmería (4.9).
 - **Si el gobierno colapsa** te sacan: volvés a civil, tu partido pierde 6 de apoyo en todo el país y vos 10 de renombre. Si te asesinan en el gobierno clásico, termina la partida.
@@ -406,18 +412,19 @@ Un civil sin cargo, con partido y 40 de renombre, puede **preparar un levantamie
 
 ### 4.11 Cartas de conquista
 
-Hay **63 cartas** (`packages/game-engine/src/conquest/events.ts` y archivos vecinos). No podés elegir una opción que no te alcanza para pagar. En el mapa se marca la provincia de la que habla la carta y, después de responder, qué cambió ahí.
+Todas se ven con la ilustración del modo clásico. Hay **108 cartas** (`packages/game-engine/src/conquest/events.ts` y archivos vecinos). No podés elegir una opción que no te alcanza para pagar. En el mapa se marca la provincia de la que habla la carta y, después de responder, qué cambió ahí.
 
 | Grupo | Cantidad | Cuándo salen |
 |---|---|---|
 | Barrio y militancia | 8 | Mucho siendo civil, casi nunca siendo presidente |
 | Generales | 9 | En cualquier momento: marchas, donantes, audios filtrados, inundación, atentado… |
-| De tu oficio | 18 | 3 por cada uno: médico, docente, sindicalista, periodista, deportista e influencer |
+| De tu oficio | 36 | 3 por cada uno de los 12 oficios |
 | De tu camino | 3 | Arresto (calor de 60 o más), ascenso (militar o policía) y gran negocio (empresario) |
 | De la época | 12 | 3 por cada una: dictadura, hiperinflación, 2001 y hoy |
 | Países vecinos | 3 | Incursión en la frontera (solo en guerra); refugiados y ayuda extranjera (con el país muy mal) |
 | Política | 8 | 3 debates, 4 reacciones a tu voto y la interna |
 | Rebelión y golpe | 2 | Solo en guerra |
+| Noticias nacionales | 27 | Cartas del modo clásico contadas a quien no es presidente; cada una pasa en su provincia |
 
 Las que más cambian una partida:
 
@@ -437,7 +444,7 @@ Las que más cambian una partida:
 - **Finales:** "Fin del mandato" (turno 40), "Te asesinaron" y "La resistencia cayó". La pantalla final muestra el puntaje, el último cargo ganado y tu biografía.
 - **Crónica:** registra elecciones, votos, batallas, medidas, protestas, oficios y cartas.
 - **Guardado:** siempre queda en el navegador. **Con sesión iniciada también se guarda en tu cuenta** al terminar cada turno, para seguir en otro dispositivo. Hay una partida por cuenta. Si dos dispositivos tienen partidas distintas, el juego pregunta con cuál seguís y la otra se borra.
-- **Ranking de Conquista:** entran las partidas terminadas que empezaste con la sesión iniciada y conexión, hasta 20 por día y dentro de los 30 días. El servidor **vuelve a jugar todas tus jugadas** y calcula el puntaje. Hay dos tablas de 100: desde civil y desde la presidencia.
+- **Ranking de Conquista:** entran las partidas terminadas que empezaste con la sesión iniciada y conexión, hasta 20 por día y dentro de los 30 días. El servidor **vuelve a jugar todas tus jugadas** y calcula el puntaje. Hay dos tablas de 100: desde civil y desde la presidencia. **Las partidas empezadas con reglas anteriores no entran:** el juego lo avisa en pantalla y ofrece empezar una nueva, con confirmación antes de borrar la vieja.
 
 ---
 
@@ -641,15 +648,11 @@ En el código siguen existiendo productos sueltos (Pack Presidentes, Pack Oposic
 Lo de esta lista se verificó en el código, salvo donde se aclara otra cosa.
 
 **Conquista**
-- **Las épocas más difíciles siguen favoreciendo al partido histórico.** En 60 partidas simuladas por escenario, con un civil manejado por la computadora, el PJ ganó el 66 % de las presidencias en 1975 y la UCR el 56 % en 1989 y en 2001.
-- **Reelegirse en las épocas duras cuesta mucho.** Un presidente que juega bien retuvo el cargo el 38 % de las veces en 1989 y en 2001, contra 80 % en 2003 (60 partidas simuladas por escenario).
-- **En la carrera libre domina el PJ:** ganó la mitad de las presidencias de la computadora en otras 60 partidas simuladas.
-- **Partidas viejas:** las que empezaron antes de los tipos de fuerza, la política nacional o la historia de vida se pueden seguir jugando, pero no entran al ranking.
-- **El emblema del partido** queda en el dispositivo: no viaja con el guardado en la cuenta ni lo ven otros jugadores.
-- **No hay impuestos** como medida de gobierno, ni forma de irse de un partido.
-- **Laburante y delincuente** no tienen acción especial en el mapa. Las cartas por oficio cubren 6 de los 12 oficios, más las de arresto, ascenso y gran negocio.
-- **Las leyes en la presidencia** no tienen la sesión completa del Congreso: solo mandar o retirar.
-- Si una presidencia larga llega al debate o a la elección del modo clásico (turnos 36 a 40 del gobierno), no hay una pantalla especial para eso.
+- **El partido de la época arranca con ventaja, pero no la tiene asegurada.** En 400 partidas simuladas por escenario, ninguno pasa del 43 % de las presidencias de la computadora (contando las del jugador simulado, 46 % en la Convertibilidad).
+- **Reelegirse depende de cómo manejes la economía.** Un presidente que cuida el bolsillo retiene el cargo el 64 % de las veces en 1989 y el 51 % en 2001 (800 partidas, ±3). Uno que solo mira la aprobación, el 29 % y el 25 %. En 1983 (79 %), 2023 (74 %) y 1982 (67 %) sigue siendo más fácil.
+- **Partidas viejas:** las que empezaron con reglas anteriores se pueden seguir jugando, pero no entran al ranking. El juego lo avisa. La tabla no separa los puntajes logrados con reglas viejas de los nuevos.
+- **La imagen del emblema** no viaja si la partida es muy larga y no entra junto con ella en 64 KB.
+- **En la sesión del Congreso** hay una sola concesión por ley. No están el decreto, la compra de legisladores ni la consulta popular del modo clásico.
 
 **Conquista online**
 - Los bots casi nunca arman un levantamiento en una partida de 20 turnos.
