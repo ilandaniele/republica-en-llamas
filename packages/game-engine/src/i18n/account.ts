@@ -103,6 +103,20 @@ export const ACCOUNT_ES: Record<string, string> = {
   'recovery.generating': 'Generando…',
   'recovery.replaces': 'Generar uno nuevo anula el anterior.',
   'recovery.failed': 'No se pudo generar el código.',
+
+  'deleteAccount.title': 'Borrar la cuenta',
+  'deleteAccount.intro':
+    'Se borran tu usuario, tus partidas guardadas, tu historial y tus puntajes del ranking. No se puede deshacer.',
+  'deleteAccount.purchase':
+    'Si canjeaste un código, perdés ese contenido en esta cuenta y el código queda libre. Guardalo si querés usarlo en otra.',
+  'deleteAccount.open': 'Quiero borrar mi cuenta',
+  'deleteAccount.password': 'Escribí tu contraseña para confirmar',
+  'deleteAccount.email': 'Escribí {{email}} para confirmar',
+  'deleteAccount.confirm': 'Borrar para siempre',
+  'deleteAccount.pending': 'Borrando…',
+  'deleteAccount.error.wrongPassword': 'La contraseña no es correcta.',
+  'deleteAccount.error.wrongEmail': 'Ese no es el email de esta cuenta.',
+  'deleteAccount.error.failed': 'No se pudo borrar la cuenta. Intentá nuevamente.',
 };
 
 export const ACCOUNT_EN: Record<string, string> = {
@@ -211,4 +225,18 @@ export const ACCOUNT_EN: Record<string, string> = {
   'recovery.generating': 'Creating…',
   'recovery.replaces': 'Creating a new one cancels the previous one.',
   'recovery.failed': 'The code could not be created.',
+
+  'deleteAccount.title': 'Delete account',
+  'deleteAccount.intro':
+    'This deletes your user, your saved games, your history and your leaderboard scores. It cannot be undone.',
+  'deleteAccount.purchase':
+    'If you redeemed a code, you lose that content on this account and the code becomes free again. Keep it if you want to use it on another one.',
+  'deleteAccount.open': 'I want to delete my account',
+  'deleteAccount.password': 'Type your password to confirm',
+  'deleteAccount.email': 'Type {{email}} to confirm',
+  'deleteAccount.confirm': 'Delete forever',
+  'deleteAccount.pending': 'Deleting…',
+  'deleteAccount.error.wrongPassword': 'That password is not correct.',
+  'deleteAccount.error.wrongEmail': 'That is not the email of this account.',
+  'deleteAccount.error.failed': 'The account could not be deleted. Try again.',
 };
