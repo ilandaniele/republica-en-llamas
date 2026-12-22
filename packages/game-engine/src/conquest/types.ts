@@ -9,6 +9,11 @@ export type ConquestForce = 'state' | 'rebels' | 'foreign' | 'resistance';
 
 export type ConquestStatus = 'active' | 'resistance' | 'dead' | 'eliminated' | 'finished';
 
+/** A trade outside politics: a civilian can build a life, not only a career. */
+export type ConquestPath = 'none' | 'worker' | 'business' | 'military' | 'police' | 'spy' | 'criminal';
+
+export type ConquestTrade = Exclude<ConquestPath, 'none'>;
+
 export interface ConquestProvince {
   id: string;
   weight: number;
@@ -38,6 +43,11 @@ export interface ConquestPlayer {
   security: number;
   supplies: number;
   status: ConquestStatus;
+  path: ConquestPath;
+  /** Standing within the path, 0 to MAX_PATH_RANK. */
+  rank: number;
+  /** Police attention drawn by crime, 0 to 100. */
+  heat: number;
 }
 
 export interface ConquestEventChoice {
@@ -47,6 +57,8 @@ export interface ConquestEventChoice {
   support?: number;
   unrest?: number;
   supplies?: number;
+  heat?: number;
+  rank?: number;
 }
 
 export interface PendingConquestEvent {
@@ -127,6 +139,10 @@ export type ConquestAction =
   | { type: 'develop_supplies' }
   | { type: 'move_troops'; from: string; to: string; amount: number }
   | { type: 'civil_war' }
+  | { type: 'choose_path'; path: ConquestTrade }
+  | { type: 'work' }
+  | { type: 'invest'; province: string }
+  | { type: 'spy_on'; province: string }
   | { type: 'resolve_event'; choice: 0 | 1 }
   | { type: 'presidential_decision'; decision: PresidentialDecision };
 

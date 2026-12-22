@@ -2,6 +2,8 @@ import { useTranslation } from 'react-i18next';
 import {
   CONQUEST_COSTS,
   CONQUEST_PARTIES,
+  CONQUEST_PATH_COSTS,
+  canArmRebels,
   commandedProvinces,
   troopCommandLimit,
 } from '@republica/game-engine';
@@ -74,6 +76,7 @@ function Meter({
 function ProvinceActions({ game, province }: { game: ConquestState; province: ConquestProvince }) {
   const { t } = useTranslation();
   const commanded = commandedProvinces(game).includes(province.id);
+  const { path, rank } = game.player;
   return (
     <div className="conquest-panel-actions">
       <ActionButton game={game} action={{ type: 'militate', province: province.id }}>
@@ -88,7 +91,21 @@ function ProvinceActions({ game, province }: { game: ConquestState; province: Co
           {t('conquest.action.campaign')}
         </ActionButton>
       )}
-      {commanded && (
+      {path === 'business' && rank >= 1 && (
+        <ActionButton
+          game={game}
+          action={{ type: 'invest', province: province.id }}
+          cost={CONQUEST_PATH_COSTS.invest}
+        >
+          {t('conquest.action.invest')}
+        </ActionButton>
+      )}
+      {path === 'spy' && rank >= 1 && (
+        <ActionButton game={game} action={{ type: 'spy_on', province: province.id }}>
+          {t('conquest.action.spyOn')}
+        </ActionButton>
+      )}
+      {(commanded || canArmRebels(game, province.id)) && (
         <ActionButton
           game={game}
           action={{ type: 'train_troops', province: province.id }}

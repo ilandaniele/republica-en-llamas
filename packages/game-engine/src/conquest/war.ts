@@ -5,6 +5,7 @@ import {
   SUPPLIES_PER_BATTLE,
   TROOP_COMMAND,
 } from './constants.js';
+import { pathCommandLimit, pathCommandedProvinces } from './paths.js';
 import { stepRng, withProvince } from './support.js';
 import type { BattleResult, BattleSide, ConquestForce, ConquestProvince, ConquestState } from './types.js';
 
@@ -42,11 +43,10 @@ export function resolveBattle(rng: () => number, attacker: BattleSide, defender:
 export function playerForce(state: ConquestState): ConquestForce | null {
   if (state.player.status === 'resistance') return 'resistance';
   if (state.player.status !== 'active') return null;
-  return TROOP_COMMAND[state.player.office] > 0 ? 'state' : null;
+  return troopCommandLimit(state) > 0 ? 'state' : null;
 }
 
-export function commandedProvinces(state: ConquestState): string[] {
-  if (!state.warMode) return [];
+function officeCommandedProvinces(state: ConquestState): string[] {
   const { status, office, home } = state.player;
   const all = Object.values(state.provinces);
   if (status === 'resistance') return all.filter((p) => p.force === 'resistance').map((p) => p.id);
@@ -56,9 +56,20 @@ export function commandedProvinces(state: ConquestState): string[] {
   return [];
 }
 
-/** Most troops the player may send in one move: a few as a local official, any number from governor up. */
+/** Provinces whose troops the player commands through office or a military or police rank. */
+export function commandedProvinces(state: ConquestState): string[] {
+  if (!state.warMode) return [];
+  const byOffice = officeCommandedProvinces(state);
+  return [...byOffice, ...pathCommandedProvinces(state).filter((id) => !byOffice.includes(id))];
+}
+
+/**
+ * Most troops the player may send in one move: a few as a local official or officer, any number
+ * from governor up; office and rank do not add up, the larger one counts.
+ */
 export function troopCommandLimit(state: ConquestState): number {
-  return state.player.status === 'resistance' ? Number.POSITIVE_INFINITY : TROOP_COMMAND[state.player.office];
+  if (state.player.status === 'resistance') return Number.POSITIVE_INFINITY;
+  return Math.max(TROOP_COMMAND[state.player.office], pathCommandLimit(state.player));
 }
 
 /** Provinces the player's party governs outside the capital: the ones that break away in a civil war. */

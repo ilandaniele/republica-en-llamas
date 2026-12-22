@@ -1,4 +1,5 @@
 import { CONQUEST_DEFAULTS } from '../constants.js';
+import { withCareerDefaults } from '../paths.js';
 import { CONQUEST_SCENARIOS } from '../scenarios.js';
 import type { AiPartyId } from '../constants.js';
 import type { ConquestLogEntry, ConquestProvince, ConquestState, PlayerParty } from '../types.js';
@@ -79,7 +80,7 @@ export function seatView(
     actionPoints: Math.min(actionPoints, CONQUEST_DEFAULTS.actionPoints),
     score: seat.score,
     provinces: match.provinces,
-    player: seat.career,
+    player: withCareerDefaults(seat.career),
     playerParty: null,
     customParties: customParties(match),
     ...(match.scenarioId && { scenarioId: match.scenarioId }),

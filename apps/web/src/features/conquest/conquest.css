@@ -1164,3 +1164,49 @@
   font-size: 0.65rem;
   letter-spacing: 0.06em;
 }
+
+.conquest-path {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.conquest-path-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.85rem;
+}
+
+.conquest-path-heat {
+  padding: 1px 6px;
+  border: 1px solid var(--cq-muted);
+  font-size: 0.7rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.conquest-path-heat[data-danger='true'] {
+  border-color: #f0a58f;
+  color: #f0a58f;
+}
+
+.conquest-path-actions,
+.conquest-path-picker {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+@media (min-width: 520px) {
+  .conquest-path-actions,
+  .conquest-path-picker {
+    grid-template-columns: 1fr 1fr;
+  }
+  .conquest-path-picker legend {
+    grid-column: 1 / -1;
+  }
+}

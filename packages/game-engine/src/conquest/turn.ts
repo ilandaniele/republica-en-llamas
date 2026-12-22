@@ -14,6 +14,7 @@ import {
 } from './constants.js';
 import { foundedOwnParty, holdElections, isElectionTurn } from './elections.js';
 import { drawConquestEvent } from './events.js';
+import { settlePath } from './paths.js';
 import { drawPresidentialCard, presidencyBonus, runNationalTurn, syncPresidency } from './presidency.js';
 import { rollBetween, shiftSupport, stepRng } from './support.js';
 import { checkUprising, runHostileForces, settleResistance } from './war.js';
@@ -31,7 +32,7 @@ export function turnPoints(state: ConquestState): number {
 }
 
 export function payOffice(state: ConquestState): ConquestState {
-  const { player } = state;
+  const player = settlePath(state.player);
   const inOffice = player.status === 'active' && player.office !== 'civilian';
   const rank = OFFICE_LADDER.indexOf(player.office);
   return {

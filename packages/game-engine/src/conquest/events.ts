@@ -1,5 +1,6 @@
 import { clamp } from '../utils.js';
 import {
+  ARREST_HEAT,
   ASSASSINATION_CHANCE,
   ASSASSINATION_THRESHOLD,
   BORDER_PROVINCES,
@@ -8,6 +9,7 @@ import {
   EXPOSURE,
   REBELLION_UNREST,
 } from './constants.js';
+import { shiftCareer } from './paths.js';
 import { scenarioEventBias } from './scenarios.js';
 import { rollBetween, shiftSupport, stepRng, withProvince } from './support.js';
 import { startResistance } from './war.js';
@@ -164,8 +166,48 @@ const GRASSROOTS_CARDS: readonly ConquestCard[] = [
   },
 ];
 
+/** The police come knocking once heat builds up; the more heat, the likelier it is drawn. */
+const ARREST_WEIGHT = 4;
+
+const inPath = (state: ConquestState, paths: readonly string[], minRank: number) =>
+  paths.includes(state.player.path) && state.player.rank >= minRank;
+
+/** The state province with the most unrest: where nobody wants to be posted. */
+function hottestProvince(state: ConquestState): string {
+  const candidates = stateProvinces(state, () => true);
+  return candidates.reduce(
+    (hottest, id) => (state.provinces[id]!.unrest > state.provinces[hottest]!.unrest ? id : hottest),
+    candidates[0] ?? state.player.home,
+  );
+}
+
+const PATH_CARDS: readonly ConquestCard[] = [
+  {
+    id: 'arrest',
+    weight: (s) => (s.player.heat >= ARREST_HEAT ? ARREST_WEIGHT : 0),
+    target: home,
+    choices: [
+      { funds: -30, heat: -30 },
+      { renown: -5, heat: -50, security: -10 },
+    ],
+  },
+  {
+    id: 'promotion',
+    weight: (s) => (inPath(s, ['military', 'police'], 1) ? 1 : 0),
+    target: hottestProvince,
+    choices: [{ rank: 1, security: -5 }, { renown: 2 }],
+  },
+  {
+    id: 'big_deal',
+    weight: (s) => (inPath(s, ['business'], 2) ? 1 : 0),
+    target: home,
+    choices: [{ funds: 30, unrest: 5 }, { renown: 3 }],
+  },
+];
+
 export const CONQUEST_CARDS: readonly ConquestCard[] = [
   ...GRASSROOTS_CARDS,
+  ...PATH_CARDS,
   {
     id: 'protest',
     weight: always,
@@ -311,17 +353,7 @@ export function resolveConquestEvent(state: ConquestState, choice: 0 | 1): Conqu
   const pending = state.pendingEvent!;
   const effect = getConquestCard(pending.cardId).choices[choice];
   const { player } = state;
-  let next: ConquestState = {
-    ...state,
-    pendingEvent: null,
-    player: {
-      ...player,
-      funds: Math.max(0, player.funds + (effect.funds ?? 0)),
-      renown: clamp(player.renown + (effect.renown ?? 0), 0, 100),
-      security: clamp(player.security + (effect.security ?? 0), 0, 100),
-      supplies: clamp(player.supplies + (effect.supplies ?? 0), 0, 100),
-    },
-  };
+  let next: ConquestState = { ...state, pendingEvent: null, player: shiftCareer(player, effect) };
   next = withProvince(next, pending.province, (p) => ({
     unrest: clamp(p.unrest + (effect.unrest ?? 0), 0, 100),
     support:

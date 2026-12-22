@@ -4,6 +4,7 @@ import {
   applyConquestAction,
   createConquestGame,
   endConquestTurn,
+  withCareerDefaults,
 } from '@republica/game-engine';
 import type { ConquestAction, ConquestOptions, ConquestState } from '@republica/game-engine';
 import { browserStorage } from '../../lib/browserStorage.js';
@@ -32,7 +33,7 @@ function isConquestSave(value: unknown): value is ConquestState {
 export function loadConquestSave(): ConquestState | null {
   try {
     const parsed: unknown = JSON.parse(browserStorage.getItem(CONQUEST_SAVE_KEY) ?? 'null');
-    return isConquestSave(parsed) ? parsed : null;
+    return isConquestSave(parsed) ? { ...parsed, player: withCareerDefaults(parsed.player) } : null;
   } catch {
     return null;
   }

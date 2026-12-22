@@ -2,6 +2,15 @@
 
 Leer primero `CLAUDE.md`, después este archivo y `security_best_practices_report.md`.
 
+## 2026-12-21 — Conquista: oficios (camino de vida además de la carrera política)
+
+- Motor: `ConquestPath` (`none`, `worker`, `business`, `military`, `police`, `spy`, `criminal`) y en `ConquestPlayer` `path`, `rank` (0-5) y `heat` (0-100). Lógica en `packages/game-engine/src/conquest/paths.ts`. Las partidas guardadas antes de este cambio cargan con `withCareerDefaults` (el store web y `seatView` online).
+- Acciones nuevas (1 acción cada una): `choose_path` (reinicia el rango), `work` (laburante +8 fondos; empresario −20 y +1 rango, con dividendos de rango×4 por turno; militar/policía +2 fondos, +1 renombre, 50 % de ascenso; espía: primero el curso de la SIDE −15, después +4 y 40 %; delincuente +18, +2 renombre, +15 calor, 40 %), `invest` (empresario rango ≥ 1, −25 fondos, malestar −8, +2 al partido propio, +1 de confianza de mercados si sos presidente) y `spy_on` (espía rango ≥ 1, el partido del gobernador pierde 3, +5 calor). `invest`/`spy_on` exigen el alcance de `reachableProvinces`.
+- Guerra: militar/policía con rango ≥ 2 comanda las tropas de su provincia (rango ≥ 4: también las vecinas en manos del Estado); el límite de tropas por movimiento es rango − 1, y gana el mayor entre cargo y rango. Un civil con partido y renombre ≥ 40 puede entrenar tropas en su provincia si la tienen rebeldes o la resistencia.
+- El calor baja 3 por turno (`payOffice`). Cartas nuevas: `arrest` (peso 4 con calor ≥ 60), `promotion` (militar/policía rango ≥ 1) y `big_deal` (empresario rango ≥ 2). `ConquestEventChoice` suma `heat` y `rank`.
+- Web: `PathPanel.tsx` en la barra de acciones (oficio, rango, calor, trabajar, elegir o cambiar de oficio); `invest`/`spy_on` y el entrenamiento rebelde en `ProvincePanel.tsx`. Online no tiene estas acciones (las acciones online siguen limitadas por `MATCH_ACTION_TYPES`).
+- Tests: `conquestPaths.test.ts` (25) y 3 en `ConquestScreen.test.tsx`. Verificado: lint 0, type-check web + engine + api, engine 606 tests, web 1006, api 163, build web OK.
+
 ## 2026-12-21 — Conquista: balance de arranques por escenario
 
 - Simulación determinista `packages/game-engine/src/conquest/simulation.ts` + script `npx tsx packages/game-engine/scripts/simulate-scenarios.ts [seeds]` (tabla por escenario). Bots: `passive` (responde carta de conquista con la opción 1 y la clásica con la primera / ley a votación) y `sensible` (militar donde más rinde, recaudar con fondos < 15, custodia con seguridad < 40; cartas de conquista por puntaje; carta clásica con lookahead de un turno a la aprobación). Mide si el presidente histórico sigue en el cargo tras la 1ª elección (turno 4) y, como civil (16 turnos), si llega a intendente / diputado.

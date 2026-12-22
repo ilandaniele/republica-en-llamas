@@ -35,12 +35,25 @@ export {
 } from './war.js';
 export { stepRng } from './support.js';
 export {
+  CAREER_DEFAULTS,
+  canArmRebels,
+  pathCommandedProvinces,
+  pathCommandLimit,
+  takesSpyCourse,
+  withCareerDefaults,
+  workCost,
+} from './paths.js';
+export {
   AI_PARTIES,
+  ARREST_HEAT,
   ASSASSINATION_THRESHOLD,
   CAPITAL,
   CONQUEST_DEFAULTS,
   CONQUEST_PARTIES,
   CONQUEST_PROVINCE_IDS,
+  CONQUEST_TRADES,
+  MAX_PATH_RANK,
+  PATH_COSTS as CONQUEST_PATH_COSTS,
   COSTS as CONQUEST_COSTS,
   OFFICE_LADDER,
   OFFICE_POINTS,

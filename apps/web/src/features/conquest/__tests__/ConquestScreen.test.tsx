@@ -191,4 +191,43 @@ describe('Conquest mode screen', () => {
     expect(screen.getByRole('button', { name: 'Empezar la carrera' })).toBeInTheDocument();
     expect(localStorage.getItem(CONQUEST_SAVE_KEY)).toBeNull();
   });
+
+  it('chooses a trade, works a shift and shows the rank', () => {
+    loadGame(createConquestGame(3, { playerName: 'Ana', home: '14' }));
+    mount();
+    expect(screen.getByText('Elegí tu oficio')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Laburante' }));
+    expect(useConquestStore.getState().game!.player.path).toBe('worker');
+    expect(screen.getByText('Rango 0 de 5')).toBeInTheDocument();
+
+    const funds = useConquestStore.getState().game!.player.funds;
+    fireEvent.click(screen.getByRole('button', { name: 'Laburar en la fábrica' }));
+    expect(useConquestStore.getState().game!.player.funds).toBe(funds + 8);
+  });
+
+  it('invests in the selected province as a business owner and shows heat', () => {
+    const game = createConquestGame(3, { playerName: 'Ana', home: '14' });
+    loadGame({ ...game, player: { ...game.player, path: 'business', rank: 1, funds: 60, heat: 12 } });
+    const { container } = mount();
+    expect(screen.getByText('Calor policial 12')).toBeInTheDocument();
+    fireEvent.click(container.querySelector('[data-province="14"]')!);
+    fireEvent.click(screen.getByRole('button', { name: /Invertir aquí/ }));
+    expect(useConquestStore.getState().game!.player.funds).toBe(35);
+    expect(screen.queryByRole('button', { name: /Espiar al gobernador/ })).not.toBeInTheDocument();
+  });
+
+  it('loads a save from before career paths with the default trade', () => {
+    const {
+      path: _path,
+      rank: _rank,
+      heat: _heat,
+      ...player
+    } = createConquestGame(8, {
+      playerName: 'Ana',
+      home: '06',
+    }).player;
+    const saved = { ...createConquestGame(8, { playerName: 'Ana', home: '06' }), player };
+    localStorage.setItem(CONQUEST_SAVE_KEY, JSON.stringify(saved));
+    expect(loadConquestSave()?.player).toMatchObject({ path: 'none', rank: 0, heat: 0 });
+  });
 });

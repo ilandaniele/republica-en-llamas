@@ -13,6 +13,7 @@ import {
   STRONGHOLDS,
 } from './constants.js';
 import type { AiPartyId } from './constants.js';
+import { CAREER_DEFAULTS } from './paths.js';
 import { CONQUEST_SCENARIOS } from './scenarios.js';
 import type { ConquestScenario } from './scenarios.js';
 import { rollBetween, shiftSupport, supportLeader } from './support.js';
@@ -113,6 +114,7 @@ function civilian(options: ConquestOptions): ConquestPlayer {
     security: CONQUEST_DEFAULTS.security,
     supplies: 0,
     status: 'active',
+    ...CAREER_DEFAULTS,
   };
 }
 
@@ -128,6 +130,7 @@ function sittingPresident(scenario: ConquestScenario): ConquestPlayer {
     allies: [...allies],
     supplies: 0,
     status: 'active',
+    ...CAREER_DEFAULTS,
     ...SCENARIO_PRESIDENT_START,
   };
 }
