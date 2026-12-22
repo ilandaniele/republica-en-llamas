@@ -9,8 +9,8 @@ import type { ConquestMatch, ConquestMatchAction, EventChoice } from './types.js
 import { commandedBy, isFriendly, seatForce } from './war.js';
 
 /**
- * Seat controllers: `caretaker` runs seats handed to the AI (defends, never stands for office);
- * the others are bot styles used by the balance simulation.
+ * Seat controllers: `caretaker` covers for absent players (defends, never stands for office); the
+ * others are the styles of real bots, `passive` only in the balance simulation.
  */
 export const CONQUEST_AI_POLICIES = ['caretaker', 'aggressive', 'builder', 'politician', 'passive'] as const;
 

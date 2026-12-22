@@ -6,14 +6,7 @@ import { Color, MathUtils, MeshStandardMaterial } from 'three';
 import type { Group } from 'three';
 import { CAPITAL } from '@republica/game-engine';
 import type { ConquestProvince } from '@republica/game-engine';
-import {
-  CLICK_SLOP_PX,
-  SELECTED_LIFT,
-  anchor3d,
-  provinceGeometry,
-  provinceOutlines,
-  troopAnchor,
-} from './geometry.js';
+import { SELECTED_LIFT, anchor3d, provinceGeometry, provinceOutlines, troopAnchor } from './geometry.js';
 import { withRelief } from './relief.js';
 import { CapitalMarker } from './CapitalMarker.js';
 import { TroopMarkers } from './TroopMarkers.js';
@@ -27,6 +20,7 @@ import { TOWN_NEAR, provinceSites } from './settlements.js';
 import { townHouses, townRadius } from './townLayout.js';
 import { SPOTLIGHT_COLORS } from '../map/eventSpotlight.js';
 import type { EventSpotlight } from '../map/eventSpotlight.js';
+import type { MapPiece } from './useMapTaps.js';
 import { useDisposable } from './resources.js';
 import type { MapResources } from './resources.js';
 
@@ -48,13 +42,13 @@ export interface ProvinceBlockProps {
   own: boolean;
   /** Province weight relative to the heaviest one, 0 to 1: how big its capital town is. */
   size: number;
+  /** Online: the party colour of the player whose army holds the province. */
+  armyColor?: string | undefined;
   /** All of them in wartime; at peace, only the troops that take the player's orders. */
   showTroops: boolean;
   showCount: boolean;
   reducedMotion: boolean;
   resources: MapResources;
-  onSelect: (id: string) => void;
-  onTroops: (id: string) => void;
   onHover?: ((id: string | null) => void) | undefined;
 }
 
@@ -117,12 +111,11 @@ export function ProvinceBlock(props: ProvinceBlockProps) {
     own,
     size,
     color,
+    armyColor,
     showTroops,
     showCount,
     reducedMotion,
     resources,
-    onSelect,
-    onTroops,
     onHover,
   } = props;
   const { id } = province;
@@ -137,10 +130,6 @@ export function ProvinceBlock(props: ProvinceBlockProps) {
   const materials = useProvinceMaterials({ ...props, accent });
   const group = useLift(selected ? SELECTED_LIFT : 0, reducedMotion);
 
-  const select = (event: ThreeEvent<MouseEvent>) => {
-    event.stopPropagation();
-    if (event.delta <= CLICK_SLOP_PX) onSelect(id);
-  };
   const hover = onHover && {
     onPointerOver: (event: ThreeEvent<PointerEvent>) => {
       event.stopPropagation();
@@ -150,7 +139,7 @@ export function ProvinceBlock(props: ProvinceBlockProps) {
   };
 
   return (
-    <group ref={group} onClick={select} {...hover}>
+    <group ref={group} userData={{ province: id } satisfies MapPiece} {...hover}>
       <mesh geometry={geometry} material={materials} />
       {outlines.map((points, index) => (
         <Line
@@ -178,9 +167,9 @@ export function ProvinceBlock(props: ProvinceBlockProps) {
           province={province}
           base={troopBase}
           resources={resources}
+          armyColor={armyColor}
           showCount={showCount}
           reducedMotion={reducedMotion}
-          onPick={onTroops}
         />
       )}
     </group>

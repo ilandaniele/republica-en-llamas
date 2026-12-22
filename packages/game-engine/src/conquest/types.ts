@@ -202,7 +202,7 @@ export interface ConquestState {
   pendingEvent: PendingConquestEvent | null;
   /** Present only while the player is president. */
   presidency?: ConquestPresidency;
-  /** Solo only; missing online, where the national systems are off. */
+  /** Missing in online matches from before every seat shared one. */
   economy?: ConquestEconomy;
   /** Solo only: who governs, the campaign and the player's party. */
   politics?: ConquestPolitics;

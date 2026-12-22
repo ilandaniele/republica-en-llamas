@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import type { ConquestState } from '@republica/game-engine';
-import { BADGE_HEIGHT, SELECTED_LIFT, troopAnchor } from './geometry.js';
+import { badgeAnchor } from './geometry.js';
 import { badgeSize, labelRank, sameLabels, visibleLabels } from './labelLayout.js';
 import type { LabelCandidate } from './labelLayout.js';
+import { toScreen } from './troopPicking.js';
 
 const NO_LABELS: ReadonlySet<string> = new Set();
 
@@ -28,14 +29,9 @@ export function useTroopLabels(
     camera.updateMatrixWorld();
     const candidates = [...shown].map((id): LabelCandidate => {
       const province = game.provinces[id]!;
-      const point = troopAnchor(province.id, heights[province.id]!);
-      point.y += BADGE_HEIGHT + (province.id === selected ? SELECTED_LIFT : 0);
-      point.project(camera);
       return {
         id: province.id,
-        x: ((point.x + 1) / 2) * size.width,
-        y: ((1 - point.y) / 2) * size.height,
-        depth: point.z,
+        ...toScreen(badgeAnchor(id, heights[id]!, id === selected), camera, size),
         ...badgeSize(province.troops),
         forced: province.id === selected || province.id === hovered,
         rank: labelRank(commanded.has(province.id), province.troops),

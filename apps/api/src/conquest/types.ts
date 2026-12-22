@@ -20,6 +20,8 @@ export interface RoomMember {
   founded?: PlayerParty | null;
   home: string;
   ready: boolean;
+  /** Added by the host and played by the engine; it has no user id. */
+  bot?: boolean;
 }
 
 export interface RoomRecord {
@@ -59,6 +61,7 @@ export type RoomCommand =
       warMode?: boolean;
       events?: boolean;
       scenarioId?: ScenarioId | null;
+      bots?: number;
     }
   /** `entitlements` are the host's, read from D1 by the Worker; never taken from the request body. */
   | { type: 'start'; entitlements?: readonly string[] }

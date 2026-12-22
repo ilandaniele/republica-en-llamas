@@ -1,4 +1,5 @@
 import { CONQUEST_DEFAULTS } from '../constants.js';
+import { nationalEconomy } from '../economy.js';
 import { withCareerDefaults } from '../paths.js';
 import { CONQUEST_SCENARIOS } from '../scenarios.js';
 import type { AiPartyId } from '../constants.js';
@@ -12,7 +13,7 @@ export function findSeat(match: ConquestMatch, seatId: string): ConquestSeat | u
 
 /** Left with nobody playing on: only rooms from before the AI took over abandoned seats. */
 export function isSeatGone(seat: ConquestSeat): boolean {
-  return seat.left && !seat.ai;
+  return seat.left && !seat.ai && !seat.bot;
 }
 
 /** Still in the race, played by a person or the AI: either free or fighting on in the resistance. */
@@ -22,7 +23,7 @@ export function isSeatActive(seat: ConquestSeat): boolean {
 
 /** In the race with its player still in the room, even if the AI is covering an absence. */
 export function isSeatPlayed(seat: ConquestSeat): boolean {
-  return isSeatActive(seat) && !seat.left;
+  return isSeatActive(seat) && !seat.left && !seat.bot;
 }
 
 export function takenParties(match: ConquestMatch): AiPartyId[] {
@@ -86,6 +87,8 @@ export function seatView(
     ...(match.scenarioId && { scenarioId: match.scenarioId }),
     pendingEvent: null,
     ...(seat.presidency && { presidency: seat.presidency }),
+    ...(match.economy && { economy: match.economy }),
+    ...(match.crisisTurns && { crisisTurns: match.crisisTurns }),
     log: battleLog(match),
     isOver: match.isOver,
   };
@@ -108,8 +111,13 @@ export function absorbView(match: ConquestMatch, seatId: string, view: ConquestS
   };
 }
 
-export function absorbWorld(match: ConquestMatch, view: Pick<ConquestState, 'provinces' | 'rngStep'>) {
-  return { ...match, provinces: view.provinces, rngStep: view.rngStep };
+/** Shared state only. Prices a president's government moved become everyone's prices. */
+export function absorbWorld(
+  match: ConquestMatch,
+  view: Pick<ConquestState, 'provinces' | 'rngStep' | 'economy' | 'presidency'>,
+): ConquestMatch {
+  const economy = nationalEconomy(view);
+  return { ...match, provinces: view.provinces, rngStep: view.rngStep, ...(economy && { economy }) };
 }
 
 export function updateSeat(

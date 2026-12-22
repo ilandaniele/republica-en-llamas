@@ -2,10 +2,10 @@ import { useEffect, useMemo, useState } from 'react';
 import type { Ref } from 'react';
 import { OrbitControls, useCursor } from '@react-three/drei';
 import { useThree } from '@react-three/fiber';
-import type { ConquestState } from '@republica/game-engine';
-import { STRIPED_PARTY, partyColor } from '../palette.js';
+import { isStriped, partyColor } from '../palette.js';
+import type { ConquestMapProps } from '../map/ConquestMap.js';
 import { warArrows } from '../map/warMarks.js';
-import type { MapOrders } from '../orders/useMapOrders.js';
+import { selectionOnly } from '../orders/selectionOnly.js';
 import { useEventSpotlight } from '../map/eventSpotlight.js';
 import { prefersReducedMotion } from '../../../lib/reducedMotion.js';
 import { HOME_TARGET, MAX_DISTANCE, MIN_DISTANCE } from './camera.js';
@@ -24,6 +24,7 @@ import { Roads } from './Roads.js';
 import { loadSatellite } from './relief.js';
 import { useMapResources } from './resources.js';
 import { SEA_DEEP, Sea } from './Sea.js';
+import { useMapTaps } from './useMapTaps.js';
 import { useTroopLabels } from './useTroopLabels.js';
 import { WarArcs } from './WarArcs.js';
 import { Battlefield } from './Battlefield.js';
@@ -34,14 +35,19 @@ function hasFinePointer(): boolean {
   return Boolean(window.matchMedia?.('(hover: hover) and (pointer: fine)').matches);
 }
 
-export interface MapSceneProps {
-  game: ConquestState;
-  selected: string | null;
-  orders: MapOrders;
+interface MapSceneProps extends ConquestMapProps {
   rig: Ref<CameraRigHandle>;
 }
 
-export function MapScene({ game, selected, orders, rig }: MapSceneProps) {
+export function MapScene({
+  game,
+  selected,
+  onSelect,
+  commanded,
+  armyColors,
+  orders = selectionOnly(onSelect),
+  rig,
+}: MapSceneProps) {
   const [heights] = useState(() => provinceHeights(game));
   const [reducedMotion] = useState(prefersReducedMotion);
   const [finePointer] = useState(hasFinePointer);
@@ -50,11 +56,13 @@ export function MapScene({ game, selected, orders, rig }: MapSceneProps) {
   const invalidate = useThree((state) => state.invalidate);
   useEffect(() => loadSatellite(resources.relief, invalidate), [resources, invalidate]);
   const { orderable, targets, order } = orders;
+  const yours = useMemo(() => (commanded ? new Set(commanded) : orderable), [commanded, orderable]);
   const withTroops = useMemo(
     () => (game.warMode ? new Set(Object.keys(game.provinces)) : orderable),
     [game, orderable],
   );
-  const labels = useTroopLabels(game, withTroops, orderable, heights, selected, hovered);
+  const labels = useTroopLabels(game, withTroops, yours, heights, selected, hovered);
+  const onTap = useMapTaps({ game, shown: withTroops, counted: labels, heights, selected, orders });
   useCursor(hovered !== null);
 
   const focus = useMemo(
@@ -66,7 +74,7 @@ export function MapScene({ game, selected, orders, rig }: MapSceneProps) {
   const visited = order?.from ?? eventProvince;
   const visit = useMemo(() => (visited ? anchor3d(visited, heights[visited]!) : null), [visited, heights]);
   const heaviest = Math.max(...Object.values(game.provinces).map((province) => province.weight));
-  const arrows = game.warMode ? warArrows(game, order ? null : selected, [...orderable]) : [];
+  const arrows = game.warMode ? warArrows(game, order ? null : selected, [...yours]) : [];
 
   return (
     <PlaceLabels>
@@ -74,7 +82,6 @@ export function MapScene({ game, selected, orders, rig }: MapSceneProps) {
       <fog attach="fog" args={[SEA_DEEP, 34, 90]} />
       <hemisphereLight args={['#dce6f5', '#1b2433', 0.95]} />
       <directionalLight position={[-7, 11, -6]} intensity={2.3} color="#fff0db" />
-      <Sea relief={resources.relief} reducedMotion={reducedMotion} />
       <Landscape relief={resources.relief} />
       <Cities />
       <Forests />
@@ -94,27 +101,29 @@ export function MapScene({ game, selected, orders, rig }: MapSceneProps) {
         screenSpacePanning={false}
       />
       <CameraRig focus={focus} visit={visit} reducedMotion={reducedMotion} handle={rig} />
-      {Object.values(game.provinces).map((province) => (
-        <ProvinceBlock
-          key={province.id}
-          province={province}
-          color={partyColor(province.governor, game)}
-          striped={province.governor === STRIPED_PARTY}
-          height={heights[province.id]!}
-          selected={selected === province.id}
-          hovered={hovered === province.id}
-          spotlight={spotlight?.province === province.id ? spotlight : null}
-          own={game.player.home === province.id || province.governor === 'player'}
-          size={province.weight / heaviest}
-          showTroops={withTroops.has(province.id)}
-          showCount={labels.has(province.id)}
-          reducedMotion={reducedMotion}
-          resources={resources}
-          onSelect={orders.onProvince}
-          onTroops={orders.onTroops}
-          onHover={finePointer ? setHovered : undefined}
-        />
-      ))}
+      <group onClick={onTap}>
+        <Sea relief={resources.relief} reducedMotion={reducedMotion} />
+        {Object.values(game.provinces).map((province) => (
+          <ProvinceBlock
+            key={province.id}
+            province={province}
+            color={partyColor(province.governor, game)}
+            striped={isStriped(province.governor, game)}
+            height={heights[province.id]!}
+            selected={selected === province.id}
+            hovered={hovered === province.id}
+            spotlight={spotlight?.province === province.id ? spotlight : null}
+            own={game.player.home === province.id || province.governor === 'player'}
+            size={province.weight / heaviest}
+            armyColor={armyColors?.[province.id]}
+            showTroops={withTroops.has(province.id)}
+            showCount={labels.has(province.id)}
+            reducedMotion={reducedMotion}
+            resources={resources}
+            onHover={finePointer ? setHovered : undefined}
+          />
+        ))}
+      </group>
       <OrderTargets targets={targets} heights={heights} />
       {arrows.length > 0 && (
         <>

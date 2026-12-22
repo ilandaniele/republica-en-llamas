@@ -17,6 +17,9 @@ export function roomView(
   now: number,
 ): RoomView {
   const you = findMember(room, userId)!.seat;
+  const { match } = room;
+  /** Whoever left no longer sees the hand the bot plays for them. */
+  const hand = match?.seats.some((seat) => seat.id === you && seat.left) ? '' : you;
   return {
     code: room.code,
     status: room.status,
@@ -28,22 +31,23 @@ export function roomView(
     scenarioId: room.scenarioId ?? null,
     host: room.host,
     you,
-    members: room.members.map(({ userId: memberId, seat, name, party, founded, home, ready }) => ({
+    members: room.members.map(({ userId: memberId, seat, name, party, founded, home, ready, bot }) => ({
       seat,
       name,
       party,
       founded: founded ?? null,
       home,
+      bot: !!bot,
       ready,
-      online: online.has(memberId),
+      online: !!bot || online.has(memberId),
       submitted: room.submitted.includes(seat),
     })),
-    match: room.match && redactMatchFor(room.match, you),
+    match: match && redactMatchFor(match, hand),
     plan: room.plans[you] ?? [],
     choice: room.choices?.[you] ?? null,
-    presidentialCard: room.match && seatPresidentialCard(room.match, you),
+    presidentialCard: match && hand ? seatPresidentialCard(match, hand) : null,
     decision: room.decisions?.[you] ?? null,
-    nations: room.match ? presidencySummaries(room.match) : {},
+    nations: match ? presidencySummaries(match) : {},
     deadline: room.deadline,
     now,
   };

@@ -5,16 +5,22 @@ import { useEntitlements } from '../../../hooks/useEntitlements.js';
 import { ScenarioPicker } from '../ScenarioPicker.js';
 import { homesClash } from './onlineLabels.js';
 import { useOnlineStore } from './onlineStore.js';
+import { RoomBots } from './RoomBots.js';
 
 type Rule = 'warMode' | 'events';
 
 const RULES: readonly Rule[] = ['warMode', 'events'];
 
+export interface RoomRuleProps {
+  room: ConquestRoomView;
+  isHost: boolean;
+}
+
 /**
  * Starting era: the host picks it (locked scenarios show locked; the server checks the host's
  * entitlement again), everyone else reads it. Rooms always start every player as a civilian.
  */
-function RoomScenario({ room, isHost }: { room: ConquestRoomView; isHost: boolean }) {
+function RoomScenario({ room, isHost }: RoomRuleProps) {
   const { t } = useTranslation();
   const operate = useOnlineStore((s) => s.operate);
   const busy = useOnlineStore((s) => s.busy);
@@ -46,7 +52,7 @@ function RoomScenario({ room, isHost }: { room: ConquestRoomView; isHost: boolea
   );
 }
 
-/** War mode and event cards: the host switches them, everyone else sees what was picked. */
+/** Bots, starting at war and event cards: the host sets them, everyone else sees what was picked. */
 export function RoomRules({ room }: { room: ConquestRoomView }) {
   const { t } = useTranslation();
   const operate = useOnlineStore((s) => s.operate);
@@ -58,6 +64,7 @@ export function RoomRules({ room }: { room: ConquestRoomView }) {
         {t('conquest.online.rules')}
       </h2>
       <RoomScenario room={room} isHost={isHost} />
+      <RoomBots room={room} isHost={isHost} />
       {RULES.map((rule) => {
         const id = `online-rule-${rule}`;
         const label = t(`conquest.online.${rule}`);
