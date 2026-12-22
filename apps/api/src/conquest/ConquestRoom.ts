@@ -1,6 +1,8 @@
 import { json } from '../http.js';
 import type { Env } from '../env.js';
 import { ROOM_LIMITS, randomSeed } from './limits.js';
+import { publishListing, roomListing, withdrawListing } from './listing.js';
+import type { RoomListing } from './listing.js';
 import { advanceOnDeadline, applyRoomCommand, findMember, upgradeRoom } from './room.js';
 import { parseSocketCommand } from './schema.js';
 import { RoomError } from './types.js';
@@ -9,6 +11,8 @@ import { roomView } from './view.js';
 
 export const ROOM_USER_HEADER = 'X-Conquest-User';
 const ROOM_KEY = 'room';
+/** What the public list last heard from this room. */
+const LISTING_KEY = 'listing';
 const OPEN = 1;
 const POLICY_VIOLATION = 1008;
 
@@ -35,9 +39,11 @@ function errorJson(error: unknown): Response {
  * Only the Worker can reach it, and it sets the user id from the verified session.
  */
 export class ConquestRoom implements DurableObject {
+  private listed: Promise<void> = Promise.resolve();
+
   constructor(
     private readonly ctx: DurableObjectState,
-    _env: Env,
+    private readonly env: Env,
   ) {
     ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair('ping', 'pong'));
   }
@@ -87,7 +93,9 @@ export class ConquestRoom implements DurableObject {
       // Already closed by the runtime.
     }
     const room = await this.load();
-    if (room) this.broadcast(room);
+    if (!room) return;
+    this.broadcast(room);
+    await this.syncListing();
   }
 
   async alarm(): Promise<void> {
@@ -115,6 +123,7 @@ export class ConquestRoom implements DurableObject {
     this.ctx.acceptWebSocket(server, [userId]);
     server.serializeAttachment({ userId, windowStart: Date.now(), count: 0 } satisfies SocketAttachment);
     this.broadcast(room);
+    await this.syncListing();
     return new Response(null, { status: 101, webSocket: client });
   }
 
@@ -158,6 +167,29 @@ export class ConquestRoom implements DurableObject {
     await this.ctx.storage.put(ROOM_KEY, room);
     await this.ctx.storage.setAlarm(this.wakeAt(room));
     this.broadcast(room);
+    await this.syncListing();
+  }
+
+  /** Brings the public list up to date, one write at a time and only when the room looks different there. */
+  private syncListing(): Promise<void> {
+    this.listed = this.listed
+      .then(() => this.updateListing())
+      .catch((error: unknown) => console.error({ event: 'conquest_listing_failed', message: String(error) }));
+    return this.listed;
+  }
+
+  private async updateListing(): Promise<void> {
+    const { storage } = this.ctx;
+    const before = await storage.get<RoomListing>(LISTING_KEY);
+    const next = roomListing(await this.load(), this.online());
+    if (JSON.stringify(before ?? null) === JSON.stringify(next)) return;
+    if (next) {
+      await publishListing(this.env.DB, next);
+      await storage.put(LISTING_KEY, next);
+    } else if (before) {
+      await withdrawListing(this.env.DB, before.code);
+      await storage.delete(LISTING_KEY);
+    }
   }
 
   private wakeAt(room: RoomRecord): number {
@@ -169,6 +201,8 @@ export class ConquestRoom implements DurableObject {
   private async close(): Promise<void> {
     for (const ws of this.ctx.getWebSockets()) ws.close(1000, 'room_closed');
     await this.ctx.storage.deleteAlarm();
+    await this.ctx.storage.delete(ROOM_KEY);
+    await this.syncListing();
     await this.ctx.storage.deleteAll();
   }
 

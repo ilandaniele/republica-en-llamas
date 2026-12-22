@@ -3,7 +3,7 @@ import type { RoomCommand, RoomRecord } from './types.js';
 
 type LobbyCommand = Extract<RoomCommand, { type: 'lobby' }>;
 
-const OPTION_KEYS = ['warMode', 'events', 'scenarioId', 'president', 'bots'] as const;
+const OPTION_KEYS = ['warMode', 'events', 'scenarioId', 'president', 'isPublic', 'bots'] as const;
 
 type OptionKey = (typeof OPTION_KEYS)[number];
 export type RoomOptions = Required<Pick<LobbyCommand, OptionKey>>;
@@ -18,6 +18,7 @@ export function roomOptions(room: RoomRecord): RoomOptions {
     events: !!room.events,
     scenarioId: room.scenarioId ?? null,
     president: room.president ?? null,
+    isPublic: !!room.isPublic,
     bots: botCount(room),
   };
 }

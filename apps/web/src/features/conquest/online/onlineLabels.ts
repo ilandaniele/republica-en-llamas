@@ -1,4 +1,10 @@
-import { CONQUEST_PARTY_COLORS, CONQUEST_SCENARIOS, findSeat } from '@republica/game-engine';
+import {
+  CONQUEST_PARTY_COLORS,
+  CONQUEST_SCENARIOS,
+  HISTORICAL_SCENARIOS,
+  SCENARIO_CALENDARS,
+  findSeat,
+} from '@republica/game-engine';
 import type {
   AiPartyId,
   ConquestMatch,
@@ -9,6 +15,7 @@ import type {
   EventCard,
   PlayerParty,
   PresidentialDecision,
+  ScenarioId,
 } from '@republica/game-engine';
 import { errorText } from '../labels.js';
 import type { Translate } from '../labels.js';
@@ -36,6 +43,15 @@ export function presidentialDecisionLabel(
   return t(
     decision.congress === 'vote' ? 'conquest.presidency.sendToCongress' : 'conquest.presidency.withdraw',
   );
+}
+
+/** Where a room starts: a year and its era, or the free career of today. */
+export function eraLabel(t: Translate, scenarioId: ScenarioId | null): string {
+  if (!scenarioId) return t('conquest.setup.free');
+  return t('conquest.setup.scenarioOption', {
+    year: SCENARIO_CALENDARS[scenarioId].startYear,
+    label: t(HISTORICAL_SCENARIOS[scenarioId].labelKey),
+  });
 }
 
 /** War rooms give each player the army of their home province, so homes must differ. */

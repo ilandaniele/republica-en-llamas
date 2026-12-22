@@ -1,5 +1,4 @@
-import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
-import { MemoryRouter } from 'react-router';
+import { act, cleanup, fireEvent, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   createConquestMatch,
@@ -13,8 +12,8 @@ import { ApiError } from '../../../../lib/api.js';
 import { initI18n } from '../../../../lib/i18n.js';
 import { formatRoomCode, normalizeRoomCode, roomErrorCode } from '../onlineApi.js';
 import type { ConquestMapProps } from '../../../../components/country-map/map/ConquestMap.js';
-import OnlineScreen from '../OnlineScreen.js';
 import { ONLINE_ROOM_KEY, useOnlineStore } from '../onlineStore.js';
+import { listRooms, mountOnline as mount, publicList, stubFetch } from './onlineHarness.js';
 import { CODE, FakeSocket, latestSocket, lobbyView, playingView, warView } from './roomFixtures.js';
 
 vi.mock('../../../../lib/runTicket.js', () => ({ ensureSession: vi.fn(async () => true) }));
@@ -58,14 +57,6 @@ function reply(body: unknown, status = 200) {
   fetchMock.mockResolvedValueOnce(new Response(JSON.stringify(body), { status }));
 }
 
-function mount(path = '/conquista/online') {
-  return render(
-    <MemoryRouter initialEntries={[path]}>
-      <OnlineScreen />
-    </MemoryRouter>,
-  );
-}
-
 function show(room: ConquestRoomView) {
   act(() => {
     useOnlineStore.setState({ room, clockOffset: 0, connection: 'open', error: null, busy: false });
@@ -88,7 +79,7 @@ beforeEach(async () => {
   await initI18n();
   FakeSocket.instances = [];
   fetchMock.mockReset();
-  vi.stubGlobal('fetch', fetchMock);
+  stubFetch(fetchMock);
   vi.stubGlobal('WebSocket', FakeSocket);
   useOnlineStore.getState().exit();
 });
@@ -143,6 +134,51 @@ describe('online entry', () => {
       turnLimit: 20,
     });
     expect(screen.getByRole('alert')).toHaveTextContent('Demasiados pedidos');
+  });
+});
+
+describe('public rooms', () => {
+  it('lists era, seats and age, and joins with one tap once there is a name', async () => {
+    listRooms(
+      { scenarioId: 'convertibilidad', players: 2, openedAgo: 300 },
+      { code: 'ZZZZZZZZZ2', host: null, warMode: true },
+    );
+    mount();
+    const join = await screen.findByRole('button', { name: 'Entrar: Sala de Ana' });
+    expect(join).toHaveAccessibleDescription(
+      '1991 · La Convertibilidad · Jugadores 2/4 · abierta hace 5 min',
+    );
+    expect(screen.getByRole('button', { name: 'Entrar: Sala sin nombre' })).toHaveAccessibleDescription(
+      /empieza en guerra · Jugadores 1\/4 · recién abierta/,
+    );
+    expect(join).toBeDisabled();
+    expect(screen.getByText('Escribí tu nombre para entrar a una.')).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText('Tu nombre'), { target: { value: 'Beto' } });
+    reply(lobbyView({ you: 's2' }));
+    await act(async () => fireEvent.click(join));
+    expect(fetchMock.mock.calls[0]![0]).toBe(`/api/conquest/rooms/${CODE}/join`);
+    expect(screen.getByRole('heading', { name: 'Sala ABCDE-FGH23' })).toBeInTheDocument();
+  });
+
+  it('says when there are none and when they did not load', async () => {
+    mount();
+    expect(await screen.findByText(/no hay salas esperando jugadores/)).toBeInTheDocument();
+    cleanup();
+    publicList.mockImplementation(async () => new Response('{}', { status: 500 }));
+    mount();
+    expect(await screen.findByText(/No pudimos cargar las salas/)).toBeInTheDocument();
+  });
+
+  it('lets the host open the room to anyone and tells everyone else', async () => {
+    await enterRoom(lobbyView());
+    const toggle = screen.getByLabelText('Sala pública');
+    expect(toggle).not.toBeChecked();
+    reply(lobbyView({ isPublic: true }));
+    await act(async () => fireEvent.click(toggle));
+    expect(JSON.parse(fetchMock.mock.lastCall![1].body)).toEqual({ isPublic: true });
+    expect(screen.getByLabelText('Sala pública')).toBeChecked();
+    show(lobbyView({ you: 's2', isPublic: true }));
+    expect(screen.getByText('Sala pública: sí')).toBeInTheDocument();
   });
 });
 

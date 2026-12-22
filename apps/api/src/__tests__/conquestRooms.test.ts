@@ -3,6 +3,7 @@ import { MATCH_AFK_ROUNDS, defaultPresidentialDecision, seatPresidentialCard } f
 import type { Auth } from '../auth.js';
 import { ConquestRoom, ROOM_USER_HEADER } from '../conquest/ConquestRoom.js';
 import { ROOM_CODE_LENGTH, ROOM_LIMITS, isRoomCode, newRoomCode } from '../conquest/limits.js';
+import { listPublicRooms, roomListing } from '../conquest/listing.js';
 import { advanceOnDeadline, applyRoomCommand } from '../conquest/room.js';
 import { cleanName, parseCreateRoom, parseRoomCommand, parseSocketCommand } from '../conquest/schema.js';
 import { RoomError } from '../conquest/types.js';
@@ -13,6 +14,7 @@ import type { RouteContext } from '../context.js';
 import type { Env } from '../env.js';
 import { errorResponse } from '../http.js';
 import { conquestRooms } from '../routes/conquestRooms.js';
+import { publicName } from '../username.js';
 import { createTestDb } from './d1.js';
 
 const WEB_URL = 'https://game.test';
@@ -690,7 +692,7 @@ class FakeSocket {
   }
 }
 
-function fakeRoomObject() {
+function fakeRoomObject(env = {} as Env) {
   const store = new Map<string, unknown>();
   const sockets: { ws: FakeSocket; tags: string[] }[] = [];
   let alarm: number | null = null;
@@ -698,6 +700,7 @@ function fakeRoomObject() {
     storage: {
       get: async (key: string) => structuredClone(store.get(key)),
       put: async (key: string, value: unknown) => void store.set(key, structuredClone(value)),
+      delete: async (key: string) => store.delete(key),
       deleteAll: async () => store.clear(),
       setAlarm: async (time: number) => void (alarm = time),
       deleteAlarm: async () => void (alarm = null),
@@ -709,7 +712,7 @@ function fakeRoomObject() {
         .map((entry) => entry.ws),
     setWebSocketAutoResponse: () => {},
   };
-  const room = new ConquestRoom(state as unknown as DurableObjectState, {} as Env);
+  const room = new ConquestRoom(state as unknown as DurableObjectState, env);
   const command = async (userId: string, command: RoomCommand) => {
     const response = await room.fetch(
       new Request('https://conquest-room/command', {
@@ -872,6 +875,132 @@ describe('ConquestRoom durable object', () => {
     await lobby.room.alarm();
     expect(lobby.store.size).toBe(0);
     expect(socket.closed?.reason).toBe('room_closed');
+  });
+});
+
+describe('public rooms', () => {
+  const HOST_LISTING = {
+    code: CODE,
+    host: 'Rocío Benítez',
+    scenarioId: null,
+    warMode: false,
+    players: 1,
+    maxPlayers: 2,
+  };
+  const listed = (db: D1Database, at = Date.now()) => listPublicRooms(db, at);
+
+  beforeEach(() => vi.stubGlobal('WebSocketRequestResponsePair', class {}));
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+    vi.useRealTimers();
+  });
+
+  async function publicRoom(db = createTestDb(), name = 'Rocío Benítez') {
+    const object = fakeRoomObject({ DB: db } as Env);
+    await object.command('alice', {
+      type: 'create',
+      code: CODE,
+      name,
+      maxPlayers: 2,
+      turnSeconds: 60,
+      turnLimit: 8,
+    });
+    const socket = object.attach('alice');
+    await object.command('alice', { type: 'lobby', isPublic: true });
+    return { ...object, db, socket };
+  }
+
+  it('are private until the host says otherwise, without asking for Ready again', () => {
+    let room = run(lobbyOf('alice', 'bob'), 'bob', { type: 'lobby', ready: true });
+    expect(roomView(room, 'bob', new Set(), now).isPublic).toBe(false);
+    expect(roomListing(room, new Set(['alice', 'bob']))).toBeNull();
+    expectRoomError(() => run(room, 'bob', { type: 'lobby', isPublic: true }), 'not_host');
+    room = run(room, 'alice', { type: 'lobby', isPublic: true });
+    expect(room.members[1]!.ready).toBe(true);
+    expect(roomView(room, 'bob', new Set(), now).isPublic).toBe(true);
+    expect(parseRoomCommand('lobby', { isPublic: 'yes' })).toBeNull();
+  });
+
+  it('count people only, and need a free seat and the host connected', () => {
+    let room = run(lobbyOf('alice', 'bob'), 'alice', { type: 'lobby', isPublic: true, bots: 1 });
+    expect(roomListing(room, new Set(['bob']))).toBeNull();
+    expect(roomListing(room, new Set(['alice']))).toMatchObject({ players: 2, maxPlayers: 3 });
+    room = run(room, 'carol', { type: 'join', name: 'carol' });
+    expect(roomListing(room, new Set(['alice']))).toBeNull();
+  });
+
+  it('are listed with display names only and leave the list when they fill up or start', async () => {
+    const { command, db } = await publicRoom();
+    const [entry] = await listed(db);
+    expect(entry).toEqual({ ...HOST_LISTING, openedAgo: expect.any(Number) });
+    expect(JSON.stringify(entry)).not.toContain('alice');
+    await command('bob', { type: 'join', name: 'Bob' });
+    expect(await listed(db)).toEqual([]);
+    await command('bob', { type: 'leave' });
+    expect(await listed(db)).toHaveLength(1);
+    await command('alice', { type: 'lobby', bots: 1 });
+    await command('alice', { type: 'start' });
+    expect(await listed(db)).toEqual([]);
+  });
+
+  it('leave the list when they turn private, empty or lose their host, and come back with it', async () => {
+    const { command, db, socket, attach, room, store } = await publicRoom();
+    await command('alice', { type: 'lobby', isPublic: false });
+    expect(await listed(db)).toEqual([]);
+    await command('alice', { type: 'lobby', isPublic: true });
+    await room.webSocketClose(socket as unknown as WebSocket, 1001, '');
+    expect(await listed(db)).toEqual([]);
+    attach('alice');
+    await command('alice', { type: 'lobby', warMode: true });
+    expect(await listed(db)).toMatchObject([{ warMode: true }]);
+    await command('alice', { type: 'leave' });
+    expect(await listed(db)).toEqual([]);
+    expect(store.size).toBe(0);
+  });
+
+  it('go stale with the lobby, even if their row could not be deleted', async () => {
+    vi.useFakeTimers();
+    const { db, room } = await publicRoom();
+    const later = Date.now() + ROOM_LIMITS.lobbyTtlMs;
+    expect(await listed(db, later - 1)).toHaveLength(1);
+    expect(await listed(db, later)).toEqual([]);
+    vi.setSystemTime(later);
+    await room.alarm();
+    expect(await db.prepare('select code from conquest_public_rooms').first()).toBeNull();
+  });
+
+  it('keep playing when the list fails, and catch up on the next change', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    const db = createTestDb();
+    const prepare = vi.spyOn(db, 'prepare').mockImplementation(() => {
+      throw new Error('D1_ERROR: down');
+    });
+    const { command } = await publicRoom(db);
+    expect((await command('alice', { type: 'get' })).body.isPublic).toBe(true);
+    prepare.mockRestore();
+    await command('alice', { type: 'lobby', events: false });
+    expect(await listed(db)).toHaveLength(1);
+  });
+
+  it('hide host names that would not pass as usernames', async () => {
+    const { db } = await publicRoom(createTestDb(), '<b>x</b>');
+    expect(await listed(db)).toMatchObject([{ host: null }]);
+    for (const [name, shown] of [
+      ['Rocío Benítez', 'Rocío Benítez'],
+      ['ana.01', 'ana.01'],
+      ['Al', null],
+      ['Аdmin', null],
+      ['ana@mail.com', null],
+    ])
+      expect(publicName(name!)).toBe(shown);
+  });
+
+  it('can be opened in a room stored before the list existed', () => {
+    const { openedAt: _openedAt, isPublic: _isPublic, ...stored } = lobbyOf('alice');
+    expect(roomView(stored, 'alice', new Set(), now).isPublic).toBe(false);
+    const room = run(stored, 'alice', { type: 'lobby', isPublic: true });
+    expect(roomListing(room, new Set(['alice']))!.openedAt).toBe(room.updatedAt);
   });
 });
 

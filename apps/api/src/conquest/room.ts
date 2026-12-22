@@ -67,6 +67,7 @@ function createRoom(command: Command<'create'>, userId: string, now: number): Ro
     submitted: [],
     choices: {},
     deadline: null,
+    openedAt: now,
     updatedAt: now,
   };
   return { ...room, members: [newMember(room, userId, command.name)] };
@@ -89,7 +90,7 @@ function updateMember(room: RoomRecord, seat: string, update: Partial<RoomMember
 }
 
 /**
- * Host-only room options; changing them asks everyone to confirm Ready again. The Worker has already
+ * Host-only room options; changing the rules asks everyone to confirm Ready again. The Worker has already
  * checked the host's entitlement for a scenario, and `start` checks it again.
  */
 function setOptions(room: RoomRecord, member: RoomMember, asked: Partial<RoomOptions>): RoomRecord {
@@ -100,6 +101,8 @@ function setOptions(room: RoomRecord, member: RoomMember, asked: Partial<RoomOpt
   if (humans(room).length + options.bots > room.maxPlayers) throw new RoomError(409, 'room_full');
   if (isSameOptions(current, options)) return room;
   const { bots, ...rules } = options;
+  if (isSameOptions({ ...current, isPublic: options.isPublic }, options))
+    return { ...room, isPublic: options.isPublic };
   const members = humans(room).map((other) =>
     other.seat === room.host ? other : { ...other, ready: false },
   );
