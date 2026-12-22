@@ -2,6 +2,14 @@
 
 Leer primero `CLAUDE.md`, después este archivo y `security_best_practices_report.md`.
 
+## 2026-12-22 — App móvil en Expo SDK 58 y TypeScript 6 en todo el repo
+
+- `apps/mobile`: Expo 51 a 58, React Native 0.74 a 0.88, React 19.3.0 (exacto, lo pide el SDK), Reanimated 4 con `react-native-worklets`. Reemplaza los PR #121, #122 y #123 de Dependabot.
+- Se fueron el reemplazo local de `expo-linking` y las excepciones de `metro.config.js`: ahora van las versiones propias del SDK. `splash` y los ids de AdMob pasaron a `plugins` en `app.json`.
+- TypeScript 6 ya no incluye solo los `@types`: `apps/mobile/tsconfig.json` declara `"types": ["node"]`.
+- Verificado: tipos, pruebas, paquetes de JavaScript de Android e iOS, `expo prebuild` de Android y `expo-doctor` 20/20. **No verificado:** compilar e instalar la app nativa (faltan NDK, SDK 37 y Gradle 9 en esta PC). Es el paso previo a publicar en una tienda.
+- `expo-doctor` dentro de `.claude/worktrees/` marca duplicados falsos porque ve los `node_modules` de la carpeta principal; correrlo en un clon aparte.
+
 ## 2026-12-22 — Compra probada de punta a punta y datos de la cuenta que no llegaban
 
 - **Falla corregida:** al abrir una pantalla con la sesión iniciada, `AuthProvider` borraba las consultas privadas que esa pantalla acababa de pedir. El perfil quedaba en «Cargando historial...» y quien había comprado Acceso Total veía los escenarios bloqueados. Ahora solo borra los datos de otra cuenta.
