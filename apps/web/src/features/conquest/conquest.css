@@ -215,6 +215,21 @@
   background: #21140b;
 }
 
+.conquest-confirm,
+.conquest-uprising {
+  display: grid;
+  gap: 8px;
+  margin-top: 8px;
+  font-size: 0.85rem;
+  line-height: 1.5;
+}
+
+.conquest-confirm {
+  padding: 12px;
+  border: 2px solid #ff6a4d;
+  background: #21140b;
+}
+
 .conquest-button:active:not(:disabled),
 .conquest-choice:active:not(:disabled),
 .conquest-icon-button:active {
@@ -274,7 +289,7 @@
   gap: 4px 16px;
   max-width: 80rem;
   margin: 0 auto;
-  /* Room for the fixed sound button. */
+  /* Room for the sound button. */
   padding-right: 92px;
 }
 

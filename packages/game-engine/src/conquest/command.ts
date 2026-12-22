@@ -1,6 +1,6 @@
-import { PATH_COMMAND_RANK, REBEL_LEADER_RENOWN, TROOP_COMMAND } from './constants.js';
+import { PATH_COMMAND_RANK, TROOP_COMMAND } from './constants.js';
 import { UNIT_TYPES } from './forces.js';
-import { canArmRebels, pathCommandLimit, pathCommandedProvinces } from './paths.js';
+import { canArmRebels, leadsRebels, pathCommandLimit, pathCommandedProvinces } from './paths.js';
 import type { ConquestActionError } from './rules.js';
 import type { ConquestPath, ConquestState, UnitType } from './types.js';
 
@@ -64,10 +64,8 @@ export function troopDestinations(state: ConquestState, from: string): TroopDest
 
 /** Why the player cannot raise rebels in a province, or null. */
 export function armRebelsError(state: ConquestState, id: string): ConquestActionError | null {
-  const { status, office, party, renown } = state.player;
   if (canArmRebels(state, id) || commandLimit(state, id, 'rebels') > 0) return null;
-  const leads = status === 'active' && office === 'civilian' && party && renown >= REBEL_LEADER_RENOWN;
-  return leads ? 'rebels_need_base' : 'rebels_need_leader';
+  return leadsRebels(state.player) ? 'rebels_need_base' : 'rebels_need_leader';
 }
 
 /** Why a type of troops in a province does not follow the player, or null when it does. */

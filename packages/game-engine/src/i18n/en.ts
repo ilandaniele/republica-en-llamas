@@ -20,9 +20,11 @@ import { HISTORY_EN } from './history.js';
 import { CONQUEST_EN } from './conquest.js';
 import { CONQUEST_CLOUD_EN } from './conquestCloud.js';
 import { CONQUEST_FORCES_EN } from './conquestForces.js';
+import { CONQUEST_UPRISING_EN } from './conquestUprising.js';
 import { CONQUEST_NATION_EN } from './conquestNation.js';
 import { CONQUEST_ONLINE_EN } from './conquestOnline.js';
 import { CONQUEST_POLITICS_EN } from './conquestPolitics.js';
+import { CONQUEST_TRADES_EN } from './conquestTrades.js';
 import { LEGACY_EVENTS_EN } from './legacyEvents.js';
 
 export const en: Record<string, string> = {
@@ -32,8 +34,10 @@ export const en: Record<string, string> = {
   ...CONQUEST_CLOUD_EN,
   ...CONQUEST_NATION_EN,
   ...CONQUEST_FORCES_EN,
+  ...CONQUEST_UPRISING_EN,
   ...CONQUEST_ONLINE_EN,
   ...CONQUEST_POLITICS_EN,
+  ...CONQUEST_TRADES_EN,
   ...RUN_SAVE_EN,
   ...SHELL_EN,
   ...ACCOUNT_EN,

@@ -2,17 +2,19 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   CONQUEST_COSTS,
+  PEACE_TRAINING,
   UNIT_TYPES,
   commandError,
   commandedUnits,
   movableTroops,
   recruitError,
+  trainingCost,
 } from '@republica/game-engine';
 import type { ConquestProvince, ConquestState, UnitType } from '@republica/game-engine';
 import { ActionButton } from '../ActionButton.js';
 import { MoveTroops } from '../MoveTroops.js';
 import { useConquestStore } from '../conquestStore.js';
-import { errorText } from '../labels.js';
+import { effectChips, errorText } from '../labels.js';
 import { UnitPicker } from './UnitPicker.js';
 import './orders.css';
 
@@ -48,6 +50,31 @@ function MoveOrders({
   );
 }
 
+function TrainOrder({ game, id, unit }: { game: ConquestState; id: string; unit: UnitType }) {
+  const { t } = useTranslation();
+  const { support, unrest } = PEACE_TRAINING;
+  return (
+    <>
+      <ActionButton
+        game={game}
+        action={{ type: 'train_troops', province: id, unit }}
+        cost={trainingCost(game)}
+        tone="war"
+      >
+        {t('conquest.orders.train', { unit: t(`conquest.unit.${unit}`) })}
+        {!game.warMode && (
+          <small className="conquest-action-effects">{effectChips(t, { support, unrest }).join(' · ')}</small>
+        )}
+      </ActionButton>
+      {!game.warMode && (
+        <p className="conquest-muted">
+          {t('conquest.orders.peaceTraining', { peace: trainingCost(game), war: CONQUEST_COSTS.train })}
+        </p>
+      )}
+    </>
+  );
+}
+
 /** The forces of a province by type: what each one is for, and training or moving the chosen one. */
 export function TroopOrders({ game, province }: { game: ConquestState; province: ConquestProvince }) {
   const { t } = useTranslation();
@@ -57,23 +84,14 @@ export function TroopOrders({ game, province }: { game: ConquestState; province:
   const [picked, setPicked] = useState<UnitType | null>(null);
   const unit = picked ?? commanded[0] ?? UNIT_TYPES.find((type) => units[type] > 0) ?? 'army';
   if (!game.warMode && !commanded.length) return null;
-  const trainError = game.warMode ? recruitError(game, id, unit) : null;
+  const trainError = recruitError(game, id, unit);
   const moveError = commandError(game, id, unit);
   return (
     <fieldset className="conquest-troops">
       <legend>{t('conquest.orders.title')}</legend>
       <UnitPicker units={units} options={UNIT_TYPES} value={unit} onChange={setPicked} />
       <p className="conquest-muted">{t(`conquest.unit.role.${unit}`)}</p>
-      {game.warMode && (
-        <ActionButton
-          game={game}
-          action={{ type: 'train_troops', province: id, unit }}
-          cost={CONQUEST_COSTS.train}
-          tone="war"
-        >
-          {t('conquest.orders.train', { unit: t(`conquest.unit.${unit}`) })}
-        </ActionButton>
-      )}
+      <TrainOrder game={game} id={id} unit={unit} />
       {movableTroops(game, id, unit) > 0 && <MoveOrders game={game} province={province} unit={unit} />}
       {moveError && moveError !== trainError && units[unit] > 0 && (
         <p className="conquest-action-reason">{errorText(t, moveError, game)}</p>

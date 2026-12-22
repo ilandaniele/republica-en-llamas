@@ -101,11 +101,12 @@ describe('conquest career paths', () => {
   });
 
   it('promotes soldiers and police officers about half the time', () => {
+    const renownPerShift = { military: 1, police: 2 };
     for (const path of ['military', 'police'] as const) {
       const game = withPlayer(newGame(), { path });
       const next = applyConquestAction(game, WORK);
       expect(next.player.funds).toBe(game.player.funds + 2);
-      expect(next.player.renown).toBe(game.player.renown + 1);
+      expect(next.player.renown).toBe(game.player.renown + renownPerShift[path]);
       const promoted = promotions({ path });
       expect(promoted).toBeGreaterThan(10);
       expect(promoted).toBeLessThan(30);

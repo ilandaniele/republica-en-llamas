@@ -2,7 +2,7 @@ export const CONQUEST_ES: Record<string, string> = {
   'conquest.title': 'Modo Conquista',
   'conquest.menu': 'Modo Conquista — del llano al poder',
   'conquest.intro':
-    'Empezás como civil en una provincia. Afiliate o fundá tu partido, militá, recaudá y candidateate: concejal, intendente, diputado, gobernador y presidente. Sumás puntos solo mientras tenés un cargo.',
+    'La Argentina entera es el tablero. Militá, recaudá y ganá elecciones: concejal, intendente, diputado, gobernador y presidente. Sumás puntos solo mientras tenés un cargo.',
   'conquest.setup.name': 'Tu nombre',
   'conquest.setup.namePlaceholder': 'Ej.: Rocío Benítez',
   'conquest.setup.home': 'Provincia de origen',
@@ -17,12 +17,6 @@ export const CONQUEST_ES: Record<string, string> = {
   'conquest.setup.scenarioLocked': '{{year}} · {{label}} · bloqueado',
   'conquest.setup.freeHint': 'El mapa de hoy, con gobernadores y partidos actuales.',
   'conquest.setup.lockedHint': 'Este escenario está bloqueado. Se desbloquea igual que en el modo clásico.',
-  'conquest.setup.startAs': 'Empezar como',
-  'conquest.setup.asCivilian': 'Civil',
-  'conquest.setup.asCivilianHint': 'Arrancás de cero en tu provincia, con el mapa de la época.',
-  'conquest.setup.asPresident': 'Presidente: {{name}}',
-  'conquest.setup.asPresidentHint':
-    'Ya gobernás desde la Capital con su partido. Tenés que sostenerte en el poder.',
   'conquest.hud.era': '{{year}} · {{label}}',
   'conquest.back': 'Volver al menú',
   'conquest.abandon': 'Abandonar partida',
@@ -352,7 +346,7 @@ export const CONQUEST_EN: Record<string, string> = {
   'conquest.title': 'Conquest Mode',
   'conquest.menu': 'Conquest Mode — from the street to power',
   'conquest.intro':
-    'You start as a civilian in one province. Join or found a party, organize, raise funds and run: councillor, mayor, deputy, governor and president. You only score while holding office.',
+    'All of Argentina is the board. Organize, raise funds and win elections: councillor, mayor, deputy, governor and president. You only score while holding office.',
   'conquest.setup.name': 'Your name',
   'conquest.setup.namePlaceholder': 'E.g. Rocío Benítez',
   'conquest.setup.home': 'Home province',
@@ -367,12 +361,6 @@ export const CONQUEST_EN: Record<string, string> = {
   'conquest.setup.scenarioLocked': '{{year}} · {{label}} · locked',
   'conquest.setup.freeHint': "Today's map, with current governors and parties.",
   'conquest.setup.lockedHint': 'This scenario is locked. It unlocks the same way as in classic mode.',
-  'conquest.setup.startAs': 'Start as',
-  'conquest.setup.asCivilian': 'Civilian',
-  'conquest.setup.asCivilianHint': "You start from scratch in your province, on the era's map.",
-  'conquest.setup.asPresident': 'President: {{name}}',
-  'conquest.setup.asPresidentHint':
-    'You already govern from the capital with their party. You have to hold on to power.',
   'conquest.hud.era': '{{year}} · {{label}}',
   'conquest.back': 'Back to menu',
   'conquest.abandon': 'Abandon game',

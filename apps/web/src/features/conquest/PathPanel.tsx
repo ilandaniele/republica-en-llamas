@@ -1,36 +1,20 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import {
-  ARREST_HEAT,
-  CONQUEST_TRADES,
-  MAX_PATH_RANK,
-  botchChance,
-  takesSpyCourse,
-  workCost,
-} from '@republica/game-engine';
+import { ARREST_HEAT, MAX_PATH_RANK, botchChance, takesSpyCourse, workCost } from '@republica/game-engine';
 import type { ConquestState } from '@republica/game-engine';
 import { ActionButton } from './ActionButton.js';
 import { CapitalActions } from './national/CapitalActions.js';
+import { LifeChapters } from './trades/LifeStory.js';
+import { TradePicker } from './trades/TradePicker.js';
+import { TradeStatus } from './trades/TradeStatus.js';
 
-function PathPicker({ game, onDone }: { game: ConquestState; onDone: () => void }) {
-  const { t } = useTranslation();
-  return (
-    <fieldset className="conquest-path-picker">
-      <legend className="conquest-panel-heading">{t('conquest.path.pick')}</legend>
-      {CONQUEST_TRADES.filter((trade) => trade !== game.player.path).map((trade) => (
-        <ActionButton key={trade} game={game} action={{ type: 'choose_path', path: trade }} onDone={onDone}>
-          {t(`conquest.path.${trade}`)}
-        </ActionButton>
-      ))}
-    </fieldset>
-  );
-}
-
-/** The player's trade outside politics: its rank, police heat, the shift of work and the trade picker. */
+/** The player's trade outside politics: its rank, police heat, the shift of work, the trade picker and the life so far. */
 export function PathPanel({ game }: { game: ConquestState }) {
   const { t } = useTranslation();
   const [changing, setChanging] = useState(false);
   const { path, rank, heat } = game.player;
+  const { life } = game;
+  const isSettling = !!life && game.turn < life.changeReadyAt;
   const cost = workCost(game.player);
   const botch = Math.round(botchChance(game.player) * 100);
   const workKey = takesSpyCourse(game.player) ? 'spyCourse' : path;
@@ -60,18 +44,30 @@ export function PathPanel({ game }: { game: ConquestState }) {
               </small>
             )}
           </ActionButton>
-          <button
-            type="button"
-            className="conquest-button"
-            aria-expanded={changing}
-            onClick={() => setChanging((open) => !open)}
-          >
-            {t('conquest.path.change')}
-          </button>
+          {isSettling ? (
+            <p className="conquest-muted">{t('conquest.path.changeWait', { turn: life.changeReadyAt })}</p>
+          ) : (
+            <button
+              type="button"
+              className="conquest-button"
+              aria-expanded={changing}
+              onClick={() => setChanging((open) => !open)}
+            >
+              {t('conquest.path.change')}
+            </button>
+          )}
         </div>
       )}
+      <TradeStatus game={game} />
       <CapitalActions game={game} />
-      {(path === 'none' || changing) && <PathPicker game={game} onDone={() => setChanging(false)} />}
+      {(path === 'none' || changing) && <TradePicker game={game} onDone={() => setChanging(false)} />}
+      {!!life?.chapters.length && (
+        <details className="conquest-measures conquest-life-details">
+          <summary className="conquest-panel-heading">{t('conquest.life.title')}</summary>
+          <LifeChapters game={game} />
+          {life.convicted && <p className="conquest-muted">{t('conquest.life.record')}</p>}
+        </details>
+      )}
     </div>
   );
 }
