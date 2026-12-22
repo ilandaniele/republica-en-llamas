@@ -2,6 +2,10 @@
 
 Leer primero `CLAUDE.md`, después este archivo y `security_best_practices_report.md`.
 
+## 2026-12-22 — Conquista: cartas ilustradas desde el primer turno
+
+- Toda carta de evento de Conquista (civil o presidente, solitario u online) se ve como las clásicas: categoría, ilustración y respuestas de color. `features/conquest/cardScenes.ts` elige la escena; `cardScenes.test.ts` falla si se agrega una carta sin escena.
+- `IllustratedCard.tsx` es el armazón compartido con las leyes del presidente, que antes eran solo texto.
 ## 2026-12-22 — Mapa: 3D de entrada y ciudades en 2D
 
 - `loadMapViewMode`: sin elección guardada arranca en 3D si hay WebGL 2 sin render por software y sin ahorro de datos; si no, 2D. La elección guardada manda.

@@ -871,15 +871,41 @@
   color: #ff8a73;
 }
 
-.conquest-event-body {
-  line-height: 1.6;
+/* The classic illustrated card, sized for a dialog. */
+.conquest-event {
+  width: min(34rem, 100%);
+  margin: auto;
+  transition:
+    opacity 220ms var(--cq-ease-out),
+    transform 220ms var(--cq-ease-out);
+}
+
+@starting-style {
+  .conquest-event {
+    opacity: 0;
+    transform: translateY(8px) scale(0.97);
+  }
+}
+
+.conquest-event .event-art {
+  height: auto;
+  aspect-ratio: 16 / 9;
+}
+
+.conquest-card-content {
+  display: grid;
+  gap: 12px;
+}
+
+.conquest-card-content .event-description {
+  margin: 0;
 }
 
 .conquest-event-outcome {
   padding: 8px 10px;
-  border: 1px solid var(--crisis-red);
-  color: #ffb3a3;
-  font-size: 0.85rem;
+  border: 2px solid #8b0000;
+  color: #8b0000;
+  font-weight: 600;
 }
 
 .conquest-event-choices {
@@ -903,6 +929,34 @@
 .conquest-choice-effects {
   font-size: 0.78rem;
   color: var(--gold);
+}
+
+.conquest-event-choice {
+  display: grid;
+  gap: 4px;
+  width: 100%;
+  text-align: left;
+  touch-action: manipulation;
+  user-select: none;
+}
+
+.conquest-event-choice:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.conquest-event-choice:disabled {
+  background: #5c5c5c;
+  cursor: not-allowed;
+}
+
+.conquest-event-choice[aria-pressed='true'] {
+  outline: 3px solid var(--gold);
+  outline-offset: -7px;
+}
+
+.conquest-event-effects {
+  font-size: 0.85rem;
+  font-weight: 600;
 }
 
 .conquest-dialog-actions {
@@ -1187,15 +1241,6 @@
   font-size: 0.75rem;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-}
-
-.conquest-presidential-law {
-  display: grid;
-  gap: 12px;
-  padding: 18px;
-  border: 2px solid var(--gold-dark);
-  background: var(--cq-raised);
-  color: var(--cq-ink);
 }
 
 .conquest-3d-place {
