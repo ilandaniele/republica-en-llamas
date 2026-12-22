@@ -5,8 +5,10 @@ import { useNavigate } from 'react-router';
 import { CONQUEST_PROVINCE_IDS, HISTORICAL_SCENARIOS } from '@republica/game-engine';
 import type { ConquestStart, ScenarioId } from '@republica/game-engine';
 import { prefetchOnIntent } from '../../app/routes.js';
+import { useAuth } from '../../hooks/useAuth.js';
 import { useEntitlements } from '../../hooks/useEntitlements.js';
 import { BackLink } from './BackLink.js';
+import { requestConquestTicket } from './cloud/cloudApi.js';
 import { useConquestStore } from './conquestStore.js';
 import { provinceName } from './labels.js';
 import { ScenarioPicker } from './ScenarioPicker.js';
@@ -23,15 +25,23 @@ export function ConquestSetup() {
   const [warMode, setWarMode] = useState(false);
   const [scenarioId, setScenarioId] = useState<ScenarioId | null>(null);
   const [startAs, setStartAs] = useState<ConquestStart>('civilian');
+  const [starting, setStarting] = useState(false);
+  const { user } = useAuth();
   const { hasEntitlement } = useEntitlements();
   const isLocked = (id: ScenarioId) => !hasEntitlement(HISTORICAL_SCENARIOS[id].entitlementRequired);
   const locked = scenarioId !== null && isLocked(scenarioId);
   const asPresident = scenarioId !== null && startAs === 'president';
 
-  const submit = (event: FormEvent) => {
+  const submit = async (event: FormEvent) => {
     event.preventDefault();
-    if (locked) return;
-    start({ playerName, home, warMode, ...(scenarioId && { scenarioId, startAs }) });
+    if (locked || starting) return;
+    const options = { playerName, home, warMode, ...(scenarioId && { scenarioId, startAs }) };
+    if (!user) return start(options);
+    setStarting(true);
+    const ticket = await requestConquestTicket();
+    // The account's game may have arrived from the cloud meanwhile; it is not replaced.
+    if (!useConquestStore.getState().game) start(options, ticket);
+    setStarting(false);
   };
 
   return (
@@ -90,11 +100,11 @@ export function ConquestSetup() {
           type="submit"
           className="conquest-button conquest-setup-start"
           data-tone="primary"
-          disabled={locked}
+          disabled={locked || starting}
         >
           {t('conquest.setup.start')}
         </button>
-        <p className="conquest-muted">{t('conquest.localOnly')}</p>
+        <p className="conquest-muted">{t(user ? 'conquest.cloud.account' : 'conquest.cloud.guest')}</p>
       </form>
       <button
         type="button"

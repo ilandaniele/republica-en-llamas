@@ -1,7 +1,7 @@
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { createConquestGame } from '@republica/game-engine';
+import { conquestSetupRecord, createConquestGame, replayConquest } from '@republica/game-engine';
 import type { ConquestPlayer, ConquestProvince, ConquestState } from '@republica/game-engine';
 import { initI18n } from '../../../lib/i18n.js';
 import ConquestScreen from '../ConquestScreen.js';
@@ -41,6 +41,8 @@ function mount(state: ConquestState, selected: string | null = null) {
 
 const badge = (container: HTMLElement, id: string) => container.querySelector(`[data-troops="${id}"]`)!;
 const province = (container: HTMLElement, id: string) => container.querySelector(`[data-province="${id}"]`)!;
+const targetOf = (container: HTMLElement) =>
+  container.querySelector('[aria-label^="Mover "]')!.getAttribute('data-province')!;
 const orderBar = () => screen.getByRole('region', { name: 'Órdenes en Mendoza' });
 
 beforeEach(async () => {
@@ -73,6 +75,24 @@ describe('Conquest orders on the map', () => {
     expect(current().provinces[NEXT]!.units!.gendarmerie).toBe(before + 1);
     expect(screen.queryByRole('region', { name: 'Órdenes en Mendoza' })).not.toBeInTheDocument();
     expect(container.querySelector('[data-target]')).toBeNull();
+  });
+
+  it('records the typed order so the game can be ranked', () => {
+    const options = {
+      playerName: 'Ana',
+      home: HOME,
+      scenarioId: 'convertibilidad',
+      startAs: 'president',
+    } as const;
+    const start = createConquestGame(7, options);
+    const container = mount(start);
+    const record = { ticketId: null, setup: conquestSetupRecord(options), moves: [] };
+    act(() => useConquestStore.setState({ record }));
+    fireEvent.click(container.querySelector('.conquest-troop-badge')!);
+    fireEvent.click(province(container, targetOf(container)));
+    const { moves } = useConquestStore.getState().record!;
+    expect(moves).toEqual([expect.objectContaining({ type: 'move_troops', unit: expect.any(String) })]);
+    expect(replayConquest(7, record.setup, moves).game.provinces).toEqual(current().provinces);
   });
 
   it('marks enemy provinces as attacks', () => {
@@ -170,7 +190,7 @@ describe('Conquest saves from before force types', () => {
       Object.entries(saved.provinces).map(([id, { units: _units, ...rest }]) => [id, rest]),
     );
     localStorage.setItem(CONQUEST_SAVE_KEY, JSON.stringify({ ...saved, provinces }));
-    const { troops, units } = loadConquestSave()!.provinces[HOME]!;
+    const { troops, units } = loadConquestSave()!.game.provinces[HOME]!;
     expect(troops).toBe(7);
     expect(Object.values(units!).reduce((sum, count) => sum + count, 0)).toBe(7);
   });

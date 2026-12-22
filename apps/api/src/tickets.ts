@@ -3,12 +3,36 @@ import { dailyChallengeSeed } from '@republica/game-engine';
 const DAY_MS = 86_400_000;
 const FREE_DAILY_RUNS = 3;
 const FULL_ACCESS_DAILY_RUNS = 30;
+const CONQUEST_DAILY_RUNS = 20;
+/** A conquest game can be played over several days and devices before it is submitted. */
+export const CONQUEST_TICKET_DAYS = 30;
+const MAX_CONQUEST_SEED = 2 ** 31;
 
 const DAILY_CAP_SQL = `(case when exists(select 1 from user_entitlements where user_id = ?1 and entitlement = 'full_access')
   then ${FULL_ACCESS_DAILY_RUNS} else ${FREE_DAILY_RUNS} end)`;
 
 export function dayAgo(): string {
   return new Date(Date.now() - DAY_MS).toISOString();
+}
+
+export function conquestTicketCutoff(now = Date.now()): string {
+  return new Date(now - CONQUEST_TICKET_DAYS * DAY_MS).toISOString();
+}
+
+export function issueConquestTicket(
+  db: D1Database,
+  userId: string,
+): Promise<{ id: string; seed: number } | null> {
+  const seed = crypto.getRandomValues(new Uint32Array(1))[0]! % MAX_CONQUEST_SEED;
+  return db
+    .prepare(
+      `insert into conquest_tickets (id, user_id, seed, created_at)
+       select ?2, ?1, ?3, ?4
+       where (select count(*) from conquest_tickets where user_id = ?1 and created_at > ?5) < ${CONQUEST_DAILY_RUNS}
+       returning id, seed`,
+    )
+    .bind(userId, crypto.randomUUID(), seed, new Date().toISOString(), dayAgo())
+    .first<{ id: string; seed: number }>();
 }
 
 export async function issueRunTicket(

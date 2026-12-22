@@ -13,6 +13,9 @@ export const USER_LIMITS = {
   'conquest-create': 5,
   'conquest-join': 20,
   'conquest-command': 60,
+  'conquest-save': 40,
+  'conquest-start': 10,
+  'conquest-submit': 10,
 } as const;
 
 export type LimitedAction = keyof typeof USER_LIMITS;

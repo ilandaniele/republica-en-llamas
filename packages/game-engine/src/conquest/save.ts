@@ -1,0 +1,193 @@
+import { isRecord } from '../runValidation.js';
+import { CONQUEST_PARTIES, CONQUEST_PROVINCE_IDS, CONQUEST_TRADES, OFFICE_LADDER } from './constants.js';
+import { withEconomyDefaults } from './economy.js';
+import { CONQUEST_CARDS } from './events.js';
+import { UNIT_TYPES, withForceDefaults } from './forces.js';
+import { isProvinceId } from './multiplayer/schema.js';
+import { withCareerDefaults } from './paths.js';
+import { parseConquestRecord } from './replay.js';
+import type { ConquestRecord } from './replay.js';
+import { isScenarioId } from './scenarios.js';
+import type { ConquestForce, ConquestState, ConquestStatus, CrisisStage } from './types.js';
+
+/** A solo game as stored. Games from before moves were recorded have no record and cannot rank. */
+export interface ConquestSave {
+  game: ConquestState;
+  record: ConquestRecord | null;
+}
+
+type Json = Record<string, unknown>;
+
+const FORCES: readonly ConquestForce[] = ['state', 'rebels', 'foreign', 'resistance'];
+const STATUSES: readonly ConquestStatus[] = ['active', 'resistance', 'dead', 'eliminated', 'finished'];
+const CRISIS_STAGES: readonly CrisisStage[] = ['protests', 'riots', 'siege'];
+const MAX_NAME = 64;
+
+const isOneOf = (options: readonly unknown[], value: unknown) => options.includes(value);
+const isName = (value: unknown) => typeof value === 'string' && value.length <= MAX_NAME;
+const isCount = (value: unknown) => Number.isSafeInteger(value) && (value as number) >= 0;
+const areNumbers = (values: Json, keys: readonly string[]) =>
+  keys.every((key) => Number.isFinite(values[key]));
+const areRecords = (values: Json, keys: readonly string[]) => keys.every((key) => isRecord(values[key]));
+const areLists = (values: Json, keys: readonly string[]) => keys.every((key) => Array.isArray(values[key]));
+const isParty = (value: unknown) => isOneOf(CONQUEST_PARTIES, value);
+
+/** Troops by type add up to the total; games from before types have only the total. */
+function areUnits(units: unknown, troops: unknown): boolean {
+  if (units === undefined) return true;
+  if (!isRecord(units) || Object.keys(units).length !== UNIT_TYPES.length) return false;
+  const counts = UNIT_TYPES.map((unit) => units[unit]);
+  return counts.every(isCount) && (counts as number[]).reduce((sum, count) => sum + count, 0) === troops;
+}
+
+function isProvince(value: unknown, id: string): boolean {
+  return (
+    isRecord(value) &&
+    value.id === id &&
+    areNumbers(value, ['weight', 'unrest', 'baseUnrest']) &&
+    isCount(value.troops) &&
+    areUnits(value.units, value.troops) &&
+    isParty(value.governor) &&
+    isOneOf(FORCES, value.force) &&
+    Array.isArray(value.adjacent) &&
+    value.adjacent.every(isProvinceId) &&
+    isRecord(value.support) &&
+    areNumbers(value.support, CONQUEST_PARTIES)
+  );
+}
+
+function isPlayer(value: Json): boolean {
+  return (
+    isName(value.name) &&
+    isProvinceId(value.home) &&
+    (value.party === null || isParty(value.party)) &&
+    isOneOf(OFFICE_LADDER, value.office) &&
+    (value.candidacy === null || isOneOf(OFFICE_LADDER, value.candidacy)) &&
+    Array.isArray(value.allies) &&
+    value.allies.every(isParty) &&
+    isOneOf(STATUSES, value.status) &&
+    isOneOf(['none', ...CONQUEST_TRADES], value.path) &&
+    areNumbers(value, ['funds', 'renown', 'security', 'supplies', 'rank', 'heat'])
+  );
+}
+
+function isFoundedParty(value: unknown): boolean {
+  return isRecord(value) && isName(value.name) && isName(value.color);
+}
+
+function isPendingEvent(value: unknown): boolean {
+  if (value === null) return true;
+  return (
+    isRecord(value) && CONQUEST_CARDS.some((card) => card.id === value.cardId) && isProvinceId(value.province)
+  );
+}
+
+function isNationalGovernment(value: unknown): boolean {
+  return (
+    isRecord(value) &&
+    isCount(value.seed) &&
+    isCount(value.turn) &&
+    typeof value.isGameOver === 'boolean' &&
+    areRecords(value, ['political', 'economic', 'congress', 'media', 'cardCooldowns']) &&
+    areNumbers(value.political as Json, ['popularity', 'socialStability', 'mediaCredibility']) &&
+    areNumbers(value.economic as Json, [
+      'inflation',
+      'publicDeficit',
+      'marketConfidence',
+      'currencyStrength',
+      'foreignReserves',
+      'gdpGrowth',
+    ]) &&
+    areNumbers(value.congress as Json, ['governmentSeats', 'oppositionSeats', 'independentSeats']) &&
+    areLists(value, ['activeCrises', 'activeShocks', 'drawnCardIds', 'history', 'characters'])
+  );
+}
+
+function isPresidency(value: unknown): boolean {
+  return (
+    value === undefined ||
+    (isRecord(value) &&
+      isCount(value.since) &&
+      (value.cardId === null || typeof value.cardId === 'string') &&
+      isNationalGovernment(value.game))
+  );
+}
+
+function isEconomy(value: Json): boolean {
+  return (
+    areNumbers(value, ['inflation', 'dollar', 'unemployment']) &&
+    typeof value.controls === 'boolean' &&
+    isRecord(value.readyAt) &&
+    Object.values(value.readyAt).every(Number.isFinite) &&
+    Array.isArray(value.bills) &&
+    value.bills.every((bill) => isRecord(bill) && typeof bill.measure === 'string' && isCount(bill.due))
+  );
+}
+
+function hasValidClock(game: Json): boolean {
+  const { seed, rngStep, turn, turnLimit, electionEvery, actionPoints, score } = game;
+  return (
+    [seed, rngStep, turn, turnLimit, electionEvery, actionPoints, score].every(isCount) &&
+    (turn as number) >= 1 &&
+    (turn as number) <= (turnLimit as number) &&
+    (electionEvery as number) >= 1 &&
+    typeof game.warMode === 'boolean' &&
+    typeof game.isOver === 'boolean'
+  );
+}
+
+function hasValidExtras(game: Json): boolean {
+  const { playerParty, customParties, scenarioId, siege, crisisTurns } = game;
+  return (
+    (playerParty === null || isFoundedParty(playerParty)) &&
+    (customParties === undefined ||
+      (isRecord(customParties) && Object.values(customParties).every(isFoundedParty))) &&
+    (scenarioId === undefined || isScenarioId(scenarioId)) &&
+    (siege === undefined || typeof siege === 'boolean') &&
+    (crisisTurns === undefined || isCount(crisisTurns))
+  );
+}
+
+function isLogEntry(entry: unknown): boolean {
+  return (
+    isRecord(entry) &&
+    isCount(entry.turn) &&
+    typeof entry.kind === 'string' &&
+    (entry.unit === undefined || isOneOf(UNIT_TYPES, entry.unit)) &&
+    (entry.kind !== 'crisis' || isOneOf(CRISIS_STAGES, entry.stage))
+  );
+}
+
+function hasValidStory({ pendingEvent, presidency, log }: Json): boolean {
+  return (
+    isPendingEvent(pendingEvent) && isPresidency(presidency) && Array.isArray(log) && log.every(isLogEntry)
+  );
+}
+
+function parseGame(value: unknown): ConquestState | null {
+  if (!isRecord(value) || value.version !== 1 || !isRecord(value.player)) return null;
+  const { provinces } = value;
+  if (!isRecord(provinces) || !CONQUEST_PROVINCE_IDS.every((id) => isProvince(provinces[id], id)))
+    return null;
+  if (!hasValidClock(value) || !hasValidExtras(value) || !hasValidStory(value)) return null;
+  const saved = value as unknown as ConquestState;
+  const game = withForceDefaults(withEconomyDefaults({ ...saved, player: withCareerDefaults(saved.player) }));
+  return isPlayer(game.player as unknown as Json) && isEconomy(game.economy as unknown as Json) ? game : null;
+}
+
+/** Games from before troops had types played by other rules, so their moves cannot be replayed. */
+const hasTypedTroops = ({ provinces }: ConquestState) => Object.values(provinces).every(({ units }) => units);
+
+/**
+ * Reads an untrusted solo save, the bare state older versions stored included. A broken record
+ * only costs the game its place in the ranking; a broken game is refused.
+ */
+export function parseConquestSave(value: unknown): ConquestSave | null {
+  if (!isRecord(value)) return null;
+  const isBareState = 'version' in value;
+  const saved = isBareState ? value : value.game;
+  const game = parseGame(saved);
+  if (!game) return null;
+  const canRank = !isBareState && hasTypedTroops(saved as ConquestState);
+  return { game, record: canRank ? parseConquestRecord(value.record) : null };
+}
