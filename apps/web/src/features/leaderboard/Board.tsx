@@ -40,7 +40,7 @@ export function Board<T extends BoardEntry>({
   return (
     <>
       {error && (
-        <div className="py-12 text-center font-mono text-sm text-crimson-400">{t('leaderboard.error')}</div>
+        <div className="py-12 text-center font-mono text-sm text-crimson-400">{t('leaderboard.failed')}</div>
       )}
       {entries?.length === 0 && (
         <div className="py-12 text-center font-mono text-smoke-500">{t('leaderboard.empty')}</div>

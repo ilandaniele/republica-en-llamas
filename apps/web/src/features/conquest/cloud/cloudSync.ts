@@ -13,6 +13,7 @@ export interface SaveConflict {
 }
 
 interface CloudSyncStore {
+  /** `off` covers guests and games the account does not hold yet. */
   status: 'off' | 'syncing' | 'synced' | 'failed';
   conflict: SaveConflict | null;
 }
@@ -80,7 +81,7 @@ function enqueue(userId: string, job: (userId: string) => Promise<void>): Promis
     if (connectedUser !== userId || useCloudSyncStore.getState().conflict) return;
     useCloudSyncStore.setState({ status: 'syncing' });
     const status = await job(userId).then(
-      () => 'synced' as const,
+      () => (readSyncMark(userId).revision ? ('synced' as const) : ('off' as const)),
       () => 'failed' as const,
     );
     if (connectedUser === userId) useCloudSyncStore.setState({ status });

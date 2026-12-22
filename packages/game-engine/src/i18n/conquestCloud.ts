@@ -41,7 +41,7 @@ export const CONQUEST_CLOUD_ES: Record<string, string> = {
   'leaderboard.conquest.detail': '{{office}} · {{turns}} turnos',
   'leaderboard.conquest.war': 'empezó en guerra',
   'leaderboard.loading': 'Cargando tabla...',
-  'leaderboard.error': 'Error al cargar el ranking. Intentá de nuevo.',
+  'leaderboard.failed': 'Error al cargar el ranking. Intentá de nuevo.',
   'leaderboard.empty': 'Aún no hay puntajes registrados. ¡Sé el primero!',
   'leaderboard.you': 'Tú',
 };
@@ -87,7 +87,7 @@ export const CONQUEST_CLOUD_EN: Record<string, string> = {
   'leaderboard.conquest.detail': '{{office}} · {{turns}} turns',
   'leaderboard.conquest.war': 'started at war',
   'leaderboard.loading': 'Loading ranking...',
-  'leaderboard.error': 'The ranking could not be loaded. Try again.',
+  'leaderboard.failed': 'The ranking could not be loaded. Try again.',
   'leaderboard.empty': 'No scores yet. Be the first!',
   'leaderboard.you': 'You',
 };

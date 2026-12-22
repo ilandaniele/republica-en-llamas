@@ -212,6 +212,17 @@ describe('conquest cloud save', () => {
     await waitFor(() => expect(server.slot).toBeNull());
   });
 
+  it('says the game is only in this browser until the account holds it', async () => {
+    mount();
+    await waitFor(() => expect(api.apiGet).toHaveBeenCalled());
+    await act(async () => {});
+    start(3);
+    expect(screen.getByText('Guardada en este navegador')).toBeInTheDocument();
+    play((s) => s.endTurn());
+    await synced();
+    expect(server.slot?.save.game.turn).toBe(2);
+  });
+
   it('leaves a cloud save it cannot read untouched', async () => {
     const unreadable = { save: { version: 2 } as unknown as ConquestSave, revision: 'future', updatedAt: '' };
     server.slot = unreadable;
