@@ -40,6 +40,8 @@ function pendingAnswers(game: ConquestState): ConquestMove[] | null {
     { type: 'presidential_decision', decision: { choice: 0 } },
     { type: 'presidential_decision', decision: { choice: 1 } },
     { type: 'presidential_decision', decision: { congress: 'vote' } },
+    { type: 'presidential_decision', decision: { congress: 'vote', concession: 'radical' } },
+    { type: 'presidential_decision', decision: { congress: 'vote', veto: true } },
   ];
 }
 
@@ -207,11 +209,18 @@ describe('conquest replay', () => {
     for (const unit of UNIT_TYPES) expect(typed).toContainEqual(expect.objectContaining({ unit }));
   });
 
+  it('covers bills that were negotiated', () => {
+    const decisions = played.flatMap(({ record }) =>
+      record.moves.flatMap((move) => (move.type === 'presidential_decision' ? [move.decision] : [])),
+    );
+    expect(decisions).toContainEqual({ congress: 'vote', concession: 'radical' });
+  });
+
   it('fits a game made of the longest orders in one submission', () => {
     const turn: ConquestMove[] = [
       ...Array.from({ length: CONQUEST_DEFAULTS.actionPoints }, () => LONGEST_ORDER),
       { type: 'resolve_event', choice: 1 },
-      { type: 'presidential_decision', decision: { congress: 'withdraw' } },
+      { type: 'presidential_decision', decision: { congress: 'vote', concession: 'gobernadores' } },
       { type: 'end_turn' },
     ];
     const moves = Array.from({ length: CONQUEST_DEFAULTS.turnLimit }, () => turn).flat();

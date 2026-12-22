@@ -1201,6 +1201,110 @@
   color: var(--cq-ink);
 }
 
+.conquest-law-stakes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  font-size: 0.85rem;
+}
+
+.conquest-law-stakes h3 {
+  margin-bottom: 4px;
+  color: var(--cq-muted);
+}
+
+.conquest-counts {
+  display: grid;
+  gap: 10px;
+  margin: 6px 0;
+}
+
+.conquest-count {
+  display: grid;
+  grid-template-columns: 5.5rem minmax(0, 1fr);
+  align-items: baseline;
+  gap: 8px;
+  font-size: 0.9rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.conquest-count dd {
+  margin: 0;
+}
+
+.conquest-count-bar {
+  position: relative;
+  display: block;
+  height: 8px;
+  margin-top: 6px;
+  overflow: hidden;
+  background: var(--cq-line);
+}
+
+.conquest-count-bar::before {
+  position: absolute;
+  inset: 0;
+  background: #f0a58f;
+  content: '';
+  transform: translateX(calc(var(--yes) - 100%));
+  transition: transform 220ms var(--cq-ease-out);
+}
+
+.conquest-count-bar[data-passed='true']::before {
+  background: #8be0a8;
+}
+
+.conquest-count-bar::after {
+  position: absolute;
+  inset-block: 0;
+  left: var(--needed);
+  width: 2px;
+  background: var(--cq-ink);
+  content: '';
+}
+
+.conquest-law-projection {
+  font-weight: 700;
+  color: #f0a58f;
+}
+
+.conquest-law-projection[data-passed='true'] {
+  color: #8be0a8;
+}
+
+.conquest-law-status {
+  font-size: 1.1rem;
+}
+
+.conquest-concessions {
+  margin: 0;
+}
+
+.conquest-concessions legend {
+  margin-bottom: 8px;
+}
+
+.conquest-concession {
+  grid-template-columns: auto minmax(0, 1fr);
+}
+
+.conquest-ballot.conquest-concession strong,
+.conquest-ballot.conquest-concession small {
+  grid-column: 2;
+}
+
+@media (min-width: 640px) {
+  .conquest-concessions {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .conquest-count-bar::before {
+    transition: none;
+  }
+}
+
 .conquest-3d-place {
   display: block;
   font: 0.72rem/1 var(--font-readable);

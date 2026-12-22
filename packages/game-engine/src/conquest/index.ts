@@ -26,6 +26,7 @@ export {
 export type { EconomicMeasureInfo } from './measures.js';
 export { CAPITAL_RANK, capitalMove } from './capital.js';
 export { SIEGE_DECLARED, SIEGE_UPKEEP } from './siege.js';
+export { LAW_CONCESSIONS, lawSession } from './lawSession.js';
 export * from './politics/index.js';
 export { NEGOTIATION, REPRESSION, backfireChance, crowdUnits, policesProvince } from './protests.js';
 export type { CrowdUnit } from './protests.js';

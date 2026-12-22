@@ -95,11 +95,11 @@ describe('trades on the Conquest screen', () => {
   });
 
   it('gives a worker their action from the first day, and a criminal the risk of theirs', () => {
-    open(gameWith({ path: 'worker', rank: 0, funds: 50 }));
+    open(gameWith({ path: 'worker', rank: 0, funds: 50 }), HOME);
     fireEvent.click(button(/^Recuperar una fábrica cerrada.*desempleo/));
     expect(current().player.funds).toBe(42);
     cleanup();
-    open(gameWith({ path: 'criminal', rank: 2, heat: 30 }));
+    open(gameWith({ path: 'criminal', rank: 2, heat: 30 }), HOME);
     expect(button(/^Cobrar protección a los comercios.*Riesgo de que te denuncien: 20%/)).toBeEnabled();
   });
 

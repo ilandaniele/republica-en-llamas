@@ -1,3 +1,4 @@
+import { CARD_REGISTRY } from '../events/index.js';
 import { isRecord } from '../runValidation.js';
 import { CONQUEST_PARTIES, CONQUEST_PROVINCE_IDS, CONQUEST_TRADES, OFFICE_LADDER } from './constants.js';
 import { withEconomyDefaults } from './economy.js';
@@ -7,6 +8,7 @@ import { withLifeDefaults } from './life.js';
 import { isLife, isLifeEntry } from './lifeChecks.js';
 import { isProvinceId } from './multiplayer/schema.js';
 import { withCareerDefaults } from './paths.js';
+import { renewPresidentialCard } from './presidency.js';
 import { withPoliticsDefaults } from './politics/state.js';
 import { isPolitics } from './politics/validate.js';
 import { parseConquestRecord } from './replay.js';
@@ -159,6 +161,8 @@ function hasValidTurmoil({ crisisTurns, cells, electionsFrom }: Json): boolean {
   );
 }
 
+const isKnownLaw = (cardId: unknown) => typeof cardId === 'string' && !!CARD_REGISTRY.get(cardId)?.isLaw;
+
 function isLogEntry(entry: unknown): boolean {
   return (
     isRecord(entry) &&
@@ -166,6 +170,7 @@ function isLogEntry(entry: unknown): boolean {
     typeof entry.kind === 'string' &&
     (entry.unit === undefined || isOneOf(UNIT_TYPES, entry.unit)) &&
     (entry.kind !== 'crisis' || isOneOf(CRISIS_STAGES, entry.stage)) &&
+    (entry.kind !== 'law' || isKnownLaw(entry.cardId)) &&
     (!UPRISING_ENTRIES.includes(entry.kind) || isProvinceId(entry.province)) &&
     isLifeEntry(entry)
   );
@@ -194,7 +199,7 @@ function parseGame(value: unknown): ConquestState | null {
     isEconomy(game.economy as unknown as Json) &&
     isPolitics(game.politics) &&
     isLife(game.life, game.player.path);
-  return isValid ? game : null;
+  return isValid ? renewPresidentialCard(game) : null;
 }
 
 /**

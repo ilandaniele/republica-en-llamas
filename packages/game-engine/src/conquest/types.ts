@@ -1,3 +1,4 @@
+import type { CongressActionId, SessionStatus } from '../congressSession.js';
 import type { GameOverReason, GameState, ScenarioId } from '../types.js';
 import type { AllianceTerms, ConquestPolitics, PoliticsAction, PoliticsLogEntry } from './politics/types.js';
 
@@ -210,10 +211,29 @@ export type ConquestLogEntry =
   | { turn: number; kind: 'uprising' | 'restored' | 'assassinated' | 'civil_war' | 'war_outbreak' }
   | { turn: number; kind: 'ousted'; reason: GameOverReason }
   | LifeLogEntry
+  | LawLogEntry
   | PoliticsLogEntry;
 
 /** An answer to the president's classic card: an option, or how to handle a bill in Congress. */
-export type PresidentialDecision = { choice: number } | { congress: 'vote' | 'withdraw' };
+export type PresidentialDecision = { choice: number } | LawDecision;
+
+export type LawConcession = Exclude<CongressActionId, 'decreto'>;
+
+/** Solo games may also trade one concession for votes, or veto a law of the opposition. */
+export interface LawDecision {
+  congress: 'vote' | 'withdraw';
+  concession?: LawConcession;
+  veto?: true;
+}
+
+export interface LawLogEntry {
+  turn: number;
+  kind: 'law';
+  cardId: string;
+  status: SessionStatus;
+  yes: number;
+  no: number;
+}
 
 /** The classic national government run while the player is president. */
 export interface ConquestPresidency {

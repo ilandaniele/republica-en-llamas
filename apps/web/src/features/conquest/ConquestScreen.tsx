@@ -77,6 +77,7 @@ function ConquestGame() {
           key={nationalCard.id}
           card={nationalCard}
           game={game.presidency!.game}
+          session
           onDecide={(decision) => act({ type: 'presidential_decision', decision })}
         />
       )}
