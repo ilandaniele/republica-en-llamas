@@ -1,12 +1,12 @@
-import { parseConquestSave } from '@republica/game-engine';
+import { MAX_EMBLEM_SRC_LENGTH, parseConquestSave, parseEmblem } from '@republica/game-engine';
 import { requireAccount } from '../context.js';
 import type { RouteContext } from '../context.js';
 import { isRecord, isUuid, json, readJsonBody, RequestError } from '../http.js';
 import { enforceUserRateLimit } from '../rateLimit.js';
 
 export const CONQUEST_SAVE_MAX_BYTES = 65_536;
-/** Room for the envelope around the largest save. */
-export const CONQUEST_SAVE_BODY_BYTES = CONQUEST_SAVE_MAX_BYTES + 1024;
+/** Room for the largest save, the party emblem and the envelope around them. */
+export const CONQUEST_SAVE_BODY_BYTES = CONQUEST_SAVE_MAX_BYTES + MAX_EMBLEM_SRC_LENGTH + 1024;
 
 interface SaveRow {
   save: string;
@@ -35,6 +35,19 @@ async function requireSaveOwner(ctx: RouteContext): Promise<string> {
   return user.id;
 }
 
+/** The save as stored. The emblem is decoration: a bad one, or one that does not fit, never costs the save. */
+function storedSave(value: unknown): string | null {
+  const save = parseConquestSave(value);
+  if (!save || !isRecord(value)) return null;
+  const { emblem } = value;
+  const picked = parseEmblem(emblem);
+  if (picked || emblem === null) {
+    const decorated = JSON.stringify({ ...save, emblem: picked });
+    if (decorated.length <= CONQUEST_SAVE_MAX_BYTES) return decorated;
+  }
+  return JSON.stringify(save);
+}
+
 export async function getConquestSave(ctx: RouteContext): Promise<Response> {
   const userId = await requireSaveOwner(ctx);
   const row = await ctx.env.DB.prepare(READ_SQL).bind(userId).first<SaveRow>();
@@ -46,10 +59,9 @@ export async function getConquestSave(ctx: RouteContext): Promise<Response> {
 export async function putConquestSave(ctx: RouteContext): Promise<Response> {
   const userId = await requireSaveOwner(ctx);
   const body = await readJsonBody(ctx.request, CONQUEST_SAVE_BODY_BYTES);
-  const save = isRecord(body) ? parseConquestSave(body.save) : null;
-  if (!save || !isRecord(body) || (body.baseRevision !== null && !isUuid(body.baseRevision)))
+  const saveJson = isRecord(body) ? storedSave(body.save) : null;
+  if (!saveJson || !isRecord(body) || (body.baseRevision !== null && !isUuid(body.baseRevision)))
     throw new RequestError(400, 'Malformed save');
-  const saveJson = JSON.stringify(save);
   if (saveJson.length > CONQUEST_SAVE_MAX_BYTES) throw new RequestError(413, 'Save too large');
 
   const written = await ctx.env.DB.prepare(WRITE_SQL)

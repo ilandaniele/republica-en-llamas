@@ -31,6 +31,7 @@ function isSameSave(a: ConquestSave, b: ConquestSave): boolean {
 /**
  * What to do when the game in this browser and the one in the account meet:
  * - the cloud has not changed since this browser last saw it: this browser is right, deletions included;
+ * - both are the same game at the same point: only an emblem picked since then is worth sending;
  * - one is the other played further: the one played further wins;
  * - anything else: the player chooses.
  */
@@ -42,7 +43,7 @@ export function decideSync(
   if (!cloud) return local && mark.dirty ? 'push' : 'none';
   const seen = cloud.revision === mark.revision;
   if (!local) return seen && mark.dirty ? 'delete' : 'pull';
-  if (isSameSave(local, cloud.save)) return 'in_sync';
+  if (isSameSave(local, cloud.save)) return seen && mark.dirty ? 'push' : 'in_sync';
   if (seen || recordContinues(local, cloud.save)) return 'push';
   if (recordContinues(cloud.save, local) || cloudOutranUntouchedCopy(cloud.save, local, mark)) return 'pull';
   return 'ask';

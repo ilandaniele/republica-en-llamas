@@ -56,6 +56,8 @@ describe('decideSync', () => {
     expect(decideSync(early, cloudOf(late), dirty)).toBe('pull');
     expect(decideSync(late, cloudOf(early), dirty)).toBe('push');
     expect(decideSync(late, cloudOf(late), dirty)).toBe('in_sync');
+    expect(decideSync(late, cloudOf(late, SEEN), clean)).toBe('in_sync');
+    expect(decideSync(late, cloudOf(late, SEEN), dirty)).toBe('push');
   });
 
   it('asks when the games split or are different, however far each one got', () => {

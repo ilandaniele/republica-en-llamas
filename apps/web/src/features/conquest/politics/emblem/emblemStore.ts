@@ -1,20 +1,29 @@
 import { create } from 'zustand';
-import { loadEmblem, parseEmblem, saveEmblem } from './emblem.js';
-import type { Emblem } from './emblem.js';
+import { parseEmblem } from '@republica/game-engine';
+import type { Emblem } from '@republica/game-engine';
+import { markLocalChange } from '../../cloud/syncMark.js';
+import { loadEmblem, saveEmblem } from './emblem.js';
+import type { StoredEmblem } from './emblem.js';
 
-interface EmblemStore {
-  emblem: Emblem | null;
+interface EmblemStore extends StoredEmblem {
   setEmblem: (emblem: Emblem | null) => void;
 }
 
-/** The party emblem is cosmetic and local: it never enters the game state or leaves the device. */
+/** The party emblem is cosmetic: it never enters the game state, and only the owner's cloud save carries it. */
 export const useEmblemStore = create<EmblemStore>((set) => ({
-  emblem: loadEmblem(),
+  ...loadEmblem(),
   setEmblem: (value) => {
     const emblem = parseEmblem(value);
     saveEmblem(emblem);
-    set({ emblem });
+    markLocalChange();
+    set({ emblem, mayTravel: true });
   },
 }));
+
+/** What the cloud save may carry; undefined says nothing about the emblem. */
+export function cloudEmblem(): Emblem | null | undefined {
+  const { emblem, mayTravel } = useEmblemStore.getState();
+  return mayTravel ? emblem : undefined;
+}
 
 export const clearEmblem = () => useEmblemStore.getState().setEmblem(null);
