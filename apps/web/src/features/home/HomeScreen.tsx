@@ -476,15 +476,6 @@ export default function HomeScreen() {
                   {t('debate.practice.open')}
                 </button>
 
-                <button
-                  type="button"
-                  onClick={() => navigate('/debate')}
-                  {...prefetchOnIntent('debatePractice')}
-                  className="w-full border-2 border-celeste-dark bg-navy-800 p-3 text-celeste-light"
-                >
-                  {t('debate.practice.open')}
-                </button>
-
                 {gameState && !gameState.isGameOver && (
                   <m.button
                     whileHover={{ scale: 1.02 }}
