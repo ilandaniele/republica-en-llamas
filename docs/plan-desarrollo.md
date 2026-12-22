@@ -35,7 +35,7 @@ Salen de [funcionalidad-actual.md](funcionalidad-actual.md), sección 9.
 | Textos rotos: titular de deflación, "colapsó por mandato cumplido", personajes inexistentes | ✅ PR #179 |
 | Botones "Comprar": van a Impultienda | ✅ PR #184 |
 | Pack Oposición y "Sin Publicidad": ya no se ofrecen en la web | ✅ PR #184 |
-| Conquista online: mapa 3D y bots | 🔄 |
+| Conquista online: mapa 3D y bots | ✅ PR #190 |
 | Conquista: guardado en la nube y ranking | ✅ PR #185 |
 | App de celular que no compila (falta probarla en un teléfono) | ✅ PR #182 |
 | App instalable, términos (a revisar por el dueño) y enlace a privacidad | ✅ PR #184 |
@@ -59,7 +59,7 @@ Salen de [funcionalidad-actual.md](funcionalidad-actual.md), sección 9.
 | Más variedad de edificios: chalets con techo de teja, edificios de departamentos y árboles más frondosos | ✅ PR #175 |
 | Modelos por región: estancias, ranchos del norte, cabañas patagónicas | ✅ PR #181 |
 | El mapa muestra el efecto de cada carta: resalta la provincia afectada y el malestar se ve en escalones | ✅ PR #181 |
-| Mapa más grande: Sudamérica completa | 🔄 |
+| Mapa más grande: Sudamérica completa | ✅ PR #189 |
 
 ## Fase 2: Partida tranquila, la guerra solo si se desmadra
 
@@ -67,7 +67,7 @@ Salen de [funcionalidad-actual.md](funcionalidad-actual.md), sección 9.
 |---|---|
 | La partida arranca en paz salvo que marques "Empezar en guerra" | ✅ PR #171 |
 | La guerra estalla sola en caso de crisis: 5 provincias al borde de la rebelión o la Capital al borde del golpe | ✅ PR #171 |
-| Lo mismo para partidas online, que hoy fijan la guerra al crear la sala | ⏳ |
+| Lo mismo para partidas online: guerra por crisis, con aviso de cinco turnos | ✅ PR #190 |
 | Niveles intermedios antes de la guerra: protesta, represión policial y estado de sitio | ✅ PR #180 |
 | La crisis económica también empuja a la guerra (inflación y estabilidad de la presidencia) | ✅ PR #180 |
 
@@ -91,10 +91,10 @@ Salen de [funcionalidad-actual.md](funcionalidad-actual.md), sección 9.
 |---|---|
 | Presidente y gobernador: entrenan y mueven el ejército | ✅ |
 | Militar con rango: comanda tropas de su provincia aunque sea civil, y puede sacar tanques a la calle | ✅ PR #174 |
-| Policía con rango: mueve a la policía | 🔄 (primera versión: comanda tropas de su provincia) |
+| Policía con rango: mueve a la policía | ✅ PR #187 |
 | Civil con mucho poder (renombre y partido): entrena rebeldes | ✅ PR #174 |
-| Tipos de fuerza separados (ejército, policía, gendarmería, rebeldes), cada uno con su modelo: tanque, tanqueta o patrullero | ⏳ |
-| Seleccionar tropas en el mapa y darles órdenes desde ahí | ⏳ |
+| Tipos de fuerza separados (ejército, policía, gendarmería, rebeldes), cada uno con su modelo: tanque, tanqueta o patrullero | ✅ PR #187 |
+| Seleccionar tropas en el mapa y darles órdenes desde ahí | ✅ PR #187 |
 | Usar la policía o el ejército contra una protesta, con costo de popularidad | ✅ PR #180 |
 
 ## Fase 5: Partido propio
@@ -102,8 +102,8 @@ Salen de [funcionalidad-actual.md](funcionalidad-actual.md), sección 9.
 | Ítem | Estado |
 |---|---|
 | Fundar partido con nombre y color | ✅ |
-| Foto o logo propio del partido | ⏳ (requiere subir imagen y guardarla) |
-| Manejar el partido: línea ideológica, alianzas, internas y candidatos | ⏳ |
+| Foto o logo propio del partido (queda solo en el dispositivo) | ✅ PR #188 |
+| Manejar el partido: línea ideológica, alianzas, internas y candidatos | ✅ PR #188 |
 
 ## Fase 6: Economía para todos
 
@@ -119,9 +119,9 @@ Salen de [funcionalidad-actual.md](funcionalidad-actual.md), sección 9.
 | Ítem | Estado |
 |---|---|
 | Elecciones periódicas donde competís por cargos | ✅ |
-| Votar como civil y como presidente | ⏳ |
-| Candidatos de la IA a presidente: si no competís, alguien gana igual | ⏳ |
-| Campaña, debates y encuestas | ⏳ |
+| Votar como civil y como presidente | ✅ PR #188 |
+| Candidatos de la IA a presidente: si no competís, alguien gana igual | ✅ PR #188 |
+| Campaña, debates y encuestas | ✅ PR #188 |
 
 ## Fase 8: Conflictos a gran escala
 
