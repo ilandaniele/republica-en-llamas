@@ -1,6 +1,7 @@
 import type { ConquestActionError } from '../rules.js';
 import type { ConquestAction, ConquestState } from '../types.js';
 import { adsError, applyAds, applyRally, rallyError } from './campaign.js';
+import { leaveError, leaveParty } from './leave.js';
 import { nominateError, nominateGovernor } from './nominees.js';
 import { breakAllianceError, breakPact } from './pacts.js';
 import { applyLine, callInternal, callInternalError, lineError } from './party.js';
@@ -16,6 +17,8 @@ export function politicsError(state: ConquestState, action: ConquestAction): Con
       return lineError(state, action.line);
     case 'call_internal':
       return callInternalError(state);
+    case 'leave_party':
+      return leaveError(state);
     case 'break_alliance':
       return state.politics ? breakAllianceError(state, action.party) : 'politics_off';
     case 'nominate_governor':
@@ -35,6 +38,8 @@ export function applyPoliticsAction(state: ConquestState, action: ConquestAction
       return applyLine(state, action.line);
     case 'call_internal':
       return callInternal(state);
+    case 'leave_party':
+      return leaveParty(state);
     case 'break_alliance':
       return breakPact(state, action.party, 'player');
     case 'nominate_governor':

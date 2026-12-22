@@ -405,7 +405,7 @@ Un civil sin cargo, con partido y 40 de renombre, puede **preparar un levantamie
 
 ### 4.11 Cartas de conquista
 
-Hay **63 cartas** (`packages/game-engine/src/conquest/events.ts` y archivos vecinos). No podés elegir una opción que no te alcanza para pagar. En el mapa se marca la provincia de la que habla la carta y, después de responder, qué cambió ahí.
+Todas se ven con la ilustración del modo clásico. Hay **90 cartas** (`packages/game-engine/src/conquest/events.ts` y archivos vecinos). No podés elegir una opción que no te alcanza para pagar. En el mapa se marca la provincia de la que habla la carta y, después de responder, qué cambió ahí.
 
 | Grupo | Cantidad | Cuándo salen |
 |---|---|---|
@@ -417,6 +417,7 @@ Hay **63 cartas** (`packages/game-engine/src/conquest/events.ts` y archivos veci
 | Países vecinos | 3 | Incursión en la frontera (solo en guerra); refugiados y ayuda extranjera (con el país muy mal) |
 | Política | 8 | 3 debates, 4 reacciones a tu voto y la interna |
 | Rebelión y golpe | 2 | Solo en guerra |
+| Noticias nacionales | 27 | Cartas del modo clásico contadas a quien no es presidente; cada una pasa en su provincia |
 
 Las que más cambian una partida:
 

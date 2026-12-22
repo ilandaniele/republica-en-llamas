@@ -14,6 +14,7 @@ import { ERA_CARDS } from './eraCards.js';
 import { muster } from './forces.js';
 import { convict, recordRank } from './life.js';
 import { NEIGHBOUR_CARDS } from './neighbours.js';
+import { NEWS_CARDS } from './newsCards.js';
 import { POLITICS_CARDS } from './politics/cards.js';
 import { scenarioEventBias } from './scenarios.js';
 import { stepRng, withProvince } from './support.js';
@@ -247,6 +248,7 @@ export const CONQUEST_CARDS: readonly ConquestCard[] = [
     choices: [{ funds: -15, unrest: -15 }, { renown: 3 }],
   },
   ...NEIGHBOUR_CARDS,
+  ...NEWS_CARDS,
   ...POLITICS_CARDS,
   {
     id: 'coup',

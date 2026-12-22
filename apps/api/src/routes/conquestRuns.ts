@@ -1,4 +1,5 @@
 import {
+  CONQUEST_RULES,
   canPlayScenario,
   parseConquestMoves,
   parseConquestSetupRecord,
@@ -25,6 +26,11 @@ interface StoredRun {
   id: string;
   score: number;
   moves_hash: string;
+}
+
+/** A game played under other rules would score something else here, so it is refused before replaying it. */
+function assertCurrentRules(body: unknown): void {
+  if (isRecord(body) && body.rules !== CONQUEST_RULES) throw new RequestError(422, 'Outdated rules');
 }
 
 function parseSubmission(body: unknown): Submission | null {
@@ -82,7 +88,9 @@ export async function submitConquest(ctx: RouteContext): Promise<Response> {
   const db = ctx.env.DB;
   const user = await requireAccount(ctx, 'Sign in to save runs');
   await enforceUserRateLimit(db, user.id, 'conquest-submit');
-  const submission = parseSubmission(await readJsonBody(ctx.request, CONQUEST_RUN_MAX_BYTES));
+  const body = await readJsonBody(ctx.request, CONQUEST_RUN_MAX_BYTES);
+  assertCurrentRules(body);
+  const submission = parseSubmission(body);
   if (!submission) throw new RequestError(400, 'Malformed run');
   const { ticketId, setup, moves } = submission;
   const seed = await ticketSeed(db, user.id, ticketId);

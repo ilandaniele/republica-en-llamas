@@ -7,6 +7,7 @@ import {
   conquestSetupRecord,
   createConquestGame,
   mustVote,
+  newConquestRecord,
   parseConquestMove,
   parseConquestMoves,
   parseConquestPlan,
@@ -14,7 +15,7 @@ import {
   recordConquestMove,
   replayConquest,
 } from '../index.js';
-import type { ConquestMove, ConquestOptions, ConquestRecord, ConquestState } from '../index.js';
+import type { ConquestMove, ConquestOptions, ConquestState } from '../index.js';
 
 /** What the server accepts for one submitted game. */
 const SUBMISSION_LIMIT = 24_576;
@@ -76,7 +77,7 @@ function commanderMoves(game: ConquestState): ConquestMove[] {
 
 function play(seed: number, options = OPTIONS, wanted = politicalMoves) {
   let game = createConquestGame(seed, options);
-  let record: ConquestRecord = { ticketId: null, setup: conquestSetupRecord(options), moves: [] };
+  let record = newConquestRecord(options);
   while (!game.isOver) {
     const current = game;
     const move = wanted(game).find((option) => applyConquestMove(current, option) !== current)!;
@@ -189,7 +190,7 @@ describe('politics in stored games', () => {
   it('fills in an older save and gives up its place in the ranking', () => {
     const { game, record } = played[0]!;
     const { politics: _politics, ...older } = game;
-    const save = parseConquestSave(throughJson({ game: older, record }))!;
+    const save = parseConquestSave(throughJson({ game: older, record: { ...record, rules: undefined } }))!;
     expect(save.record).toBeNull();
     expect(save.game.politics!.government!.name).toBeTruthy();
     expect(parseConquestSave(throughJson(older))!.game.politics).toEqual(save.game.politics);

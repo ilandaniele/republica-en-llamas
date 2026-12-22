@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { SIGNATURES } from '@republica/game-engine';
+import { SIGNATURES, hasSignature } from '@republica/game-engine';
 import type { ConquestState } from '@republica/game-engine';
 import { ActionButton } from '../ActionButton.js';
 import { effectChips } from '../labels.js';
@@ -7,9 +7,9 @@ import { effectChips } from '../labels.js';
 /** The action only the player's trade has, in one province, with its effects and its risk. */
 export function SignatureAction({ game, province }: { game: ConquestState; province: string }) {
   const { t } = useTranslation();
-  const { path, rank } = game.player;
+  const { path } = game.player;
   const signature = SIGNATURES[path];
-  if (!signature || !game.life || rank < 1) return null;
+  if (!signature || !game.life || !hasSignature(game)) return null;
   const { effect, risk } = signature.preview(game, province);
   const isLifting = game.life.strike?.province === province;
   const key = `conquest.signature.${path}`;

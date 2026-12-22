@@ -212,6 +212,14 @@ describe('conquest ranking', () => {
     expect(await count('conquest_runs')).toBe(0);
   });
 
+  it('refuses games played under other rules, and says so', async () => {
+    const { body } = await finishedGame();
+    const { rules: _rules, ...fromOldVersion } = body;
+    for (const old of [fromOldVersion, { ...body, rules: 1 }])
+      expect(await submit(old)).toEqual({ status: 422, body: { error: 'Outdated rules' } });
+    expect(await count('conquest_runs')).toBe(0);
+  });
+
   it('needs a live ticket of the same account', async () => {
     const { body } = await finishedGame();
     expect((await submit(body, null)).status).toBe(401);

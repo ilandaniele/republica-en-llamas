@@ -94,6 +94,15 @@ describe('trades on the Conquest screen', () => {
     expect(screen.getByText(/Turno 1: (tu vivo explotó|te cancelaron)/)).toBeInTheDocument();
   });
 
+  it('gives a worker their action from the first day, and a criminal the risk of theirs', () => {
+    open(gameWith({ path: 'worker', rank: 0, funds: 50 }), HOME);
+    fireEvent.click(button(/^Recuperar una fábrica cerrada.*desempleo/));
+    expect(current().player.funds).toBe(42);
+    cleanup();
+    open(gameWith({ path: 'criminal', rank: 2, heat: 30 }), HOME);
+    expect(button(/^Cobrar protección a los comercios.*Riesgo de que te denuncien: 20%/)).toBeEnabled();
+  });
+
   it('calls a strike from the map and lifts it from the player panel', () => {
     open(gameWith({ path: 'union', rank: 2, funds: 40 }), HOME);
     fireEvent.click(button(/^Llamar al paro/));

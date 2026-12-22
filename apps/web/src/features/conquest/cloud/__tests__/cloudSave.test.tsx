@@ -2,6 +2,7 @@ import { act, fireEvent, render, screen, waitFor, within } from '@testing-librar
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter } from 'react-router';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { CONQUEST_RULES } from '@republica/game-engine';
 import type { ConquestSave } from '@republica/game-engine';
 import { AuthContext } from '../../../../app/authContext.js';
 import { ApiError } from '../../../../lib/api.js';
@@ -271,9 +272,28 @@ describe('ranked conquest games', () => {
     expect(await screen.findByText('Tu partida ya está en el ranking.')).toBeInTheDocument();
     expect(api.apiSend).toHaveBeenCalledWith('conquest/submit', {
       ticketId: 'ticket-3',
+      rules: CONQUEST_RULES,
       setup: { home: '14', warMode: false, scenarioId: null, startAs: 'civilian' },
       moves: [{ type: 'fundraise' }],
     });
+  });
+
+  it('says a game from older rules cannot rank, and asks before replacing it', () => {
+    start(3);
+    const { game, record } = loadConquestSave()!;
+    const stored = { game, record: { ...record, rules: CONQUEST_RULES - 1 } };
+    localStorage.setItem(CONQUEST_SAVE_KEY, JSON.stringify(stored));
+    act(() => useConquestStore.setState(loadConquestSave()!));
+    mount();
+    expect(screen.getByText(/empezó con reglas anteriores/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Empezar una para el ranking' }));
+    expect(screen.getByText(/esta \(turno 1, 0 puntos\) se borra/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Cancelar' }));
+    expect(useConquestStore.getState().game).toEqual(game);
+    fireEvent.click(screen.getByRole('button', { name: 'Empezar una para el ranking' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Borrarla y empezar otra' }));
+    expect(useConquestStore.getState().game).toBeNull();
+    expect(screen.getByRole('button', { name: /Empezar/ })).toBeInTheDocument();
   });
 
   it('explains a refused game', async () => {
@@ -291,8 +311,11 @@ describe('ranked conquest games', () => {
     expect(loadConquestSave()?.record?.ticketId).toBe('ticket-3');
     mount(null);
     expect(screen.getByText(/Iniciá sesión con la cuenta/)).toBeInTheDocument();
-    act(() => useConquestStore.setState({ record: null }));
+    const { record } = useConquestStore.getState();
+    act(() => useConquestStore.setState({ record: { ...record!, ticketId: null } }));
     expect(screen.getByText(/queda fuera del ranking/)).toBeInTheDocument();
+    act(() => useConquestStore.setState({ record: null }));
+    expect(screen.getByText(/empezó con reglas anteriores/)).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Mandar al ranking' })).not.toBeInTheDocument();
   });
 });

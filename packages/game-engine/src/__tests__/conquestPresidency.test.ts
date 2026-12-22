@@ -149,8 +149,8 @@ describe('conquest grassroots deck', () => {
   });
 
   it('favours grassroots cards for low offices', () => {
-    expect(drawShare({})).toBeGreaterThan(0.45);
-    expect(drawShare({ party: 'pj', office: 'concejal' })).toBeGreaterThan(0.45);
+    expect(drawShare({})).toBeGreaterThan(0.3);
+    expect(drawShare({ party: 'pj', office: 'concejal' })).toBeGreaterThan(0.25);
     expect(drawShare({ party: 'pj', office: 'presidente' })).toBeLessThan(0.25);
   });
 });

@@ -42,6 +42,15 @@ export const CONQUEST_POLITICS_ES: Record<string, string> = {
   'conquest.pact.break': 'Romper con {{party}}',
 
   'conquest.own.title': 'Manejar el partido',
+  'conquest.own.member': 'Tu partido: {{party}}',
+  'conquest.own.leave': 'Dejar el partido',
+  'conquest.own.leaveHint':
+    'Quedás independiente y después podés afiliarte a otro o fundar uno. Tu cargo dura hasta la próxima elección: sin partido no podés renovarlo.',
+  'conquest.own.leaveAsk':
+    '¿Dejás {{party}}? Perdés {{effects}}, tu candidatura, tus alianzas y la campaña hecha.',
+  'conquest.own.dissolveAsk':
+    '¿Dejás {{party}}? Sin vos el partido se disuelve: perdés {{effects}}, todo su apoyo, tus candidatos, tu candidatura y tus alianzas.',
+  'conquest.own.leaveConfirm': 'Dejar el partido',
   'conquest.own.line': 'Línea política',
   'conquest.own.lineNow': 'Línea actual: {{line}}',
   'conquest.own.newLine': 'Nueva línea',
@@ -97,6 +106,7 @@ export const CONQUEST_POLITICS_ES: Record<string, string> = {
   'conquest.error.needs_own_party': 'Solo en un partido fundado por vos.',
   'conquest.error.not_leader': 'Perdiste la conducción del partido.',
   'conquest.error.already_leader': 'Ya conducís el partido.',
+  'conquest.error.party_in_government': 'Quien preside el país no puede dejar su partido.',
   'conquest.error.bad_line': 'Esa ya es la línea del partido.',
   'conquest.error.line_cooldown': 'Acabás de cambiar de línea. Dejá pasar unos turnos.',
   'conquest.error.no_pact': 'No tenés alianza con ese partido.',
@@ -152,6 +162,7 @@ export const CONQUEST_POLITICS_ES: Record<string, string> = {
   'conquest.log.debateLost': 'Turno {{turn}}: perdiste el debate.',
   'conquest.log.internalWon': 'Turno {{turn}}: ganaste la interna contra {{rival}}.',
   'conquest.log.internalLost': 'Turno {{turn}}: {{rival}} te ganó la interna y conduce el partido.',
+  'conquest.log.left_party': 'Turno {{turn}}: dejaste {{party}}.',
   'conquest.log.line': 'Turno {{turn}}: tu partido tomó una línea {{line}}.',
   'conquest.log.governorWon': 'Turno {{turn}}: {{name}} gobierna {{province}} para tu partido.',
   'conquest.log.governorLost': 'Turno {{turn}}: {{name}} perdió la gobernación de {{province}}.',
@@ -206,6 +217,15 @@ export const CONQUEST_POLITICS_EN: Record<string, string> = {
   'conquest.pact.break': 'Break with {{party}}',
 
   'conquest.own.title': 'Run the party',
+  'conquest.own.member': 'Your party: {{party}}',
+  'conquest.own.leave': 'Leave the party',
+  'conquest.own.leaveHint':
+    'You become an independent and can then join another party or found one. Your office lasts until the next election: without a party you cannot renew it.',
+  'conquest.own.leaveAsk':
+    'Leave {{party}}? You lose {{effects}}, your candidacy, your alliances and the campaign so far.',
+  'conquest.own.dissolveAsk':
+    'Leave {{party}}? Without you the party dissolves: you lose {{effects}}, all its support, your nominees, your candidacy and your alliances.',
+  'conquest.own.leaveConfirm': 'Leave the party',
   'conquest.own.line': 'Political line',
   'conquest.own.lineNow': 'Current line: {{line}}',
   'conquest.own.newLine': 'New line',
@@ -262,6 +282,7 @@ export const CONQUEST_POLITICS_EN: Record<string, string> = {
   'conquest.error.needs_own_party': 'Only in a party you founded.',
   'conquest.error.not_leader': 'You lost the party leadership.',
   'conquest.error.already_leader': 'You already lead the party.',
+  'conquest.error.party_in_government': 'Whoever governs the country cannot leave their party.',
   'conquest.error.bad_line': "That is already the party's line.",
   'conquest.error.line_cooldown': 'You just changed the line. Let a few turns go by.',
   'conquest.error.no_pact': 'You have no alliance with that party.',
@@ -318,6 +339,7 @@ export const CONQUEST_POLITICS_EN: Record<string, string> = {
   'conquest.log.internalWon': 'Turn {{turn}}: you beat {{rival}} in the internal election.',
   'conquest.log.internalLost':
     'Turn {{turn}}: {{rival}} beat you in the internal election and leads the party.',
+  'conquest.log.left_party': 'Turn {{turn}}: you left {{party}}.',
   'conquest.log.line': 'Turn {{turn}}: your party took a {{line}} line.',
   'conquest.log.governorWon': 'Turn {{turn}}: {{name}} governs {{province}} for your party.',
   'conquest.log.governorLost': 'Turn {{turn}}: {{name}} lost the governorship of {{province}}.',

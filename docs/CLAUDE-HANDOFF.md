@@ -2,6 +2,13 @@
 
 Leer primero `CLAUDE.md`, después este archivo y `security_best_practices_report.md`.
 
+## 2026-12-22 — Conquista: noticias nacionales con las cartas clásicas
+
+- `conquest/newsCards.ts`: 27 cartas clásicas (`news_<id clásico>`) salen a quien no es presidente, con dos respuestas propias y en la provincia de la noticia. Las que nombran cosas recientes no salen en épocas anteriores a 2015. También en línea.
+- Título y texto se copian de la carta clásica en `i18n/conquestNewsCards.ts`; la imagen, con `selectScene`.
+- Suben `CONQUEST_RULES` a 3: las partidas empezadas antes siguen, pero no entran al ranking.
+- Medido en 300 partidas: un fundador gana 29 % de sus candidaturas presidenciales (26 % sin noticias).
+
 ## 2026-12-22 — Conquista: cartas ilustradas desde el primer turno
 
 - Toda carta de evento de Conquista (civil o presidente, solitario u online) se ve como las clásicas: categoría, ilustración y respuestas de color. `features/conquest/cardScenes.ts` elige la escena; `cardScenes.test.ts` falla si se agrega una carta sin escena.

@@ -37,9 +37,10 @@ const WORK: ConquestAction = { type: 'work' };
 
 /** Trades with an action of their own: they learn the job, then live off it. A strike is held for a turn. */
 function signatureActions(state: ConquestState): ConquestAction[] {
-  const { path, home, rank } = state.player;
+  const { path, home, rank, heat } = state.player;
   const signature: ConquestAction = { type: 'signature', province: home };
-  if (path === 'athlete') return [signature, WORK];
+  if (path === 'athlete' || path === 'worker') return [signature, WORK];
+  if (path === 'criminal') return heat < LIE_LOW_HEAT ? [signature, WORK] : [];
   if (path === 'union' && state.life?.strike) return strikeTurns(state) ? [signature] : [];
   return [...(rank < PRACTICE_RANK[path === 'union' ? 'union' : 'other'] ? [WORK] : []), signature, WORK];
 }
@@ -57,13 +58,9 @@ function officerActions(state: ConquestState): ConquestAction[] {
 
 /** The action each trade would take now, best first; the career takes over when none applies. */
 function tradeActions(state: ConquestState): ConquestAction[] {
-  const { path, home, heat, funds, rank, party } = state.player;
+  const { path, home, funds, rank, party } = state.player;
   if (SIGNATURES[path]) return signatureActions(state);
   switch (path) {
-    case 'worker':
-      return [WORK];
-    case 'criminal':
-      return heat < LIE_LOW_HEAT ? [WORK] : [];
     case 'business': {
       const inject = funds + capitalMove(state.player, 'inject').funds >= WORKING_CAPITAL;
       return [

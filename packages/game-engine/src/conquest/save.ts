@@ -1,3 +1,4 @@
+import { CARD_REGISTRY } from '../events/index.js';
 import { isRecord } from '../runValidation.js';
 import { CONQUEST_PARTIES, CONQUEST_PROVINCE_IDS, CONQUEST_TRADES, OFFICE_LADDER } from './constants.js';
 import { withEconomyDefaults } from './economy.js';
@@ -7,6 +8,7 @@ import { withLifeDefaults } from './life.js';
 import { isLife, isLifeEntry } from './lifeChecks.js';
 import { isProvinceId } from './multiplayer/schema.js';
 import { withCareerDefaults } from './paths.js';
+import { renewPresidentialCard } from './presidency.js';
 import { withPoliticsDefaults } from './politics/state.js';
 import { isPolitics } from './politics/validate.js';
 import { parseConquestRecord } from './replay.js';
@@ -159,6 +161,8 @@ function hasValidTurmoil({ crisisTurns, cells, electionsFrom }: Json): boolean {
   );
 }
 
+const isKnownLaw = (cardId: unknown) => typeof cardId === 'string' && !!CARD_REGISTRY.get(cardId)?.isLaw;
+
 function isLogEntry(entry: unknown): boolean {
   return (
     isRecord(entry) &&
@@ -166,6 +170,7 @@ function isLogEntry(entry: unknown): boolean {
     typeof entry.kind === 'string' &&
     (entry.unit === undefined || isOneOf(UNIT_TYPES, entry.unit)) &&
     (entry.kind !== 'crisis' || isOneOf(CRISIS_STAGES, entry.stage)) &&
+    (entry.kind !== 'law' || isKnownLaw(entry.cardId)) &&
     (!UPRISING_ENTRIES.includes(entry.kind) || isProvinceId(entry.province)) &&
     isLifeEntry(entry)
   );
@@ -194,16 +199,12 @@ function parseGame(value: unknown): ConquestState | null {
     isEconomy(game.economy as unknown as Json) &&
     isPolitics(game.politics) &&
     isLife(game.life, game.player.path);
-  return isValid ? game : null;
+  return isValid ? renewPresidentialCard(game) : null;
 }
 
-/** Games from before troops had types, politics or a life story cannot be replayed move by move. */
-const followsCurrentRules = ({ provinces, politics, life }: ConquestState) =>
-  !!politics && !!life && Object.values(provinces).every(({ units }) => units);
-
 /**
- * Reads an untrusted solo save, the bare state older versions stored included. A broken record
- * only costs the game its place in the ranking; a broken game is refused.
+ * Reads an untrusted solo save, the bare state older versions stored included. A broken record, or one
+ * from older rules, only costs the game its place in the ranking; a broken game is refused.
  */
 export function parseConquestSave(value: unknown): ConquestSave | null {
   if (!isRecord(value)) return null;
@@ -211,6 +212,5 @@ export function parseConquestSave(value: unknown): ConquestSave | null {
   const saved = isBareState ? value : value.game;
   const game = parseGame(saved);
   if (!game) return null;
-  const canRank = !isBareState && followsCurrentRules(saved as ConquestState);
-  return { game, record: canRank ? parseConquestRecord(value.record) : null };
+  return { game, record: isBareState ? null : parseConquestRecord(value.record) };
 }

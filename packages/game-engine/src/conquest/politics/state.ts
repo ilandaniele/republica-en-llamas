@@ -1,6 +1,7 @@
 import { clamp, createRng } from '../../utils.js';
 import { AI_PARTIES } from '../constants.js';
 import type { AiPartyId } from '../constants.js';
+import { countryStress } from '../economy.js';
 import { holdsPresidency } from '../presidency.js';
 import { CONQUEST_SCENARIOS } from '../scenarios.js';
 import { nationalShare } from '../support.js';
@@ -49,6 +50,7 @@ function startingPolitics(state: ConquestState): ConquestPolitics {
     candidates,
     vote: null,
     wear: {},
+    inherited: countryStress(state),
     momentum: 0,
     followUp: null,
     line: 'moderate',

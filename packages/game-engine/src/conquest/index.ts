@@ -19,12 +19,14 @@ export {
   ECONOMIC_MEASURE_IDS,
   LIFT_CONTROLS,
   CONTROLS_UPKEEP,
+  MAX_SPENDING_DEFICIT,
   MEASURE_BILL_TURNS,
   measureCooldown,
 } from './measures.js';
 export type { EconomicMeasureInfo } from './measures.js';
 export { CAPITAL_RANK, capitalMove } from './capital.js';
 export { SIEGE_DECLARED, SIEGE_UPKEEP } from './siege.js';
+export { LAW_CONCESSIONS, lawSession } from './lawSession.js';
 export * from './politics/index.js';
 export { NEGOTIATION, REPRESSION, backfireChance, crowdUnits, policesProvince } from './protests.js';
 export type { CrowdUnit } from './protests.js';
@@ -89,10 +91,17 @@ export { TRADES, TRADE_GROUPS } from './trades.js';
 export type { TradeGroup } from './trades.js';
 export { TRADE_COOLDOWN, lifeHistory, startingRank, tradeChangeCost, withLifeDefaults } from './life.js';
 export type { LifeChapter } from './life.js';
-export { MAX_CLASSROOMS_PER_PROVINCE, SIGNATURES, strikeRisk, strikeTurns } from './signatures.js';
+export {
+  MAX_CLASSROOMS_PER_PROVINCE,
+  SIGNATURES,
+  hasSignature,
+  strikeRisk,
+  strikeTurns,
+} from './signatures.js';
 export type { SignaturePreview, TradeError } from './signatures.js';
 export { TRADE_CARDS } from './tradeCards.js';
 export { ERA_CARDS } from './eraCards.js';
+export { NEWS_CARDS, NEWS_CARD_PREFIX } from './newsCards.js';
 export {
   CAREER_DEFAULTS,
   botchChance,
@@ -132,7 +141,9 @@ export { CONQUEST_ADJACENCY } from './adjacency.js';
 export { MAX_CONQUEST_MOVES, applyConquestMove, parseConquestMove } from './moves.js';
 export type { ConquestMove } from './moves.js';
 export {
+  CONQUEST_RULES,
   conquestSetupRecord,
+  newConquestRecord,
   parseConquestMoves,
   parseConquestSetupRecord,
   recordConquestMove,

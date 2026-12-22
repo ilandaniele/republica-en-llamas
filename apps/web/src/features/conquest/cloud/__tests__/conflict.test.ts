@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   applyConquestMove,
-  conquestSetupRecord,
+  newConquestRecord,
   createConquestGame,
   recordConquestMove,
 } from '@republica/game-engine';
@@ -18,7 +18,7 @@ const SEEN = 'seen';
 function played(moves: ConquestMove[], seed = 1): ConquestSave {
   let save: ConquestSave = {
     game: createConquestGame(seed, OPTIONS),
-    record: { ticketId: null, setup: conquestSetupRecord(OPTIONS), moves: [] },
+    record: newConquestRecord(OPTIONS),
   };
   for (const move of moves)
     save = { game: applyConquestMove(save.game, move), record: recordConquestMove(save.record, move) };
