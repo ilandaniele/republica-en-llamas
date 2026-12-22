@@ -1,0 +1,287 @@
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { MemoryRouter } from 'react-router';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import type { ConquestSave } from '@republica/game-engine';
+import { AuthContext } from '../../../../app/authContext.js';
+import { ApiError } from '../../../../lib/api.js';
+import { initI18n } from '../../../../lib/i18n.js';
+import ConquestScreen from '../../ConquestScreen.js';
+import { CONQUEST_SAVE_KEY, loadConquestSave, useConquestStore } from '../../conquestStore.js';
+import { SYNC_MARK_KEY } from '../syncMark.js';
+
+vi.mock('@gsap/react', () => ({ useGSAP: vi.fn() }));
+vi.mock('../../../../lib/analytics.js', () => ({ trackGameStarted: vi.fn() }));
+vi.mock('../../../../hooks/useEntitlements.js', () => ({
+  useEntitlements: () => ({ hasEntitlement: () => false }),
+}));
+
+const api = vi.hoisted(() => ({ apiGet: vi.fn(), apiSend: vi.fn(), apiDelete: vi.fn() }));
+vi.mock('../../../../lib/api.js', async (original) => ({ ...(await original<object>()), ...api }));
+
+/** The Worker's save endpoint: one slot, written only over the revision it holds. */
+const server = {
+  slot: null as { save: ConquestSave; revision: string; updatedAt: string } | null,
+  writes: 0,
+};
+
+function assertRevision(revision: string | null) {
+  if ((server.slot?.revision ?? null) !== revision) throw new ApiError(409, 'Save conflict');
+}
+
+function store(save: ConquestSave) {
+  server.writes += 1;
+  const revision = `r${server.writes}`;
+  server.slot = {
+    save: JSON.parse(JSON.stringify(save)) as ConquestSave,
+    revision,
+    updatedAt: '2026-12-22T10:00:00Z',
+  };
+  return { revision };
+}
+
+const USER = { id: 'ana', email: 'ana@example.test', name: 'Ana' };
+
+function mount(user: typeof USER | null = USER) {
+  return render(
+    <QueryClientProvider client={new QueryClient()}>
+      <AuthContext.Provider value={{ user, loading: false }}>
+        <MemoryRouter>
+          <ConquestScreen />
+        </MemoryRouter>
+      </AuthContext.Provider>
+    </QueryClientProvider>,
+  );
+}
+
+const play = (step: (store: ReturnType<typeof useConquestStore.getState>) => void) =>
+  act(() => step(useConquestStore.getState()));
+const start = (seed: number) =>
+  play((s) => s.start({ playerName: 'Ana', home: '14' }, { id: `ticket-${seed}`, seed }));
+const answerAndEndTurn = () =>
+  play((s) => {
+    s.act({ type: 'resolve_event', choice: 1 });
+    s.act({ type: 'resolve_event', choice: 0 });
+    s.endTurn();
+  });
+const turn = () => useConquestStore.getState().game?.turn;
+const synced = () => waitFor(() => expect(screen.getByText(/Guardada en tu cuenta/)).toBeInTheDocument());
+
+/** Leaves this browser's storage aside and continues in another one. */
+function switchDevice(storage: Record<string, string> = {}): Record<string, string> {
+  const left = Object.fromEntries(
+    [CONQUEST_SAVE_KEY, SYNC_MARK_KEY].flatMap((key) => {
+      const value = localStorage.getItem(key);
+      return value === null ? [] : [[key, value]];
+    }),
+  );
+  localStorage.removeItem(CONQUEST_SAVE_KEY);
+  localStorage.removeItem(SYNC_MARK_KEY);
+  for (const [key, value] of Object.entries(storage)) localStorage.setItem(key, value);
+  act(() =>
+    useConquestStore.setState({ ...(loadConquestSave() ?? { game: null, record: null }), selected: null }),
+  );
+  return left;
+}
+
+beforeEach(async () => {
+  localStorage.clear();
+  localStorage.setItem('language', 'es');
+  document.documentElement.classList.add('reduce-motion');
+  await initI18n();
+  useConquestStore.setState({ game: null, record: null, selected: null });
+  server.slot = null;
+  server.writes = 0;
+  vi.clearAllMocks();
+  api.apiGet.mockImplementation(async () => ({ cloud: server.slot }));
+  api.apiSend.mockImplementation(
+    async (path: string, body: { save: ConquestSave; baseRevision: string | null }) => {
+      if (path !== 'conquest/save') throw new ApiError(500, 'unexpected');
+      assertRevision(body.baseRevision);
+      return store(body.save);
+    },
+  );
+  api.apiDelete.mockImplementation(async (path: string) => {
+    assertRevision(new URLSearchParams(path.split('?')[1]).get('revision'));
+    server.slot = null;
+  });
+});
+
+describe('conquest cloud save', () => {
+  it('writes once per turn, not on every action', async () => {
+    mount();
+    start(3);
+    await synced();
+    const before = server.writes;
+    play((s) => s.act({ type: 'fundraise' }));
+    play((s) => s.act({ type: 'fundraise' }));
+    expect(server.writes).toBe(before);
+    play((s) => s.endTurn());
+    await waitFor(() => expect(server.writes).toBe(before + 1));
+    expect(server.slot?.save.game.turn).toBe(2);
+  });
+
+  it('never talks to the server for guests and keeps saving locally', async () => {
+    mount(null);
+    start(3);
+    play((s) => s.endTurn());
+    expect(screen.getByText('Guardada en este navegador')).toBeInTheDocument();
+    expect(loadConquestSave()?.game.turn).toBe(2);
+    expect(api.apiGet).not.toHaveBeenCalled();
+    expect(api.apiSend).not.toHaveBeenCalled();
+  });
+
+  it('continues on another device and back on the first one', async () => {
+    const first = mount();
+    start(3);
+    play((s) => s.endTurn());
+    await waitFor(() => expect(server.slot?.save.game.turn).toBe(2));
+    await synced();
+    first.unmount();
+
+    const firstDevice = switchDevice();
+    const second = mount();
+    await waitFor(() => expect(turn()).toBe(2));
+    answerAndEndTurn();
+    await waitFor(() => expect(server.slot?.save.game.turn).toBe(3));
+    await synced();
+    second.unmount();
+
+    switchDevice(firstDevice);
+    expect(turn()).toBe(2);
+    mount();
+    await waitFor(() => expect(turn()).toBe(3));
+    expect(screen.queryByRole('dialog', { name: '¿Con qué partida seguís?' })).not.toBeInTheDocument();
+  });
+
+  it.each([
+    ['La de este dispositivo', 'ticket-3'],
+    ['La de tu cuenta', 'ticket-9'],
+  ])('asks before dropping either of two different games: %s', async (choice, kept) => {
+    const other = mount();
+    start(9);
+    play((s) => s.endTurn());
+    await waitFor(() => expect(server.slot?.save.game.turn).toBe(2));
+    other.unmount();
+    switchDevice();
+    start(3);
+    mount();
+
+    const dialog = await screen.findByRole('dialog', { name: '¿Con qué partida seguís?' });
+    expect(server.slot?.save.record?.ticketId).toBe('ticket-9');
+    expect(loadConquestSave()?.record?.ticketId).toBe('ticket-3');
+    fireEvent.click(within(dialog).getByRole('button', { name: new RegExp(choice) }));
+    await waitFor(() => expect(server.slot?.save.record?.ticketId).toBe(kept));
+    expect(useConquestStore.getState().record?.ticketId).toBe(kept);
+    expect(screen.queryByRole('dialog', { name: '¿Con qué partida seguís?' })).not.toBeInTheDocument();
+  });
+
+  it('asks when another device wrote while this one was playing', async () => {
+    mount();
+    start(3);
+    await synced();
+    const elsewhere = loadConquestSave()!;
+    play((s) => s.endTurn());
+    await waitFor(() => expect(server.slot?.save.game.turn).toBe(2));
+    await synced();
+    store({ ...elsewhere, record: { ...elsewhere.record!, ticketId: 'ticket-elsewhere' } });
+    answerAndEndTurn();
+    expect(await screen.findByRole('dialog', { name: '¿Con qué partida seguís?' })).toBeInTheDocument();
+    expect(server.slot?.save.record?.ticketId).toBe('ticket-elsewhere');
+    expect(loadConquestSave()?.game.turn).toBe(3);
+  });
+
+  it('keeps playing without connection and catches up on the next turn', async () => {
+    mount();
+    start(3);
+    await synced();
+    api.apiSend.mockRejectedValueOnce(new TypeError('Failed to fetch'));
+    play((s) => s.endTurn());
+    await waitFor(() => expect(screen.getByText(/Sin guardar en tu cuenta/)).toBeInTheDocument());
+    expect(loadConquestSave()?.game.turn).toBe(2);
+    answerAndEndTurn();
+    await waitFor(() => expect(server.slot?.save.game.turn).toBe(3));
+  });
+
+  it('deletes the cloud save when the game is abandoned', async () => {
+    mount();
+    start(3);
+    play((s) => s.endTurn());
+    await waitFor(() => expect(server.slot?.save.game.turn).toBe(2));
+    play((s) => s.abandon());
+    await waitFor(() => expect(server.slot).toBeNull());
+  });
+
+  it('leaves a cloud save it cannot read untouched', async () => {
+    const unreadable = { save: { version: 2 } as unknown as ConquestSave, revision: 'future', updatedAt: '' };
+    server.slot = unreadable;
+    mount();
+    start(3);
+    play((s) => s.endTurn());
+    await waitFor(() => expect(screen.getByText(/Sin guardar en tu cuenta/)).toBeInTheDocument());
+    expect(server.slot).toBe(unreadable);
+  });
+});
+
+describe('ranked conquest games', () => {
+  const TICKET = { ticketId: 'b1f8e0d2-0000-4000-8000-000000000000', seed: 77 };
+
+  it('starts with the seed the server issued', async () => {
+    api.apiSend.mockImplementation(async (path: string) =>
+      path === 'conquest/start' ? TICKET : { revision: 'r' },
+    );
+    mount();
+    fireEvent.click(screen.getByRole('button', { name: 'Empezar la carrera' }));
+    await waitFor(() => expect(useConquestStore.getState().game?.seed).toBe(77));
+    expect(useConquestStore.getState().record).toMatchObject({ ticketId: TICKET.ticketId, moves: [] });
+  });
+
+  it('starts unranked when the server gives no ticket', async () => {
+    mount();
+    fireEvent.click(screen.getByRole('button', { name: 'Empezar la carrera' }));
+    await waitFor(() => expect(turn()).toBe(1));
+    expect(useConquestStore.getState().record?.ticketId).toBeNull();
+    expect(screen.getByText(/Fuera del ranking/)).toBeInTheDocument();
+  });
+
+  function finish(user: typeof USER | null = USER) {
+    start(3);
+    play((s) => s.act({ type: 'fundraise' }));
+    act(() => useConquestStore.setState((s) => ({ game: { ...s.game!, isOver: true } })));
+    return mount(user);
+  }
+
+  it('submits the setup and the moves, never a score', async () => {
+    api.apiSend.mockImplementation(async (path: string) =>
+      path === 'conquest/submit' ? { id: 'run', score: 12 } : { revision: 'r' },
+    );
+    finish();
+    fireEvent.click(screen.getByRole('button', { name: 'Mandar al ranking' }));
+    expect(await screen.findByText('Tu partida ya está en el ranking.')).toBeInTheDocument();
+    expect(api.apiSend).toHaveBeenCalledWith('conquest/submit', {
+      ticketId: 'ticket-3',
+      setup: { home: '14', warMode: false, scenarioId: null, startAs: 'civilian' },
+      moves: [{ type: 'fundraise' }],
+    });
+  });
+
+  it('explains a refused game', async () => {
+    api.apiSend.mockImplementation(async (path: string) => {
+      if (path === 'conquest/submit') throw new ApiError(422, 'Invalid run');
+      return { revision: 'r' };
+    });
+    finish();
+    fireEvent.click(screen.getByRole('button', { name: 'Mandar al ranking' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('El servidor no pudo validar esta partida.');
+  });
+
+  it('asks a signed-out player to sign in and tells unranked games why', () => {
+    finish(null).unmount();
+    expect(loadConquestSave()?.record?.ticketId).toBe('ticket-3');
+    mount(null);
+    expect(screen.getByText(/Iniciá sesión con la cuenta/)).toBeInTheDocument();
+    act(() => useConquestStore.setState({ record: null }));
+    expect(screen.getByText(/queda fuera del ranking/)).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Mandar al ranking' })).not.toBeInTheDocument();
+  });
+});

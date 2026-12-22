@@ -53,7 +53,7 @@ describe('Conquest mode screen', () => {
     expect(screen.getByRole('heading', { name: 'Turno 1 de 40' })).toBeInTheDocument();
     expect(container.querySelectorAll('[data-province]')).toHaveLength(24);
     expect(screen.getByRole('heading', { name: 'Mendoza' })).toBeInTheDocument();
-    expect(loadConquestSave()?.player).toMatchObject({ name: 'Rocío', home: '50' });
+    expect(loadConquestSave()?.game.player).toMatchObject({ name: 'Rocío', home: '50' });
   });
 
   it('shows paid scenarios locked without the entitlement', () => {
@@ -76,7 +76,7 @@ describe('Conquest mode screen', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Empezar la carrera' }));
 
     expect(screen.getByText('1991 · La Convertibilidad')).toBeInTheDocument();
-    expect(loadConquestSave()).toMatchObject({
+    expect(loadConquestSave()?.game).toMatchObject({
       scenarioId: 'convertibilidad',
       player: { name: 'Carlos Menem', office: 'presidente', party: 'pj', home: '02' },
     });
@@ -156,7 +156,7 @@ describe('Conquest mode screen', () => {
   it('restores the saved game after a reload', () => {
     const saved = createConquestGame(8, { playerName: 'Ana', home: '06' });
     localStorage.setItem(CONQUEST_SAVE_KEY, JSON.stringify({ ...saved, turn: 9 }));
-    expect(loadConquestSave()?.turn).toBe(9);
+    expect(loadConquestSave()?.game.turn).toBe(9);
     localStorage.setItem(CONQUEST_SAVE_KEY, '{"version":2}');
     expect(loadConquestSave()).toBeNull();
   });
@@ -228,6 +228,6 @@ describe('Conquest mode screen', () => {
     }).player;
     const saved = { ...createConquestGame(8, { playerName: 'Ana', home: '06' }), player };
     localStorage.setItem(CONQUEST_SAVE_KEY, JSON.stringify(saved));
-    expect(loadConquestSave()?.player).toMatchObject({ path: 'none', rank: 0, heat: 0 });
+    expect(loadConquestSave()?.game.player).toMatchObject({ path: 'none', rank: 0, heat: 0 });
   });
 });

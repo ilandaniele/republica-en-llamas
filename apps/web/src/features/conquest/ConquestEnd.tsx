@@ -3,6 +3,8 @@ import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 import type { ConquestState } from '@republica/game-engine';
 import { Modal } from '../../components/Modal.js';
+import { RankSubmit } from './cloud/RankSubmit.js';
+import { useRankableRecord } from './cloud/useRankableRecord.js';
 import { useConquestStore } from './conquestStore.js';
 import { officeName } from './labels.js';
 
@@ -12,6 +14,8 @@ export function ConquestEnd({ game }: { game: ConquestState }) {
   const navigate = useNavigate();
   const abandon = useConquestStore((s) => s.abandon);
   const restartRef = useRef<HTMLButtonElement>(null);
+  const submitRef = useRef<HTMLButtonElement>(null);
+  const canRank = useRankableRecord() !== null;
   const status =
     game.player.status === 'dead' || game.player.status === 'eliminated' ? game.player.status : 'finished';
   const lastOffice = [...game.log].reverse().find((entry) => entry.kind === 'election' && entry.won);
@@ -20,7 +24,7 @@ export function ConquestEnd({ game }: { game: ConquestState }) {
       <Modal
         className="conquest-dialog conquest-end"
         aria-labelledby="conquest-end-title"
-        initialFocusRef={restartRef}
+        initialFocusRef={canRank ? submitRef : restartRef}
       >
         <h2 id="conquest-end-title" className="conquest-dialog-title" data-status={status}>
           {t(`conquest.end.${status}`)}
@@ -31,6 +35,7 @@ export function ConquestEnd({ game }: { game: ConquestState }) {
             office: officeName(t, lastOffice?.kind === 'election' ? lastOffice.office : game.player.office),
           })}
         </p>
+        <RankSubmit submitRef={submitRef} />
         <div className="conquest-dialog-actions">
           <button type="button" className="conquest-button" onClick={() => navigate('/')}>
             {t('conquest.back')}
@@ -39,7 +44,7 @@ export function ConquestEnd({ game }: { game: ConquestState }) {
             ref={restartRef}
             type="button"
             className="conquest-button"
-            data-tone="primary"
+            data-tone={canRank ? undefined : 'primary'}
             onClick={abandon}
           >
             {t('conquest.end.restart')}

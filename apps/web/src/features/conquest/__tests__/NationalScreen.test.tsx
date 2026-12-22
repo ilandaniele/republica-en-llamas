@@ -113,6 +113,6 @@ describe('Conquest neighbours and saves', () => {
   it('gives a save from before the economy one to live in', () => {
     const { economy: _economy, ...saved } = game();
     localStorage.setItem(CONQUEST_SAVE_KEY, JSON.stringify(saved));
-    expect(loadConquestSave()?.economy).toMatchObject({ inflation: 12, controls: false, bills: [] });
+    expect(loadConquestSave()?.game.economy).toMatchObject({ inflation: 12, controls: false, bills: [] });
   });
 });
