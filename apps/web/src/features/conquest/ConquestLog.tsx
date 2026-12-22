@@ -3,6 +3,7 @@ import type { ConquestLogEntry, ConquestState } from '@republica/game-engine';
 import { cardPlaces, officeName, provinceName } from './labels.js';
 import type { Translate } from './labels.js';
 import { isPoliticsEntry, politicsLogText } from './politics/politicsLog.js';
+import { isLifeEntry, lifeLogText } from './trades/lifeLog.js';
 
 const VISIBLE_ENTRIES = 6;
 
@@ -75,7 +76,7 @@ export function ConquestLog({ game }: { game: ConquestState }) {
         <ol aria-live="polite">
           {entries.map((entry, index) => (
             <li key={game.log.length - index} data-kind={entry.kind}>
-              {describe(t, entry, game)}
+              {isLifeEntry(entry) ? lifeLogText(t, entry) : describe(t, entry, game)}
             </li>
           ))}
         </ol>

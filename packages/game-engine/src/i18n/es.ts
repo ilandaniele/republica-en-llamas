@@ -14,6 +14,7 @@ import { CONQUEST_FORCES_ES } from './conquestForces.js';
 import { CONQUEST_NATION_ES } from './conquestNation.js';
 import { CONQUEST_ONLINE_ES } from './conquestOnline.js';
 import { CONQUEST_POLITICS_ES } from './conquestPolitics.js';
+import { CONQUEST_TRADES_ES } from './conquestTrades.js';
 
 export const es: Record<string, string> = {
   ...CAREER_ES,
@@ -24,6 +25,7 @@ export const es: Record<string, string> = {
   ...CONQUEST_FORCES_ES,
   ...CONQUEST_ONLINE_ES,
   ...CONQUEST_POLITICS_ES,
+  ...CONQUEST_TRADES_ES,
   ...RUN_SAVE_ES,
   ...SHELL_ES,
   ...ACCOUNT_ES,

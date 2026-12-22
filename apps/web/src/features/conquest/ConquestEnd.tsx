@@ -7,6 +7,7 @@ import { RankSubmit } from './cloud/RankSubmit.js';
 import { useRankableRecord } from './cloud/useRankableRecord.js';
 import { useConquestStore } from './conquestStore.js';
 import { officeName } from './labels.js';
+import { Biography } from './trades/LifeStory.js';
 
 /** Closing screen for the end of the term, an assassination or a fallen resistance. */
 export function ConquestEnd({ game }: { game: ConquestState }) {
@@ -35,6 +36,7 @@ export function ConquestEnd({ game }: { game: ConquestState }) {
             office: officeName(t, lastOffice?.kind === 'election' ? lastOffice.office : game.player.office),
           })}
         </p>
+        <Biography game={game} />
         <RankSubmit submitRef={submitRef} />
         <div className="conquest-dialog-actions">
           <button type="button" className="conquest-button" onClick={() => navigate('/')}>

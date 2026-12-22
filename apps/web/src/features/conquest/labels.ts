@@ -55,14 +55,19 @@ export function eventChoiceLabel(t: Translate, game: ConquestState, choice: 0 | 
 
 export const signed = (value: number) => (value > 0 ? `+${value}` : `${value}`);
 
-function chips(t: Translate, prefix: string, effect: ConquestEventChoice | NationalEffect): string[] {
+function chips(t: Translate, prefix: string, effect: Omit<ConquestEventChoice, 'nation'>): string[] {
   return (Object.entries(effect) as [string, number][])
     .filter(([, value]) => value)
     .map(([key, value]) => t(`${prefix}.${key}`, { value: signed(value) }));
 }
 
-export const effectChips = (t: Translate, choice: ConquestEventChoice) => chips(t, 'conquest.effect', choice);
-
 /** Effects on the whole country rather than on the player. */
 export const nationChips = (t: Translate, effect: NationalEffect) =>
   chips(t, 'conquest.nation.effect', effect);
+
+export function effectChips(t: Translate, { nation, ...own }: ConquestEventChoice): string[] {
+  const local = chips(t, 'conquest.effect', own);
+  return nation
+    ? [...local, t('conquest.effect.nation', { effects: nationChips(t, nation).join(', ') })]
+    : local;
+}

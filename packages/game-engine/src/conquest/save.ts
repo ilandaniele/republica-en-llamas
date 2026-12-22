@@ -3,6 +3,8 @@ import { CONQUEST_PARTIES, CONQUEST_PROVINCE_IDS, CONQUEST_TRADES, OFFICE_LADDER
 import { withEconomyDefaults } from './economy.js';
 import { CONQUEST_CARDS } from './events.js';
 import { UNIT_TYPES, withForceDefaults } from './forces.js';
+import { withLifeDefaults } from './life.js';
+import { isLife, isLifeEntry } from './lifeChecks.js';
 import { isProvinceId } from './multiplayer/schema.js';
 import { withCareerDefaults } from './paths.js';
 import { withPoliticsDefaults } from './politics/state.js';
@@ -135,7 +137,7 @@ function hasValidClock(game: Json): boolean {
 }
 
 function hasValidExtras(game: Json): boolean {
-  const { playerParty, customParties, scenarioId, siege, crisisTurns, politics } = game;
+  const { playerParty, customParties, scenarioId, siege, crisisTurns, politics, life } = game;
   return (
     (playerParty === null || isFoundedParty(playerParty)) &&
     (customParties === undefined ||
@@ -143,6 +145,7 @@ function hasValidExtras(game: Json): boolean {
     (scenarioId === undefined || isScenarioId(scenarioId)) &&
     (siege === undefined || typeof siege === 'boolean') &&
     (politics === undefined || isRecord(politics)) &&
+    (life === undefined || isRecord(life)) &&
     (crisisTurns === undefined || isCount(crisisTurns))
   );
 }
@@ -153,7 +156,8 @@ function isLogEntry(entry: unknown): boolean {
     isCount(entry.turn) &&
     typeof entry.kind === 'string' &&
     (entry.unit === undefined || isOneOf(UNIT_TYPES, entry.unit)) &&
-    (entry.kind !== 'crisis' || isOneOf(CRISIS_STAGES, entry.stage))
+    (entry.kind !== 'crisis' || isOneOf(CRISIS_STAGES, entry.stage)) &&
+    isLifeEntry(entry)
   );
 }
 
@@ -170,19 +174,21 @@ function parseGame(value: unknown): ConquestState | null {
     return null;
   if (!hasValidClock(value) || !hasValidExtras(value) || !hasValidStory(value)) return null;
   const saved = value as unknown as ConquestState;
-  const game = withPoliticsDefaults(
-    withForceDefaults(withEconomyDefaults({ ...saved, player: withCareerDefaults(saved.player) })),
+  const player = withCareerDefaults(saved.player);
+  const game = withLifeDefaults(
+    withPoliticsDefaults(withForceDefaults(withEconomyDefaults({ ...saved, player }))),
   );
   const isValid =
     isPlayer(game.player as unknown as Json) &&
     isEconomy(game.economy as unknown as Json) &&
-    isPolitics(game.politics);
+    isPolitics(game.politics) &&
+    isLife(game.life, game.player.path);
   return isValid ? game : null;
 }
 
-/** Games from before troops had types, or the country had politics, cannot be replayed move by move. */
-const followsCurrentRules = ({ provinces, politics }: ConquestState) =>
-  !!politics && Object.values(provinces).every(({ units }) => units);
+/** Games from before troops had types, politics or a life story cannot be replayed move by move. */
+const followsCurrentRules = ({ provinces, politics, life }: ConquestState) =>
+  !!politics && !!life && Object.values(provinces).every(({ units }) => units);
 
 /**
  * Reads an untrusted solo save, the bare state older versions stored included. A broken record

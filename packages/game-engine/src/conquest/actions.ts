@@ -12,6 +12,7 @@ import { nextOffice } from './elections.js';
 import { resolveConquestEvent } from './events.js';
 import { realIncome } from './economy.js';
 import { recruit } from './forces.js';
+import { changeTrade, recordRank } from './life.js';
 import { applyNationalAction } from './national.js';
 import { applyInvest, applySpyOn, applyWork } from './paths.js';
 import { allianceCost, signPact } from './politics/pacts.js';
@@ -19,6 +20,7 @@ import { openOwnParty } from './politics/party.js';
 import { castVote } from './politics/vote.js';
 import { resolvePresidentialDecision } from './presidency.js';
 import { conquestActionError } from './rules.js';
+import { applySignature } from './signatures.js';
 import { rollBetween, shiftSupport, stepRng, withProvince } from './support.js';
 import { advanceTroops, commandedProvinces, declareCivilWar, settleResistance } from './war.js';
 import type { ConquestAction, ConquestPlayer, ConquestState } from './types.js';
@@ -43,13 +45,15 @@ function boostSupport(state: ConquestState, province: string, min: number, max: 
 function applyPathAction(state: ConquestState, action: ConquestAction): ConquestState {
   switch (action.type) {
     case 'choose_path':
-      return updatePlayer(state, { path: action.path, rank: 0 });
+      return changeTrade(state, action.path);
     case 'work':
       return applyWork(state);
     case 'invest':
       return applyInvest(state, action.province);
     case 'spy_on':
       return applySpyOn(state, action.province);
+    case 'signature':
+      return applySignature(state, action.province);
     case 'public_duty':
       return applyPublicDuty(state, action.province);
     default:
@@ -147,5 +151,5 @@ export function applyConquestAction(state: ConquestState, action: ConquestAction
   if (action.type === 'presidential_decision') return resolvePresidentialDecision(state, action.decision);
   if (action.type === 'cast_vote') return castVote(state, action.ballot);
   const next = applyWarAction(state, action);
-  return settleResistance({ ...next, actionPoints: next.actionPoints - 1 });
+  return settleResistance(recordRank({ ...next, actionPoints: next.actionPoints - 1 }));
 }

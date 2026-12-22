@@ -49,6 +49,7 @@ function possibleMoves(game: ConquestState): ConquestMove[] {
     { type: 'train_troops', province },
     { type: 'invest', province },
     { type: 'spy_on', province },
+    { type: 'signature', province },
     { type: 'rally', province },
     { type: 'nominate_governor', province },
     { type: 'handle_protest', province, method: 'negotiate' },
@@ -135,10 +136,14 @@ function playRandomly(seed: number, options: ConquestOptions): PlayedGame {
 }
 
 const throughJson = <T>(value: T): unknown => JSON.parse(JSON.stringify(value));
-const seeds = [1, 2, 3, 4, 5, 6];
-const played = [FREE, MENEM, FALKLANDS_WAR].flatMap((options) =>
-  seeds.map((seed) => ({ seed, ...playRandomly(seed, options) })),
-);
+const playSeeds = (options: ConquestOptions, seeds: number) =>
+  Array.from({ length: seeds }, (_, index) => ({ seed: index + 1, ...playRandomly(index + 1, options) }));
+const played = [
+  ...playSeeds(FREE, 6),
+  ...playSeeds(MENEM, 6),
+  // Few civilians get to arm the rebels of their own province: it takes more wars to see one.
+  ...playSeeds(FALKLANDS_WAR, 30),
+];
 
 describe('conquest replay', () => {
   it('reaches the same end from the seed, the setup and the moves alone', () => {
@@ -157,7 +162,14 @@ describe('conquest replay', () => {
 
   it('covers every kind of move the player has', () => {
     const kinds = new Set(played.flatMap(({ record }) => record.moves.map((move) => move.type)));
-    for (const kind of ['found_party', 'join_party', 'choose_path', 'presidential_decision', 'move_troops'])
+    for (const kind of [
+      'found_party',
+      'join_party',
+      'choose_path',
+      'signature',
+      'presidential_decision',
+      'move_troops',
+    ])
       expect(kinds).toContain(kind);
   });
 
@@ -227,6 +239,8 @@ describe('conquest move parser', () => {
     { type: 'train_troops', province: '14', unit: null },
     { type: 'handle_protest', province: '14', method: 'repress', unit: 'toString' },
     { type: 'public_duty', province: '99' },
+    { type: 'signature', province: '99' },
+    { type: 'signature' },
   ])('refuses %j', (value) => {
     expect(parseConquestMove(value)).toBeNull();
   });
@@ -236,6 +250,7 @@ describe('conquest move parser', () => {
     { type: 'move_troops', from: '14', to: '82', amount: 3, unit: 'police' },
     { type: 'handle_protest', province: '14', method: 'repress', unit: 'army' },
     { type: 'public_duty', province: '14' },
+    { type: 'signature', province: '14' },
   ])('keeps %j whole', (value) => {
     expect(parseConquestMove({ ...value, score: 9 })).toEqual(value);
   });
