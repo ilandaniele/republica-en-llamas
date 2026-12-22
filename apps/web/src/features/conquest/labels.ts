@@ -53,7 +53,7 @@ export function eventChoiceLabel(t: Translate, game: ConquestState, choice: 0 | 
   return t(`conquest.card.${pending.cardId}.${choice === 0 ? 'a' : 'b'}`, cardPlaces(t, pending.province));
 }
 
-const signed = (value: number) => (value > 0 ? `+${value}` : `${value}`);
+export const signed = (value: number) => (value > 0 ? `+${value}` : `${value}`);
 
 function chips(t: Translate, prefix: string, effect: ConquestEventChoice | NationalEffect): string[] {
   return (Object.entries(effect) as [string, number][])

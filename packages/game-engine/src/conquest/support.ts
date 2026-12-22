@@ -76,6 +76,16 @@ export function shiftEverywhere(
   return { ...state, provinces };
 }
 
+/** Mean of a figure over the provinces still under state control, weighted by their voters. */
+export function nationalShare(
+  state: Pick<ConquestState, 'provinces'>,
+  value: (province: ConquestProvince) => number,
+): number {
+  const voting = Object.values(state.provinces).filter((p) => p.force === 'state');
+  const voters = voting.reduce((sum, p) => sum + p.weight, 0) || 1;
+  return voting.reduce((sum, p) => sum + value(p) * p.weight, 0) / voters;
+}
+
 export function withProvince(
   state: ConquestState,
   id: string,

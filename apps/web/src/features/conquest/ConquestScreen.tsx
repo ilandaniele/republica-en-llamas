@@ -23,6 +23,7 @@ import { PresidencyStrip } from './presidency/PresidencyStrip.js';
 import { PresidentialCardModal } from './presidency/PresidentialCardModal.js';
 import './conquest.css';
 import './national/national.css';
+import './politics/politics.css';
 
 function ConquestGame() {
   const { t } = useTranslation();

@@ -6,7 +6,9 @@ import {
   RENOWN_REQUIRED,
   SEAT_THRESHOLD,
 } from './constants.js';
-import { candidateShare, rivalShare, rollBetween, stepRng, supportLeader } from './support.js';
+import { presidentialAllies, raceBonus, rivalBonus } from './politics/backing.js';
+import { electedGovernor } from './politics/governors.js';
+import { candidateShare, nationalShare, rivalShare, rollBetween, stepRng } from './support.js';
 import type { ConquestOffice, ConquestPartyId, ConquestState } from './types.js';
 
 export interface ElectionOutcome {
@@ -23,9 +25,9 @@ export function isElectionTurn(state: Pick<ConquestState, 'turn' | 'electionEver
   return state.turn % state.electionEvery === 0;
 }
 
-export function turnsUntilElection(state: ConquestState): number {
-  const remainder = state.turn % state.electionEvery;
-  return remainder === 0 ? 0 : state.electionEvery - remainder;
+/** Turns left before the one whose close holds the elections; 0 when it is this one. */
+export function turnsUntilElection(state: Pick<ConquestState, 'turn' | 'electionEvery'>): number {
+  return state.electionEvery - 1 - (state.turn % state.electionEvery);
 }
 
 /** A party the player founded: the solo `player` slot, or an online slot replaced in the lobby. */
@@ -36,10 +38,10 @@ export function foundedOwnParty(state: ConquestState): boolean {
 
 /**
  * Inside an established party the player only carries its vote once well known;
- * a self-founded party is fully theirs from day one.
+ * a self-founded party is fully theirs while they lead it.
  */
 export function nominationPull(state: ConquestState, office: ConquestOffice): number {
-  if (foundedOwnParty(state)) return 1;
+  if (foundedOwnParty(state) && (state.politics?.leads ?? true)) return 1;
   return Math.min(1, state.player.renown / (RENOWN_REQUIRED[office] + NOMINATION_MARGIN));
 }
 
@@ -50,13 +52,12 @@ function nationalShares(
   allies: readonly ConquestPartyId[],
   pull: number,
 ) {
-  const voting = Object.values(state.provinces).filter((p) => p.force === 'state');
-  const totalWeight = voting.reduce((sum, p) => sum + p.weight, 0) || 1;
-  const weighted = (value: (p: (typeof voting)[number]) => number) =>
-    voting.reduce((sum, p) => sum + value(p) * p.weight, 0) / totalWeight;
-  const share = weighted((p) => candidateShare(p.support, party, allies, pull));
+  const share = nationalShare(state, (p) => candidateShare(p.support, party, allies, pull));
   const rivals = AI_PARTIES.filter((rival) => rival !== party && !allies.includes(rival));
-  const rival = Math.max(0, ...rivals.map((id) => weighted((p) => p.support[id])));
+  const rival = Math.max(
+    0,
+    ...rivals.map((id) => nationalShare(state, (p) => p.support[id]) + rivalBonus(state, id)),
+  );
   return { share, rival };
 }
 
@@ -65,13 +66,14 @@ export function projectElection(state: ConquestState, office: ConquestOffice): E
   const { party, allies, home } = state.player;
   if (!party) return { won: false, share: 0, rival: 0 };
   const pull = nominationPull(state, office);
-  const { share, rival } =
+  const { share: votes, rival } =
     office === 'presidente'
-      ? nationalShares(state, party, allies, pull)
+      ? nationalShares(state, party, presidentialAllies(state), pull)
       : {
           share: candidateShare(state.provinces[home]!.support, party, allies, pull),
           rival: rivalShare(state.provinces[home]!.support, party, allies),
         };
+  const share = Math.min(100, votes + raceBonus(state, office));
   const threshold = SEAT_THRESHOLD[office];
   const won = threshold !== undefined ? share >= threshold : share > rival;
   return { won, share: Math.round(share * 10) / 10, rival: Math.round(rival * 10) / 10 };
@@ -96,7 +98,7 @@ function updateGovernors(state: ConquestState): ConquestState {
   const provinces = Object.fromEntries(
     Object.entries(state.provinces).map(([id, p]) => {
       const playerGoverns = status === 'active' && party && office === 'gobernador' && id === home;
-      return [id, { ...p, governor: playerGoverns ? party : supportLeader(p.support) }];
+      return [id, { ...p, governor: playerGoverns ? party : electedGovernor(state, p) }];
     }),
   );
   return { ...state, provinces };

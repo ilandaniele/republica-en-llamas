@@ -25,6 +25,7 @@ export {
 export type { EconomicMeasureInfo } from './measures.js';
 export { CAPITAL_RANK, capitalMove } from './capital.js';
 export { SIEGE_DECLARED, SIEGE_UPKEEP } from './siege.js';
+export * from './politics/index.js';
 export { NEGOTIATION, REPRESSION, backfireChance, crowdUnits, policesProvince } from './protests.js';
 export type { CrowdUnit } from './protests.js';
 export { UNIT_TYPES, splitForces, withForceDefaults } from './forces.js';
@@ -43,7 +44,13 @@ export type { DutyPath } from './duty.js';
 export { neighbourCountry } from './neighbours.js';
 export { conquestActionError, reachableProvinces, MAX_PARTY_NAME } from './rules.js';
 export type { ConquestActionError } from './rules.js';
-export { isElectionTurn, nextOffice, projectElection, turnsUntilElection } from './elections.js';
+export {
+  foundedOwnParty,
+  isElectionTurn,
+  nextOffice,
+  projectElection,
+  turnsUntilElection,
+} from './elections.js';
 export type { ElectionOutcome } from './elections.js';
 export {
   CONQUEST_CARDS,

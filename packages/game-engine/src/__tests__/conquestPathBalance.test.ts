@@ -9,6 +9,8 @@ import {
 } from '../conquest/pathSimulation.js';
 
 const RUNS = 24;
+/** Wars of a shaky era are rarer, so their rate needs a bigger sample. */
+const SHAKY_ERA_RUNS = 80;
 
 describe('conquest path balance', () => {
   const rows = runPathSimulation(RUNS);
@@ -39,7 +41,7 @@ describe('conquest war balance', () => {
   it.each(['corralito_2001', 'rodrigazo_1975', 'libertad_avanza_2023'] as const)(
     '%s: the player sees the collapse before the war',
     (scenarioId) => {
-      const { rate, first } = warOutbreaks(RUNS, { scenarioId });
+      const { rate, first } = warOutbreaks(SHAKY_ERA_RUNS, { scenarioId });
       expect(rate).toBeGreaterThan(0.1);
       expect(first).toBeGreaterThan(WAR_COUNTDOWN);
     },
