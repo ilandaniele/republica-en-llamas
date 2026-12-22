@@ -24,6 +24,7 @@ import { Roads } from './Roads.js';
 import { loadSatellite } from './relief.js';
 import { useMapResources } from './resources.js';
 import { SEA_DEEP, Sea } from './Sea.js';
+import { useMapTaps } from './useMapTaps.js';
 import { useTroopLabels } from './useTroopLabels.js';
 import { WarArcs } from './WarArcs.js';
 import { Battlefield } from './Battlefield.js';
@@ -61,6 +62,7 @@ export function MapScene({
     [game, orderable],
   );
   const labels = useTroopLabels(game, withTroops, yours, heights, selected, hovered);
+  const onTap = useMapTaps({ game, shown: withTroops, counted: labels, heights, selected, orders });
   useCursor(hovered !== null);
 
   const focus = useMemo(
@@ -80,7 +82,6 @@ export function MapScene({
       <fog attach="fog" args={[SEA_DEEP, 34, 90]} />
       <hemisphereLight args={['#dce6f5', '#1b2433', 0.95]} />
       <directionalLight position={[-7, 11, -6]} intensity={2.3} color="#fff0db" />
-      <Sea relief={resources.relief} reducedMotion={reducedMotion} />
       <Landscape relief={resources.relief} />
       <Cities />
       <Forests />
@@ -100,28 +101,29 @@ export function MapScene({
         screenSpacePanning={false}
       />
       <CameraRig focus={focus} visit={visit} reducedMotion={reducedMotion} handle={rig} />
-      {Object.values(game.provinces).map((province) => (
-        <ProvinceBlock
-          key={province.id}
-          province={province}
-          color={partyColor(province.governor, game)}
-          striped={isStriped(province.governor, game)}
-          height={heights[province.id]!}
-          selected={selected === province.id}
-          hovered={hovered === province.id}
-          spotlight={spotlight?.province === province.id ? spotlight : null}
-          own={game.player.home === province.id || province.governor === 'player'}
-          size={province.weight / heaviest}
-          armyColor={armyColors?.[province.id]}
-          showTroops={withTroops.has(province.id)}
-          showCount={labels.has(province.id)}
-          reducedMotion={reducedMotion}
-          resources={resources}
-          onSelect={orders.onProvince}
-          onTroops={orders.onTroops}
-          onHover={finePointer ? setHovered : undefined}
-        />
-      ))}
+      <group onClick={onTap}>
+        <Sea relief={resources.relief} reducedMotion={reducedMotion} />
+        {Object.values(game.provinces).map((province) => (
+          <ProvinceBlock
+            key={province.id}
+            province={province}
+            color={partyColor(province.governor, game)}
+            striped={isStriped(province.governor, game)}
+            height={heights[province.id]!}
+            selected={selected === province.id}
+            hovered={hovered === province.id}
+            spotlight={spotlight?.province === province.id ? spotlight : null}
+            own={game.player.home === province.id || province.governor === 'player'}
+            size={province.weight / heaviest}
+            armyColor={armyColors?.[province.id]}
+            showTroops={withTroops.has(province.id)}
+            showCount={labels.has(province.id)}
+            reducedMotion={reducedMotion}
+            resources={resources}
+            onHover={finePointer ? setHovered : undefined}
+          />
+        ))}
+      </group>
       <OrderTargets targets={targets} heights={heights} />
       {arrows.length > 0 && (
         <>
