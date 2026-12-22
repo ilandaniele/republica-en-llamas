@@ -27,6 +27,14 @@ function loadGame(game: ConquestState) {
   act(() => useConquestStore.setState({ game, selected: null }));
 }
 
+function stubScreen({ wide }: { wide: boolean }) {
+  vi.stubGlobal('matchMedia', () => ({
+    matches: wide,
+    addEventListener: vi.fn(),
+    removeEventListener: vi.fn(),
+  }));
+}
+
 function warPresident(): ConquestState {
   const game = createConquestGame(5, { playerName: 'Ana', home: '50', warMode: true });
   return { ...game, player: { ...game.player, party: 'pj', office: 'presidente', funds: 100 } };
@@ -41,7 +49,10 @@ beforeEach(async () => {
   entitlements.owned = [];
 });
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+});
 
 describe('Conquest mode screen', () => {
   it('starts a game from the setup form and saves it locally', () => {
@@ -103,14 +114,39 @@ describe('Conquest mode screen', () => {
   });
 
   it('keeps the map visible on narrow screens when a game starts', () => {
-    vi.stubGlobal('matchMedia', () => ({ matches: false }));
+    stubScreen({ wide: false });
     mount();
     fireEvent.change(screen.getByLabelText('Provincia de origen'), { target: { value: '50' } });
     fireEvent.click(screen.getByRole('button', { name: 'Empezar la carrera' }));
 
     expect(screen.getByRole('heading', { name: 'Turno 1 de 40' })).toBeInTheDocument();
     expect(screen.queryByRole('heading', { name: 'Mendoza' })).not.toBeInTheDocument();
-    vi.unstubAllGlobals();
+  });
+
+  it('deals a card before the first turn, over the map on narrow screens', () => {
+    stubScreen({ wide: false });
+    mount();
+    fireEvent.click(screen.getByRole('button', { name: 'Empezar la carrera' }));
+
+    expect(useConquestStore.getState().game?.pendingEvent).not.toBeNull();
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+  });
+
+  it('keeps the card beside the map on wide screens and leaves it in sight once answered', () => {
+    stubScreen({ wide: true });
+    loadGame(triggerConquestEvent(createConquestGame(3, { playerName: 'Ana', home: '14' }), 'flood', '14'));
+    const { container } = mount();
+    const title = container.querySelector('.conquest-docked h2')!.textContent!;
+
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(container.querySelector('.conquest-docked')).toHaveFocus();
+    expect(screen.queryByRole('button', { name: /Terminar turno/ })).not.toBeInTheDocument();
+
+    fireEvent.click(container.querySelector('.conquest-docked .conquest-event-choice:not(:disabled)')!);
+    expect(container.querySelector('.conquest-docked')).not.toBeInTheDocument();
+    const settled = screen.getByRole('region', { name: 'Cartas de este turno' });
+    expect(within(settled).getByText(title)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Terminar turno/ })).toBeInTheDocument();
   });
 
   it('selects provinces by click, keyboard and the picker', () => {

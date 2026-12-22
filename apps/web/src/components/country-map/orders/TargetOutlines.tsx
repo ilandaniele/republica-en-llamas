@@ -1,6 +1,6 @@
 import { CAPITAL } from '@republica/game-engine';
 import { CAPITAL_INSET, MAP_PROVINCES } from '../palette.js';
-import type { MapOrders } from './useMapOrders.js';
+import type { MapOrders } from './mapOrders.js';
 
 /** Destinations of the order being given, over the 2D map: gold to move, red to attack. */
 export function TargetOutlines({ targets }: Pick<MapOrders, 'targets'>) {

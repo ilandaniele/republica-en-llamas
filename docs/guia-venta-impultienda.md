@@ -1,6 +1,6 @@
 # Guía: vender República en Llamas con Impultienda
 
-Estado al 18/12/2026. Tienda: https://republica-en-llamas.impultienda.ar
+Estado al 22/12/2026. Tienda: https://republica-en-llamas.impultienda.ar
 
 ## Ya está hecho
 
@@ -16,7 +16,7 @@ Estado al 18/12/2026. Tienda: https://republica-en-llamas.impultienda.ar
 ## Te falta a vos
 
 1. **Plan.** La prueba del Plan Max se cobra sola al terminar (43 días desde el 10/12/2026). Cancelala antes si no la querés.
-2. **Devoluciones.** La landing promete 10 días de arrepentimiento. Si reembolsás desde Impultienda, el código y el acceso se revocan solos.
+2. **Devoluciones.** La landing promete 10 días de arrepentimiento y tiene un botón que lleva a https://republica-en-llamas.ilandaniele.workers.dev/api/store/withdraw. Cuando alguien lo usa, GitHub te avisa con un issue (revisa una vez por día). Para ver los pedidos: `npm run store:withdrawals --workspace=apps/api`. Reembolsá desde Impultienda; el código y el acceso se revocan solos.
 
 Los 499 códigos restantes del CSV quedan como reserva para entregas a mano (sorteos, soporte). El CSV está en `C:\Users\Ilan\Documents\republica-en-llamas-codes-backup\`; no lo subas a ningún lado.
 

@@ -2,7 +2,7 @@ import type { ConquestState } from '@republica/game-engine';
 import { anchorOf } from '../palette.js';
 import { ARROW_COLORS, arrowId } from './mapIds.js';
 import { UNIT_COLORS, unitSegments } from '../orders/unitMarks.js';
-import type { MapOrders } from '../orders/useMapOrders.js';
+import type { MapOrders } from '../orders/mapOrders.js';
 import { FORCE_BADGE, warArrows } from './warMarks.js';
 import type { WarArrow } from './warMarks.js';
 

@@ -244,6 +244,11 @@ const isRecent = (state: ConquestState) => {
 };
 
 /** The president decides the classic cards; everybody else lives them as news and takes a side. */
+/** Classic cards whose news names a province. */
+export const NEWS_PLACES: Readonly<Record<string, string>> = Object.fromEntries(
+  NEWS.flatMap(({ classicId, province }) => (province ? [[classicId, province]] : [])),
+);
+
 export const NEWS_CARDS: readonly ConquestCard[] = NEWS.map(
   ({ classicId, province, unrest, recent, choices }) => ({
     id: `${NEWS_CARD_PREFIX}${classicId}`,

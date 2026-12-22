@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import type { EventCard, GameState, PresidentialDecision } from '@republica/game-engine';
 import { EventCardComponent } from '../../../components/event-card/EventCardComponent.js';
 import { EventIllustration } from '../../../components/illustrations/EventIllustration.js';
-import { Modal } from '../../../components/Modal.js';
+import { CardFrame } from '../CardFrame.js';
 import { IllustratedCard } from '../IllustratedCard.js';
 import { LawSession } from './LawSession.js';
 
@@ -17,6 +17,7 @@ interface Props {
   onDecide: (decision: PresidentialDecision) => void;
   /** Solo: a bill gets a session with its count and a concession, not only a vote. */
   session?: boolean;
+  docked?: boolean;
   /** Online: the round timer above the card and a way to put it off below. */
   header?: ReactNode;
   footer?: ReactNode;
@@ -81,6 +82,7 @@ export function PresidentialCardModal({
   game,
   onDecide: decide,
   session = false,
+  docked = false,
   header,
   footer,
   onEscape,
@@ -89,30 +91,29 @@ export function PresidentialCardModal({
   const { t } = useTranslation();
   const [selected, setSelected] = useState<number | null>(null);
   return (
-    <div className="conquest-backdrop conquest-backdrop-scroll">
-      <Modal
-        {...(onEscape && { onEscape })}
-        className="conquest-presidential"
-        {...(card.isLaw
-          ? { 'aria-labelledby': 'conquest-presidential-title' }
-          : { 'aria-label': t('conquest.presidency.cardLabel') })}
-      >
-        {header}
-        <p className="conquest-presidential-label">{t('conquest.presidency.cardLabel')}</p>
-        {card.isLaw ? (
-          <Law card={card} game={game} onDecide={decide} />
-        ) : (
-          <EventCardComponent
-            card={card}
-            selectedIndex={selected}
-            onSelect={(_, index) => setSelected(index)}
-            onConfirm={() => selected !== null && decide({ choice: selected })}
-            presidentId={NO_PORTRAIT_PRESIDENT}
-            gameState={game}
-          />
-        )}
-        {footer}
-      </Modal>
-    </div>
+    <CardFrame
+      docked={docked}
+      {...(onEscape && { onEscape })}
+      className="conquest-presidential"
+      {...(card.isLaw
+        ? { 'aria-labelledby': 'conquest-presidential-title' }
+        : { 'aria-label': t('conquest.presidency.cardLabel') })}
+    >
+      {header}
+      <p className="conquest-presidential-label">{t('conquest.presidency.cardLabel')}</p>
+      {card.isLaw ? (
+        <Law card={card} game={game} onDecide={decide} />
+      ) : (
+        <EventCardComponent
+          card={card}
+          selectedIndex={selected}
+          onSelect={(_, index) => setSelected(index)}
+          onConfirm={() => selected !== null && decide({ choice: selected })}
+          presidentId={NO_PORTRAIT_PRESIDENT}
+          gameState={game}
+        />
+      )}
+      {footer}
+    </CardFrame>
   );
 }

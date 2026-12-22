@@ -1,21 +1,9 @@
 import { useMemo } from 'react';
 import { orderableProvinces, troopDestinations } from '@republica/game-engine';
-import type { ConquestAction, ConquestState, TroopDestination } from '@republica/game-engine';
+import type { ConquestAction, ConquestState } from '@republica/game-engine';
 import { useConquestPlay } from '../conquestPlay.js';
 import type { ConquestPlay } from '../conquestPlay.js';
-import type { TroopOrder } from './troopOrder.js';
-
-export interface MapOrders {
-  order: TroopOrder | null;
-  /** Where the order being given may go. */
-  targets: ReadonlyMap<string, TroopDestination['kind']>;
-  /** Provinces whose troops can be picked on the map. */
-  orderable: ReadonlySet<string>;
-  /** The player picked a province: a target takes the order, any other one is selected. */
-  onProvince: (id: string) => void;
-  /** The player picked the troops of a province. */
-  onTroops: (id: string) => void;
-}
+import type { MapOrders, TroopOrder } from '../../../components/country-map/orders/mapOrders.js';
 
 export function orderAction({ from, unit, amount }: TroopOrder, to: string): ConquestAction {
   return { type: 'move_troops', from, to, unit, amount };

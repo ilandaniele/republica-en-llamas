@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { troopsAt } from '../map3d/troopPicking.js';
-import type { TroopMarker } from '../map3d/troopPicking.js';
+import { troopsAt } from '../../../components/country-map/map3d/troopPicking.js';
+import type { TroopMarker } from '../../../components/country-map/map3d/troopPicking.js';
 
 function marker(id: string, x: number, y: number, counted = true): TroopMarker {
   return { id, foot: { x, y }, badge: { x, y: y - 12, width: 22, height: 19 }, counted };

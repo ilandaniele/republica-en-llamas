@@ -19,7 +19,8 @@ import { trackGameStarted } from '../../lib/analytics.js';
 import { markLocalChange } from './cloud/syncMark.js';
 import { isSidePanelLayout } from './layout.js';
 import { changeTroopOrder, startTroopOrder } from './orders/troopOrder.js';
-import type { TroopOrder, TroopOrderControls } from './orders/troopOrder.js';
+import type { TroopOrderControls } from './orders/troopOrder.js';
+import type { TroopOrder } from '../../components/country-map/orders/mapOrders.js';
 import { clearEmblem } from './politics/emblem/emblemStore.js';
 
 export const CONQUEST_SAVE_KEY = 'conquest.save.v1';

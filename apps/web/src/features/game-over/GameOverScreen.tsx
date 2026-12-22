@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { Suspense, lazy, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router';
 import { m } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
@@ -17,6 +17,8 @@ import { NewspaperRecap } from './newspaper/NewspaperRecap.js';
 import { StatBoxes } from './newspaper/StatBoxes.js';
 import { ScoreReport } from './newspaper/ScoreReport.js';
 import { CasaRosadaScene } from '../../components/casa-rosada/CasaRosadaScene.js';
+
+const PresidentCountry = lazy(() => import('../../components/country-map/president/PresidentCountry.js'));
 
 export default function GameOverScreen() {
   const state = useGameStore((s) => s.gameState);
@@ -87,6 +89,11 @@ function PresidentialGameOverScreen() {
               isCrisisExpress={isCrisisExpress}
               anibalLine={anibalLine}
             />
+          </div>
+          <div className="mt-4">
+            <Suspense fallback={null}>
+              <PresidentCountry state={gameState} />
+            </Suspense>
           </div>
           {gameState.career && <CareerJourney career={gameState.career} />}
           <ShareSection viralText={viralText} shareCardRef={shareCardRef} />

@@ -1,0 +1,31 @@
+name: Withdrawal reminder
+
+on:
+  schedule:
+    - cron: '0 12 * * *'
+  workflow_dispatch:
+
+permissions:
+  issues: write
+
+jobs:
+  remind:
+    name: Remind of refunds due
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      TITLE: Hay devoluciones de la tienda pendientes
+      PENDING_URL: https://republica-en-llamas.ilandaniele.workers.dev/api/store/withdrawals-pending
+    steps:
+      - name: Open or close the reminder issue
+        run: |
+          pending=$(curl -sSf --retry 3 "$PENDING_URL" | jq -r .pending)
+          open=$(gh issue list --state open --author 'app/github-actions' --json number,title \
+            --jq ".[] | select(.title == \"$TITLE\") | .number" | head -n 1)
+          if [ "$pending" = true ] && [ -z "$open" ]; then
+            gh issue create --assignee "$GITHUB_REPOSITORY_OWNER" --title "$TITLE" --body \
+              'Alguien usó el botón de arrepentimiento. Ver los pedidos: `npm run store:withdrawals --workspace=apps/api`. Reembolsar desde Impultienda; este aviso se cierra solo cuando no quede ninguno.'
+          elif [ "$pending" = false ] && [ -n "$open" ]; then
+            gh issue close "$open" --comment 'No quedan devoluciones pendientes.'
+          fi

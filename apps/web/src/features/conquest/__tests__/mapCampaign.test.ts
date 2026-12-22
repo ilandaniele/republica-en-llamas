@@ -1,7 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { CAPITAL, CONQUEST_PROVINCE_IDS } from '@republica/game-engine';
-import { project } from '../map/geography.js';
-import { LAND_ARGENTINA, LAND_NEIGHBOUR, getTerrain, landAt } from '../map/terrain.js';
+import { project } from '../../../components/country-map/map/geography.js';
+import {
+  LAND_ARGENTINA,
+  LAND_NEIGHBOUR,
+  getTerrain,
+  landAt,
+} from '../../../components/country-map/map/terrain.js';
 import {
   MAX_TREES,
   cityPoint,
@@ -12,7 +17,7 @@ import {
   roadPaths,
   treeDensity,
   treeSpots,
-} from '../map3d/campaign.js';
+} from '../../../components/country-map/map3d/campaign.js';
 
 describe('3D campaign map layers', () => {
   it('places every provincial capital town on land', () => {

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { Suspense, lazy, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { AnimatePresence } from 'framer-motion';
@@ -33,6 +33,9 @@ import { CardArea } from './screen/CardArea.js';
 import { ActiveShocks, EasterEggOverlays, MilestoneToast } from './screen/GameOverlays.js';
 import { IndicatorsSummaryBar } from './variables/IndicatorsSummaryBar.js';
 import { usePersistentToggle } from '../../hooks/usePersistentToggle.js';
+
+const CountryBrief = lazy(() => import('../../components/country-map/president/CountryBrief.js'));
+const PresidentCountry = lazy(() => import('../../components/country-map/president/PresidentCountry.js'));
 
 const INDICATORS_PANEL_ID = 'indicators-panel';
 
@@ -181,13 +184,23 @@ function PresidentialGameScreen() {
           onToggle={toggleIndicators}
         />
 
-        {/* Main layout: mobile = collapsible indicators above the card; desktop = sidebar left */}
-        <div className="game-layout flex flex-col gap-4 lg:grid lg:grid-cols-[340px_minmax(0,1fr)] xl:grid-cols-[380px_minmax(0,1fr)]">
+        {/* Main layout: mobile = collapsible indicators, the card, the country; desktop = sidebar left, map right */}
+        <div className="game-layout flex flex-col gap-4 lg:grid lg:grid-cols-[340px_minmax(0,1fr)] xl:grid-cols-[340px_minmax(0,1fr)_minmax(0,1fr)]">
           <aside id={INDICATORS_PANEL_ID} className={indicatorsOpen ? undefined : 'max-lg:hidden'}>
             <VariablesPanel state={gameState} />
           </aside>
           <div className="min-w-0">
+            <div className="mb-4 min-h-[44px] xl:hidden">
+              <Suspense fallback={null}>
+                <CountryBrief state={gameState} cardId={currentCard.id} covered={showTransition} />
+              </Suspense>
+            </div>
             <CardArea gameState={gameState} />
+          </div>
+          <div className="min-w-0 lg:col-start-2 xl:col-start-3">
+            <Suspense fallback={null}>
+              <PresidentCountry state={gameState} cardId={currentCard.id} covered={showTransition} />
+            </Suspense>
           </div>
         </div>
 

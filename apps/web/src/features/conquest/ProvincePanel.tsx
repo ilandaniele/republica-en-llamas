@@ -8,7 +8,7 @@ import { ProvincePolitics } from './politics/ProvincePolitics.js';
 import { partyName, provinceName } from './labels.js';
 import { SignatureAction } from './trades/SignatureAction.js';
 import { TroopOrders } from './orders/TroopOrders.js';
-import { partyColor } from './palette.js';
+import { partyColor } from '../../components/country-map/palette.js';
 
 function SupportBars({ game, province }: { game: ConquestState; province: ConquestProvince }) {
   const { t } = useTranslation();

@@ -11,7 +11,7 @@ import { MapControls } from './MapControls.js';
 import { MapDefs } from './MapDefs.js';
 import { selectionOnly } from '../orders/selectionOnly.js';
 import { TargetOutlines } from '../orders/TargetOutlines.js';
-import type { MapOrders } from '../orders/useMapOrders.js';
+import type { MapOrders } from '../orders/mapOrders.js';
 import { MapCities } from './MapCities.js';
 import { MapBasemap, MapRelief } from './MapTerrain.js';
 import { FOREIGN_PATTERN_ID, REBELS_PATTERN_ID } from './mapIds.js';
@@ -32,6 +32,8 @@ export interface ConquestMapProps {
   armyColors?: Readonly<Record<string, string>> | undefined;
   /** Picking troops and their destination on the map; without it, picking only selects provinces. */
   orders?: MapOrders | undefined;
+  /** How a province is read out while nobody is at war. */
+  provinceLabelKey?: string | undefined;
 }
 
 const FORCE_PATTERN: Partial<Record<ConquestProvince['force'], string>> = {
@@ -49,7 +51,12 @@ function orderBox(from: string, targets: MapOrders['targets']): [number, number,
   return [left, top, right - left, bottom - top];
 }
 
-function useProvinceLabel(game: ConquestState, order: MapOrders['order'], targets: MapOrders['targets']) {
+function useProvinceLabel(
+  game: ConquestState,
+  order: MapOrders['order'],
+  targets: MapOrders['targets'],
+  labelKey: string,
+) {
   const { t } = useTranslation();
   return (province: ConquestProvince) => {
     const target = targets.get(province.id);
@@ -65,7 +72,7 @@ function useProvinceLabel(game: ConquestState, order: MapOrders['order'], target
       force: t(`conquest.force.${province.force}`),
       troops: province.troops,
     };
-    return t(game.warMode ? 'conquest.map.provinceWar' : 'conquest.map.province', values);
+    return t(game.warMode ? 'conquest.map.provinceWar' : labelKey, values);
   };
 }
 
@@ -74,15 +81,17 @@ const ProvinceShapes = memo(function ProvinceShapes({
   selected,
   order,
   targets,
+  labelKey,
   onActivate,
 }: {
   game: ConquestState;
   selected: string | null;
+  labelKey: string;
   order: MapOrders['order'];
   targets: MapOrders['targets'];
   onActivate: (id: string) => void;
 }) {
-  const label = useProvinceLabel(game, order, targets);
+  const label = useProvinceLabel(game, order, targets, labelKey);
   const onKeyDown = (id: string) => (event: KeyboardEvent) => {
     if (event.key !== 'Enter' && event.key !== ' ') return;
     event.preventDefault();
@@ -169,6 +178,7 @@ export function ConquestMap({
   commanded = commandedProvinces(game),
   armyColors,
   orders = selectionOnly(onSelect),
+  provinceLabelKey = 'conquest.map.province',
 }: ConquestMapProps) {
   const { t } = useTranslation();
   const { view, svgRef, handlers, wasGesture, zoomTo, visit, leave, zoomIn, zoomOut, reset } = useMapViewport(
@@ -222,6 +232,7 @@ export function ConquestMap({
           selected={selected}
           order={order}
           targets={targets}
+          labelKey={provinceLabelKey}
           onActivate={activate}
         />
         <MapRelief images={terrain} k={k} />

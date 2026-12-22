@@ -6,6 +6,7 @@ import { Map3DBoundary } from './Map3DBoundary.js';
 import { MapViewToggle } from './MapViewToggle.js';
 import { loadMapViewMode, saveMapViewMode, supportsWebGL } from './mapViewMode.js';
 import type { MapViewMode } from './mapViewMode.js';
+import '../countryMap.css';
 
 const loadMap3D = () => import('../map3d/ConquestMap3D.js');
 const ConquestMap3D = lazy(loadMap3D);

@@ -17,7 +17,7 @@ import type {
 import type { ConquestPlay } from '../conquestPlay.js';
 import { isSidePanelLayout } from '../layout.js';
 import { changeTroopOrder, startTroopOrder } from '../orders/troopOrder.js';
-import type { TroopOrder } from '../orders/troopOrder.js';
+import type { TroopOrder } from '../../../components/country-map/orders/mapOrders.js';
 import { useOnlineStore } from './onlineStore.js';
 
 const isMatchAction = (action: ConquestAction): action is ConquestMatchAction =>

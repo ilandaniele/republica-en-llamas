@@ -4,8 +4,6 @@ import { json, readLimitedText, RequestError } from '../http.js';
 import {
   APPROVED_EVENT,
   emailHash,
-  normalizeEmail,
-  normalizeOrderNumber,
   orderCode,
   parseStoreEvent,
   REVOKING_EVENTS,
@@ -13,11 +11,10 @@ import {
   validSignature,
 } from '../impultienda.js';
 import type { StoreEvent } from '../impultienda.js';
-import { enforceIpRateLimit } from '../rateLimit.js';
+import { readOrderProof } from '../orderForm.js';
 import { hashCode, normalizeCode } from '../redeemCode.js';
 
 export const WEBHOOK_MAX_BYTES = 65_536;
-const CLAIM_LIMIT_PER_MINUTE = 10;
 const ENTITLEMENT = 'full_access';
 const BATCH = 'impultienda';
 
@@ -100,14 +97,11 @@ export async function claimForm(): Promise<Response> {
 }
 
 export async function claimCode(ctx: RouteContext): Promise<Response> {
-  await enforceIpRateLimit(ctx.env.DB, ctx.request, 'store-claim', CLAIM_LIMIT_PER_MINUTE);
-  const form = new URLSearchParams(await readLimitedText(ctx.request, 1024));
-  const email = normalizeEmail(form.get('email'));
-  const orderNumber = normalizeOrderNumber(form.get('order_number'));
-  if (!email || orderNumber === null) return invalidPage();
+  const proof = await readOrderProof(ctx, 'store-claim');
+  if (!proof) return invalidPage();
 
   const row = await ctx.env.DB.prepare(CLAIM_SQL)
-    .bind(orderNumber, await emailHash(email))
+    .bind(proof.orderNumber, proof.emailHash)
     .first<{ order_id: string }>();
   if (!row) return notFoundPage();
   return codePage(await orderCode(webhookSecret(ctx), row.order_id), ctx.env.WEB_URL);

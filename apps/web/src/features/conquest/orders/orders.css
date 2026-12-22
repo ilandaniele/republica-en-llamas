@@ -146,23 +146,6 @@
   }
 }
 
-.conquest-target {
-  fill: rgb(245 208 32 / 0.22);
-  stroke: var(--gold);
-  stroke-width: 3;
-  stroke-dasharray: 6 4;
-  stroke-linejoin: round;
-}
-
-.conquest-target[data-target='attack'] {
-  fill: rgb(224 85 85 / 0.28);
-  stroke: #ff6a4d;
-}
-
-.conquest-troop-badge {
-  cursor: pointer;
-}
-
 .conquest-crisis {
   max-width: 80rem;
   margin: 0 auto 12px;

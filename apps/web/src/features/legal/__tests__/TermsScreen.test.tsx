@@ -28,6 +28,14 @@ describe('/terminos', () => {
     expect(legal.getByRole('link', { name: 'Términos de uso' })).toHaveAttribute('href', '/terminos');
   });
 
+  it('leads buyers who change their mind to the withdrawal page', async () => {
+    await openTerms();
+    expect(screen.getByRole('link', { name: 'Botón de arrepentimiento' })).toHaveAttribute(
+      'href',
+      '/api/store/withdraw',
+    );
+  });
+
   it('follows the chosen language', async () => {
     await openTerms();
     await act(() => changeLanguage('en'));

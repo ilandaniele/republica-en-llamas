@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { Line } from '@react-three/drei';
 import type { TroopDestination } from '@republica/game-engine';
-import type { MapOrders } from '../orders/useMapOrders.js';
+import type { MapOrders } from '../orders/mapOrders.js';
 import { anchor3d } from './anchors.js';
 import { provinceOutlines } from './geometry.js';
 

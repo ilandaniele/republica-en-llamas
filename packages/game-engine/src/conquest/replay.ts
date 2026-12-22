@@ -14,6 +14,8 @@ export interface ConquestSetupRecord {
   warMode: boolean;
   scenarioId: ScenarioId | null;
   startAs: ConquestStart;
+  /** Missing in games from before a card opened the first turn. */
+  openingCard?: true;
 }
 
 /**
@@ -38,9 +40,15 @@ export interface ConquestReplay {
 const MAX_TICKET_ID = 64;
 
 export function conquestSetupRecord(options: ConquestOptions): ConquestSetupRecord {
-  const { home, warMode = false, scenarioId = null, startAs } = options;
+  const { home, warMode = false, scenarioId = null, startAs, openingCard } = options;
   const asPresident = scenarioId !== null && startAs === 'president';
-  return { home, warMode, scenarioId, startAs: asPresident ? 'president' : 'civilian' };
+  return {
+    home,
+    warMode,
+    scenarioId,
+    startAs: asPresident ? 'president' : 'civilian',
+    ...(openingCard && { openingCard }),
+  };
 }
 
 /** The empty record of a game about to start. */
@@ -50,12 +58,13 @@ export function newConquestRecord(options: ConquestOptions, ticketId: string | n
 
 export function parseConquestSetupRecord(value: unknown): ConquestSetupRecord | null {
   if (!isRecord(value)) return null;
-  const { home, warMode, scenarioId, startAs } = value;
+  const { home, warMode, scenarioId, startAs, openingCard } = value;
   if (!isProvinceId(home) || typeof warMode !== 'boolean') return null;
   if (scenarioId !== null && !isScenarioId(scenarioId)) return null;
   if (startAs !== 'civilian' && startAs !== 'president') return null;
   if (startAs === 'president' && scenarioId === null) return null;
-  return { home, warMode, scenarioId, startAs };
+  if (openingCard !== undefined && openingCard !== true) return null;
+  return { home, warMode, scenarioId, startAs, ...(openingCard && { openingCard }) };
 }
 
 export function parseConquestMoves(value: unknown): ConquestMove[] | null {
@@ -94,12 +103,13 @@ export function replayConquest(
   setup: ConquestSetupRecord,
   moves: readonly ConquestMove[],
 ): ConquestReplay {
-  const { home, warMode, scenarioId, startAs } = setup;
+  const { home, warMode, scenarioId, startAs, openingCard = false } = setup;
   let game = createConquestGame(seed, {
     playerName: '',
     home,
     warMode,
     startAs,
+    openingCard,
     ...(scenarioId && { scenarioId }),
   });
   let bestOffice = game.player.office;

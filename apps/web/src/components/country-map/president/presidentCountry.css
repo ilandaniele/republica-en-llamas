@@ -1,0 +1,149 @@
+.country-map {
+  padding: 12px;
+  border: 2px solid var(--cq-line);
+  background: var(--cq-surface);
+  color: var(--cq-ink);
+  /* Clears the sticky indicators bar of phones when the brief leads here. */
+  scroll-margin-top: 9rem;
+}
+
+/* The map shares the screen with the card, so it is shorter than on the Conquest table. */
+.country-map .conquest-map-svg,
+.country-map .conquest-map-3d,
+.country-map .conquest-map-loading {
+  height: clamp(16rem, 46dvh, 26rem);
+}
+
+.country-map .conquest-map-hint {
+  display: none;
+}
+
+.country-header {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 4px 12px;
+  margin-bottom: 10px;
+}
+
+.country-header h2 {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--gold);
+}
+
+.country-header p {
+  grid-column: 1 / -1;
+  font-size: 0.9rem;
+  text-wrap: pretty;
+}
+
+.country-news strong {
+  color: #ff9a3d;
+}
+
+.country-news[data-tone='good'] strong {
+  color: #8be0a8;
+}
+
+.country-news[data-tone='bad'] strong {
+  color: #ff8a73;
+}
+
+.country-brief {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 44px;
+  padding: 8px 12px;
+  background: #0f1a2a;
+  color: #e8eef6;
+  font-size: 0.9rem;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+.country-brief:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+
+.country-brief-link {
+  flex: none;
+  color: var(--gold);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.country-toggle {
+  min-height: 44px;
+  padding: 0 12px;
+  border: 2px solid var(--cq-line);
+  background: var(--cq-raised);
+  color: var(--cq-ink);
+  font-size: 0.85rem;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  user-select: none;
+  transition: transform 120ms var(--ease-out, ease-out);
+}
+
+.country-toggle:active {
+  transform: scale(0.97);
+}
+
+.country-toggle:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .country-toggle:hover {
+    border-color: var(--gold);
+  }
+}
+
+.country-hint {
+  margin-top: 8px;
+  font-size: 0.8rem;
+  color: var(--cq-muted);
+}
+
+.country-facts {
+  margin-top: 8px;
+}
+
+.country-facts h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 700;
+}
+
+.country-facts dl {
+  display: grid;
+  gap: 2px;
+  margin-top: 4px;
+  font-size: 0.9rem;
+}
+
+.country-facts dl > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.country-facts dt {
+  color: var(--cq-muted);
+}
+
+.country-facts dd {
+  text-align: right;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .country-toggle {
+    transition: none;
+  }
+}

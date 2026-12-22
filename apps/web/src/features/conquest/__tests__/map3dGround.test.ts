@@ -2,18 +2,23 @@ import { Mesh, MeshBasicMaterial, Raycaster, Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
 import type { ForceUnits } from '@republica/game-engine';
 import { CAPITAL } from '@republica/game-engine';
-import { MAP_PROVINCES } from '../palette.js';
-import { cityAnchor, neighbourCitySpots } from '../map3d/campaign.js';
-import type { CrowdSite } from '../map3d/crowdPlan.js';
-import { troopFigures } from '../map3d/garrison.js';
-import { troopAnchor } from '../map3d/anchors.js';
-import { neighbourGeometry, provinceGeometry } from '../map3d/geometry.js';
-import { groundAt } from '../map3d/ground.js';
-import { marchRoute } from '../map3d/marchRoute.js';
-import { standOn } from '../map3d/placement.js';
-import { landmarkSites, quaySites, trafficSites, treeSites } from '../map3d/sceneSites.js';
-import { citySite, provinceSites } from '../map3d/settlements.js';
-import { MIN_FACTOR } from '../map3d/zoomScale.js';
+import { MAP_PROVINCES } from '../../../components/country-map/palette.js';
+import { cityAnchor, neighbourCitySpots } from '../../../components/country-map/map3d/campaign.js';
+import type { CrowdSite } from '../../../components/country-map/map3d/crowdPlan.js';
+import { troopFigures } from '../../../components/country-map/map3d/garrison.js';
+import { troopAnchor } from '../../../components/country-map/map3d/anchors.js';
+import { neighbourGeometry, provinceGeometry } from '../../../components/country-map/map3d/geometry.js';
+import { groundAt } from '../../../components/country-map/map3d/ground.js';
+import { marchRoute } from '../../../components/country-map/map3d/marchRoute.js';
+import { standOn } from '../../../components/country-map/map3d/placement.js';
+import {
+  landmarkSites,
+  quaySites,
+  trafficSites,
+  treeSites,
+} from '../../../components/country-map/map3d/sceneSites.js';
+import { citySite, provinceSites } from '../../../components/country-map/map3d/settlements.js';
+import { MIN_FACTOR } from '../../../components/country-map/map3d/zoomScale.js';
 
 /** A tenth of a person's height on the map. */
 const TOLERANCE = 0.002;

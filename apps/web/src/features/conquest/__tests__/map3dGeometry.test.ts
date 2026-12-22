@@ -1,10 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import { Vector3 } from 'three';
 import { createConquestGame } from '@republica/game-engine';
-import { MAP_PROVINCES } from '../palette.js';
-import { signedArea } from '../map/rings.js';
-import { provinceHeights } from '../map3d/anchors.js';
-import { WORLD_SCALE, parseRings, provinceGeometry, toWorld } from '../map3d/geometry.js';
+import { MAP_PROVINCES } from '../../../components/country-map/palette.js';
+import { signedArea } from '../../../components/country-map/map/rings.js';
+import { provinceHeights } from '../../../components/country-map/map3d/anchors.js';
+import {
+  WORLD_SCALE,
+  parseRings,
+  provinceGeometry,
+  toWorld,
+} from '../../../components/country-map/map3d/geometry.js';
 
 describe('3D map geometry', () => {
   it('splits SVG paths into rings, one per island', () => {

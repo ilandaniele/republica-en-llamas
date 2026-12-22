@@ -1,4 +1,4 @@
-import type { MapOrders } from './useMapOrders.js';
+import type { MapOrders } from './mapOrders.js';
 
 const NO_TARGETS: MapOrders['targets'] = new Map();
 const NO_TROOPS: MapOrders['orderable'] = new Set();

@@ -44,7 +44,13 @@ export function ConquestSetup() {
   const submit = async (event: FormEvent) => {
     event.preventDefault();
     if (locked || starting) return;
-    const options = { playerName, home, warMode, ...(scenarioId && { scenarioId, startAs }) };
+    const options = {
+      playerName,
+      home,
+      warMode,
+      openingCard: true,
+      ...(scenarioId && { scenarioId, startAs }),
+    };
     if (!user) return start(options);
     setStarting(true);
     const ticket = await requestConquestTicket();

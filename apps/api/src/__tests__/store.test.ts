@@ -5,6 +5,7 @@ import type { Env } from '../env.js';
 import { errorResponse } from '../http.js';
 import { GAME_PRODUCT_ID, orderCode } from '../impultienda.js';
 import { claimCode, impultiendaWebhook } from '../routes/store.js';
+import { requestWithdrawal, withdrawalsPending } from '../routes/withdrawal.js';
 import { redeemCode } from '../routes/redeem.js';
 import { createTestDb } from './d1.js';
 
@@ -66,13 +67,27 @@ async function webhook(payload: unknown, secret = SECRET): Promise<Response> {
   }
 }
 
-function claim(email: string, orderNumber: string): Promise<Response> {
-  const request = new Request('https://game.test/api/store/claim', {
+function orderRequest(path: string, email: string, orderNumber: string): RouteContext {
+  const request = new Request(`https://game.test/api/store/${path}`, {
     method: 'POST',
     headers: { 'content-type': 'application/x-www-form-urlencoded' },
     body: new URLSearchParams({ email, order_number: orderNumber }).toString(),
   });
-  return claimCode(context(request));
+  return context(request);
+}
+
+const claim = (email: string, orderNumber: string) => claimCode(orderRequest('claim', email, orderNumber));
+const withdraw = (email = 'buyer@example.test', orderNumber = '#1042') =>
+  requestWithdrawal(orderRequest('withdraw', email, orderNumber));
+
+async function pending(): Promise<unknown> {
+  const url = 'https://game.test/api/store/withdrawals-pending';
+  return (await withdrawalsPending(context(new Request(url)))).json();
+}
+
+async function purchasedDaysAgo(days: number): Promise<void> {
+  const date = new Date(Date.now() - days * 86_400_000).toISOString();
+  await db.prepare('update store_orders set created_at = ?1').bind(date).run();
 }
 
 async function redeem(code: string, userId: string): Promise<Response> {
@@ -160,5 +175,45 @@ describe('impultienda store delivery', () => {
     await webhook(event('order.approved'));
     await webhook(event('order.chargeback'));
     expect((await redeem(await orderCode(SECRET, 'ord-1'), 'u1')).status).toBe(400);
+  });
+});
+
+describe('withdrawal button', () => {
+  const requestNumber = async (response: Response) => (await response.text()).match(/ARR-[0-9A-F]{8}/)?.[0];
+
+  it('gives the buyer a request number and keeps it when asked again', async () => {
+    await webhook(event('order.approved'));
+    expect(await pending()).toEqual({ pending: false });
+
+    const first = await requestNumber(await withdraw());
+    expect(first).toBeDefined();
+    expect(await requestNumber(await withdraw())).toBe(first);
+    expect(await pending()).toEqual({ pending: true });
+  });
+
+  it('keeps the code working until the money is returned', async () => {
+    await webhook(event('order.approved'));
+    await withdraw();
+    expect((await claim('buyer@example.test', '1042')).status).toBe(200);
+
+    await webhook(event('order.refunded'));
+    expect(await pending()).toEqual({ pending: false });
+    expect(await (await withdraw()).text()).toContain('ya fue reembolsada');
+  });
+
+  it('accepts the whole tenth day and nothing later', async () => {
+    await webhook(event('order.approved'));
+    await purchasedDaysAgo(11);
+    expect((await withdraw()).status).toBe(409);
+    expect(await pending()).toEqual({ pending: false });
+    await purchasedDaysAgo(10.9);
+    expect((await withdraw()).status).toBe(200);
+  });
+
+  it('tells nothing about orders to anyone without their email', async () => {
+    await webhook(event('order.approved'));
+    expect((await withdraw('other@example.test')).status).toBe(404);
+    expect((await withdraw('not-an-email')).status).toBe(400);
+    expect(await pending()).toEqual({ pending: false });
   });
 });
