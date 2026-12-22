@@ -1,5 +1,6 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
+import { offlineWorker } from './offline/plugin.js';
 
 // Stable vendor chunks: cached across deploys and fetched only by screens that need them.
 const VENDOR_GROUPS = [
@@ -11,7 +12,7 @@ const VENDOR_GROUPS = [
 ];
 
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react(), offlineWorker()],
   resolve: {
     dedupe: ['react', 'react-dom'],
   },

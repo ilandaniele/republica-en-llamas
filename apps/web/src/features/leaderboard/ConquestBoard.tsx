@@ -13,7 +13,7 @@ function ConquestDetail({ entry }: { entry: ConquestLeaderboardEntry }) {
     entry.war_mode && t('leaderboard.conquest.war'),
   ].filter(Boolean);
   return (
-    <div className="mt-1 font-mono text-xs text-smoke-400">
+    <div>
       <div>
         {t('leaderboard.conquest.detail', {
           office: t(`conquest.office.${entry.best_office}`),
@@ -33,7 +33,7 @@ interface ConquestBoardProps {
 /** Starting as president scores from the first turn, so each start has its own table. */
 export function ConquestBoard({ start, onStart }: ConquestBoardProps) {
   const { t } = useTranslation();
-  const { data, isLoading, error } = useConquestLeaderboard(start);
+  const { data, isLoading, error, refetch } = useConquestLeaderboard(start);
   return (
     <>
       <FilterButtons
@@ -49,6 +49,7 @@ export function ConquestBoard({ start, onStart }: ConquestBoardProps) {
         entries={data}
         isLoading={isLoading}
         error={error}
+        onRetry={() => void refetch()}
         renderSubtitle={(entry) => <ConquestDetail entry={entry} />}
       />
     </>

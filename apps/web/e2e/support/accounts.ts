@@ -13,9 +13,9 @@ export function newAccount(): TestAccount {
 }
 
 export async function fillRegisterForm(page: Page, account: TestAccount) {
-  await page.getByPlaceholder(/^Nombre de usuario/).fill(account.username);
-  await page.getByPlaceholder('Email').fill(account.email);
-  await page.getByPlaceholder(/^Contraseña/).fill(account.password);
+  await page.getByLabel('Nombre de usuario').fill(account.username);
+  await page.getByLabel('Email').fill(account.email);
+  await page.getByLabel('Contraseña').fill(account.password);
   await submitPastRateLimit(page, 'Registrarse y jugar', '/api/auth/sign-up/email');
 }
 

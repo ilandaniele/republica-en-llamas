@@ -10,7 +10,7 @@ import { useSoundCue } from '../../hooks/useSounds.js';
 import { trackGameOver } from '../../lib/analytics.js';
 import { ShareImageCard } from './ShareImageCard.js';
 import { ShareSection } from './ShareSection.js';
-import { GameOverActions } from './GameOverActions.js';
+import { ResultPanel } from './ResultPanel.js';
 import { buildViralText } from './gameOverCopy.js';
 import { NewspaperFront } from './newspaper/NewspaperFront.js';
 import { NewspaperRecap } from './newspaper/NewspaperRecap.js';
@@ -29,17 +29,10 @@ function PresidentialGameOverScreen() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const gameState = useGameStore((s) => s.gameState);
-  const personalBest = useGameStore((s) => s.personalBest);
-  const updatePersonalBest = useGameStore((s) => s.updatePersonalBest);
   const presidentId = useGameStore((s) => s.presidentId);
   const isCrisisExpress = useGameStore((s) => s.isCrisisExpress);
-  const isCounterfactual = useGameStore((s) => s.isCounterfactual);
   const shareCardRef = useRef<HTMLDivElement>(null);
   useSoundCue(gameState?.gameOverReason === 'term_complete' ? 'playVictoryTick' : 'playGameOver');
-
-  useEffect(() => {
-    if (!gameState?.career && !isCounterfactual) updatePersonalBest();
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     if (gameState) {
@@ -67,37 +60,29 @@ function PresidentialGameOverScreen() {
 
   return (
     <>
-      <m.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        className="flex min-h-screen items-center justify-center p-6"
-        style={{ background: 'var(--night-blue)' }}
-      >
-        <div className="w-full max-w-2xl">
-          <div className="pixel-border mb-4 overflow-hidden">
-            <CasaRosadaScene state={gameState} outcome={reason} />
-          </div>
-          <div className="pixel-border overflow-hidden bg-[#f4f4f0] text-smoke-900">
-            <NewspaperFront turn={gameState.turn} reason={reason} presidentId={presidentId} isWin={isWin} />
-            <NewspaperRecap history={gameState.history} />
-            <StatBoxes gameState={gameState} isWin={isWin} />
-            <ScoreReport
-              gameState={gameState}
-              reason={reason}
-              isWin={isWin}
-              personalBest={personalBest}
-              isCrisisExpress={isCrisisExpress}
-              anibalLine={anibalLine}
-            />
-          </div>
-          <div className="mt-4">
-            <Suspense fallback={null}>
-              <PresidentCountry state={gameState} />
-            </Suspense>
-          </div>
+      <m.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="game-over">
+        <div className="game-over-scene">
+          <CasaRosadaScene state={gameState} outcome={reason} />
+        </div>
+        <ResultPanel gameState={gameState} />
+        <article className="newspaper">
+          <NewspaperFront turn={gameState.turn} reason={reason} presidentId={presidentId} isWin={isWin} />
+          <NewspaperRecap history={gameState.history} />
+          <StatBoxes gameState={gameState} />
+          <ScoreReport
+            gameState={gameState}
+            reason={reason}
+            isWin={isWin}
+            isCrisisExpress={isCrisisExpress}
+            anibalLine={anibalLine}
+          />
+        </article>
+        <div className="game-over-more">
+          <Suspense fallback={null}>
+            <PresidentCountry state={gameState} />
+          </Suspense>
           {gameState.career && <CareerJourney career={gameState.career} />}
           <ShareSection viralText={viralText} shareCardRef={shareCardRef} />
-          <GameOverActions />
         </div>
       </m.div>
 

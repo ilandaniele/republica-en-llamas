@@ -133,7 +133,7 @@ export function SoundProvider({ children }: { children: React.ReactNode }) {
         onClick={toggleSound}
         aria-label={t('sound.label')}
         aria-pressed={soundEnabled}
-        className="absolute right-14 top-2 z-50 flex h-11 w-11 items-center justify-center rounded-full border border-navy-600 bg-navy-800/80 text-sm transition-colors hover:bg-navy-700"
+        className="absolute right-2 top-2 z-50 flex h-11 w-11 items-center justify-center border border-navy-600 bg-navy-800 text-sm"
         title={t(soundEnabled ? 'sound.mute' : 'sound.unmute')}
       >
         <span aria-hidden="true">{soundEnabled ? '🔊' : '🔇'}</span>

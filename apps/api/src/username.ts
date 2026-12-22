@@ -12,6 +12,12 @@ export function validUsername(value: unknown): string | null {
   return USERNAME_PATTERN.test(name) && !mixesScripts(name) ? name : null;
 }
 
+/** A room's free display name as strangers may see it: the username rules, with spaces between words. */
+export function publicName(value: string): string | null {
+  const name = value.normalize('NFKC');
+  return validUsername(name.replaceAll(' ', '_')) && name;
+}
+
 export function usernameKey(name: string): string {
   return name.toLowerCase();
 }

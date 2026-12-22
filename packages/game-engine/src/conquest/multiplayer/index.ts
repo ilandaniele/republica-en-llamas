@@ -1,4 +1,4 @@
-export { createConquestMatch, matchTurnLimit, scenarioDrawnParties } from './setup.js';
+export { createConquestMatch, matchTurnLimit, scenarioDrawnParties, scenarioPresidentSeat } from './setup.js';
 export {
   defaultPresidentialDecision,
   planPresidentialDecisionAi,
@@ -44,5 +44,6 @@ export {
 } from './schema.js';
 export { parseConquestMatchAction, parseConquestPlan, parseConquestVote } from './orders.js';
 export * from './constants.js';
+export { INCUMBENT_POINTS, rivalHeadStart } from './incumbent.js';
 export { MATCH_ACTION_TYPES, MATCH_WAR_ACTION_TYPES } from './types.js';
 export type * from './types.js';

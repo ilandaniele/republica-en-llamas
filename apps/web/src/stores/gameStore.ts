@@ -6,11 +6,14 @@ import type {
   Language,
   ScenarioId,
   CongressDecisions,
+  PressAction,
+  RunDecision,
   TurnDecision,
   RunConfig,
   CareerStartOffice,
+  RunMode,
 } from '@republica/game-engine';
-import { trackTurnCompleted, trackCrisisTriggered } from '../lib/analytics.js';
+import { trackCrisisTriggered, trackPressAction, trackTurnCompleted } from '../lib/analytics.js';
 import { requestRunTicket } from '../lib/runTicket.js';
 import type { RunTicketError } from '../lib/runTicket.js';
 import {
@@ -20,13 +23,18 @@ import {
   drawNextCard,
   isPresidentId,
   isTurnDecision,
+  pressBlock,
+  resolvePress,
   resolveTurn,
   endTurn,
   replayRun,
+  runModeOf,
 } from '@republica/game-engine';
 import type { EventCard } from '@republica/game-engine';
 import { browserStorage } from '../lib/browserStorage.js';
 import { restoreGameStore } from './restoreGameStore.js';
+import { activeRun, parkedBeside, toStoreFields } from './runSlots.js';
+import type { StoredRun } from './runSlots.js';
 
 export interface TransitionData {
   fromTurn: number;
@@ -77,7 +85,9 @@ export interface GameStore {
   runConfig: RunConfig | null;
   runTicketId: string | null;
   runTicketError: RunTicketError | null;
-  decisions: TurnDecision[];
+  decisions: RunDecision[];
+  /** The run in progress of the mode that is not on screen: classic and career keep one each. */
+  parkedRun: StoredRun | null;
   saveRecoveryKey: string | null;
   isCounterfactual: boolean;
 
@@ -91,10 +101,14 @@ export interface GameStore {
   selectChoice: (cardId: string, choiceIndex: number) => void;
   confirmChoice: () => void;
   commitDecision: (decision: TurnDecision) => void;
+  takePressAction: (action: PressAction) => void;
   rewindLastDecision: () => void;
   dismissCrisisScreen: () => void;
   dismissTransition: () => void;
+  /** Ends the run on screen. The one of the other mode stays parked. */
   resetGame: () => void;
+  /** Puts the run of a mode on screen and parks the other one. Answers whether there was one to continue. */
+  resumeRun: (mode: RunMode) => boolean;
   setLanguage: (lang: Language) => void;
   setSoundEnabled: (val: boolean) => void;
   completeTutorialStep: () => void;
@@ -201,6 +215,7 @@ export const useGameStore = create<GameStore>()(
       runTicketId: null,
       runTicketError: null,
       decisions: [],
+      parkedRun: null,
       saveRecoveryKey: null,
       isCounterfactual: false,
 
@@ -230,8 +245,9 @@ export const useGameStore = create<GameStore>()(
           : await requestRunTicket(daily);
         if (request !== startRequest) return;
         if (ticket) runConfig.seed = ticket.seed;
-        set({
+        set((state) => ({
           ...initializeRun(runConfig),
+          parkedRun: parkedBeside(runModeOf(runConfig), state),
           isCrisisExpress: runConfig.crisisExpress ?? false,
           scenarioId: runConfig.scenarioId ?? null,
           runTicketId: ticket?.id ?? null,
@@ -247,7 +263,7 @@ export const useGameStore = create<GameStore>()(
           crisisCountdown: null,
           saveRecoveryKey: null,
           isCounterfactual: false,
-        });
+        }));
       },
 
       selectChoice: (cardId, choiceIndex) => {
@@ -339,6 +355,18 @@ export const useGameStore = create<GameStore>()(
         });
       },
 
+      takePressAction: (action) => {
+        const { gameState, currentCard, isCrisisExpress, showTransition, isAnimating, decisions } = get();
+        if (!gameState || gameState.isGameOver || !currentCard || showTransition || isAnimating) return;
+        if (pressBlock(gameState, currentCard)) return;
+        const decision = { kind: 'press' as const, cardId: currentCard.id, action };
+        set({
+          gameState: resolvePress(gameState, currentCard, decision, isCrisisExpress),
+          decisions: [...decisions, decision],
+        });
+        trackPressAction({ action, turn: gameState.turn });
+      },
+
       dismissTransition: () => {
         const { gameState, showTransition } = get();
         if (!gameState || !showTransition) return;
@@ -396,6 +424,19 @@ export const useGameStore = create<GameStore>()(
           saveRecoveryKey: null,
           isCounterfactual: false,
         });
+      },
+
+      resumeRun: (mode) => {
+        const state = get();
+        const active = activeRun(state);
+        if (active && runModeOf(active.config) === mode) return !state.gameState?.isGameOver;
+        const { parkedRun } = state;
+        if (!parkedRun || runModeOf(parkedRun.config) !== mode) return false;
+        const restored = restoreGameStore(toStoreFields(parkedRun), state);
+        if (restored.saveRecoveryKey) return false;
+        startRequest++;
+        set({ ...restored, parkedRun: parkedBeside(mode, state) });
+        return true;
       },
 
       setLanguage: (lang) => {
@@ -470,6 +511,7 @@ export const useGameStore = create<GameStore>()(
         runTicketId: s.runTicketId,
         runTicketError: s.runTicketError,
         decisions: s.decisions,
+        parkedRun: s.parkedRun,
         personalBest: s.personalBest,
         presidentId: s.presidentId,
         isCrisisExpress: s.isCrisisExpress,

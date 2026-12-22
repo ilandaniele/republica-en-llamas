@@ -9,7 +9,7 @@ import type {
   LawResponse,
   SwingChoice,
 } from '@republica/game-engine';
-import { SWING_POOL } from './congress/congressData.js';
+import { SWING_POOL } from '../../components/congress/legislators.js';
 import type { Phase, NEG_ACTIONS } from './congress/congressData.js';
 import { computeSeats, seatStatuses } from './congress/computeSeats.js';
 import { useCongressVote } from './congress/useCongressVote.js';
@@ -128,7 +128,7 @@ export function CongressSession({ card, gameState, onComplete }: Props) {
   const awaitingResponse = outcome.responses.length > 0 && !responded;
 
   return (
-    <div className="congress-session event-card border-l-4 border-l-[#1a237e]">
+    <div className="congress-session event-card">
       <div className="mb-3 flex items-center gap-2 font-mono text-xs font-bold uppercase tracking-widest text-blue-400">
         <span className="text-base">🏛</span>
         <span>{t('congress.header')}</span>

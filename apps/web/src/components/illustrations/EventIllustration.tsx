@@ -77,7 +77,7 @@ export function EventIllustration({
         viewBox="0 0 320 180"
         xmlns="http://www.w3.org/2000/svg"
         style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', display: 'block' }}
-        preserveAspectRatio="xMidYMid meet"
+        preserveAspectRatio={aiUrl ? 'xMidYMid slice' : 'xMidYMid meet'}
         {...imageA11yProps(label)}
       >
         {aiUrl ? (

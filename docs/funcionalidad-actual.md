@@ -11,6 +11,8 @@ República en Llamas es un juego de supervivencia política argentina. Se juega 
 - **Modo clásico (cartas):** sos presidente. Cada turno te llega una carta con un problema y elegís qué hacer. Tenés que sostener la economía, la paz social y la aprobación hasta las elecciones.
 - **Modo Conquista:** una vida política sobre un mapa de las 24 jurisdicciones. Podés arrancar como un civil con un oficio y escalar hasta la presidencia, o arrancar ya como un presidente histórico. El país tiene su economía, sus protestas y sus elecciones, y puede terminar en una guerra.
 
+La **pantalla de inicio** es un menú: seis modos a la izquierda (arriba en el celular) y, al lado, lo que ese modo necesita para empezar. Si hay partidas en curso, sale un botón «Continuar» por cada una.
+
 Dentro de esas familias existen estas formas de jugar:
 
 | Modo | Dónde se entra | Qué es |
@@ -38,7 +40,7 @@ Además, el modo clásico tiene sistemas de **"país y mundo"**: diplomacia con 
 - Hay un 7 % de chance por turno de un **shock externo** al azar (12 tipos, buenos o malos, de 1 a 5 turnos). Se ven como chips con los turnos que les quedan.
 - Al final de cada turno aparece una pantalla de resumen.
 - **Mapa del país:** al lado de la carta (debajo, en pantallas chicas) está el mismo mapa 2D/3D de Conquista. Cada provincia lleva el color del partido que la ganaría hoy según tu popularidad, se marca dónde pasa la carta y, después de decidir, qué cambió ahí. Es solo una vista: no se dan órdenes. Se puede ocultar.
-- **Guardado:** siempre queda en el navegador. **Con sesión iniciada también se guarda en tu cuenta** al terminar cada turno, para seguir en otro dispositivo. Hay una partida en curso por cuenta, compartida con la carrera. Si dos dispositivos tienen partidas distintas, el juego pregunta con cuál seguís y la otra se borra. Al terminar, la copia de la cuenta se borra; si empezás otra, la reemplaza. Al cerrar sesión, la partida sale del navegador y queda en la cuenta.
+- **Guardado:** siempre queda en el navegador. **Con sesión iniciada también se guarda en tu cuenta** al terminar cada turno, para seguir en otro dispositivo. Hay **una partida en curso por modo** (clásico y carrera), tabla `run_saves`. Si dos dispositivos tienen partidas distintas del mismo modo, el juego pregunta con cuál seguís y la otra se borra. Al terminar, la copia de la cuenta se borra; si empezás otra, la reemplaza. Al cerrar sesión, la partida sale del navegador y queda en la cuenta.
 - **Calendario:** por defecto 3 turnos por mes desde enero de 2024 (los 40 turnos hasta la elección son unos 13 meses). En los escenarios históricos suelen ser 2 turnos por mes.
 
 ### 2.2 Qué carta sale
@@ -118,6 +120,11 @@ No existen indicadores separados de "dólar" ni de "pobreza": la economía se re
 - Si perdés: −15 aprobación, −10 estabilidad y 8 turnos de "pato rengo" (−3 aprobación y −2 estabilidad por turno), y después la partida termina como derrota electoral.
 - **Noche electoral** (`packages/game-engine/src/electionNight.ts`): escrutinio animado en las 24 jurisdicciones, con 5 partidos y mapa por distrito. El ganador ya está decidido por la regla del turno 40; la animación es el "show".
 
+**Acciones de prensa** (`packages/game-engine/src/press.ts`, panel en `apps/web/src/features/game/press/`), en clásico y carrera:
+- Conferencia, campaña oficial, silencio oficial y abrir los números. Una cada 4 turnos; no gasta el turno y la carta no cambia. El panel muestra el efecto de ahora y el que viene después.
+- Cerradas en veda electoral (turnos 37 a 40) y con una ley en sesión; en los cargos previos a la presidencia no hay veda. Si un indicador no puede pagar el costo, no se puede usar.
+- El servidor las repite al validar la partida, así que valen para el ranking y el desafío diario.
+
 ### 2.7 Ayudas y color
 
 - **El Gordo Aníbal** (`packages/game-engine/src/anibal.ts`): un comentarista de radio que tira chistes según cómo va el país. Solo en castellano.
@@ -150,6 +157,7 @@ Hay 5 crisis (`packages/game-engine/src/crises.ts`): deuda, espiral hiperinflaci
 ### 2.10 Puntaje y pantalla final
 
 - **Puntaje** (`packages/game-engine/src/scoring.ts`): turno × 100, más aprobación × 2, estabilidad × 1,5 y mercados × 1,5, más 50 por ley aprobada, menos 75 por decreto, menos inflación × 10, menos déficit × 5, más o menos el bono del debate. Crisis Express lo duplica.
+- **Arriba de todo:** puntaje, récord anterior (o aviso de récord nuevo) y los botones para seguir. En PC quedan fijos al costado.
 - **Tapa de diario** con titular según el final y un repaso de las 3 decisiones que más pesaron.
 - **Informe final:** dificultad, indicadores, resultado del debate, mejor momento, el "error fatal" y una línea de "Si hubieras…" para 27 cartas puntuales.
 - **Así quedó el país:** el mapa con el que terminaste.
@@ -366,7 +374,11 @@ Al llegar a presidente se abre un **gobierno del modo clásico** dentro de la Co
 
 - Cada turno llega **una carta clásica** que hay que responder. No gasta acción.
 - Una tira muestra aprobación, paz social, mercados, reservas y bancas propias. La inflación está en la franja de economía.
-- Las **leyes** abren una **sesión corta**: ves el recuento de votos por cámara antes de votar, podés ofrecer **una sola concesión** (cada una suma votos y tiene un costo) y llamás a votar o retirás el proyecto. El recuento es el resultado: no hay azar después. A una ley de la oposición la dejás pasar o la **vetás**.
+- Las **leyes** abren una **sesión corta**: ves el recuento de votos por cámara antes de votar, podés ofrecer **una concesión** (cada una suma votos y tiene un costo) y llamás a votar o retirás el proyecto. El recuento es el resultado: no hay azar después. A una ley de la oposición la dejás pasar o la **vetás**.
+- Además, jugando solo, el Congreso tiene las tres herramientas del clásico:
+  - **DNU:** sale sin votar, con −15 estabilidad, −12 credibilidad y los efectos de la ley. No vale para leyes penales, tributarias, electorales ni de la oposición. Muestra los cambios antes de firmar.
+  - **Compra de legisladores:** si la votación está pareja aparecen 3 indecisos con precio, +1 voto cada uno. El que no comprás vota como estaba contado. Se suma a la concesión.
+  - **Consulta popular:** solo después de perder. Cuesta −6 estabilidad y muestra la chance, que depende de tu aprobación. Si la ganás, el proyecto vuelve el turno siguiente con 15 votos más; si la perdés, −8 aprobación.
 - En una presidencia larga (turnos 36 a 40) ya no salen la campaña, los debates ni la elección del modo clásico: esa carrera se juega en el mapa.
 - **La aprobación mueve el mapa:** cada 12 puntos por encima o por debajo de 50 son ±1 de apoyo por turno en todo el país, hasta ±3. Con 55 o más sumás **+4 puntos** por turno.
 - Tenés las medidas económicas (4.5), el estado de sitio (4.7) y el mando del Ejército y la Gendarmería (4.9).
@@ -459,7 +471,7 @@ Usa el mismo mapa y **las mismas reglas que el modo de un jugador** (sección 4)
 ### 5.1 Entrar y armar la sala
 
 - **No hace falta cuenta:** si no iniciaste sesión, jugás como invitado.
-- Ponés tu nombre y **creás una sala** o **entrás con un código** de 10 caracteres. No hay lista pública de salas. Desde la sala se puede copiar la invitación o compartir el link.
+- Ponés tu nombre y **creás una sala** o **entrás con un código** de 10 caracteres. También podés entrar con un toque a una **sala pública** de la lista «Salas abiertas» (época, lugares ocupados y hace cuánto se abrió). Desde la sala se puede copiar la invitación o compartir el link.
 - Al crear la sala se elige:
   - **Jugadores:** de 2 a 6 (4 por defecto).
   - **Tiempo por turno:** 1, 2 o 5 minutos.
@@ -470,7 +482,10 @@ Usa el mismo mapa y **las mismas reglas que el modo de un jugador** (sección 4)
   - **Empezar en guerra** (sí o no).
   - **Cartas de evento** (sí o no).
   - **Época de inicio:** hoy o un escenario histórico, que tiene que estar desbloqueado en la cuenta del anfitrión.
-- **Todos arrancan como civiles**, incluso en un escenario histórico.
+  - **Sala pública** (por defecto es privada). Sale de la lista al empezar, llenarse, volverse privada, vaciarse o desconectarse el anfitrión, y vence a las 2 horas sin actividad. La lista (`GET /api/conquest/rooms`) no muestra emails ni ids; un nombre que no cumple la política de usuarios sale como «Sala sin nombre».
+  - **Presidente histórico:** en los escenarios con presidente en ejercicio, el anfitrión puede darle ese papel a una persona (por defecto, a nadie). Arranca con el partido de gobierno, desde la Capital. Los bots no pueden ocupar ese lugar.
+- El resto **arranca como civil**, también en un escenario histórico.
+- **Los bots se levantan** cuando su provincia los seguiría y les da el tiempo para llegar a la Capital: entre 0,17 y 0,32 levantamientos por partida (600 partidas simuladas por tipo de sala).
 - La partida empieza con al menos 2 lugares ocupados, contando bots, y con todas las personas listas.
 
 ### 5.2 Turnos simultáneos
@@ -508,14 +523,15 @@ Usa el mismo mapa y **las mismas reglas que el modo de un jugador** (sección 4)
 - **Abandonar** es definitivo: un bot toma tu lugar, con tu partido, tus puntos y tu cargo.
 - **Si no mandás nada durante 2 rondas**, una IA cuidadora juega por vos con los puntos congelados. Volvés mandando un plan.
 - **Reconexión:** al recargar la página volvés solo a la sala.
+- **Sacar a un jugador:** quien creó la sala puede hacerlo antes de empezar, con confirmación. Esa cuenta no puede volver a entrar a esa sala.
 - **Límites:** por minuto, cada usuario puede crear 5 salas, entrar 20 veces y mandar 60 órdenes. Las salas en lobby vencen a las 2 horas y las terminadas, a la hora.
 - **Mapa:** se puede elegir 2D o 3D, y cada ejército lleva el color de su jugador.
 
 ### 5.6 Lo que hoy es solo del modo de un jugador
 
 - Dibujar el emblema del partido.
-- Empezar como presidente histórico.
-- Ranking y guardado en la cuenta.
+- Las tres herramientas del Congreso (DNU, compra de legisladores y consulta popular): su resultado depende de una semilla que los jugadores en línea no ven.
+- Guardado en la cuenta.
 
 ---
 
@@ -598,11 +614,12 @@ En el código siguen existiendo productos sueltos (Pack Presidentes, Pack Oposic
 
 ### 7.3 Ranking, partidas e historial
 
-- **Tabla de Líderes**, con dos solapas:
+- **Tabla de Líderes**, con tres solapas:
   - **Clásico:** los 100 mejores puntajes, con filtros Todos, Desafío de hoy, Fácil, Normal, Difícil y Crisis.
   - **Conquista:** los 100 mejores desde civil y los 100 mejores desde la presidencia.
+  - **Online:** hasta 50 jugadores, por victorias y después por mejor puntaje. El resultado lo escribe la sala al terminar. Cuentan las partidas que terminan al menos dos jugadores con cuenta, hasta 3 por día para el mismo grupo. Si al final jugaba el bot en tu lugar, no es victoria.
 - **Guardar una partida** pide cuenta. El servidor **vuelve a jugar todas tus decisiones** y calcula él mismo el puntaje, así que no se puede inventar desde el navegador.
-- Las partidas de carrera y las de Conquista online no entran al ranking.
+- Las partidas de carrera no entran al ranking.
 - **Historial:** pide cuenta. Muestra los logros por escenario y tus últimas 20 partidas clásicas, con dificultad, turno, final, puntaje y las decisiones clave con el título de cada carta.
 
 ### 7.4 Analíticas
@@ -639,7 +656,7 @@ En el código siguen existiendo productos sueltos (Pack Presidentes, Pack Oposic
 - **Web:** es la versión principal. Un solo "Worker" de Cloudflare sirve la página y la API en `https://republica-en-llamas.ilandaniele.workers.dev`. No hay dominio propio configurado.
   - Base de datos: Cloudflare D1. Salas online: Durable Objects.
   - Una limpieza automática corre todos los días a las 04:00 UTC (borra sesiones vencidas, invitados sin uso y registros viejos).
-- **Se puede instalar desde el navegador**, con su ícono y a pantalla completa (`apps/web/public/manifest.webmanifest`). No funciona sin conexión: es un acceso directo a la web.
+- **Se puede instalar desde el navegador**, con su ícono y a pantalla completa (`apps/web/public/manifest.webmanifest`). **Se abre y se juega sin conexión** después de la primera visita (`apps/web/offline/worker.js`). Sin red no se guarda en la cuenta, no hay ranking ni salas.
 - **App de celular** (`apps/mobile`, Expo): es un **prototipo nativo** aparte, no una copia de la web.
   - Tiene 4 pantallas (inicio, partida, fin y ranking) y juega el modo clásico. Usa RevenueCat para compras y AdMob para anuncios, con anuncios de prueba si no se configura otra cosa.
   - No tiene cuentas, ni Conquista, ni escenarios.
@@ -657,16 +674,15 @@ Lo de esta lista se verificó en el código, salvo donde se aclara otra cosa.
 - **Reelegirse depende de cómo manejes la economía.** Un presidente que cuida el bolsillo retiene el cargo el 64 % de las veces en 1989 y el 51 % en 2001 (800 partidas, ±3). Uno que solo mira la aprobación, el 29 % y el 25 %. En 1983 (79 %), 2023 (74 %) y 1982 (67 %) sigue siendo más fácil.
 - **Partidas viejas:** las que empezaron con reglas anteriores se pueden seguir jugando, pero no entran al ranking. El juego lo avisa. La tabla no separa los puntajes logrados con reglas viejas de los nuevos.
 - **La imagen del emblema** no viaja si la partida es muy larga y no entra junto con ella en 64 KB.
-- **En la sesión del Congreso** hay una sola concesión por ley. No están el decreto, la compra de legisladores ni la consulta popular del modo clásico.
+- **Comprar legisladores rinde poco:** en la simulación salvó 2 de 94 leyes.
 
 **Conquista online**
-- Los bots casi nunca arman un levantamiento en una partida de 20 turnos.
-- No hay ranking online ni lista pública de salas.
-- Todos arrancan como civiles, incluso en escenarios históricos.
+- **Presidente histórico:** suma 3 puntos fijos por turno y el resto empieza con puntos de ventaja según la época. En simulaciones con 4 bots y cartas de evento gana el 49 % de las veces (antes, el 99 %). La excepción es el Corralito: 76 % contando empates, 21 % en solitario. Sin cartas de evento varía más, de 24 a 68 %. No se midió con otra cantidad de jugadores ni con personas.
+- **Un invitado que sacaron de la sala puede volver** si borra las cookies, porque pasa a ser otro invitado. Una cuenta no puede.
+- **La tabla online no marca tu fila**, porque el servidor solo publica nombres.
 
 **Modo clásico**
-- Hay sistemas armados que no se usan en pantalla: las acciones de prensa y una negociación del Congreso vieja.
-- Hay una sola partida en curso por cuenta: clásico y carrera comparten el lugar.
+- Queda código que no se usa en pantalla: una negociación del Congreso vieja y los datos `media.sentiment` y `media.currentHeadline`.
 
 **Cuenta, tienda e idiomas**
 - No hay recuperación de contraseña por mail: solo con el código generado antes.
@@ -675,4 +691,4 @@ Lo de esta lista se verificó en el código, salvo donde se aclara otra cosa.
 **Plataformas**
 - **No hay registro de que algo se haya probado en un celular real.** Esto no se puede confirmar desde el código. Las notas de trabajo hablan de pruebas en navegador con pantalla de celular y en un emulador de Android.
 - La app de celular es un prototipo y no está en las tiendas.
-- No hay dominio propio ni juego sin conexión.
+- No hay dominio propio.

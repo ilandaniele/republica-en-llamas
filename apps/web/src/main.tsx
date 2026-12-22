@@ -5,6 +5,7 @@ import { PersistQueryClientProvider } from '@tanstack/react-query-persist-client
 import App from './App.js';
 import { AuthProvider } from './app/AuthProvider.js';
 import { initI18n } from './lib/i18n.js';
+import { registerOfflineWorker } from './lib/offlineWorker.js';
 import { persistOptions, queryClient } from './app/queryClient.js';
 import './styles/theme.css';
 import './styles/fonts.css';
@@ -36,3 +37,4 @@ void initI18n()
     );
   })
   .catch(() => reactRoot.render(<RecoveryScreen />));
+registerOfflineWorker();

@@ -7,7 +7,7 @@ import CareerGameScreen from './career/CareerGameScreen.js';
 import { CareerJourney } from '../../components/career/CareerOverview.js';
 import type { GameState } from '@republica/game-engine';
 import { useGameStore } from '../../stores/gameStore.js';
-import { useClassicCloudStore } from '../../stores/classicCloud.js';
+import { useRunConflict } from '../../stores/classicCloud.js';
 import { ClassicSaveStatus } from '../../components/classic-cloud/ClassicSaveStatus.js';
 import { VariablesPanel } from './VariablesPanel.js';
 import { CrisisAlert } from './CrisisAlert.js';
@@ -31,6 +31,7 @@ import { useChoiceHotkeys } from './screen/useChoiceHotkeys.js';
 import { GameHeader } from './screen/GameHeader.js';
 import { CardArea } from './screen/CardArea.js';
 import { ActiveShocks, EasterEggOverlays, MilestoneToast } from './screen/GameOverlays.js';
+import { PressPanel } from './press/PressPanel.js';
 import { IndicatorsSummaryBar } from './variables/IndicatorsSummaryBar.js';
 import { usePersistentToggle } from '../../hooks/usePersistentToggle.js';
 
@@ -97,7 +98,7 @@ function PresidentialGameScreen() {
   const [showDiary, setShowDiary] = useState(false);
   const [indicatorsOpen, toggleIndicators] = usePersistentToggle('indicators.panelOpen', false);
   const tutorialComplete = useGameStore((s) => s.tutorialComplete);
-  const hasSaveConflict = useClassicCloudStore((s) => s.conflict !== null);
+  const hasSaveConflict = useRunConflict() !== null;
   const [showMidGamePaywall, closeMidGamePaywall] = useMidGamePaywall(gameState?.turn);
   const controlsPaused = [
     isAnimating,
@@ -196,6 +197,7 @@ function PresidentialGameScreen() {
               </Suspense>
             </div>
             <CardArea gameState={gameState} />
+            <PressPanel state={gameState} card={currentCard} paused={controlsPaused} />
           </div>
           <div className="min-w-0 lg:col-start-2 xl:col-start-3">
             <Suspense fallback={null}>

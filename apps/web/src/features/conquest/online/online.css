@@ -88,10 +88,25 @@
   font-size: 0.9rem;
 }
 
+.online-member-remove {
+  grid-column: 2 / -1;
+}
+
 .online-member .conquest-swatch {
   grid-area: swatch;
   width: 14px;
   height: 14px;
+}
+
+.online-room {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 8px 8px 10px;
+  border: 1px solid var(--cq-line);
+  background: var(--cq-surface);
+  font-size: 0.9rem;
 }
 
 .online-member-name {

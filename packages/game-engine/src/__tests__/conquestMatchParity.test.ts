@@ -190,9 +190,10 @@ describe('uprisings online', () => {
     expect(errorOf(peaceful, { type: 'organize_cell' })).not.toBeNull();
   });
 
-  it('are a real gamble for the bots that try them, and rare enough to keep calm rooms calm', () => {
+  it('are a real gamble that bots take in some rooms, while most calm rooms stay calm', () => {
     const report = runOnlineWarSimulation(150, { events: true, warMode: false });
-    expect(report.warRate).toBeLessThan(0.05);
+    expect(report.risingsPerMatch).toBeGreaterThan(0.05);
+    expect(report.warRate).toBeLessThan(0.2);
     const long = runOnlineWarSimulation(150, {
       events: true,
       warMode: true,

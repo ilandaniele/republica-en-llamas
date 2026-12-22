@@ -37,16 +37,19 @@ const toneOf = (value: number) => (value < 0 ? 'bad' : value > 0 ? 'good' : unde
 
 /**
  * The classic national variables, compact, while the player governs the country. The solo game already
- * shows inflation in its economy strip, and passes the votes the economy is worth.
+ * shows inflation in its economy strip, and passes the votes the economy is worth. Online, the president
+ * the match opened with earns `flatPoints` whatever the approval.
  */
 export function PresidencyStrip({
   game,
   showInflation = true,
   wallet,
+  flatPoints,
 }: {
   game: GameState;
   showInflation?: boolean;
   wallet?: number;
+  flatPoints?: number | undefined;
 }) {
   const { t } = useTranslation();
   const { supportDelta, bonus } = presidencyFeedback(game);
@@ -77,9 +80,11 @@ export function PresidencyStrip({
           </>
         )}
         {' · '}
-        {bonus > 0
-          ? t('conquest.presidency.bonus', { bonus })
-          : t('conquest.presidency.noBonus', { threshold: PRESIDENCY_GOOD_APPROVAL })}
+        {flatPoints
+          ? t('conquest.presidency.flatPoints', { points: flatPoints })
+          : bonus > 0
+            ? t('conquest.presidency.bonus', { bonus })
+            : t('conquest.presidency.noBonus', { threshold: PRESIDENCY_GOOD_APPROVAL })}
         {' · '}
         {t('conquest.presidency.risk')}
       </p>

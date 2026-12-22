@@ -9,6 +9,7 @@ import { drift, payOffice, wearOffice } from '../turn.js';
 import type { ConquestState } from '../types.js';
 import { runCells } from '../uprising.js';
 import { collectLevy } from '../war.js';
+import { INCUMBENT_POINTS, isPaidAsIncumbent } from './incumbent.js';
 import { isSeatActive, isSeatGone, updateSeat } from './seats.js';
 import type { ConquestMatch, ConquestSeat } from './types.js';
 import { playNation, playSeat } from './view.js';
@@ -21,7 +22,10 @@ function forSeats(
   return match.seats.filter(plays).reduce((next, { id }) => playSeat(next, id, rule), match);
 }
 
-/** Office pay, levies and wear of each seat; those the AI covers for keep their points frozen. */
+/**
+ * Office pay, levies and wear of each seat. Those the AI covers for keep their points frozen, and the
+ * president the match opened with earns a flat amount.
+ */
 export function payAndWear(match: ConquestMatch): ConquestMatch {
   const paid = forSeats(
     match,
@@ -29,8 +33,12 @@ export function payAndWear(match: ConquestMatch): ConquestMatch {
     (view) => wearOffice(collectLevy(payOffice(runCells(view)))),
   );
   return match.seats
-    .filter(({ ai }) => ai)
-    .reduce((next, { id, score }) => updateSeat(next, id, () => ({ score })), paid);
+    .filter((seat) => seat.ai || isPaidAsIncumbent(seat))
+    .reduce(
+      (next, { id, ai, score }) =>
+        updateSeat(next, id, () => ({ score: ai ? score : score + INCUMBENT_POINTS })),
+      paid,
+    );
 }
 
 const runCountry = (view: ConquestState) => driftEconomy(runSiege(settleMeasures(runGovernment(view))));

@@ -2,8 +2,6 @@ import { CAREER_ACTIONS, CAREER_TOPICS } from '../careerContent.js';
 
 export const CAREER_ES: Record<string, string> = {
   'career.mode': 'Carrera política',
-  'career.intro':
-    'Empezá como intendente, gobernador o ministro nacional. Ganá experiencia y respaldo para llegar a presidente.',
   'career.start': 'Cargo inicial',
   'career.office.mayor': 'Intendente',
   'career.office.governor': 'Gobernador',
@@ -50,8 +48,6 @@ export const CAREER_ES: Record<string, string> = {
 };
 export const CAREER_EN: Record<string, string> = {
   'career.mode': 'Political career',
-  'career.intro':
-    'Start as mayor, governor or national minister. Earn experience and support to reach the presidency.',
   'career.start': 'Starting office',
   'career.office.mayor': 'Mayor',
   'career.office.governor': 'Governor',

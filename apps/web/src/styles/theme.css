@@ -86,10 +86,23 @@ html.reduce-motion *::after {
     @apply bg-navy-900 font-sans text-smoke-100;
     font-size: 18px;
     line-height: 1.5;
-    background-color: var(--celeste-dark);
+    background-color: transparent;
     min-height: 100dvh;
     overflow-x: clip;
     font-synthesis: none;
+  }
+
+  html {
+    background: #060d1a;
+  }
+
+  /* Dusk in flat bands; fixed on its own layer because iOS ignores fixed backgrounds. */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(#060d1a 0 24%, #0a1526 24% 46%, var(--night-blue) 46% 72%, #122640 72%);
   }
 
   #root {
@@ -132,12 +145,117 @@ html.reduce-motion *::after {
 }
 
 @layer components {
+  .play-button {
+    min-height: 56px;
+    padding: 10px 24px;
+    border: 3px solid var(--gold);
+    background: var(--gold);
+    color: #111d2c;
+    font-size: 21px;
+    font-weight: 700;
+    line-height: 1.2;
+    text-wrap: balance;
+    transition: transform 140ms cubic-bezier(0.23, 1, 0.32, 1);
+  }
+
+  .play-button[data-tone='secondary'] {
+    background: #0b1729;
+    color: var(--gold);
+  }
+
+  .play-button:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+
+  .play-button:disabled {
+    opacity: 0.55;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .play-button:hover:not(:disabled) {
+      background: #ffc93d;
+    }
+
+    .play-button[data-tone='secondary']:hover:not(:disabled) {
+      background: #1f3a5e;
+    }
+  }
+
+  .quiet-button {
+    min-height: 44px;
+    padding: 6px 0;
+    color: #c9d8e8;
+    font-size: 18px;
+    text-align: left;
+    text-decoration: underline;
+    text-decoration-color: rgb(201 216 232 / 40%);
+    text-underline-offset: 5px;
+    transition: transform 140ms cubic-bezier(0.23, 1, 0.32, 1);
+  }
+
+  .quiet-button:active {
+    transform: scale(0.97);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .quiet-button:hover {
+      color: #fff;
+      text-decoration-color: currentcolor;
+    }
+  }
+
+  .screen-header {
+    margin-bottom: 24px;
+  }
+
+  .screen-header .quiet-button {
+    margin-bottom: 8px;
+  }
+
+  .screen-header h1 {
+    color: var(--gold);
+    font-size: clamp(30px, 5vw, 44px);
+    font-weight: 700;
+    line-height: 1.1;
+    text-wrap: balance;
+  }
+
+  .screen-header p {
+    margin-top: 6px;
+    color: #a9bdd2;
+    font-size: 18px;
+  }
+
+  .field {
+    display: grid;
+    gap: 6px;
+    font-size: 17px;
+    color: #c9d8e8;
+  }
+
+  .field-input {
+    width: 100%;
+    min-height: 52px;
+    padding: 10px 14px;
+    border: 2px solid #3a5c85;
+    background: #0b1729;
+    color: #fff;
+    font-size: 18px;
+    caret-color: var(--gold);
+  }
+
+  .field-input::placeholder {
+    color: #8fa3b9;
+  }
+
+  .field-input[aria-invalid='true'] {
+    border-color: #ff8f8f;
+  }
+
   .site-footer {
     padding-bottom: env(safe-area-inset-bottom);
   }
 
-  .home-actions button,
-  .home-tabs button,
   .account-menu button,
   .ui-screen button {
     font-family: var(--font-readable);
@@ -148,36 +266,9 @@ html.reduce-motion *::after {
     min-height: 44px;
   }
 
-  .home-actions button {
-    font-size: 22px;
-    min-height: 52px;
-    padding: 14px 20px;
-  }
-
-  .home-tabs button,
   .account-menu button,
   .ui-screen button {
     font-size: 18px;
-  }
-
-  .home-levels .difficulty-name {
-    font-family: var(--font-readable);
-    font-size: 22px;
-    font-weight: 600;
-    line-height: 1.25;
-    margin-bottom: 8px;
-  }
-
-  .home-levels .difficulty-description {
-    font-family: var(--font-readable);
-    font-size: 18px;
-    font-style: normal;
-    font-weight: 400;
-    line-height: 1.45;
-  }
-
-  .home-levels button {
-    min-height: 120px;
   }
 
   .ui-screen h1,
@@ -536,11 +627,11 @@ html.reduce-motion *::after {
   }
 
   ::-webkit-scrollbar-track {
-    background: var(--celeste-dark);
+    background: #060d1a;
   }
 
   ::-webkit-scrollbar-thumb {
-    background: #111;
+    background: var(--celeste-dark);
   }
 
   ::-webkit-scrollbar-thumb:hover {

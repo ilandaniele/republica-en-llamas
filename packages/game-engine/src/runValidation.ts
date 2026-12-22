@@ -2,11 +2,13 @@ import { GAME_OVER, HISTORICAL_SCENARIOS } from './constants.js';
 import { CONGRESS_ACTIONS, CONGRESS_ACTION_POINTS, type LawResponse } from './congressSession.js';
 import { isPresidentId } from './presidents.js';
 import { isCareerStartOffice } from './career.js';
-import type { RunConfig, TurnDecision } from './run.js';
+import { isPressAction, PRESS_COOLDOWN_TURNS } from './media.js';
+import type { RunConfig, RunDecision, TurnDecision } from './run.js';
 
 export const MAX_RUN_DECISIONS = 200;
 const LAW_RESPONSES: LawResponse[] = ['promulgate', 'veto', 'consulta'];
-export const MAX_RANKED_RUN_DECISIONS = GAME_OVER.MAX_TURNS + GAME_OVER.LAME_DUCK_TURNS;
+const MAX_RANKED_TURNS = GAME_OVER.MAX_TURNS + GAME_OVER.LAME_DUCK_TURNS;
+export const MAX_RANKED_RUN_DECISIONS = MAX_RANKED_TURNS + Math.ceil(MAX_RANKED_TURNS / PRESS_COOLDOWN_TURNS);
 
 export function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -56,8 +58,18 @@ function isCongressDecisions(value: unknown): boolean {
   );
 }
 
+function isCardDecision(value: unknown): value is Record<string, unknown> {
+  return isRecord(value) && typeof value.cardId === 'string' && value.cardId.length <= 160;
+}
+
+export function isRunDecision(value: unknown): value is RunDecision {
+  return (
+    isTurnDecision(value) || (isCardDecision(value) && value.kind === 'press' && isPressAction(value.action))
+  );
+}
+
 export function isTurnDecision(value: unknown): value is TurnDecision {
-  if (!isRecord(value) || typeof value.cardId !== 'string' || value.cardId.length > 160) return false;
+  if (!isCardDecision(value)) return false;
   if (value.kind === 'timeout') return true;
   if (value.kind === 'choice')
     return (
@@ -68,7 +80,7 @@ export function isTurnDecision(value: unknown): value is TurnDecision {
   return value.kind === 'congress' && isCongressDecisions(value.decisions);
 }
 
-export function normalizeDecision(decision: TurnDecision): TurnDecision {
+export function normalizeDecision(decision: RunDecision): RunDecision {
   const { cardId } = decision;
   switch (decision.kind) {
     case 'choice':
@@ -86,6 +98,8 @@ export function normalizeDecision(decision: TurnDecision): TurnDecision {
         },
       };
     }
+    case 'press':
+      return { kind: 'press', cardId, action: decision.action };
     case 'timeout':
       return { kind: 'timeout', cardId };
   }

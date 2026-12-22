@@ -63,8 +63,8 @@ afterEach(() => {
 describe('local playable review', { timeout: 30000 }, () => {
   it('ends a corrupt local administration without showing a presidential ending', async () => {
     mountGame();
-    fireEvent.click(await screen.findByRole('button', { name: 'CARRERA' }));
-    fireEvent.click(screen.getByRole('button', { name: /Nueva Partida|Jugar como invitado/i }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Carrera política' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Jugar' }));
     fireEvent.click(await screen.findByRole('button', { name: /Asumir como/ }));
     await screen.findByRole('progressbar', { name: 'Gestión' });
     const isOver = () => Boolean(useGameStore.getState().gameState?.gameOverReason);
@@ -97,11 +97,11 @@ describe('local playable review', { timeout: 30000 }, () => {
   ] as const)('starts, saves and resumes a career from %s', async (office, label) => {
     const apiFetch = vi.spyOn(globalThis, 'fetch');
     const view = mountGame();
-    fireEvent.click(await screen.findByRole('button', { name: 'CARRERA' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Carrera política' }));
     fireEvent.click(screen.getByRole('button', { name: label }));
     fireEvent.click(screen.getByRole('button', { name: /^Fácil/ }));
-    fireEvent.click(screen.getByRole('button', { name: /Nueva Partida|Jugar como invitado/i }));
-    fireEvent.click(await screen.findByRole('button', { name: /Javier Milei.*La Motosierra/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Jugar' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Javier Milei' }));
     expect(screen.queryByRole('button', { name: /Crisis Express/ })).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: /Asumir como Javier Milei/ }));
     await screen.findByRole('progressbar', { name: 'Gestión' });
@@ -131,9 +131,9 @@ describe('local playable review', { timeout: 30000 }, () => {
 
   it('plays the full local career and hands over to the presidential interface', async () => {
     mountGame();
-    fireEvent.click(await screen.findByRole('button', { name: 'CARRERA' }));
-    fireEvent.click(screen.getByRole('button', { name: /Nueva Partida|Jugar como invitado/i }));
-    fireEvent.click(await screen.findByRole('button', { name: /Sergio Massa.*El Candidato/ }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Carrera política' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Jugar' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Sergio Massa' }));
     fireEvent.click(screen.getByRole('button', { name: /Asumir como Sergio Massa/ }));
     await screen.findByRole('progressbar', { name: 'Gestión' });
     while (useGameStore.getState().gameState?.career?.office !== 'president') {
@@ -164,7 +164,8 @@ describe('local playable review', { timeout: 30000 }, () => {
     const apiFetch = vi.spyOn(globalThis, 'fetch');
     const stateBefore = useGameStore.getState().gameState;
     mountGame();
-    fireEvent.click(await screen.findByRole('button', { name: 'Practicar el debate presidencial' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Practicar el debate' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Jugar' }));
     expect(await screen.findByRole('heading', { name: 'Práctica del debate presidencial' })).toBeTruthy();
     expect(await screen.findByText('Cruce 1 de 3')).toBeTruthy();
     fireEvent.change(screen.getByRole('combobox'), { target: { value: 'kicillof' } });
@@ -175,32 +176,30 @@ describe('local playable review', { timeout: 30000 }, () => {
     expect(apiFetch).not.toHaveBeenCalledWith(expect.stringContaining('/api/'), expect.anything());
     apiFetch.mockRestore();
   });
-  it('offers three free presidents and sends a paid candidate to Full Access without changing selection', async () => {
+  it('offers three free presidents and shows a paid candidate before asking for Full Access', async () => {
     mountGame();
-    fireEvent.click(await screen.findByRole('button', { name: /Nueva Partida|Jugar como invitado/i }));
-    await screen.findByRole('button', { name: /Axel Kicillof.*La gestión federal/i });
-    expect(screen.getAllByText('Gratis')).toHaveLength(3);
-    expect(screen.getAllByText('🔒', { exact: true })).toHaveLength(9);
-    for (const name of [
-      /Javier Milei.*La Motosierra/i,
-      /Sergio Massa.*El Candidato/i,
-      /Axel Kicillof.*La gestión federal/i,
-    ]) {
+    fireEvent.click(await screen.findByRole('button', { name: 'Jugar' }));
+    await screen.findByRole('button', { name: 'Axel Kicillof' });
+    expect(screen.getAllByRole('button', { name: /, Acceso Total$/ })).toHaveLength(9);
+    for (const name of ['Javier Milei', 'Sergio Massa', 'Axel Kicillof']) {
       fireEvent.click(screen.getByRole('button', { name }));
       expect(screen.getByRole('button', { name })).toHaveAttribute('aria-pressed', 'true');
+      expect(screen.getByRole('button', { name: `Asumir como ${name}` })).toBeTruthy();
     }
-    fireEvent.click(screen.getByRole('button', { name: /Juan Grabois.*Tierra, techo y trabajo/i }));
+    fireEvent.click(screen.getByRole('button', { name: /^Juan Grabois/ }));
+    expect(screen.getByText('Tierra, techo y trabajo')).toBeTruthy();
+    expect(screen.queryByText('Este presidente viene con Acceso Total')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Desbloquear a Juan Grabois' }));
     expect(await screen.findByText('Este presidente viene con Acceso Total')).toBeTruthy();
-    expect(screen.getByRole('button', { name: /Asumir como Axel Kicillof/i })).toBeTruthy();
     expect(useGameStore.getState().gameState?.presidentId).toBe('populista');
   });
 
   it('starts from home, chooses a new president, confirms a decision, and resumes the same run', async () => {
     const apiFetch = vi.spyOn(globalThis, 'fetch');
     const view = mountGame();
-    const start = await screen.findByRole('button', { name: /Nueva Partida|Jugar como invitado/i });
+    const start = await screen.findByRole('button', { name: 'Jugar' });
     fireEvent.click(start);
-    const kicillof = await screen.findByRole('button', { name: /Axel Kicillof.*La gestión federal/i });
+    const kicillof = await screen.findByRole('button', { name: 'Axel Kicillof' });
     fireEvent.click(kicillof);
     fireEvent.click(screen.getByRole('button', { name: /Asumir como Axel Kicillof/i }));
     await waitFor(() => expect(document.querySelectorAll('.pixel-choice-card').length).toBeGreaterThan(0));

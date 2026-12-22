@@ -1,7 +1,9 @@
+import { SWING_CANDIDATE_COUNT, SWING_LEGISLATOR_IDS } from '../congressSession.js';
+import type { SwingLegislatorId } from '../congressSession.js';
 import { applyConquestAction } from './actions.js';
 import { CONQUEST_DEFAULTS, CONQUEST_TRADES, PLAYER_PARTY_COLORS } from './constants.js';
 import { UNIT_TYPES } from './forces.js';
-import { LAW_CONCESSIONS } from './lawSession.js';
+import { LAW_CONCESSIONS, LAW_ROUTES } from './lawSession.js';
 import { ECONOMIC_MEASURE_IDS } from './measures.js';
 import {
   isAiParty,
@@ -18,6 +20,7 @@ import type {
   CapitalMove,
   ConquestAction,
   ConquestState,
+  LawDecision,
   PresidentialDecision,
   ProtestMethod,
 } from './types.js';
@@ -45,14 +48,34 @@ function parseFounding({ name, color }: Record<string, unknown>): ConquestMove |
     : null;
 }
 
-/** An answer to the president's card; only solo games negotiate a bill or veto one. */
-function parseSoloDecision(value: unknown): PresidentialDecision | null {
-  const decision = parsePresidentialDecision(value);
-  if (!decision || !('congress' in decision)) return decision;
-  const { concession, veto } = value as Record<string, unknown>;
+const isOptionalTrue = (value: unknown): value is true | undefined => value === undefined || value === true;
+
+function parseBought(value: unknown): SwingLegislatorId[] | null {
+  if (!Array.isArray(value) || !value.length || value.length > SWING_CANDIDATE_COUNT) return null;
+  const bought = value.flatMap((id) => memberOf(SWING_LEGISLATOR_IDS, id) ?? []);
+  return bought.length === value.length ? bought : null;
+}
+
+function parseLawDecision(value: Record<string, unknown>): LawDecision | null {
+  const { concession, bought, consulta, veto } = value;
+  const congress = memberOf(LAW_ROUTES, value.congress);
   const agreed = memberOf(LAW_CONCESSIONS, concession);
-  if ((concession !== undefined && !agreed) || (veto !== undefined && veto !== true)) return null;
-  return { ...decision, ...(agreed && { concession: agreed }), ...(veto === true && { veto }) };
+  const deals = parseBought(bought);
+  if (!congress || !isOptionalTrue(consulta) || !isOptionalTrue(veto)) return null;
+  if ((concession !== undefined && !agreed) || (bought !== undefined && !deals)) return null;
+  return {
+    congress,
+    ...(agreed && { concession: agreed }),
+    ...(deals && { bought: deals }),
+    ...(consulta && { consulta }),
+    ...(veto && { veto }),
+  };
+}
+
+/** An answer to the president's card; only solo games decree a bill, negotiate it or veto one. */
+function parseSoloDecision(value: unknown): PresidentialDecision | null {
+  const isLaw = isRecord(value) && 'congress' in value && !('choice' in value);
+  return isLaw ? parseLawDecision(value) : parsePresidentialDecision(value);
 }
 
 function parseCareerMove(value: Record<string, unknown>): ConquestMove | null {

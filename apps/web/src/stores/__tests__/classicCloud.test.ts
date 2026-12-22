@@ -1,10 +1,14 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { ClassicSave } from '@republica/game-engine';
-import { createFakeSaveServer } from '../../lib/cloudSave/__tests__/fakeSaveServer.js';
+import type { ClassicSave, RunMode } from '@republica/game-engine';
+import { createFakeRunServer } from './fakeRunServer.js';
 
 const api = vi.hoisted(() => ({ apiGet: vi.fn(), apiSend: vi.fn(), apiDelete: vi.fn() }));
 vi.mock('../../lib/api.js', async (original) => ({ ...(await original<object>()), ...api }));
-vi.mock('../../lib/analytics.js', () => ({ trackTurnCompleted: vi.fn(), trackCrisisTriggered: vi.fn() }));
+vi.mock('../../lib/analytics.js', () => ({
+  trackTurnCompleted: vi.fn(),
+  trackCrisisTriggered: vi.fn(),
+  trackPressAction: vi.fn(),
+}));
 vi.mock('../../lib/runTicket.js', async (original) => ({
   ...(await original<object>()),
   requestRunTicket: vi.fn(async () => {
@@ -13,26 +17,28 @@ vi.mock('../../lib/runTicket.js', async (original) => ({
   }),
 }));
 
-const {
-  CLASSIC_MARK_NAME,
-  classicCloudSettled,
-  connectClassicCloud,
-  leaveClassicCloud,
-  resolveClassicConflict,
-  useClassicCloudStore,
-} = await import('../classicCloud.js');
+const { classicCloudSettled, connectClassicCloud, leaveClassicCloud, readRunCloud, resolveClassicConflict } =
+  await import('../classicCloud.js');
+const { RUN_MARK_NAMES, SHARED_MARK_NAME, migrateSharedMark } = await import('../runMarks.js');
 const { useGameStore } = await import('../gameStore.js');
 const { routeAfterSignIn, startRun } = await import('../startRun.js');
 
 const RUN_STORAGE = 'republica-game-store';
+const CLASSIC_MARK_NAME = RUN_MARK_NAMES.classic;
+const MARK_NAMES = Object.values(RUN_MARK_NAMES);
 
 let seed = 0;
-let server = createFakeSaveServer();
+let server = createFakeRunServer();
 let disconnect: (() => void) | null = null;
 
 const game = () => useGameStore.getState();
-const cloudRun = () => server.slot?.save as ClassicSave | undefined;
-const conflict = () => useClassicCloudStore.getState().conflict;
+const cloudRun = (mode: RunMode = 'classic') => server[mode].slot?.save as ClassicSave | undefined;
+const conflict = (mode: RunMode = 'classic') => readRunCloud(mode).conflict;
+
+function clearRuns() {
+  game().resetGame();
+  useGameStore.setState({ parkedRun: null });
+}
 
 async function connect(userId = 'ana') {
   disconnect = connectClassicCloud(userId);
@@ -62,27 +68,27 @@ async function play(turns: number) {
 async function switchDevice(storage: Record<string, string> = {}): Promise<Record<string, string>> {
   goAway();
   const left = Object.fromEntries(
-    [RUN_STORAGE, CLASSIC_MARK_NAME].flatMap((name) => {
+    [RUN_STORAGE, ...MARK_NAMES].flatMap((name) => {
       const value = localStorage.getItem(name);
       return value === null ? [] : [[name, value]];
     }),
   );
-  game().resetGame();
+  clearRuns();
   localStorage.clear();
   for (const [name, value] of Object.entries(storage)) localStorage.setItem(name, value);
   await useGameStore.persist.rehydrate();
   // Rehydrating is not a change the player made.
-  if (storage[CLASSIC_MARK_NAME]) localStorage.setItem(CLASSIC_MARK_NAME, storage[CLASSIC_MARK_NAME]);
+  for (const name of MARK_NAMES) if (storage[name]) localStorage.setItem(name, storage[name]);
   return left;
 }
 
 beforeEach(() => {
   goAway();
-  game().resetGame();
+  clearRuns();
   localStorage.clear();
   seed = 0;
-  server = createFakeSaveServer();
-  api.apiGet.mockReset().mockImplementation(() => server.apiGet());
+  server = createFakeRunServer();
+  api.apiGet.mockReset().mockImplementation((path: string) => server.apiGet(path));
   api.apiSend.mockReset().mockImplementation((path: string, body: unknown) => server.apiSend(path, body));
   api.apiDelete.mockReset().mockImplementation((path: string) => server.apiDelete(path));
 });
@@ -95,9 +101,9 @@ describe('classic cloud save', () => {
     await startRun('normal');
     game().setPresidentId('massa');
     await classicCloudSettled();
-    expect(server.writes).toBe(0);
+    expect(server.classic.writes).toBe(0);
     await play(2);
-    expect(server.writes).toBe(2);
+    expect(server.classic.writes).toBe(2);
     expect(cloudRun()).toMatchObject({ ticketId: 'ticket-1', config: { seed: 1, presidentId: 'massa' } });
     expect(cloudRun()?.decisions).toEqual(game().decisions);
   });
@@ -147,12 +153,12 @@ describe('classic cloud save', () => {
     expect(cloudRun()?.ticketId).toBe('ticket-1');
     expect(game().runTicketId).toBe('ticket-2');
 
-    resolveClassicConflict(keep);
+    resolveClassicConflict('classic', keep);
     await classicCloudSettled();
     const kept = keep === 'local' ? 'ticket-2' : 'ticket-1';
     expect(game().runTicketId).toBe(kept);
     expect(cloudRun()?.ticketId).toBe(kept);
-    expect(useClassicCloudStore.getState()).toEqual({ status: 'synced', conflict: null });
+    expect(readRunCloud('classic')).toEqual({ status: 'synced', conflict: null });
   });
 
   it('asks when another device took the same run somewhere else', async () => {
@@ -160,7 +166,10 @@ describe('classic cloud save', () => {
     await startRun('normal');
     await play(1);
     const elsewhere = cloudRun()!;
-    server.store({ ...elsewhere, decisions: [...elsewhere.decisions, { kind: 'timeout', cardId: 'other' }] });
+    server.classic.store({
+      ...elsewhere,
+      decisions: [...elsewhere.decisions, { kind: 'timeout', cardId: 'other' }],
+    });
     await play(1);
     expect(conflict()).not.toBeNull();
     expect(cloudRun()?.decisions.at(-1)).toEqual({ kind: 'timeout', cardId: 'other' });
@@ -171,7 +180,7 @@ describe('classic cloud save', () => {
     await connect();
     await startRun('normal');
     await play(1);
-    const { revision } = server.store({ ...cloudRun(), ticketId: 'ticket-other-tab' });
+    const { revision } = server.classic.store({ ...cloudRun(), ticketId: 'ticket-other-tab' });
     localStorage.setItem(CLASSIC_MARK_NAME, JSON.stringify({ userId: 'ana', revision, dirty: false }));
     await play(1);
     expect(conflict()).not.toBeNull();
@@ -182,15 +191,15 @@ describe('classic cloud save', () => {
     await connect();
     await startRun('normal');
     await play(1);
-    server.isOffline = true;
+    server.setOffline(true);
     await play(2);
-    expect(useClassicCloudStore.getState().status).toBe('failed');
+    expect(readRunCloud('classic').status).toBe('failed');
     expect(game().decisions).toHaveLength(3);
-    server.isOffline = false;
+    server.setOffline(false);
     window.dispatchEvent(new Event('online'));
     await classicCloudSettled();
     expect(cloudRun()?.decisions).toHaveLength(3);
-    expect(useClassicCloudStore.getState().status).toBe('synced');
+    expect(readRunCloud('classic').status).toBe('synced');
   });
 
   it('recovers when the answer to a write was lost', async () => {
@@ -208,12 +217,12 @@ describe('classic cloud save', () => {
 
   it('leaves a save it cannot read untouched', async () => {
     const future = { save: { version: 2 }, revision: 'future', updatedAt: '' };
-    server.slot = future;
+    server.classic.slot = future;
     await connect();
     await startRun('normal');
     await play(1);
-    expect(useClassicCloudStore.getState().status).toBe('failed');
-    expect(server.slot).toBe(future);
+    expect(readRunCloud('classic').status).toBe('failed');
+    expect(server.classic.slot).toBe(future);
     expect(game().decisions).toHaveLength(1);
   });
 
@@ -221,7 +230,7 @@ describe('classic cloud save', () => {
     await connect();
     await startRun('normal');
     await play(1);
-    server.store({ ...cloudRun(), decisions: [{ kind: 'timeout', cardId: 'removed_card' }] });
+    server.classic.store({ ...cloudRun(), decisions: [{ kind: 'timeout', cardId: 'removed_card' }] });
     await switchDevice();
     await connect();
     expect(game().gameState).toBeNull();
@@ -246,7 +255,7 @@ describe('ending a run', () => {
     await play(1);
     finish();
     await classicCloudSettled();
-    expect(server.slot).toBeNull();
+    expect(server.classic.slot).toBeNull();
     expect(game().gameState?.isGameOver).toBe(true);
   });
 
@@ -262,7 +271,7 @@ describe('ending a run', () => {
     expect(game().decisions).toHaveLength(1);
     await connect();
     expect(game().gameState).toBeNull();
-    expect(server.slot).toBeNull();
+    expect(server.classic.slot).toBeNull();
   });
 
   it('replaces the old run as soon as a new one starts', async () => {
@@ -300,13 +309,13 @@ describe('changing accounts on one device', () => {
     expect(game().gameState).toBeNull();
     expect(cloudRun()?.decisions).toHaveLength(1);
 
-    const slotOfAna = server.slot;
-    server.slot = null;
+    const slotOfAna = server.classic.slot;
+    server.classic.slot = null;
     await connect('beto');
     expect(game().gameState).toBeNull();
-    expect(server.slot).toBeNull();
+    expect(server.classic.slot).toBeNull();
     leaveClassicCloud();
-    server.slot = slotOfAna;
+    server.classic.slot = slotOfAna;
     await connect();
     expect(game().decisions).toHaveLength(1);
   });
@@ -336,10 +345,10 @@ describe('changing accounts on one device', () => {
     await startRun('normal');
     await play(1);
     goAway();
-    server.slot = null;
+    server.classic.slot = null;
     await connect('beto');
     expect(game().gameState).toBeNull();
-    expect(server.slot).toBeNull();
+    expect(server.classic.slot).toBeNull();
   });
 
   it('keeps a run started after the session expired for whoever signs in', async () => {
@@ -347,7 +356,7 @@ describe('changing accounts on one device', () => {
     await startRun('normal');
     await play(1);
     goAway();
-    server.slot = null;
+    server.classic.slot = null;
     await startRun('normal');
     await play(1);
     await connect('beto');
@@ -376,7 +385,122 @@ describe('changing accounts on one device', () => {
     game().resetGame();
     await connect();
     expect(game().gameState).toBeNull();
-    expect(server.slot).toBeNull();
+    expect(server.classic.slot).toBeNull();
+  });
+});
+
+describe('a slot for each mode', () => {
+  const startMode = async (mode: RunMode) => {
+    game().setCareerStart(mode === 'career' ? 'mayor' : null);
+    await startRun('normal');
+  };
+
+  afterEach(() => game().setCareerStart(null));
+
+  it('saves both runs and brings them to another device', async () => {
+    await connect();
+    await startMode('classic');
+    await play(2);
+    await startMode('career');
+    await play(1);
+    expect(cloudRun('classic')?.decisions).toHaveLength(2);
+    expect(cloudRun('career')?.decisions).toHaveLength(1);
+
+    await switchDevice();
+    await connect();
+    expect(game().resumeRun('classic')).toBe(true);
+    expect(game().decisions).toHaveLength(2);
+    expect(game().resumeRun('career')).toBe(true);
+    expect(game().decisions).toHaveLength(1);
+  });
+
+  it('writes nothing for changing the run on screen, and keeps saving the one played', async () => {
+    await connect();
+    await startMode('classic');
+    await play(1);
+    await startMode('career');
+    await play(1);
+    const writes = () => [server.classic.writes, server.career.writes];
+    expect(writes()).toEqual([1, 1]);
+    game().resumeRun('classic');
+    await classicCloudSettled();
+    expect(writes()).toEqual([1, 1]);
+    await play(1);
+    expect(writes()).toEqual([2, 1]);
+  });
+
+  it('deletes only the run that ended', async () => {
+    await connect();
+    await startMode('classic');
+    await play(1);
+    await startMode('career');
+    await play(1);
+    game().resetGame();
+    await classicCloudSettled();
+    expect(cloudRun('career')).toBeUndefined();
+    expect(cloudRun('classic')?.decisions).toHaveLength(1);
+    expect(game().resumeRun('classic')).toBe(true);
+  });
+
+  it('settles a conflict of the parked mode without touching the run on screen', async () => {
+    await connect();
+    await startMode('classic');
+    await play(2);
+    await switchDevice();
+    await startMode('classic');
+    await play(1);
+    await startMode('career');
+    await play(1);
+    await connect();
+    expect(conflict('classic')).not.toBeNull();
+    expect(conflict('career')).toBeNull();
+    resolveClassicConflict('classic', 'cloud');
+    await classicCloudSettled();
+    expect(game().runConfig?.careerStart).toBe('mayor');
+    expect(game().parkedRun).toMatchObject({ ticketId: 'ticket-1' });
+    expect(game().parkedRun?.decisions).toHaveLength(2);
+  });
+
+  it('signing out clears both, and neither goes to the next account', async () => {
+    await connect();
+    await startMode('classic');
+    await play(1);
+    await startMode('career');
+    await play(1);
+    goAway();
+    server = createFakeRunServer();
+    await connect('beto');
+    expect(game()).toMatchObject({ gameState: null, parkedRun: null });
+    expect([cloudRun('classic'), cloudRun('career')]).toEqual([undefined, undefined]);
+    await startMode('classic');
+    await play(1);
+    await startMode('career');
+    leaveClassicCloud();
+    expect(game()).toMatchObject({ gameState: null, parkedRun: null });
+    expect(MARK_NAMES.map((name) => localStorage.getItem(name))).toEqual([null, null]);
+  });
+});
+
+describe('coming from the version with one save for both modes', () => {
+  const known = { revision: 'r9', dirty: true };
+  const markOf = (mode: RunMode) => JSON.parse(localStorage.getItem(RUN_MARK_NAMES[mode])!) as unknown;
+  const config = { seed: 1, difficulty: 'normal' } as const;
+
+  it.each([
+    ['classic', config, known, { revision: null, dirty: false }],
+    ['career', { ...config, careerStart: 'mayor' } as const, { revision: null, dirty: false }, known],
+    ['no', null, known, known],
+  ])('hands the mark over with %s run in the browser', (_name, runConfig, classic, career) => {
+    localStorage.setItem(SHARED_MARK_NAME, JSON.stringify({ userId: 'ana', ...known }));
+    migrateSharedMark(runConfig);
+    expect(markOf('classic')).toEqual({ userId: 'ana', ...classic });
+    expect(markOf('career')).toEqual({ userId: 'ana', ...career });
+    expect(localStorage.getItem(SHARED_MARK_NAME)).toBeNull();
+  });
+
+  it('does nothing in a browser that never synced', () => {
+    migrateSharedMark(null);
+    expect(MARK_NAMES.map((name) => localStorage.getItem(name))).toEqual([null, null]);
   });
 });
 
@@ -395,7 +519,7 @@ describe('starting runs around a sign-in', () => {
     expect(await routeAfterSignIn('ana', 'hard')).toBe('/president');
     expect(game().runConfig?.difficulty).toBe('hard');
     await switchDevice();
-    server.isOffline = true;
+    server.setOffline(true);
     expect(await routeAfterSignIn('ana', 'easy')).toBe('/president');
   });
 

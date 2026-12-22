@@ -2,6 +2,25 @@
 
 Leer primero `CLAUDE.md`, después este archivo y `security_best_practices_report.md`.
 
+## 2026-12-22 — Menú de inicio, HUD, fin de partida, prensa, Congreso y juego sin conexión
+
+- **Inicio:** `features/home/` es un menú (`ModeMenu` + `ModePanel`). `ContinueRuns` muestra una partida por modo con `useResumableRuns()` y `resumeRun(modo)`.
+- **Partida:** cabecera compacta en `game/screen/GameHeader.tsx` + `gameHud.css`. El límite de turnos sale siempre de `lastTurnOfRun` (40, 47 si perdiste la elección, 15 en Crisis Express); no escribir el número a mano. En el celular la barra de indicadores queda pegada arriba de todo.
+- **Fin de partida:** `ResultPanel` (puntaje, récord y botones) va primero; `gameOver.css` reemplaza los estilos en línea. El aviso de récord nuevo no salía nunca porque se comparaba después de guardarlo.
+- **Historial y ranking:** comparten `components/ScreenHeader.tsx`. El historial tiene error con reintento y una pantalla para quien no inició sesión.
+- **Botones compartidos** en `styles/theme.css`: `.play-button` (con `data-tone="secondary"`) y `.quiet-button`.
+- **Arte de las cartas:** `event-scenes/topicArt.ts` elige la escena por el tema de la carta. La carta propia de un presidente muestra su tema; su `_followup`, al presidente.
+- **Prensa:** reglas en `press.ts` y `media.ts`; se graba como decisión `press` y el servidor la repite. `MAX_RANKED_RUN_DECISIONS` pasó de 58 a 73.
+- **Guardado por modo:** migración `0012_run_saves.sql`. El Worker pasa cada fila de `classic_saves` a su lugar la primera vez que su dueño la lee; las viejas quedan por si hay que volver atrás. Una pestaña abierta durante el despliegue puede necesitar recarga para volver a guardar.
+- **Congreso en Conquista de un jugador:** DNU, compra de legisladores y consulta popular van dentro de la decisión presidencial. Las partidas viejas dan el mismo resultado y `CONQUEST_RULES` sigue en 3.
+- **Sin conexión:** `apps/web/offline/worker.js` + `plugin.ts` generan `/sw.js`. Guarda código, tipografías, retratos y texturas en la primera visita; el resto del arte, a medida que se ve.
+- **Pendiente:** comprar legisladores rinde poco (2 de 94 leyes salvadas en simulación); el decreto cuenta doble en el puntaje, igual que en el clásico. El voto ya emitido se guarda (`useClosedSession.ts`): recargar no permite repetirlo.
+
+- **Conquista online:** salas públicas (migración `0013_conquest_public_rooms.sql`), presidente histórico, bots que se sublevan, sacar jugadores del lobby y ranking (migración `0014_conquest_online_results.sql`, `GET /api/conquest/online-leaderboard`). El resultado lo escribe el Durable Object al terminar y reintenta cada minuto si D1 falla. Las migraciones van antes que el Worker.
+- **Balance del presidente online:** constantes en `multiplayer/incumbent.ts`; se mide con `npx tsx packages/game-engine/scripts/simulate-online-president.ts 200`.
+- **Límite de pedidos por IP (decisión pendiente):** Better Auth no reinicia la cuenta hasta que pasa una ventana entera sin pedidos de esa IP. Con muchas personas detrás de la misma IP (redes móviles), `get-session` (100 en 10 s) y las sesiones de invitado (10 por hora) pueden responder 429 aunque nadie abuse. La web ya reintenta sola la sesión cada 11 s (`AuthProvider.tsx`); cambiar los límites es configuración de login y necesita permiso.
+- **Pruebas de navegador:** al cambiar textos o botones de inicio, cuenta o partida, actualizar `apps/web/e2e/support/`. Correrlas dos veces seguidas puede chocar con el límite de sesiones de invitado (10 por hora).
+
 ## 2026-12-22 — Botón de arrepentimiento
 
 - Página `GET/POST /api/store/withdraw` (`routes/withdrawal.ts`, `withdrawalPage.ts`): email y número de orden; responde con un número de trámite `ARR-XXXXXXXX`. Pedirlo otra vez devuelve el mismo. Vale 10 días corridos sin contar el de la compra. Tabla `store_withdrawals` (migración 0011).

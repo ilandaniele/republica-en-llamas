@@ -1,5 +1,4 @@
-import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
-import { MemoryRouter } from 'react-router';
+import { act, cleanup, fireEvent, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   createConquestMatch,
@@ -13,8 +12,8 @@ import { ApiError } from '../../../../lib/api.js';
 import { initI18n } from '../../../../lib/i18n.js';
 import { formatRoomCode, normalizeRoomCode, roomErrorCode } from '../onlineApi.js';
 import type { ConquestMapProps } from '../../../../components/country-map/map/ConquestMap.js';
-import OnlineScreen from '../OnlineScreen.js';
 import { ONLINE_ROOM_KEY, useOnlineStore } from '../onlineStore.js';
+import { listRooms, mountOnline as mount, publicList, stubFetch } from './onlineHarness.js';
 import { CODE, FakeSocket, latestSocket, lobbyView, playingView, warView } from './roomFixtures.js';
 
 vi.mock('../../../../lib/runTicket.js', () => ({ ensureSession: vi.fn(async () => true) }));
@@ -58,14 +57,6 @@ function reply(body: unknown, status = 200) {
   fetchMock.mockResolvedValueOnce(new Response(JSON.stringify(body), { status }));
 }
 
-function mount(path = '/conquista/online') {
-  return render(
-    <MemoryRouter initialEntries={[path]}>
-      <OnlineScreen />
-    </MemoryRouter>,
-  );
-}
-
 function show(room: ConquestRoomView) {
   act(() => {
     useOnlineStore.setState({ room, clockOffset: 0, connection: 'open', error: null, busy: false });
@@ -88,7 +79,7 @@ beforeEach(async () => {
   await initI18n();
   FakeSocket.instances = [];
   fetchMock.mockReset();
-  vi.stubGlobal('fetch', fetchMock);
+  stubFetch(fetchMock);
   vi.stubGlobal('WebSocket', FakeSocket);
   useOnlineStore.getState().exit();
 });
@@ -146,12 +137,87 @@ describe('online entry', () => {
   });
 });
 
+describe('public rooms', () => {
+  it('lists era, seats and age, and joins with one tap once there is a name', async () => {
+    listRooms(
+      { scenarioId: 'convertibilidad', players: 2, openedAgo: 300 },
+      { code: 'ZZZZZZZZZ2', host: null, warMode: true },
+    );
+    mount();
+    const join = await screen.findByRole('button', { name: 'Entrar: Sala de Ana' });
+    expect(join).toHaveAccessibleDescription(
+      '1991 · La Convertibilidad · Jugadores 2/4 · abierta hace 5 min',
+    );
+    expect(screen.getByRole('button', { name: 'Entrar: Sala sin nombre' })).toHaveAccessibleDescription(
+      /empieza en guerra · Jugadores 1\/4 · recién abierta/,
+    );
+    expect(join).toBeDisabled();
+    expect(screen.getByText('Escribí tu nombre para entrar a una.')).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText('Tu nombre'), { target: { value: 'Beto' } });
+    reply(lobbyView({ you: 's2' }));
+    await act(async () => fireEvent.click(join));
+    expect(fetchMock.mock.calls[0]![0]).toBe(`/api/conquest/rooms/${CODE}/join`);
+    expect(screen.getByRole('heading', { name: 'Sala ABCDE-FGH23' })).toBeInTheDocument();
+  });
+
+  it('says when there are none and when they did not load', async () => {
+    mount();
+    expect(await screen.findByText(/no hay salas esperando jugadores/)).toBeInTheDocument();
+    cleanup();
+    publicList.mockImplementation(async () => new Response('{}', { status: 500 }));
+    mount();
+    expect(await screen.findByText(/No pudimos cargar las salas/)).toBeInTheDocument();
+  });
+
+  it('lets the host open the room to anyone and tells everyone else', async () => {
+    await enterRoom(lobbyView());
+    const toggle = screen.getByLabelText('Sala pública');
+    expect(toggle).not.toBeChecked();
+    reply(lobbyView({ isPublic: true }));
+    await act(async () => fireEvent.click(toggle));
+    expect(JSON.parse(fetchMock.mock.lastCall![1].body)).toEqual({ isPublic: true });
+    expect(screen.getByLabelText('Sala pública')).toBeChecked();
+    show(lobbyView({ you: 's2', isPublic: true }));
+    expect(screen.getByText('Sala pública: sí')).toBeInTheDocument();
+  });
+});
+
+describe('removing a player', () => {
+  it('asks the host first, and only offers it for other people', async () => {
+    const [ana, beto] = lobbyView().members;
+    const bot = { ...beto!, seat: 's3', name: 'Bot 1', party: 'pro' as const, bot: true };
+    await enterRoom(lobbyView({ members: [ana!, beto!, bot] }));
+    const before = fetchMock.mock.calls.length;
+    expect(screen.getAllByRole('button', { name: /^Sacar a/ })).toHaveLength(1);
+    fireEvent.click(screen.getByRole('button', { name: 'Sacar a Beto' }));
+    const question = screen.getByRole('group', { name: /¿Sacar a Beto\? No va a poder volver/ });
+    fireEvent.click(within(question).getByRole('button', { name: 'Cancelar' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Sacar a Beto' }));
+    expect(fetchMock.mock.calls).toHaveLength(before);
+    reply(lobbyView({ members: [ana!] }));
+    await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Sacar a Beto' })));
+    expect(fetchMock.mock.lastCall![0]).toBe(`/api/conquest/rooms/${CODE}/remove`);
+    expect(JSON.parse(fetchMock.mock.lastCall![1].body)).toEqual({ seat: 's2' });
+    show(lobbyView({ you: 's2' }));
+    expect(screen.queryByRole('button', { name: /^Sacar a/ })).toBeNull();
+  });
+
+  it('tells the removed player and takes them back to the entry screen', async () => {
+    await enterRoom(lobbyView({ you: 's2' }));
+    act(() => latestSocket().drop(1000, 'removed'));
+    expect(screen.getByRole('alert')).toHaveTextContent('El anfitrión te sacó de la sala');
+    expect(screen.getByRole('heading', { name: 'Conquista online' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Salas abiertas' })).toBeInTheDocument();
+    expect(localStorage.getItem(ONLINE_ROOM_KEY)).toBeNull();
+  });
+});
+
 describe('online lobby', () => {
   it('lists players with parties and lets the host start only when everyone is ready', async () => {
     show(lobbyView());
     mount();
     const players = screen.getByRole('list');
-    expect(within(players).getByText(/Beto/)).toBeInTheDocument();
+    expect(within(players).getByText(/^Beto/)).toBeInTheDocument();
     expect(within(players).getByText(/UCR/)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Empezar partida' })).toBeDisabled();
 
@@ -221,6 +287,22 @@ describe('online match', () => {
     show(view);
     mount();
     expect(screen.getByRole('dialog', { name: 'Ganó Beto' })).toBeInTheDocument();
+    expect(screen.queryByText(/ranking online/)).toBeNull();
+  });
+
+  it.each([
+    ['pending', /Anotando el resultado/],
+    ['counted', /Esta partida cuenta para tu ranking online/],
+    ['guest', /jugaste como invitado/],
+    ['absent', /sin victoria: al final el bot jugaba por vos/],
+    ['few_accounts', /al menos dos jugadores con cuenta/],
+    ['daily_limit', /este grupo ya sumó 3 partidas hoy/],
+  ] as const)('says at the end what the match meant for the ranking: %s', (ranking, text) => {
+    const view = playingView({ status: 'finished', deadline: null, ranking });
+    view.match = { ...view.match!, isOver: true, winners: ['s2'] };
+    show(view);
+    mount();
+    expect(within(screen.getByRole('dialog')).getByText(text)).toBeInTheDocument();
   });
 });
 
@@ -458,7 +540,7 @@ describe('online scenarios and presidency', () => {
     const picker = screen.getByLabelText('Punto de partida') as HTMLSelectElement;
     const convertibilidad = within(picker).getByRole('option', { name: /La Convertibilidad/ });
     expect(convertibilidad).toBeDisabled();
-    expect(screen.getByText(/Todos arrancan como civiles/)).toBeInTheDocument();
+    expect(screen.getByText(/Se arranca como civil/)).toBeInTheDocument();
     expect(screen.queryByRole('radio')).not.toBeInTheDocument();
     cleanup();
     entitlements.owned = ['mode_historical'];
@@ -476,6 +558,37 @@ describe('online scenarios and presidency', () => {
     mount();
     expect(screen.queryByLabelText('Punto de partida')).not.toBeInTheDocument();
     expect(screen.getByText(/Época: 1991 · La Convertibilidad/)).toBeInTheDocument();
+  });
+
+  it('lets the host give the historical presidency to a person', async () => {
+    const [ana, beto] = lobbyView().members;
+    const bot = { ...beto!, seat: 's3', name: 'Bot 1', party: 'pro' as const, bot: true };
+    await enterRoom(lobbyView({ scenarioId: 'malvinas_1982', members: [ana!, beto!, bot] }));
+    const picker = screen.getByLabelText('Quién juega de Leopoldo Galtieri');
+    expect(picker).toHaveValue('');
+    expect(within(picker).queryByRole('option', { name: 'Bot 1' })).toBeNull();
+    expect(
+      screen.getByText(/le paga 3 puntos por turno en vez de 10 y los demás arrancan con \d+/),
+    ).toBeInTheDocument();
+    reply(lobbyView({ scenarioId: 'malvinas_1982', president: 's2' }));
+    await act(async () => fireEvent.change(picker, { target: { value: 's2' } }));
+    expect(JSON.parse(fetchMock.mock.lastCall![1].body)).toEqual({ president: 's2' });
+    expect(screen.queryByText(/Se arranca como civil/)).toBeNull();
+    expect(
+      screen.getByText(/^Beto arranca en la presidencia .* El resto arranca como civil/),
+    ).toBeInTheDocument();
+  });
+
+  it('fixes the party and home of whoever starts in office', () => {
+    mount();
+    const [ana, beto] = lobbyView().members;
+    const junta = { ...beto!, party: 'libertarios' as const, home: '02' };
+    show(lobbyView({ you: 's2', scenarioId: 'malvinas_1982', president: 's2', members: [ana!, junta] }));
+    expect(screen.getByText('Beto arranca como Leopoldo Galtieri, en la presidencia')).toBeInTheDocument();
+    expect(screen.getByText(/^Arrancás en la presidencia: Junta Militar/)).toBeInTheDocument();
+    expect(screen.queryByLabelText('Tu partido')).toBeNull();
+    expect(screen.queryByLabelText('Provincia de origen')).toBeNull();
+    expect(screen.getByLabelText('Estoy listo')).toBeEnabled();
   });
 
   it('gives the president the national strip and the classic card, answered over the socket', async () => {
@@ -502,7 +615,10 @@ describe('online scenarios and presidency', () => {
   });
 
   it('can put the classic card off and shows the default answer', async () => {
-    await enterRoom(presidentView());
+    const view = presidentView();
+    const [ana, ...others] = view.match!.seats;
+    await enterRoom({ ...view, match: { ...view.match!, seats: [{ ...ana!, incumbent: true }, ...others] } });
+    expect(screen.getByText(/\+3 puntos por turno en el cargo/)).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Decidir después' }));
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     expect(screen.getByText(/^Sin respuesta se elige:/)).toBeInTheDocument();

@@ -25,7 +25,14 @@ import {
 } from '../index.js';
 import savedUnderFirstRules from './fixtures/conquestSaveRules1.json';
 import { seedRange } from '../conquest/simulation.js';
-import type { ConquestMove, ConquestOptions, ConquestRecord, ConquestSave, ConquestState } from '../index.js';
+import type {
+  ConquestMove,
+  ConquestOptions,
+  ConquestRecord,
+  ConquestSave,
+  ConquestState,
+  LawDecision,
+} from '../index.js';
 
 const FREE: ConquestOptions = { playerName: 'Ana', home: '14' };
 /** A small garrison, within reach of an uprising. */
@@ -117,6 +124,13 @@ const LONGEST_ORDER: ConquestMove = {
   province: '14',
   method: 'negotiate',
   unit: 'gendarmerie',
+};
+
+const LONGEST_BILL: LawDecision = {
+  congress: 'vote',
+  concession: 'gobernadores',
+  bought: ['dominguez', 'ferreyra', 'villegas'],
+  consulta: true,
 };
 
 interface PlayedGame extends ConquestSave {
@@ -221,7 +235,7 @@ describe('conquest replay', () => {
     const turn: ConquestMove[] = [
       ...Array.from({ length: CONQUEST_DEFAULTS.actionPoints }, () => LONGEST_ORDER),
       { type: 'resolve_event', choice: 1 },
-      { type: 'presidential_decision', decision: { congress: 'vote', concession: 'gobernadores' } },
+      { type: 'presidential_decision', decision: LONGEST_BILL },
       { type: 'end_turn' },
     ];
     const moves = Array.from({ length: CONQUEST_DEFAULTS.turnLimit }, () => turn).flat();

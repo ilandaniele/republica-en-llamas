@@ -1,4 +1,5 @@
-import { expect, test } from '@playwright/test';
+import { expect } from '@playwright/test';
+import { test } from './support/test.js';
 import { fillRegisterForm, newAccount } from './support/accounts.js';
 import { playUntilGameOver, startGuestRun } from './support/game.js';
 
@@ -23,10 +24,10 @@ test('guest plays a full run, signs up from the result screen and saves the scor
   await expect(page).toHaveURL(/\/gameover$/);
 
   const submit = page.waitForResponse((r) => r.url().endsWith('/api/submit-run'));
-  await page.getByRole('button', { name: /💾 Guardar/i }).click();
+  await page.getByRole('button', { name: 'Guardar partida' }).click();
   const response = await submit;
   expect(response.ok(), `submit-run status ${response.status()}`).toBe(true);
-  await expect(page.getByRole('button', { name: /Guardado/i })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Partida guardada' })).toBeVisible();
 
   const leaderboard = await page.request.get('/api/leaderboard');
   expect(leaderboard.ok()).toBe(true);

@@ -93,7 +93,7 @@
 }
 .debate-exchanges li {
   padding: 12px;
-  border-left: 4px solid var(--celeste-dark);
+  border: 1px solid var(--celeste-dark);
   background: #091525;
 }
 .debate-exchanges .debate-attack {

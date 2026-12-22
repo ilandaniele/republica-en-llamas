@@ -1,39 +1,49 @@
-import { parseClassicSave } from '@republica/game-engine';
-import type { ClassicSave } from '@republica/game-engine';
+import { useMemo } from 'react';
+import { parseClassicSave, RUN_MODES, runModeOf } from '@republica/game-engine';
+import type { ClassicSave, RunMode } from '@republica/game-engine';
 import { createCloudSync } from '../lib/cloudSave/createCloudSync.js';
+import type { SaveConflict } from '../lib/cloudSave/createCloudSync.js';
 import { sameJson, startsWith } from '../lib/cloudSave/decideSync.js';
 import { createSaveApi } from '../lib/cloudSave/saveApi.js';
 import { createSyncMark } from '../lib/cloudSave/syncMark.js';
 import { useGameStore } from './gameStore.js';
-import type { GameStore } from './gameStore.js';
 import { restoreGameStore } from './restoreGameStore.js';
+import { migrateSharedMark, RUN_MARK_NAMES } from './runMarks.js';
+import { runInSlot, toStoreFields } from './runSlots.js';
+import type { StoredRun } from './runSlots.js';
 
-export const CLASSIC_MARK_NAME = 'classic.cloud.v1';
+const isOnScreen = (mode: RunMode) => {
+  const { runConfig } = useGameStore.getState();
+  return runConfig !== null && runModeOf(runConfig) === mode;
+};
 
-const mark = createSyncMark(CLASSIC_MARK_NAME);
+/** Whether the mode holds a finished run, which only waits to be sent to the ranking. */
+const isOver = (mode: RunMode) => isOnScreen(mode) && Boolean(useGameStore.getState().gameState?.isGameOver);
 
-/** The run in progress; a finished one only waits to be sent to the ranking. */
-function readRun(): ClassicSave | null {
-  const { runConfig, gameState, runTicketId, isCounterfactual, decisions } = useGameStore.getState();
-  if (!gameState || gameState.isGameOver) return null;
-  return parseClassicSave({
-    version: 1,
-    config: runConfig,
-    ticketId: runTicketId,
-    isCounterfactual,
-    decisions,
+const readRun = (mode: RunMode): ClassicSave | null =>
+  isOver(mode) ? null : parseClassicSave(runInSlot(useGameStore.getState(), mode));
+
+/** Takes the screen if it is free or shows a run of the same mode; otherwise it waits parked. */
+function loadRun(mode: RunMode, save: ClassicSave): void {
+  const store = useGameStore.getState();
+  const takesScreen = !store.runConfig || isOnScreen(mode);
+  const restored = restoreGameStore(toStoreFields(save), store);
+  if (restored.saveRecoveryKey && (readRun(mode) || !takesScreen)) throw new Error('Unplayable cloud save');
+  if (!takesScreen) {
+    useGameStore.setState({ parkedRun: { ...save, ticketError: null } });
+    return;
+  }
+  const { parkedRun } = store;
+  store.resetGame();
+  useGameStore.setState({
+    ...restored,
+    parkedRun: parkedRun && runModeOf(parkedRun.config) !== mode ? parkedRun : null,
   });
 }
 
-function loadRun({ config, ticketId, isCounterfactual, decisions }: ClassicSave): void {
-  const store = useGameStore.getState();
-  const restored = restoreGameStore(
-    { runConfig: config, runTicketId: ticketId, isCounterfactual, decisions },
-    store,
-  );
-  if (restored.saveRecoveryKey && readRun()) throw new Error('Unplayable cloud save');
-  store.resetGame();
-  useGameStore.setState(restored);
+function discardRun(mode: RunMode): void {
+  if (isOnScreen(mode)) useGameStore.getState().resetGame();
+  else if (runInSlot(useGameStore.getState(), mode)) useGameStore.setState({ parkedRun: null });
 }
 
 function continuesRun(later: ClassicSave, earlier: ClassicSave): boolean {
@@ -45,60 +55,124 @@ function continuesRun(later: ClassicSave, earlier: ClassicSave): boolean {
   );
 }
 
-function hasRunChanged(state: GameStore, previous: GameStore): boolean {
+/** Moving a run between the screen and its parking is not a change: it stays the same run. */
+function isSameRun(run: StoredRun | null, previous: StoredRun | null): boolean {
   return (
-    state.runConfig !== previous.runConfig ||
-    state.decisions !== previous.decisions ||
-    state.runTicketId !== previous.runTicketId ||
-    state.isCounterfactual !== previous.isCounterfactual
+    run?.config === previous?.config &&
+    run?.decisions === previous?.decisions &&
+    run?.ticketId === previous?.ticketId &&
+    run?.isCounterfactual === previous?.isCounterfactual
   );
 }
 
-const sync = createCloudSync<ClassicSave>({
-  api: createSaveApi('classic/save', parseClassicSave),
-  mark,
-  comparison: { isSame: sameJson, continues: continuesRun },
-  local: {
-    read: readRun,
-    load: loadRun,
-    discard: () => useGameStore.getState().resetGame(),
-    canLoad: () => !useGameStore.getState().gameState?.isGameOver,
-    subscribe: (onChange) =>
-      useGameStore.subscribe((state, previous) => {
-        if (hasRunChanged(state, previous))
-          onChange(state.decisions.length !== previous.decisions.length || !state.runConfig);
-      }),
-  },
-});
-
-export const {
-  useStore: useClassicCloudStore,
-  connect: connectClassicCloud,
-  resolveConflict: resolveClassicConflict,
-  settled: classicCloudSettled,
-  flush: flushClassicCloud,
-} = sync;
-
-// A run started while signed out belongs to nobody, whoever used the browser before.
-useGameStore.subscribe((state, previous) => {
-  if (sync.isConnected() || !hasRunChanged(state, previous)) return;
-  if (state.runConfig && state.runConfig !== previous.runConfig && !state.decisions.length) mark.forget();
-  else mark.markLocalChange();
-});
-
-/** Clears the account's game from this browser and leaves the one in the cloud. */
-export function leaveClassicCloud(): void {
-  sync.disconnect();
-  const { resetGame, setUserId } = useGameStore.getState();
-  resetGame();
-  setUserId(null);
-  // Last, because it tells the other tabs that the stored game changed owner.
-  mark.forget();
+function subscribeToRun(
+  mode: RunMode,
+  onChange: (run: StoredRun | null, previous: StoredRun | null) => void,
+): void {
+  useGameStore.subscribe((state, previousState) => {
+    const run = runInSlot(state, mode);
+    const previous = runInSlot(previousState, mode);
+    if (!isSameRun(run, previous)) onChange(run, previous);
+  });
 }
 
-// Other tabs still hold the old game in memory: they take whatever is stored now.
+function createRunSync(mode: RunMode) {
+  const mark = createSyncMark(RUN_MARK_NAMES[mode]);
+  const parseRun = (value: unknown) => {
+    const run = parseClassicSave(value);
+    return run && runModeOf(run.config) === mode ? run : null;
+  };
+  const sync = createCloudSync<ClassicSave>({
+    api: createSaveApi('classic/save', parseRun, { mode }),
+    mark,
+    comparison: { isSame: sameJson, continues: continuesRun },
+    local: {
+      read: () => readRun(mode),
+      load: (save) => loadRun(mode, save),
+      discard: () => discardRun(mode),
+      canLoad: () => !isOver(mode),
+      subscribe: (onChange) =>
+        subscribeToRun(mode, (run, previous) =>
+          onChange(!run || run.decisions.length !== (previous?.decisions.length ?? 0)),
+        ),
+    },
+  });
+
+  // A run started while signed out belongs to nobody, whoever used the browser before.
+  subscribeToRun(mode, (run, previous) => {
+    if (sync.isConnected()) return;
+    if (run && run.config !== previous?.config && !run.decisions.length) mark.forget();
+    else mark.markLocalChange();
+  });
+
+  return { ...sync, forget: mark.forget };
+}
+
+migrateSharedMark(useGameStore.getState().runConfig);
+
+const syncs: Record<RunMode, ReturnType<typeof createRunSync>> = {
+  classic: createRunSync('classic'),
+  career: createRunSync('career'),
+};
+const allSyncs = RUN_MODES.map((mode) => syncs[mode]);
+
+export function connectClassicCloud(userId: string): () => void {
+  const disconnects = allSyncs.map((sync) => sync.connect(userId));
+  return () => disconnects.forEach((disconnect) => disconnect());
+}
+
+/** Resolves once the syncs asked for so far are over, or take too long. */
+export async function classicCloudSettled(): Promise<void> {
+  await Promise.all(allSyncs.map((sync) => sync.settled()));
+}
+
+export async function flushClassicCloud(): Promise<void> {
+  await Promise.all(allSyncs.map((sync) => sync.flush()));
+}
+
+export function resolveClassicConflict(mode: RunMode, keep: 'local' | 'cloud'): void {
+  syncs[mode].resolveConflict(keep);
+}
+
+export const readRunCloud = (mode: RunMode) => syncs[mode].useStore.getState();
+
+export const hasRunConflict = () => RUN_MODES.some((mode) => readRunCloud(mode).conflict !== null);
+
+export function useRunSaveStatus(mode: RunMode) {
+  const classic = syncs.classic.useStore((s) => s.status);
+  const career = syncs.career.useStore((s) => s.status);
+  return mode === 'career' ? career : classic;
+}
+
+export interface RunConflict {
+  mode: RunMode;
+  conflict: SaveConflict<ClassicSave>;
+}
+
+/** The conflict the player has to settle, one at a time. */
+export function useRunConflict(): RunConflict | null {
+  const classic = syncs.classic.useStore((s) => s.conflict);
+  const career = syncs.career.useStore((s) => s.conflict);
+  return useMemo(() => {
+    if (classic) return { mode: 'classic', conflict: classic };
+    return career && { mode: 'career', conflict: career };
+  }, [classic, career]);
+}
+
+/** Clears the account's runs from this browser and leaves the ones in the cloud. */
+export function leaveClassicCloud(): void {
+  for (const sync of allSyncs) sync.disconnect();
+  const { resetGame, setUserId } = useGameStore.getState();
+  resetGame();
+  useGameStore.setState({ parkedRun: null });
+  setUserId(null);
+  // Last, because it tells the other tabs that the stored runs changed owner.
+  for (const sync of allSyncs) sync.forget();
+}
+
+// Other tabs still hold the old runs in memory: they take whatever is stored now.
 window.addEventListener('storage', ({ key, newValue }) => {
-  if (key !== CLASSIC_MARK_NAME || newValue !== null) return;
-  sync.disconnect();
+  if (newValue !== null || !Object.values(RUN_MARK_NAMES).some((name) => name === key)) return;
+  for (const sync of allSyncs) sync.disconnect();
   void useGameStore.persist.rehydrate();
 });

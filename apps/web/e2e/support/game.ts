@@ -7,6 +7,8 @@ const PROGRESS_BUTTONS = [
   /^Confirmar turno/i,
   /^Afrontar la Crisis/i,
   /Llamar a votar/i,
+  /Ver la votación/i,
+  /^Promulgar/i,
   /^Completar recuento/i,
   /^Aceptar el resultado/i,
   /^Continuar con el gobierno/i,
@@ -24,7 +26,7 @@ export async function startGuestRun(page: Page, difficulty = 'Crisis') {
   await page.goto('/');
   await page.getByRole('button', { name: new RegExp(`^${difficulty}`) }).click();
   const startRun = page.waitForResponse((r) => r.url().endsWith('/api/start-run'));
-  await page.getByRole('button', { name: 'Jugar como invitado' }).click();
+  await page.getByRole('button', { name: 'Jugar', exact: true }).click();
   expect((await startRun).status()).toBe(200);
   await choosePresident(page);
 }

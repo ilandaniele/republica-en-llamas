@@ -132,14 +132,14 @@ export interface MediaState {
   currentHeadline: string;
   sentiment: number; // -100 (hostile) to +100 (supportive)
   activeSpins: SpinEffect[];
+  /** The latest press action; it spaces them out and holds the card it was taken on. */
+  lastPress?: import('./press.js').PressRecord;
 }
 
 export interface SpinEffect {
   id: string;
   turnsRemaining: number;
   popularityMod: number;
-  stabilityMod: number;
-  credibilityMod: number;
 }
 
 export interface Crisis {

@@ -1,4 +1,4 @@
-import type { CongressActionId, SessionStatus } from '../congressSession.js';
+import type { CongressActionId, SessionStatus, SwingLegislatorId } from '../congressSession.js';
 import type { GameOverReason, GameState, ScenarioId } from '../types.js';
 import type { AllianceTerms, ConquestPolitics, PoliticsAction, PoliticsLogEntry } from './politics/types.js';
 
@@ -219,10 +219,15 @@ export type PresidentialDecision = { choice: number } | LawDecision;
 
 export type LawConcession = Exclude<CongressActionId, 'decreto'>;
 
-/** Solo games may also trade one concession for votes, or veto a law of the opposition. */
+/**
+ * Solo games may also sign the bill as a decree, trade one concession for votes, buy undecided legislators,
+ * take a lost vote to a popular consultation, or veto a law of the opposition.
+ */
 export interface LawDecision {
-  congress: 'vote' | 'withdraw';
+  congress: 'vote' | 'withdraw' | 'decree';
   concession?: LawConcession;
+  bought?: SwingLegislatorId[];
+  consulta?: true;
   veto?: true;
 }
 
@@ -233,6 +238,8 @@ export interface LawLogEntry {
   status: SessionStatus;
   yes: number;
   no: number;
+  /** Whether the popular consultation called after losing the vote backed the bill. */
+  consulta?: boolean;
 }
 
 /** The classic national government run while the player is president. */

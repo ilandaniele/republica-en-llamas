@@ -11,7 +11,7 @@ import { restoreGameStore } from '../restoreGameStore.js';
 import { requestRunTicket } from '../../lib/runTicket.js';
 import type { RunConfig, TurnDecision } from '@republica/game-engine';
 import type { RunTicketResult } from '../../lib/runTicket.js';
-import { trackTurnCompleted } from '../../lib/analytics.js';
+import { trackPressAction, trackTurnCompleted } from '../../lib/analytics.js';
 
 vi.mock('../../lib/runTicket.js', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../../lib/runTicket.js')>()),
@@ -21,6 +21,7 @@ vi.mock('../../lib/runTicket.js', async (importOriginal) => ({
 vi.mock('../../lib/analytics.js', () => ({
   trackTurnCompleted: vi.fn(),
   trackCrisisTriggered: vi.fn(),
+  trackPressAction: vi.fn(),
 }));
 
 describe('gameStore.confirmChoice', () => {
@@ -97,6 +98,84 @@ describe('gameStore.confirmChoice', () => {
     expect(useGameStore.getState().gameState).toBe(after);
     expect(trackTurnCompleted).toHaveBeenCalledTimes(1);
     expect(after).toEqual(replayRun(useGameStore.getState().runConfig!, useGameStore.getState().decisions));
+  });
+
+  it('records a press action on the same card, once, and replays it', async () => {
+    await useGameStore.getState().startNewGame('normal');
+    const { currentCard, takePressAction } = useGameStore.getState();
+    takePressAction('conference');
+    takePressAction('transparency');
+    const acted = useGameStore.getState();
+    expect(acted.decisions).toEqual([{ kind: 'press', cardId: currentCard!.id, action: 'conference' }]);
+    expect(acted.currentCard).toBe(currentCard);
+    expect(acted.gameState).toEqual(replayRun(acted.runConfig!, acted.decisions));
+    expect(trackPressAction).toHaveBeenCalledExactlyOnceWith({ action: 'conference', turn: 1 });
+
+    acted.selectChoice(currentCard!.id, 0);
+    acted.confirmChoice();
+    useGameStore.getState().takePressAction('campaign');
+    expect(useGameStore.getState().decisions).toHaveLength(2);
+  });
+
+  describe('with a run of each mode', () => {
+    const startMode = async (office: 'mayor' | null) => {
+      useGameStore.getState().setCareerStart(office);
+      await useGameStore.getState().startNewGame('normal');
+    };
+    const decide = () => {
+      const { currentCard, commitDecision, dismissTransition } = useGameStore.getState();
+      commitDecision({ kind: 'choice', cardId: currentCard!.id, choiceIndex: 0 });
+      dismissTransition();
+    };
+
+    beforeEach(async () => {
+      useGameStore.setState({ parkedRun: null });
+      await startMode(null);
+      decide();
+    });
+
+    it('parks the run of the other mode and continues it where it was', async () => {
+      const classic = useGameStore.getState();
+      await startMode('mayor');
+      decide();
+      const career = useGameStore.getState();
+      expect(career.parkedRun?.decisions).toBe(classic.decisions);
+
+      expect(career.resumeRun('classic')).toBe(true);
+      const resumed = useGameStore.getState();
+      expect(resumed.gameState).toEqual(classic.gameState);
+      expect(resumed).toMatchObject({ runTicketId: 'ticket-1', careerStart: null });
+      expect(resumed.currentCard).toEqual(classic.currentCard);
+      expect(resumed.resumeRun('career')).toBe(true);
+      expect(useGameStore.getState().gameState).toEqual(career.gameState);
+    });
+
+    it('replaces only the run of the mode that starts', async () => {
+      await startMode('mayor');
+      decide();
+      const career = useGameStore.getState().decisions;
+      await startMode(null);
+      expect(useGameStore.getState().parkedRun?.decisions).toBe(career);
+      await startMode(null);
+      expect(useGameStore.getState().parkedRun?.decisions).toBe(career);
+    });
+
+    it('does not park a finished run, nor lose the other one with it', async () => {
+      await startMode('mayor');
+      useGameStore.setState((s) => ({ gameState: { ...s.gameState!, isGameOver: true } }));
+      expect(useGameStore.getState().resumeRun('career')).toBe(false);
+      expect(useGameStore.getState().resumeRun('classic')).toBe(true);
+      expect(useGameStore.getState().parkedRun).toBeNull();
+      expect(useGameStore.getState().resumeRun('career')).toBe(false);
+    });
+
+    it('survives a reload', async () => {
+      await startMode('mayor');
+      const { parkedRun } = useGameStore.getState();
+      await useGameStore.persist.rehydrate();
+      expect(useGameStore.getState().parkedRun).toEqual(parkedRun);
+      expect(useGameStore.getState().resumeRun('classic')).toBe(true);
+    });
   });
 
   it('ignores stale cards and invalid choices', () => {

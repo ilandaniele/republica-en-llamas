@@ -1,5 +1,7 @@
 import { presidencySummaries, redactMatchFor, seatPresidentialCard } from '@republica/game-engine';
 import type { ConquestRoomView } from '@republica/game-engine';
+import { roomOptions } from './options.js';
+import { rankingStatus } from './ranking.js';
 import { findMember } from './room.js';
 import type { RoomRecord } from './types.js';
 
@@ -18,6 +20,7 @@ export function roomView(
 ): RoomView {
   const you = findMember(room, userId)!.seat;
   const { match } = room;
+  const { bots: _bots, ...rules } = roomOptions(room);
   /** Whoever left no longer sees the hand the bot plays for them. */
   const hand = match?.seats.some((seat) => seat.id === you && seat.left) ? '' : you;
   return {
@@ -26,9 +29,7 @@ export function roomView(
     maxPlayers: room.maxPlayers,
     turnSeconds: room.turnSeconds,
     turnLimit: room.turnLimit,
-    warMode: !!room.warMode,
-    events: !!room.events,
-    scenarioId: room.scenarioId ?? null,
+    ...rules,
     host: room.host,
     you,
     members: room.members.map(
@@ -52,6 +53,7 @@ export function roomView(
     decision: room.decisions?.[you] ?? null,
     vote: room.votes?.[you] ?? null,
     nations: match ? presidencySummaries(match) : {},
+    ranking: rankingStatus(room, userId),
     deadline: room.deadline,
     now,
   };

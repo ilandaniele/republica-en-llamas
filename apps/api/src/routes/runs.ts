@@ -3,12 +3,12 @@ import {
   dailyChallengeDate,
   isDailyChallengeConfig,
   isRunConfig,
-  isTurnDecision,
+  isRunDecision,
   MAX_RANKED_RUN_DECISIONS,
   normalizeDecision,
   replayRun,
 } from '@republica/game-engine';
-import type { RunConfig, TurnDecision } from '@republica/game-engine';
+import type { RunConfig, RunDecision } from '@republica/game-engine';
 import { requireAccount, requireUser, userEntitlements } from '../context.js';
 import type { RouteContext } from '../context.js';
 import { isRecord, isUuid, json, readJsonBody, RequestError, sha256Hex } from '../http.js';
@@ -22,7 +22,7 @@ const HISTORY_EVENTS_LIMIT = 10;
 interface Submission {
   ticketId: string;
   config: RunConfig;
-  decisions: TurnDecision[];
+  decisions: RunDecision[];
 }
 
 function isSubmission(body: unknown): body is Submission {
@@ -32,7 +32,7 @@ function isSubmission(body: unknown): body is Submission {
     isRunConfig(body.config) &&
     Array.isArray(body.decisions) &&
     body.decisions.length <= MAX_RANKED_RUN_DECISIONS &&
-    body.decisions.every(isTurnDecision)
+    body.decisions.every(isRunDecision)
   );
 }
 
@@ -51,7 +51,7 @@ async function assertRunAccess(db: D1Database, userId: string, config: RunConfig
     throw new RequestError(403, 'Run requires purchased access');
 }
 
-function replayFinished(config: RunConfig, decisions: TurnDecision[]) {
+function replayFinished(config: RunConfig, decisions: RunDecision[]) {
   let finalState;
   try {
     finalState = replayRun(config, decisions);

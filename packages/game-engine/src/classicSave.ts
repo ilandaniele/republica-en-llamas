@@ -1,13 +1,26 @@
-import type { RunConfig, TurnDecision } from './run.js';
+import type { RunConfig, RunDecision } from './run.js';
 import {
   isRecord,
   isRunConfig,
-  isTurnDecision,
+  isRunDecision,
   MAX_RUN_DECISIONS,
   normalizeDecision,
 } from './runValidation.js';
 
 const MAX_TICKET_LENGTH = 64;
+
+export const RUN_MODES = ['classic', 'career'] as const;
+/** Each mode keeps its own run in progress. */
+export type RunMode = (typeof RUN_MODES)[number];
+
+export function isRunMode(value: unknown): value is RunMode {
+  return RUN_MODES.some((mode) => mode === value);
+}
+
+/** A career stays one after reaching the presidency. */
+export function runModeOf({ careerStart }: RunConfig): RunMode {
+  return careerStart ? 'career' : 'classic';
+}
 
 /** A classic or career run in progress. Replaying the decisions rebuilds everything else. */
 export interface ClassicSave {
@@ -16,7 +29,7 @@ export interface ClassicSave {
   /** What lets the finished run enter the ranking; null when it is played outside of it. */
   ticketId: string | null;
   isCounterfactual: boolean;
-  decisions: TurnDecision[];
+  decisions: RunDecision[];
 }
 
 function normalizeConfig(config: RunConfig): RunConfig {
@@ -47,7 +60,7 @@ export function parseClassicSave(value: unknown): ClassicSave | null {
     typeof isCounterfactual !== 'boolean' ||
     !Array.isArray(decisions) ||
     decisions.length > MAX_RUN_DECISIONS ||
-    !decisions.every(isTurnDecision)
+    !decisions.every(isRunDecision)
   )
     return null;
   return {

@@ -8,12 +8,13 @@ import { AuthContext } from './authContext.js';
 import type { AuthState } from './authContext.js';
 
 const PRIVATE_QUERY_ROOTS = new Set(['entitlements', 'profile-username', 'recent-runs', 'run-history']);
+const SESSION_RETRY_MS = 11_000;
 const SIGNED_OUT: AuthState = { user: null, loading: false };
 
 // Anonymous sessions only carry guest run tickets; the rest of the app treats guests as signed out.
 function SessionProvider({ children }: { children: ReactNode }) {
   const queryClient = useQueryClient();
-  const { data, isPending, error } = authClient.useSession();
+  const { data, isPending, error, refetch } = authClient.useSession();
   const sessionAccount = data && !data.user.isAnonymous ? data.user : null;
   // A failed session check (e.g. 429) is not a sign-out; keep the last known user until a refetch succeeds.
   const [lastAccount, setLastAccount] = useState(sessionAccount);
@@ -28,6 +29,13 @@ function SessionProvider({ children }: { children: ReactNode }) {
       predicate: ({ queryKey: [root, owner] }) => PRIVATE_QUERY_ROOTS.has(String(root)) && owner !== userId,
     });
   }, [isPending, error, userId, queryClient]);
+
+  // Opening the app while the check is rate limited would otherwise look signed out until a reload.
+  useEffect(() => {
+    if (!error) return undefined;
+    const retry = setTimeout(() => void refetch(), SESSION_RETRY_MS);
+    return () => clearTimeout(retry);
+  }, [error, refetch]);
 
   const state = useMemo<AuthState>(
     () => ({

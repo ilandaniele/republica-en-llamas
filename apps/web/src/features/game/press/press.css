@@ -1,0 +1,87 @@
+.press-toggle,
+.press-option,
+.press-confirm {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  user-select: none;
+  transition: transform 120ms var(--ease-out, ease-out);
+}
+
+.press-toggle {
+  display: flex;
+  width: 100%;
+  min-height: 44px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 12px;
+  text-align: left;
+}
+
+.press-option {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 2px solid var(--celeste-dark);
+  background: var(--night-blue);
+  text-align: left;
+}
+
+.press-option[aria-pressed='true'] {
+  border-color: var(--gold);
+}
+
+.press-option:disabled {
+  border-color: #444;
+  cursor: not-allowed;
+}
+
+.press-confirm {
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 12px;
+  background: var(--gold);
+  color: var(--night-blue);
+  font-weight: 700;
+}
+
+.press-confirm:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.press-toggle:active,
+.press-option:active:not(:disabled),
+.press-confirm:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.press-toggle:focus-visible,
+.press-option:focus-visible,
+.press-confirm:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .press-toggle:hover {
+    background: rgba(116, 172, 223, 0.12);
+  }
+
+  .press-option:hover:not(:disabled) {
+    border-color: var(--gold);
+  }
+
+  .press-confirm:hover:not(:disabled) {
+    filter: brightness(1.08);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .press-toggle,
+  .press-option,
+  .press-confirm {
+    transition: none;
+  }
+}

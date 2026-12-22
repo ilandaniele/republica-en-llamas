@@ -41,6 +41,9 @@ interface OnlineStore {
   clearError: () => void;
 }
 
+/** Reasons the server gives for closing a member's socket that have their own message. */
+const CLOSE_REASONS = ['not_member', 'removed'];
+
 let socket: RoomSocket | null = null;
 
 export const useOnlineStore = create<OnlineStore>((set, get) => {
@@ -57,6 +60,13 @@ export const useOnlineStore = create<OnlineStore>((set, get) => {
     browserStorage.removeItem(ONLINE_ROOM_KEY);
   };
 
+  /** Shows why the server refused; whoever the host removed goes back to the entry screen. */
+  const refuse = (error: unknown) => {
+    const code = roomErrorCode(error);
+    if (code === 'removed') exit();
+    set({ error: code });
+  };
+
   const connect = (code: string) => {
     socket?.close();
     socket = openRoomSocket(code, {
@@ -65,12 +75,14 @@ export const useOnlineStore = create<OnlineStore>((set, get) => {
       onStatus: (connection) => set({ connection }),
       onClosed: (reason) => {
         exit();
-        if (reason !== 'room_closed') set({ error: reason === 'not_member' ? 'not_member' : 'generic' });
+        if (reason === 'room_closed') return;
+        set({ error: CLOSE_REASONS.includes(reason) ? reason : 'generic' });
       },
       onUnreachable: () => {
         getRoom(code).then(showView, (error: unknown) => {
           const status = error instanceof ApiError ? error.status : 0;
           if (status === 403 || status === 404) exit();
+          if (roomErrorCode(error) === 'removed') refuse(error);
         });
       },
     });
@@ -89,7 +101,7 @@ export const useOnlineStore = create<OnlineStore>((set, get) => {
       if ('closed' in reply) exit();
       else enter(reply);
     } catch (error) {
-      set({ error: roomErrorCode(error) });
+      refuse(error);
     } finally {
       set({ busy: false });
     }
@@ -122,8 +134,9 @@ export const useOnlineStore = create<OnlineStore>((set, get) => {
       if (!code || get().room) return;
       try {
         enter(await getRoom(code));
-      } catch {
+      } catch (error) {
         browserStorage.removeItem(ONLINE_ROOM_KEY);
+        if (roomErrorCode(error) === 'removed') refuse(error);
       }
     },
     operate: (operation) => {

@@ -1,6 +1,7 @@
 import type { GameState } from '@republica/game-engine';
 import { scenarioImage } from './scenarioImages.js';
 import { DEDICATED_ART } from './dedicatedArt.js';
+import { topicScene } from './topicArt.js';
 import manifest from '../../../assets/image-manifest.json';
 
 type EventMatcher = (eventId: string) => boolean;
@@ -109,6 +110,8 @@ export function selectScene(
 ): string {
   const dedicatedScene = DEDICATED_ART[eventId]?.scene;
   if (dedicatedScene && (manifest as Record<string, string>)[dedicatedScene]) return dedicatedScene;
+  const topicalScene = topicScene(eventId);
+  if (topicalScene) return topicalScene;
   const eventScene = matchRule(EVENT_RULES, eventId);
   if (eventScene) return eventScene;
   if (category === 'crisis') return 'crisis';

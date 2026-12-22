@@ -1,70 +1,32 @@
 import { useTranslation } from 'react-i18next';
 import type { GameState } from '@republica/game-engine';
-import { formatNumber } from '../../../lib/locale.js';
 
-export function StatBoxes({ gameState, isWin }: { gameState: GameState; isWin: boolean }) {
+const HIGH_INFLATION = 30;
+const LOW_APPROVAL = 25;
+
+export function StatBoxes({ gameState: { turn, political, economic } }: { gameState: GameState }) {
   const { t } = useTranslation();
+  const stats = [
+    { key: 'turns', value: String(turn), isBad: false },
+    {
+      key: 'approval',
+      value: `${Math.round(political.popularity)}%`,
+      isBad: political.popularity < LOW_APPROVAL,
+    },
+    {
+      key: 'inflation',
+      value: `${economic.inflation.toFixed(0)}%`,
+      isBad: economic.inflation > HIGH_INFLATION,
+    },
+  ];
   return (
-    <>
-      <div className="grid grid-cols-3 gap-3 px-6 py-4">
-        <div className="pixel-border p-2 text-center" style={{ background: '#e8e4d0' }}>
-          <div
-            style={{
-              fontFamily: 'var(--font-readable)',
-              fontSize: '14px',
-              color: '#666',
-              marginBottom: '4px',
-            }}
-          >
-            {t('newspaper.stat.turns')}
-          </div>
-          <div style={{ fontFamily: 'var(--font-readable)', fontSize: '14px', color: '#222' }}>
-            {gameState.turn}
-          </div>
+    <dl className="newspaper-stats">
+      {stats.map(({ key, value, isBad }) => (
+        <div key={key}>
+          <dt>{t(`newspaper.stat.${key}`)}</dt>
+          <dd data-tone={isBad ? 'bad' : undefined}>{value}</dd>
         </div>
-        <div className="pixel-border p-2 text-center" style={{ background: '#e8e4d0' }}>
-          <div
-            style={{
-              fontFamily: 'var(--font-readable)',
-              fontSize: '14px',
-              color: '#666',
-              marginBottom: '4px',
-            }}
-          >
-            {t('newspaper.stat.score')}
-          </div>
-          <div
-            style={{
-              fontFamily: 'var(--font-readable)',
-              fontSize: '14px',
-              color: isWin ? '#2a6e00' : '#8b0000',
-            }}
-          >
-            {formatNumber(gameState.score)}
-          </div>
-        </div>
-        <div className="pixel-border p-2 text-center" style={{ background: '#e8e4d0' }}>
-          <div
-            style={{
-              fontFamily: 'var(--font-readable)',
-              fontSize: '14px',
-              color: '#666',
-              marginBottom: '4px',
-            }}
-          >
-            {t('newspaper.stat.inflation')}
-          </div>
-          <div
-            style={{
-              fontFamily: 'var(--font-readable)',
-              fontSize: '14px',
-              color: gameState.economic.inflation > 30 ? '#8b0000' : '#2a6e00',
-            }}
-          >
-            {gameState.economic.inflation.toFixed(0)}%
-          </div>
-        </div>
-      </div>
-    </>
+      ))}
+    </dl>
   );
 }

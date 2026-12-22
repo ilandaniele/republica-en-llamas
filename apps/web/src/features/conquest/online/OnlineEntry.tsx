@@ -8,6 +8,7 @@ import { BackLink } from '../BackLink.js';
 import { ROOM_CODE_LENGTH, formatRoomCode, normalizeRoomCode } from './onlineApi.js';
 import { OnlineNotice } from './OnlineNotice.js';
 import { useOnlineStore } from './onlineStore.js';
+import { PublicRooms } from './PublicRooms.js';
 
 const NAME_KEY = 'conquest.online.name';
 const PLAYER_COUNTS = [2, 3, 4, 5, 6];
@@ -41,7 +42,7 @@ function NumberSelect({
   );
 }
 
-/** Name once, then either open a room with its rules or type a friend's code. */
+/** Name once, then type a friend's code, step into a public room or open one with its rules. */
 export function OnlineEntry() {
   const { t } = useTranslation();
   const [params] = useSearchParams();
@@ -62,10 +63,13 @@ export function OnlineEntry() {
     remember();
     void create({ name: playerName, maxPlayers, turnSeconds: minutes * 60, turnLimit });
   };
+  const joinAs = (roomCode: string) => {
+    remember();
+    void join(roomCode, playerName);
+  };
   const submitJoin = (event: FormEvent) => {
     event.preventDefault();
-    remember();
-    void join(canonical, playerName);
+    joinAs(canonical);
   };
 
   return (
@@ -104,13 +108,14 @@ export function OnlineEntry() {
         </label>
         <button
           type="submit"
-          className="conquest-button conquest-setup-start"
+          className="play-button"
           data-tone={canonical.length === ROOM_CODE_LENGTH ? 'primary' : 'default'}
           disabled={busy || !playerName || canonical.length !== ROOM_CODE_LENGTH}
         >
           {t('conquest.online.join')}
         </button>
       </form>
+      <PublicRooms canJoin={!!playerName} onJoin={joinAs} />
       <form onSubmit={submitCreate} className="online-card" aria-labelledby="online-create-title">
         <h2 id="online-create-title" className="online-card-title">
           {t('conquest.online.createTitle')}
@@ -136,7 +141,7 @@ export function OnlineEntry() {
             onChange={setTurnLimit}
           />
         </div>
-        <button type="submit" className="conquest-button conquest-setup-start" disabled={busy || !playerName}>
+        <button type="submit" className="play-button" disabled={busy || !playerName}>
           {t('conquest.online.create')}
         </button>
       </form>

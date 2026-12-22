@@ -1,7 +1,8 @@
 import { m } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import type { ChamberTally, SwingChoice } from '@republica/game-engine';
-import type { Seat, SwingSen, VoteStatus } from './congressData.js';
+import type { SwingSen } from '../../../components/congress/legislators.js';
+import type { Seat, VoteStatus } from './congressData.js';
 import { Hemicycle } from './Hemicycle.js';
 
 interface SwingPanelProps {
@@ -74,9 +75,7 @@ export function SwingPanel({
           </div>
         </div>
 
-        <p className="border-gold-700 border-l-2 pl-3 text-sm italic text-smoke-300">
-          {t(`congress.swing.${sen.id}.demand`)}
-        </p>
+        <p className="text-base text-smoke-200">{t(`congress.swing.${sen.id}.demand`)}</p>
 
         <div className="space-y-2">
           <button

@@ -1,6 +1,5 @@
 export const CONQUEST_ES: Record<string, string> = {
   'conquest.title': 'Modo Conquista',
-  'conquest.menu': 'Modo Conquista — del llano al poder',
   'conquest.intro':
     'La Argentina entera es el tablero. Militá, recaudá y ganá elecciones: concejal, intendente, diputado, gobernador y presidente. Sumás puntos solo mientras tenés un cargo.',
   'conquest.setup.name': 'Tu nombre',
@@ -286,6 +285,7 @@ export const CONQUEST_ES: Record<string, string> = {
   'conquest.presidency.congress': 'Bancas propias',
   'conquest.presidency.support': '{{value}} apoyo por turno en todo el país',
   'conquest.presidency.bonus': '+{{bonus}} puntos por aprobación',
+  'conquest.presidency.flatPoints': '+{{points}} puntos por turno en el cargo',
   'conquest.presidency.noBonus': 'Con {{threshold}}% de aprobación sumás puntos extra',
   'conquest.presidency.wallet': '{{value}} votos por cómo cambió la economía en tu mandato',
   'conquest.presidency.risk': 'Si el gobierno colapsa, te sacan del cargo.',
@@ -302,6 +302,21 @@ export const CONQUEST_ES: Record<string, string> = {
   'conquest.law.concession': 'Podés ofrecer una sola cosa a cambio de votos',
   'conquest.law.noConcession': 'No ofrecer nada',
   'conquest.law.noConcessionHint': 'Se vota con lo que hay.',
+  'conquest.law.buy': 'Podés comprar legisladores indecisos, un voto cada uno',
+  'conquest.law.decree.open': 'Firmar un DNU',
+  'conquest.law.decree.title': '¿Lo sacás por decreto?',
+  'conquest.law.decree.hint': 'Rige ya, sin votación ni concesiones.',
+  'conquest.law.decree.signed':
+    'Tu contador de DNU está en {{signed}}. Cuando pasa de 2, los independientes y la oposición dialoguista te votan menos.',
+  'conquest.law.decree.cancel': 'Volver al Congreso',
+  'conquest.law.decree.confirm': 'Firmar el decreto',
+  'conquest.law.consulta.title': 'Todavía podés preguntarle a la gente',
+  'conquest.law.consulta.chance': 'Chance de ganar: {{chance}}%.',
+  'conquest.law.consulta.won':
+    'Si ganás, el proyecto vuelve al Congreso el turno que viene con {{votes}} votos extra.',
+  'conquest.law.consulta.cost': 'Convocarla cuesta:',
+  'conquest.law.consulta.defeat': 'Si la perdés, además:',
+  'conquest.law.consulta.call': 'Convocar a consulta popular',
   'conquest.law.vote': 'Llamar a votar',
   'conquest.law.letVote': 'Dejar que sea ley',
   'conquest.law.veto': 'Vetarla',
@@ -310,6 +325,7 @@ export const CONQUEST_ES: Record<string, string> = {
   'conquest.law.status.rejected': 'El Congreso rechazó la ley.',
   'conquest.law.status.quorumFailed': 'La sesión se cayó por falta de quórum.',
   'conquest.law.status.withdrawn': 'Retiraste el proyecto. No hubo votación.',
+  'conquest.law.status.decree': 'Firmaste el decreto: la ley rige sin pasar por el Congreso.',
   'conquest.law.status.promulgated': 'La oposición consiguió su ley.',
   'conquest.law.status.vetoSustained': 'Tu veto quedó firme: la ley no rige.',
   'conquest.law.status.vetoOverridden': 'El Congreso insistió con dos tercios y anuló tu veto.',
@@ -317,6 +333,11 @@ export const CONQUEST_ES: Record<string, string> = {
   'conquest.log.law.rejected': 'Turno {{turn}}: el Congreso rechazó «{{law}}», {{yes}} a {{no}}.',
   'conquest.log.law.quorumFailed': 'Turno {{turn}}: «{{law}}» no se votó por falta de quórum.',
   'conquest.log.law.withdrawn': 'Turno {{turn}}: retiraste «{{law}}» del Congreso.',
+  'conquest.log.law.decree': 'Turno {{turn}}: firmaste «{{law}}» por decreto.',
+  'conquest.log.law.consultaWon':
+    'Turno {{turn}}: perdiste «{{law}}» en el Congreso, pero ganaste la consulta popular.',
+  'conquest.log.law.consultaLost':
+    'Turno {{turn}}: perdiste «{{law}}» en el Congreso y también en la consulta popular.',
   'conquest.log.law.promulgated':
     'Turno {{turn}}: la oposición convirtió en ley «{{law}}», {{yes}} a {{no}}.',
   'conquest.log.law.vetoSustained': 'Turno {{turn}}: vetaste «{{law}}» y el veto quedó firme.',
@@ -378,7 +399,6 @@ export const CONQUEST_ES: Record<string, string> = {
 
 export const CONQUEST_EN: Record<string, string> = {
   'conquest.title': 'Conquest Mode',
-  'conquest.menu': 'Conquest Mode — from the street to power',
   'conquest.intro':
     'All of Argentina is the board. Organize, raise funds and win elections: councillor, mayor, deputy, governor and president. You only score while holding office.',
   'conquest.setup.name': 'Your name',
@@ -660,6 +680,7 @@ export const CONQUEST_EN: Record<string, string> = {
   'conquest.presidency.congress': 'Own seats',
   'conquest.presidency.support': '{{value}} support per turn nationwide',
   'conquest.presidency.bonus': '+{{bonus}} points for approval',
+  'conquest.presidency.flatPoints': '+{{points}} points per turn in office',
   'conquest.presidency.noBonus': 'At {{threshold}}% approval you earn extra points',
   'conquest.presidency.wallet': '{{value}} votes for how the economy changed in your term',
   'conquest.presidency.risk': 'If the government collapses, you are forced out of office.',
@@ -676,6 +697,21 @@ export const CONQUEST_EN: Record<string, string> = {
   'conquest.law.concession': 'You can offer one thing in exchange for votes',
   'conquest.law.noConcession': 'Offer nothing',
   'conquest.law.noConcessionHint': 'Vote with what you have.',
+  'conquest.law.buy': 'You can buy undecided legislators, one vote each',
+  'conquest.law.decree.open': 'Sign a decree',
+  'conquest.law.decree.title': 'Pass it by decree?',
+  'conquest.law.decree.hint': 'It takes effect now, with no vote and no concessions.',
+  'conquest.law.decree.signed':
+    'Your decree count is {{signed}}. Once it goes past 2, independents and the moderate opposition vote with you less.',
+  'conquest.law.decree.cancel': 'Back to Congress',
+  'conquest.law.decree.confirm': 'Sign the decree',
+  'conquest.law.consulta.title': 'You can still ask the people',
+  'conquest.law.consulta.chance': 'Chance of winning: {{chance}}%.',
+  'conquest.law.consulta.won':
+    'If you win, the bill returns to Congress next turn with {{votes}} extra votes.',
+  'conquest.law.consulta.cost': 'Calling it costs:',
+  'conquest.law.consulta.defeat': 'If you lose it, also:',
+  'conquest.law.consulta.call': 'Call a popular consultation',
   'conquest.law.vote': 'Call the vote',
   'conquest.law.letVote': 'Let it become law',
   'conquest.law.veto': 'Veto it',
@@ -684,6 +720,7 @@ export const CONQUEST_EN: Record<string, string> = {
   'conquest.law.status.rejected': 'Congress rejected the law.',
   'conquest.law.status.quorumFailed': 'The session fell through: no quorum.',
   'conquest.law.status.withdrawn': 'You withdrew the bill. There was no vote.',
+  'conquest.law.status.decree': 'You signed the decree: the law is in force without going through Congress.',
   'conquest.law.status.promulgated': 'The opposition got its law.',
   'conquest.law.status.vetoSustained': 'Your veto stands: the law is dead.',
   'conquest.law.status.vetoOverridden': 'Congress insisted with two thirds and overrode your veto.',
@@ -691,6 +728,11 @@ export const CONQUEST_EN: Record<string, string> = {
   'conquest.log.law.rejected': 'Turn {{turn}}: Congress rejected “{{law}}”, {{yes}} to {{no}}.',
   'conquest.log.law.quorumFailed': 'Turn {{turn}}: “{{law}}” got no vote for lack of a quorum.',
   'conquest.log.law.withdrawn': 'Turn {{turn}}: you withdrew “{{law}}” from Congress.',
+  'conquest.log.law.decree': 'Turn {{turn}}: you signed “{{law}}” by decree.',
+  'conquest.log.law.consultaWon':
+    'Turn {{turn}}: you lost “{{law}}” in Congress, but won the popular consultation.',
+  'conquest.log.law.consultaLost':
+    'Turn {{turn}}: you lost “{{law}}” in Congress and in the popular consultation too.',
   'conquest.log.law.promulgated':
     'Turn {{turn}}: the opposition turned “{{law}}” into law, {{yes}} to {{no}}.',
   'conquest.log.law.vetoSustained': 'Turn {{turn}}: you vetoed “{{law}}” and the veto stood.',

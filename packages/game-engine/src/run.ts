@@ -1,16 +1,28 @@
 import { applyCongressOutcome, resolveCongressSession } from './congressSession.js';
 import type { CongressDecisions } from './congressSession.js';
+import { applyCrisisExpressMultiplier } from './crisisExpress.js';
 import { advanceTurn, applyChoice, applyChoiceEffects, drawNextCard, initGame } from './gameLoop.js';
+import type { PressAction } from './media.js';
+import { applyPressAction } from './press.js';
 import { calculateScore } from './scoring.js';
 import { GAME_OVER, PRESIDENTIAL_ELECTION_TURN } from './constants.js';
 import type { Difficulty, EventCard, GameState, Language, ScenarioId } from './types.js';
-import { isRunConfig, isTurnDecision, MAX_RUN_DECISIONS } from './runValidation.js';
+import { isRunConfig, isRunDecision, MAX_RUN_DECISIONS } from './runValidation.js';
 import type { CareerStartOffice } from './career.js';
 
 export type TurnDecision =
   | { kind: 'choice'; cardId: string; choiceIndex: number }
   | { kind: 'congress'; cardId: string; decisions: CongressDecisions }
   | { kind: 'timeout'; cardId: string };
+
+/** Taken while a card waits for its decision; it does not end the turn. */
+export interface PressDecision {
+  kind: 'press';
+  cardId: string;
+  action: PressAction;
+}
+
+export type RunDecision = TurnDecision | PressDecision;
 
 export interface TurnResult {
   state: GameState;
@@ -37,36 +49,7 @@ export function lastTurnOfRun(state: GameState, crisisExpress = false): number {
 }
 
 export const TIMEOUT_POPULARITY_PENALTY = 10;
-const CRISIS_EXPRESS_DAMAGE_MULTIPLIER = 1.5;
 const CRISIS_EXPRESS_SCORE_MULTIPLIER = 2;
-
-function amplifyDrop(before: number, after: number): number {
-  const delta = after - before;
-  return delta < 0 ? Math.max(0, before + delta * CRISIS_EXPRESS_DAMAGE_MULTIPLIER) : after;
-}
-
-function amplifyRise(before: number, after: number): number {
-  const delta = after - before;
-  return delta > 0 ? before + delta * CRISIS_EXPRESS_DAMAGE_MULTIPLIER : after;
-}
-
-export function applyCrisisExpressMultiplier(before: GameState, after: GameState): GameState {
-  return {
-    ...after,
-    political: {
-      ...after.political,
-      popularity: amplifyDrop(before.political.popularity, after.political.popularity),
-      socialStability: amplifyDrop(before.political.socialStability, after.political.socialStability),
-    },
-    economic: {
-      ...after.economic,
-      marketConfidence: amplifyDrop(before.economic.marketConfidence, after.economic.marketConfidence),
-      currencyStrength: amplifyDrop(before.economic.currencyStrength, after.economic.currencyStrength),
-      foreignReserves: amplifyDrop(before.economic.foreignReserves, after.economic.foreignReserves),
-      inflation: amplifyRise(before.economic.inflation, after.economic.inflation),
-    },
-  };
-}
 
 export function findWorstChoiceIndex(card: EventCard): number {
   let worstIdx = 0;
@@ -115,15 +98,29 @@ function applyScoredChoice(
   };
 }
 
+function assertCurrentCard(card: EventCard, decision: RunDecision): void {
+  if (decision.cardId !== card.id) {
+    throw new Error(`Decision for ${decision.cardId} does not match current card ${card.id}`);
+  }
+}
+
+export function resolvePress(
+  state: GameState,
+  card: EventCard,
+  decision: PressDecision,
+  crisisExpress = false,
+): GameState {
+  assertCurrentCard(card, decision);
+  return applyPressAction(state, card, decision.action, crisisExpress);
+}
+
 export function resolveTurn(
   state: GameState,
   card: EventCard,
   decision: TurnDecision,
   crisisExpress = false,
 ): TurnResult {
-  if (decision.cardId !== card.id) {
-    throw new Error(`Decision for ${decision.cardId} does not match current card ${card.id}`);
-  }
+  assertCurrentCard(card, decision);
   switch (decision.kind) {
     case 'choice': {
       if (card.isLaw) throw new Error(`Law card ${card.id} needs a congress decision`);
@@ -164,12 +161,12 @@ export function endTurn(state: GameState, crisisExpress = false): GameState {
   return next;
 }
 
-export function replayRun(config: RunConfig, decisions: TurnDecision[]): GameState {
+export function replayRun(config: RunConfig, decisions: RunDecision[]): GameState {
   if (
     !isRunConfig(config) ||
     !Array.isArray(decisions) ||
     decisions.length > MAX_RUN_DECISIONS ||
-    !decisions.every(isTurnDecision)
+    !decisions.every(isRunDecision)
   )
     throw new Error('Invalid run data');
   const crisisExpress = config.crisisExpress ?? false;
@@ -184,7 +181,10 @@ export function replayRun(config: RunConfig, decisions: TurnDecision[]): GameSta
   for (const decision of decisions) {
     if (state.isGameOver) throw new Error('Decision after game over');
     const card = drawNextCard(state);
-    state = endTurn(resolveTurn(state, card, decision, crisisExpress).state, crisisExpress);
+    state =
+      decision.kind === 'press'
+        ? resolvePress(state, card, decision, crisisExpress)
+        : endTurn(resolveTurn(state, card, decision, crisisExpress).state, crisisExpress);
   }
   return state;
 }

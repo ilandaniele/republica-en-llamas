@@ -11,9 +11,9 @@ import {
 vi.mock('@gsap/react', () => ({ useGSAP: vi.fn() }));
 
 const EVENTS = {
-  office: 'party_peronista_obra',
+  office: 'sec_gabinete_plan',
   congress: 'session_law_001',
-  press: 'pol_chain_002',
+  press: 'int_010',
   diplomacy: 'int_001',
   crisis: 'guerra_001',
 };
@@ -60,14 +60,14 @@ describe('president scene variants', () => {
 
   it('switches president without retaining the previous image', () => {
     const { container, rerender } = render(
-      <EventIllustration eventCategory="political" eventId="party_pro_apertura" presidentId="macri" />,
+      <EventIllustration eventCategory="political" eventId="sec_gabinete_plan" presidentId="macri" />,
     );
     expect(container.querySelector('image')).toHaveAttribute(
       'href',
       '/illustrations/president_macri_office.webp',
     );
     rerender(
-      <EventIllustration eventCategory="political" eventId="party_pro_apertura" presidentId="del_cano" />,
+      <EventIllustration eventCategory="political" eventId="sec_gabinete_plan" presidentId="del_cano" />,
     );
     expect(container.querySelector('image')).toHaveAttribute(
       'href',

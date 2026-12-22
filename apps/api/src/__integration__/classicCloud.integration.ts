@@ -1,3 +1,4 @@
+import { env } from 'cloudflare:test';
 import { describe, expect, it } from 'vitest';
 import { signInAsGuest, signUp } from './client.js';
 
@@ -25,6 +26,37 @@ describe('classic cloud on real D1', () => {
     const path = `${SAVE_PATH}?revision=${body.revision}`;
     expect((await client.request(path, { method: 'DELETE' })).status).toBe(200);
     expect((await put(body.revision)).status).toBe(409);
+  });
+
+  it('keeps a run of each mode', async () => {
+    const client = await signUp();
+    const career = { ...save, config: { ...save.config, careerStart: 'mayor' } };
+    for (const run of [save, career]) {
+      const written = await client.json(SAVE_PATH, {
+        method: 'PUT',
+        body: { save: run, baseRevision: null },
+      });
+      expect(written.status).toBe(200);
+    }
+    for (const [mode, run] of Object.entries({ classic: save, career })) {
+      const stored = await client.json<{ cloud: unknown }>(`${SAVE_PATH}?mode=${mode}`);
+      expect(stored.body.cloud).toMatchObject({ save: run });
+    }
+  });
+
+  it('moves the save of the previous Worker to the slot of its mode', async () => {
+    const client = await signUp();
+    const { user } = (await client.json<{ user: { id: string } }>('/api/auth/get-session')).body;
+    const career = { ...save, config: { ...save.config, careerStart: 'governor' } };
+    await env.DB.prepare(
+      `insert into classic_saves (user_id, revision, save, updated_at) values (?1, 'legacy', ?2, ?3)`,
+    )
+      .bind(user.id, JSON.stringify(career), new Date().toISOString())
+      .run();
+    const read = async (mode: string) =>
+      (await client.json<{ cloud: unknown }>(`${SAVE_PATH}?mode=${mode}`)).body.cloud;
+    expect(await read('classic')).toBeNull();
+    expect(await read('career')).toMatchObject({ save: career, revision: 'legacy' });
   });
 
   it('keeps guests and other origins out', async () => {

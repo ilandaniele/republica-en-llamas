@@ -24,6 +24,11 @@ export function OnlineEnd({ room, game }: { room: ConquestRoomView; game: Conque
         <h2 id="online-end-title" className="conquest-panel-title">
           {title}
         </h2>
+        {room.ranking && (
+          <p className="conquest-muted" role="status">
+            {t(`conquest.online.ranking.${room.ranking}`)}
+          </p>
+        )}
         <h3 className="conquest-panel-heading">{t('conquest.online.standings')}</h3>
         <ol className="online-members">
           {matchStandings(match).map((seat) => (

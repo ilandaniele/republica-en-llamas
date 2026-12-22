@@ -70,7 +70,10 @@ export type { DifficultyModifiers } from './constants.js';
 
 export { calculateInflation, calculateInflationBreakdown } from './inflation.js';
 export { applyNegotiation, calculateElectionResult } from './congress.js';
-export { applyMediaSpin } from './media.js';
+export { PRESS_ACTIONS, PRESS_COOLDOWN_TURNS } from './media.js';
+export type { PressAction, PressAftermath } from './media.js';
+export { pressBlock, pressOptions } from './press.js';
+export type { PressBlock, PressChange, PressOption, PressRecord, PressStat } from './press.js';
 export { calculateScore } from './scoring.js';
 export { detectCrises, isCrisisResolved } from './crises.js';
 export { checkGameOver } from './gameOver.js';
@@ -107,7 +110,9 @@ export {
   resolveCongressSession,
   CONGRESS_ACTIONS,
   CONGRESS_ACTION_POINTS,
+  CONSULTA_VOTE_BONUS,
   SWING_LEGISLATORS,
+  SWING_LEGISLATOR_IDS,
   LAW_CHOICE,
   OPPOSITION_LAW_CHOICE,
   CONSULTA_COST,
@@ -133,15 +138,16 @@ export type {
 export { getAnibalLineKey } from './anibal.js';
 export {
   replayRun,
+  resolvePress,
   resolveTurn,
   endTurn,
-  applyCrisisExpressMultiplier,
   findWorstChoiceIndex,
   CRISIS_EXPRESS_TURNS,
   lastTurnOfRun,
   TIMEOUT_POPULARITY_PENALTY,
 } from './run.js';
-export type { TurnDecision, TurnResult, RunConfig } from './run.js';
+export { applyCrisisExpressMultiplier } from './crisisExpress.js';
+export type { PressDecision, RunConfig, RunDecision, TurnDecision, TurnResult } from './run.js';
 export {
   DAILY_CHALLENGE_DIFFICULTY,
   dailyChallengeConfig,
@@ -162,12 +168,13 @@ export type { PartyId } from './parties.js';
 export { PRESIDENT_EXPANSION_ART } from './events/presidentExpansion.js';
 export {
   isRunConfig,
+  isRunDecision,
   isTurnDecision,
   normalizeDecision,
   MAX_RUN_DECISIONS,
   MAX_RANKED_RUN_DECISIONS,
 } from './runValidation.js';
-export { parseClassicSave } from './classicSave.js';
-export type { ClassicSave } from './classicSave.js';
+export { isRunMode, parseClassicSave, RUN_MODES, runModeOf } from './classicSave.js';
+export type { ClassicSave, RunMode } from './classicSave.js';
 export { canonicalPresident, isPresidentId, PRESIDENT_IDS, PRESIDENT_LABELS } from './presidents.js';
 export * from './conquest/index.js';

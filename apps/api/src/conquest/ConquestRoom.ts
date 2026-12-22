@@ -1,7 +1,10 @@
 import { json } from '../http.js';
 import type { Env } from '../env.js';
 import { ROOM_LIMITS, randomSeed } from './limits.js';
-import { advanceOnDeadline, applyRoomCommand, findMember, upgradeRoom } from './room.js';
+import { publishListing, roomListing, withdrawListing } from './listing.js';
+import type { RoomListing } from './listing.js';
+import { recordRanking } from './ranking.js';
+import { absenceReason, advanceOnDeadline, applyRoomCommand, findMember, upgradeRoom } from './room.js';
 import { parseSocketCommand } from './schema.js';
 import { RoomError } from './types.js';
 import type { RoomCommand, RoomRecord } from './types.js';
@@ -9,6 +12,8 @@ import { roomView } from './view.js';
 
 export const ROOM_USER_HEADER = 'X-Conquest-User';
 const ROOM_KEY = 'room';
+/** What the public list last heard from this room. */
+const LISTING_KEY = 'listing';
 const OPEN = 1;
 const POLICY_VIOLATION = 1008;
 
@@ -35,9 +40,11 @@ function errorJson(error: unknown): Response {
  * Only the Worker can reach it, and it sets the user id from the verified session.
  */
 export class ConquestRoom implements DurableObject {
+  private listed: Promise<void> = Promise.resolve();
+
   constructor(
     private readonly ctx: DurableObjectState,
-    _env: Env,
+    private readonly env: Env,
   ) {
     ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair('ping', 'pong'));
   }
@@ -49,7 +56,8 @@ export class ConquestRoom implements DurableObject {
       const { userId, command } = (await request.json()) as RoomCommandRequest;
       try {
         const room = await this.run(userId, command);
-        return json(room ? roomView(room, userId, this.online(), Date.now()) : { closed: true });
+        const inside = room && findMember(room, userId);
+        return json(inside ? roomView(room, userId, this.online(), Date.now()) : { closed: true });
       } catch (error) {
         return errorJson(error);
       }
@@ -87,7 +95,9 @@ export class ConquestRoom implements DurableObject {
       // Already closed by the runtime.
     }
     const room = await this.load();
-    if (room) this.broadcast(room);
+    if (!room) return;
+    this.broadcast(room);
+    await this.syncListing();
   }
 
   async alarm(): Promise<void> {
@@ -98,16 +108,18 @@ export class ConquestRoom implements DurableObject {
       await this.save(advanceOnDeadline(room, now));
       return;
     }
-    const ttl = room.status === 'lobby' ? ROOM_LIMITS.lobbyTtlMs : ROOM_LIMITS.finishedTtlMs;
-    if (now >= room.updatedAt + ttl) await this.close();
-    else await this.ctx.storage.setAlarm(room.updatedAt + ttl);
+    await this.settleRanking();
+    const current = await this.load();
+    if (!current) return;
+    if (now >= this.expiresAt(current)) await this.close();
+    else await this.ctx.storage.setAlarm(this.wakeAt(current));
   }
 
   private async acceptSocket(request: Request): Promise<Response> {
     const userId = request.headers.get(ROOM_USER_HEADER);
     const room = await this.load();
     if (!room) return json({ error: 'room_not_found' }, 404);
-    if (!userId || !findMember(room, userId)) return json({ error: 'not_member' }, 403);
+    if (!userId || !findMember(room, userId)) return json({ error: absenceReason(room, userId ?? '') }, 403);
     if (request.headers.get('Upgrade')?.toLowerCase() !== 'websocket')
       return json({ error: 'upgrade_required' }, 426);
     this.trimSockets(userId);
@@ -115,6 +127,7 @@ export class ConquestRoom implements DurableObject {
     this.ctx.acceptWebSocket(server, [userId]);
     server.serializeAttachment({ userId, windowStart: Date.now(), count: 0 } satisfies SocketAttachment);
     this.broadcast(room);
+    await this.syncListing();
     return new Response(null, { status: 101, webSocket: client });
   }
 
@@ -146,7 +159,7 @@ export class ConquestRoom implements DurableObject {
     if (next === current) return current;
     if (next) await this.save(next);
     else await this.close();
-    return next;
+    return this.load();
   }
 
   private async load(): Promise<RoomRecord | null> {
@@ -158,17 +171,62 @@ export class ConquestRoom implements DurableObject {
     await this.ctx.storage.put(ROOM_KEY, room);
     await this.ctx.storage.setAlarm(this.wakeAt(room));
     this.broadcast(room);
+    await this.syncListing();
+    await this.settleRanking();
+  }
+
+  /** Writes a match that just ended to the ranking and tells everyone; the alarm retries if D1 is down. */
+  private async settleRanking(): Promise<void> {
+    const room = await this.load();
+    if (room?.ranking?.status !== 'pending') return;
+    try {
+      const settled = await recordRanking(this.env.DB, room.code, room.ranking);
+      const current = await this.load();
+      if (current) await this.save({ ...current, ranking: { ...room.ranking, ...settled } });
+    } catch (error) {
+      console.error({ event: 'conquest_ranking_failed', message: String(error) });
+    }
+  }
+
+  /** Brings the public list up to date, one write at a time and only when the room looks different there. */
+  private syncListing(): Promise<void> {
+    this.listed = this.listed
+      .then(() => this.updateListing())
+      .catch((error: unknown) => console.error({ event: 'conquest_listing_failed', message: String(error) }));
+    return this.listed;
+  }
+
+  private async updateListing(): Promise<void> {
+    const { storage } = this.ctx;
+    const before = await storage.get<RoomListing>(LISTING_KEY);
+    const next = roomListing(await this.load(), this.online());
+    if (JSON.stringify(before ?? null) === JSON.stringify(next)) return;
+    if (next) {
+      await publishListing(this.env.DB, next);
+      await storage.put(LISTING_KEY, next);
+    } else if (before) {
+      await withdrawListing(this.env.DB, before.code);
+      await storage.delete(LISTING_KEY);
+    }
   }
 
   private wakeAt(room: RoomRecord): number {
     if (room.status === 'playing' && room.deadline !== null) return room.deadline;
-    const ttl = room.status === 'lobby' ? ROOM_LIMITS.lobbyTtlMs : ROOM_LIMITS.finishedTtlMs;
-    return room.updatedAt + ttl;
+    const expiry = this.expiresAt(room);
+    return room.ranking?.status === 'pending'
+      ? Math.min(expiry, Date.now() + ROOM_LIMITS.rankingRetryMs)
+      : expiry;
+  }
+
+  private expiresAt({ status, updatedAt }: RoomRecord): number {
+    return updatedAt + (status === 'lobby' ? ROOM_LIMITS.lobbyTtlMs : ROOM_LIMITS.finishedTtlMs);
   }
 
   private async close(): Promise<void> {
     for (const ws of this.ctx.getWebSockets()) ws.close(1000, 'room_closed');
     await this.ctx.storage.deleteAlarm();
+    await this.ctx.storage.delete(ROOM_KEY);
+    await this.syncListing();
     await this.ctx.storage.deleteAll();
   }
 
@@ -183,7 +241,7 @@ export class ConquestRoom implements DurableObject {
   private sendView(ws: WebSocket, room: RoomRecord, online = this.online()): void {
     const { userId } = ws.deserializeAttachment() as SocketAttachment;
     if (!findMember(room, userId)) {
-      ws.close(1000, 'not_member');
+      ws.close(1000, absenceReason(room, userId));
       return;
     }
     try {

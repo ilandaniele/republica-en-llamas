@@ -1,7 +1,7 @@
 import { getElectionNight, initGame } from '@republica/game-engine';
 import { en } from '@republica/game-engine/i18n/en';
 import { es } from '@republica/game-engine/i18n/es';
-import { SWING_POOL } from '../../../features/game/congress/congressData.js';
+import { SWING_POOL } from '../../../components/congress/legislators.js';
 
 const PROPER_NAMES = [
   ...getElectionNight(initGame('normal', 1)).frames[0]!.districts.map(({ name }) => name),

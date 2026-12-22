@@ -3,12 +3,14 @@ import {
   isPresidentId,
   isCareerStartOffice,
   isRunConfig,
-  isTurnDecision,
+  isRunDecision,
   MAX_RUN_DECISIONS,
   replayRun,
+  runModeOf,
 } from '@republica/game-engine';
 import type { GameStore } from './gameStore.js';
 import { parseRunTicketError } from '../lib/runTicket.js';
+import { restoreParkedRun } from './runSlots.js';
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
@@ -64,6 +66,7 @@ export function restoreGameStore(saved: unknown, current: GameStore): GameStore 
     prevVarSnapshot: null,
     crisisCountdown: null,
     saveRecoveryKey: null,
+    parkedRun: restoreParkedRun(saved.parkedRun, null),
   };
   if (!saved.runConfig && !saved.gameState) return restored;
   try {
@@ -71,7 +74,7 @@ export function restoreGameStore(saved: unknown, current: GameStore): GameStore 
       !isRunConfig(saved.runConfig) ||
       !Array.isArray(saved.decisions) ||
       saved.decisions.length > MAX_RUN_DECISIONS ||
-      !saved.decisions.every(isTurnDecision)
+      !saved.decisions.every(isRunDecision)
     )
       throw new Error('Incompatible saved run');
     const gameState = replayRun(saved.runConfig, saved.decisions);
@@ -80,6 +83,7 @@ export function restoreGameStore(saved: unknown, current: GameStore): GameStore 
       gameState,
       runConfig: saved.runConfig,
       decisions: saved.decisions,
+      parkedRun: restoreParkedRun(saved.parkedRun, runModeOf(saved.runConfig)),
       currentCard: gameState.isGameOver ? null : drawNextCard(gameState),
       runTicketId: typeof saved.runTicketId === 'string' ? saved.runTicketId : null,
       runTicketError: parseRunTicketError(saved.runTicketError),

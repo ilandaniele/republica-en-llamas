@@ -4,7 +4,7 @@
   background: var(--cq-surface);
   color: var(--cq-ink);
   /* Clears the sticky indicators bar of phones when the brief leads here. */
-  scroll-margin-top: 9rem;
+  scroll-margin-top: 6rem;
 }
 
 /* The map shares the screen with the card, so it is shorter than on the Conquest table. */

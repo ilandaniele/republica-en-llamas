@@ -1,10 +1,10 @@
-import { fireEvent, screen } from '@testing-library/react';
+import { fireEvent, screen, within } from '@testing-library/react';
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { applyWorldEffect, getCard, initGame } from '@republica/game-engine';
 import type { GameOverReason } from '@republica/game-engine';
 import { changeLanguage } from '../../lib/i18n.js';
 import { useGameStore } from '../../stores/gameStore.js';
-import { SWING_POOL } from '../../features/game/congress/congressData.js';
+import { SWING_POOL } from '../../components/congress/legislators.js';
 import { SwingPanel } from '../../features/game/congress/SwingPanel.js';
 import { CongressSession } from '../../features/game/CongressSession.js';
 import { DecisionDiary } from '../../features/game/DecisionDiary.js';
@@ -77,7 +77,12 @@ describe('classic mode in English', () => {
   });
 
   it('shows every president in English', () => {
-    const texts = textsOf(<PresidentSelectScreen />);
+    renderScreen(<PresidentSelectScreen />);
+    const roster = within(screen.getByRole('list', { name: 'Who will govern?' }));
+    const texts = roster.getAllByRole('button').flatMap((face) => {
+      fireEvent.click(face);
+      return readableTexts(document.body);
+    });
     expect(texts).toContain('The Chainsaw');
     expectEnglish(texts);
   });
@@ -168,7 +173,7 @@ describe('classic mode in English', () => {
     expectEnglish(textsOf(<HistoryScreen />));
     session.user = { id: 'alice', email: 'alice@example.test' };
     const { container } = renderScreen(<HistoryScreen />);
-    fireEvent.click(screen.getByRole('button', { name: /Hard — Turn 47/ }));
+    expect(container.querySelector('summary')).toHaveTextContent('Hard — Turn 47');
     expect(container).toHaveTextContent('Option B');
     expect(container).toHaveTextContent('12/1/2026');
     expectEnglish(readableTexts(container));

@@ -21,6 +21,7 @@ export default defineConfig({
     baseURL: BASE_URL,
     locale: 'es-AR',
     reducedMotion: 'reduce',
+    serviceWorkers: 'block',
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
   },

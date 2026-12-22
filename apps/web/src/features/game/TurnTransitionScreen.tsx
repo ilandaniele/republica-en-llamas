@@ -29,14 +29,15 @@ function StatDeltas({ deltas }: { deltas: TransitionData['statDeltas'] }) {
     <div className="pixel-border mb-4 grid grid-cols-2 gap-2 bg-navy-800 p-4">
       {deltas.map((d) => {
         const isGood = d.inverse ? d.delta < 0 : d.delta > 0;
-        const impact = Math.round(Math.abs(d.delta));
+        const wentUp = d.delta > 0;
+        const amount = Math.round(Math.abs(d.delta));
         return (
           <div key={d.labelKey} className="flex items-center justify-between bg-navy-900/60 px-3 py-2">
-            <span className="font-mono text-xs text-smoke-400">
+            <span className="text-base text-smoke-300">
               {d.emoji} {t(d.labelKey)}
             </span>
-            <span className={`font-mono text-sm font-bold ${isGood ? 'text-green-400' : 'text-crimson-400'}`}>
-              {isGood ? `▲ +${impact}` : `▼ -${impact}`}
+            <span className={`text-lg font-bold ${isGood ? 'text-green-400' : 'text-crimson-400'}`}>
+              {wentUp ? `▲ +${amount}` : `▼ -${amount}`}
             </span>
           </div>
         );
@@ -89,11 +90,7 @@ export function TurnTransitionScreen({ data, onDismiss }: Props) {
 
         {/* Turn counter */}
         <div className="mb-4 text-center">
-          <h2
-            id={titleId}
-            style={{ fontFamily: 'var(--font-readable)', fontSize: '14px' }}
-            className="uppercase text-smoke-300"
-          >
+          <h2 id={titleId} className="text-2xl font-bold text-smoke-100">
             {startsPresidency
               ? t('career.presidentStart')
               : t('transition.turn', { from: data.fromTurn, to: data.toTurn })}
@@ -113,12 +110,7 @@ export function TurnTransitionScreen({ data, onDismiss }: Props) {
           className="pixel-border mb-4 bg-[#f4f4f0] p-4 text-smoke-900"
           style={{ borderColor: '#888' }}
         >
-          <div
-            style={{ fontFamily: 'var(--font-readable)', fontSize: '14px' }}
-            className="mb-2 uppercase text-smoke-800"
-          >
-            {t('gazette.name')}
-          </div>
+          <div className="mb-2 text-base text-smoke-800">{t('gazette.name')}</div>
           <div
             style={{ fontFamily: 'var(--font-readable)', fontSize: '22px', lineHeight: '1.35' }}
             className="font-black leading-tight text-smoke-900"
@@ -157,12 +149,7 @@ export function TurnTransitionScreen({ data, onDismiss }: Props) {
           transition={{ delay: 1.5 }}
           className="w-full"
         >
-          <button
-            ref={continueRef}
-            onClick={handleContinue}
-            className="pixel-border-gold min-h-[56px] w-full bg-gold-500 px-8 py-4 font-bold text-navy-900 shadow-lg transition-colors hover:bg-gold-400 active:bg-gold-600"
-            style={{ fontFamily: 'var(--font-readable)', fontSize: '14px' }}
-          >
+          <button ref={continueRef} onClick={handleContinue} className="play-button w-full">
             {t('transition.continue')}
           </button>
           {!clicked && (

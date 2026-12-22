@@ -69,7 +69,7 @@ export default function PasswordResetScreen() {
           className="space-y-4"
         >
           <p>{t('reset.rule', { min: MIN_PASSWORD })}</p>
-          <label className="block">
+          <label className="field">
             {t('reset.newPassword')}
             <input
               type="password"
@@ -79,10 +79,10 @@ export default function PasswordResetScreen() {
               required
               value={password}
               onChange={(event) => setPassword(event.target.value)}
-              className="mt-2 block w-full border-2 border-celeste-dark bg-navy-800 p-3 text-xl"
+              className="field-input"
             />
           </label>
-          <label className="block">
+          <label className="field">
             {t('reset.confirmPassword')}
             <input
               type="password"
@@ -92,14 +92,10 @@ export default function PasswordResetScreen() {
               required
               value={confirmation}
               onChange={(event) => setConfirmation(event.target.value)}
-              className="mt-2 block w-full border-2 border-celeste-dark bg-navy-800 p-3 text-xl"
+              className="field-input"
             />
           </label>
-          <button
-            type="submit"
-            disabled={saving}
-            className="w-full bg-gold-400 p-3 text-xl text-navy-900 disabled:opacity-50"
-          >
+          <button type="submit" disabled={saving} className="play-button w-full">
             {t(saving ? 'reset.saving' : 'reset.submit')}
           </button>
         </form>

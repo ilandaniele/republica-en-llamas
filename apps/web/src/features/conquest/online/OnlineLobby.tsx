@@ -10,13 +10,14 @@ import {
 import type { AiPartyId, ConquestRoomMember, ConquestRoomView, ConquestTrade } from '@republica/game-engine';
 import { useTransientValue } from '../../../hooks/useTransientValue.js';
 import { BackLink } from '../BackLink.js';
-import { provinceName } from '../labels.js';
+import { ConfirmAction } from '../ConfirmAction.js';
+import { officeName, provinceName } from '../labels.js';
 import { LeaveRoomButton } from './LeaveRoomButton.js';
 import { formatRoomCode } from './onlineApi.js';
 import { OnlineNotice } from './OnlineNotice.js';
 import { FoundParty } from './FoundParty.js';
 import type { LobbyUpdate } from './FoundParty.js';
-import { homesClash, identityColor, identityName } from './onlineLabels.js';
+import { homesClash, identityColor, identityName, lobbyIdentity } from './onlineLabels.js';
 import { useOnlineStore } from './onlineStore.js';
 import { RoomRules } from './RoomRules.js';
 
@@ -57,18 +58,40 @@ function ShareCode({ code }: { code: string }) {
   );
 }
 
+/** The host sends someone away in two steps; it is final for this room. */
+function RemovePlayer({ member }: { member: ConquestRoomMember }) {
+  const { t } = useTranslation();
+  const operate = useOnlineStore((s) => s.operate);
+  const busy = useOnlineStore((s) => s.busy);
+  const label = t('conquest.online.removePlayer', { name: member.name });
+  return (
+    <div className="online-member-remove">
+      <ConfirmAction
+        label={label}
+        question={t('conquest.online.removePlayerConfirm', { name: member.name })}
+        confirmLabel={label}
+        onConfirm={() => {
+          if (!busy) void operate({ op: 'remove', body: { seat: member.seat } });
+        }}
+      />
+    </div>
+  );
+}
+
 function MemberRow({ member, room }: { member: ConquestRoomMember; room: ConquestRoomView }) {
   const { t } = useTranslation();
   const isHost = member.seat === room.host;
+  const identity = lobbyIdentity(room, member);
   return (
     <li className="online-member" data-ready={member.ready || isHost} data-online={member.online}>
-      <span className="conquest-swatch" style={{ background: identityColor(member) }} aria-hidden="true" />
+      <span className="conquest-swatch" style={{ background: identityColor(identity) }} aria-hidden="true" />
       <span className="online-member-name">
         {member.name}{' '}
         {member.seat === room.you && <span className="conquest-muted">{t('conquest.online.you')}</span>}
       </span>
       <span className="online-member-meta">
-        {identityName(t, member)} · {provinceName(member.home)}
+        {member.seat === room.president && `${officeName(t, 'presidente')} · `}
+        {identityName(t, identity)} · {provinceName(member.home)}
         {member.trade && ` · ${t(`conquest.path.${member.trade}`)}`}
       </span>
       <span className="online-member-state">
@@ -80,6 +103,7 @@ function MemberRow({ member, room }: { member: ConquestRoomMember; room: Conques
               ? t('conquest.online.ready')
               : t('conquest.online.waitingPlayer')}
       </span>
+      {room.you === room.host && !isHost && !member.bot && <RemovePlayer member={member} />}
     </li>
   );
 }
@@ -115,17 +139,30 @@ function TradeField({ trade, update }: Pick<ConquestRoomMember, 'trade'> & { upd
   );
 }
 
-function MySettings({ room, me }: { room: ConquestRoomView; me: ConquestRoomMember }) {
+interface MemberSettingsProps {
+  room: ConquestRoomView;
+  me: ConquestRoomMember;
+  update: LobbyUpdater;
+}
+
+/** Party and home are free to pick, except for whoever starts as the sitting president. */
+function OriginFields({ room, me, update }: MemberSettingsProps) {
   const { t } = useTranslation();
-  const operate = useOnlineStore((s) => s.operate);
-  const busy = useOnlineStore((s) => s.busy);
+  if (me.seat === room.president)
+    return (
+      <p className="online-rule" data-on="true">
+        {t('conquest.online.presidentSeat', {
+          party: identityName(t, lobbyIdentity(room, me)),
+          province: provinceName(me.home),
+        })}
+      </p>
+    );
   const others = room.members.filter((member) => member !== me && !member.bot);
   const taken = new Set(others.map((member) => member.party));
   const drawn = scenarioDrawnParties(room.scenarioId);
   const parties = AI_PARTIES.filter((party) => !taken.has(party) && !drawn.includes(party));
-  const update: LobbyUpdater = (body) => void operate({ op: 'lobby', body });
   return (
-    <fieldset className="online-card online-settings" disabled={busy}>
+    <>
       <label className="conquest-field">
         <span>{t('conquest.online.party')}</span>
         <select
@@ -149,8 +186,20 @@ function MySettings({ room, me }: { room: ConquestRoomView; me: ConquestRoomMemb
           ))}
         </select>
       </label>
+    </>
+  );
+}
+
+function MySettings({ room, me }: Omit<MemberSettingsProps, 'update'>) {
+  const { t } = useTranslation();
+  const operate = useOnlineStore((s) => s.operate);
+  const busy = useOnlineStore((s) => s.busy);
+  const update: LobbyUpdater = (body) => void operate({ op: 'lobby', body });
+  return (
+    <fieldset className="online-card online-settings" disabled={busy}>
+      <OriginFields room={room} me={me} update={update} />
       <TradeField trade={me.trade} update={update} />
-      <FoundParty room={room} me={me} update={update} />
+      {me.seat !== room.president && <FoundParty room={room} me={me} update={update} />}
       {me.seat !== room.host && (
         <label className="conquest-toggle">
           <input
@@ -177,7 +226,7 @@ function StartButton({ room }: { room: ConquestRoomView }) {
     <div className="online-start">
       <button
         type="button"
-        className="conquest-button conquest-setup-start"
+        className="play-button"
         data-tone="primary"
         disabled={busy || !canStart}
         aria-describedby="online-start-hint"
@@ -210,7 +259,7 @@ export function OnlineLobby({ room }: { room: ConquestRoomView }) {
         </h2>
         <ul className="online-members">
           {room.members.map((member) => (
-            <MemberRow key={member.seat} member={member} room={room} />
+            <MemberRow key={`${member.seat}-${member.name}`} member={member} room={room} />
           ))}
         </ul>
       </section>

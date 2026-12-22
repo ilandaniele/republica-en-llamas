@@ -58,12 +58,12 @@ export default function LoginScreen() {
       <div className="w-full max-w-md">
         <button
           onClick={() => navigate(-1)}
-          className="mb-6 inline-flex min-h-[44px] min-w-[44px] items-center gap-1 font-mono text-xs text-smoke-500 hover:text-smoke-300"
+          className="mb-6 inline-flex min-h-[44px] min-w-[44px] items-center gap-1 text-base text-smoke-500 hover:text-smoke-300"
         >
           ← {t('common.back')}
         </button>
-        <h1 className="mb-2 font-serif text-3xl font-bold text-smoke-100">{t('auth.login')}</h1>
-        <p className="mb-8 font-mono text-xs text-smoke-400">{t('auth.loginSubtitle')}</p>
+        <h1 className="mb-2 text-4xl font-bold text-smoke-100">{t('auth.login')}</h1>
+        <p className="mb-8 text-base text-smoke-400">{t('auth.loginSubtitle')}</p>
 
         <GoogleSignIn dividerLabel={t('auth.or')} className="mb-4 space-y-4" />
 
@@ -73,26 +73,28 @@ export default function LoginScreen() {
           }}
           className="space-y-4"
         >
-          <input
-            type="email"
-            aria-label={t('auth.email')}
-            autoComplete="username"
-            placeholder={t('auth.email')}
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            required
-            className="w-full rounded-lg border border-navy-600 bg-navy-800 px-4 py-3 font-mono text-sm text-smoke-100 focus:border-gold-500"
-          />
-          <input
-            type="password"
-            aria-label={t('auth.password')}
-            autoComplete="current-password"
-            placeholder={t('auth.password')}
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            required
-            className="w-full rounded-lg border border-navy-600 bg-navy-800 px-4 py-3 font-mono text-sm text-smoke-100 focus:border-gold-500"
-          />
+          <label className="field">
+            {t('auth.email')}
+            <input
+              type="email"
+              autoComplete="username"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              required
+              className="field-input"
+            />
+          </label>
+          <label className="field">
+            {t('auth.password')}
+            <input
+              type="password"
+              autoComplete="current-password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              required
+              className="field-input"
+            />
+          </label>
 
           <div className="flex items-center gap-2">
             <input
@@ -102,22 +104,18 @@ export default function LoginScreen() {
               onChange={(e) => setRememberMe(e.target.checked)}
               className="accent-gold-500"
             />
-            <label htmlFor="rememberMe" className="cursor-pointer font-mono text-xs text-smoke-400">
+            <label htmlFor="rememberMe" className="cursor-pointer text-base text-smoke-400">
               {t('auth.rememberMe')}
             </label>
           </div>
 
           {error && (
             <div role="alert" className="rounded border border-crimson-700 bg-crimson-900/40 px-3 py-2">
-              <p className="font-mono text-xs text-crimson-300">{error}</p>
+              <p className="text-base text-crimson-300">{error}</p>
             </div>
           )}
 
-          <button
-            type="submit"
-            disabled={loading}
-            className="w-full rounded-lg bg-crimson-600 px-6 py-3 font-serif font-bold uppercase tracking-wider text-smoke-100 transition-colors hover:bg-crimson-500 disabled:opacity-50"
-          >
+          <button type="submit" disabled={loading} className="play-button w-full">
             {t(loading ? 'auth.entering' : 'auth.enterAndPlay')}
           </button>
         </form>
@@ -125,13 +123,13 @@ export default function LoginScreen() {
         <div className="mt-4 flex justify-between gap-4">
           <button
             onClick={() => navigate('/reset-password')}
-            className="font-mono text-xs text-smoke-400 underline hover:text-smoke-200"
+            className="text-base text-smoke-400 underline hover:text-smoke-200"
           >
             {t('auth.forgot')}
           </button>
           <button
             onClick={() => navigate('/register', { state: routeState })}
-            className="font-mono text-xs text-gold-400 underline hover:text-gold-300"
+            className="text-base text-gold-400 underline hover:text-gold-300"
           >
             {t('auth.createAccount')} →
           </button>

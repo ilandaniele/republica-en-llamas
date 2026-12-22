@@ -40,7 +40,7 @@ describe('game over copy', () => {
   });
 
   it('reports the turns played without an unreachable total', () => {
-    render(<StatBoxes gameState={gameState} isWin />);
+    render(<StatBoxes gameState={gameState} />);
     expect(screen.getByText('40')).toBeInTheDocument();
     expect(screen.queryByText(/\/50/)).toBeNull();
   });
