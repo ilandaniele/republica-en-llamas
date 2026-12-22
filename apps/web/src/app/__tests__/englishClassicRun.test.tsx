@@ -174,7 +174,7 @@ describe('classic mode in English', () => {
     session.user = { id: 'alice', email: 'alice@example.test' };
     const { container } = renderScreen(<HistoryScreen />);
     expect(container.querySelector('summary')).toHaveTextContent('Hard — Turn 47');
-    expect(container).toHaveTextContent('Option B');
+    expect(container).toHaveTextContent('Hold rates and stimulate growth');
     expect(container).toHaveTextContent('12/1/2026');
     expectEnglish(readableTexts(container));
   });
