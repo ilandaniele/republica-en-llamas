@@ -31,8 +31,8 @@ export type {
   EventCard,
   Choice,
   ChoiceEffect,
+  NumericEffectKey,
   TurnEvent,
-  VoteResult,
   NegotiationResult,
   GameOverResult,
   DifficultyPreset,
@@ -48,6 +48,12 @@ export type {
   ScenarioId,
   HistoricalScenarioConfig,
   ScenarioCalendar,
+  ChamberId,
+  ConsultaBonus,
+  LawInitiative,
+  LawMajority,
+  LawProfile,
+  LawTopic,
 } from './types.js';
 
 export {
@@ -57,16 +63,19 @@ export {
   GAME_OVER,
   SCORE_CONFIG,
   HISTORICAL_SCENARIOS,
+  PRESIDENTIAL_ELECTION_TURN,
   SCENARIO_CALENDARS,
 } from './constants.js';
 export type { DifficultyModifiers } from './constants.js';
 
 export { calculateInflation, calculateInflationBreakdown } from './inflation.js';
-export { calculateVote, applyNegotiation, calculateElectionResult } from './congress.js';
+export { applyNegotiation, calculateElectionResult } from './congress.js';
 export { applyMediaSpin } from './media.js';
 export { calculateScore } from './scoring.js';
 export { detectCrises, isCrisisResolved } from './crises.js';
 export { checkGameOver } from './gameOver.js';
+export { presidentialSecurityOf, SECURITY_CRITICAL } from './security.js';
+export type { AttackOutcome } from './security.js';
 export { rollInternationalShock } from './shocks.js';
 export {
   initGame,
@@ -86,12 +95,13 @@ export {
   isFree,
   entitlementsForFeature,
   canPlayPresident,
+  canPlayScenario,
   canStartRun,
 } from './entitlements.js';
 export { es } from './i18n/es.js';
 export { en } from './i18n/en.js';
 export { clamp, createRng } from './utils.js';
-export { getFatalDecision, getCounterfactual, getBestMomentTurn } from './postMortem.js';
+export { getFatalDecision, getCounterfactualKey, getBestMomentTurn } from './postMortem.js';
 export { getContextPrefix } from './contextPrefixes.js';
 export {
   resolveCongressSession,
@@ -99,15 +109,28 @@ export {
   CONGRESS_ACTION_POINTS,
   SWING_LEGISLATORS,
   LAW_CHOICE,
+  OPPOSITION_LAW_CHOICE,
+  CONSULTA_COST,
+  CONSULTA_DEFEAT,
+  VETO_OVERRIDE_COST,
+  isDecreeAllowed,
+  consultaWinChance,
+  lawInitiative,
+  mergeEffects,
 } from './congressSession.js';
+export { CHAMBERS, BLOC_IDS, chamberBlocs } from './legislature.js';
+export type { BlocId, BlocTally, ChamberBlocs, ChamberTally } from './legislature.js';
 export type {
   CongressActionId,
   SwingLegislatorId,
   SwingChoice,
   CongressDecisions,
   CongressOutcome,
+  ConsultaResult,
+  LawResponse,
+  SessionStatus,
 } from './congressSession.js';
-export { getAnibalLine } from './anibal.js';
+export { getAnibalLineKey } from './anibal.js';
 export {
   replayRun,
   resolveTurn,
@@ -115,6 +138,7 @@ export {
   applyCrisisExpressMultiplier,
   findWorstChoiceIndex,
   CRISIS_EXPRESS_TURNS,
+  lastTurnOfRun,
   TIMEOUT_POPULARITY_PENALTY,
 } from './run.js';
 export type { TurnDecision, TurnResult, RunConfig } from './run.js';
@@ -133,7 +157,7 @@ export { cabinetAdvice } from './cabinetAdvice.js';
 export type { CabinetAdvice } from './cabinetAdvice.js';
 export type { AchievementTier, ScenarioAchievement, ScenarioRecord } from './achievements.js';
 
-export { PARTIES, partyForPresident } from './parties.js';
+export { partyForPresident } from './parties.js';
 export type { PartyId } from './parties.js';
 export { PRESIDENT_EXPANSION_ART } from './events/presidentExpansion.js';
 export {
@@ -144,3 +168,4 @@ export {
   MAX_RANKED_RUN_DECISIONS,
 } from './runValidation.js';
 export { canonicalPresident, isPresidentId, PRESIDENT_IDS, PRESIDENT_LABELS } from './presidents.js';
+export * from './conquest/index.js';

@@ -1,9 +1,10 @@
-import { getBestMomentTurn, getCounterfactual, getFatalDecision } from '@republica/game-engine';
+import { getBestMomentTurn, getCounterfactualKey, getFatalDecision } from '@republica/game-engine';
 import type { GameOverReason, GameState } from '@republica/game-engine';
 import type { PersonalBest } from '../../../stores/gameStore.js';
-import { DIFFICULTY_LABELS, getRunMedals } from '../gameOverCopy.js';
+import { getRunMedals } from '../gameOverCopy.js';
 import type { Medal } from '../gameOverCopy.js';
 import { useTranslation } from 'react-i18next';
+import { formatNumber } from '../../../lib/locale.js';
 
 type FatalDecision = ReturnType<typeof getFatalDecision>;
 
@@ -51,27 +52,30 @@ function ScoreBreakdown({ gameState }: { gameState: GameState }) {
           letterSpacing: '0.1em',
         }}
       >
-        INFORME FINAL DEL MANDATO
+        {t('report.title')}
       </div>
       <div className="space-y-1">
+        <ScoreRow label={t('difficulty.label')} value={t(`difficulty.${gameState.difficulty}.label`)} />
         <ScoreRow
-          label="Dificultad"
-          value={DIFFICULTY_LABELS[gameState.difficulty] ?? gameState.difficulty}
-        />
-        <ScoreRow
-          label="Popularidad final"
+          label={t('report.finalPopularity')}
           value={`${Math.round(gameState.political.popularity)}%`}
           color={gameState.political.popularity < 25 ? 'text-red-700' : 'text-smoke-700'}
         />
-        <ScoreRow label="Estabilidad social" value={`${Math.round(gameState.political.socialStability)}%`} />
-        <ScoreRow label="Déficit público" value={`${Math.round(gameState.economic.publicDeficit)}%`} />
         <ScoreRow
-          label="Leyes aprobadas"
+          label={t('meter.socialStability')}
+          value={`${Math.round(gameState.political.socialStability)}%`}
+        />
+        <ScoreRow
+          label={t('meter.publicDeficit')}
+          value={`${Math.round(gameState.economic.publicDeficit)}%`}
+        />
+        <ScoreRow
+          label={t('meter.lawsPassed')}
           value={String(gameState.congress.lawsPassedThisRun)}
           color="text-blue-700"
         />
         <ScoreRow
-          label="Decretos de emergencia"
+          label={t('meter.emergencyDecrees')}
           value={String(gameState.political.emergencyDecreesUsed)}
           color={gameState.political.emergencyDecreesUsed > 2 ? 'text-red-700' : 'text-smoke-700'}
         />
@@ -82,7 +86,11 @@ function ScoreBreakdown({ gameState }: { gameState: GameState }) {
           />
         )}
         {bestMomentTurn && (
-          <ScoreRow label="Mejor momento" value={`Turno ${bestMomentTurn}`} color="text-emerald-700" />
+          <ScoreRow
+            label={t('report.bestMoment')}
+            value={t('game.turnNumber', { turn: bestMomentTurn })}
+            color="text-emerald-700"
+          />
         )}
       </div>
     </>
@@ -90,7 +98,8 @@ function ScoreBreakdown({ gameState }: { gameState: GameState }) {
 }
 
 function FatalDecisionBlock({ fatalDecision }: { fatalDecision: NonNullable<FatalDecision> }) {
-  const counterfactual = getCounterfactual(fatalDecision);
+  const { t } = useTranslation();
+  const counterfactual = getCounterfactualKey(fatalDecision);
   return (
     <>
       <div className="pixel-border-crisis mt-4 p-3" style={{ background: '#fff0f0' }}>
@@ -102,10 +111,10 @@ function FatalDecisionBlock({ fatalDecision }: { fatalDecision: NonNullable<Fata
             marginBottom: '4px',
           }}
         >
-          ERROR FATAL
+          {t('report.fatalError')}
         </div>
         <div style={{ fontFamily: 'var(--font-readable)', fontSize: '16px', color: '#555' }}>
-          Turno {fatalDecision.turn} &mdash; la decisión más dañina del mandato.
+          {t('report.fatalTurn', { turn: fatalDecision.turn })}
         </div>
         {counterfactual && (
           <div
@@ -117,7 +126,7 @@ function FatalDecisionBlock({ fatalDecision }: { fatalDecision: NonNullable<Fata
               fontStyle: 'italic',
             }}
           >
-            Si hubieras... {counterfactual}
+            {t('report.counterfactual', { lesson: t(counterfactual) })}
           </div>
         )}
       </div>
@@ -132,6 +141,7 @@ function PersonalBestRow({
   personalBest: PersonalBest;
   isNewRecord: boolean;
 }) {
+  const { t } = useTranslation();
   return (
     <>
       <div
@@ -139,10 +149,10 @@ function PersonalBestRow({
         style={{ background: '#e8e4d0' }}
       >
         <span style={{ fontFamily: 'var(--font-readable)', fontSize: '14px', color: '#666' }}>
-          {isNewRecord ? '🏆 NUEVO RECORD' : 'TU RECORD'}
+          {t(isNewRecord ? 'report.newRecord' : 'report.yourRecord')}
         </span>
         <span style={{ fontFamily: 'var(--font-readable)', fontSize: '16px', color: '#444' }}>
-          {personalBest.turns} turnos · {personalBest.score.toLocaleString()} pts
+          {t('report.record', { turns: personalBest.turns, score: formatNumber(personalBest.score) })}
         </span>
       </div>
     </>
@@ -150,6 +160,7 @@ function PersonalBestRow({
 }
 
 function MedalsList({ medals }: { medals: Medal[] }) {
+  const { t } = useTranslation();
   return (
     <>
       <div className="mb-2 mt-3">
@@ -162,12 +173,12 @@ function MedalsList({ medals }: { medals: Medal[] }) {
             letterSpacing: '0.1em',
           }}
         >
-          LOGROS
+          {t('report.medals')}
         </div>
         <div className="flex flex-wrap gap-2">
           {medals.map((m) => (
             <div
-              key={m.label}
+              key={m.labelKey}
               className="pixel-border-gold flex items-center gap-1 px-2 py-1"
               style={{ background: '#e8e4d0' }}
             >
@@ -179,7 +190,7 @@ function MedalsList({ medals }: { medals: Medal[] }) {
                   color: '#5a4a00',
                 }}
               >
-                {m.label}
+                {t(m.labelKey)}
               </span>
             </div>
           ))}
@@ -190,6 +201,7 @@ function MedalsList({ medals }: { medals: Medal[] }) {
 }
 
 function FinalScore({ score, isWin }: { score: number; isWin: boolean }) {
+  const { t } = useTranslation();
   return (
     <>
       <div
@@ -197,7 +209,7 @@ function FinalScore({ score, isWin }: { score: number; isWin: boolean }) {
         style={{ background: '#d4d0c0' }}
       >
         <span style={{ fontFamily: 'var(--font-readable)', fontSize: '14px', color: '#444' }}>
-          PUNTAJE FINAL
+          {t('report.finalScore')}
         </span>
         <span
           style={{
@@ -206,7 +218,7 @@ function FinalScore({ score, isWin }: { score: number; isWin: boolean }) {
             color: isWin ? '#2a6e00' : '#8b0000',
           }}
         >
-          {score.toLocaleString()}
+          {formatNumber(score)}
         </span>
       </div>
     </>
@@ -214,6 +226,7 @@ function FinalScore({ score, isWin }: { score: number; isWin: boolean }) {
 }
 
 function AnibalQuote({ anibalLine }: { anibalLine: string }) {
+  const { t } = useTranslation();
   return (
     <>
       <div
@@ -225,7 +238,7 @@ function AnibalQuote({ anibalLine }: { anibalLine: string }) {
           fontStyle: 'italic',
         }}
       >
-        📻 &ldquo;{anibalLine}&rdquo; &mdash; Gordo Aníbal, AM1010
+        📻 &ldquo;{anibalLine}&rdquo; &mdash; {t('report.radioSignature')}
       </div>
     </>
   );

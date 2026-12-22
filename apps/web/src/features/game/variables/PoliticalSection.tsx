@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import type { GameState } from '@republica/game-engine';
 import type { VarSnapshot } from '../../../stores/gameStore.js';
 import { Meter } from './Meter.js';
@@ -10,11 +11,12 @@ interface PoliticalSectionProps {
 }
 
 export function PoliticalSection({ political, prevSnapshot, flashMap }: PoliticalSectionProps) {
+  const { t } = useTranslation();
   return (
     <div className="space-y-3">
-      <p className="uppercase text-smoke-300">Política</p>
+      <p className="uppercase text-smoke-300">{t('indicators.section.political')}</p>
       <Meter
-        label="Aprobación popular"
+        label={t('meter.popularity')}
         value={political.popularity}
         prevValue={prevSnapshot?.popularity}
         color="bg-blue-500"
@@ -22,7 +24,7 @@ export function PoliticalSection({ political, prevSnapshot, flashMap }: Politica
         flashDir={flashMap['popularity']}
       />
       <Meter
-        label="Estabilidad social"
+        label={t('meter.socialStability')}
         value={political.socialStability}
         prevValue={prevSnapshot?.socialStability}
         color="bg-emerald-500"
@@ -30,13 +32,21 @@ export function PoliticalSection({ political, prevSnapshot, flashMap }: Politica
         flashDir={flashMap['socialStability']}
       />
       <Meter
-        label="Credibilidad mediática"
+        label={t('meter.mediaCredibility')}
         value={political.mediaCredibility}
         color="bg-purple-500"
         icon="📺"
       />
+      {political.presidentialSecurity !== undefined && (
+        <Meter
+          label={t('meter.presidentialSecurity')}
+          value={political.presidentialSecurity}
+          color="bg-celeste-500"
+          icon="🛡"
+        />
+      )}
       <div className="flex justify-between">
-        <span className="text-smoke-300">Decretos de emergencia</span>
+        <span className="text-smoke-300">{t('meter.emergencyDecrees')}</span>
         <span className={political.emergencyDecreesUsed > 2 ? 'text-crimson-400' : 'text-smoke-200'}>
           {political.emergencyDecreesUsed}
         </span>

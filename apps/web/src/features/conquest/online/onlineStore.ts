@@ -1,0 +1,155 @@
+import { create } from 'zustand';
+import type {
+  ConquestMatchAction,
+  ConquestRoomView,
+  EventChoice,
+  PresidentialDecision,
+} from '@republica/game-engine';
+import { ApiError } from '../../../lib/api.js';
+import { browserStorage } from '../../../lib/browserStorage.js';
+import { createRoom, getRoom, joinRoom, roomErrorCode, sendRoomOperation } from './onlineApi.js';
+import type { CreateRoomInput, RoomOperation, RoomReply } from './onlineApi.js';
+import { openRoomSocket } from './roomSocket.js';
+import type { RoomSocket, SocketStatus } from './roomSocket.js';
+
+export const ONLINE_ROOM_KEY = 'conquest.online.room';
+
+interface OnlineStore {
+  room: ConquestRoomView | null;
+  /** Server clock minus local clock, so the turn timer agrees across devices. */
+  clockOffset: number;
+  connection: SocketStatus | 'idle';
+  error: string | null;
+  busy: boolean;
+  create: (input: CreateRoomInput) => Promise<void>;
+  join: (code: string, name: string) => Promise<void>;
+  resume: () => Promise<void>;
+  operate: (operation: RoomOperation) => Promise<void>;
+  setPlan: (actions: ConquestMatchAction[]) => void;
+  /** Answers this round's event card; it can change until the turn is sent. */
+  chooseEvent: (choice: EventChoice) => void;
+  /** Answers this round's classic presidential card; it can change until the turn is sent. */
+  decidePresidential: (decision: PresidentialDecision) => void;
+  endTurn: () => void;
+  leave: () => Promise<void>;
+  /** Leaves the screen but keeps the room saved, so coming back reconnects. */
+  disconnect: () => void;
+  exit: () => void;
+  clearError: () => void;
+}
+
+let socket: RoomSocket | null = null;
+
+export const useOnlineStore = create<OnlineStore>((set, get) => {
+  const showView = (room: ConquestRoomView) => set({ room, clockOffset: room.now - Date.now() });
+
+  const disconnect = () => {
+    socket?.close();
+    socket = null;
+    set({ room: null, connection: 'idle', busy: false });
+  };
+
+  const exit = () => {
+    disconnect();
+    browserStorage.removeItem(ONLINE_ROOM_KEY);
+  };
+
+  const connect = (code: string) => {
+    socket?.close();
+    socket = openRoomSocket(code, {
+      onMessage: (message) =>
+        message.type === 'room' ? showView(message.room) : set({ error: message.error }),
+      onStatus: (connection) => set({ connection }),
+      onClosed: (reason) => {
+        exit();
+        if (reason !== 'room_closed') set({ error: reason === 'not_member' ? 'not_member' : 'generic' });
+      },
+      onUnreachable: () => {
+        getRoom(code).then(showView, (error: unknown) => {
+          const status = error instanceof ApiError ? error.status : 0;
+          if (status === 403 || status === 404) exit();
+        });
+      },
+    });
+  };
+
+  const enter = (room: ConquestRoomView) => {
+    showView(room);
+    browserStorage.setItem(ONLINE_ROOM_KEY, room.code);
+    if (!socket) connect(room.code);
+  };
+
+  const request = async (call: () => Promise<RoomReply>) => {
+    set({ busy: true, error: null });
+    try {
+      const reply = await call();
+      if ('closed' in reply) exit();
+      else enter(reply);
+    } catch (error) {
+      set({ error: roomErrorCode(error) });
+    } finally {
+      set({ busy: false });
+    }
+  };
+
+  const sendInGame = (message: object, operation: RoomOperation) => {
+    const room = get().room;
+    if (!room) return;
+    set({ error: null });
+    if (socket?.send(message)) return;
+    void request(() => sendRoomOperation(room.code, operation));
+  };
+
+  const sendTurn = (type: 'plan' | 'end_turn', actions: ConquestMatchAction[]) =>
+    sendInGame(
+      { type, actions },
+      type === 'plan' ? { op: 'actions', body: { actions } } : { op: 'end-turn', body: { actions } },
+    );
+
+  return {
+    room: null,
+    clockOffset: 0,
+    connection: 'idle',
+    error: null,
+    busy: false,
+    create: (input) => request(() => createRoom(input)),
+    join: (code, name) => request(() => joinRoom(code, name)),
+    resume: async () => {
+      const code = browserStorage.getItem(ONLINE_ROOM_KEY);
+      if (!code || get().room) return;
+      try {
+        enter(await getRoom(code));
+      } catch {
+        browserStorage.removeItem(ONLINE_ROOM_KEY);
+      }
+    },
+    operate: (operation) => {
+      const room = get().room;
+      return room ? request(() => sendRoomOperation(room.code, operation)) : Promise.resolve();
+    },
+    setPlan: (actions) => {
+      const room = get().room;
+      if (room) set({ room: { ...room, plan: actions } });
+      sendTurn('plan', actions);
+    },
+    chooseEvent: (choice) => {
+      const room = get().room;
+      if (room) set({ room: { ...room, choice } });
+      sendInGame({ type: 'event', choice }, { op: 'event', body: { choice } });
+    },
+    decidePresidential: (decision) => {
+      const room = get().room;
+      if (room) set({ room: { ...room, decision } });
+      sendInGame({ type: 'presidential', decision }, { op: 'presidential', body: { decision } });
+    },
+    endTurn: () => sendTurn('end_turn', get().room?.plan ?? []),
+    leave: async () => {
+      const room = get().room;
+      if (room) await request(() => sendRoomOperation(room.code, { op: 'leave' }));
+      exit();
+    },
+    disconnect,
+    exit,
+    clearError: () => set({ error: null }),
+  };
+});

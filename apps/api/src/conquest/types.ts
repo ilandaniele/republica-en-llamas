@@ -1,0 +1,86 @@
+import type {
+  AiPartyId,
+  ConquestMatch,
+  ConquestMatchAction,
+  ConquestRoomStatus,
+  EventChoice,
+  PlayerParty,
+  PresidentialDecision,
+  ScenarioId,
+} from '@republica/game-engine';
+
+export type RoomStatus = ConquestRoomStatus;
+
+export interface RoomMember {
+  userId: string;
+  seat: string;
+  name: string;
+  party: AiPartyId | null;
+  /** Party founded in the lobby; it takes over the `party` slot on the map. */
+  founded?: PlayerParty | null;
+  home: string;
+  ready: boolean;
+  /** Added by the host and played by the engine; it has no user id. */
+  bot?: boolean;
+}
+
+export interface RoomRecord {
+  code: string;
+  host: string;
+  maxPlayers: number;
+  turnSeconds: number;
+  turnLimit: number;
+  /** Host options; missing in rooms stored before war and events came online. */
+  warMode?: boolean;
+  events?: boolean;
+  /** Historical start picked by the host; missing means the free career of today. */
+  scenarioId?: ScenarioId | null;
+  status: RoomStatus;
+  members: RoomMember[];
+  match: ConquestMatch | null;
+  plans: Record<string, ConquestMatchAction[]>;
+  submitted: string[];
+  /** Answers to this round's event cards, by seat. */
+  choices?: Record<string, EventChoice>;
+  /** Answers to this round's classic presidential cards, by seat. */
+  decisions?: Record<string, PresidentialDecision>;
+  deadline: number | null;
+  updatedAt: number;
+}
+
+export type RoomCommand =
+  | { type: 'create'; code: string; name: string; maxPlayers: number; turnSeconds: number; turnLimit: number }
+  | { type: 'join'; name: string }
+  | { type: 'leave' }
+  | {
+      type: 'lobby';
+      party?: AiPartyId;
+      home?: string;
+      ready?: boolean;
+      founded?: PlayerParty | null;
+      warMode?: boolean;
+      events?: boolean;
+      scenarioId?: ScenarioId | null;
+      bots?: number;
+    }
+  /** `entitlements` are the host's, read from D1 by the Worker; never taken from the request body. */
+  | { type: 'start'; entitlements?: readonly string[] }
+  | { type: 'plan'; actions: ConquestMatchAction[] }
+  | { type: 'end_turn'; actions?: ConquestMatchAction[] }
+  | { type: 'event'; choice: EventChoice }
+  | { type: 'presidential'; decision: PresidentialDecision }
+  | { type: 'get' };
+
+export interface RoomClock {
+  now: number;
+  seed: number;
+}
+
+export class RoomError extends Error {
+  constructor(
+    readonly status: number,
+    readonly code: string,
+  ) {
+    super(code);
+  }
+}

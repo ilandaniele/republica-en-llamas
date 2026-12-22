@@ -8,6 +8,7 @@ const PROGRESS_BUTTONS = [
   /^Afrontar la Crisis/i,
   /Llamar a votar/i,
   /^Completar recuento/i,
+  /^Aceptar el resultado/i,
   /^Continuar con el gobierno/i,
   /^Ver resultado completo/i,
   /^Responder en el debate/i,

@@ -34,3 +34,5 @@ art/raw/
 apps/web/test-results/
 apps/web/test-results-*/
 apps/web/playwright-report/
+# Redeem code batches (secret, never commit)
+/codes/

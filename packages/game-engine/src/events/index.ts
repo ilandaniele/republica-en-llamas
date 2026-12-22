@@ -21,6 +21,7 @@ import { WORLD_WAR_EXTRA_CARDS } from './worldWarExtra.js';
 import { WORLD_DIPLOMACY_CARDS } from './worldDiplomacy.js';
 import { WORLD_SECURITY_CARDS } from './worldSecurity.js';
 import { WORLD_NEIGHBOR_CARDS } from './worldNeighbors.js';
+import { PRESIDENTIAL_SECURITY_CARDS } from './presidentialSecurity.js';
 
 import { PARTY_CARDS } from './parties.js';
 import { PRESIDENT_STORY_CARDS } from './presidentStories.js';
@@ -30,6 +31,7 @@ import { partyForPresident } from '../parties.js';
 import { DEBATE_CARDS } from '../debate.js';
 import { CAREER_CARDS } from './career.js';
 import { meetsWorldCondition } from '../world/index.js';
+import { attackWeightMultiplier, meetsSecurityCondition } from '../security.js';
 
 const DIFFICULTY_ORDER: Difficulty[] = ['easy', 'normal', 'hard', 'crisis'];
 
@@ -68,6 +70,7 @@ export const ALL_CARDS: EventCard[] = [
   ...WORLD_DIPLOMACY_CARDS,
   ...WORLD_SECURITY_CARDS,
   ...WORLD_NEIGHBOR_CARDS,
+  ...PRESIDENTIAL_SECURITY_CARDS,
 ];
 
 export const CARD_REGISTRY = new Map<string, EventCard>(ALL_CARDS.map((card) => [card.id, card]));
@@ -168,6 +171,11 @@ function isWithinTurnAndDifficulty(card: EventCard, state: GameState): boolean {
   return card.minDifficulty === undefined || difficultyAtLeast(state.difficulty, card.minDifficulty);
 }
 
+// A crisis card needs an active crisis, an earlier decision or a story flag that leads to it.
+function isUntriggeredCrisisCard(card: EventCard): boolean {
+  return card.category === 'crisis' && !card.requiredCrisis && !card.requiredChoice && !card.requiredFlags;
+}
+
 function meetsRequirements(
   card: EventCard,
   state: GameState,
@@ -176,9 +184,10 @@ function meetsRequirements(
 ): boolean {
   if (card.careerOffice) return false;
   if (card.requiredParty && card.requiredParty !== partyForPresident(state.presidentId)) return false;
-  if (drawnIds.has(card.id)) return false;
+  if (drawnIds.has(card.id) && !card.repeatable) return false;
+  if (!meetsSecurityCondition(card, state)) return false;
   if (card.requiredCrisis !== undefined && !activeCrisisTypes.has(card.requiredCrisis)) return false;
-  if (card.category === 'crisis' && card.requiredCrisis === undefined) return false;
+  if (isUntriggeredCrisisCard(card)) return false;
   if (!isCharacterCardEligible(card, state)) return false;
   if (card.requiredWorld && !meetsWorldCondition(state.world, card.requiredWorld)) return false;
   return Boolean(card.characterId) || hasRequiredFlags(card, state);
@@ -196,6 +205,21 @@ function isOnCooldown(card: EventCard, turn: number, cooldowns: Record<string, n
   return lastFiredTurn !== undefined && turn - lastFiredTurn < CARD_COOLDOWN_TURNS;
 }
 
+/** Cards the deck can deal this turn. */
+export function eligibleCards(state: GameState): EventCard[] {
+  const activeCrisisTypes = new Set<CrisisType>(state.activeCrises.map((c) => c.type));
+  const cooldowns = state.cardCooldowns ?? {};
+  const matchesStory = createStoryMatcher(state);
+  const drawnIds = new Set(state.drawnCardIds);
+  return ALL_CARDS.filter(
+    (card) =>
+      isWithinTurnAndDifficulty(card, state) &&
+      matchesStory(card) &&
+      meetsRequirements(card, state, activeCrisisTypes, drawnIds) &&
+      !isOnCooldown(card, state.turn, cooldowns),
+  );
+}
+
 /**
  * Draw a card for the current turn using weighted random selection.
  * Priority: lifeline cards when 2+ variables in red zone (or forceLifeline), then weighted random.
@@ -204,25 +228,16 @@ function isOnCooldown(card: EventCard, turn: number, cooldowns: Record<string, n
  * State-aware: card category weights shift based on current economic and political health.
  */
 export function drawCard(state: GameState, rng: () => number, forceLifeline = false): EventCard {
-  const activeCrisisTypes = new Set<CrisisType>(state.activeCrises.map((c) => c.type));
   const cooldowns = state.cardCooldowns ?? {};
-  const matchesStory = createStoryMatcher(state);
-  const drawnIds = new Set(state.drawnCardIds);
-
-  // Eligible cards (base filter + cooldown)
-  const eligible = ALL_CARDS.filter(
-    (card) =>
-      isWithinTurnAndDifficulty(card, state) &&
-      matchesStory(card) &&
-      meetsRequirements(card, state, activeCrisisTypes, drawnIds) &&
-      !isOnCooldown(card, state.turn, cooldowns),
-  );
+  const eligible = eligibleCards(state);
 
   if (eligible.length === 0) {
+    const matchesStory = createStoryMatcher(state);
     const fallback = ALL_CARDS.filter(
       (c) =>
         c.category !== 'crisis' &&
         !c.careerOffice &&
+        !c.isAttack &&
         matchesStory(c) &&
         (!c.requiredParty || c.requiredParty === partyForPresident(state.presidentId)) &&
         (c.minTurn === undefined || state.turn >= c.minTurn),
@@ -254,6 +269,7 @@ export function drawCard(state: GameState, rng: () => number, forceLifeline = fa
     // State-aware: shift category weights based on current game health
     // (exogenous, lifeline, and crisis cards are never modified)
     w *= stateAwareMultiplier(econHealth, polHealth, card);
+    if (card.isAttack) w *= attackWeightMultiplier(state);
     // Narrative arc boost: 3× weight for categories matching current scenario phase
     if (state.activeScenario) {
       const arcs = SCENARIO_ARCS[state.activeScenario];

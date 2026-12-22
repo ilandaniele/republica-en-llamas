@@ -8,6 +8,7 @@ const headings = {
   leader: 'Va primero',
   national: 'Nacional',
   simulated: 'Votos simulados',
+  partyName: (party: string) => `Partido ${party}`,
 };
 function finalFrame() {
   return getElectionNight({ ...initGame('normal', 42), turn: 40 }).frames.at(-1)!;
@@ -30,6 +31,7 @@ describe('electoral CSV', () => {
     expect(rows).toHaveLength(26);
     expect(csv).toContain('"Córdoba"');
     expect(csv).toContain('"Votos simulados"');
+    expect(rows[0]!.slice(2, 7)).toEqual(ELECTION_PARTIES.map((party) => `"Partido ${party}"`));
     for (const [index, district] of frame.districts.entries()) {
       const row = rows[index + 1]!;
       expect(row[0]).toBe(`"${district.id}"`);

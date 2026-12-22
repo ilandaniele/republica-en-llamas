@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router';
 import { m } from 'framer-motion';
+import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../hooks/useAuth.js';
 import { isOfflineMode } from '../../lib/api.js';
 import { translateAuthError } from '../../lib/auth.js';
@@ -8,8 +9,10 @@ import { useGameStore } from '../../stores/gameStore.js';
 import { GoogleSignIn } from './GoogleSignIn.js';
 import { useAuthDestination } from './useAuthDestination.js';
 import { OfflineNotice } from './OfflineNotice.js';
+import { SiteFooter } from '../../components/SiteFooter.js';
 
 export default function LoginScreen() {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const { routeState, continueAfterAuth } = useAuthDestination();
   const { signIn } = useAuth();
@@ -24,7 +27,7 @@ export default function LoginScreen() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!email.trim() || !password) {
-      setError('Completá email y contraseña');
+      setError(t('auth.error.missingCredentials'));
       return;
     }
     setError('');
@@ -38,7 +41,7 @@ export default function LoginScreen() {
       setUserId(data.user.id);
       await continueAfterAuth();
     } catch {
-      setError('Error inesperado. Intentá de nuevo.');
+      setError(t('auth.error.unexpected'));
     } finally {
       setLoading(false);
     }
@@ -57,12 +60,12 @@ export default function LoginScreen() {
           onClick={() => navigate(-1)}
           className="mb-6 inline-flex min-h-[44px] min-w-[44px] items-center gap-1 font-mono text-xs text-smoke-500 hover:text-smoke-300"
         >
-          ← Volver
+          ← {t('common.back')}
         </button>
-        <h1 className="mb-2 font-serif text-3xl font-bold text-smoke-100">Iniciar sesión</h1>
-        <p className="mb-8 font-mono text-xs text-smoke-400">Tu historial y puntajes te esperan.</p>
+        <h1 className="mb-2 font-serif text-3xl font-bold text-smoke-100">{t('auth.login')}</h1>
+        <p className="mb-8 font-mono text-xs text-smoke-400">{t('auth.loginSubtitle')}</p>
 
-        <GoogleSignIn dividerLabel="o" className="mb-4 space-y-4" />
+        <GoogleSignIn dividerLabel={t('auth.or')} className="mb-4 space-y-4" />
 
         <form
           onSubmit={(e) => {
@@ -72,9 +75,9 @@ export default function LoginScreen() {
         >
           <input
             type="email"
-            aria-label="Email"
+            aria-label={t('auth.email')}
             autoComplete="username"
-            placeholder="Email"
+            placeholder={t('auth.email')}
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             required
@@ -82,9 +85,9 @@ export default function LoginScreen() {
           />
           <input
             type="password"
-            aria-label="Contraseña"
+            aria-label={t('auth.password')}
             autoComplete="current-password"
-            placeholder="Contraseña"
+            placeholder={t('auth.password')}
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             required
@@ -100,7 +103,7 @@ export default function LoginScreen() {
               className="accent-gold-500"
             />
             <label htmlFor="rememberMe" className="cursor-pointer font-mono text-xs text-smoke-400">
-              Recordarme
+              {t('auth.rememberMe')}
             </label>
           </div>
 
@@ -115,18 +118,25 @@ export default function LoginScreen() {
             disabled={loading}
             className="w-full rounded-lg bg-crimson-600 px-6 py-3 font-serif font-bold uppercase tracking-wider text-smoke-100 transition-colors hover:bg-crimson-500 disabled:opacity-50"
           >
-            {loading ? 'Ingresando...' : 'Entrar y jugar'}
+            {t(loading ? 'auth.entering' : 'auth.enterAndPlay')}
           </button>
         </form>
 
-        <div className="mt-4 flex justify-end">
+        <div className="mt-4 flex justify-between gap-4">
+          <button
+            onClick={() => navigate('/reset-password')}
+            className="font-mono text-xs text-smoke-400 underline hover:text-smoke-200"
+          >
+            {t('auth.forgot')}
+          </button>
           <button
             onClick={() => navigate('/register', { state: routeState })}
             className="font-mono text-xs text-gold-400 underline hover:text-gold-300"
           >
-            Crear cuenta →
+            {t('auth.createAccount')} →
           </button>
         </div>
+        <SiteFooter />
       </div>
     </m.div>
   );

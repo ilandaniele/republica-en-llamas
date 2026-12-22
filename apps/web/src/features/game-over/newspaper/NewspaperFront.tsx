@@ -1,7 +1,7 @@
+import { useTranslation } from 'react-i18next';
 import type { GameOverReason } from '@republica/game-engine';
 import { PixelPortrait } from '../../../components/illustrations/PixelPortrait.js';
 import type { PortraitId } from '../../../components/illustrations/PixelPortrait.js';
-import { HEADLINES, SUB_HEADLINES } from '../gameOverCopy.js';
 
 interface NewspaperFrontProps {
   turn: number;
@@ -11,6 +11,7 @@ interface NewspaperFrontProps {
 }
 
 function Masthead({ turn }: { turn: number }) {
+  const { t } = useTranslation();
   return (
     <>
       <div
@@ -21,15 +22,16 @@ function Masthead({ turn }: { turn: number }) {
           style={{
             fontFamily: 'var(--font-readable)',
             fontSize: '14px',
+            textTransform: 'uppercase',
             color: '#444',
             letterSpacing: '0.15em',
             marginBottom: '4px',
           }}
         >
-          LA GACETA DE LA REPÚBLICA
+          {t('gazette.name')}
         </div>
         <div style={{ fontFamily: 'var(--font-readable)', fontSize: '14px', color: '#666' }}>
-          Turno {turn} &mdash; Edición especial
+          {t('newspaper.edition', { turn })}
         </div>
       </div>
     </>
@@ -37,6 +39,7 @@ function Masthead({ turn }: { turn: number }) {
 }
 
 function InstantDeathBanner({ reason }: { reason: GameOverReason }) {
+  const { t } = useTranslation();
   return (
     <>
       {reason === 'nuclear_annihilation' && (
@@ -63,7 +66,7 @@ function InstantDeathBanner({ reason }: { reason: GameOverReason }) {
               lineHeight: 2,
             }}
           >
-            ANIQUILACIÓN NUCLEAR
+            {t('newspaper.nuclear.title')}
           </div>
           <div
             style={{
@@ -76,7 +79,7 @@ function InstantDeathBanner({ reason }: { reason: GameOverReason }) {
               padding: '0 16px',
             }}
           >
-            Buenos Aires fue borrada del mapa.
+            {t('newspaper.nuclear.body')}
           </div>
         </div>
       )}
@@ -102,13 +105,13 @@ function InstantDeathBanner({ reason }: { reason: GameOverReason }) {
             style={{
               fontFamily: 'var(--font-readable)',
               fontSize: '14px',
-              color: '#B3D4F0',
+              color: '#1565C0',
               marginTop: 12,
               textAlign: 'center',
               lineHeight: 2,
             }}
           >
-            DERROTA MILITAR
+            {t('newspaper.military.title')}
           </div>
           <div
             style={{
@@ -121,7 +124,7 @@ function InstantDeathBanner({ reason }: { reason: GameOverReason }) {
               padding: '0 16px',
             }}
           >
-            La flota fue hundida. Las Malvinas siguen siendo malvinenses.
+            {t('newspaper.military.body')}
           </div>
         </div>
       )}
@@ -130,8 +133,7 @@ function InstantDeathBanner({ reason }: { reason: GameOverReason }) {
 }
 
 function Headline({ presidentId, isWin, reason }: Omit<NewspaperFrontProps, 'turn'>) {
-  const headline = HEADLINES[reason] ?? 'EL GOBIERNO HA CAÍDO';
-  const subHeadline = SUB_HEADLINES[reason] ?? '';
+  const { t } = useTranslation();
   return (
     <>
       <div className="pixel-border shrink-0">
@@ -148,7 +150,7 @@ function Headline({ presidentId, isWin, reason }: Omit<NewspaperFrontProps, 'tur
               color: isWin ? '#2a6e00' : '#8b0000',
             }}
           >
-            {headline}
+            {t(`newspaper.headline.${reason}`)}
           </div>
         </div>
         {/* Sub-headline */}
@@ -161,7 +163,7 @@ function Headline({ presidentId, isWin, reason }: Omit<NewspaperFrontProps, 'tur
             lineHeight: 1.3,
           }}
         >
-          {subHeadline}
+          {t(`newspaper.subheadline.${reason}`)}
         </div>
       </div>
     </>
@@ -172,8 +174,8 @@ export function NewspaperFront({ turn, reason, presidentId, isWin }: NewspaperFr
   return (
     <>
       <Masthead turn={turn} />
+      <InstantDeathBanner reason={reason} />
       <div className="flex items-start gap-4 px-6 pt-4">
-        <InstantDeathBanner reason={reason} />
         <Headline presidentId={presidentId} isWin={isWin} reason={reason} />
       </div>
     </>

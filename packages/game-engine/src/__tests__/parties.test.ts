@@ -17,7 +17,13 @@ describe('party agendas', () => {
       expect(drawn.every((c) => !c.requiredParty || c.requiredParty === partyForPresident(president))).toBe(
         true,
       );
-      const exhausted = { ...state, drawnCardIds: ALL_CARDS.map((c) => c.id) };
+      const exhausted = {
+        ...state,
+        drawnCardIds: ALL_CARDS.map((c) => c.id),
+        cardCooldowns: Object.fromEntries(
+          ALL_CARDS.filter((c) => c.repeatable).map((c) => [c.id, state.turn]),
+        ),
+      };
       expect(drawCard(exhausted, () => 0).requiredParty).toBe(partyForPresident(president));
     },
   );

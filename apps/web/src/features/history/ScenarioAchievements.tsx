@@ -1,10 +1,11 @@
 import { useTranslation } from 'react-i18next';
 import type { AchievementTier, ScenarioAchievement } from '@republica/game-engine';
+import { formatNumber } from '../../lib/locale.js';
 
-const TIER_STYLE: Record<AchievementTier, { icon: string; label: string; className: string }> = {
-  locked: { icon: '🔒', label: 'Sin jugar', className: 'border-navy-700 text-smoke-600' },
-  played: { icon: '🎖️', label: 'Jugado', className: 'border-smoke-600 text-smoke-300' },
-  won: { icon: '🏆', label: 'Superado', className: 'border-gold-500 text-gold-400' },
+const TIER_STYLE: Record<AchievementTier, { icon: string; className: string }> = {
+  locked: { icon: '🔒', className: 'border-navy-700 text-smoke-600' },
+  played: { icon: '🎖️', className: 'border-smoke-600 text-smoke-300' },
+  won: { icon: '🏆', className: 'border-gold-500 text-gold-400' },
 };
 
 export function ScenarioAchievements({ achievements }: { achievements: ScenarioAchievement[] }) {
@@ -15,10 +16,10 @@ export function ScenarioAchievements({ achievements }: { achievements: ScenarioA
     <section className="mb-8" aria-labelledby="scenario-achievements-title">
       <div className="mb-3 flex items-baseline justify-between">
         <h2 id="scenario-achievements-title" className="font-serif text-xl font-bold text-gold-400">
-          Logros por escenario
+          {t('history.achievements')}
         </h2>
         <p className="font-mono text-xs text-smoke-500">
-          {won}/{achievements.length} superados
+          {t('history.achievementsWon', { won, total: achievements.length })}
         </p>
       </div>
       <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3">
@@ -34,8 +35,8 @@ export function ScenarioAchievements({ achievements }: { achievements: ScenarioA
                 {t(achievement.labelKey)}
               </p>
               <p className="mt-1 font-mono text-xs">
-                {tier.label}
-                {achievement.bestScore > 0 && ` · ${achievement.bestScore.toLocaleString()}`}
+                {t(`history.tier.${achievement.tier}`)}
+                {achievement.bestScore > 0 && ` · ${formatNumber(achievement.bestScore)}`}
               </p>
             </li>
           );

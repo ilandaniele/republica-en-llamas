@@ -1,23 +1,69 @@
 import { PRESIDENT_STORY_EN } from '../events/presidentStories.js';
 import { PRESIDENT_EXPANSION_EN } from '../events/presidentExpansion.js';
 import { DEBATE_EN } from './debate.js';
+import { CONGRESS_EN } from './congress.js';
 import { ELECTION_EN } from './election.js';
 import { CAREER_EN } from './career.js';
+import { SECURITY_EN } from './security.js';
 import { RUN_SAVE_EN } from './runSave.js';
+import { SHELL_EN } from './shell.js';
+import { ACCOUNT_EN } from './account.js';
+import { PRESIDENTS_EN } from './presidents.js';
+import { CLASSIC_GAME_EN } from './classicGame.js';
+import { NATIONAL_INDICATORS_EN } from './nationalIndicators.js';
+import { TURN_TRANSITION_EN } from './turnTransition.js';
+import { CASA_ROSADA_EN } from './casaRosada.js';
+import { RADIO_EN } from './radio.js';
+import { GAME_OVER_SCREEN_EN } from './gameOver.js';
+import { COUNTERFACTUALS_EN } from './counterfactuals.js';
+import { HISTORY_EN } from './history.js';
+import { CONQUEST_EN } from './conquest.js';
+import { CONQUEST_CLOUD_EN } from './conquestCloud.js';
+import { CONQUEST_FORCES_EN } from './conquestForces.js';
+import { CONQUEST_UPRISING_EN } from './conquestUprising.js';
+import { CONQUEST_NATION_EN } from './conquestNation.js';
+import { CONQUEST_ONLINE_EN } from './conquestOnline.js';
+import { CONQUEST_POLITICS_EN } from './conquestPolitics.js';
+import { CONQUEST_TRADES_EN } from './conquestTrades.js';
 import { LEGACY_EVENTS_EN } from './legacyEvents.js';
 
 export const en: Record<string, string> = {
   ...CAREER_EN,
+  ...SECURITY_EN,
+  ...CONQUEST_EN,
+  ...CONQUEST_CLOUD_EN,
+  ...CONQUEST_NATION_EN,
+  ...CONQUEST_FORCES_EN,
+  ...CONQUEST_UPRISING_EN,
+  ...CONQUEST_ONLINE_EN,
+  ...CONQUEST_POLITICS_EN,
+  ...CONQUEST_TRADES_EN,
   ...RUN_SAVE_EN,
+  ...SHELL_EN,
+  ...ACCOUNT_EN,
+  ...PRESIDENTS_EN,
+  ...CLASSIC_GAME_EN,
+  ...NATIONAL_INDICATORS_EN,
+  ...TURN_TRANSITION_EN,
+  ...CASA_ROSADA_EN,
+  ...RADIO_EN,
+  ...GAME_OVER_SCREEN_EN,
+  ...COUNTERFACTUALS_EN,
+  ...HISTORY_EN,
   ...LEGACY_EVENTS_EN,
   ...ELECTION_EN,
   ...DEBATE_EN,
+  ...CONGRESS_EN,
   ...PRESIDENT_STORY_EN,
   ...PRESIDENT_EXPANSION_EN,
   'event.geo_002.choice_c': 'Fund integration with provinces and civil organizations',
   'event.geo_002.choice_d': 'Request foreign aid and restrict new admissions',
   'event.geo_005.choice_d': 'Diversify suppliers and arrange joint purchases',
   // ─── Difficulty ────────────────────────────────────────────────────────────
+  'difficulty.easy.label': 'Easy',
+  'difficulty.normal.label': 'Normal',
+  'difficulty.hard.label': 'Hard',
+  'difficulty.crisis.label': 'Crisis',
   'difficulty.easy.flavor': 'The wind is at your back. For now.',
   'difficulty.normal.flavor': 'The republic trembles. You decide if it falls.',
   'difficulty.hard.flavor': 'The abyss stares at you. Will you stare back?',
@@ -32,6 +78,9 @@ export const en: Record<string, string> = {
   'shock.naturalDisaster': 'Natural Disaster',
   'shock.techBoom': 'Tech Boom',
   'shock.foreignInvestment': 'Massive Foreign Investment',
+  'shock.recordHarvest': 'Record Harvest',
+  'shock.oilPriceDrop': 'Oil Price Collapse',
+  'shock.dollarInflows': 'Wave of Dollar Inflows',
 
   // ─── Political cards ───────────────────────────────────────────────────────
   'event.pol_001.title': 'Corruption Scandal',
@@ -669,6 +718,8 @@ export const en: Record<string, string> = {
   'shock.corr.sequia': 'Record Drought',
   'shock.pand.cuarentena': 'Strict Lockdown',
   'shock.pand.vacunas': 'Vaccine Shortage',
+  'shock.cepo.restriccion': 'Currency Controls',
+  'shock.cepo.buitres': 'Holdout Ruling',
   'shock.ucrania.invasion': 'Invasion of Ukraine',
   'shock.ucrania.energia': 'Energy Crisis',
   'shock.iran.petroleo': 'Oil Price Spike',
@@ -1055,6 +1106,40 @@ export const en: Record<string, string> = {
   'event.hist_pand_003.choice_b': 'Defend the minister as an administrative error',
   'event.hist_pand_003.choice_c': 'Order an independent audit',
 
+  // ── Scenario: The Currency Clamp ──
+  'scenario.cepo_2011.label': 'The Currency Clamp',
+  'scenario.cepo_2011.period': '2011–2015',
+  'scenario.cepo_2011.description':
+    'Re-elected with 54%, the government shuts down dollar purchases. A black-market dollar is born, the gap soars and a New York judge puts the holdouts at the door.',
+
+  'event.hist_cepo_001.title': 'THE CLAMP: BUYING DOLLARS NEEDS TAX AGENCY APPROVAL',
+  'event.hist_cepo_001.body':
+    "To stop capital flight, the tax agency must approve every dollar purchase. A black-market 'blue' dollar appears and the gap widens every week.",
+  'event.hist_cepo_001.choice_a': 'Tighten the controls and block imports',
+  'event.hist_cepo_001.choice_b': 'Free the exchange rate and devalue',
+  'event.hist_cepo_001.choice_c': 'Allow savings dollars with a surcharge',
+
+  'event.hist_cepo_002.title': "YPF: EXPROPRIATE REPSOL'S 51%",
+  'event.hist_cepo_002.body':
+    'The energy deficit eats into reserves. The government accuses Repsol of draining YPF and weighs taking back control of the oil company.',
+  'event.hist_cepo_002.choice_a': 'Expropriate 51% of the shares',
+  'event.hist_cepo_002.choice_b': 'Demand more investment without expropriating',
+  'event.hist_cepo_002.choice_c': 'Import more energy and keep the subsidies',
+
+  'event.hist_cepo_003.title': 'MEDIA LAW: THE WAR WITH THE MEDIA GROUP',
+  'event.hist_cepo_003.body':
+    "The Supreme Court must decide whether the country's largest media group has to divest. Some call it censorship, others call it democratizing speech.",
+  'event.hist_cepo_003.choice_a': 'Demand immediate divestment',
+  'event.hist_cepo_003.choice_b': 'Negotiate a voluntary compliance plan',
+  'event.hist_cepo_003.choice_c': 'Fund friendly outlets with state advertising',
+
+  'event.hist_cepo_004.title': 'GRIESA RULING: HOMELAND OR VULTURES',
+  'event.hist_cepo_004.body':
+    'A New York judge orders full payment to holdouts before restructured bondholders. Without a deal, the country falls into technical default.',
+  'event.hist_cepo_004.choice_a': 'Pay the holdouts',
+  'event.hist_cepo_004.choice_b': 'Refuse to pay: homeland or vultures',
+  'event.hist_cepo_004.choice_c': 'Move the payment venue to Buenos Aires',
+
   'event.hist_lla_001.title': 'THE CHAINSAW DECREE',
   'event.hist_lla_001.body':
     'The decree repeals more than 300 rules at a stroke. Markets cheer, the CGT calls it an attack on labour rights and the courts block the labour chapter.',
@@ -1195,10 +1280,22 @@ export const en: Record<string, string> = {
   'event.malvinas_004.choice_b': 'Resign',
 
   // ─── Game over strings ───────────────────────────────────────────────────
-  'gameOver.nuclear_annihilation.headline': 'NUCLEAR ANNIHILATION',
-  'gameOver.nuclear_annihilation.sub': "You didn't survive the bomb. Neither did the country.",
-  'gameOver.military_defeat.headline': 'MILITARY DEFEAT',
-  'gameOver.military_defeat.sub': 'The Falklands remain British. The government did not survive the defeat.',
+  'gameover.election_loss.headline': 'ELECTION LOST: Voters Choose the Opposition',
+  'gameover.hyperinflation.label': 'Hyperinflation',
+  'gameover.popularityCollapse.label': 'Popularity collapse',
+  'gameover.socialCollapse.label': 'Social collapse',
+  'gameover.bankrupt.label': 'Bankruptcy',
+  'gameover.impeachment.label': 'Impeachment',
+  'gameover.term_complete.label': 'Term completed',
+  'gameover.election_loss.label': 'Election defeat',
+  'gameover.deflation_spiral.label': 'Deflationary spiral',
+  'gameover.nuclear_annihilation.label': 'Nuclear annihilation',
+  'gameover.military_defeat.label': 'Military defeat',
+  'gameover.assassinated.label': 'Assassination',
+  'gameover.nuclear_annihilation.headline': 'NUCLEAR ANNIHILATION',
+  'gameover.nuclear_annihilation.sub': "You didn't survive the bomb. Neither did the country.",
+  'gameover.military_defeat.headline': 'MILITARY DEFEAT',
+  'gameover.military_defeat.sub': 'The Falklands remain British. The government did not survive the defeat.',
 
   // ─── Chained consequence cards ────────────────────────────────────────────────
   'event.pol_chain_001.title': 'THE UNIONS STRIKE BACK',

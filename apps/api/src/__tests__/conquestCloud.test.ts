@@ -1,0 +1,295 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import type { ConquestRecord } from '@republica/game-engine';
+import type { Auth } from '../auth.js';
+import type { RouteContext } from '../context.js';
+import type { Env } from '../env.js';
+import { cleanupStaleRows } from '../cleanup.js';
+import { errorResponse } from '../http.js';
+import { USER_LIMITS } from '../rateLimit.js';
+import {
+  CONQUEST_LEADERBOARD_SQL,
+  conquestLeaderboard,
+  startConquest,
+  submitConquest,
+} from '../routes/conquestRuns.js';
+import {
+  CONQUEST_SAVE_BODY_BYTES,
+  deleteConquestSave,
+  getConquestSave,
+  putConquestSave,
+} from '../routes/conquestSaves.js';
+import { CONQUEST_TICKET_DAYS } from '../tickets.js';
+import { playConquest } from './conquestPlay.js';
+import { createTestDb } from './d1.js';
+
+const WEB_URL = 'https://game.test';
+const DAY_MS = 86_400_000;
+const PAST = 'b1f8e0d2-0000-4000-8000-000000000000';
+
+type Handler = (ctx: RouteContext) => Promise<Response>;
+type Player = { id: string; isAnonymous?: boolean } | null;
+
+const ALICE: Player = { id: 'alice' };
+const BOB: Player = { id: 'bob' };
+const GUEST: Player = { id: 'guest', isAnonymous: true };
+
+let db: D1Database;
+
+async function call(handler: Handler, path: string, player: Player, method = 'GET', body?: unknown) {
+  const request = new Request(`${WEB_URL}/api/conquest/${path}`, {
+    method,
+    headers: { 'content-type': 'application/json', origin: WEB_URL },
+    ...(body !== undefined && { body: JSON.stringify(body) }),
+  });
+  const auth = {
+    api: { getSession: async () => player && { user: { isAnonymous: false, ...player } } },
+  } as unknown as Auth;
+  const env = { DB: db, WEB_URL } as unknown as Env;
+  const response = await handler({ env, request, url: new URL(request.url), auth }).catch(errorResponse);
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  return { status: response.status, body: (await response.json()) as any };
+}
+
+const read = (player: Player = ALICE) => call(getConquestSave, 'save', player);
+const write = (save: unknown, baseRevision: string | null, player: Player = ALICE) =>
+  call(putConquestSave, 'save', player, 'PUT', { save, baseRevision });
+const remove = (revision: string, player: Player = ALICE) =>
+  call(deleteConquestSave, `save?revision=${revision}`, player, 'DELETE');
+const start = (player: Player = ALICE) => call(startConquest, 'start', player, 'POST', {});
+const submit = (body: unknown, player: Player = ALICE) =>
+  call(submitConquest, 'submit', player, 'POST', body);
+const board = (query = '') => call(conquestLeaderboard, `leaderboard${query}`, null);
+
+async function addUser(id: string, isAnonymous = false): Promise<void> {
+  const now = new Date().toISOString();
+  await db
+    .prepare(
+      `insert into "user" (id, name, email, emailVerified, createdAt, updatedAt, isAnonymous)
+       values (?1, 'Test', ?2, 0, ?3, ?3, ?4)`,
+    )
+    .bind(id, `${id}@example.test`, now, isAnonymous ? 1 : 0)
+    .run();
+  await db.prepare('insert into profiles (id, username) values (?1, ?2)').bind(id, `jugador_${id}`).run();
+}
+
+async function count(table: string): Promise<number> {
+  const row = await db.prepare(`select count(*) as n from ${table}`).first<{ n: number }>();
+  return row!.n;
+}
+
+async function finishedGame(player = ALICE, options = playConquest(1, { turns: 0 }).record.setup) {
+  const { ticketId, seed } = (await start(player)).body as { ticketId: string; seed: number };
+  const { scenarioId, ...rest } = options;
+  const { game, record } = playConquest(seed, {
+    options: { playerName: 'Ana', ...rest, ...(scenarioId && { scenarioId }) },
+  });
+  return { game, body: { ...record, ticketId } satisfies ConquestRecord };
+}
+
+async function insertRun(userId: string, startAs: string, score: number): Promise<void> {
+  await db
+    .prepare(
+      `insert into conquest_runs (id, user_id, ticket_id, seed, home, war_mode, start_as, score, turns, status,
+         best_office, moves, moves_hash, created_at)
+       values (?1, ?2, ?1, 1, '14', 0, ?3, ?4, 40, 'finished', 'concejal', '[]', ?1, ?5)`,
+    )
+    .bind(crypto.randomUUID(), userId, startAs, score, new Date().toISOString())
+    .run();
+}
+
+beforeEach(async () => {
+  db = createTestDb();
+  await addUser('alice');
+  await addUser('bob');
+  await addUser('guest', true);
+});
+
+afterEach(() => {
+  vi.restoreAllMocks();
+});
+
+describe('conquest cloud save', () => {
+  it('is only for signed-in accounts', async () => {
+    const save = playConquest(1, { turns: 1 });
+    for (const [player, status] of [
+      [null, 401],
+      [GUEST, 403],
+    ] as const) {
+      expect((await read(player)).status).toBe(status);
+      expect((await write(save, null, player)).status).toBe(status);
+      expect((await remove(PAST, player)).status).toBe(status);
+    }
+    expect(await count('conquest_saves')).toBe(0);
+  });
+
+  it('keeps one save per account, each seen only by its owner', async () => {
+    expect((await read()).body).toEqual({ cloud: null });
+    const early = playConquest(1, { turns: 1 });
+    const late = playConquest(1, { turns: 2 });
+    const first = await write(early, null);
+    const second = await write(late, first.body.revision);
+    expect(second.status).toBe(200);
+    expect(second.body.revision).not.toBe(first.body.revision);
+
+    expect((await read()).body.cloud).toMatchObject({ save: late, revision: second.body.revision });
+    expect((await read(BOB)).body).toEqual({ cloud: null });
+    expect(await count('conquest_saves')).toBe(1);
+  });
+
+  it('never overwrites or deletes a save the client has not seen', async () => {
+    const save = playConquest(1, { turns: 2 });
+    const other = playConquest(2, { turns: 1 });
+    const { revision } = (await write(save, null)).body;
+    expect((await write(other, null)).status).toBe(409);
+    expect((await write(other, PAST)).status).toBe(409);
+    expect((await remove(PAST)).status).toBe(409);
+    expect((await remove(revision, BOB)).status).toBe(409);
+    expect((await read()).body.cloud).toMatchObject({ save, revision });
+
+    expect((await remove(revision)).status).toBe(200);
+    expect((await write(other, revision)).status).toBe(409);
+    expect((await read()).body).toEqual({ cloud: null });
+  });
+
+  it('refuses malformed, damaged and oversized saves', async () => {
+    const save = playConquest(1, { turns: 1 });
+    expect((await write({ ...save, game: { ...save.game, turn: 99 } }, null)).status).toBe(400);
+    expect((await write(null, null)).status).toBe(400);
+    expect((await write(save, 'latest')).status).toBe(400);
+    expect((await remove("' or 1=1 --")).status).toBe(400);
+    const padded = { ...save, game: { ...save.game, padding: 'x'.repeat(CONQUEST_SAVE_BODY_BYTES) } };
+    expect((await write(padded, null)).status).toBe(413);
+    expect(await count('conquest_saves')).toBe(0);
+  });
+
+  it('rate limits each account', async () => {
+    for (let i = 0; i < USER_LIMITS['conquest-save']; i++) expect((await read()).status).toBe(200);
+    expect((await read()).status).toBe(429);
+    expect((await read(BOB)).status).toBe(200);
+  });
+});
+
+describe('conquest ranking', () => {
+  it('scores the game the server replays and ignores anything else the client claims', async () => {
+    const { game, body } = await finishedGame();
+    const saved = await submit({ ...body, score: 999_999, seed: 7 });
+    expect(saved).toMatchObject({ status: 200, body: { score: game.score } });
+    const entries = (await board()).body;
+    expect(entries).toEqual([
+      expect.objectContaining({
+        username: 'jugador_alice',
+        score: game.score,
+        turns: game.turn,
+        war_mode: false,
+      }),
+    ]);
+    expect(JSON.stringify(entries)).not.toMatch(/example\.test|moves|seed/);
+  });
+
+  it('counts a finished game once', async () => {
+    const { body } = await finishedGame();
+    const first = await submit(body);
+    expect(await submit(body)).toEqual({ status: 200, body: { ...first.body, duplicate: true } });
+    expect(await count('conquest_runs')).toBe(1);
+  });
+
+  it('refuses a second, different ending for the same ticket', async () => {
+    const { ticketId, seed } = (await start()).body;
+    const calm = playConquest(seed).record;
+    const war = playConquest(seed, { options: { playerName: 'Ana', home: '14', warMode: true } }).record;
+    expect((await submit({ ...calm, ticketId })).status).toBe(200);
+    expect((await submit({ ...war, ticketId })).status).toBe(409);
+    expect(await count('conquest_runs')).toBe(1);
+  });
+
+  it('refuses unfinished, illegal and malformed games', async () => {
+    const { body } = await finishedGame();
+    expect((await submit({ ...body, moves: body.moves.slice(0, -1) })).status).toBe(422);
+    expect((await submit({ ...body, moves: [{ type: 'run_for_office' }, ...body.moves] })).status).toBe(422);
+    expect((await submit({ ...body, moves: [{ type: 'win' }] })).status).toBe(400);
+    expect((await submit({ ...body, setup: { ...body.setup, home: '99' } })).status).toBe(400);
+    expect((await submit({ ...body, ticketId: null })).status).toBe(400);
+    expect(await count('conquest_runs')).toBe(0);
+  });
+
+  it('needs a live ticket of the same account', async () => {
+    const { body } = await finishedGame();
+    expect((await submit(body, null)).status).toBe(401);
+    expect((await submit(body, GUEST)).status).toBe(403);
+    expect((await submit(body, BOB)).status).toBe(403);
+    expect((await start(GUEST)).status).toBe(403);
+    await db
+      .prepare('update conquest_tickets set created_at = ?1')
+      .bind(new Date(Date.now() - (CONQUEST_TICKET_DAYS + 1) * DAY_MS).toISOString())
+      .run();
+    expect((await submit(body)).status).toBe(403);
+  });
+
+  it('checks access to paid scenarios on the server', async () => {
+    const setup = {
+      home: '14',
+      warMode: false,
+      scenarioId: 'convertibilidad',
+      startAs: 'president',
+    } as const;
+    const { body } = await finishedGame(ALICE, setup);
+    expect((await submit(body)).status).toBe(403);
+    await db
+      .prepare(
+        `insert into user_entitlements (id, user_id, entitlement) values ('e1', 'alice', 'mode_historical')`,
+      )
+      .run();
+    expect((await submit(body)).status).toBe(200);
+    expect((await board()).body).toEqual([]);
+    expect((await board('?start=president')).body).toEqual([
+      expect.objectContaining({ scenario_id: 'convertibilidad', best_office: 'presidente' }),
+    ]);
+  });
+
+  it('caps the tickets of one day', async () => {
+    const insert = db.prepare(
+      'insert into conquest_tickets (id, user_id, seed, created_at) values (?1, ?2, 1, ?3)',
+    );
+    for (let i = 0; i < 20; i++) await insert.bind(`t${i}`, 'alice', new Date().toISOString()).run();
+    expect((await start()).status).toBe(429);
+    expect((await start(BOB)).status).toBe(200);
+  });
+
+  it('orders by score through the index, without sorting the table', async () => {
+    await insertRun('alice', 'civilian', 10);
+    await insertRun('bob', 'civilian', 30);
+    await insertRun('bob', 'president', 90);
+    const scores = (await board('?start=civilian')).body.map((row: { score: number }) => row.score);
+    expect(scores).toEqual([30, 10]);
+    expect((await board('?start=king')).status).toBe(400);
+    const { results } = await db
+      .prepare(`explain query plan ${CONQUEST_LEADERBOARD_SQL}`)
+      .bind(100, 'civilian')
+      .all<{ detail: string }>();
+    const plan = results.map((row) => row.detail).join('\n');
+    expect(plan).toContain('conquest_runs_board_idx');
+    expect(plan).not.toContain('TEMP B-TREE');
+  });
+});
+
+describe('conquest data lifetime', () => {
+  it('disappears with the account', async () => {
+    const { body } = await finishedGame();
+    await submit(body);
+    await write(playConquest(1, { turns: 1 }), null);
+    await db.prepare(`delete from "user" where id = 'alice'`).run();
+    for (const table of ['conquest_saves', 'conquest_tickets', 'conquest_runs'])
+      expect(await count(table)).toBe(0);
+  });
+
+  it('drops expired tickets and keeps the ranked games they paid for', async () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const { body } = await finishedGame();
+    await submit(body);
+    await cleanupStaleRows(db);
+    expect(await count('conquest_tickets')).toBe(1);
+    await cleanupStaleRows(db, Date.now() + (CONQUEST_TICKET_DAYS + 1) * DAY_MS);
+    expect(await count('conquest_tickets')).toBe(0);
+    expect(await count('conquest_runs')).toBe(1);
+  });
+});

@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { initGame } from '@republica/game-engine';
+import { initGame, PRESIDENT_LABELS } from '@republica/game-engine';
 import { ShareImageCard } from '../ShareImageCard.js';
 
 describe('ShareImageCard', () => {
@@ -14,6 +14,31 @@ describe('ShareImageCard', () => {
     expect(screen.getByText('44')).toBeInTheDocument();
     expect(screen.getByText('71')).toBeInTheDocument();
     expect(screen.queryByText(/\d+\.\d+/)).not.toBeInTheDocument();
+  });
+
+  it('marks high inflation as bad and low inflation as good', () => {
+    const base = initGame('normal', 42);
+    const card = (inflation: number) => (
+      <ShareImageCard
+        gameState={{ ...base, economic: { ...base.economic, inflation } }}
+        presidentId="populista"
+        score={0}
+      />
+    );
+    const { rerender } = render(card(74));
+    expect(screen.getByText('74')).toHaveStyle({ color: '#ff5252' });
+    rerender(card(11));
+    expect(screen.getByText('11')).toHaveStyle({ color: '#69f0ae' });
+  });
+
+  it.each([
+    ['izquierda', 'Myriam Bregman'],
+    ['federal', 'Juan Schiaretti'],
+    ['corporativo', 'Horacio Rodríguez Larreta'],
+    ...Object.entries(PRESIDENT_LABELS),
+  ])('names president %s', (presidentId, name) => {
+    render(<ShareImageCard gameState={initGame('normal', 42)} presidentId={presidentId} score={0} />);
+    expect(screen.getByText(name)).toBeInTheDocument();
   });
 
   it('points players to the host serving the game', () => {

@@ -10,7 +10,7 @@ const imported = (scene: string) => scene in manifest;
 describe('historical scenario art', () => {
   it('has a generation spec for every historical card', () => {
     const scenes = Object.values(HISTORICAL_ART).map(({ scene }) => scene);
-    expect(scenes).toHaveLength(34);
+    expect(scenes).toHaveLength(38);
     for (const scene of scenes) expect(pack).toHaveProperty(scene);
   });
 
@@ -20,7 +20,7 @@ describe('historical scenario art', () => {
     else expect(selected).not.toBe(art.scene);
   });
 
-  it.each(['primavera_1983', 'crisis_campo_2008', 'corrida_2018', 'pandemia_2020'] as const)(
+  it.each(['primavera_1983', 'crisis_campo_2008', 'corrida_2018', 'pandemia_2020', 'cepo_2011'] as const)(
     'plans a cover for %s and keeps the shared scene until it is imported',
     (id) => {
       const cover = `scenario_${id}`;

@@ -15,6 +15,7 @@ export const SCENARIO_IMAGES: Partial<Record<ScenarioId, string>> = {
   crisis_campo_2008: 'arg_campo',
   corrida_2018: 'arg_dolar',
   pandemia_2020: 'soc_health',
+  cepo_2011: 'eco_reserves',
 };
 
 /** Dedicated `scenario_<id>` cover once imported, otherwise the shared scene above. */

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { PARTIES, type ElectionCountFrame } from '@republica/game-engine';
+import type { ElectionCountFrame } from '@republica/game-engine';
 import { districtMargin, votePercent } from './countFormat.js';
 import { PARTY_COLORS } from './palette.js';
 
@@ -57,7 +57,7 @@ export function DistrictResults({
                 <td
                   style={{ color: district.leader ? PARTY_COLORS[district.leader] : 'var(--celeste-light)' }}
                 >
-                  {district.leader ? PARTIES[district.leader].label : t('count.noLeader')}
+                  {district.leader ? t(`party.${district.leader}.label`) : t('count.noLeader')}
                 </td>
                 <td>{district.counted ? `${districtMargin(district).toFixed(1)} pp` : '—'}</td>
                 <td>{votePercent(district.counted, district.total)}%</td>

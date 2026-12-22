@@ -1,6 +1,9 @@
+import { useTranslation } from 'react-i18next';
 import type { GameState } from '@republica/game-engine';
+import { formatNumber } from '../../../lib/locale.js';
 
 export function StatBoxes({ gameState, isWin }: { gameState: GameState; isWin: boolean }) {
+  const { t } = useTranslation();
   return (
     <>
       <div className="grid grid-cols-3 gap-3 px-6 py-4">
@@ -13,10 +16,10 @@ export function StatBoxes({ gameState, isWin }: { gameState: GameState; isWin: b
               marginBottom: '4px',
             }}
           >
-            TURNOS
+            {t('newspaper.stat.turns')}
           </div>
           <div style={{ fontFamily: 'var(--font-readable)', fontSize: '14px', color: '#222' }}>
-            {gameState.turn}/50
+            {gameState.turn}
           </div>
         </div>
         <div className="pixel-border p-2 text-center" style={{ background: '#e8e4d0' }}>
@@ -28,7 +31,7 @@ export function StatBoxes({ gameState, isWin }: { gameState: GameState; isWin: b
               marginBottom: '4px',
             }}
           >
-            SCORE
+            {t('newspaper.stat.score')}
           </div>
           <div
             style={{
@@ -37,7 +40,7 @@ export function StatBoxes({ gameState, isWin }: { gameState: GameState; isWin: b
               color: isWin ? '#2a6e00' : '#8b0000',
             }}
           >
-            {gameState.score.toLocaleString()}
+            {formatNumber(gameState.score)}
           </div>
         </div>
         <div className="pixel-border p-2 text-center" style={{ background: '#e8e4d0' }}>
@@ -49,7 +52,7 @@ export function StatBoxes({ gameState, isWin }: { gameState: GameState; isWin: b
               marginBottom: '4px',
             }}
           >
-            INF FINAL
+            {t('newspaper.stat.inflation')}
           </div>
           <div
             style={{

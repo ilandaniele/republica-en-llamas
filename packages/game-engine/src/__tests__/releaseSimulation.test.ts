@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { drawNextCard, initGame } from '../gameLoop.js';
 import { endTurn, replayRun, resolveTurn, type TurnDecision } from '../run.js';
 import { PRESIDENT_IDS } from '../presidents.js';
+import { lawInitiative } from '../congressSession.js';
 import { HISTORICAL_SCENARIOS } from '../constants.js';
 import type { Difficulty, ScenarioId } from '../types.js';
 
@@ -60,7 +61,10 @@ describe('complete release runs', () => {
             ? {
                 kind: 'congress',
                 cardId: card.id,
-                decisions: { actions: ['gobernadores'], swingChoices: [] },
+                decisions: {
+                  actions: lawInitiative(card) === 'executive' ? ['gobernadores'] : [],
+                  swingChoices: [],
+                },
               }
             : { kind: 'choice', cardId: card.id, choiceIndex: state.turn % card.choices.length };
           decisions.push(decision);

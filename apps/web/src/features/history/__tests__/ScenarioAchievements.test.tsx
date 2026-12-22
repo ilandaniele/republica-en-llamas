@@ -4,7 +4,6 @@ import type { ScenarioAchievement } from '@republica/game-engine';
 
 const apiGet = vi.hoisted(() => vi.fn());
 vi.mock('../../../lib/api.js', () => ({ apiGet }));
-vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 
 const { ScenarioAchievements } = await import('../ScenarioAchievements.js');
 const { achievementsQuery } = await import('../useAchievements.js');

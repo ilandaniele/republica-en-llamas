@@ -1,5 +1,6 @@
 import { m } from 'framer-motion';
-import type { SwingChoice } from '@republica/game-engine';
+import { useTranslation } from 'react-i18next';
+import type { ChamberTally, SwingChoice } from '@republica/game-engine';
 import type { Seat, SwingSen, VoteStatus } from './congressData.js';
 import { Hemicycle } from './Hemicycle.js';
 
@@ -7,9 +8,7 @@ interface SwingPanelProps {
   sen: SwingSen;
   swingIdx: number;
   swingCount: number;
-  finalYes: number;
-  total: number;
-  required: number;
+  tally: ChamberTally;
   seats: Seat[];
   seatVotes: VoteStatus[];
   onChoice: (choice: SwingChoice) => void;
@@ -19,13 +18,12 @@ export function SwingPanel({
   sen,
   swingIdx,
   swingCount,
-  finalYes,
-  total,
-  required,
+  tally,
   seats,
   seatVotes,
   onChoice,
 }: SwingPanelProps) {
+  const { t } = useTranslation();
   return (
     <m.div
       key={`swing-${swingIdx}`}
@@ -34,14 +32,26 @@ export function SwingPanel({
       exit={{ opacity: 0, scale: 0.9 }}
       className="space-y-4"
     >
-      <Hemicycle seats={seats} seatVotes={seatVotes} required={required} live={false} />
+      <Hemicycle
+        chamber={tally.chamber}
+        seats={seats}
+        seatVotes={seatVotes}
+        required={tally.required}
+        live={false}
+      />
 
       {/* Current count */}
       <div className="text-center font-mono text-sm">
-        <span className="text-emerald-400">{finalYes} SÍ</span>
+        <span className="text-emerald-400">
+          {tally.yes} {t('common.yes')}
+        </span>
         <span className="mx-2 text-smoke-600">—</span>
-        <span className="text-crimson-400">{total - finalYes} NO</span>
-        <span className="ml-3 text-xs text-smoke-500">({required} para mayoría)</span>
+        <span className="text-crimson-400">
+          {tally.no + tally.abstain} {t('common.no')}
+        </span>
+        <span className="ml-3 text-xs text-smoke-500">
+          ({t('congress.requiredMarker', { count: tally.required })})
+        </span>
       </div>
 
       {/* Senator card */}
@@ -51,41 +61,45 @@ export function SwingPanel({
             🏛
           </div>
           <div>
-            <p className="font-serif font-bold text-smoke-100">{sen.name}</p>
+            <p className="font-serif font-bold text-smoke-100">{t(sen.titleKey, { name: sen.name })}</p>
             <p className="font-mono text-xs text-smoke-500">
               {sen.bloc} · {sen.province}
             </p>
           </div>
           <div className="bg-gold-900/40 border-gold-700 ml-auto rounded border px-2 py-1">
-            <p className="font-mono text-xs text-gold-400">⚡ VOTO SORPRESA</p>
+            <p className="font-mono text-xs text-gold-400">{t('congress.swing.title')}</p>
             <p className="font-mono text-xs text-smoke-500">
               {swingIdx + 1}/{swingCount}
             </p>
           </div>
         </div>
 
-        <p className="border-gold-700 border-l-2 pl-3 text-sm italic text-smoke-300">{sen.demand}</p>
+        <p className="border-gold-700 border-l-2 pl-3 text-sm italic text-smoke-300">
+          {t(`congress.swing.${sen.id}.demand`)}
+        </p>
 
         <div className="space-y-2">
           <button
             onClick={() => onChoice('accept')}
             className="flex w-full items-center justify-between rounded-lg border border-emerald-600 bg-emerald-800/60 px-4 py-2 text-left font-mono text-sm text-emerald-200 transition-colors hover:bg-emerald-700/60"
           >
-            <span>✅ Acepto la demanda</span>
-            <span className="text-xs text-emerald-400">{sen.costLabel} · +1 voto</span>
+            <span>{t('congress.swing.accept')}</span>
+            <span className="text-xs text-emerald-400">
+              {t('congress.swing.acceptEffect', { cost: t(`congress.swing.${sen.id}.cost`) })}
+            </span>
           </button>
           <button
             onClick={() => onChoice('refuse')}
-            className="bg-crimson-900/40 text-crimson-200 flex w-full items-center justify-between rounded-lg border border-crimson-700 px-4 py-2 text-left font-mono text-sm transition-colors hover:bg-crimson-800/40"
+            className="flex w-full items-center justify-between rounded-lg border border-crimson-700 bg-crimson-900/40 px-4 py-2 text-left font-mono text-sm text-crimson-200 transition-colors hover:bg-crimson-800/40"
           >
-            <span>❌ Me niego</span>
-            <span className="text-xs text-crimson-400">−1 voto</span>
+            <span>{t('congress.swing.refuse')}</span>
+            <span className="text-xs text-crimson-400">{t('congress.swing.refuseEffect')}</span>
           </button>
           <button
             onClick={() => onChoice('decide')}
             className="flex w-full items-center justify-between rounded-lg border border-navy-500 bg-navy-700 px-4 py-2 text-left font-mono text-sm text-smoke-300 transition-colors hover:bg-navy-600"
           >
-            <span>🎲 Dejarlo decidir solo</span>
+            <span>{t('congress.swing.decide')}</span>
             <span className="text-xs text-smoke-500">50/50</span>
           </button>
         </div>

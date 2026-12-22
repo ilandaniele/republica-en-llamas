@@ -14,13 +14,16 @@ export function NewspaperRecap({ history }: { history: readonly TurnEvent[] }) {
         className="mb-2 text-xs uppercase tracking-widest text-smoke-600"
         style={{ fontFamily: 'var(--font-readable)' }}
       >
-        Las decisiones que marcaron el mandato
+        {t('newspaper.recap')}
       </h3>
       <ol className="space-y-2" style={{ fontFamily: 'var(--font-readable)' }}>
         {decisions.map((decision) => (
           <li key={decision.turn} className="text-sm leading-snug text-smoke-900">
-            <span className="font-bold">Turno {decision.turn}.</span> {t(decision.titleKey)}:{' '}
-            <span className="text-smoke-700 italic">«{t(decision.choiceKey)}»</span>
+            <span className="font-bold">{t('newspaper.recapTurn', { turn: decision.turn })}</span>{' '}
+            {t(decision.titleKey)}:{' '}
+            <span className="text-smoke-700 italic">
+              {t('newspaper.recapChoice', { choice: t(decision.choiceKey) })}
+            </span>
           </li>
         ))}
       </ol>

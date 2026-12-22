@@ -1,0 +1,175 @@
+import { useTranslation } from 'react-i18next';
+import { CONQUEST_COSTS, CONQUEST_PARTIES, CONQUEST_PATH_COSTS, unrestLevel } from '@republica/game-engine';
+import type { ConquestProvince, ConquestState } from '@republica/game-engine';
+import { ActionButton } from './ActionButton.js';
+import { DutyAction } from './DutyAction.js';
+import { ProtestActions } from './national/ProtestActions.js';
+import { ProvincePolitics } from './politics/ProvincePolitics.js';
+import { partyName, provinceName } from './labels.js';
+import { SignatureAction } from './trades/SignatureAction.js';
+import { TroopOrders } from './orders/TroopOrders.js';
+import { partyColor } from './palette.js';
+
+function SupportBars({ game, province }: { game: ConquestState; province: ConquestProvince }) {
+  const { t } = useTranslation();
+  const parties = CONQUEST_PARTIES.filter((party) => party !== 'player' || game.playerParty)
+    .slice()
+    .sort((a, b) => province.support[b] - province.support[a]);
+  return (
+    <div>
+      <h3 className="conquest-panel-heading">{t('conquest.panel.support')}</h3>
+      <ul className="conquest-support">
+        {parties.map((party) => (
+          <li key={party} data-party={party}>
+            <span className="conquest-support-name">{partyName(t, party, game)}</span>
+            <span className="conquest-support-track" aria-hidden="true">
+              <span
+                className="conquest-support-fill"
+                style={{
+                  transform: `scaleX(${province.support[party] / 100})`,
+                  background: partyColor(party, game),
+                }}
+              />
+            </span>
+            <span className="conquest-support-value">{province.support[party].toFixed(1)}%</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+function Meter({
+  label,
+  value,
+  max = 100,
+  danger,
+}: {
+  label: string;
+  value: number;
+  max?: number;
+  danger?: boolean;
+}) {
+  return (
+    <div className="conquest-meter" data-danger={danger}>
+      <div className="conquest-meter-row">
+        <span>{label}</span>
+        <span className="tabular-nums">{Math.round(value)}</span>
+      </div>
+      <div
+        className="conquest-meter-track"
+        role="meter"
+        aria-label={label}
+        aria-valuemin={0}
+        aria-valuemax={max}
+        aria-valuenow={Math.round(value)}
+      >
+        <span className="conquest-meter-fill" style={{ transform: `scaleX(${value / max})` }} />
+      </div>
+    </div>
+  );
+}
+
+function ProvinceActions({ game, province }: { game: ConquestState; province: ConquestProvince }) {
+  const { t } = useTranslation();
+  const { path, rank } = game.player;
+  return (
+    <div className="conquest-panel-actions">
+      <ProtestActions game={game} province={province} />
+      <DutyAction game={game} province={province} />
+      <ActionButton game={game} action={{ type: 'militate', province: province.id }}>
+        {t('conquest.action.militate')}
+      </ActionButton>
+      {game.player.candidacy && (
+        <ActionButton
+          game={game}
+          action={{ type: 'campaign', province: province.id }}
+          cost={CONQUEST_COSTS.campaign}
+        >
+          {t('conquest.action.campaign')}
+        </ActionButton>
+      )}
+      <ProvincePolitics game={game} province={province} />
+      {path === 'business' && rank >= 1 && (
+        <ActionButton
+          game={game}
+          action={{ type: 'invest', province: province.id }}
+          cost={CONQUEST_PATH_COSTS.invest}
+        >
+          {t('conquest.action.invest')}
+        </ActionButton>
+      )}
+      {path === 'spy' && rank >= 1 && (
+        <ActionButton game={game} action={{ type: 'spy_on', province: province.id }}>
+          {t('conquest.action.spyOn')}
+        </ActionButton>
+      )}
+      <SignatureAction game={game} province={province.id} />
+      <TroopOrders key={province.id} game={game} province={province} />
+    </div>
+  );
+}
+
+/** Side panel on desktop, bottom sheet on phones: the selected province and what you can do there. */
+export function ProvincePanel({
+  game,
+  id,
+  onClose,
+}: {
+  game: ConquestState;
+  id: string;
+  onClose: () => void;
+}) {
+  const { t } = useTranslation();
+  const province = game.provinces[id]!;
+  const level = unrestLevel(province);
+  return (
+    <aside className="conquest-panel" aria-labelledby="conquest-panel-title">
+      <header className="conquest-panel-header">
+        <div>
+          <h2 id="conquest-panel-title" className="conquest-panel-title">
+            {provinceName(id)}
+          </h2>
+          <p className="conquest-panel-sub">
+            <span
+              className="conquest-swatch"
+              style={{ background: partyColor(province.governor, game) }}
+              aria-hidden="true"
+            />
+            {t('conquest.panel.governor')}: {partyName(t, province.governor, game)}
+            {game.player.home === id && <span className="conquest-tag">{t('conquest.panel.home')}</span>}
+          </p>
+        </div>
+        <button
+          type="button"
+          className="conquest-icon-button"
+          onClick={onClose}
+          aria-label={t('conquest.panel.close')}
+        >
+          <svg viewBox="0 0 14 14" width="14" height="14" aria-hidden="true">
+            <path d="M3 3l8 8M11 3l-8 8" stroke="currentColor" strokeWidth="1.6" />
+          </svg>
+        </button>
+      </header>
+      <SupportBars game={game} province={province} />
+      <Meter
+        label={`${t('conquest.panel.unrest')} · ${t(`conquest.unrest.${level}`)}`}
+        value={province.unrest}
+        danger={level === 'riot' || level === 'revolt'}
+      />
+      {game.warMode && (
+        <dl className="conquest-facts">
+          <div>
+            <dt>{t('conquest.panel.force')}</dt>
+            <dd data-force={province.force}>{t(`conquest.force.${province.force}`)}</dd>
+          </div>
+          <div>
+            <dt>{t('conquest.panel.troops')}</dt>
+            <dd className="tabular-nums">{province.troops}</dd>
+          </div>
+        </dl>
+      )}
+      {!game.isOver && <ProvinceActions game={game} province={province} />}
+    </aside>
+  );
+}

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import type { RefObject } from 'react';
 import { useTransientValue } from '../../hooks/useTransientValue.js';
 import { trackShareClicked } from '../../lib/analytics.js';
@@ -15,9 +16,10 @@ function releaseCanvas(canvas: HTMLCanvasElement) {
 }
 
 export function ShareSection({ viralText, shareCardRef }: ShareSectionProps) {
+  const { t } = useTranslation();
   const [copied, flashCopied] = useTransientValue(false);
   const [sharingImage, setSharingImage] = useState(false);
-  const [shareError, setShareError] = useState<string | null>(null);
+  const [shareError, setShareError] = useState(false);
 
   const handleCopyText = () => {
     void navigator.clipboard.writeText(viralText).then(() => {
@@ -41,7 +43,7 @@ export function ShareSection({ viralText, shareCardRef }: ShareSectionProps) {
   const handleShareImage = async () => {
     if (!shareCardRef.current || sharingImage) return;
     setSharingImage(true);
-    setShareError(null);
+    setShareError(false);
     let canvas: HTMLCanvasElement | undefined;
     try {
       await document.fonts?.ready;
@@ -51,7 +53,7 @@ export function ShareSection({ viralText, shareCardRef }: ShareSectionProps) {
       if (!blob) throw new Error('Image encoding failed');
       const file = new File([blob], 'republica-en-llamas.png', { type: 'image/png' });
       if (navigator.canShare?.({ files: [file] })) {
-        await navigator.share({ files: [file], title: 'República en Llamas', text: '¿Podés hacerlo mejor?' });
+        await navigator.share({ files: [file], title: 'República en Llamas', text: t('share.challenge') });
       } else {
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
@@ -63,7 +65,7 @@ export function ShareSection({ viralText, shareCardRef }: ShareSectionProps) {
       trackShareClicked({ share_type: 'image' });
     } catch (error) {
       if (!(error instanceof DOMException && error.name === 'AbortError')) {
-        setShareError('No se pudo compartir la imagen. Podés volver a intentarlo.');
+        setShareError(true);
       }
     } finally {
       if (canvas) releaseCanvas(canvas);
@@ -86,7 +88,7 @@ export function ShareSection({ viralText, shareCardRef }: ShareSectionProps) {
             marginBottom: '8px',
           }}
         >
-          CONTALE AL MUNDO
+          {t('share.title')}
         </div>
         <div
           style={{
@@ -109,21 +111,21 @@ export function ShareSection({ viralText, shareCardRef }: ShareSectionProps) {
             className="pixel-border bg-navy-700 px-4 py-2 text-smoke-200 transition-colors hover:bg-navy-600"
             style={{ fontFamily: 'var(--font-readable)', fontSize: '14px' }}
           >
-            {copied ? '✓ COPIADO' : '📋 COPIAR'}
+            {t(copied ? 'share.copied' : 'share.copy')}
           </button>
           <button
             onClick={handleShareX}
             className="pixel-border px-4 py-2 text-white transition-colors hover:bg-[#333]"
             style={{ fontFamily: 'var(--font-readable)', fontSize: '14px', background: '#1a1a1a' }}
           >
-            𝕏 COMPARTIR EN X
+            {t('share.onX')}
           </button>
           <button
             onClick={handleShareWhatsApp}
             className="pixel-border px-4 py-2 text-white transition-colors"
             style={{ fontFamily: 'var(--font-readable)', fontSize: '14px', background: '#128C7E' }}
           >
-            📱 WHATSAPP
+            {t('share.whatsapp')}
           </button>
           <button
             onClick={() => void handleShareImage()}
@@ -136,12 +138,12 @@ export function ShareSection({ viralText, shareCardRef }: ShareSectionProps) {
               color: 'white',
             }}
           >
-            {sharingImage ? '...' : '🖼 IMAGEN'}
+            {sharingImage ? '...' : t('share.image')}
           </button>
         </div>
         {shareError && (
           <p role="alert" className="mt-3 text-gold-400">
-            {shareError}
+            {t('share.failed')}
           </p>
         )}
       </div>

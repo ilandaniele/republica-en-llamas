@@ -8,6 +8,14 @@ export const USER_LIMITS = {
   'submit-run': 15,
   'create-checkout': 5,
   'update-profile': 5,
+  redeem: 5,
+  'recovery-code': 3,
+  'conquest-create': 5,
+  'conquest-join': 20,
+  'conquest-command': 60,
+  'conquest-save': 40,
+  'conquest-start': 10,
+  'conquest-submit': 10,
 } as const;
 
 export type LimitedAction = keyof typeof USER_LIMITS;
@@ -32,10 +40,15 @@ async function consume(db: D1Database, bucketKey: string, limit: number): Promis
   }
 }
 
-export async function enforceIpRateLimit(db: D1Database, request: Request, action: string): Promise<void> {
+export async function enforceIpRateLimit(
+  db: D1Database,
+  request: Request,
+  action: string,
+  limit = IP_LIMIT,
+): Promise<void> {
   const ip = request.headers.get('CF-Connecting-IP') ?? 'unknown';
   try {
-    await consume(db, `ip:${action}:${await sha256Hex(ip)}`, IP_LIMIT);
+    await consume(db, `ip:${action}:${await sha256Hex(ip)}`, limit);
   } catch (error) {
     if (request.method !== 'GET' || !isD1Error(error)) throw error;
     console.error({ event: 'rate_limit_unavailable', action, message: (error as Error).message });

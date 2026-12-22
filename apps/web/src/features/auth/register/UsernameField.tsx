@@ -1,4 +1,5 @@
 import { useId } from 'react';
+import { useTranslation } from 'react-i18next';
 import { MIN_USERNAME_LENGTH } from '../useUsernameAvailability.js';
 import { usernameFormatError } from './validateRegistration.js';
 
@@ -10,28 +11,29 @@ interface UsernameFieldProps {
 }
 
 function availabilityIndicator(checking: boolean, available: boolean | null) {
-  if (checking) return { className: 'text-smoke-500', symbol: '...', text: 'Comprobando…' };
-  if (available) return { className: 'text-emerald-400', symbol: '✓', text: 'Disponible' };
-  return { className: 'text-crimson-400', symbol: '✗', text: 'No disponible' };
+  if (checking) return { className: 'text-smoke-500', symbol: '...', textKey: 'auth.username.checking' };
+  if (available) return { className: 'text-emerald-400', symbol: '✓', textKey: 'auth.username.available' };
+  return { className: 'text-crimson-400', symbol: '✗', textKey: 'auth.username.unavailable' };
 }
 
 export function UsernameField({ value, onChange, available, checking }: UsernameFieldProps) {
+  const { t } = useTranslation();
   const inputId = useId();
   const statusId = useId();
   const indicator = availabilityIndicator(checking, available);
   const showStatus = value.length >= MIN_USERNAME_LENGTH;
   const isInvalid = showStatus && !checking && !available;
-  const hint = isInvalid ? (usernameFormatError(value) ?? 'Ese nombre de usuario ya está ocupado') : null;
+  const hint = isInvalid ? (usernameFormatError(value) ?? t('auth.error.usernameTaken')) : null;
   return (
     <div className="relative">
       <label htmlFor={inputId} className="sr-only">
-        Nombre de usuario
+        {t('auth.username')}
       </label>
       <input
         id={inputId}
         type="text"
         autoComplete="nickname"
-        placeholder="Nombre de usuario (mín. 3 caracteres)"
+        placeholder={t('auth.usernameHint')}
         value={value}
         onChange={(e) => onChange(e.target.value)}
         aria-invalid={isInvalid}
@@ -46,7 +48,7 @@ export function UsernameField({ value, onChange, available, checking }: Username
         {showStatus && (
           <>
             <span aria-hidden="true">{indicator.symbol}</span>
-            <span className="sr-only">{indicator.text}</span>
+            <span className="sr-only">{t(indicator.textKey)}</span>
           </>
         )}
       </span>

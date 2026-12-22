@@ -29,6 +29,10 @@ import { useChoiceHotkeys } from './screen/useChoiceHotkeys.js';
 import { GameHeader } from './screen/GameHeader.js';
 import { CardArea } from './screen/CardArea.js';
 import { ActiveShocks, EasterEggOverlays, MilestoneToast } from './screen/GameOverlays.js';
+import { IndicatorsSummaryBar } from './variables/IndicatorsSummaryBar.js';
+import { usePersistentToggle } from '../../hooks/usePersistentToggle.js';
+
+const INDICATORS_PANEL_ID = 'indicators-panel';
 
 function isAnyVariableBelowTen(gameState: GameState): boolean {
   return [
@@ -86,6 +90,7 @@ function PresidentialGameScreen() {
   const timeoutSelection = useGameStore((s) => s.timeoutSelection);
   const { t } = useTranslation();
   const [showDiary, setShowDiary] = useState(false);
+  const [indicatorsOpen, toggleIndicators] = usePersistentToggle('indicators.panelOpen', false);
   const tutorialComplete = useGameStore((s) => s.tutorialComplete);
   const [showMidGamePaywall, closeMidGamePaywall] = useMidGamePaywall(gameState?.turn);
   const controlsPaused = [isAnimating, showTransition, showDiary, showMidGamePaywall, !tutorialComplete].some(
@@ -101,7 +106,7 @@ function PresidentialGameScreen() {
   const cardShaking = useCardShake(currentCard);
   useSoundCue('playCardFlip', currentCard);
   const idlePresidentMood = useIdlePresidentMood();
-  const { showDolarFloat, showCrowd, showConfetti, milestoneToast } = useEasterEggs(gameState);
+  const { showDolarFloat, showCrowd, showConfetti, milestone } = useEasterEggs(gameState);
   useChoiceHotkeys({
     card: currentCard,
     enabled: !controlsPaused,
@@ -126,11 +131,11 @@ function PresidentialGameScreen() {
       <BuenosAiresBackground />
       <OfflineBanner />
       {gameState.career && <CareerJourney career={gameState.career} />}
-      <MilestoneToast message={milestoneToast} />
+      <MilestoneToast milestone={milestone} />
       <DecisionDiary isOpen={showDiary} onClose={() => setShowDiary(false)} />
 
       <p className="sr-only" role="status">
-        {`Turno ${gameState.turn}: ${t(currentCard.titleKey)}`}
+        {t('game.turnAnnouncement', { turn: gameState.turn, event: t(currentCard.titleKey) })}
       </p>
 
       <div className={`p-4 pb-12 ${hasCrisis || cardShaking ? 'animate-screen-shake' : ''}`}>
@@ -140,7 +145,11 @@ function PresidentialGameScreen() {
 
         <AnimatePresence>
           {showTransition && transitionData && (
-            <TurnTransitionScreen data={transitionData} onDismiss={dismissTransition} />
+            <TurnTransitionScreen
+              key={transitionData.toTurn}
+              data={transitionData}
+              onDismiss={dismissTransition}
+            />
           )}
         </AnimatePresence>
 
@@ -157,9 +166,16 @@ function PresidentialGameScreen() {
           <TensionMeter state={gameState} />
         </div>
 
-        {/* Main layout: mobile = card on top, indicators below; desktop = sidebar left */}
-        <div className="game-layout flex flex-col-reverse gap-4 lg:grid lg:grid-cols-[340px_minmax(0,1fr)] xl:grid-cols-[380px_minmax(0,1fr)]">
-          <aside>
+        <IndicatorsSummaryBar
+          state={gameState}
+          open={indicatorsOpen}
+          controlsId={INDICATORS_PANEL_ID}
+          onToggle={toggleIndicators}
+        />
+
+        {/* Main layout: mobile = collapsible indicators above the card; desktop = sidebar left */}
+        <div className="game-layout flex flex-col gap-4 lg:grid lg:grid-cols-[340px_minmax(0,1fr)] xl:grid-cols-[380px_minmax(0,1fr)]">
+          <aside id={INDICATORS_PANEL_ID} className={indicatorsOpen ? undefined : 'max-lg:hidden'}>
             <VariablesPanel state={gameState} />
           </aside>
           <div className="min-w-0">

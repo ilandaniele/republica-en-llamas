@@ -1,0 +1,1266 @@
+/* Conquest mode: a night war-room table in the game's pixel world. */
+.conquest-screen,
+.conquest-setup {
+  --cq-ink: #e8edf4;
+  --cq-muted: #a9b6c8;
+  --cq-line: #22364f;
+  --cq-surface: #0b1626;
+  --cq-raised: #10213a;
+  --cq-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --cq-ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  min-height: 100dvh;
+  background: radial-gradient(120% 80% at 30% 0%, #132a46 0%, var(--night-blue) 60%);
+  color: var(--cq-ink);
+  font-family: var(--font-readable);
+  padding: 12px 12px calc(24px + env(safe-area-inset-bottom));
+}
+
+.conquest-setup {
+  padding-top: 24px;
+  padding-inline: max(16px, calc((100% - 34rem) / 2));
+}
+
+.conquest-setup-title {
+  margin: 20px 0 12px;
+  font-size: clamp(1.75rem, 6vw, 2.5rem);
+  line-height: 1.1;
+  color: var(--gold);
+  text-wrap: balance;
+}
+
+.conquest-setup-intro {
+  max-width: 62ch;
+  color: var(--cq-ink);
+  line-height: 1.6;
+  margin-bottom: 24px;
+}
+
+.conquest-setup-form {
+  display: grid;
+  gap: 16px;
+}
+
+.conquest-button.conquest-setup-start {
+  justify-content: center;
+  padding-block: 14px;
+  font-size: 1.05rem;
+}
+
+.conquest-button.conquest-online-link {
+  justify-content: center;
+  margin-top: 24px;
+}
+
+.conquest-field {
+  display: grid;
+  gap: 6px;
+  font-size: 0.9rem;
+  color: var(--cq-muted);
+}
+
+.conquest-field input,
+.conquest-field select,
+.conquest-picker select,
+.conquest-move select {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 10px;
+  background: var(--cq-surface);
+  color: var(--cq-ink);
+  border: 2px solid var(--cq-line);
+  font: inherit;
+  font-size: 16px;
+  caret-color: var(--gold);
+}
+
+.conquest-field input:focus,
+.conquest-field select:focus {
+  border-color: var(--gold);
+}
+
+.conquest-field-inline {
+  grid-template-columns: auto 1fr;
+  align-items: center;
+}
+
+.conquest-toggle label {
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.conquest-toggle {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 12px;
+  border: 2px solid var(--cq-line);
+  background: var(--cq-surface);
+  cursor: pointer;
+}
+
+.conquest-toggle input {
+  width: 20px;
+  height: 20px;
+  margin-top: 2px;
+  accent-color: var(--crisis-red);
+}
+
+.conquest-toggle > div {
+  display: grid;
+  gap: 4px;
+}
+
+.conquest-start-as {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.conquest-start-as legend {
+  margin-bottom: 6px;
+  padding: 0;
+  color: var(--cq-muted);
+  font-size: 0.9rem;
+}
+
+.conquest-start-as .conquest-toggle {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  transition: border-color 150ms ease;
+}
+
+.conquest-start-as .conquest-toggle:has(input:checked) {
+  border-color: var(--gold);
+}
+
+.conquest-start-as .conquest-toggle:has(input:focus-visible) {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+
+.conquest-hud-era {
+  color: var(--cq-ink);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.conquest-muted {
+  color: var(--cq-muted);
+  font-size: 0.85rem;
+  line-height: 1.5;
+}
+
+.conquest-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  color: var(--cq-muted);
+  font-size: 0.9rem;
+  transition: color 150ms ease;
+}
+
+.conquest-abandon {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  font-size: 0.85rem;
+}
+
+.conquest-link-danger {
+  color: #ff8a73;
+}
+
+/* Buttons: instant press feedback, hover only where a real pointer exists. */
+.conquest-button,
+.conquest-choice,
+.conquest-icon-button {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  user-select: none;
+  transition:
+    transform 140ms var(--cq-ease-out),
+    background-color 150ms ease,
+    border-color 150ms ease;
+}
+
+.conquest-button {
+  display: inline-flex;
+  width: 100%;
+  min-height: 44px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 12px;
+  border: 2px solid var(--cq-line);
+  background: var(--cq-raised);
+  color: var(--cq-ink);
+  font: inherit;
+  font-size: 0.9rem;
+  text-align: left;
+}
+
+.conquest-button[data-tone='primary'] {
+  background: var(--crisis-red);
+  border-color: #ff6a4d;
+  color: #fff;
+}
+
+.conquest-button[data-tone='war'] {
+  border-color: #6b3a1a;
+  background: #21140b;
+}
+
+.conquest-confirm,
+.conquest-uprising {
+  display: grid;
+  gap: 8px;
+  margin-top: 8px;
+  font-size: 0.85rem;
+  line-height: 1.5;
+}
+
+.conquest-confirm {
+  padding: 12px;
+  border: 2px solid #ff6a4d;
+  background: #21140b;
+}
+
+.conquest-button:active:not(:disabled),
+.conquest-choice:active:not(:disabled),
+.conquest-icon-button:active {
+  transform: scale(0.97);
+}
+
+.conquest-button:disabled,
+.conquest-choice:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .conquest-button:hover:not(:disabled),
+  .conquest-choice:hover:not(:disabled) {
+    border-color: var(--gold);
+  }
+  .conquest-link:hover {
+    color: var(--gold);
+  }
+  .conquest-province path[role='button']:hover {
+    filter: brightness(1.18);
+  }
+}
+
+.conquest-button-cost {
+  color: var(--gold);
+  font-size: 0.78rem;
+  white-space: nowrap;
+}
+
+.conquest-button[data-tone='primary'] .conquest-button-cost {
+  color: #ffe9a8;
+}
+
+.conquest-action-reason {
+  margin-top: 4px;
+  font-size: 0.75rem;
+  color: #f0a58f;
+}
+
+.conquest-icon-button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 2px solid var(--cq-line);
+  background: var(--cq-surface);
+  color: var(--cq-ink);
+}
+
+/* Layout */
+.conquest-topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 16px;
+  max-width: 80rem;
+  margin: 0 auto;
+  /* Room for the sound button. */
+  padding-right: 92px;
+}
+
+.conquest-hud {
+  max-width: 80rem;
+  margin: 4px auto 12px;
+  padding: 12px;
+  border: 2px solid var(--cq-line);
+  background: rgb(11 22 38 / 0.85);
+}
+
+.conquest-hud-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 16px;
+}
+
+.conquest-hud-title {
+  font-size: 1.25rem;
+  color: var(--gold);
+}
+
+.conquest-hud-identity {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--cq-muted);
+  font-size: 0.85rem;
+}
+
+.conquest-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(5.5rem, 1fr));
+  gap: 8px;
+  margin: 10px 0 6px;
+}
+
+.conquest-stat {
+  padding: 6px 8px;
+  background: var(--cq-surface);
+  border: 1px solid var(--cq-line);
+}
+
+.conquest-stat dt {
+  font-size: 0.7rem;
+  color: var(--cq-muted);
+}
+
+.conquest-stat dd {
+  font-size: 1.1rem;
+}
+
+.conquest-stat[data-alert='true'] {
+  border-color: var(--crisis-red);
+  color: #ffb3a3;
+}
+
+.conquest-hud-line {
+  font-size: 0.85rem;
+  color: var(--cq-muted);
+}
+
+.conquest-hud-line [data-winning='true'] {
+  color: #8be0a8;
+}
+
+.conquest-hud-line [data-winning='false'] {
+  color: #f0a58f;
+}
+
+.conquest-hud-warning {
+  margin-top: 6px;
+  color: #ffb3a3;
+  font-size: 0.85rem;
+}
+
+.conquest-layout {
+  display: grid;
+  gap: 12px;
+  max-width: 80rem;
+  margin: 0 auto;
+}
+
+.conquest-side {
+  display: grid;
+  gap: 12px;
+  align-content: start;
+}
+
+@media (min-width: 1024px) {
+  .conquest-layout {
+    grid-template-columns: minmax(0, 1.15fr) minmax(20rem, 0.85fr);
+    align-items: start;
+  }
+  .conquest-map-column {
+    position: sticky;
+    top: 12px;
+  }
+}
+
+/* Map */
+.conquest-map {
+  position: relative;
+  border: 2px solid var(--cq-line);
+  background: radial-gradient(ellipse at 55% 45%, #0b1a2b 0%, #08121f 70%);
+}
+
+.conquest-map-svg {
+  display: block;
+  width: 100%;
+  height: min(72dvh, 46rem);
+  touch-action: none;
+  cursor: grab;
+}
+
+.conquest-map-svg:active {
+  cursor: grabbing;
+}
+
+.conquest-province path[role='button'] {
+  stroke: rgb(8 18 31 / 0.7);
+  stroke-width: 0.8;
+  cursor: pointer;
+  transition: fill 320ms var(--cq-ease-out);
+}
+
+.conquest-province path[role='button']:focus-visible {
+  outline: none;
+  stroke: var(--gold);
+  stroke-width: 3;
+}
+
+.conquest-province[data-home='true'] path[role='button'] {
+  stroke: #e8edf4;
+  stroke-width: 1.5;
+}
+
+.conquest-province[data-selected='true'] path[role='button'],
+.conquest-capital[data-selected='true'] circle {
+  stroke: var(--gold);
+  stroke-width: 3;
+}
+
+.conquest-capital circle {
+  stroke: #08121f;
+  stroke-width: 1.5;
+  cursor: pointer;
+}
+
+.conquest-capital-leader {
+  stroke: var(--cq-muted);
+  stroke-width: 1;
+  stroke-dasharray: 2 2;
+}
+
+/* Map terrain: sea floor, neighbours, hillshade, rivers and place names (map/MapTerrain.tsx). */
+.conquest-terrain {
+  image-rendering: auto;
+  animation: conquest-terrain-in 420ms var(--cq-ease-out);
+}
+
+@keyframes conquest-terrain-in {
+  from {
+    opacity: 0;
+  }
+}
+
+.conquest-neighbours {
+  fill: #232c2b;
+  stroke: #3d4a49;
+  stroke-width: 0.8;
+  stroke-linejoin: round;
+}
+
+.conquest-river {
+  fill: none;
+  stroke: #5fa3cc;
+  stroke-width: 0.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-opacity: 0.85;
+}
+
+.conquest-river[data-major='true'] {
+  stroke-width: 1.6;
+}
+
+.conquest-geo-label {
+  font-family: var(--font-readable);
+  letter-spacing: 0.18em;
+  text-anchor: middle;
+  dominant-baseline: middle;
+  fill: #93a59f;
+  fill-opacity: 0.75;
+  user-select: none;
+}
+
+.conquest-geo-label[data-kind='sea'] {
+  fill: #6f9cc0;
+  letter-spacing: 0.32em;
+}
+
+.conquest-geo-label[data-kind='islands'] {
+  fill: #c9d4e0;
+  letter-spacing: 0.08em;
+}
+
+.conquest-highlight {
+  fill: none;
+  stroke: #e8edf4;
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+
+.conquest-highlight[data-selected='true'] {
+  stroke: var(--gold);
+  stroke-width: 3;
+}
+
+.conquest-war-overlay text {
+  font-family: var(--font-readable);
+}
+
+.conquest-map-controls {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  display: grid;
+  gap: 6px;
+}
+
+.conquest-map-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  padding: 8px;
+  border-top: 2px solid var(--cq-line);
+}
+
+.conquest-picker {
+  flex: 1 1 12rem;
+}
+
+.conquest-map-hint {
+  flex: 1 1 14rem;
+  font-size: 0.75rem;
+  color: var(--cq-muted);
+}
+
+.conquest-legend {
+  margin-top: 8px;
+}
+
+.conquest-legend ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  font-size: 0.8rem;
+}
+
+.conquest-legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.conquest-swatch {
+  display: inline-block;
+  flex: none;
+  width: 12px;
+  height: 12px;
+  border: 1px solid rgb(0 0 0 / 0.5);
+}
+
+/* Province panel: side column on desktop, bottom sheet on phones. */
+.conquest-panel,
+.conquest-actionbar,
+.conquest-log {
+  padding: 12px;
+  border: 2px solid var(--cq-line);
+  background: rgb(11 22 38 / 0.92);
+}
+
+.conquest-panel {
+  display: grid;
+  gap: 12px;
+}
+
+@media (max-width: 1023px) {
+  aside.conquest-panel {
+    position: fixed;
+    inset: auto 0 0 0;
+    z-index: 30;
+    max-height: 48dvh;
+    background: var(--cq-surface);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding-bottom: calc(16px + env(safe-area-inset-bottom));
+    border-width: 2px 0 0;
+    box-shadow: 0 -12px 32px rgb(0 0 0 / 0.5);
+    transform: translateY(0);
+    transition: transform 280ms var(--cq-ease-drawer);
+  }
+  @starting-style {
+    aside.conquest-panel {
+      transform: translateY(100%);
+    }
+  }
+}
+
+.conquest-panel-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.conquest-panel-title {
+  font-size: 1.35rem;
+  color: var(--gold);
+  line-height: 1.2;
+}
+
+.conquest-panel-sub {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 4px;
+  font-size: 0.85rem;
+  color: var(--cq-muted);
+}
+
+.conquest-tag {
+  padding: 1px 6px;
+  border: 1px solid var(--gold);
+  color: var(--gold);
+  font-size: 0.7rem;
+}
+
+.conquest-panel-heading {
+  margin-bottom: 8px;
+  font-size: 0.8rem;
+  color: var(--cq-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.conquest-support {
+  display: grid;
+  gap: 6px;
+}
+
+.conquest-support li {
+  display: grid;
+  grid-template-columns: 7.5rem 1fr 3.4rem;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.8rem;
+}
+
+.conquest-support-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.conquest-support-track {
+  height: 10px;
+  background: var(--cq-surface);
+  border: 1px solid var(--cq-line);
+}
+
+.conquest-support-fill {
+  display: block;
+  height: 100%;
+  transform-origin: left;
+  width: 100%;
+  transform-origin: left;
+  transition: transform 320ms var(--cq-ease-out);
+}
+
+.conquest-support-value {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.conquest-meter-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.8rem;
+  color: var(--cq-muted);
+}
+
+.conquest-meter-track {
+  height: 10px;
+  margin-top: 4px;
+  background: var(--cq-surface);
+  border: 1px solid var(--cq-line);
+}
+
+.conquest-meter-fill {
+  display: block;
+  height: 100%;
+  background: var(--gold-dark);
+  width: 100%;
+  transform-origin: left;
+  transition: transform 320ms var(--cq-ease-out);
+}
+
+.conquest-meter[data-danger='true'] .conquest-meter-fill {
+  background: var(--crisis-red);
+}
+
+.conquest-meter[data-danger='true'] .conquest-meter-row {
+  color: #ffb3a3;
+}
+
+.conquest-facts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.conquest-facts dt {
+  font-size: 0.7rem;
+  color: var(--cq-muted);
+}
+
+.conquest-facts dd[data-force='rebels'],
+.conquest-facts dd[data-force='foreign'] {
+  color: #ffb3a3;
+}
+
+.conquest-panel-actions,
+.conquest-actionbar-grid {
+  display: grid;
+  gap: 8px;
+}
+
+@media (min-width: 520px) {
+  .conquest-actionbar-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+  .conquest-alliance {
+    grid-column: 1 / -1;
+  }
+}
+
+.conquest-alliance {
+  display: grid;
+  gap: 8px;
+}
+
+.conquest-end-turn {
+  justify-content: center;
+  margin-top: 12px;
+  padding-block: 12px;
+  font-size: 1rem;
+}
+
+.conquest-move {
+  display: grid;
+  gap: 8px;
+  padding: 10px;
+  border: 1px dashed #6b3a1a;
+}
+
+.conquest-move legend {
+  padding: 0 4px;
+  font-size: 0.8rem;
+  color: var(--cq-muted);
+}
+
+.conquest-move label {
+  display: grid;
+  gap: 4px;
+  font-size: 0.8rem;
+}
+
+.conquest-move input[type='range'] {
+  accent-color: var(--gold);
+  min-height: 32px;
+}
+
+.conquest-log ol {
+  display: grid;
+  gap: 6px;
+  font-size: 0.82rem;
+  line-height: 1.45;
+}
+
+.conquest-log li[data-kind='uprising'],
+.conquest-log li[data-kind='war_outbreak'],
+.conquest-log li[data-kind='assassinated'] {
+  color: #ffb3a3;
+}
+
+.conquest-log li[data-kind='restored'] {
+  color: #8be0a8;
+}
+
+/* Dialogs: event cards, party choice and the end screen. */
+.conquest-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: end center;
+  padding: 12px;
+  background: rgb(4 12 23 / 0.72);
+  overscroll-behavior: contain;
+}
+
+@media (min-width: 640px) {
+  .conquest-backdrop {
+    place-items: center;
+  }
+}
+
+.conquest-dialog {
+  display: grid;
+  gap: 12px;
+  width: min(34rem, 100%);
+  max-height: calc(100dvh - 24px);
+  overflow-y: auto;
+  padding: 18px;
+  border: 2px solid var(--gold-dark);
+  background: var(--cq-raised);
+  color: var(--cq-ink);
+  box-shadow: 0 18px 48px rgb(0 0 0 / 0.55);
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  transition:
+    opacity 220ms var(--cq-ease-out),
+    transform 220ms var(--cq-ease-out);
+}
+
+@starting-style {
+  .conquest-dialog {
+    opacity: 0;
+    transform: translateY(8px) scale(0.97);
+  }
+}
+
+.conquest-dialog-title {
+  font-size: 1.3rem;
+  line-height: 1.25;
+  color: var(--gold);
+  text-wrap: balance;
+}
+
+.conquest-dialog-title[data-status='dead'],
+.conquest-dialog-title[data-status='eliminated'] {
+  color: #ff8a73;
+}
+
+.conquest-event-body {
+  line-height: 1.6;
+}
+
+.conquest-event-outcome {
+  padding: 8px 10px;
+  border: 1px solid var(--crisis-red);
+  color: #ffb3a3;
+  font-size: 0.85rem;
+}
+
+.conquest-event-choices {
+  display: grid;
+  gap: 8px;
+}
+
+.conquest-choice {
+  display: grid;
+  gap: 4px;
+  width: 100%;
+  min-height: 56px;
+  padding: 10px 12px;
+  border: 2px solid var(--cq-line);
+  background: var(--cq-surface);
+  color: var(--cq-ink);
+  font: inherit;
+  text-align: left;
+}
+
+.conquest-choice-effects {
+  font-size: 0.78rem;
+  color: var(--gold);
+}
+
+.conquest-dialog-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.conquest-dialog-actions .conquest-button {
+  justify-content: center;
+}
+
+.conquest-party-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  gap: 8px;
+}
+
+.conquest-party-grid .conquest-button {
+  justify-content: flex-start;
+}
+
+.conquest-colors {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.conquest-colors legend {
+  margin-bottom: 6px;
+  font-size: 0.85rem;
+  color: var(--cq-muted);
+}
+
+.conquest-color {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 2px solid var(--cq-line);
+  cursor: pointer;
+}
+
+.conquest-color:has(input:checked) {
+  border-color: #fff;
+  box-shadow: 0 0 0 2px var(--gold);
+}
+
+.conquest-color input {
+  opacity: 0;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+}
+
+.conquest-color:has(input:focus-visible) {
+  outline: 3px solid var(--gold);
+  outline-offset: 2px;
+}
+
+.conquest-end-score {
+  font-size: 1.6rem;
+}
+
+.conquest-cloud-status {
+  color: var(--cq-muted);
+  font-size: 0.8rem;
+}
+
+.conquest-cloud-status[data-status='failed'] {
+  color: #f0a58f;
+}
+
+/* The choice covers setup and game alike, so it brings the screen's tokens but not its page layout. */
+.conquest-conflict {
+  z-index: 60;
+  min-height: 0;
+  background: rgb(4 12 23 / 0.8);
+}
+
+.conquest-rank {
+  display: grid;
+  gap: 6px;
+}
+
+.conquest-rank-submit {
+  justify-content: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .conquest-dialog,
+  aside.conquest-panel {
+    transition: opacity 150ms ease;
+    transform: none;
+  }
+  .conquest-terrain {
+    animation: none;
+  }
+}
+
+/* 2D / 3D map switch and the lazily loaded 3D table. */
+.conquest-map-view {
+  position: relative;
+}
+
+.conquest-view-toggle {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 2;
+  display: flex;
+  border: 2px solid var(--cq-line);
+  background: var(--cq-surface);
+}
+
+.conquest-view-toggle button {
+  min-width: 48px;
+  height: 40px;
+  padding: 0 12px;
+  border: 0;
+  background: transparent;
+  color: var(--cq-muted);
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  user-select: none;
+  transition:
+    transform 140ms var(--cq-ease-out),
+    color 150ms ease,
+    background-color 150ms ease;
+}
+
+.conquest-view-toggle button + button {
+  border-left: 2px solid var(--cq-line);
+}
+
+.conquest-view-toggle button[aria-pressed='true'] {
+  background: var(--cq-raised);
+  color: var(--gold);
+  box-shadow: inset 0 -2px 0 var(--gold);
+}
+
+.conquest-view-toggle button:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.conquest-view-toggle button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.conquest-view-toggle button:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: -2px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .conquest-view-toggle button:hover:not(:disabled, [aria-pressed='true']) {
+    color: var(--cq-ink);
+  }
+}
+
+.conquest-map-3d {
+  height: min(72dvh, 46rem);
+  touch-action: none;
+  cursor: grab;
+  opacity: 0;
+  transition: opacity 240ms var(--cq-ease-out);
+}
+
+.conquest-map-3d:active {
+  cursor: grabbing;
+}
+
+.conquest-map-3d[data-ready='true'] {
+  opacity: 1;
+}
+
+.conquest-map-loading {
+  display: grid;
+  place-items: center;
+  min-height: min(72dvh, 46rem);
+}
+
+.conquest-map-notice {
+  padding: 8px;
+  font-size: 0.8rem;
+  color: var(--cq-muted);
+}
+
+.conquest-3d-badge {
+  display: inline-block;
+  min-width: 22px;
+  padding: 1px 5px;
+  border: 1px solid;
+  font: 700 0.7rem/1.3 var(--font-readable);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  box-shadow: 0 2px 6px rgb(0 0 0 / 0.45);
+  user-select: none;
+}
+
+/* National government while president: classic indicators and the presidential card. */
+.conquest-presidency {
+  max-width: 80rem;
+  margin: -4px auto 12px;
+  padding: 10px 12px;
+  border: 2px solid var(--gold-dark);
+  background: rgb(26 20 8 / 0.85);
+}
+
+.conquest-presidency-title {
+  font-size: 0.8rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+
+.conquest-presidency-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(4.75rem, 1fr));
+  gap: 6px;
+  margin: 8px 0 6px;
+}
+
+.conquest-presidency-stat {
+  padding: 4px 6px;
+  border: 1px solid var(--cq-line);
+  background: var(--cq-surface);
+}
+
+.conquest-presidency-stat dt {
+  font-size: 0.68rem;
+  color: var(--cq-muted);
+}
+
+.conquest-presidency-stat dd {
+  font-size: 1rem;
+}
+
+.conquest-presidency-stat[data-alert='true'] {
+  border-color: var(--crisis-red);
+  color: #ffb3a3;
+}
+
+.conquest-presidency-feedback {
+  font-size: 0.8rem;
+  color: var(--cq-muted);
+}
+
+.conquest-presidency-feedback [data-tone='good'] {
+  color: #8be0a8;
+}
+
+.conquest-presidency-feedback [data-tone='bad'] {
+  color: #f0a58f;
+}
+
+.conquest-backdrop-scroll {
+  overflow-y: auto;
+  align-items: start;
+}
+
+.conquest-presidential {
+  display: grid;
+  gap: 8px;
+  width: min(46rem, 100%);
+  margin: auto;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+.conquest-presidential-label {
+  justify-self: start;
+  padding: 2px 8px;
+  background: var(--gold);
+  color: #111;
+  font-size: 0.75rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.conquest-presidential-law {
+  display: grid;
+  gap: 12px;
+  padding: 18px;
+  border: 2px solid var(--gold-dark);
+  background: var(--cq-raised);
+  color: var(--cq-ink);
+}
+
+.conquest-3d-place {
+  display: block;
+  font: 0.72rem/1 var(--font-readable);
+  letter-spacing: 0.18em;
+  white-space: nowrap;
+  color: #cdd8cf;
+  opacity: 0;
+  text-shadow:
+    0 0 3px rgb(4 10 18 / 0.9),
+    0 1px 3px rgb(4 10 18 / 0.9);
+  pointer-events: none;
+  user-select: none;
+  transition: opacity 200ms var(--cq-ease-out);
+}
+
+.conquest-3d-place[data-shown='true'] {
+  opacity: 0.9;
+}
+
+.conquest-3d-place[data-kind='sea'] {
+  color: #7fa9c9;
+  letter-spacing: 0.3em;
+}
+
+.conquest-3d-place[data-kind='city'],
+.conquest-3d-place[data-kind='capital'] {
+  color: #d5dcd6;
+  font-size: 0.6rem;
+  letter-spacing: 0.08em;
+}
+
+.conquest-3d-place[data-kind='capital'] {
+  color: #f3ead0;
+  font-size: 0.65rem;
+}
+
+.conquest-3d-place[data-kind='islands'] {
+  color: #d5dee8;
+  font-size: 0.65rem;
+  letter-spacing: 0.06em;
+}
+
+.conquest-path {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.conquest-path-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.85rem;
+}
+
+.conquest-path-heat {
+  padding: 1px 6px;
+  border: 1px solid var(--cq-muted);
+  font-size: 0.7rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.conquest-path-heat[data-danger='true'] {
+  border-color: #f0a58f;
+  color: #f0a58f;
+}
+
+.conquest-path-actions,
+.conquest-path-picker {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+@media (min-width: 520px) {
+  .conquest-path-actions,
+  .conquest-path-picker {
+    grid-template-columns: 1fr 1fr;
+  }
+  .conquest-path-picker legend {
+    grid-column: 1 / -1;
+  }
+}

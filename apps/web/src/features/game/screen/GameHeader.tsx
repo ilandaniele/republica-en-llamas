@@ -6,13 +6,7 @@ import { PixelPortrait } from '../../../components/illustrations/PixelPortrait.j
 import type { PortraitId, PortraitMood } from '../../../components/illustrations/PixelPortrait.js';
 import { UserMenu } from '../../../components/UserMenu.js';
 import { StatStrip } from './StatStrip.js';
-
-const DIFFICULTY_LABELS: Record<string, string> = {
-  easy: 'Fácil',
-  normal: 'Normal',
-  hard: 'Difícil',
-  crisis: 'Crisis',
-};
+import { formatNumber } from '../../../lib/locale.js';
 
 interface GameHeaderProps {
   gameState: GameState;
@@ -24,10 +18,11 @@ interface GameHeaderProps {
 }
 
 function CrisisTimer({ timeLeft, label }: { timeLeft: number; label: string }) {
+  const { t } = useTranslation();
   return (
     <div
       role="timer"
-      aria-label={`${label}: ${timeLeft} segundos restantes`}
+      aria-label={t('game.secondsLeft', { timer: label, seconds: timeLeft })}
       className={`pixel-border flex flex-col items-center px-3 py-1 font-mono ${
         timeLeft <= 10
           ? 'animate-[shake_0.3s_ease-in-out_infinite] bg-crimson-900/70 text-crimson-300'
@@ -71,7 +66,7 @@ export function GameHeader({
               República en Llamas
             </h1>
             <span className="bg-navy-800 px-2 py-0.5 font-mono text-sm text-smoke-400">
-              {DIFFICULTY_LABELS[gameState.difficulty] ?? gameState.difficulty}
+              {t(`difficulty.${gameState.difficulty}.label`)}
             </span>
           </div>
         </div>
@@ -81,15 +76,15 @@ export function GameHeader({
           <button
             onClick={onOpenDiary}
             className="flex items-center gap-1 rounded border border-navy-600 bg-navy-800 px-3 py-2 font-mono text-sm text-smoke-400 hover:bg-navy-700"
-            title="Diario de Gestión"
+            title={t('diary.title')}
           >
-            Diario
+            {t('diary.open')}
           </button>
           {crisisTimeLeft !== null && (
             <CrisisTimer timeLeft={crisisTimeLeft} label={isCrisisExpress ? 'Crisis Express' : 'Crisis'} />
           )}
           <div className="text-right">
-            <p className="font-mono text-sm text-smoke-500">Turno</p>
+            <p className="font-mono text-sm text-smoke-500">{t('game.turn')}</p>
             <p className="font-mono font-bold text-gold-400">
               {gameState.turn}/{isCrisisExpress ? 15 : 50}
             </p>
@@ -101,14 +96,15 @@ export function GameHeader({
             </div>
           )}
           <div className="text-right">
-            <p className="font-mono text-sm text-smoke-500">Puntaje</p>
-            <p className="font-mono font-bold text-gold-400">{gameState.score.toLocaleString()}</p>
+            <p className="font-mono text-sm text-smoke-500">{t('game.score')}</p>
+            <p className="font-mono font-bold text-gold-400">{formatNumber(gameState.score)}</p>
           </div>
           <button
             onClick={() => navigate('/')}
             className="min-h-[44px] min-w-[44px] font-mono text-xs text-smoke-400 hover:text-smoke-200"
           >
-            <span aria-hidden="true">← </span>Salir
+            <span aria-hidden="true">← </span>
+            {t('game.exit')}
           </button>
         </div>
       </div>

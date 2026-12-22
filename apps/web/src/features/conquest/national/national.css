@@ -1,0 +1,94 @@
+/* National layer: the economy strip, government measures, capital moves and protest handling. */
+.conquest-economy {
+  max-width: 80rem;
+  margin: -4px auto 12px;
+  padding: 10px 12px;
+  border: 2px solid var(--cq-line);
+  background: rgb(11 22 38 / 0.85);
+}
+
+.conquest-economy-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+}
+
+.conquest-economy-top .conquest-panel-heading {
+  margin: 0;
+}
+
+.conquest-economy-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(6.5rem, 1fr));
+  gap: 6px;
+  margin: 8px 0 0;
+}
+
+@media (max-width: 639px) {
+  .conquest-economy-stats {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.conquest-economy .conquest-hud-line {
+  margin-top: 6px;
+}
+
+.conquest-action-effects {
+  display: block;
+  margin-top: 2px;
+  color: var(--cq-muted);
+  font-size: 0.75rem;
+  line-height: 1.4;
+}
+
+.conquest-measures {
+  margin-top: 10px;
+}
+
+.conquest-measures summary {
+  cursor: pointer;
+  list-style: none;
+}
+
+.conquest-measures summary::-webkit-details-marker {
+  display: none;
+}
+
+.conquest-measures summary::after {
+  content: '';
+  width: 8px;
+  height: 8px;
+  margin-right: 4px;
+  border: solid var(--gold);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+
+.conquest-measures[open] summary::after {
+  transform: rotate(-135deg);
+}
+
+.conquest-measures .conquest-action:last-child {
+  grid-column: 1 / -1;
+}
+
+.conquest-measures > .conquest-muted {
+  margin: 8px 0;
+}
+
+.conquest-protest {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+  padding: 10px;
+  border: 1px solid #6b3a1a;
+}
+
+.conquest-protest legend {
+  padding: 0 4px;
+  color: #ffb3a3;
+  font-size: 0.8rem;
+}

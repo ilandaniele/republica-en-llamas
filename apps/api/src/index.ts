@@ -12,9 +12,26 @@ import {
   withSecurityHeaders,
 } from './http.js';
 import { enforceIpRateLimit } from './rateLimit.js';
+import { ROOM_LIMITS } from './conquest/limits.js';
 import { listAchievements } from './routes/achievements.js';
+import { conquestRooms, isConquestRoomPath } from './routes/conquestRooms.js';
+import {
+  CONQUEST_RUN_MAX_BYTES,
+  conquestLeaderboard,
+  startConquest,
+  submitConquest,
+} from './routes/conquestRuns.js';
+import {
+  CONQUEST_SAVE_BODY_BYTES,
+  deleteConquestSave,
+  getConquestSave,
+  putConquestSave,
+} from './routes/conquestSaves.js';
 import { leaderboard } from './routes/leaderboard.js';
 import { createCheckout, stripeWebhook } from './routes/payments.js';
+import { redeemCode } from './routes/redeem.js';
+import { createRecoveryCode, getRecoveryCode, recoverPassword } from './routes/recovery.js';
+import { claimCode, claimForm, impultiendaWebhook, WEBHOOK_MAX_BYTES } from './routes/store.js';
 import { getEntitlements, getProfile, updateProfile, usernameAvailable } from './routes/profile.js';
 import { listRuns, startRun, submitRun } from './routes/runs.js';
 
@@ -22,6 +39,9 @@ interface Route {
   handler: (ctx: RouteContext) => Promise<Response>;
   maxBytes?: number;
   ipLimited?: boolean;
+  ipBucket?: string;
+  /** Requests per minute per IP; the default suits ordinary reads. */
+  ipLimit?: number;
 }
 
 const DEFAULT_MAX_BYTES = 4096;
@@ -30,7 +50,19 @@ const ROUTES: Record<string, Route> = {
   'POST /api/start-run': { handler: startRun, ipLimited: true },
   'POST /api/submit-run': { handler: submitRun, maxBytes: 262_144, ipLimited: true },
   'POST /api/create-checkout': { handler: createCheckout, ipLimited: true },
+  'POST /api/redeem': { handler: redeemCode, ipLimited: true },
+  'GET /api/recovery-code': { handler: getRecoveryCode, ipLimited: true },
+  'POST /api/recovery-code': { handler: createRecoveryCode, ipLimited: true },
+  'POST /api/recover-password': {
+    handler: recoverPassword,
+    ipLimited: true,
+    ipBucket: 'recover-password',
+    ipLimit: 5,
+  },
   'POST /api/stripe-webhook': { handler: stripeWebhook, maxBytes: 262_144 },
+  'POST /api/webhooks/impultienda': { handler: impultiendaWebhook, maxBytes: WEBHOOK_MAX_BYTES },
+  'GET /api/store/claim': { handler: claimForm, ipLimited: true },
+  'POST /api/store/claim': { handler: claimCode },
   'GET /api/leaderboard': { handler: leaderboard, ipLimited: true },
   'GET /api/username-available': { handler: usernameAvailable, ipLimited: true },
   'GET /api/profile': { handler: getProfile, ipLimited: true },
@@ -38,8 +70,33 @@ const ROUTES: Record<string, Route> = {
   'GET /api/runs': { handler: listRuns, ipLimited: true },
   'GET /api/achievements': { handler: listAchievements, ipLimited: true },
   'GET /api/entitlements': { handler: getEntitlements, ipLimited: true },
+  'GET /api/conquest/save': { handler: getConquestSave, ipLimited: true },
+  'PUT /api/conquest/save': {
+    handler: putConquestSave,
+    maxBytes: CONQUEST_SAVE_BODY_BYTES,
+    ipLimited: true,
+  },
+  'DELETE /api/conquest/save': { handler: deleteConquestSave, ipLimited: true },
+  'POST /api/conquest/start': { handler: startConquest, ipLimited: true },
+  'POST /api/conquest/submit': {
+    handler: submitConquest,
+    maxBytes: CONQUEST_RUN_MAX_BYTES,
+    ipLimited: true,
+  },
+  'GET /api/conquest/leaderboard': { handler: conquestLeaderboard, ipLimited: true },
   'GET /api/health': { handler: health },
 };
+
+const CONQUEST_ROOM_ROUTE: Route = {
+  handler: conquestRooms,
+  maxBytes: ROOM_LIMITS.bodyBytes,
+  ipLimited: true,
+  ipBucket: 'conquest-rooms',
+};
+
+function findRoute(method: string, pathname: string): Route | undefined {
+  return ROUTES[`${method} ${pathname}`] ?? (isConquestRoomPath(pathname) ? CONQUEST_ROOM_ROUTE : undefined);
+}
 
 const MAX_AUTH_PATH_LENGTH = 64;
 const SESSION_PATH = '/api/auth/get-session';
@@ -66,13 +123,14 @@ async function handleApi(request: Request, env: Env, url: URL): Promise<Response
   try {
     if (url.pathname.startsWith('/api/auth/')) return await handleAuth(request, env, url);
 
-    const route = ROUTES[`${request.method} ${url.pathname}`];
+    const route = findRoute(request.method, url.pathname);
     if (!route) return json({ error: 'Not found' }, 404);
     if (request.method !== 'GET') {
       assertAllowedWriteOrigin(request, env);
       checkContentLength(request, route.maxBytes ?? DEFAULT_MAX_BYTES);
     }
-    if (route.ipLimited) await enforceIpRateLimit(env.DB, request, url.pathname);
+    if (route.ipLimited)
+      await enforceIpRateLimit(env.DB, request, route.ipBucket ?? url.pathname, route.ipLimit);
     return await route.handler({
       env,
       request,
@@ -91,6 +149,8 @@ async function serveHashedAsset(request: Request, env: Env): Promise<Response> {
   const isSpaShell = response.headers.get('Content-Type')?.startsWith('text/html') ?? false;
   return isSpaShell ? withSecurityHeaders(new Response('Not found', { status: 404 })) : response;
 }
+
+export { ConquestRoom } from './conquest/ConquestRoom.js';
 
 export default {
   async fetch(request: Request, env: Env, ctx?: ExecutionContext): Promise<Response> {

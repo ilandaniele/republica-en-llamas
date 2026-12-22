@@ -1,4 +1,5 @@
 import React, { useRef, useState, useCallback, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { SoundContext } from '../hooks/useSounds.js';
 import { browserStorage } from '../lib/browserStorage.js';
 import { vibrate } from '../lib/haptics.js';
@@ -38,6 +39,7 @@ function tone(ctx: AudioContext, type: OscillatorType, freq: number, dur: number
 }
 
 export function SoundProvider({ children }: { children: React.ReactNode }) {
+  const { t } = useTranslation();
   const [soundEnabled, setSoundEnabled] = useState(() => browserStorage.getItem('soundEnabled') !== 'false');
   const haptics = usePreferencesStore((s) => s.haptics);
   const ctxRef = useRef<AudioContext | null>(null);
@@ -129,10 +131,10 @@ export function SoundProvider({ children }: { children: React.ReactNode }) {
       <button
         type="button"
         onClick={toggleSound}
-        aria-label="Sonido"
+        aria-label={t('sound.label')}
         aria-pressed={soundEnabled}
-        className="fixed right-14 top-2 z-50 flex h-11 w-11 items-center justify-center rounded-full border border-navy-600 bg-navy-800/80 text-sm transition-colors hover:bg-navy-700"
-        title={soundEnabled ? 'Silenciar' : 'Activar sonido'}
+        className="absolute right-14 top-2 z-50 flex h-11 w-11 items-center justify-center rounded-full border border-navy-600 bg-navy-800/80 text-sm transition-colors hover:bg-navy-700"
+        title={t(soundEnabled ? 'sound.mute' : 'sound.unmute')}
       >
         <span aria-hidden="true">{soundEnabled ? '🔊' : '🔇'}</span>
       </button>

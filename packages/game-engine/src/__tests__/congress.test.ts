@@ -1,63 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { calculateVote, applyNegotiation } from '../congress.js';
+import { applyNegotiation } from '../congress.js';
 import { initGame } from '../gameLoop.js';
-
-describe('calculateVote', () => {
-  it('passes when government + independent votes exceed majority', () => {
-    const state = {
-      ...initGame('easy', 42),
-      congress: {
-        ...initGame('easy', 42).congress,
-        governmentSeats: 300,
-        independentSeats: 50,
-        independentSupportBonus: 60,
-        coalitionTurnsRemaining: 0,
-        lawsPassedThisRun: 0,
-        pendingVote: null,
-        oppositionSeats: 188,
-      },
-    };
-    const result = calculateVote(state, null);
-    // 300 gov + floor(50 * 0.6) = 300 + 30 = 330 >= 270
-    expect(result.passed).toBe(true);
-    expect(result.totalVotes).toBeGreaterThanOrEqual(result.requiredVotes);
-  });
-
-  it('fails when government seats are insufficient', () => {
-    const state = {
-      ...initGame('crisis', 42),
-      congress: {
-        governmentSeats: 100,
-        oppositionSeats: 350,
-        independentSeats: 88,
-        independentSupportBonus: 0,
-        coalitionTurnsRemaining: 0,
-        lawsPassedThisRun: 0,
-        pendingVote: null,
-      },
-    };
-    const result = calculateVote(state, null);
-    expect(result.passed).toBe(false);
-  });
-
-  it('coalition bonus adds seats temporarily', () => {
-    const state = {
-      ...initGame('normal', 42),
-      congress: {
-        governmentSeats: 250,
-        oppositionSeats: 200,
-        independentSeats: 88,
-        independentSupportBonus: 0,
-        coalitionTurnsRemaining: 2,
-        lawsPassedThisRun: 0,
-        pendingVote: null,
-      },
-    };
-    const result = calculateVote(state, null);
-    // 250 + 15 (coalition) = 265 vs required 270 — still fails without independent support
-    expect(result.governmentVotes).toBeGreaterThanOrEqual(250);
-  });
-});
 
 describe('applyNegotiation', () => {
   it('POLITICAL_DEAL reduces popularity and adds independent support', () => {

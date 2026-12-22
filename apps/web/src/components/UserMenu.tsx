@@ -1,10 +1,13 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { useNavigate } from 'react-router';
+import { useTranslation } from 'react-i18next';
 import { useAuth } from '../hooks/useAuth.js';
 import { useGameStore } from '../stores/gameStore.js';
 import { prefetchOnIntent } from '../app/routes.js';
+import { formatNumber } from '../lib/locale.js';
 
 export function UserMenu() {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const { user, signOut } = useAuth();
   const setUserId = useGameStore((s) => s.setUserId);
@@ -40,14 +43,14 @@ export function UserMenu() {
           {...prefetchOnIntent('login')}
           className="rounded border border-navy-500 bg-navy-700 px-3 py-1.5 font-mono text-sm text-smoke-300 transition-colors hover:bg-navy-600"
         >
-          Iniciar sesión
+          {t('auth.login')}
         </button>
         <button
           onClick={() => navigate('/register')}
           {...prefetchOnIntent('register')}
           className="rounded bg-gold-600 px-3 py-1.5 font-mono text-sm font-bold text-navy-900 transition-colors hover:bg-gold-500"
         >
-          Crear cuenta
+          {t('auth.createAccount')}
         </button>
       </div>
     );
@@ -63,7 +66,7 @@ export function UserMenu() {
         aria-expanded={open}
         className="flex items-center gap-2 rounded-lg border border-navy-600 bg-navy-800 px-3 py-1.5 font-mono text-xs text-smoke-300 transition-colors hover:bg-navy-700"
       >
-        {personalBest && <span className="text-gold-400">🏆 {personalBest.score.toLocaleString()}</span>}
+        {personalBest && <span className="text-gold-400">🏆 {formatNumber(personalBest.score)}</span>}
         <span>👤 {displayName}</span>
         <span className="text-smoke-400" aria-hidden="true">
           {open ? '▴' : '▾'}
@@ -80,7 +83,7 @@ export function UserMenu() {
             {...prefetchOnIntent('profile')}
             className="w-full px-4 py-2 text-left font-mono text-xs text-smoke-300 transition-colors hover:bg-navy-700"
           >
-            👤 Mi Perfil
+            👤 {t('menu.profile')}
           </button>
           <button
             onClick={() => {
@@ -90,7 +93,7 @@ export function UserMenu() {
             {...prefetchOnIntent('history')}
             className="w-full px-4 py-2 text-left font-mono text-xs text-smoke-300 transition-colors hover:bg-navy-700"
           >
-            📋 Mis Partidas
+            📋 {t('menu.runs')}
           </button>
           <div className="my-1 border-t border-navy-600" />
           <button
@@ -100,7 +103,7 @@ export function UserMenu() {
             }}
             className="w-full px-4 py-2 text-left font-mono text-xs text-crimson-400 transition-colors hover:bg-navy-700"
           >
-            Cerrar sesión
+            {t('auth.logout')}
           </button>
         </div>
       )}

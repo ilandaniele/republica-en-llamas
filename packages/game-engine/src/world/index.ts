@@ -7,7 +7,7 @@ import {
   INITIAL_RELATIONS,
   POPULATION,
   PROVINCE_IDS,
-  PROVINCE_UNREST_ALERT,
+  PROVINCE_UNREST_CARDS,
   PROVINCES,
 } from './constants.js';
 import { tickCrime } from './crime.js';
@@ -27,6 +27,7 @@ const SCENARIO_RELATIONS: Partial<Record<ScenarioId, Partial<Record<CountryId, n
   libertad_avanza_2023: { usa: 35, uk: 10, china: -15, venezuela: -40, cuba: -30 },
   malvinas_1982: { uk: -80, usa: -25, eu: -20, russia: 10 },
   conflicto_iran_2024: { iran: -30, usa: 10 },
+  cepo_2011: { venezuela: 35, china: 20, usa: -20 },
 };
 
 export function createWorld(scenarioId?: ScenarioId): WorldState {
@@ -104,7 +105,7 @@ const FLAG_CONDITIONS: Record<string, (w: WorldState) => boolean> = {
 };
 
 const KEYED_CONDITIONS: Record<string, (w: WorldState, id: string) => boolean> = {
-  unrest: (w, id) => w.provinces[id as ProvinceId] > PROVINCE_UNREST_ALERT,
+  unrest: (w, id) => w.provinces[id as ProvinceId] > PROVINCE_UNREST_CARDS,
   deal: (w, id) => w.tradeDeals.includes(id as CountryId),
   noDeal: (w, id) => !w.tradeDeals.includes(id as CountryId),
   ally: (w, id) => w.relations[id as CountryId] >= ALLY_RELATION,

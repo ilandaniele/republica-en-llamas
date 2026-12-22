@@ -1,21 +1,67 @@
 import { PRESIDENT_STORY_ES } from '../events/presidentStories.js';
 import { PRESIDENT_EXPANSION_ES } from '../events/presidentExpansion.js';
 import { DEBATE_ES } from './debate.js';
+import { CONGRESS_ES } from './congress.js';
 import { ELECTION_ES } from './election.js';
 import { CAREER_ES } from './career.js';
+import { SECURITY_ES } from './security.js';
 import { RUN_SAVE_ES } from './runSave.js';
+import { SHELL_ES } from './shell.js';
+import { ACCOUNT_ES } from './account.js';
+import { PRESIDENTS_ES } from './presidents.js';
+import { CLASSIC_GAME_ES } from './classicGame.js';
+import { NATIONAL_INDICATORS_ES } from './nationalIndicators.js';
+import { TURN_TRANSITION_ES } from './turnTransition.js';
+import { CASA_ROSADA_ES } from './casaRosada.js';
+import { RADIO_ES } from './radio.js';
+import { GAME_OVER_SCREEN_ES } from './gameOver.js';
+import { COUNTERFACTUALS_ES } from './counterfactuals.js';
+import { HISTORY_ES } from './history.js';
+import { CONQUEST_ES } from './conquest.js';
+import { CONQUEST_CLOUD_ES } from './conquestCloud.js';
+import { CONQUEST_FORCES_ES } from './conquestForces.js';
+import { CONQUEST_UPRISING_ES } from './conquestUprising.js';
+import { CONQUEST_NATION_ES } from './conquestNation.js';
+import { CONQUEST_ONLINE_ES } from './conquestOnline.js';
+import { CONQUEST_POLITICS_ES } from './conquestPolitics.js';
+import { CONQUEST_TRADES_ES } from './conquestTrades.js';
 
 export const es: Record<string, string> = {
   ...CAREER_ES,
+  ...SECURITY_ES,
+  ...CONQUEST_ES,
+  ...CONQUEST_CLOUD_ES,
+  ...CONQUEST_NATION_ES,
+  ...CONQUEST_FORCES_ES,
+  ...CONQUEST_UPRISING_ES,
+  ...CONQUEST_ONLINE_ES,
+  ...CONQUEST_POLITICS_ES,
+  ...CONQUEST_TRADES_ES,
   ...RUN_SAVE_ES,
+  ...SHELL_ES,
+  ...ACCOUNT_ES,
+  ...PRESIDENTS_ES,
+  ...CLASSIC_GAME_ES,
+  ...NATIONAL_INDICATORS_ES,
+  ...TURN_TRANSITION_ES,
+  ...CASA_ROSADA_ES,
+  ...RADIO_ES,
+  ...GAME_OVER_SCREEN_ES,
+  ...COUNTERFACTUALS_ES,
+  ...HISTORY_ES,
   ...ELECTION_ES,
   ...DEBATE_ES,
+  ...CONGRESS_ES,
   ...PRESIDENT_STORY_ES,
   ...PRESIDENT_EXPANSION_ES,
   // ─── Difficulty ────────────────────────────────────────────────────────────
+  'difficulty.easy.label': 'Fácil',
+  'difficulty.normal.label': 'Normal',
+  'difficulty.hard.label': 'Difícil',
+  'difficulty.crisis.label': 'Crisis',
   'difficulty.easy.flavor': 'El viento sopla a tu favor. Por ahora.',
-  'difficulty.normal.flavor': 'La república tiembla. Tú decides si cae.',
-  'difficulty.hard.flavor': 'El abismo te mira. ¿Lo mirarás tú también?',
+  'difficulty.normal.flavor': 'La república tiembla. Vos decidís si cae.',
+  'difficulty.hard.flavor': 'El abismo te mira. ¿Lo vas a mirar vos también?',
   'difficulty.crisis.flavor': 'Todo está en llamas. Bienvenido.',
 
   // ─── Shocks ────────────────────────────────────────────────────────────────
@@ -27,6 +73,9 @@ export const es: Record<string, string> = {
   'shock.naturalDisaster': 'Desastre Natural',
   'shock.techBoom': 'Boom Tecnológico',
   'shock.foreignInvestment': 'Inversión Extranjera Masiva',
+  'shock.recordHarvest': 'Cosecha Récord',
+  'shock.oilPriceDrop': 'Derrumbe del Precio del Petróleo',
+  'shock.dollarInflows': 'Lluvia de Dólares',
 
   // ─── Political cards ───────────────────────────────────────────────────────
   'event.pol_001.title': 'FUNCIONARIOS COBRAN COIMAS',
@@ -1368,6 +1417,8 @@ export const es: Record<string, string> = {
   'shock.corr.sequia': 'Sequía Récord',
   'shock.pand.cuarentena': 'Cuarentena Estricta',
   'shock.pand.vacunas': 'Escasez de Vacunas',
+  'shock.cepo.restriccion': 'Cepo Cambiario',
+  'shock.cepo.buitres': 'Fallo de los Fondos Buitre',
   'shock.ucrania.invasion': 'Invasión de Ucrania',
   'shock.ucrania.energia': 'Crisis Energética',
   'shock.iran.petroleo': 'Petróleo por las Nubes',
@@ -1754,6 +1805,40 @@ export const es: Record<string, string> = {
   'event.hist_pand_003.choice_b': 'Defender al ministro: fue un error administrativo',
   'event.hist_pand_003.choice_c': 'Ordenar una auditoría independiente',
 
+  // ── Scenario: El Cepo ──
+  'scenario.cepo_2011.label': 'El Cepo',
+  'scenario.cepo_2011.period': '2011–2015',
+  'scenario.cepo_2011.description':
+    'Reelecta con el 54%, el gobierno cierra la compra de dólares. Nace el blue, la brecha se dispara y un juez de Nueva York pone a los fondos buitre en la puerta.',
+
+  'event.hist_cepo_001.title': 'EL CEPO: COMPRAR DÓLARES REQUIERE PERMISO DE AFIP',
+  'event.hist_cepo_001.body':
+    'Para frenar la fuga, la AFIP debe autorizar cada compra de dólares. En la City aparece el dólar blue y la brecha cambiaria crece todas las semanas.',
+  'event.hist_cepo_001.choice_a': 'Endurecer el cepo y trabar importaciones',
+  'event.hist_cepo_001.choice_b': 'Liberar el cambio y devaluar',
+  'event.hist_cepo_001.choice_c': 'Habilitar el dólar ahorro con recargo',
+
+  'event.hist_cepo_002.title': 'YPF: EXPROPIAR EL 51% DE REPSOL',
+  'event.hist_cepo_002.body':
+    'El déficit energético se come las reservas. El gobierno acusa a Repsol de vaciar YPF y evalúa recuperar el control de la petrolera.',
+  'event.hist_cepo_002.choice_a': 'Expropiar el 51% de las acciones',
+  'event.hist_cepo_002.choice_b': 'Exigir más inversión sin expropiar',
+  'event.hist_cepo_002.choice_c': 'Importar más energía y sostener los subsidios',
+
+  'event.hist_cepo_003.title': 'LEY DE MEDIOS: LA BATALLA CON EL GRUPO',
+  'event.hist_cepo_003.body':
+    'La Corte debe decidir si el mayor multimedio del país se desinvierte. Unos hablan de censura, otros de democratizar la palabra.',
+  'event.hist_cepo_003.choice_a': 'Exigir la desinversión inmediata',
+  'event.hist_cepo_003.choice_b': 'Negociar un plan de adecuación voluntario',
+  'event.hist_cepo_003.choice_c': 'Financiar medios afines con pauta oficial',
+
+  'event.hist_cepo_004.title': 'FALLO GRIESA: PATRIA O BUITRES',
+  'event.hist_cepo_004.body':
+    'Un juez de Nueva York ordena pagar el 100% a los holdouts antes que a los bonistas reestructurados. Sin acuerdo, el país cae en default técnico.',
+  'event.hist_cepo_004.choice_a': 'Pagarle a los holdouts',
+  'event.hist_cepo_004.choice_b': 'No pagar: patria o buitres',
+  'event.hist_cepo_004.choice_c': 'Mudar la sede de pago a Buenos Aires',
+
   'event.hist_lla_001.title': 'LA MOTOSIERRA: DNU 70/2023',
   'event.hist_lla_001.body':
     'El decreto deroga más de 300 normas de un plumazo. Los mercados aplauden, la CGT denuncia un golpe a los derechos laborales y la justicia frena el capítulo laboral.',
@@ -1897,11 +1982,23 @@ export const es: Record<string, string> = {
   'event.malvinas_004.choice_b': 'Renunciar',
 
   // ─── Game over strings ───────────────────────────────────────────────────
-  'gameOver.nuclear_annihilation.headline': 'ANIQUILACIÓN NUCLEAR',
-  'gameOver.nuclear_annihilation.sub': 'No sobreviviste la bomba. Tampoco el país.',
-  'gameOver.military_defeat.headline': 'DERROTA MILITAR',
-  'gameOver.military_defeat.sub':
-    'Las Malvinas siguen siendo malvinenses. El gobierno no sobrevivió la derrota.',
+  'gameover.election_loss.headline': 'ELECCIONES PERDIDAS: Las Urnas Eligen a la Oposición',
+  'gameover.hyperinflation.label': 'Hiperinflación',
+  'gameover.popularityCollapse.label': 'Colapso de popularidad',
+  'gameover.socialCollapse.label': 'Colapso social',
+  'gameover.bankrupt.label': 'Bancarrota',
+  'gameover.impeachment.label': 'Juicio político',
+  'gameover.term_complete.label': 'Mandato cumplido',
+  'gameover.election_loss.label': 'Derrota electoral',
+  'gameover.deflation_spiral.label': 'Espiral deflacionaria',
+  'gameover.nuclear_annihilation.label': 'Aniquilación nuclear',
+  'gameover.military_defeat.label': 'Derrota militar',
+  'gameover.assassinated.label': 'Magnicidio',
+  'gameover.nuclear_annihilation.headline': 'ANIQUILACIÓN NUCLEAR',
+  'gameover.nuclear_annihilation.sub': 'No sobreviviste la bomba. Tampoco el país.',
+  'gameover.military_defeat.headline': 'DERROTA MILITAR',
+  'gameover.military_defeat.sub':
+    'Las Malvinas siguen bajo control británico. El gobierno no sobrevivió a la derrota.',
 
   // ─── Chained consequence cards ─────────────────────────────────────────────
   // pol_chain_001: sindicalista confrontado retaliates

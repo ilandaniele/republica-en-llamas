@@ -26,7 +26,15 @@ export function apiGet<T>(path: string, init: Pick<RequestInit, 'cache'> = {}): 
   return request<T>(path, { ...init, method: 'GET' });
 }
 
-export function apiSend<T>(path: string, body: unknown, method: 'POST' | 'PATCH' = 'POST'): Promise<T> {
+export function apiDelete<T>(path: string): Promise<T> {
+  return request<T>(path, { method: 'DELETE' });
+}
+
+export function apiSend<T>(
+  path: string,
+  body: unknown,
+  method: 'POST' | 'PATCH' | 'PUT' = 'POST',
+): Promise<T> {
   return request<T>(path, {
     method,
     headers: { 'content-type': 'application/json' },

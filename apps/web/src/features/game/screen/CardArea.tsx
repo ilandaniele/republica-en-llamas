@@ -1,13 +1,16 @@
 import { m, AnimatePresence } from 'framer-motion';
+import { useTranslation } from 'react-i18next';
 import { isDebateCard, type GameState } from '@republica/game-engine';
 import { useGameStore } from '../../../stores/gameStore.js';
 import { trackCongressSession } from '../../../lib/analytics.js';
 import { CongressSession } from '../CongressSession.js';
-import { EventCardComponent } from '../EventCardComponent.js';
+import { EventCardComponent } from '../../../components/event-card/EventCardComponent.js';
+import { CabinetAdvice } from '../event-card/CabinetAdvice.js';
 import { DebateCard } from '../debate/DebateCard.js';
 import { ElectionCard } from '../debate/ElectionCard.js';
 
 export function CardArea({ gameState }: { gameState: GameState }) {
+  const { t } = useTranslation();
   const currentCard = useGameStore((s) => s.currentCard);
   const pendingChoiceIndex = useGameStore((s) => s.pendingChoiceIndex);
   const isAnimating = useGameStore((s) => s.isAnimating);
@@ -61,6 +64,7 @@ export function CardArea({ gameState }: { gameState: GameState }) {
             disabled={isAnimating}
             presidentId={presidentId}
             gameState={gameState}
+            advice={<CabinetAdvice card={currentCard} />}
           />
         ) : null}
       </AnimatePresence>
@@ -71,7 +75,7 @@ export function CardArea({ gameState }: { gameState: GameState }) {
           animate={{ opacity: 1 }}
           className="flex h-64 items-center justify-center"
         >
-          <p className="animate-pulse font-mono text-2xl text-gold-400">Aplicando decisión...</p>
+          <p className="animate-pulse font-mono text-2xl text-gold-400">{t('game.applying')}</p>
         </m.div>
       )}
     </>

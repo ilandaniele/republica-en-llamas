@@ -1,0 +1,91 @@
+import { useState } from 'react';
+import type { ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
+import type { EventCard, GameState, PresidentialDecision } from '@republica/game-engine';
+import { EventCardComponent } from '../../../components/event-card/EventCardComponent.js';
+import { Modal } from '../../../components/Modal.js';
+
+/** Conquest presidents have no classic portrait, so the card shows its own scene and no president strip. */
+const NO_PORTRAIT_PRESIDENT = 'conquest';
+
+interface Props {
+  card: EventCard;
+  game: GameState;
+  onDecide: (decision: PresidentialDecision) => void;
+  /** Online: the round timer above the card and a way to put it off below. */
+  header?: ReactNode;
+  footer?: ReactNode;
+  onEscape?: () => void;
+}
+
+function LawDecision({
+  card,
+  onDecide,
+}: {
+  card: EventCard;
+  onDecide: (decision: PresidentialDecision) => void;
+}) {
+  const { t } = useTranslation();
+  const canWithdraw = card.law?.initiative !== 'opposition';
+  return (
+    <div className="conquest-presidential-law">
+      <h2 id="conquest-presidential-title" className="conquest-dialog-title">
+        {t(card.titleKey)}
+      </h2>
+      <p className="conquest-event-body">{t(card.bodyKey)}</p>
+      <p className="conquest-muted">{t('conquest.presidency.lawHint')}</p>
+      <div className="conquest-dialog-actions">
+        <button
+          type="button"
+          className="conquest-button"
+          data-tone="primary"
+          onClick={() => onDecide({ congress: 'vote' })}
+        >
+          {t('conquest.presidency.sendToCongress')}
+        </button>
+        {canWithdraw && (
+          <button
+            type="button"
+            className="conquest-button"
+            onClick={() => onDecide({ congress: 'withdraw' })}
+          >
+            {t('conquest.presidency.withdraw')}
+          </button>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/** The classic presidential card of this conquest turn. */
+export function PresidentialCardModal({ card, game, onDecide: decide, header, footer, onEscape }: Props) {
+  const { t } = useTranslation();
+  const [selected, setSelected] = useState<number | null>(null);
+  return (
+    <div className="conquest-backdrop conquest-backdrop-scroll">
+      <Modal
+        {...(onEscape && { onEscape })}
+        className="conquest-presidential"
+        {...(card.isLaw
+          ? { 'aria-labelledby': 'conquest-presidential-title' }
+          : { 'aria-label': t('conquest.presidency.cardLabel') })}
+      >
+        {header}
+        <p className="conquest-presidential-label">{t('conquest.presidency.cardLabel')}</p>
+        {card.isLaw ? (
+          <LawDecision card={card} onDecide={decide} />
+        ) : (
+          <EventCardComponent
+            card={card}
+            selectedIndex={selected}
+            onSelect={(_, index) => setSelected(index)}
+            onConfirm={() => selected !== null && decide({ choice: selected })}
+            presidentId={NO_PORTRAIT_PRESIDENT}
+            gameState={game}
+          />
+        )}
+        {footer}
+      </Modal>
+    </div>
+  );
+}

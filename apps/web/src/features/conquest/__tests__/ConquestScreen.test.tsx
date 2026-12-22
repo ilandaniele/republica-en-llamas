@@ -1,0 +1,257 @@
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { MemoryRouter } from 'react-router';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { createConquestGame, triggerConquestEvent } from '@republica/game-engine';
+import type { ConquestState } from '@republica/game-engine';
+import { initI18n } from '../../../lib/i18n.js';
+import ConquestScreen from '../ConquestScreen.js';
+import { CONQUEST_SAVE_KEY, loadConquestSave, useConquestStore } from '../conquestStore.js';
+
+vi.mock('@gsap/react', () => ({ useGSAP: vi.fn() }));
+vi.mock('../../../lib/analytics.js', () => ({ trackGameStarted: vi.fn() }));
+
+const entitlements = vi.hoisted(() => ({ owned: [] as string[] }));
+vi.mock('../../../hooks/useEntitlements.js', () => ({
+  useEntitlements: () => ({ hasEntitlement: (id: string) => entitlements.owned.includes(id) }),
+}));
+
+function mount() {
+  return render(
+    <MemoryRouter>
+      <ConquestScreen />
+    </MemoryRouter>,
+  );
+}
+
+function loadGame(game: ConquestState) {
+  act(() => useConquestStore.setState({ game, selected: null }));
+}
+
+function warPresident(): ConquestState {
+  const game = createConquestGame(5, { playerName: 'Ana', home: '50', warMode: true });
+  return { ...game, player: { ...game.player, party: 'pj', office: 'presidente', funds: 100 } };
+}
+
+beforeEach(async () => {
+  localStorage.clear();
+  localStorage.setItem('language', 'es');
+  document.documentElement.classList.add('reduce-motion');
+  await initI18n();
+  useConquestStore.setState({ game: null, selected: null });
+  entitlements.owned = [];
+});
+
+afterEach(cleanup);
+
+describe('Conquest mode screen', () => {
+  it('starts a game from the setup form and saves it locally', () => {
+    const { container } = mount();
+    fireEvent.change(screen.getByLabelText('Tu nombre'), { target: { value: 'Rocío' } });
+    fireEvent.change(screen.getByLabelText('Provincia de origen'), { target: { value: '50' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Empezar la carrera' }));
+
+    expect(screen.getByRole('heading', { name: 'Turno 1 de 40' })).toBeInTheDocument();
+    expect(container.querySelectorAll('[data-province]')).toHaveLength(24);
+    expect(screen.getByRole('heading', { name: 'Mendoza' })).toBeInTheDocument();
+    expect(loadConquestSave()?.game.player).toMatchObject({ name: 'Rocío', home: '50' });
+  });
+
+  it('shows paid scenarios locked without the entitlement', () => {
+    mount();
+    const origin = screen.getByLabelText('Punto de partida');
+    const option = within(origin).getByRole('option', { name: '1989 · La Hiperinflación · bloqueado' });
+    expect(option).toBeDisabled();
+    fireEvent.change(origin, { target: { value: 'hiperinflacion_1989' } });
+    expect(screen.getByRole('button', { name: 'Empezar la carrera' })).toBeDisabled();
+    expect(useConquestStore.getState().game).toBeNull();
+  });
+
+  it('starts as the historical president of an owned scenario', () => {
+    entitlements.owned = ['mode_historical'];
+    mount();
+    fireEvent.click(screen.getByRole('radio', { name: 'Modo leyenda' }));
+    fireEvent.change(screen.getByLabelText('Punto de partida'), { target: { value: 'convertibilidad' } });
+    expect(screen.queryByRole('option', { name: /Carrera libre/ })).not.toBeInTheDocument();
+    expect(screen.getByRole('option', { name: '2023 · La Motosierra · bloqueado' })).toBeDisabled();
+    expect(screen.getByText(/Gobernás como Carlos Menem/)).toBeInTheDocument();
+    expect(screen.queryByLabelText('Tu nombre')).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Asumir la presidencia' }));
+
+    expect(screen.getByText('1991 · La Convertibilidad')).toBeInTheDocument();
+    expect(loadConquestSave()?.game).toMatchObject({
+      scenarioId: 'convertibilidad',
+      player: { name: 'Carlos Menem', office: 'presidente', party: 'pj', home: '02' },
+    });
+  });
+
+  it('explains both ways to start and keeps legend mode closed without a scenario', () => {
+    mount();
+    expect(screen.getByRole('radio', { name: 'Modo historia' })).toBeChecked();
+    const legend = screen.getByRole('radio', { name: 'Modo leyenda' });
+    expect(legend).toBeDisabled();
+    expect(legend).toHaveAccessibleDescription(/presidente histórico.*Se abre con los escenarios/);
+  });
+
+  it('goes back to the free career when legend mode is left', () => {
+    entitlements.owned = ['mode_historical'];
+    mount();
+    fireEvent.click(screen.getByRole('radio', { name: 'Modo leyenda' }));
+    expect(screen.getByLabelText('Punto de partida')).not.toHaveValue('free');
+    fireEvent.click(screen.getByRole('radio', { name: 'Modo historia' }));
+    expect(screen.getByLabelText('Punto de partida')).toHaveValue('free');
+    expect(screen.getByLabelText('Tu nombre')).toBeInTheDocument();
+  });
+
+  it('keeps the map visible on narrow screens when a game starts', () => {
+    vi.stubGlobal('matchMedia', () => ({ matches: false }));
+    mount();
+    fireEvent.change(screen.getByLabelText('Provincia de origen'), { target: { value: '50' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Empezar la carrera' }));
+
+    expect(screen.getByRole('heading', { name: 'Turno 1 de 40' })).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Mendoza' })).not.toBeInTheDocument();
+    vi.unstubAllGlobals();
+  });
+
+  it('selects provinces by click, keyboard and the picker', () => {
+    loadGame(createConquestGame(3, { playerName: 'Ana', home: '14' }));
+    const { container } = mount();
+    expect(screen.getByText('Elegí una provincia en el mapa para ver su situación.')).toBeInTheDocument();
+
+    fireEvent.click(container.querySelector('[data-province="82"]')!);
+    expect(screen.getByRole('heading', { name: 'Santa Fe' })).toBeInTheDocument();
+
+    fireEvent.keyDown(container.querySelector('[data-province="90"]')!, { key: 'Enter' });
+    expect(screen.getByRole('heading', { name: 'Tucumán' })).toBeInTheDocument();
+    expect(container.querySelector('[data-province="90"]')).toHaveAttribute('aria-pressed', 'true');
+
+    fireEvent.change(screen.getByLabelText('Elegir provincia'), { target: { value: '02' } });
+    expect(screen.getByRole('heading', { name: 'CABA' })).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Cerrar' }));
+    expect(screen.queryByRole('heading', { name: 'CABA' })).not.toBeInTheDocument();
+  });
+
+  it('joins a party, militates and explains refused actions', () => {
+    loadGame(createConquestGame(3, { playerName: 'Ana', home: '14' }));
+    const { container } = mount();
+    fireEvent.click(container.querySelector('[data-province="14"]')!);
+    expect(screen.getByRole('button', { name: 'Militar aquí' })).toBeDisabled();
+    expect(screen.getByText('Necesitás un partido.')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: /Afiliarte/ }));
+    const dialog = screen.getByRole('dialog', { name: 'Tu partido' });
+    fireEvent.click(within(dialog).getByRole('button', { name: 'UCR' }));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(useConquestStore.getState().game!.player.party).toBe('ucr');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Militar aquí' }));
+    expect(useConquestStore.getState().game!.actionPoints).toBe(0);
+    expect(screen.getByText('0/2')).toBeInTheDocument();
+  });
+
+  it('founds an own party with name and colour', () => {
+    loadGame(createConquestGame(3, { playerName: 'Ana', home: '14' }));
+    mount();
+    fireEvent.click(screen.getByRole('button', { name: /Afiliarte/ }));
+    fireEvent.change(screen.getByLabelText('Nombre del partido'), { target: { value: 'Frente Serrano' } });
+    fireEvent.click(screen.getByLabelText('Color 2'));
+    fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: /Fundar partido/ }));
+    const game = useConquestStore.getState().game!;
+    expect(game.playerParty).toEqual({ name: 'Frente Serrano', color: '#14b8a6' });
+    expect(screen.getAllByText(/Frente Serrano/).length).toBeGreaterThan(0);
+  });
+
+  it('ends the turn, shows the event card and resolves it', () => {
+    loadGame(createConquestGame(3, { playerName: 'Ana', home: '14' }));
+    mount();
+    fireEvent.click(screen.getByRole('button', { name: 'Terminar turno' }));
+    const card = screen.getByRole('dialog');
+    expect(screen.getByRole('button', { name: 'Terminar turno' })).toBeDisabled();
+    fireEvent.click(within(card).getAllByRole('button')[1]!);
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Turno 2 de 40' })).toBeInTheDocument();
+  });
+
+  it('restores the saved game after a reload', () => {
+    const saved = createConquestGame(8, { playerName: 'Ana', home: '06' });
+    localStorage.setItem(CONQUEST_SAVE_KEY, JSON.stringify({ ...saved, turn: 9 }));
+    expect(loadConquestSave()?.game.turn).toBe(9);
+    localStorage.setItem(CONQUEST_SAVE_KEY, '{"version":2}');
+    expect(loadConquestSave()).toBeNull();
+  });
+
+  it('shows troops and moves an army in war mode', () => {
+    loadGame(warPresident());
+    const { container } = mount();
+    expect(container.querySelectorAll('[data-troops]')).toHaveLength(24);
+    fireEvent.click(container.querySelector('[data-province="50"]')!);
+    expect(container.querySelectorAll('[data-arrow="move"]').length).toBeGreaterThan(0);
+
+    const before = useConquestStore.getState().game!.provinces['50']!.troops;
+    fireEvent.click(screen.getByRole('button', { name: /Entrenar: Ejército/ }));
+    const trained = useConquestStore.getState().game!.provinces['50']!;
+    expect(trained.troops).toBe(before + 3);
+
+    fireEvent.change(screen.getByLabelText('Destino'), { target: { value: '70' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Mover: Ejército' }));
+    expect(useConquestStore.getState().game!.provinces['50']!).toMatchObject({
+      troops: trained.troops - trained.units!.army,
+      units: { ...trained.units, army: 0 },
+    });
+  });
+
+  it('ends the run when an attack kills an unprotected player and offers a restart', () => {
+    let killed: ConquestState | null = null;
+    for (let seed = 0; !killed && seed < 30; seed++) {
+      const game = createConquestGame(seed, { playerName: 'Ana', home: '14' });
+      const attacked = triggerConquestEvent({ ...game, player: { ...game.player, security: 0 } }, 'threat');
+      if (attacked.player.status === 'dead') killed = attacked;
+    }
+    loadGame(killed!);
+    mount();
+    expect(screen.getByRole('heading', { name: 'Te asesinaron' })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Nueva partida' }));
+    expect(screen.getByRole('button', { name: 'Empezar la carrera' })).toBeInTheDocument();
+    expect(localStorage.getItem(CONQUEST_SAVE_KEY)).toBeNull();
+  });
+
+  it('chooses a trade, works a shift and shows the rank', () => {
+    loadGame(createConquestGame(3, { playerName: 'Ana', home: '14' }));
+    mount();
+    expect(screen.getByText('Elegí tu oficio')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /^Laburante/ }));
+    expect(useConquestStore.getState().game!.player.path).toBe('worker');
+    expect(screen.getByText('Rango 0 de 5')).toBeInTheDocument();
+
+    const funds = useConquestStore.getState().game!.player.funds;
+    fireEvent.click(screen.getByRole('button', { name: 'Laburar en la fábrica' }));
+    expect(useConquestStore.getState().game!.player.funds).toBe(funds + 8);
+  });
+
+  it('invests in the selected province as a business owner and shows heat', () => {
+    const game = createConquestGame(3, { playerName: 'Ana', home: '14' });
+    loadGame({ ...game, player: { ...game.player, path: 'business', rank: 1, funds: 60, heat: 12 } });
+    const { container } = mount();
+    expect(screen.getByText('Calor policial 12')).toBeInTheDocument();
+    fireEvent.click(container.querySelector('[data-province="14"]')!);
+    fireEvent.click(screen.getByRole('button', { name: /Invertir aquí/ }));
+    expect(useConquestStore.getState().game!.player.funds).toBe(35);
+    expect(screen.queryByRole('button', { name: /Espiar al gobernador/ })).not.toBeInTheDocument();
+  });
+
+  it('loads a save from before career paths with the default trade', () => {
+    const {
+      path: _path,
+      rank: _rank,
+      heat: _heat,
+      ...player
+    } = createConquestGame(8, {
+      playerName: 'Ana',
+      home: '06',
+    }).player;
+    const saved = { ...createConquestGame(8, { playerName: 'Ana', home: '06' }), player };
+    localStorage.setItem(CONQUEST_SAVE_KEY, JSON.stringify(saved));
+    expect(loadConquestSave()?.game.player).toMatchObject({ path: 'none', rank: 0, heat: 0 });
+  });
+});

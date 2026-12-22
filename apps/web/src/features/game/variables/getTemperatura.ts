@@ -1,7 +1,7 @@
 import type { GameState } from '@republica/game-engine';
 
 export function getTemperatura(state: GameState): {
-  label: string;
+  labelKey: string;
   emoji: string;
   color: string;
   bg: string;
@@ -16,22 +16,27 @@ export function getTemperatura(state: GameState): {
   const minVar = Math.min(...vars);
   if (minVar < 10)
     return {
-      label: 'COLAPSO INMINENTE',
+      labelKey: 'indicators.temperature.collapse',
       emoji: '💀',
       color: 'text-red-300',
       bg: 'bg-red-900/50 border-red-600 animate-pulse',
     };
   if (minVar < 25)
     return {
-      label: 'EN LLAMAS',
+      labelKey: 'indicators.temperature.burning',
       emoji: '🔴',
       color: 'text-crimson-300',
       bg: 'bg-crimson-900/40 border-crimson-700',
     };
   if (minVar < 50)
-    return { label: 'CALIENTE', emoji: '🟡', color: 'text-gold-300', bg: 'bg-gold-900/30 border-gold-700' };
+    return {
+      labelKey: 'indicators.temperature.hot',
+      emoji: '🟡',
+      color: 'text-gold-300',
+      bg: 'bg-gold-900/30 border-gold-700',
+    };
   return {
-    label: 'ESTABLE',
+    labelKey: 'indicators.temperature.stable',
     emoji: '🟢',
     color: 'text-emerald-300',
     bg: 'bg-emerald-900/30 border-emerald-700',

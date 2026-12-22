@@ -261,4 +261,24 @@ export const SCENARIO_OPENING_SHOCKS: Record<ScenarioId, Shock[]> = {
       popularityMod: -10,
     },
   ],
+  cepo_2011: [
+    {
+      id: 'shock_cepo_restriccion',
+      name: 'shock.cepo.restriccion',
+      turnsRemaining: 4,
+      inflationMod: 3,
+      marketConfidenceMod: -15,
+      deficitMod: 2,
+      popularityMod: -5,
+    },
+    {
+      id: 'shock_cepo_buitres',
+      name: 'shock.cepo.buitres',
+      turnsRemaining: 3,
+      inflationMod: 2,
+      marketConfidenceMod: -20,
+      deficitMod: 3,
+      popularityMod: -3,
+    },
+  ],
 };

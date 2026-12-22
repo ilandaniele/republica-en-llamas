@@ -24,7 +24,7 @@ const timedCard = (category: EventCard['category']) => ({ id: 'c1', category }) 
 
 const withMotion = (ui: ReactNode) => render(<LazyMotion features={domAnimation}>{ui}</LazyMotion>);
 
-const transition = { fromTurn: 1, toTurn: 2, statDeltas: [], headline: 'Titular', hookText: 'Gancho' };
+const transition = { fromTurn: 1, toTurn: 2, statDeltas: [], headlineKey: 'Titular', hookKey: 'Gancho' };
 
 describe('TurnTransitionScreen', () => {
   it('is a labelled dialog that focuses CONTINUAR', () => {
@@ -65,11 +65,11 @@ describe('game live regions', () => {
     withMotion(
       <>
         <CrisisAlert crises={[crisis]} />
-        <MilestoneToast message="Hito alcanzado" />
+        <MilestoneToast milestone={20} />
       </>,
     );
     expect(screen.getByRole('alert')).toBeInTheDocument();
-    expect(screen.getByRole('status')).toHaveTextContent('Hito alcanzado');
+    expect(screen.getByRole('status')).toHaveTextContent('Mitad del mandato');
   });
 });
 

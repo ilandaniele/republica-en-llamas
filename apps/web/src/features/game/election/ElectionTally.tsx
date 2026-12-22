@@ -1,25 +1,21 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import {
-  PARTIES,
-  PRESIDENT_LABELS,
-  type ElectionNight,
-  type ElectionCountFrame,
-} from '@republica/game-engine';
+import { PRESIDENT_LABELS, type ElectionNight, type ElectionCountFrame } from '@republica/game-engine';
 import { ArgentinaElectionMap } from './ArgentinaElectionMap.js';
 import { PARTY_COLORS, NO_RESULTS_COLOR } from './palette.js';
 import './election.css';
 import { votePercent as percent } from './countFormat.js';
 import { DistrictResults } from './DistrictResults.js';
 import { downloadElectionCsv } from './electionCsv.js';
+import { currentLocale } from '../../../lib/locale.js';
 
 export function ElectionTally({ night, frame }: { night: ElectionNight; frame: ElectionCountFrame }) {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const [selected, setSelected] = useState('06');
   const [downloadFailed, setDownloadFailed] = useState(false);
   const district = frame.districts.find((item) => item.id === selected)!;
   const ranked = [...night.contenders].sort((a, b) => frame.votes[b.party] - frame.votes[a.party]);
-  const number = new Intl.NumberFormat(i18n.language === 'en' ? 'en' : 'es-AR');
+  const number = new Intl.NumberFormat(currentLocale());
   const progress = Math.round((frame.counted / frame.total) * 100);
   return (
     <div className="election-tally">
@@ -49,7 +45,7 @@ export function ElectionTally({ night, frame }: { night: ElectionNight; frame: E
               <li key={contender.party} style={{ borderColor: PARTY_COLORS[contender.party] }}>
                 <div className="election-party-title">
                   <span style={{ color: PARTY_COLORS[contender.party] }}>
-                    {PARTIES[contender.party].label}
+                    {t(`party.${contender.party}.label`)}
                   </span>
                   <strong>{percent(frame.votes[contender.party], frame.counted)}%</strong>
                 </div>
@@ -85,12 +81,12 @@ export function ElectionTally({ night, frame }: { night: ElectionNight; frame: E
             </p>
             <p style={{ color: district.leader ? PARTY_COLORS[district.leader] : NO_RESULTS_COLOR }}>
               {district.leader
-                ? `${t('count.leading')}: ${PARTIES[district.leader].label}`
+                ? `${t('count.leading')}: ${t(`party.${district.leader}.label`)}`
                 : t('count.noLeader')}
             </p>
             {night.contenders.map((contender) => (
               <p key={contender.party} className="election-local-result">
-                <span>{PARTIES[contender.party].label}</span>
+                <span>{t(`party.${contender.party}.label`)}</span>
                 <strong>{percent(district.votes[contender.party], district.counted)}%</strong>
               </p>
             ))}
@@ -111,6 +107,7 @@ export function ElectionTally({ night, frame }: { night: ElectionNight; frame: E
                 leader: t('count.leading'),
                 national: t('count.national'),
                 simulated: t('count.simulatedColumn'),
+                partyName: (party) => t(`party.${party}.label`),
               });
             } catch {
               setDownloadFailed(true);

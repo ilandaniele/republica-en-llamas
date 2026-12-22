@@ -1,37 +1,14 @@
 import React, { useId } from 'react';
 import { m, AnimatePresence } from 'framer-motion';
+import { useTranslation } from 'react-i18next';
+import { CONGRESS_ACTION_POINTS } from '@republica/game-engine';
 import { useGameStore } from '../../stores/gameStore.js';
 import { Modal } from '../../components/Modal.js';
 
-const TUTORIAL_STEPS = [
-  {
-    title: 'Bienvenido a República en Llamas',
-    body: 'Eres el presidente. Cada turno recibirás una situación crítica y deberás tomar una decisión que afectará el destino de la nación.',
-    target: null,
-  },
-  {
-    title: 'Panel de Variables',
-    body: 'A la izquierda verás el estado de la república: popularidad, estabilidad social, inflación y más. Mantén el equilibrio.',
-    target: 'variables',
-  },
-  {
-    title: 'Cartas de Evento',
-    body: 'En el centro aparece el evento del turno. Lee la situación con cuidado antes de decidir. Las consecuencias son reales.',
-    target: 'card',
-  },
-  {
-    title: 'Congreso',
-    body: 'Algunas decisiones requieren votación. Si no tienes mayoría, puedes negociar: pactos políticos, concesiones presupuestarias o decretos de emergencia.',
-    target: 'congress',
-  },
-  {
-    title: 'Crisis',
-    body: 'Cuando los indicadores colapsan, se desatan crisis que tienen un tiempo límite para resolverse. ¡Ignóralas y el juego termina!',
-    target: 'crisis',
-  },
-];
+const TUTORIAL_STEPS = ['welcome', 'variables', 'card', 'congress', 'crisis'];
 
 export function TutorialOverlay() {
+  const { t } = useTranslation();
   const tutorialComplete = useGameStore((s) => s.tutorialComplete);
   const tutorialStep = useGameStore((s) => s.tutorialStep);
   const completeTutorialStep = useGameStore((s) => s.completeTutorialStep);
@@ -66,20 +43,20 @@ export function TutorialOverlay() {
               style={{ fontFamily: 'var(--font-readable)', fontSize: '14px' }}
               className="mb-3 uppercase text-gold-400"
             >
-              TUTORIAL {tutorialStep + 1}/{TUTORIAL_STEPS.length}
+              {t('tutorial.progress', { step: tutorialStep + 1, total: TUTORIAL_STEPS.length })}
             </div>
             <h2
               id={titleId}
               style={{ fontFamily: 'var(--font-readable)', fontSize: '14px', lineHeight: '1.8' }}
               className="mb-3 text-smoke-100"
             >
-              {step.title}
+              {t(`tutorial.${step}.title`)}
             </h2>
             <p
               style={{ fontFamily: 'var(--font-readable)', fontSize: '18px' }}
               className="mb-6 leading-relaxed text-smoke-300"
             >
-              {step.body}
+              {t(`tutorial.${step}.body`, { actions: CONGRESS_ACTION_POINTS })}
             </p>
           </m.div>
         </AnimatePresence>
@@ -97,7 +74,7 @@ export function TutorialOverlay() {
             className="pixel-border-gold bg-gold-500 px-6 py-2 font-bold text-navy-900 transition-colors hover:bg-gold-400"
             style={{ fontFamily: 'var(--font-readable)', fontSize: '14px' }}
           >
-            {isLast ? 'COMENZAR' : 'SIGUIENTE ▶'}
+            {t(isLast ? 'tutorial.start' : 'tutorial.next')}
           </button>
         </div>
       </div>

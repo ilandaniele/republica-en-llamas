@@ -1,5 +1,6 @@
 import { useEffect, useRef, useId } from 'react';
 import { useReducedMotion } from 'framer-motion';
+import { useTranslation } from 'react-i18next';
 import type { GameOverReason, GameState } from '@republica/game-engine';
 import { getCasaRosadaMood, type CasaRosadaMood } from './getCasaRosadaMood.js';
 import { getOutcomeMood } from './getOutcomeMood.js';
@@ -8,14 +9,14 @@ import { Building } from './Building.js';
 import { PlazaLayer } from './PlazaLayer.js';
 import { PoliceLine } from './CrowdLayer.js';
 import { Barricade, DollarRain, Fireworks, Helicopter } from './Effects.js';
-import { GravesFallback, JetsFallback, MushroomFallback, RuinsOverlay } from './Threats.js';
+import { VigilFallback, JetsFallback, MushroomFallback, RuinsOverlay } from './Threats.js';
 import { Drift, Flicker, FlyAway, Hover, Pulse, Shake } from './motion.js';
 import { Sprite } from './Sprite.js';
 import { AnimatedPeople, Inauguration, BritishArrival, CombatActors } from './AnimatedPlaza.js';
 import { getDioramaSituation, type DioramaSituation } from './getDioramaSituation.js';
 import { getPlazaActivity } from './getPlazaActivity.js';
 import { PlazaProps, PlazaPerformers } from './PlazaActivity.js';
-import { getRiotResponse, RIOT_LABELS } from './getRiotResponse.js';
+import { getRiotResponse } from './getRiotResponse.js';
 import { RiotEffects, RiotOfficers } from './RiotResponse.js';
 import { ArgentineFlag } from './ArgentineFlag.js';
 import { useGameImage } from '../../hooks/useGameImage.js';
@@ -127,7 +128,7 @@ function SceneLayers({
       <PlazaPerformers activity={activity} />
       <CombatActors situation={situation} />
       {mood.graves && (
-        <Sprite id="cr_graves" box={{ x: 24, y: 66, w: 112, h: 20 }} fallback={<GravesFallback />} />
+        <Sprite id="cr_graves" box={{ x: 24, y: 66, w: 112, h: 20 }} fallback={<VigilFallback />} />
       )}
       {mood.fire && <Fire />}
       <RiotEffects response={response} />
@@ -146,6 +147,7 @@ interface Props {
 }
 
 export function CasaRosadaScene({ state, outcome }: Props) {
+  const { t } = useTranslation();
   const situation = getDioramaSituation(state, outcome);
   const baseMood = outcome ? getOutcomeMood(outcome) : getCasaRosadaMood(state);
   const mood: CasaRosadaMood = situation.inauguration
@@ -157,18 +159,19 @@ export function CasaRosadaScene({ state, outcome }: Props) {
         fire: false,
         police: false,
         helicopter: false,
-        label: 'ASUNCIÓN PRESIDENCIAL: PLAZA LLENA',
+        labelKey: 'casaRosada.situation.inauguration',
       }
     : situation.landing
-      ? { ...baseMood, label: 'DESEMBARCO BRITÁNICO', sky: 'dusk' }
+      ? { ...baseMood, labelKey: 'casaRosada.situation.landing', sky: 'dusk' }
       : situation.britishFleet
-        ? { ...baseMood, label: 'FLOTA BRITÁNICA EN CAMINO' }
+        ? { ...baseMood, labelKey: 'casaRosada.situation.fleet' }
         : situation.combat
-          ? { ...baseMood, label: 'ENFRENTAMIENTO ARMADO', sky: 'night' }
+          ? { ...baseMood, labelKey: 'casaRosada.situation.combat', sky: 'night' }
           : baseMood;
   const svgRef = useRef<SVGSVGElement>(null);
   const visualState = outcome ? { ...state, isGameOver: true } : state;
-  const sceneLabel = RIOT_LABELS[getRiotResponse(visualState, mood, situation).phase] ?? mood.label;
+  const riot = getRiotResponse(visualState, mood, situation).phase;
+  const sceneLabel = t(riot === 'none' ? mood.labelKey : `casaRosada.riot.${riot}`);
   const reducedMotion = useReducedMotion();
   useEffect(() => {
     if (reducedMotion) svgRef.current?.pauseAnimations?.();

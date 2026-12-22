@@ -22,6 +22,11 @@
       "migrations_dir": "migrations"
     }
   ],
+  "durable_objects": {
+    "bindings": [{ "name": "CONQUEST_ROOMS", "class_name": "ConquestRoom" }]
+  },
+  // Durable Object migrations are append-only, like D1 migrations: never edit an applied tag.
+  "migrations": [{ "tag": "v1-conquest-rooms", "new_sqlite_classes": ["ConquestRoom"] }],
   "vars": {
     "WEB_URL": "https://republica-en-llamas.ilandaniele.workers.dev"
   }

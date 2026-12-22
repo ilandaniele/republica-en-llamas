@@ -1,0 +1,192 @@
+/* Politics layer: who governs, polls, the voting booth and the player's own party. */
+.conquest-swatch-inline {
+  display: inline-block;
+  margin-right: 6px;
+  vertical-align: -1px;
+}
+
+.conquest-campaign {
+  display: grid;
+  gap: 8px;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--cq-line);
+}
+
+.conquest-campaign .conquest-panel-heading {
+  margin: 0;
+}
+
+.conquest-poll {
+  display: grid;
+  gap: 8px;
+}
+
+.conquest-poll li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 2px 8px;
+  font-size: 0.85rem;
+}
+
+.conquest-poll small {
+  color: var(--cq-muted);
+}
+
+.conquest-poll .conquest-support-track {
+  grid-column: 1 / -1;
+}
+
+.conquest-ballots {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  margin: 12px 0;
+  padding: 0;
+  border: 0;
+}
+
+.conquest-ballot {
+  display: grid;
+  grid-template-columns: auto 6px minmax(0, 1fr);
+  align-items: center;
+  gap: 0 12px;
+  min-height: 52px;
+  padding: 8px 12px;
+  border: 2px solid var(--cq-line);
+  background: var(--cq-raised);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  user-select: none;
+  transition:
+    transform 140ms var(--cq-ease-out),
+    border-color 150ms ease;
+}
+
+.conquest-ballot:active {
+  transform: scale(0.98);
+}
+
+.conquest-ballot:has(input:checked) {
+  border-color: var(--gold);
+}
+
+.conquest-ballot:has(input:focus-visible),
+.conquest-emblem-upload:has(input:focus-visible) {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+
+.conquest-ballot input,
+.conquest-ballot-stripe {
+  grid-row: span 2;
+}
+
+.conquest-ballot input {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--gold);
+}
+
+.conquest-ballot-stripe {
+  align-self: stretch;
+}
+
+.conquest-ballot-stripe[data-blank='true'] {
+  border: 1px dashed var(--cq-muted);
+}
+
+.conquest-ballot strong,
+.conquest-ballot small {
+  grid-column: 3;
+}
+
+.conquest-ballot small {
+  color: var(--cq-muted);
+  font-size: 0.8rem;
+}
+
+.conquest-own-body {
+  display: grid;
+  gap: 16px;
+  margin-top: 12px;
+  font-size: 0.9rem;
+}
+
+.conquest-own-body > section {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+
+.conquest-own-body .conquest-panel-heading {
+  margin: 0;
+}
+
+.conquest-own-list {
+  display: grid;
+  gap: 8px;
+}
+
+.conquest-emblem {
+  display: block;
+  flex: none;
+  width: 24px;
+  height: 24px;
+  object-fit: cover;
+}
+
+.conquest-emblems {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.conquest-emblem-option {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 2px solid var(--cq-line);
+  background: var(--cq-surface);
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  transition:
+    transform 140ms var(--cq-ease-out),
+    border-color 150ms ease;
+}
+
+button.conquest-emblem-option:active {
+  transform: scale(0.95);
+}
+
+.conquest-emblem-option[aria-pressed='true'],
+.conquest-emblem-option[data-current='true'] {
+  border-color: var(--gold);
+}
+
+.conquest-emblem-option .conquest-emblem {
+  width: 32px;
+  height: 32px;
+}
+
+.conquest-emblem-upload {
+  position: relative;
+  justify-content: center;
+  cursor: pointer;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .conquest-ballot:not(:has(input:checked)):hover,
+  button.conquest-emblem-option[aria-pressed='false']:hover {
+    border-color: var(--cq-muted);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .conquest-ballot,
+  .conquest-emblem-option {
+    transition: none;
+  }
+}

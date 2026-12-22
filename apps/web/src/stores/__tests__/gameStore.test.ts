@@ -155,7 +155,7 @@ describe('gameStore.confirmChoice', () => {
     expect(restored.soundEnabled).toBe(false);
     expect(restored.language).toBe('en');
     expect(restored.personalBest?.score).toBe(-7);
-    expect(restored.saveRecoveryMessage).toBeTruthy();
+    expect(restored.saveRecoveryKey).toBe('saveRecovery.incompatible');
   });
 
   it('ignores an in-flight ticket response after resetting the game', async () => {

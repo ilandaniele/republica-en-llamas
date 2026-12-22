@@ -72,7 +72,17 @@ describe('local playable review', { timeout: 30000 }, () => {
       const confirm = screen.getByRole('button', { name: 'Confirmar decisión' });
       fireEvent.click(confirm.closest('section')!.querySelectorAll('[aria-pressed]')[3]!);
       fireEvent.click(confirm);
-      if (!isOver()) fireEvent.click(await screen.findByRole('button', { name: 'Continuar la carrera' }));
+      // After a decision the run ends, shows the "continue" interstitial, or goes straight to the next card.
+      const resume = await waitFor(
+        () => {
+          if (isOver()) return null;
+          const next = screen.queryByRole('button', { name: 'Continuar la carrera' });
+          if (!next) screen.getByRole('button', { name: 'Confirmar decisión' });
+          return next;
+        },
+        { timeout: 5000 },
+      );
+      if (resume) fireEvent.click(resume);
     }
     expect(await screen.findByRole('heading', { name: 'FIN DE ESTA CARRERA' })).toBeTruthy();
     expect(useGameStore.getState().gameState?.gameOverReason).toBe('impeachment');
@@ -148,16 +158,16 @@ describe('local playable review', { timeout: 30000 }, () => {
     expect(useGameStore.getState().gameState).toEqual(
       replayRun(useGameStore.getState().runConfig!, useGameStore.getState().decisions),
     );
-    expect(screen.getByText('Termómetro nacional')).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Termómetro nacional' })).toBeTruthy();
   });
   it('opens the isolated debate from home without starting or submitting a run', async () => {
     const apiFetch = vi.spyOn(globalThis, 'fetch');
     const stateBefore = useGameStore.getState().gameState;
     mountGame();
-    fireEvent.click(await screen.findByRole('button', { name: 'Probar debate presidencial' }));
-    expect(await screen.findByRole('heading', { name: 'Prueba del debate presidencial' })).toBeTruthy();
+    fireEvent.click(await screen.findByRole('button', { name: 'Practicar el debate presidencial' }));
+    expect(await screen.findByRole('heading', { name: 'Práctica del debate presidencial' })).toBeTruthy();
     expect(await screen.findByText('Cruce 1 de 3')).toBeTruthy();
-    fireEvent.change(screen.getByRole('combobox'), { target: { value: 'macri' } });
+    fireEvent.change(screen.getByRole('combobox'), { target: { value: 'kicillof' } });
     fireEvent.click(screen.getByRole('button', { name: /Defender mi gestión/ }));
     fireEvent.click(screen.getByRole('button', { name: 'Responder en el debate' }));
     expect(useGameStore.getState().gameState).toBe(stateBefore);
@@ -165,7 +175,7 @@ describe('local playable review', { timeout: 30000 }, () => {
     expect(apiFetch).not.toHaveBeenCalledWith(expect.stringContaining('/api/'), expect.anything());
     apiFetch.mockRestore();
   });
-  it('offers three free presidents and sends a paid candidate to the pack without changing selection', async () => {
+  it('offers three free presidents and sends a paid candidate to Full Access without changing selection', async () => {
     mountGame();
     fireEvent.click(await screen.findByRole('button', { name: /Nueva Partida|Jugar como invitado/i }));
     await screen.findByRole('button', { name: /Axel Kicillof.*La gestión federal/i });
@@ -180,9 +190,7 @@ describe('local playable review', { timeout: 30000 }, () => {
       expect(screen.getByRole('button', { name })).toHaveAttribute('aria-pressed', 'true');
     }
     fireEvent.click(screen.getByRole('button', { name: /Juan Grabois.*Tierra, techo y trabajo/i }));
-    expect(
-      await screen.findByText('Desbloqueá los nueve presidentes adicionales, incluido Juan Grabois.'),
-    ).toBeTruthy();
+    expect(await screen.findByText('Este presidente viene con Acceso Total')).toBeTruthy();
     expect(screen.getByRole('button', { name: /Asumir como Axel Kicillof/i })).toBeTruthy();
     expect(useGameStore.getState().gameState?.presidentId).toBe('populista');
   });

@@ -1,24 +1,17 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect } from 'react';
 import {
   View,
   Text,
   ScrollView,
   TouchableOpacity,
   StyleSheet,
-  ActivityIndicator,
 } from 'react-native';
 import { useRouter } from 'expo-router';
-import Animated, {
-  useSharedValue,
-  useAnimatedStyle,
-  withSpring,
-  withTiming,
-  FadeIn,
-  FadeOut,
-  SlideInDown,
-} from 'react-native-reanimated';
+import Animated, { SlideInDown } from 'react-native-reanimated';
+import { lastTurnOfRun } from '@republica/game-engine';
+import { CongressSession } from '../components/CongressSession.js';
+import { getCardContent } from '../lib/cardContent.js';
 import { useMobileGameStore } from '../stores/gameStore.js';
-import { useRewardedAd } from '../hooks/useRewardedAd.js';
 
 export default function GameScreen() {
   const router = useRouter();
@@ -29,28 +22,12 @@ export default function GameScreen() {
   const selectChoice = useMobileGameStore((s) => s.selectChoice);
   const confirmChoice = useMobileGameStore((s) => s.confirmChoice);
   const advanceTurnAction = useMobileGameStore((s) => s.advanceTurnAction);
-  const [independentVoteRevealed, setIndependentVoteRevealed] = useState(false);
-  const [independentVote, setIndependentVote] = useState<string | null>(null);
-
-  const { isLoaded: adReady, isLoading: adLoading, showAd, adsDisabled } = useRewardedAd({
-    placement: 'congress_reveal',
-    onRewarded: () => {
-      // Reveal a mock "independent bloc" tendency
-      const options = ['Probablemente a favor', 'Incierto — podría ir a cualquier lado', 'En contra'];
-      setIndependentVote(options[Math.floor(Math.random() * options.length)]);
-      setIndependentVoteRevealed(true);
-    },
-  });
+  const resolveCongressSession = useMobileGameStore((s) => s.resolveCongressSession);
 
   useEffect(() => {
     if (!gameState) { router.replace('/'); return; }
     if (gameState.isGameOver) { router.replace('/gameover'); return; }
   }, [gameState, router]);
-
-  useEffect(() => {
-    setIndependentVoteRevealed(false);
-    setIndependentVote(null);
-  }, [currentCard?.id]);
 
   useEffect(() => {
     if (isAnimating) {
@@ -61,7 +38,8 @@ export default function GameScreen() {
 
   if (!gameState || !currentCard) return null;
 
-  const { political, economic, congress } = gameState;
+  const { political, economic } = gameState;
+  const content = getCardContent(gameState, currentCard);
 
   return (
     <ScrollView style={styles.container} contentContainerStyle={styles.content}>
@@ -69,7 +47,7 @@ export default function GameScreen() {
       <View style={styles.header}>
         <Text style={styles.headerTitle}>República en Llamas</Text>
         <View style={styles.headerStats}>
-          <Text style={styles.statText}>T{gameState.turn}/50</Text>
+          <Text style={styles.statText}>T{gameState.turn}/{lastTurnOfRun(gameState)}</Text>
           <Text style={styles.statText}>{gameState.score.toLocaleString()}pts</Text>
         </View>
       </View>
@@ -93,64 +71,49 @@ export default function GameScreen() {
       )}
 
       {/* Event card */}
-      {!isAnimating && currentCard && (
+      {!isAnimating && (
         <Animated.View entering={SlideInDown.springify()} style={styles.eventCard}>
           <Text style={styles.cardCategory}>
             {currentCard.category.toUpperCase()}
           </Text>
-          <Text style={styles.cardTitle}>{currentCard.id}</Text>
+          <Text style={styles.cardTitle}>{content.title}</Text>
+          <Text style={styles.cardBody}>{content.body}</Text>
+          {content.details.map((detail) => (
+            <Text key={detail} style={styles.cardDetail}>{detail}</Text>
+          ))}
 
-          {/* Choices */}
-          <View style={styles.choices}>
-            {currentCard.choices.map((choice, index) => {
-              const isSelected = pendingChoiceIndex === index;
-              return (
+          {currentCard.isLaw ? (
+            <CongressSession
+              key={currentCard.id}
+              card={currentCard}
+              gameState={gameState}
+              onComplete={resolveCongressSession}
+            />
+          ) : (
+            <View style={styles.choices}>
+              {content.choices.map(({ index, text }, position) => (
                 <TouchableOpacity
-                  key={choice.id}
-                  onPress={() => pendingChoiceIndex === null && selectChoice(currentCard.id, index)}
+                  key={index}
+                  onPress={() => selectChoice(currentCard.id, index)}
                   style={[
                     styles.choiceCard,
-                    isSelected && styles.choiceCardSelected,
+                    pendingChoiceIndex === index && styles.choiceCardSelected,
                   ]}
                   activeOpacity={0.8}
                 >
                   <Text style={styles.choiceLetter}>
-                    {String.fromCharCode(65 + index)}.
+                    {String.fromCharCode(65 + position)}.
                   </Text>
-                  <Text style={styles.choiceText}>{choice.textKey}</Text>
+                  <Text style={styles.choiceText}>{text}</Text>
                 </TouchableOpacity>
-              );
-            })}
-          </View>
+              ))}
+            </View>
+          )}
 
           {pendingChoiceIndex !== null && (
             <TouchableOpacity onPress={confirmChoice} style={styles.confirmButton} activeOpacity={0.9}>
               <Text style={styles.confirmButtonText}>Confirmar Decisión</Text>
             </TouchableOpacity>
-          )}
-
-          {/* Congress reveal — rewarded ad */}
-          {currentCard.isLaw && !adsDisabled && !independentVoteRevealed && (
-            <TouchableOpacity
-              onPress={showAd}
-              style={[styles.revealButton, !adReady && styles.disabledButton]}
-              disabled={!adReady || adLoading}
-              activeOpacity={0.85}
-            >
-              {adLoading ? (
-                <ActivityIndicator color="#d4af37" size="small" />
-              ) : (
-                <Text style={styles.revealButtonText}>
-                  📺 Ver anuncio → Revelar voto independiente
-                </Text>
-              )}
-            </TouchableOpacity>
-          )}
-          {independentVoteRevealed && independentVote && (
-            <View style={styles.revealResult}>
-              <Text style={styles.revealResultLabel}>🗳 Bloque Independiente:</Text>
-              <Text style={styles.revealResultValue}>{independentVote}</Text>
-            </View>
           )}
         </Animated.View>
       )}
@@ -276,6 +239,18 @@ const styles = StyleSheet.create({
     color: '#f0f0f0',
     marginBottom: 12,
   },
+  cardBody: {
+    fontSize: 14,
+    color: '#e0e0e0',
+    lineHeight: 20,
+    marginBottom: 12,
+  },
+  cardDetail: {
+    fontSize: 12,
+    color: '#a0a0a0',
+    lineHeight: 17,
+    marginBottom: 8,
+  },
   choices: {
     marginTop: 8,
     gap: 8,
@@ -320,27 +295,6 @@ const styles = StyleSheet.create({
     fontWeight: '900',
     letterSpacing: 1,
   },
-  revealButton: {
-    backgroundColor: '#162d4a',
-    borderRadius: 8,
-    padding: 12,
-    alignItems: 'center',
-    marginTop: 10,
-    borderWidth: 1,
-    borderColor: '#1e3a5f',
-  },
-  revealButtonText: { color: '#d4af37', fontSize: 12, fontFamily: 'monospace' },
-  revealResult: {
-    backgroundColor: '#091525',
-    borderRadius: 8,
-    padding: 12,
-    marginTop: 10,
-    borderWidth: 1,
-    borderColor: '#d4af37',
-  },
-  revealResultLabel: { fontSize: 11, color: '#d4af37', fontFamily: 'monospace', marginBottom: 4 },
-  revealResultValue: { fontSize: 14, color: '#f0f0f0', fontWeight: '700', fontFamily: 'monospace' },
-  disabledButton: { opacity: 0.5 },
   loadingContainer: {
     alignItems: 'center',
     justifyContent: 'center',

@@ -1,20 +1,14 @@
 import React from 'react';
 import { m, AnimatePresence } from 'framer-motion';
+import { useTranslation } from 'react-i18next';
 import type { Crisis } from '@republica/game-engine';
-
-const CRISIS_LABELS: Record<string, string> = {
-  debtCrisis: '💸 Crisis de Deuda Soberana',
-  hyperinflationSpiral: '📈 Espiral Hiperinflacionaria',
-  socialUnrest: '✊ Disturbios Sociales',
-  legislativeRebellion: '🏛 Rebelión Legislativa',
-  impeachmentAttempt: '⚖ Juicio Político en Curso',
-};
 
 interface Props {
   crises: Crisis[];
 }
 
 export function CrisisAlert({ crises }: Props) {
+  const { t } = useTranslation();
   if (crises.length === 0) return null;
 
   return (
@@ -38,7 +32,7 @@ export function CrisisAlert({ crises }: Props) {
             className="uppercase text-crimson-200"
             style={{ fontFamily: 'var(--font-readable)', fontSize: '14px' }}
           >
-            CRISIS ACTIVA{crises.length > 1 ? 'S' : ''} — ACTUA YA
+            {t('crisis.alert', { count: crises.length })}
           </span>
         </div>
         <div className="space-y-2">
@@ -56,14 +50,14 @@ export function CrisisAlert({ crises }: Props) {
                     style={{ fontFamily: 'var(--font-readable)', fontSize: '16px' }}
                     className="text-crimson-200"
                   >
-                    {CRISIS_LABELS[crisis.type] ?? crisis.type}
+                    {t(`crisis.${crisis.type}.alert`)}
                   </span>
                 </div>
                 <div
                   className={`mt-1 font-bold ${isUrgent ? 'animate-pulse text-red-300' : 'text-gold-400'}`}
                   style={{ fontFamily: 'var(--font-readable)', fontSize: '14px' }}
                 >
-                  TENES {turnsLeft} TURNO{turnsLeft !== 1 ? 'S' : ''} PARA RESOLVERLO
+                  {t('crisis.deadline', { count: turnsLeft })}
                 </div>
               </div>
             );

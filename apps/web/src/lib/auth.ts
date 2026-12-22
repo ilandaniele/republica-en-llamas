@@ -1,36 +1,30 @@
 import { createAuthClient } from 'better-auth/react';
 import { anonymousClient } from 'better-auth/client/plugins';
 import { ApiError, apiGet, apiSend, isOfflineMode } from './api.js';
+import { i18n } from './i18n.js';
+import { MIN_PASSWORD_LENGTH } from './passwordRules.js';
 
 export const authClient = createAuthClient({ plugins: [anonymousClient()] });
 
 const USERNAME_NOT_SAVED = 'Username not saved';
 const USERNAME_TAKEN_AFTER_SIGN_UP = 'Username not saved: name taken';
 
-const AUTH_ERRORS: [string, string][] = [
-  [
-    USERNAME_TAKEN_AFTER_SIGN_UP,
-    'Tu cuenta se creó, pero ese nombre de usuario ya está ocupado. Elegí otro desde tu perfil.',
-  ],
-  [
-    USERNAME_NOT_SAVED,
-    'Tu cuenta se creó, pero no pudimos guardar tu nombre de usuario. Elegilo desde tu perfil.',
-  ],
-  ['Invalid email or password', 'Email o contraseña incorrectos'],
-  ['User already exists', 'No pudimos crear la cuenta con esos datos. Si ya tenés cuenta, iniciá sesión.'],
-  ['Invalid email', 'Email inválido'],
-  ['Password too short', 'La contraseña debe tener al menos 8 caracteres'],
-  ['Email not verified', 'Confirmá tu email antes de ingresar'],
-  ['Username taken', 'Ese nombre de usuario ya está ocupado'],
-  ['Failed to fetch', 'Error de conexión. Revisá tu internet.'],
-  ['Too many requests', 'Demasiados intentos. Esperá un minuto y volvé a intentar.'],
+const AUTH_ERRORS: [message: string, key: string][] = [
+  [USERNAME_TAKEN_AFTER_SIGN_UP, 'usernameTakenAfterSignUp'],
+  [USERNAME_NOT_SAVED, 'usernameNotSaved'],
+  ['Invalid email or password', 'credentials'],
+  ['User already exists', 'signUp'],
+  ['Invalid email', 'email'],
+  ['Password too short', 'passwordTooShort'],
+  ['Email not verified', 'emailNotVerified'],
+  ['Username taken', 'usernameTaken'],
+  ['Failed to fetch', 'connection'],
+  ['Too many requests', 'tooManyRequests'],
 ];
 
 export function translateAuthError(message: string): string {
-  return (
-    AUTH_ERRORS.find(([match]) => message.includes(match))?.[1] ??
-    'No se pudo completar la operación. Intentá de nuevo.'
-  );
+  const key = AUTH_ERRORS.find(([match]) => message.includes(match))?.[1] ?? 'generic';
+  return i18n.t(`auth.error.${key}`, { min: MIN_PASSWORD_LENGTH });
 }
 
 export function signIn(email: string, password: string, rememberMe = true) {
