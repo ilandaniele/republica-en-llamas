@@ -1,5 +1,5 @@
 import type { AiPartyId } from '../constants.js';
-import { shiftNation } from '../economy.js';
+import { countryStress, shiftNation } from '../economy.js';
 import { holdsPresidency } from '../presidency.js';
 import type { ConquestPartyId, ConquestState, NationalEffect } from '../types.js';
 import { leadingAiParty, logPolitics, updatePolitics } from './state.js';
@@ -48,7 +48,7 @@ export function settleGovernment(state: ConquestState): ConquestState {
   if (holdsPresidency(state)) return government ? updatePolitics(state, { government: null }) : state;
   if (government) return state;
   const interim = interimGovernment(state);
-  return logPolitics(updatePolitics(state, { government: interim }), {
+  return logPolitics(updatePolitics(state, { government: interim, inherited: countryStress(state) }), {
     kind: 'interim',
     party: interim.party,
     name: interim.name,

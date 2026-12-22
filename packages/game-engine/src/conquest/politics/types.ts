@@ -27,6 +27,8 @@ export interface ConquestPolitics {
   vote: ConquestBallot | null;
   /** Points each party still loses for the terms it governed. */
   wear: Partial<Record<ConquestPartyId, number>>;
+  /** Economic stress the current government received: what voters measure it against. */
+  inherited: number;
   /** Points the campaign adds to, or takes from, the player's side in the next election. */
   momentum: number;
   /** The card that comes back for the last vote, and the turn it is due. */

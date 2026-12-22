@@ -32,13 +32,17 @@ function isWear(value: unknown): boolean {
   );
 }
 
-function hasValidRace({ government, candidates, vote, wear, momentum, followUp }: Json): boolean {
+const isInherited = (value: unknown) =>
+  Number.isFinite(value) && (value as number) >= 0 && (value as number) <= 100;
+
+function hasValidRace({ government, candidates, vote, wear, inherited, momentum, followUp }: Json): boolean {
   return (
     isGovernment(government) &&
     isRecord(candidates) &&
     AI_PARTIES.every((party) => isName(candidates[party])) &&
     (vote === null || vote === 'blank' || isParty(vote)) &&
     isWear(wear) &&
+    isInherited(inherited) &&
     Number.isFinite(momentum) &&
     Math.abs(momentum as number) <= MAX_MOMENTUM &&
     isFollowUp(followUp)

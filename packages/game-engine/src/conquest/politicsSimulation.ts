@@ -5,23 +5,28 @@ import { conquestActionError, reachableProvinces } from './rules.js';
 import { createConquestGame } from './setup.js';
 import { nextAction, playBotTurn, seedRange } from './simulation.js';
 import type { ActionPlanner } from './simulation.js';
+import type { ScenarioId } from '../types.js';
 import type { ConquestAction, ConquestState } from './types.js';
 
 const SAFE_SECURITY = 40;
 /** Share of the home vote a founder wants before touring the rest of the country. */
 const HOME_BASE = 25;
 
-function playOut(seed: number, plan: ActionPlanner): ConquestState {
+function playOut(seed: number, plan: ActionPlanner, scenarioId?: ScenarioId): ConquestState {
   const home = CONQUEST_PROVINCE_IDS[seed % CONQUEST_PROVINCE_IDS.length]!;
-  let state = createConquestGame(seed, { playerName: 'Bot', home });
+  let state = createConquestGame(seed, { playerName: 'Bot', home, ...(scenarioId && { scenarioId }) });
   while (!state.isOver) state = playBotTurn(state, 'sensible', plan);
   return state;
 }
 
-/** Share of the AI presidencies of a free career each party wins. */
-export function presidenciesByParty(runs: number, firstSeed = 1): Record<AiPartyId, number> {
+/** Share of the AI presidencies each party wins, in a free career or in a historical era. */
+export function presidenciesByParty(
+  runs: number,
+  firstSeed = 1,
+  scenarioId?: ScenarioId,
+): Record<AiPartyId, number> {
   const winners = seedRange(runs, firstSeed)
-    .flatMap((seed) => playOut(seed, nextAction).log)
+    .flatMap((seed) => playOut(seed, nextAction, scenarioId).log)
     .flatMap((entry) => (entry.kind === 'presidential' ? [entry.party] : []));
   return Object.fromEntries(
     AI_PARTIES.map((party) => [party, winners.filter((winner) => winner === party).length / winners.length]),

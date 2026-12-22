@@ -120,6 +120,12 @@ export function economicStress({ inflation, dollar, unemployment }: EconomyIndic
   return prices / 2 + currency / 4 + jobs / 4;
 }
 
+/** The stress the country lives under today, 0 where there is no national economy. */
+export function countryStress(state: Pick<ConquestState, 'economy' | 'presidency'>): number {
+  const economy = nationalEconomy(state);
+  return economy ? economicStress(economy) : 0;
+}
+
 /**
  * Stress added since the game began. What an era opened with is already priced into its starting
  * unrest, so only this part heats the provinces or brings war closer.
