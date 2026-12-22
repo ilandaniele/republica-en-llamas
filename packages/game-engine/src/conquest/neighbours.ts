@@ -16,7 +16,7 @@ const borderProvince: ConquestCard['target'] = (state, rng) =>
     rng,
   );
 
-/** Leaders face the border themselves; everyone else hears of it less often, and only offline. */
+/** Leaders face the border themselves; everyone else hears of it less often. */
 function incursionWeight(state: ConquestState): number {
   const { status, office } = state.player;
   if (!state.warMode) return 0;

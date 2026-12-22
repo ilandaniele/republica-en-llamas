@@ -1,8 +1,10 @@
 import { ASSASSINATION_CHANCE, ASSASSINATION_THRESHOLD } from '../constants.js';
+import { driftEconomy } from '../economy.js';
 import { isElectionTurn } from '../elections.js';
 import { stepRng } from '../support.js';
 import { drift, payOffice, wearOffice } from '../turn.js';
 import { planSeatAi } from './ai.js';
+import { withBotTurns } from './bots.js';
 import {
   MATCH_ACTIONS_PER_ROUND,
   MATCH_AFK_ROUNDS,
@@ -14,7 +16,6 @@ import { applySeatAction } from './plan.js';
 import { resolveRoundPresidencies, runRoundNationalTurns, syncRoundPresidencies } from './presidency.js';
 import {
   absorbView,
-  absorbWorld,
   appendLog,
   findSeat,
   isSeatActive,
@@ -32,7 +33,13 @@ import type {
   ConquestPresidentialDecisions,
   ConquestSeat,
 } from './types.js';
-import { conqueredProvinces, runMatchHostiles, settleWar, toppleLostCapitals } from './war.js';
+import {
+  breakOutMatchWar,
+  conqueredProvinces,
+  runMatchHostiles,
+  settleWar,
+  toppleLostCapitals,
+} from './war.js';
 
 /** Seats the round waits for: played by a person who has not been away MATCH_AFK_ROUNDS rounds in a row. */
 export function isSeatAwaited(seat: ConquestSeat): boolean {
@@ -53,9 +60,10 @@ function seededOrder(match: ConquestMatch): [string[], ConquestMatch] {
   return [order, next];
 }
 
-const submittedBy = (plans: ConquestPlans, seat: ConquestSeat) => !seat.left && Object.hasOwn(plans, seat.id);
+const submittedBy = (plans: ConquestPlans, seat: ConquestSeat) =>
+  (!seat.left || !!seat.bot) && Object.hasOwn(plans, seat.id);
 
-/** What each seat plays this round: its player's plan, or the caretaker AI's for seats it runs. */
+/** What each seat plays this round: its player's or bot's plan, or the caretaker AI's for seats it runs. */
 function roundPlans(match: ConquestMatch, plans: ConquestPlans): ConquestPlans {
   return Object.fromEntries(
     match.seats.flatMap((seat) => {
@@ -124,8 +132,15 @@ function scoreHoldings(match: ConquestMatch): ConquestMatch {
   );
 }
 
+/**
+ * Provinces and the shared economy drift once for everyone, seen from the president's seat when there
+ * is one: prices follow the government that runs the country.
+ */
 function driftWorld(match: ConquestMatch): ConquestMatch {
-  return absorbWorld(match, drift(seatView(match, match.seats[0]!.id)));
+  const seat = match.seats.find(({ presidency }) => presidency) ?? match.seats[0]!;
+  const after = driftEconomy(drift({ ...seatView(match, seat.id), log: [] }));
+  const shocks = after.log.flatMap((entry) => (entry.kind === 'economy' ? [entry] : []));
+  return appendLog(absorbView(match, seat.id, after), ...shocks);
 }
 
 /** Office holders with weak security risk an attack each round. */
@@ -153,9 +168,10 @@ export function finishMatchIfDone(match: ConquestMatch): ConquestMatch {
 }
 
 /**
- * Closes a round: event and presidential answers (missing ones take the default), submitted plans
- * in seeded order (missing plans pass), each president's national turn, office pay and wear,
- * provincial drift, rebel and foreign forces and coups in war rooms, elections every few turns,
+ * Closes a round: bots submit theirs, then event and presidential answers (missing ones take the
+ * default), plans in seeded order (missing plans pass), each president's national turn, office pay
+ * and wear, provincial and economic drift, war if the country falls apart, rebel and foreign forces
+ * and coups while at war, elections every few turns,
  * attacks, the final count at the turn limit, national governments opening or closing, and the
  * next round's event and presidential cards.
  */
@@ -166,9 +182,11 @@ export function resolveConquestRound(
   decisions: ConquestPresidentialDecisions = {},
 ): ConquestMatch {
   if (match.isOver) return match;
-  const answered = resolveRoundPresidencies(resolveRoundEvents(match, choices), decisions);
-  let next = playPlans(answered, roundPlans(answered, plans));
-  next = driftWorld(payAndWear(runRoundNationalTurns(trackIdle(next, plans))));
+  const turns = withBotTurns(match, { plans, choices, decisions });
+  const answered = resolveRoundPresidencies(resolveRoundEvents(match, turns.choices), turns.decisions);
+  let next = playPlans(answered, roundPlans(answered, turns.plans));
+  next = driftWorld(payAndWear(runRoundNationalTurns(trackIdle(next, turns.plans))));
+  next = breakOutMatchWar(next);
   next = { ...settleWar(toppleLostCapitals(runMatchHostiles(next))), turn: next.turn + 1 };
   if (isElectionTurn(next)) next = scoreHoldings(holdMatchElections(next));
   const settled = finishMatchIfDone(settleWar(attackExposed(next)));
@@ -176,16 +194,14 @@ export function resolveConquestRound(
 }
 
 /**
- * A seat leaves for good: the caretaker AI takes over its party and armies, its points freeze,
- * it keeps any office until the next election and it never blocks a round again.
+ * A seat leaves for good: a bot takes over its party, armies, office and points and plays on as one
+ * more rival, so the match stays alive and never waits for it again.
  */
 export function leaveConquestMatch(match: ConquestMatch, seatId: string): ConquestMatch {
   const seat = findSeat(match, seatId);
   if (!seat || seat.left || match.isOver) return match;
   const seats = match.seats.map((entry) =>
-    entry.id === seatId
-      ? { ...entry, left: true, ai: true, career: { ...entry.career, candidacy: null } }
-      : entry,
+    entry.id === seatId ? { ...entry, left: true, ai: false, bot: true } : entry,
   );
   const left = appendLog({ ...match, seats }, { turn: match.turn, kind: 'left', seat: seatId });
   return finishMatchIfDone(settleWar(left));

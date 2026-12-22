@@ -91,6 +91,7 @@ function newSeat(seed: number, options: ConquestSeatOptions): ConquestSeat {
     left: false,
     founded: options.founded ? parseFoundedParty(options.founded) : null,
     event: null,
+    ...(options.bot && { bot: true }),
   };
 }
 
@@ -120,6 +121,8 @@ export function createConquestMatch(seed: number, options: ConquestMatchOptions)
     isOver: false,
     winners: [],
     war: null,
+    warOnCrisis: true,
+    ...(world.economy && { economy: world.economy }),
     events: options.events ?? false,
     ...(options.scenarioId && { scenarioId: options.scenarioId }),
   };

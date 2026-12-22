@@ -54,8 +54,9 @@ export function withEconomyDefaults(state: ConquestState): ConquestState {
 }
 
 /**
- * The national economy everyone lives in, or null where it is off (online). While the player is
- * president inflation and the dollar come from the classic government, the only source of truth.
+ * The national economy everyone lives in, or null in online matches from before it was shared.
+ * While the player is president inflation and the dollar come from the classic government, the only
+ * source of truth.
  */
 export function nationalEconomy(
   state: Pick<ConquestState, 'economy' | 'presidency'>,

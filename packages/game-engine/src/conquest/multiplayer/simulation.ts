@@ -28,6 +28,8 @@ export interface SimulatedMatch {
   noWinner: boolean;
   capital: ConquestForce;
   hostileProvinces: number;
+  /** Rounds played when war started: 0 in rooms that start at war, null if peace held. */
+  warRound: number | null;
 }
 
 export interface SimulationOptions {
@@ -81,9 +83,11 @@ export function simulateOnlineMatch(
     events: options.events ?? true,
   });
   let rounds = 0;
+  let warRound = match.war ? 0 : null;
   while (!match.isOver && rounds <= match.turnLimit) {
     match = resolveConquestRound(match, botPlans(match, policies), botChoices(match));
     rounds++;
+    if (match.war) warRound ??= rounds;
   }
   const provinces = Object.values(match.provinces);
   return {
@@ -99,6 +103,7 @@ export function simulateOnlineMatch(
     noWinner: match.winners.length === 0,
     capital: match.provinces[CAPITAL]!.force,
     hostileProvinces: provinces.filter((p) => p.force === 'rebels' || p.force === 'foreign').length,
+    warRound,
   };
 }
 
@@ -121,6 +126,9 @@ export interface SimulationReport {
   hostileCapitalRate: number;
   /** Rebels and foreign forces won: every seat fell, or they hold half the country at the end. */
   hostileWinRate: number;
+  /** Matches that were or went to war, and how many rounds in on average. */
+  warRate: number;
+  averageWarRound: number;
   /** Win share by seat position, scaled so 1 means a fair share. */
   seatAdvantage: number[];
 }
@@ -138,6 +146,7 @@ export function summarizeSimulations(results: readonly SimulatedMatch[]): Simula
   const won = { ...played };
   const seatWins = Array.from({ length: 6 }, () => 0);
   const seatFair = Array.from({ length: 6 }, () => 0);
+  const wars = results.flatMap(({ warRound }) => (warRound === null ? [] : [warRound]));
   let seats = 0;
   let fallen = 0;
   for (const result of results) {
@@ -173,6 +182,11 @@ export function summarizeSimulations(results: readonly SimulatedMatch[]): Simula
       results.length,
     ),
     hostileWinRate: ratio(results.filter(isHostileWin).length, results.length),
+    warRate: ratio(wars.length, results.length),
+    averageWarRound: ratio(
+      wars.reduce((sum, round) => sum + round, 0),
+      wars.length,
+    ),
     seatAdvantage: seatWins.map((wins, index) => ratio(wins, seatFair[index]!)),
   };
 }
