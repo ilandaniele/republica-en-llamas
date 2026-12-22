@@ -6,6 +6,7 @@ import { DutyAction } from './DutyAction.js';
 import { ProtestActions } from './national/ProtestActions.js';
 import { ProvincePolitics } from './politics/ProvincePolitics.js';
 import { partyName, provinceName } from './labels.js';
+import { SignatureAction } from './trades/SignatureAction.js';
 import { TroopOrders } from './orders/TroopOrders.js';
 import { partyColor } from './palette.js';
 
@@ -103,6 +104,7 @@ function ProvinceActions({ game, province }: { game: ConquestState; province: Co
           {t('conquest.action.spyOn')}
         </ActionButton>
       )}
+      <SignatureAction game={game} province={province.id} />
       <TroopOrders key={province.id} game={game} province={province} />
     </div>
   );

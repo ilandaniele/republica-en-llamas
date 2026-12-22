@@ -21,6 +21,7 @@ import {
   recordConquestMove,
   replayConquest,
 } from '../index.js';
+import { seedRange } from '../conquest/simulation.js';
 import type { ConquestMove, ConquestOptions, ConquestRecord, ConquestSave, ConquestState } from '../index.js';
 
 const FREE: ConquestOptions = { playerName: 'Ana', home: '14' };
@@ -51,6 +52,7 @@ function possibleMoves(game: ConquestState): ConquestMove[] {
     { type: 'train_troops', province },
     { type: 'invest', province },
     { type: 'spy_on', province },
+    { type: 'signature', province },
     { type: 'rally', province },
     { type: 'nominate_governor', province },
     { type: 'handle_protest', province, method: 'negotiate' },
@@ -152,12 +154,14 @@ function playRandomly(seed: number, options: ConquestOptions, taste: Taste = (ki
 }
 
 const throughJson = <T>(value: T): unknown => JSON.parse(JSON.stringify(value));
-const seeds = [1, 2, 3, 4, 5, 6];
+const playSeeds = (options: ConquestOptions, seeds: number, taste?: Taste) =>
+  seedRange(seeds, 1).map((seed) => ({ seed, ...playRandomly(seed, options, taste) }));
 const played = [
-  ...[FREE, MENEM, FALKLANDS_WAR].flatMap((options) =>
-    seeds.map((seed) => ({ seed, ...playRandomly(seed, options) })),
-  ),
-  ...seeds.map((seed) => ({ seed, ...playRandomly(seed, LA_PAMPA, plotter) })),
+  ...playSeeds(FREE, 6),
+  ...playSeeds(MENEM, 6),
+  ...playSeeds(FALKLANDS_WAR, 6),
+  ...playSeeds(LA_PAMPA, 6, plotter),
+  ...playSeeds({ ...LA_PAMPA, warMode: true }, 3, plotter),
 ];
 
 describe('conquest replay', () => {
@@ -181,6 +185,7 @@ describe('conquest replay', () => {
       'found_party',
       'join_party',
       'choose_path',
+      'signature',
       'presidential_decision',
       'move_troops',
       'organize_cell',
@@ -256,6 +261,8 @@ describe('conquest move parser', () => {
     { type: 'train_troops', province: '14', unit: null },
     { type: 'handle_protest', province: '14', method: 'repress', unit: 'toString' },
     { type: 'public_duty', province: '99' },
+    { type: 'signature', province: '99' },
+    { type: 'signature' },
   ])('refuses %j', (value) => {
     expect(parseConquestMove(value)).toBeNull();
   });
@@ -265,6 +272,7 @@ describe('conquest move parser', () => {
     { type: 'move_troops', from: '14', to: '82', amount: 3, unit: 'police' },
     { type: 'handle_protest', province: '14', method: 'repress', unit: 'army' },
     { type: 'public_duty', province: '14' },
+    { type: 'signature', province: '14' },
   ])('keeps %j whole', (value) => {
     expect(parseConquestMove({ ...value, score: 9 })).toEqual(value);
   });
@@ -296,7 +304,7 @@ describe('conquest move parser', () => {
 });
 
 describe('conquest save parser', () => {
-  it('reads back every state of every game unchanged', () => {
+  it('reads back every state of every game unchanged', { timeout: 20_000 }, () => {
     for (const { snapshots } of played)
       for (const save of snapshots) expect(parseConquestSave(throughJson(save))).toEqual(throughJson(save));
   });

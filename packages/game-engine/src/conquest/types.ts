@@ -16,9 +16,55 @@ export type ForceUnits = Record<UnitType, number>;
 export type ConquestStatus = 'active' | 'resistance' | 'dead' | 'eliminated' | 'finished';
 
 /** A trade outside politics: a civilian can build a life, not only a career. */
-export type ConquestPath = 'none' | 'worker' | 'business' | 'military' | 'police' | 'spy' | 'criminal';
+export type ConquestPath =
+  | 'none'
+  | 'worker'
+  | 'business'
+  | 'military'
+  | 'police'
+  | 'spy'
+  | 'criminal'
+  | 'doctor'
+  | 'teacher'
+  | 'union'
+  | 'journalist'
+  | 'athlete'
+  | 'influencer';
 
 export type ConquestTrade = Exclude<ConquestPath, 'none'>;
+
+/** A stretch of the player's life in one trade. */
+export interface TradeChapter {
+  trade: ConquestTrade;
+  from: number;
+  /** Turn it ended, or null while it lasts. */
+  to: number | null;
+  /** Highest rank reached. */
+  rank: number;
+}
+
+/** What a civilian's working life leaves behind; solo only, missing online. */
+export interface ConquestLife {
+  chapters: TradeChapter[];
+  /** Turn from which the player can change trade. */
+  changeReadyAt: number;
+  /** Turn from which the trade's own action can be used again. */
+  signatureReadyAt: number;
+  /** Study centres opened by a teacher, by province id. */
+  classrooms: Record<string, number>;
+  /** The strike a union leader is running. */
+  strike: { province: string; since: number } | null;
+  /** Served time: no police, army or intelligence job from then on. */
+  convicted: boolean;
+}
+
+export type StrikeStep = 'called' | 'lifted' | 'broken';
+
+export type LifeLogEntry =
+  | { turn: number; kind: 'trade'; trade: ConquestTrade }
+  | { turn: number; kind: 'strike'; province: string; step: StrikeStep }
+  | { turn: number; kind: 'expose'; province: string }
+  | { turn: number; kind: 'stream'; viral: boolean };
 
 /** Steps of the unrest ladder, from calm streets to open revolt. */
 export type UnrestLevel = 'calm' | 'protest' | 'riot' | 'revolt';
@@ -122,6 +168,8 @@ export interface ConquestEventChoice {
   rank?: number;
   /** Campaign momentum for the next election. */
   momentum?: number;
+  /** What it does to the whole country; nothing online. */
+  nation?: NationalEffect;
 }
 
 export interface PendingConquestEvent {
@@ -154,6 +202,7 @@ export type ConquestLogEntry =
   | { turn: number; kind: 'siege_declared' | 'siege_lifted' | 'botched' }
   | { turn: number; kind: 'uprising' | 'restored' | 'assassinated' | 'civil_war' | 'war_outbreak' }
   | { turn: number; kind: 'ousted'; reason: GameOverReason }
+  | LifeLogEntry
   | PoliticsLogEntry;
 
 /** An answer to the president's classic card: an option, or how to handle a bill in Congress. */
@@ -206,6 +255,8 @@ export interface ConquestState {
   economy?: ConquestEconomy;
   /** Solo only: who governs, the campaign and the player's party. */
   politics?: ConquestPolitics;
+  /** Solo only: the player's trades so far and what they left behind. */
+  life?: ConquestLife;
   /** A state of siege is in force. */
   siege?: boolean;
   /** Turns the country has spent on the brink of war; missing while it is calm. */
@@ -236,6 +287,7 @@ export type ConquestAction =
   | { type: 'work' }
   | { type: 'invest'; province: string }
   | { type: 'spy_on'; province: string }
+  | { type: 'signature'; province: string }
   | { type: 'move_capital'; move: CapitalMove }
   | { type: 'economic_measure'; measure: EconomicMeasure }
   | { type: 'state_of_siege'; active: boolean }

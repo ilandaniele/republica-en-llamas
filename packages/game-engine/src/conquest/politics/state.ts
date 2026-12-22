@@ -77,7 +77,7 @@ export function gainMomentum(state: ConquestState, amount: number): ConquestStat
 }
 
 /** A log line as each caller writes it: the turn is filled in here. */
-type Untimed<E> = E extends { turn: number } ? Omit<E, 'turn'> : never;
+export type Untimed<E> = E extends { turn: number } ? Omit<E, 'turn'> : never;
 
 export function logPolitics(state: ConquestState, entry: Untimed<PoliticsLogEntry>): ConquestState {
   return { ...state, log: [...state.log, { turn: state.turn, ...entry } as PoliticsLogEntry] };

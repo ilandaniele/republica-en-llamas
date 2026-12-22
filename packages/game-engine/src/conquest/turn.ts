@@ -12,6 +12,7 @@ import { crisisPressure, runCollapse } from './collapse.js';
 import { driftEconomy, economicPressure, realIncome } from './economy.js';
 import { foundedOwnParty, holdElections, isElectionTurn } from './elections.js';
 import { settleMeasures } from './measures.js';
+import { runLife } from './signatures.js';
 import { settlePath } from './paths.js';
 import { settleElectionDay } from './politics/electionDay.js';
 import { settleGovernment } from './politics/government.js';
@@ -84,9 +85,9 @@ export function drift(state: ConquestState): ConquestState {
   return { ...next, provinces };
 }
 
-/** What the country lives through this turn: provinces, its politics, the bills of past measures, siege and economy. */
+/** What the country lives through this turn: provinces, its politics, the player's strikes and classrooms, the bills of past measures, siege and economy. */
 function runNation(state: ConquestState): ConquestState {
-  return driftEconomy(runSiege(settleMeasures(runPolitics(drift(state)))));
+  return driftEconomy(runSiege(settleMeasures(runPolitics(runLife(drift(state))))));
 }
 
 function finishIfDone(state: ConquestState): ConquestState {

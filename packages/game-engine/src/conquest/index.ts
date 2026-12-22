@@ -85,6 +85,14 @@ export { RISING_CONDITIONS, risingChance, risingEdge, risingFighters, risingNeig
 export type { RisingEdge } from './rising.js';
 export { REVOLUTION_COST, REVOLUTION_POINTS } from './revolution.js';
 export { stepRng } from './support.js';
+export { TRADES, TRADE_GROUPS } from './trades.js';
+export type { TradeGroup } from './trades.js';
+export { TRADE_COOLDOWN, lifeHistory, startingRank, tradeChangeCost, withLifeDefaults } from './life.js';
+export type { LifeChapter } from './life.js';
+export { MAX_CLASSROOMS_PER_PROVINCE, SIGNATURES, strikeRisk, strikeTurns } from './signatures.js';
+export type { SignaturePreview, TradeError } from './signatures.js';
+export { TRADE_CARDS } from './tradeCards.js';
+export { ERA_CARDS } from './eraCards.js';
 export {
   CAREER_DEFAULTS,
   botchChance,
@@ -93,6 +101,7 @@ export {
   pathCommandedProvinces,
   pathCommandLimit,
   takesSpyCourse,
+  tradeUpkeep,
   withCareerDefaults,
   workCost,
 } from './paths.js';

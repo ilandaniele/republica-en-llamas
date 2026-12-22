@@ -11,22 +11,54 @@ import { capitalMove } from './capital.js';
 import { unrestLevel } from './crisis.js';
 import { crowdUnits } from './protests.js';
 import { conquestActionError } from './rules.js';
+import { SIGNATURES, strikeTurns } from './signatures.js';
 import { createConquestGame } from './setup.js';
 import { nextAction, playBotTurn, seedRange } from './simulation.js';
 import type { ActionPlanner } from './simulation.js';
 import { withProvince } from './support.js';
-import type { ConquestAction, ConquestPath, ConquestState, EconomyIndicators } from './types.js';
+import type {
+  ConquestAction,
+  ConquestOffice,
+  ConquestPath,
+  ConquestState,
+  ConquestTrade,
+  EconomyIndicators,
+} from './types.js';
 
 /** Heat at which a careful criminal lies low. */
 const LIE_LOW_HEAT = 30;
 /** Cash a business bot keeps before growing or investing. */
 const WORKING_CAPITAL = 15;
 
+/** Rank at which a trade that lives off its own action starts using it. */
+const PRACTICE_RANK = { union: 2, other: 3 } as const;
+
 const WORK: ConquestAction = { type: 'work' };
+
+/** Trades with an action of their own: they learn the job, then live off it. A strike is held for a turn. */
+function signatureActions(state: ConquestState): ConquestAction[] {
+  const { path, home, rank } = state.player;
+  const signature: ConquestAction = { type: 'signature', province: home };
+  if (path === 'athlete') return [signature, WORK];
+  if (path === 'union' && state.life?.strike) return strikeTurns(state) ? [signature] : [];
+  return [...(rank < PRACTICE_RANK[path === 'union' ? 'union' : 'other'] ? [WORK] : []), signature, WORK];
+}
+
+/** Officers rise to a command, clear the streets they answer for and serve at home the rest of the time. */
+function officerActions(state: ConquestState): ConquestAction[] {
+  return [
+    ...(state.player.rank < PATH_COMMAND_RANK ? [WORK] : []),
+    ...Object.values(state.provinces)
+      .filter((p) => crowdUnits(state, p.id).includes('police') && unrestLevel(p) !== 'calm')
+      .map((p) => ({ type: 'handle_protest', province: p.id, method: 'repress' }) as const),
+    { type: 'public_duty', province: state.player.home },
+  ];
+}
 
 /** The action each trade would take now, best first; the career takes over when none applies. */
 function tradeActions(state: ConquestState): ConquestAction[] {
   const { path, home, heat, funds, rank, party } = state.player;
+  if (SIGNATURES[path]) return signatureActions(state);
   switch (path) {
     case 'worker':
       return [WORK];
@@ -44,24 +76,26 @@ function tradeActions(state: ConquestState): ConquestAction[] {
       return [...(rank < 3 ? [WORK] : []), { type: 'spy_on', province: home }];
     case 'military':
     case 'police':
-      return [
-        ...(rank < PATH_COMMAND_RANK ? [WORK] : []),
-        ...Object.values(state.provinces)
-          .filter((p) => crowdUnits(state, p.id).includes('police') && unrestLevel(p) !== 'calm')
-          .map((p) => ({ type: 'handle_protest', province: p.id, method: 'repress' }) as const),
-        { type: 'public_duty', province: home },
-      ];
+      return officerActions(state);
     default:
       return [];
   }
 }
 
-/** First action of the turn for the trade, the second for the political career. */
-function planPath(path: ConquestPath) {
+/** Turns a bot that changes trade spends in the first one. */
+const FIRST_CHAPTER = 10;
+
+/**
+ * First action of the turn for the trade, the second for the political career. With a `second` trade
+ * it changes to it after its first chapter, as soon as the rules and its money allow.
+ */
+function planPath(path: ConquestPath, second?: ConquestTrade) {
   return (state: ConquestState): ConquestAction => {
     if (path !== 'none' && state.player.path === 'none') return { type: 'choose_path', path };
     if (state.actionPoints < CONQUEST_DEFAULTS.actionPoints) return nextAction(state);
-    return tradeActions(state).find((action) => !conquestActionError(state, action)) ?? nextAction(state);
+    const change = second && state.turn > FIRST_CHAPTER && { type: 'choose_path' as const, path: second };
+    const wanted = [...(change ? [change] : []), ...tradeActions(state)];
+    return wanted.find((action) => !conquestActionError(state, action)) ?? nextAction(state);
   };
 }
 
@@ -90,7 +124,11 @@ function startGame(seed: number, { scenarioId, economy, unrest = 0 }: SimulatedS
 
 export function playGame(seed: number, plan: ActionPlanner, start?: SimulatedStart): ConquestState {
   let state = startGame(seed, start);
-  while (!state.isOver) state = playBotTurn(state, 'sensible', plan);
+  while (!state.isOver) {
+    const next = playBotTurn(state, 'sensible', plan);
+    if (next === state) throw new Error(`Seed ${seed} is stuck on turn ${state.turn}`);
+    state = next;
+  }
   return state;
 }
 
@@ -126,16 +164,20 @@ export interface PathBalanceRow {
   grind: number;
   /** Share of games that won a governor's seat or the presidency at least once. */
   reachesPower: number;
+  /** Share of games that won the presidency at least once. */
+  presides: number;
   /** Share of games where war broke out. */
   war: number;
 }
 
 export const SIMULATED_PATHS: readonly ConquestPath[] = ['none', ...CONQUEST_TRADES];
 
-const POWER = OFFICE_LADDER.indexOf('gobernador');
-const wonPower = (game: ConquestState) =>
+const wonOffice = (game: ConquestState, office: ConquestOffice) =>
   game.log.some(
-    (entry) => entry.kind === 'election' && entry.won && OFFICE_LADDER.indexOf(entry.office) >= POWER,
+    (entry) =>
+      entry.kind === 'election' &&
+      entry.won &&
+      OFFICE_LADDER.indexOf(entry.office) >= OFFICE_LADDER.indexOf(office),
   );
 const outbreakTurn = (game: ConquestState) =>
   game.log.find((entry) => entry.kind === 'war_outbreak')?.turn ?? null;
@@ -151,13 +193,40 @@ export function pathBalance(path: ConquestPath, runs: number, firstSeed = 1): Pa
     funds: mean((game) => game.player.funds),
     renown: mean((game) => game.player.renown),
     grind: grindIncome(path, runs, firstSeed),
-    reachesPower: mean((game) => (wonPower(game) ? 1 : 0)),
+    reachesPower: mean((game) => (wonOffice(game, 'gobernador') ? 1 : 0)),
+    presides: mean((game) => (wonOffice(game, 'presidente') ? 1 : 0)),
     war: mean((game) => (sawWar(game) ? 1 : 0)),
   };
 }
 
 export function runPathSimulation(runs: number, firstSeed = 1): PathBalanceRow[] {
   return SIMULATED_PATHS.map((path) => pathBalance(path, runs, firstSeed));
+}
+
+export interface LifeBalanceRow {
+  trades: readonly [ConquestTrade, ConquestTrade];
+  score: number;
+  renown: number;
+}
+
+/** Lives that change trade once: related trades, a fading athlete and a way out of crime. */
+export const SIMULATED_LIVES: readonly LifeBalanceRow['trades'][] = [
+  ['athlete', 'influencer'],
+  ['teacher', 'union'],
+  ['criminal', 'business'],
+  ['doctor', 'journalist'],
+];
+
+export function lifeBalance(trades: LifeBalanceRow['trades'], runs: number, firstSeed = 1): LifeBalanceRow {
+  const games = seedRange(runs, firstSeed).map((seed) => playGame(seed, planPath(...trades)));
+  const mean = (value: (game: ConquestState) => number) =>
+    games.reduce((sum, game) => sum + value(game), 0) / games.length;
+  return { trades, score: mean(({ score }) => score), renown: mean(({ player }) => player.renown) };
+}
+
+/** Mean score of a trade played from a given start, such as one of the hard eras. */
+export function eraScore(path: ConquestPath, start: SimulatedStart, runs: number, firstSeed = 1): number {
+  return seedRange(runs, firstSeed).reduce((sum, seed) => sum + playPath(seed, path, start).score, 0) / runs;
 }
 
 export const WRECKED_ECONOMY: EconomyIndicators = { inflation: 180, dollar: 95, unemployment: 28 };

@@ -107,7 +107,7 @@ describe('conquest training at peace', () => {
     expect(conquestActionError(short, train('army'))).toBe('needs_funds');
   });
 
-  it('is a worse plan than the career when done every turn', { timeout: 60_000 }, () => {
+  it('is a worse plan than the career when done every turn', { timeout: 120_000 }, () => {
     const drill = (state: ConquestState) => {
       const order: ConquestAction = { type: 'train_troops', province: state.player.home };
       return state.actionPoints === 2 && !conquestActionError(state, order) ? order : nextAction(state);
@@ -303,9 +303,12 @@ describe('conquest revolution', () => {
   });
 });
 
-describe('conquest uprising balance', { timeout: 60_000 }, () => {
+/** One game in six rises: fewer games than this tell little about how the battles go. */
+const PATIENT_RUNS = 500;
+
+describe('conquest uprising balance', { timeout: 120_000 }, () => {
   it('is a real gamble for a plotter who prepares and waits', () => {
-    const plot = uprisingBalance('patient', 300);
+    const plot = uprisingBalance('patient', PATIENT_RUNS);
     expect(plot.rose).toBeGreaterThan(0.08);
     expect(plot.wonBattle).toBeGreaterThan(0.55);
     expect(plot.wonBattle).toBeLessThan(0.8);

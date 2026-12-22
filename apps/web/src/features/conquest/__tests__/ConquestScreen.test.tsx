@@ -69,17 +69,37 @@ describe('Conquest mode screen', () => {
   it('starts as the historical president of an owned scenario', () => {
     entitlements.owned = ['mode_historical'];
     mount();
+    fireEvent.click(screen.getByRole('radio', { name: 'Modo leyenda' }));
     fireEvent.change(screen.getByLabelText('Punto de partida'), { target: { value: 'convertibilidad' } });
+    expect(screen.queryByRole('option', { name: /Carrera libre/ })).not.toBeInTheDocument();
     expect(screen.getByRole('option', { name: '2023 · La Motosierra · bloqueado' })).toBeDisabled();
-    fireEvent.click(screen.getByLabelText(/Presidente: Carlos Menem/));
+    expect(screen.getByText(/Gobernás como Carlos Menem/)).toBeInTheDocument();
     expect(screen.queryByLabelText('Tu nombre')).not.toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'Empezar la carrera' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Asumir la presidencia' }));
 
     expect(screen.getByText('1991 · La Convertibilidad')).toBeInTheDocument();
     expect(loadConquestSave()?.game).toMatchObject({
       scenarioId: 'convertibilidad',
       player: { name: 'Carlos Menem', office: 'presidente', party: 'pj', home: '02' },
     });
+  });
+
+  it('explains both ways to start and keeps legend mode closed without a scenario', () => {
+    mount();
+    expect(screen.getByRole('radio', { name: 'Modo historia' })).toBeChecked();
+    const legend = screen.getByRole('radio', { name: 'Modo leyenda' });
+    expect(legend).toBeDisabled();
+    expect(legend).toHaveAccessibleDescription(/presidente histórico.*Se abre con los escenarios/);
+  });
+
+  it('goes back to the free career when legend mode is left', () => {
+    entitlements.owned = ['mode_historical'];
+    mount();
+    fireEvent.click(screen.getByRole('radio', { name: 'Modo leyenda' }));
+    expect(screen.getByLabelText('Punto de partida')).not.toHaveValue('free');
+    fireEvent.click(screen.getByRole('radio', { name: 'Modo historia' }));
+    expect(screen.getByLabelText('Punto de partida')).toHaveValue('free');
+    expect(screen.getByLabelText('Tu nombre')).toBeInTheDocument();
   });
 
   it('keeps the map visible on narrow screens when a game starts', () => {
@@ -200,7 +220,7 @@ describe('Conquest mode screen', () => {
     loadGame(createConquestGame(3, { playerName: 'Ana', home: '14' }));
     mount();
     expect(screen.getByText('Elegí tu oficio')).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'Laburante' }));
+    fireEvent.click(screen.getByRole('button', { name: /^Laburante/ }));
     expect(useConquestStore.getState().game!.player.path).toBe('worker');
     expect(screen.getByText('Rango 0 de 5')).toBeInTheDocument();
 
