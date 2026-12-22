@@ -69,14 +69,14 @@ function Scene({
       return (
         <>
           <Instances geometry={geometry.barricade} material={material} matrices={ROADBLOCK} />
-          <Fire flames={BURNING_TYRES} flameSize={0.35} puffs={5} rise={0.45} reducedMotion={reducedMotion} />
+          <Fire flames={BURNING_TYRES} flameSize={0.55} puffs={12} rise={0.6} reducedMotion={reducedMotion} />
         </>
       );
     case 'turmoil':
       return (
         <>
           <Instances geometry={geometry.barricade} material={material} matrices={BARRICADE} />
-          <Fire flames={BLAZE} flameSize={0.8} puffs={7} rise={0.8} reducedMotion={reducedMotion} />
+          <Fire flames={BLAZE} flameSize={1} puffs={16} rise={1.05} reducedMotion={reducedMotion} />
         </>
       );
   }

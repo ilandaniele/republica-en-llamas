@@ -2,9 +2,8 @@ import { useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { MathUtils, Vector3 } from 'three';
 import type { Group } from 'three';
-import { HOME_POSITION, HOME_TARGET } from './camera.js';
+import { HOME_DISTANCE } from './camera.js';
 
-const HOME_DISTANCE = HOME_POSITION.distanceTo(HOME_TARGET);
 const MIN_FACTOR = 0.5;
 const MAX_FACTOR = 1.5;
 const at = new Vector3();

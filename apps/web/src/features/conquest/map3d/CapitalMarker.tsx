@@ -2,6 +2,8 @@ import { useMemo } from 'react';
 import { Line } from '@react-three/drei';
 import { Vector3 } from 'three';
 import { useMapModels } from './models.js';
+import { PlaceLabel } from './PlaceLabel.js';
+import { NATIONAL_CAPITAL_RANK } from './placeRanks.js';
 import { ZoomGroup } from './ZoomGroup.js';
 
 const STONE = '#f1ead8';
@@ -16,6 +18,7 @@ const MONUMENTS = [
   { model: 'congreso', offset: [-0.12, 0, 0.02], turn: 0 },
 ] as const;
 const MONUMENT_SCALE = 0.7;
+const LABEL_OFFSET = new Vector3(0, -0.02, 0.14);
 
 /** The Obelisco fits inside the tiny CABA block; its army stands on an offshore callout tied back by a leader line. */
 export function CapitalMarker({ base, callout }: { base: Vector3; callout: Vector3 | null }) {
@@ -57,6 +60,9 @@ export function CapitalMarker({ base, callout }: { base: Vector3; callout: Vecto
           </mesh>
         </group>
       )}
+      <group position={base}>
+        <PlaceLabel position={LABEL_OFFSET} name="Buenos Aires" kind="capital" {...NATIONAL_CAPITAL_RANK} />
+      </group>
       {callout && leader && (
         <>
           <Line points={leader} color={LEADER} lineWidth={1.25} transparent opacity={0.8} />

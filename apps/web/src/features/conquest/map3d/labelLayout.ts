@@ -1,12 +1,20 @@
-export interface LabelCandidate {
-  id: string;
+import type { PlaceRank } from './placeRanks.js';
+
+export interface LabelBox {
   /** Screen pixels of the label center. */
   x: number;
   y: number;
-  /** Normalized device depth; above 1 means behind the camera. */
-  depth: number;
   width: number;
   height: number;
+}
+
+interface PlacedLabel extends LabelBox {
+  /** Normalized device depth; above 1 means behind the camera. */
+  depth: number;
+}
+
+export interface LabelCandidate extends PlacedLabel {
+  id: string;
   /** Selected and hovered provinces always show their count. */
   forced: boolean;
   rank: number;
@@ -36,16 +44,16 @@ export function labelRank(commanded: boolean, troops: number): number {
   return (commanded ? 1_000_000 : 0) + troops;
 }
 
-function inView(label: LabelCandidate, viewport: Viewport): boolean {
+function inView(label: PlacedLabel, viewport: Viewport): boolean {
   return (
     label.depth < 1 && label.x >= 0 && label.y >= 0 && label.x <= viewport.width && label.y <= viewport.height
   );
 }
 
-function overlaps(a: LabelCandidate, b: LabelCandidate): boolean {
+function overlaps(a: LabelBox, b: LabelBox, gap = LABEL_GAP_PX): boolean {
   return (
-    Math.abs(a.x - b.x) * 2 < a.width + b.width + LABEL_GAP_PX * 2 &&
-    Math.abs(a.y - b.y) * 2 < a.height + b.height + LABEL_GAP_PX * 2
+    Math.abs(a.x - b.x) * 2 < a.width + b.width + gap * 2 &&
+    Math.abs(a.y - b.y) * 2 < a.height + b.height + gap * 2
   );
 }
 
@@ -65,4 +73,50 @@ export function visibleLabels(candidates: readonly LabelCandidate[], viewport: V
 
 export function sameLabels(a: ReadonlySet<string>, b: ReadonlySet<string>): boolean {
   return a.size === b.size && [...a].every((id) => b.has(id));
+}
+
+export interface PlaceCandidate extends PlacedLabel, PlaceRank {
+  /** World units from the camera. */
+  distance: number;
+  /** Whether it is on screen already. */
+  shown: boolean;
+}
+
+/** Hidden names need clear room, and to be well within reach, to come back: no blinking as the camera moves. */
+const NEW_NAME_GAP_PX = 6;
+const NEW_NAME_REACH = 0.93;
+
+/** Whether a name is on screen from its first letter to its last. */
+function isWhole(
+  { x, y, depth, width, height }: PlaceCandidate,
+  viewport: Viewport,
+  margin: number,
+): boolean {
+  return (
+    depth < 1 &&
+    Math.abs(x - viewport.width / 2) <= (viewport.width - width) / 2 - margin &&
+    Math.abs(y - viewport.height / 2) <= (viewport.height - height) / 2 - margin
+  );
+}
+
+/** The place names that fit, given the most important first: none covers a badge or a better name. */
+export function layoutPlaces(
+  byRank: readonly PlaceCandidate[],
+  badges: readonly LabelBox[],
+  viewport: Viewport,
+): Set<PlaceCandidate> {
+  const placed = new Set<PlaceCandidate>();
+  const taken: LabelBox[] = [...badges];
+  for (const place of byRank) {
+    const { shown, distance, reach } = place;
+    if (
+      !isWhole(place, viewport, shown ? 0 : NEW_NAME_GAP_PX) ||
+      distance > reach * (shown ? 1 : NEW_NAME_REACH)
+    )
+      continue;
+    if (taken.some((other) => overlaps(place, other, shown ? 0 : NEW_NAME_GAP_PX))) continue;
+    placed.add(place);
+    taken.push(place);
+  }
+  return placed;
 }

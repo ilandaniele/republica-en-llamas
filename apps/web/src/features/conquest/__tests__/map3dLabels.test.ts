@@ -2,8 +2,9 @@ import { describe, expect, it } from 'vitest';
 import { CAPITAL } from '@republica/game-engine';
 import { CONQUEST_MAP } from '../palette.js';
 import { CAPITAL_CALLOUT_SVG, anchor3d, parseRings, troopAnchor } from '../map3d/geometry.js';
-import { badgeSize, labelRank, visibleLabels } from '../map3d/labelLayout.js';
-import type { LabelCandidate } from '../map3d/labelLayout.js';
+import { badgeSize, labelRank, layoutPlaces, visibleLabels } from '../map3d/labelLayout.js';
+import { cityRank, provincialCapitalRank } from '../map3d/placeRanks.js';
+import type { LabelCandidate, PlaceCandidate } from '../map3d/labelLayout.js';
 
 const viewport = { width: 800, height: 600 };
 
@@ -60,6 +61,53 @@ describe('3D troop label layout', () => {
   it('widens the badge for long counts', () => {
     expect(badgeSize(5).width).toBe(22);
     expect(badgeSize(1234).width).toBeGreaterThan(badgeSize(12).width);
+  });
+});
+
+describe('3D place names', () => {
+  type Named = PlaceCandidate & { id: string };
+  const place = (id: string, x: number, overrides: Partial<PlaceCandidate> = {}): Named => ({
+    ...{ id, x, y: 100, depth: 0.5, width: 40, height: 10, rank: 1, reach: 20, distance: 10, shown: false },
+    ...overrides,
+  });
+  const names = (...places: Named[]) => {
+    const shown = layoutPlaces(places, [], viewport);
+    return places.filter((candidate) => shown.has(candidate)).map(({ id }) => id);
+  };
+
+  it('gives the room to the first of two names that collide', () => {
+    expect(names(place('capital', 100), place('town', 120), place('far town', 200))).toEqual([
+      'capital',
+      'far town',
+    ]);
+  });
+
+  it('keeps names clear of the badges', () => {
+    const badge = { x: 105, y: 100, width: 22, height: 19 };
+    expect(layoutPlaces([place('capital', 100)], [badge], viewport).size).toBe(0);
+  });
+
+  it('waits for a name to be on screen whole', () => {
+    expect(names(place('cut', 15), place('whole', 400))).toEqual(['whole']);
+  });
+
+  it('shows small towns only from nearby', () => {
+    expect(names(place('town', 100, { distance: 25 }))).toEqual([]);
+    expect(names(place('town', 100, { distance: 15 }))).toEqual(['town']);
+  });
+
+  it('does not blink while the camera trembles at the edge of a change', () => {
+    for (const shown of [true, false]) {
+      const byReach = (distance: number) => names(place('town', 100, { distance, shown }));
+      expect(byReach(19.4)).toEqual(byReach(19.6));
+      const byGap = (x: number) => names(place('capital', 100, { shown: true }), place('town', x, { shown }));
+      expect(byGap(142)).toEqual(byGap(144));
+    }
+  });
+
+  it('ranks provincial capitals over any other city, and big cities over small ones', () => {
+    expect(provincialCapitalRank(0).rank).toBeGreaterThan(cityRank(1).rank);
+    expect(cityRank(0.9).reach).toBeGreaterThan(cityRank(0.2).reach);
   });
 });
 
