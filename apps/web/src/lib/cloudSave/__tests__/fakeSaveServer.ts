@@ -1,6 +1,6 @@
 import { ApiError } from '../../api.js';
 
-interface Slot {
+export interface Slot {
   save: unknown;
   revision: string;
   updatedAt: string;
@@ -9,14 +9,14 @@ interface Slot {
 const copy = (value: unknown) => JSON.parse(JSON.stringify(value)) as unknown;
 
 /** The Worker's save endpoint: one slot, written only over the revision it holds. */
-export function createFakeSaveServer() {
+export function createFakeSaveServer(revisionPrefix = 'r') {
   const server = {
     slot: null as Slot | null,
     writes: 0,
     isOffline: false,
     store(save: unknown): { revision: string } {
       server.writes += 1;
-      const revision = `r${server.writes}`;
+      const revision = `${revisionPrefix}${server.writes}`;
       server.slot = { save: copy(save), revision, updatedAt: '2026-12-22T10:00:00Z' };
       return { revision };
     },

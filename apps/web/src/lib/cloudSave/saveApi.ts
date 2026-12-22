@@ -12,10 +12,18 @@ export interface SaveApi<T> {
   remove: (revision: string) => Promise<unknown>;
 }
 
-export function createSaveApi<T>(path: string, parse: (value: unknown) => T | null): SaveApi<T> {
+/** `slot` names the save to read, where an account keeps more than one: the others say which one they are. */
+export function createSaveApi<T>(
+  path: string,
+  parse: (value: unknown) => T | null,
+  slot?: Record<string, string>,
+): SaveApi<T> {
+  const readPath = slot ? `${path}?${new URLSearchParams(slot).toString()}` : path;
   return {
     async fetch() {
-      const { cloud } = await apiGet<{ cloud: CloudSave<unknown> | null }>(path, { cache: 'no-store' });
+      const { cloud } = await apiGet<{ cloud: CloudSave<unknown> | null }>(readPath, {
+        cache: 'no-store',
+      });
       if (!cloud) return null;
       const save = parse(cloud.save);
       // A save this version cannot read is left alone in the cloud.

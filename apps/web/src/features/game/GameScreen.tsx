@@ -7,7 +7,7 @@ import CareerGameScreen from './career/CareerGameScreen.js';
 import { CareerJourney } from '../../components/career/CareerOverview.js';
 import type { GameState } from '@republica/game-engine';
 import { useGameStore } from '../../stores/gameStore.js';
-import { useClassicCloudStore } from '../../stores/classicCloud.js';
+import { useRunConflict } from '../../stores/classicCloud.js';
 import { ClassicSaveStatus } from '../../components/classic-cloud/ClassicSaveStatus.js';
 import { VariablesPanel } from './VariablesPanel.js';
 import { CrisisAlert } from './CrisisAlert.js';
@@ -98,7 +98,7 @@ function PresidentialGameScreen() {
   const [showDiary, setShowDiary] = useState(false);
   const [indicatorsOpen, toggleIndicators] = usePersistentToggle('indicators.panelOpen', false);
   const tutorialComplete = useGameStore((s) => s.tutorialComplete);
-  const hasSaveConflict = useClassicCloudStore((s) => s.conflict !== null);
+  const hasSaveConflict = useRunConflict() !== null;
   const [showMidGamePaywall, closeMidGamePaywall] = useMidGamePaywall(gameState?.turn);
   const controlsPaused = [
     isAnimating,

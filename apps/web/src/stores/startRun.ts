@@ -1,8 +1,6 @@
 import type { Difficulty } from '@republica/game-engine';
-import { classicCloudSettled, connectClassicCloud, useClassicCloudStore } from './classicCloud.js';
+import { classicCloudSettled, connectClassicCloud, hasRunConflict } from './classicCloud.js';
 import { useGameStore } from './gameStore.js';
-
-const hasConflict = () => useClassicCloudStore.getState().conflict !== null;
 
 function hasPlayedRun(): boolean {
   const { gameState, decisions } = useGameStore.getState();
@@ -11,9 +9,10 @@ function hasPlayedRun(): boolean {
 
 /** Starts a run, unless the account brings a game the player had not seen when asking for a new one. */
 export async function startRun(difficulty: Difficulty, options?: { daily?: boolean }): Promise<boolean> {
-  const { runConfig, startNewGame } = useGameStore.getState();
+  const { runConfig, parkedRun, startNewGame } = useGameStore.getState();
   await classicCloudSettled();
-  if (hasConflict() || useGameStore.getState().runConfig !== runConfig) return false;
+  const current = useGameStore.getState();
+  if (hasRunConflict() || current.runConfig !== runConfig || current.parkedRun !== parkedRun) return false;
   await startNewGame(difficulty, options);
   return !hasPlayedRun();
 }
@@ -22,6 +21,6 @@ export async function startRun(difficulty: Difficulty, options?: { daily?: boole
 export async function routeAfterSignIn(userId: string, difficulty: Difficulty): Promise<'/' | '/president'> {
   connectClassicCloud(userId);
   await classicCloudSettled();
-  if (hasConflict() || hasPlayedRun()) return '/';
+  if (hasRunConflict() || hasPlayedRun() || useGameStore.getState().parkedRun) return '/';
   return (await startRun(difficulty)) ? '/president' : '/';
 }

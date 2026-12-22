@@ -9,6 +9,19 @@ import {
 
 const MAX_TICKET_LENGTH = 64;
 
+export const RUN_MODES = ['classic', 'career'] as const;
+/** Each mode keeps its own run in progress. */
+export type RunMode = (typeof RUN_MODES)[number];
+
+export function isRunMode(value: unknown): value is RunMode {
+  return RUN_MODES.some((mode) => mode === value);
+}
+
+/** A career stays one after reaching the presidency. */
+export function runModeOf({ careerStart }: RunConfig): RunMode {
+  return careerStart ? 'career' : 'classic';
+}
+
 /** A classic or career run in progress. Replaying the decisions rebuilds everything else. */
 export interface ClassicSave {
   version: 1;

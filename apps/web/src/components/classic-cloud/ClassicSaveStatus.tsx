@@ -1,10 +1,20 @@
 import { useTranslation } from 'react-i18next';
-import { useClassicCloudStore } from '../../stores/classicCloud.js';
+import { runModeOf } from '@republica/game-engine';
+import type { RunMode } from '@republica/game-engine';
+import { useRunSaveStatus } from '../../stores/classicCloud.js';
+import { useGameStore } from '../../stores/gameStore.js';
+
+interface ClassicSaveStatusProps {
+  /** The run it talks about; the one on screen by default. */
+  mode?: RunMode;
+  className?: string;
+}
 
 /** Where the run is saved, for accounts only. Screen readers hear the failure, not every turn. */
-export function ClassicSaveStatus({ className = '' }: { className?: string }) {
+export function ClassicSaveStatus({ mode, className = '' }: ClassicSaveStatusProps) {
   const { t } = useTranslation();
-  const status = useClassicCloudStore((s) => s.status);
+  const activeMode = useGameStore((s) => (s.runConfig ? runModeOf(s.runConfig) : 'classic'));
+  const status = useRunSaveStatus(mode ?? activeMode);
   if (status === 'off') return null;
   const hasFailed = status === 'failed';
   const text = t(`conquest.cloud.${status}`);

@@ -8,7 +8,7 @@ import {
   canonicalPresident,
   type GameState,
 } from '@republica/game-engine';
-import { useClassicCloudStore } from '../../../stores/classicCloud.js';
+import { useRunConflict } from '../../../stores/classicCloud.js';
 import { useGameStore } from '../../../stores/gameStore.js';
 import {
   CareerJourney,
@@ -29,7 +29,7 @@ export default function CareerGameScreen({ state }: { state: GameState }) {
   const showTransition = useGameStore((s) => s.showTransition);
   const isAnimating = useGameStore((s) => s.isAnimating);
   const dismiss = useGameStore((s) => s.dismissTransition);
-  const hasSaveConflict = useClassicCloudStore((s) => s.conflict !== null);
+  const hasSaveConflict = useRunConflict() !== null;
   const continueRef = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     if (showTransition) continueRef.current?.focus();

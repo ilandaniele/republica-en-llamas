@@ -6,9 +6,11 @@ import {
   isRunDecision,
   MAX_RUN_DECISIONS,
   replayRun,
+  runModeOf,
 } from '@republica/game-engine';
 import type { GameStore } from './gameStore.js';
 import { parseRunTicketError } from '../lib/runTicket.js';
+import { restoreParkedRun } from './runSlots.js';
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
@@ -64,6 +66,7 @@ export function restoreGameStore(saved: unknown, current: GameStore): GameStore 
     prevVarSnapshot: null,
     crisisCountdown: null,
     saveRecoveryKey: null,
+    parkedRun: restoreParkedRun(saved.parkedRun, null),
   };
   if (!saved.runConfig && !saved.gameState) return restored;
   try {
@@ -80,6 +83,7 @@ export function restoreGameStore(saved: unknown, current: GameStore): GameStore 
       gameState,
       runConfig: saved.runConfig,
       decisions: saved.decisions,
+      parkedRun: restoreParkedRun(saved.parkedRun, runModeOf(saved.runConfig)),
       currentCard: gameState.isGameOver ? null : drawNextCard(gameState),
       runTicketId: typeof saved.runTicketId === 'string' ? saved.runTicketId : null,
       runTicketError: parseRunTicketError(saved.runTicketError),

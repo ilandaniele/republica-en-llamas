@@ -22,6 +22,7 @@ function open(cloud: ClassicSave) {
   render(
     <MemoryRouter>
       <RunConflictDialog
+        mode="classic"
         conflict={{
           local: save(),
           cloud: { save: cloud, revision: 'r1', updatedAt: '2026-12-22T10:00:00Z' },
@@ -43,7 +44,7 @@ describe('RunConflictDialog', () => {
     expect(local).toHaveTextContent(/Massa/);
     expect(cloud).toHaveTextContent(/Intendente/);
     fireEvent.click(cloud!);
-    expect(resolveClassicConflict).toHaveBeenCalledWith('cloud');
+    expect(resolveClassicConflict).toHaveBeenCalledWith('classic', 'cloud');
   });
 
   it('does not let a stray key choose for the player', () => {
