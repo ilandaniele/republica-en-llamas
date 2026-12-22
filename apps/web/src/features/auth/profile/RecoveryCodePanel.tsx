@@ -1,12 +1,18 @@
 import { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useTranslation } from 'react-i18next';
 import { ApiError } from '../../../lib/api.js';
 import { createRecoveryCode, recoveryStatusQuery } from '../recovery.js';
 
-const dateFormat = new Intl.DateTimeFormat('es-AR', { dateStyle: 'medium' });
+function formatDate(date: string, language: string) {
+  return new Intl.DateTimeFormat(language === 'en' ? 'en' : 'es-AR', { dateStyle: 'medium' }).format(
+    new Date(date),
+  );
+}
 
 /** Lets a password account make the one-time code that resets its password without email. */
 export function RecoveryCodePanel({ userId }: { userId: string }) {
+  const { t, i18n } = useTranslation();
   const queryClient = useQueryClient();
   const { data: status } = useQuery(recoveryStatusQuery(userId));
   const [code, setCode] = useState<string | null>(null);
@@ -24,7 +30,8 @@ export function RecoveryCodePanel({ userId }: { userId: string }) {
       setCode(await createRecoveryCode());
       void queryClient.invalidateQueries({ queryKey: recoveryStatusQuery(userId).queryKey });
     } catch (failure) {
-      setError(failure instanceof ApiError ? failure.message : 'No se pudo generar el código.');
+      const rateLimited = failure instanceof ApiError && failure.status === 429;
+      setError(t(rateLimited ? 'auth.error.tooManyRequests' : 'recovery.failed'));
     } finally {
       setPending(false);
     }
@@ -39,16 +46,12 @@ export function RecoveryCodePanel({ userId }: { userId: string }) {
   return (
     <section className="pixel-border mb-6 bg-navy-800 p-6" aria-labelledby="recovery-title">
       <h2 id="recovery-title" className="mb-1 font-serif text-lg font-bold text-smoke-100">
-        Código de recuperación
+        {t('recovery.title')}
       </h2>
-      <p className="mb-3 font-mono text-xs text-smoke-500">
-        Si olvidás tu contraseña, con tu mail y este código podés poner una nueva. Sirve una sola vez.
-      </p>
+      <p className="mb-3 font-mono text-xs text-smoke-500">{t('recovery.intro')}</p>
       {code ? (
         <div className="mb-3 rounded border border-gold-500 bg-navy-900 p-3">
-          <p className="mb-2 font-mono text-xs text-gold-400">
-            Guardalo ahora en un lugar seguro: no lo vas a poder ver de nuevo.
-          </p>
+          <p className="mb-2 font-mono text-xs text-gold-400">{t('recovery.saveNow')}</p>
           <div className="flex items-center gap-2">
             <code className="min-w-0 flex-1 break-all font-mono text-sm text-smoke-100">{code}</code>
             <button
@@ -56,15 +59,15 @@ export function RecoveryCodePanel({ userId }: { userId: string }) {
               onClick={() => void copy()}
               className="shrink-0 rounded border border-navy-500 px-3 py-1 font-mono text-xs text-smoke-300 hover:border-gold-500"
             >
-              {copied ? 'Copiado' : 'Copiar'}
+              {t(copied ? 'recovery.copied' : 'recovery.copy')}
             </button>
           </div>
         </div>
       ) : (
         <p className="mb-3 font-mono text-xs text-smoke-400">
           {status.createdAt
-            ? `Tenés un código activo desde el ${dateFormat.format(new Date(status.createdAt))}.`
-            : 'Todavía no generaste un código.'}
+            ? t('recovery.activeSince', { date: formatDate(status.createdAt, i18n.language) })
+            : t('recovery.none')}
         </p>
       )}
       <button
@@ -73,10 +76,16 @@ export function RecoveryCodePanel({ userId }: { userId: string }) {
         disabled={pending}
         className="rounded border border-gold-500 bg-navy-700 px-4 py-2 font-mono text-xs text-gold-400 transition-colors hover:bg-navy-600 disabled:opacity-50"
       >
-        {pending ? 'Generando…' : status.createdAt || code ? 'Generar uno nuevo' : 'Generar código'}
+        {t(
+          pending
+            ? 'recovery.generating'
+            : status.createdAt || code
+              ? 'recovery.regenerate'
+              : 'recovery.generate',
+        )}
       </button>
       {status.createdAt && !code && (
-        <p className="mt-2 font-mono text-xs text-smoke-500">Generar uno nuevo anula el anterior.</p>
+        <p className="mt-2 font-mono text-xs text-smoke-500">{t('recovery.replaces')}</p>
       )}
       <p role="status" className="mt-2 font-mono text-xs text-crimson-400">
         {error}

@@ -6,6 +6,8 @@ import { ELECTION_ES } from './election.js';
 import { CAREER_ES } from './career.js';
 import { SECURITY_ES } from './security.js';
 import { RUN_SAVE_ES } from './runSave.js';
+import { SHELL_ES } from './shell.js';
+import { ACCOUNT_ES } from './account.js';
 import { CONQUEST_ES } from './conquest.js';
 import { CONQUEST_ONLINE_ES } from './conquestOnline.js';
 
@@ -15,6 +17,8 @@ export const es: Record<string, string> = {
   ...CONQUEST_ES,
   ...CONQUEST_ONLINE_ES,
   ...RUN_SAVE_ES,
+  ...SHELL_ES,
+  ...ACCOUNT_ES,
   ...ELECTION_ES,
   ...DEBATE_ES,
   ...CONGRESS_ES,
@@ -22,8 +26,8 @@ export const es: Record<string, string> = {
   ...PRESIDENT_EXPANSION_ES,
   // ─── Difficulty ────────────────────────────────────────────────────────────
   'difficulty.easy.flavor': 'El viento sopla a tu favor. Por ahora.',
-  'difficulty.normal.flavor': 'La república tiembla. Tú decides si cae.',
-  'difficulty.hard.flavor': 'El abismo te mira. ¿Lo mirarás tú también?',
+  'difficulty.normal.flavor': 'La república tiembla. Vos decidís si cae.',
+  'difficulty.hard.flavor': 'El abismo te mira. ¿Lo vas a mirar vos también?',
   'difficulty.crisis.flavor': 'Todo está en llamas. Bienvenido.',
 
   // ─── Shocks ────────────────────────────────────────────────────────────────

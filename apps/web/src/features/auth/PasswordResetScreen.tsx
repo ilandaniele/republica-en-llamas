@@ -1,11 +1,13 @@
 import { useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Link, useSearchParams } from 'react-router';
 import { authClient } from '../../lib/auth.js';
 import { RecoverWithCodeForm } from './RecoverWithCodeForm.js';
 import { MAX_PASSWORD, MIN_PASSWORD, passwordProblem } from './recovery.js';
 
 export default function PasswordResetScreen() {
+  const { t } = useTranslation();
   const [searchParams, setSearchParams] = useSearchParams();
   const [token] = useState(() => searchParams.get('token'));
   const [password, setPassword] = useState('');
@@ -34,14 +36,14 @@ export default function PasswordResetScreen() {
     try {
       const { error: updateError } = await authClient.resetPassword({ newPassword: password, token });
       if (updateError) {
-        setError('No se pudo actualizar la contraseña. Pedí un enlace nuevo e intentá otra vez.');
+        setError(t('reset.error.link'));
         return;
       }
       setPassword('');
       setConfirmation('');
       setSaved(true);
     } catch {
-      setError('No se pudo completar la operación. Revisá tu conexión e intentá nuevamente.');
+      setError(t('reset.error.connection'));
     } finally {
       setSaving(false);
     }
@@ -49,7 +51,7 @@ export default function PasswordResetScreen() {
 
   return (
     <div className="mx-auto max-w-lg p-6">
-      <h1 className="mb-5 text-3xl text-gold-400">Restablecer contraseña</h1>
+      <h1 className="mb-5 text-3xl text-gold-400">{t('reset.title')}</h1>
       {error && (
         <p role="alert" className="mb-4 text-xl text-crimson-300">
           {error}
@@ -57,7 +59,7 @@ export default function PasswordResetScreen() {
       )}
       {saved ? (
         <p role="status" className="mb-4 text-xl">
-          Contraseña actualizada. Iniciá sesión con la nueva contraseña.
+          {t('reset.done')}
         </p>
       ) : token ? (
         <form
@@ -66,9 +68,9 @@ export default function PasswordResetScreen() {
           }}
           className="space-y-4"
         >
-          <p>Usá una contraseña única de al menos 12 caracteres.</p>
+          <p>{t('reset.rule', { min: MIN_PASSWORD })}</p>
           <label className="block">
-            Nueva contraseña
+            {t('reset.newPassword')}
             <input
               type="password"
               autoComplete="new-password"
@@ -81,7 +83,7 @@ export default function PasswordResetScreen() {
             />
           </label>
           <label className="block">
-            Confirmar contraseña
+            {t('reset.confirmPassword')}
             <input
               type="password"
               autoComplete="new-password"
@@ -98,14 +100,14 @@ export default function PasswordResetScreen() {
             disabled={saving}
             className="w-full bg-gold-400 p-3 text-xl text-navy-900 disabled:opacity-50"
           >
-            {saving ? 'Actualizando...' : 'Actualizar contraseña'}
+            {t(saving ? 'reset.saving' : 'reset.submit')}
           </button>
         </form>
       ) : (
         <RecoverWithCodeForm onDone={() => setSaved(true)} />
       )}
       <Link to="/login" className="mt-5 inline-block text-xl text-celeste-light">
-        Volver a iniciar sesión
+        {t('reset.backToLogin')}
       </Link>
     </div>
   );

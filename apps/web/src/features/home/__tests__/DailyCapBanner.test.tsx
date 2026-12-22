@@ -9,7 +9,7 @@ vi.mock('../../../stores/gameStore.js', () => ({
 vi.mock('../../../hooks/useEntitlements.js', () => ({
   useEntitlements: () => ({ hasPremium: state.hasPremium }),
 }));
-vi.mock('../../../components/BuyButton.js', () => ({ BuyButton: () => <button>Acceso Total</button> }));
+vi.mock('../../../components/StoreLink.js', () => ({ StoreLink: () => <a href="/">Acceso Total</a> }));
 
 const { DailyCapBanner } = await import('../DailyCapBanner.js');
 

@@ -175,7 +175,7 @@ describe('local playable review', { timeout: 30000 }, () => {
     expect(apiFetch).not.toHaveBeenCalledWith(expect.stringContaining('/api/'), expect.anything());
     apiFetch.mockRestore();
   });
-  it('offers three free presidents and sends a paid candidate to the pack without changing selection', async () => {
+  it('offers three free presidents and sends a paid candidate to Full Access without changing selection', async () => {
     mountGame();
     fireEvent.click(await screen.findByRole('button', { name: /Nueva Partida|Jugar como invitado/i }));
     await screen.findByRole('button', { name: /Axel Kicillof.*La gestión federal/i });
@@ -190,9 +190,7 @@ describe('local playable review', { timeout: 30000 }, () => {
       expect(screen.getByRole('button', { name })).toHaveAttribute('aria-pressed', 'true');
     }
     fireEvent.click(screen.getByRole('button', { name: /Juan Grabois.*Tierra, techo y trabajo/i }));
-    expect(
-      await screen.findByText('Desbloqueá los nueve presidentes adicionales, incluido Juan Grabois.'),
-    ).toBeTruthy();
+    expect(await screen.findByText('Este presidente viene con Acceso Total')).toBeTruthy();
     expect(screen.getByRole('button', { name: /Asumir como Axel Kicillof/i })).toBeTruthy();
     expect(useGameStore.getState().gameState?.presidentId).toBe('populista');
   });

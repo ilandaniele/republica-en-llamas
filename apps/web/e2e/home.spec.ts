@@ -5,6 +5,7 @@ const ROUTES = [
   { path: '/leaderboard', title: /Ranking/ },
   { path: '/login', title: /Iniciar sesión/ },
   { path: '/register', title: /Registro/ },
+  { path: '/terminos', title: /Términos de uso/ },
 ];
 
 function collectConsoleErrors(page: Page): string[] {
@@ -34,6 +35,34 @@ test('home loads without console errors', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'Jugar como invitado' })).toBeVisible();
   await expect(page.locator('html')).toHaveAttribute('lang', 'es');
   expect(errors).toEqual([]);
+});
+
+test('changes the language and remembers it after a reload', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'English' }).click();
+  await expect(page.getByRole('button', { name: 'Play as a guest' })).toBeVisible();
+  await page.reload();
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+  await expect(page.getByRole('button', { name: 'Play as a guest' })).toBeVisible();
+});
+
+test('serves the manifest and a styled privacy page under the production headers', async ({ page }) => {
+  const manifest = await page.request.get('/manifest.webmanifest');
+  expect(manifest.headers()['content-type']).toContain('json');
+  expect((await manifest.json()).start_url).toBe('/');
+
+  const errors = collectConsoleErrors(page);
+  await page.goto('/');
+  await page.getByRole('link', { name: 'Privacidad' }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Política de privacidad');
+  await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(15, 22, 38)');
+  expect(errors).toEqual([]);
+});
+
+test('the sound button never covers the language selector on the terms page', async ({ page }) => {
+  await page.goto('/terminos');
+  await page.getByRole('button', { name: 'English' }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Terms of use');
 });
 
 for (const route of ROUTES) {

@@ -23,6 +23,7 @@ export const routeLoaders = {
   profile: () => import('../features/auth/ProfileScreen.js'),
   conquest: () => import('../features/conquest/ConquestScreen.js'),
   conquestOnline: () => import('../features/conquest/online/OnlineScreen.js'),
+  terms: () => import('../features/legal/TermsScreen.js'),
 };
 
 export type RouteName = keyof typeof routeLoaders;
@@ -42,6 +43,7 @@ export const screens = {
   ProfileScreen: lazy(routeLoaders.profile),
   ConquestScreen: lazy(routeLoaders.conquest),
   ConquestOnlineScreen: lazy(routeLoaders.conquestOnline),
+  TermsScreen: lazy(routeLoaders.terms),
 };
 
 export function prefetchRoute(name: RouteName) {

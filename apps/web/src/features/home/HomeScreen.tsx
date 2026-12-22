@@ -10,7 +10,10 @@ import { useGameStore } from '../../stores/gameStore.js';
 import { useAuth } from '../../hooks/useAuth.js';
 import { isOfflineMode } from '../../lib/api.js';
 import { translateAuthError } from '../../lib/auth.js';
+import { DIFFICULTIES } from '../../lib/difficulties.js';
 import { UserMenu } from '../../components/UserMenu.js';
+import { LanguageSelector } from '../../components/LanguageSelector.js';
+import { SiteFooter } from '../../components/SiteFooter.js';
 import { OfflineBanner } from '../../components/OfflineBanner.js';
 import { useEntitlements } from '../../hooks/useEntitlements.js';
 import { PaywallModal } from '../../components/PaywallModal.js';
@@ -29,34 +32,8 @@ gsap.registerPlugin(useGSAP);
 
 type AuthMode = 'menu' | 'login' | 'register';
 
-const DIFFICULTIES: { id: Difficulty; label: string; flavor: string; color: string }[] = [
-  {
-    id: 'easy',
-    label: 'Fácil',
-    flavor: 'El viento sopla a tu favor. Por ahora.',
-    color: 'border-emerald-500 hover:bg-emerald-900/30',
-  },
-  {
-    id: 'normal',
-    label: 'Normal',
-    flavor: 'La república tiembla. Tú decides si cae.',
-    color: 'border-blue-500 hover:bg-blue-900/30',
-  },
-  {
-    id: 'hard',
-    label: 'Difícil',
-    flavor: 'El abismo te mira. ¿Lo mirarás tú también?',
-    color: 'border-orange-500 hover:bg-orange-900/30',
-  },
-  {
-    id: 'crisis',
-    label: 'Crisis',
-    flavor: 'Todo está en llamas. Bienvenido.',
-    color: 'border-crimson-500 hover:bg-crimson-900/30',
-  },
-];
-
 function AuthForm({ mode, onBack }: { mode: 'login' | 'register'; onBack: () => void }) {
+  const { t } = useTranslation();
   const { signIn, signUp } = useAuth();
   const navigate = useNavigate();
   const startNewGame = useGameStore((s) => s.startNewGame);
@@ -81,7 +58,7 @@ function AuthForm({ mode, onBack }: { mode: 'login' | 'register'; onBack: () => 
         }
       } else if (!accountCreated) {
         if (!username.trim()) {
-          setError('El nombre de usuario es requerido');
+          setError(t('auth.error.usernameRequired'));
           setLoading(false);
           return;
         }
@@ -99,7 +76,7 @@ function AuthForm({ mode, onBack }: { mode: 'login' | 'register'; onBack: () => 
       await startNewGame(selectedDifficulty);
       navigate('/president');
     } catch {
-      setError('Error inesperado. Intentá de nuevo.');
+      setError(t('auth.error.unexpected'));
     } finally {
       setLoading(false);
     }
@@ -111,15 +88,17 @@ function AuthForm({ mode, onBack }: { mode: 'login' | 'register'; onBack: () => 
         onClick={onBack}
         className="mb-6 flex items-center gap-1 font-mono text-xs text-smoke-500 hover:text-smoke-300"
       >
-        ← Volver
+        ← {t('common.back')}
       </button>
       <h2 className="mb-6 font-serif text-2xl font-bold text-smoke-100">
-        {mode === 'login' ? 'Iniciar sesión' : 'Crear cuenta'}
+        {t(mode === 'login' ? 'auth.login' : 'auth.createAccount')}
       </h2>
 
       {/* Difficulty selector */}
       <div className="mb-6">
-        <p className="mb-3 font-mono text-xs uppercase tracking-widest text-smoke-400">Dificultad</p>
+        <p className="mb-3 font-mono text-xs uppercase tracking-widest text-smoke-400">
+          {t('difficulty.label')}
+        </p>
         <div className="home-levels grid grid-cols-2 gap-2">
           {DIFFICULTIES.map((d) => (
             <button
@@ -131,7 +110,7 @@ function AuthForm({ mode, onBack }: { mode: 'login' | 'register'; onBack: () => 
                   : 'border-navy-600 bg-navy-800'
               }`}
             >
-              <div className="difficulty-name text-smoke-100">{d.label}</div>
+              <div className="difficulty-name text-smoke-100">{t(`difficulty.${d.id}.name`)}</div>
             </button>
           ))}
         </div>
@@ -146,7 +125,7 @@ function AuthForm({ mode, onBack }: { mode: 'login' | 'register'; onBack: () => 
         {mode === 'register' && (
           <input
             type="text"
-            placeholder="Nombre de usuario"
+            placeholder={t('auth.username')}
             value={username}
             onChange={(e) => setUsername(e.target.value)}
             className="w-full rounded-lg border border-navy-600 bg-navy-800 px-4 py-3 font-mono text-sm text-smoke-100 focus:border-gold-500 focus:outline-none"
@@ -154,14 +133,14 @@ function AuthForm({ mode, onBack }: { mode: 'login' | 'register'; onBack: () => 
         )}
         <input
           type="email"
-          placeholder="Email"
+          placeholder={t('auth.email')}
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           className="w-full rounded-lg border border-navy-600 bg-navy-800 px-4 py-3 font-mono text-sm text-smoke-100 focus:border-gold-500 focus:outline-none"
         />
         <input
           type="password"
-          placeholder="Contraseña"
+          placeholder={t('auth.password')}
           value={password}
           onChange={(e) => setPassword(e.target.value)}
           className="w-full rounded-lg border border-navy-600 bg-navy-800 px-4 py-3 font-mono text-sm text-smoke-100 focus:border-gold-500 focus:outline-none"
@@ -173,12 +152,12 @@ function AuthForm({ mode, onBack }: { mode: 'login' | 'register'; onBack: () => 
           className="w-full rounded-lg bg-gold-500 px-6 py-3 font-serif font-bold text-navy-900 transition-colors hover:bg-gold-400 disabled:opacity-50"
         >
           {loading
-            ? 'Cargando...'
+            ? t('common.loading')
             : mode === 'login'
-              ? 'Entrar'
+              ? t('auth.enter')
               : accountCreated
-                ? 'Continuar'
-                : 'Registrarse'}
+                ? t('auth.continue')
+                : t('auth.register')}
         </button>
       </form>
     </m.div>
@@ -187,37 +166,28 @@ function AuthForm({ mode, onBack }: { mode: 'login' | 'register'; onBack: () => 
 
 type HomeMode = 'clasico' | 'historico' | 'carrera';
 
+const HOME_MODES: { id: HomeMode; labelKey: string }[] = [
+  { id: 'clasico', labelKey: 'home.mode.classic' },
+  { id: 'historico', labelKey: 'home.mode.historical' },
+  { id: 'carrera', labelKey: 'home.mode.career' },
+];
+
 function ModeTabs({ homeMode, onChange }: { homeMode: HomeMode; onChange: (mode: HomeMode) => void }) {
+  const { t } = useTranslation();
   return (
     <div className="home-tabs mb-4 flex" style={{ borderBottom: '2px solid var(--night-blue)' }}>
-      <button
-        onClick={() => onChange('clasico')}
-        aria-pressed={homeMode === 'clasico'}
-        className={`px-4 py-2 font-serif text-sm transition-colors ${homeMode === 'clasico' ? 'text-gold-400' : 'text-smoke-500'}`}
-        style={{
-          borderBottom: homeMode === 'clasico' ? '2px solid var(--gold)' : '2px solid transparent',
-        }}
-      >
-        CLÁSICO
-      </button>
-      <button
-        onClick={() => onChange('historico')}
-        aria-pressed={homeMode === 'historico'}
-        className={`px-4 py-2 font-serif text-sm transition-colors ${homeMode === 'historico' ? 'text-gold-400' : 'text-smoke-500'}`}
-        style={{
-          borderBottom: homeMode === 'historico' ? '2px solid var(--gold)' : '2px solid transparent',
-        }}
-      >
-        HISTÓRICO
-      </button>
-      <button
-        type="button"
-        onClick={() => onChange('carrera')}
-        aria-pressed={homeMode === 'carrera'}
-        className={`px-4 py-2 text-sm ${homeMode === 'carrera' ? 'text-gold-400' : 'text-smoke-500'}`}
-      >
-        CARRERA
-      </button>
+      {HOME_MODES.map(({ id, labelKey }) => (
+        <button
+          key={id}
+          type="button"
+          onClick={() => onChange(id)}
+          aria-pressed={homeMode === id}
+          className={`px-4 py-2 font-serif text-sm transition-colors ${homeMode === id ? 'text-gold-400' : 'text-smoke-500'}`}
+          style={{ borderBottom: `2px solid ${homeMode === id ? 'var(--gold)' : 'transparent'}` }}
+        >
+          {t(labelKey)}
+        </button>
+      ))}
     </div>
   );
 }
@@ -229,6 +199,7 @@ interface GuestStartButtonsProps {
 }
 
 function GuestStartButtons({ onLogin, onRegister, onGuest }: GuestStartButtonsProps) {
+  const { t } = useTranslation();
   return (
     <>
       {!isOfflineMode && (
@@ -239,7 +210,7 @@ function GuestStartButtons({ onLogin, onRegister, onGuest }: GuestStartButtonsPr
             onClick={onLogin}
             className="w-full rounded-lg bg-crimson-600 px-8 py-4 font-serif text-sm font-bold uppercase leading-relaxed tracking-wide text-smoke-100 shadow-lg transition-colors hover:bg-crimson-500"
           >
-            Iniciar sesión
+            {t('auth.login')}
           </m.button>
           <m.button
             whileHover={{ scale: 1.02 }}
@@ -247,7 +218,7 @@ function GuestStartButtons({ onLogin, onRegister, onGuest }: GuestStartButtonsPr
             onClick={onRegister}
             className="w-full rounded-lg border border-gold-600 bg-navy-700 px-8 py-3 font-serif text-sm font-bold leading-relaxed text-gold-400 transition-colors hover:bg-navy-600"
           >
-            Crear cuenta
+            {t('auth.createAccount')}
           </m.button>
         </>
       )}
@@ -257,7 +228,7 @@ function GuestStartButtons({ onLogin, onRegister, onGuest }: GuestStartButtonsPr
         onClick={onGuest}
         className={`w-full ${isOfflineMode ? 'bg-gold-400 py-4 font-serif text-sm leading-relaxed text-navy-900 shadow-lg hover:bg-gold-300' : 'border border-navy-500 bg-navy-800 text-smoke-400 hover:bg-navy-700'} rounded-lg px-8 py-3 font-bold transition-colors`}
       >
-        {isOfflineMode ? 'Nueva Partida' : 'Jugar como invitado'}
+        {t(isOfflineMode ? 'home.newGame' : 'home.playAsGuest')}
       </m.button>
     </>
   );
@@ -392,8 +363,8 @@ export default function HomeScreen() {
         transition={{ duration: 0.8 }}
         className="relative z-20 w-full max-w-2xl"
       >
-        {/* User menu (top right) */}
-        <div className="mb-4 flex justify-end">
+        <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
+          <LanguageSelector />
           <UserMenu />
         </div>
 
@@ -405,7 +376,7 @@ export default function HomeScreen() {
             <span className="home-title-line text-shadow-gold block text-gold-400">en Llamas</span>
           </h1>
           <p className="home-subtitle mt-3 font-mono text-sm uppercase tracking-wider text-smoke-400">
-            Simulador de Decisiones Políticas
+            {t('home.tagline')}
           </p>
         </div>
 
@@ -436,8 +407,10 @@ export default function HomeScreen() {
                           : 'border-navy-600 bg-navy-800'
                       }`}
                     >
-                      <div className="difficulty-name text-smoke-100">{d.label}</div>
-                      <div className="difficulty-description text-smoke-400">{d.flavor}</div>
+                      <div className="difficulty-name text-smoke-100">{t(`difficulty.${d.id}.name`)}</div>
+                      <div className="difficulty-description text-smoke-400">
+                        {t(`difficulty.${d.id}.flavor`)}
+                      </div>
                     </m.button>
                   ))}
                 </div>
@@ -476,7 +449,7 @@ export default function HomeScreen() {
                     className="w-full border-2 border-celeste-dark bg-navy-800 p-3 text-celeste-light"
                     onClick={() => navigate('/debate')}
                   >
-                    Probar debate presidencial
+                    {t('home.tryDebate')}
                   </button>
                 )}
                 {user ? (
@@ -486,7 +459,7 @@ export default function HomeScreen() {
                     onClick={handleLoggedInStart}
                     className="w-full rounded-lg bg-crimson-600 px-8 py-4 font-serif text-xl font-bold uppercase tracking-wider text-smoke-100 shadow-lg transition-colors hover:bg-crimson-500"
                   >
-                    Nueva Partida
+                    {t('home.newGame')}
                   </m.button>
                 ) : (
                   <GuestStartButtons
@@ -501,7 +474,7 @@ export default function HomeScreen() {
                   onClick={startDailyChallenge}
                   className="w-full rounded-lg border-2 border-gold-500 bg-navy-800 px-8 py-3 font-serif font-bold text-gold-400 transition-colors hover:bg-navy-700"
                 >
-                  Desafío diario — misma partida para todos hoy
+                  {t('home.daily')}
                 </button>
 
                 {gameState && !gameState.isGameOver && (
@@ -510,7 +483,7 @@ export default function HomeScreen() {
                     onClick={handleContinue}
                     className="w-full rounded-lg border border-navy-500 bg-navy-700 px-8 py-3 font-serif font-bold text-smoke-200 transition-colors hover:bg-navy-600"
                   >
-                    Continuar Partida — Turno {gameState.turn}
+                    {t('home.continue', { turn: gameState.turn })}
                   </m.button>
                 )}
 
@@ -528,7 +501,7 @@ export default function HomeScreen() {
                   onFocus={prefetchLeaderboard}
                   className="w-full rounded-lg border border-navy-600 bg-transparent px-8 py-3 font-mono text-sm text-smoke-400 transition-colors hover:bg-navy-800"
                 >
-                  Tabla de Líderes
+                  {t('leaderboard.title')}
                 </button>
               </div>
             </m.div>
@@ -541,7 +514,8 @@ export default function HomeScreen() {
 
         <AccessibilitySettings />
 
-        <p className="mt-8 text-center font-mono text-xs text-smoke-600">v0.3.0 — República en Llamas</p>
+        <SiteFooter />
+        <p className="mt-2 text-center font-mono text-xs text-smoke-600">v0.3.0 — República en Llamas</p>
       </m.div>
 
       {paywallScenario && (
