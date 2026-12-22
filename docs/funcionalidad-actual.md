@@ -523,6 +523,7 @@ Usa el mismo mapa y **las mismas reglas que el modo de un jugador** (sección 4)
 - **Abandonar** es definitivo: un bot toma tu lugar, con tu partido, tus puntos y tu cargo.
 - **Si no mandás nada durante 2 rondas**, una IA cuidadora juega por vos con los puntos congelados. Volvés mandando un plan.
 - **Reconexión:** al recargar la página volvés solo a la sala.
+- **Sacar a un jugador:** quien creó la sala puede hacerlo antes de empezar, con confirmación. Esa cuenta no puede volver a entrar a esa sala.
 - **Límites:** por minuto, cada usuario puede crear 5 salas, entrar 20 veces y mandar 60 órdenes. Las salas en lobby vencen a las 2 horas y las terminadas, a la hora.
 - **Mapa:** se puede elegir 2D o 3D, y cada ejército lleva el color de su jugador.
 
@@ -613,11 +614,12 @@ En el código siguen existiendo productos sueltos (Pack Presidentes, Pack Oposic
 
 ### 7.3 Ranking, partidas e historial
 
-- **Tabla de Líderes**, con dos solapas:
+- **Tabla de Líderes**, con tres solapas:
   - **Clásico:** los 100 mejores puntajes, con filtros Todos, Desafío de hoy, Fácil, Normal, Difícil y Crisis.
   - **Conquista:** los 100 mejores desde civil y los 100 mejores desde la presidencia.
+  - **Online:** hasta 50 jugadores, por victorias y después por mejor puntaje. El resultado lo escribe la sala al terminar. Cuentan las partidas que terminan al menos dos jugadores con cuenta, hasta 3 por día para el mismo grupo. Si al final jugaba el bot en tu lugar, no es victoria.
 - **Guardar una partida** pide cuenta. El servidor **vuelve a jugar todas tus decisiones** y calcula él mismo el puntaje, así que no se puede inventar desde el navegador.
-- Las partidas de carrera y las de Conquista online no entran al ranking.
+- Las partidas de carrera no entran al ranking.
 - **Historial:** pide cuenta. Muestra los logros por escenario y tus últimas 20 partidas clásicas, con dificultad, turno, final, puntaje y las decisiones clave con el título de cada carta.
 
 ### 7.4 Analíticas
@@ -675,7 +677,9 @@ Lo de esta lista se verificó en el código, salvo donde se aclara otra cosa.
 - **Comprar legisladores rinde poco:** en la simulación salvó 2 de 94 leyes.
 
 **Conquista online**
-@@ONLINE@@
+- **Presidente histórico:** suma 3 puntos fijos por turno y el resto empieza con puntos de ventaja según la época. En simulaciones con 4 bots y cartas de evento gana el 49 % de las veces (antes, el 99 %). La excepción es el Corralito: 76 % contando empates, 21 % en solitario. Sin cartas de evento varía más, de 24 a 68 %. No se midió con otra cantidad de jugadores ni con personas.
+- **Un invitado que sacaron de la sala puede volver** si borra las cookies, porque pasa a ser otro invitado. Una cuenta no puede.
+- **La tabla online no marca tu fila**, porque el servidor solo publica nombres.
 
 **Modo clásico**
 - Queda código que no se usa en pantalla: una negociación del Congreso vieja y los datos `media.sentiment` y `media.currentHeadline`.
