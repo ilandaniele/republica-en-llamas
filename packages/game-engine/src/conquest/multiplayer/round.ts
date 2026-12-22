@@ -34,8 +34,8 @@ import type {
   ConquestSeat,
 } from './types.js';
 import {
-  breakOutMatchWar,
   conqueredProvinces,
+  runMatchCollapse,
   runMatchHostiles,
   settleWar,
   toppleLostCapitals,
@@ -170,7 +170,7 @@ export function finishMatchIfDone(match: ConquestMatch): ConquestMatch {
 /**
  * Closes a round: bots submit theirs, then event and presidential answers (missing ones take the
  * default), plans in seeded order (missing plans pass), each president's national turn, office pay
- * and wear, provincial and economic drift, war if the country falls apart, rebel and foreign forces
+ * and wear, provincial and economic drift, the countdown to war while the country falls apart, rebel and foreign forces
  * and coups while at war, elections every few turns,
  * attacks, the final count at the turn limit, national governments opening or closing, and the
  * next round's event and presidential cards.
@@ -186,7 +186,7 @@ export function resolveConquestRound(
   const answered = resolveRoundPresidencies(resolveRoundEvents(match, turns.choices), turns.decisions);
   let next = playPlans(answered, roundPlans(answered, turns.plans));
   next = driftWorld(payAndWear(runRoundNationalTurns(trackIdle(next, turns.plans))));
-  next = breakOutMatchWar(next);
+  next = runMatchCollapse(next);
   next = { ...settleWar(toppleLostCapitals(runMatchHostiles(next))), turn: next.turn + 1 };
   if (isElectionTurn(next)) next = scoreHoldings(holdMatchElections(next));
   const settled = finishMatchIfDone(settleWar(attackExposed(next)));

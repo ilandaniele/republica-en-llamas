@@ -88,6 +88,7 @@ export function seatView(
     pendingEvent: null,
     ...(seat.presidency && { presidency: seat.presidency }),
     ...(match.economy && { economy: match.economy }),
+    ...(match.crisisTurns && { crisisTurns: match.crisisTurns }),
     log: battleLog(match),
     isOver: match.isOver,
   };

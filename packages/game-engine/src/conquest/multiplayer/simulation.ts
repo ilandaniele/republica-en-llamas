@@ -1,5 +1,6 @@
 import { createRng } from '../../utils.js';
 import { AI_PARTIES, CAPITAL, CONQUEST_PROVINCE_IDS } from '../constants.js';
+import type { ScenarioId } from '../../types.js';
 import type { ConquestForce, ConquestStatus } from '../types.js';
 import { planEventChoiceAi, planSeatAi } from './ai.js';
 import { MATCH_TURN_LIMITS } from './constants.js';
@@ -36,6 +37,8 @@ export interface SimulationOptions {
   turnLimit?: number;
   warMode?: boolean;
   events?: boolean;
+  /** Opens the match in this era; one that draws over a party slot needs fewer seats. */
+  scenarioId?: ScenarioId;
 }
 
 function shuffled<T>(rng: () => number, values: readonly T[]): T[] {
@@ -81,6 +84,7 @@ export function simulateOnlineMatch(
     turnLimit: options.turnLimit ?? MATCH_TURN_LIMITS.default,
     warMode: options.warMode ?? true,
     events: options.events ?? true,
+    ...(options.scenarioId && { scenarioId: options.scenarioId }),
   });
   let rounds = 0;
   let warRound = match.war ? 0 : null;

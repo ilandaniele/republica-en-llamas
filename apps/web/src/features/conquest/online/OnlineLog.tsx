@@ -27,6 +27,7 @@ function entryText(t: Translate, entry: ConquestMatchLogEntry, room: ConquestRoo
     return t(entry.won ? 'conquest.online.log.battleWon' : 'conquest.online.log.battleHeld', values);
   }
   if (entry.kind === 'war_outbreak') return t('conquest.online.log.war_outbreak');
+  if (entry.kind === 'crisis') return t(`conquest.online.log.crisis.${entry.stage}`);
   if (entry.kind === 'economy') return t(`conquest.online.log.economy.${entry.shock}`);
   const name = seatName(room, entry.seat);
   switch (entry.kind) {

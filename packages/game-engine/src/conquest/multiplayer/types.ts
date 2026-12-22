@@ -9,6 +9,7 @@ import type {
   ConquestPlayer,
   ConquestPresidency,
   ConquestProvince,
+  CrisisStage,
   PendingConquestEvent,
   PlayerParty,
   PresidentialDecision,
@@ -103,6 +104,7 @@ export type ConquestMatchLogEntry =
   | { turn: number; kind: 'event'; seat: string; cardId: string; province: string; choice: EventChoice }
   | { turn: number; kind: 'ousted'; seat: string; reason: GameOverReason }
   | { turn: number; kind: 'war_outbreak' }
+  | { turn: number; kind: 'crisis'; stage: CrisisStage }
   | { turn: number; kind: 'economy'; shock: 'run' | 'relief' }
   | {
       turn: number;
@@ -137,8 +139,10 @@ export interface ConquestMatch {
   winners: string[];
   /** Null (or missing in rooms created before war online) while the country is at peace. */
   war?: ConquestMatchWar | null;
-  /** War breaks out once the country is in crisis; missing in matches that agreed to play without war. */
+  /** War breaks out if a crisis lasts; missing in matches that agreed to play without war. */
   warOnCrisis?: boolean;
+  /** Rounds spent on the brink of war; missing while the country is calm. */
+  crisisTurns?: number;
   /**
    * The economy every seat lives in, public. A sitting president's government moves it; missing in
    * matches started before it came online.

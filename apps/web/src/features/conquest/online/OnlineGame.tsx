@@ -11,6 +11,7 @@ import { BackLink } from '../BackLink.js';
 import { ConquestHud } from '../ConquestHud.js';
 import { MapLegend } from '../MapLegend.js';
 import { ConquestMapView } from '../map/ConquestMapView.js';
+import { CrisisBanner } from '../national/CrisisBanner.js';
 import { EconomyStrip } from '../national/EconomyStrip.js';
 import { PresidencyStrip } from '../presidency/PresidencyStrip.js';
 import { LeaveRoomButton } from './LeaveRoomButton.js';
@@ -46,6 +47,7 @@ export function OnlineGame({ room }: { room: ConquestRoomView }) {
       </div>
       <OnlineNotice game={game} />
       <ConquestHud game={game} />
+      <CrisisBanner game={game} />
       <EconomyStrip game={game} />
       {game.presidency && holdsPresidency(game) && (
         <PresidencyStrip game={game.presidency.game} showInflation={!game.economy} />

@@ -90,6 +90,9 @@ export const CONQUEST_ONLINE_ES: Record<string, string> = {
   'conquest.online.botsHint':
     'Ocupan lugares libres y juegan para ganar, sin hacer esperar a nadie. Si entra alguien y no hay lugar, le ceden el suyo.',
   'conquest.online.botsPicked': 'Bots: {{count}}',
+  'conquest.online.log.crisis.protests': 'El país entró en crisis: hay protestas en varias provincias',
+  'conquest.online.log.crisis.riots': 'La crisis se agrava con piquetes y disturbios',
+  'conquest.online.log.crisis.siege': 'Se discute el estado de sitio: la guerra está cerca',
   'conquest.online.log.war_outbreak': 'El país se desmadró: estalla la guerra',
   'conquest.online.log.economy.run': 'Corrida cambiaria: suben el dólar y los precios',
   'conquest.online.log.economy.relief': 'Alivio en los mercados: bajan el dólar y los precios',
@@ -246,6 +249,9 @@ export const CONQUEST_ONLINE_EN: Record<string, string> = {
   'conquest.online.botsHint':
     'They take free seats and play to win, and nobody waits for them. If someone joins a full room, a bot gives up its seat.',
   'conquest.online.botsPicked': 'Bots: {{count}}',
+  'conquest.online.log.crisis.protests': 'The country is in crisis: several provinces are protesting',
+  'conquest.online.log.crisis.riots': 'The crisis deepens with pickets and riots',
+  'conquest.online.log.crisis.siege': 'A state of siege is being debated: war is close',
   'conquest.online.log.war_outbreak': 'The country fell apart: war breaks out',
   'conquest.online.log.economy.run': 'Run on the currency: the dollar and prices climb',
   'conquest.online.log.economy.relief': 'Relief in the markets: the dollar and prices ease',

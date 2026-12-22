@@ -6,7 +6,7 @@ import {
   SUPPLIES_PER_DEVELOPMENT,
   TROOPS_PER_TRAINING,
 } from '../constants.js';
-import { inCrisis } from '../crisis.js';
+import { runCollapse } from '../collapse.js';
 import type { ConquestActionError } from '../rules.js';
 import { stepRng } from '../support.js';
 import type { ConquestForce, ConquestProvince } from '../types.js';
@@ -413,8 +413,12 @@ export function startingArmies(match: ConquestMatch): ConquestMatch {
   return { ...match, war: { holders } };
 }
 
-/** A calm match turns into a war one the first round the country is in crisis, as in the solo game. */
-export function breakOutMatchWar(match: ConquestMatch): ConquestMatch {
-  if (match.war || !match.warOnCrisis || !inCrisis(seatView(match, match.seats[0]!.id))) return match;
-  return appendLog(startingArmies(match), { turn: match.turn, kind: 'war_outbreak' });
+/** A crisis that lasts turns a calm match into a war one, with the solo countdown and warnings. */
+export function runMatchCollapse(match: ConquestMatch): ConquestMatch {
+  if (match.war || !match.warOnCrisis) return match;
+  const { crisisTurns: _elapsed, ...calm } = match;
+  const after = runCollapse({ ...seatView(match, match.seats[0]!.id), log: [] });
+  if (after.warMode) return appendLog(startingArmies(calm), { turn: match.turn, kind: 'war_outbreak' });
+  const warnings = after.log.flatMap((entry) => (entry.kind === 'crisis' ? [entry] : []));
+  return appendLog({ ...calm, ...(after.crisisTurns && { crisisTurns: after.crisisTurns }) }, ...warnings);
 }

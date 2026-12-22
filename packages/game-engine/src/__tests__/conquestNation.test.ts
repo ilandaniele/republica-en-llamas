@@ -328,8 +328,11 @@ describe('conquest national systems online', () => {
       take('print_money'),
       { type: 'state_of_siege', active: true },
       { type: 'move_capital', move: 'inject' },
+      { type: 'public_duty', province: '50' },
+      { type: 'cast_vote', ballot: 'blank' },
+      { type: 'break_alliance', party: 'ucr' },
     ];
-    expect(actions.map(parseConquestMatchAction)).toEqual([null, null, null, null]);
+    expect(actions.map(parseConquestMatchAction)).toEqual(actions.map(() => null));
   });
 });
 

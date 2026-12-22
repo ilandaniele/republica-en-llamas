@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { crisisStage, turnsUntilWar } from '@republica/game-engine';
 import type { ConquestState } from '@republica/game-engine';
+import '../orders/orders.css';
 
 /** Warns that the country is collapsing, and how long is left to stop the war. */
 export function CrisisBanner({ game }: { game: ConquestState }) {

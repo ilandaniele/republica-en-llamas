@@ -475,6 +475,16 @@ describe('online economy and war on crisis', () => {
     expect(screen.getByText(/Corrida cambiaria/)).toBeInTheDocument();
   });
 
+  it('counts down to war while the country is on the brink', () => {
+    const view = playingView();
+    view.match!.crisisTurns = 2;
+    view.match!.log = [{ turn: 3, kind: 'crisis', stage: 'riots' }];
+    show(view);
+    mount();
+    expect(screen.getByText('Turnos hasta la guerra si nada cambia: 4')).toBeInTheDocument();
+    expect(screen.getByText(/La crisis se agrava/)).toBeInTheDocument();
+  });
+
   it('hides the economy in matches from before it was shared', () => {
     const view = playingView();
     delete view.match!.economy;

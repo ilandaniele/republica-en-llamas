@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   AI_PARTIES,
   MATCH_AFK_ROUNDS,
+  WAR_COUNTDOWN,
   conquestPlanError,
   createConquestMatch,
   isRoundReady,
@@ -46,6 +47,11 @@ function withUnrest(match: ConquestMatch, unrest: number): ConquestMatch {
   return { ...match, provinces: Object.fromEntries(provinces) };
 }
 
+/** The country in open revolt, one round away from war. */
+function onTheBrink(match: ConquestMatch): ConquestMatch {
+  return { ...withUnrest(match, 80), crisisTurns: WAR_COUNTDOWN };
+}
+
 /** Plays to the end with one person who only passes, checking every bot submission on the way. */
 function playOut(start: ConquestMatch): ConquestMatch[] {
   const history = [start];
@@ -78,6 +84,8 @@ describe('online bots', () => {
         expect(bots).toHaveLength(5);
         expect(bots.some((seat) => seat.score > 0)).toBe(true);
         expect(bots.every((seat) => seat.idleRounds === 0 && !seat.ai)).toBe(true);
+        expect(seatView(last, 's1')).not.toHaveProperty('politics');
+        for (const province of Object.values(last.provinces)) expect(province).not.toHaveProperty('units');
       }
     });
   }
@@ -124,22 +132,34 @@ describe('online bots', () => {
 });
 
 describe('war on crisis online', () => {
-  it('starts calm and goes to war the first round the country is in crisis', () => {
-    const calm = resolveConquestRound(withUnrest(room(5, 2, 0), 10), { s1: [], s2: [] });
-    expect(calm.war).toBeNull();
-    const war = resolveConquestRound(withUnrest(room(5, 2, 0), 80), { s1: [], s2: [] });
-    expect(war.log).toContainEqual({ turn: 1, kind: 'war_outbreak' });
+  it('warns for a few rounds of crisis before war breaks out', () => {
+    let match = room(5, 2, 0);
+    for (let turn = 1; turn <= WAR_COUNTDOWN; turn++) {
+      match = resolveConquestRound(withUnrest(match, 80), { s1: [], s2: [] });
+      expect(match.war).toBeNull();
+      expect(seatView(match, 's1').crisisTurns).toBe(turn);
+    }
+    const stages = match.log.flatMap((entry) => (entry.kind === 'crisis' ? [entry.stage] : []));
+    expect(stages).toEqual(['protests', 'riots', 'siege']);
+    const war = resolveConquestRound(withUnrest(match, 80), { s1: [], s2: [] });
+    expect(war.log).toContainEqual({ turn: match.turn, kind: 'war_outbreak' });
+    expect(war).not.toHaveProperty('crisisTurns');
     expect(provinceHolder(war, '50')).toBe('s1');
     expect(provinceHolder(war, '70')).toBe('s2');
     expect(seatView(war, 's1').warMode).toBe(true);
   });
 
+  it('steps back from the brink when the country calms down', () => {
+    const calmer = resolveConquestRound(withUnrest({ ...room(5, 2, 0), crisisTurns: 1 }, 10), {});
+    expect(calmer.war).toBeNull();
+    expect(calmer).not.toHaveProperty('crisisTurns');
+  });
+
   it('gives players who share a home different armies, the best-supported party first', () => {
-    const match = withUnrest(
+    const match = onTheBrink(
       createConquestMatch(5, {
         seats: AI_PARTIES.slice(0, 6).map((party, i) => ({ id: `s${i + 1}`, name: 'X', home: '02', party })),
       }),
-      80,
     );
     const support = match.provinces['02']!.support;
     const war = resolveConquestRound(match, {});
@@ -150,7 +170,7 @@ describe('war on crisis online', () => {
   });
 
   it('leaves the fallen without an army', () => {
-    const match = editSeat(withUnrest(room(5, 3, 0), 80), 's2', { status: 'dead' });
+    const match = editSeat(onTheBrink(room(5, 3, 0)), 's2', { status: 'dead' });
     expect(Object.values(resolveConquestRound(match, {}).war!.holders)).not.toContain('s2');
   });
 });
