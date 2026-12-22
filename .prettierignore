@@ -5,4 +5,5 @@ node_modules
 .turbo
 package-lock.json
 apps/web/src/assets
+art/geography
 *.md

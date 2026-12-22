@@ -13,7 +13,7 @@ const CHARACTER_WIDTH = 7.6;
 /** Outlines the province of the current card with a pulsing marker; once answered, floats what changed. */
 export function EventHighlight({ spotlight, k }: { spotlight: EventSpotlight; k: number }) {
   const { t } = useTranslation();
-  const { province, tone, changes } = spotlight;
+  const { province, tone, changes, leaving } = spotlight;
   const { cx, cy } = anchorOf(province);
   const lines = tone === 'pending' ? ['!'] : effectChips(t, changes);
   return (
@@ -22,6 +22,7 @@ export function EventHighlight({ spotlight, k }: { spotlight: EventSpotlight; k:
       className="conquest-event-highlight"
       style={spotlightStyle(tone)}
       data-tone={tone}
+      data-leaving={leaving}
       data-event-province={province}
       pointerEvents="none"
       aria-hidden="true"

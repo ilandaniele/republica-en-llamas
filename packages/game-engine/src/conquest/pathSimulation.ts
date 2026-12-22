@@ -1,11 +1,17 @@
 import type { ScenarioId } from '../types.js';
-import { CONQUEST_DEFAULTS, CONQUEST_PROVINCE_IDS, CONQUEST_TRADES, OFFICE_LADDER } from './constants.js';
+import {
+  CONQUEST_DEFAULTS,
+  CONQUEST_PROVINCE_IDS,
+  CONQUEST_TRADES,
+  OFFICE_LADDER,
+  PATH_COMMAND_RANK,
+} from './constants.js';
 import { capitalMove } from './capital.js';
 import { unrestLevel } from './crisis.js';
-import { policesProvince } from './protests.js';
+import { crowdUnits } from './protests.js';
 import { conquestActionError } from './rules.js';
 import { createConquestGame } from './setup.js';
-import { nextAction, playBotTurn, seedRange, share } from './simulation.js';
+import { nextAction, playBotTurn, seedRange } from './simulation.js';
 import type { ConquestAction, ConquestPath, ConquestState, EconomyIndicators } from './types.js';
 
 /** Heat at which a careful criminal lies low. */
@@ -36,10 +42,11 @@ function tradeActions(state: ConquestState): ConquestAction[] {
     case 'military':
     case 'police':
       return [
-        ...(rank < 5 ? [WORK] : []),
+        ...(rank < PATH_COMMAND_RANK ? [WORK] : []),
         ...Object.values(state.provinces)
-          .filter((p) => policesProvince(state, p.id) && unrestLevel(p) !== 'calm')
+          .filter((p) => crowdUnits(state, p.id).includes('police') && unrestLevel(p) !== 'calm')
           .map((p) => ({ type: 'handle_protest', province: p.id, method: 'repress' }) as const),
+        { type: 'public_duty', province: home },
       ];
     default:
       return [];
@@ -114,7 +121,9 @@ const wonPower = (game: ConquestState) =>
   game.log.some(
     (entry) => entry.kind === 'election' && entry.won && OFFICE_LADDER.indexOf(entry.office) >= POWER,
   );
-const sawWar = (game: ConquestState) => game.log.some((entry) => entry.kind === 'war_outbreak');
+const outbreakTurn = (game: ConquestState) =>
+  game.log.find((entry) => entry.kind === 'war_outbreak')?.turn ?? null;
+const sawWar = (game: ConquestState) => outbreakTurn(game) !== null;
 
 export function pathBalance(path: ConquestPath, runs: number, firstSeed = 1): PathBalanceRow {
   const games = seedRange(runs, firstSeed).map((seed) => playPath(seed, path));
@@ -137,7 +146,25 @@ export function runPathSimulation(runs: number, firstSeed = 1): PathBalanceRow[]
 
 export const WRECKED_ECONOMY: EconomyIndicators = { inflation: 180, dollar: 95, unemployment: 28 };
 
-/** Share of civilian games where war breaks out from a given start, a free career by default. */
-export function warRate(runs: number, start?: SimulatedStart, firstSeed = 1): number {
-  return share(seedRange(runs, firstSeed), (seed) => sawWar(playPath(seed, 'none', start)));
+export interface WarOutbreaks {
+  /** Share of civilian games where war breaks out. */
+  rate: number;
+  /** Turns of the earliest and the median outbreak, or null when there was none. */
+  first: number | null;
+  median: number | null;
 }
+
+/** How often, and when, war breaks out for a civilian from a given start, a free career by default. */
+export function warOutbreaks(runs: number, start?: SimulatedStart, firstSeed = 1): WarOutbreaks {
+  const turns = seedRange(runs, firstSeed)
+    .map((seed) => outbreakTurn(playPath(seed, 'none', start)))
+    .filter((turn) => turn !== null)
+    .sort((a, b) => a - b);
+  return {
+    rate: turns.length / runs,
+    first: turns[0] ?? null,
+    median: turns[Math.floor(turns.length / 2)] ?? null,
+  };
+}
+
+export const warRate = (runs: number, start?: SimulatedStart): number => warOutbreaks(runs, start).rate;

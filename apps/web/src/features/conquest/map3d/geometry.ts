@@ -8,10 +8,12 @@ import { drape, terrainGeometry, terrainY } from './terrainMesh.js';
 import { toWorld } from './world.js';
 
 export { parseRings } from '../map/rings.js';
-export { MAP_HALF_DEPTH, MAP_HALF_WIDTH, WORLD_SCALE, toWorld } from './world.js';
+export { WORLD_SCALE, toWorld } from './world.js';
 
 export const SELECTED_LIFT = 0.22;
 export const BADGE_HEIGHT = 0.42;
+/** A click that moved further than this was a drag of the map. */
+export const CLICK_SLOP_PX = 6;
 
 /** Lattice spacing (map units) of the province surfaces: fine enough for the Andes, cheap on phones. */
 const PROVINCE_SPACING = 5;

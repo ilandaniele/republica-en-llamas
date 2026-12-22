@@ -2,10 +2,10 @@ import { useEffect, useMemo, useState } from 'react';
 import type { Ref } from 'react';
 import { OrbitControls, useCursor } from '@react-three/drei';
 import { useThree } from '@react-three/fiber';
-import { commandedProvinces } from '@republica/game-engine';
 import { isStriped, partyColor } from '../palette.js';
 import type { ConquestMapProps } from '../map/ConquestMap.js';
 import { warArrows } from '../map/warMarks.js';
+import { selectionOnly } from '../orders/selectionOnly.js';
 import { useEventSpotlight } from '../map/eventSpotlight.js';
 import { prefersReducedMotion } from '../../../lib/reducedMotion.js';
 import { HOME_TARGET, MAX_DISTANCE, MIN_DISTANCE } from './camera.js';
@@ -16,6 +16,8 @@ import { Forests } from './Forests.js';
 import { Harbors } from './Harbors.js';
 import { Landmarks } from './Landmarks.js';
 import { Landscape } from './Landscape.js';
+import { OrderTargets } from './OrderTargets.js';
+import { PlaceLabels } from './PlaceLabels.js';
 import { ProvinceBlock } from './ProvinceBlock.js';
 import { Cities } from './Cities.js';
 import { Roads } from './Roads.js';
@@ -36,7 +38,15 @@ interface MapSceneProps extends ConquestMapProps {
   rig: Ref<CameraRigHandle>;
 }
 
-export function MapScene({ game, selected, onSelect, commanded, armyColors, rig }: MapSceneProps) {
+export function MapScene({
+  game,
+  selected,
+  onSelect,
+  commanded,
+  armyColors,
+  orders = selectionOnly(onSelect),
+  rig,
+}: MapSceneProps) {
   const [heights] = useState(() => provinceHeights(game));
   const [reducedMotion] = useState(prefersReducedMotion);
   const [finePointer] = useState(hasFinePointer);
@@ -44,8 +54,13 @@ export function MapScene({ game, selected, onSelect, commanded, armyColors, rig 
   const resources = useMapResources();
   const invalidate = useThree((state) => state.invalidate);
   useEffect(() => loadSatellite(resources.relief, invalidate), [resources, invalidate]);
-  const orders = useMemo(() => commanded ?? commandedProvinces(game), [commanded, game]);
-  const labels = useTroopLabels(game, heights, selected, hovered, orders);
+  const { orderable, targets, order } = orders;
+  const yours = useMemo(() => (commanded ? new Set(commanded) : orderable), [commanded, orderable]);
+  const withTroops = useMemo(
+    () => (game.warMode ? new Set(Object.keys(game.provinces)) : orderable),
+    [game, orderable],
+  );
+  const labels = useTroopLabels(game, withTroops, yours, heights, selected, hovered);
   useCursor(hovered !== null);
 
   const focus = useMemo(
@@ -53,16 +68,14 @@ export function MapScene({ game, selected, onSelect, commanded, armyColors, rig 
     [selected, heights],
   );
   const spotlight = useEventSpotlight(game);
-  const eventProvince = spotlight?.province;
-  const visit = useMemo(
-    () => (eventProvince ? anchor3d(eventProvince, heights[eventProvince]!) : null),
-    [eventProvince, heights],
-  );
+  const eventProvince = spotlight?.leaving ? undefined : spotlight?.province;
+  const visited = order?.from ?? eventProvince;
+  const visit = useMemo(() => (visited ? anchor3d(visited, heights[visited]!) : null), [visited, heights]);
   const heaviest = Math.max(...Object.values(game.provinces).map((province) => province.weight));
-  const arrows = game.warMode ? warArrows(game, selected, orders) : [];
+  const arrows = game.warMode ? warArrows(game, order ? null : selected, [...yours]) : [];
 
   return (
-    <>
+    <PlaceLabels>
       <color attach="background" args={[SEA_DEEP]} />
       <fog attach="fog" args={[SEA_DEEP, 34, 90]} />
       <hemisphereLight args={['#dce6f5', '#1b2433', 0.95]} />
@@ -81,6 +94,7 @@ export function MapScene({ game, selected, onSelect, commanded, armyColors, rig 
         dampingFactor={0.12}
         minDistance={MIN_DISTANCE}
         maxDistance={MAX_DISTANCE}
+        zoomToCursor
         minPolarAngle={0.15}
         maxPolarAngle={1.12}
         screenSpacePanning={false}
@@ -95,18 +109,20 @@ export function MapScene({ game, selected, onSelect, commanded, armyColors, rig 
           height={heights[province.id]!}
           selected={selected === province.id}
           hovered={hovered === province.id}
-          spotlight={eventProvince === province.id ? spotlight : null}
+          spotlight={spotlight?.province === province.id ? spotlight : null}
           own={game.player.home === province.id || province.governor === 'player'}
           size={province.weight / heaviest}
-          warMode={game.warMode}
           armyColor={armyColors?.[province.id]}
+          showTroops={withTroops.has(province.id)}
           showCount={labels.has(province.id)}
           reducedMotion={reducedMotion}
           resources={resources}
-          onSelect={onSelect}
+          onSelect={orders.onProvince}
+          onTroops={orders.onTroops}
           onHover={finePointer ? setHovered : undefined}
         />
       ))}
+      <OrderTargets targets={targets} heights={heights} />
       {arrows.length > 0 && (
         <>
           <WarArcs arrows={arrows} heights={heights} selected={selected} reducedMotion={reducedMotion} />
@@ -123,6 +139,6 @@ export function MapScene({ game, selected, onSelect, commanded, armyColors, rig 
             ))}
         </>
       )}
-    </>
+    </PlaceLabels>
   );
 }

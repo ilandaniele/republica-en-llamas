@@ -8,14 +8,16 @@ import {
   PLAYER_PARTY_COLORS,
   RENOWN_REQUIRED,
 } from './constants.js';
+import { commandError, defaultMarch, defaultRecruit, movableTroops, recruitError } from './command.js';
+import { publicDutyError } from './duty.js';
 import { nextOffice } from './elections.js';
 import { canChooseEventOption } from './events.js';
 import { nationalError } from './national.js';
-import { canArmRebels, workCost } from './paths.js';
+import { workCost } from './paths.js';
 import { presidentialDecisionError } from './presidency.js';
-import { civilWarStrongholds, commandedProvinces, troopCommandLimit } from './war.js';
+import { civilWarStrongholds, commandedProvinces } from './war.js';
 import type { AiPartyId } from './constants.js';
-import type { ConquestAction, ConquestState } from './types.js';
+import type { ConquestAction, ConquestState, UnitType } from './types.js';
 
 export type ConquestActionError =
   | 'game_over'
@@ -51,7 +53,18 @@ export type ConquestActionError =
   | 'no_protest'
   | 'too_calm'
   | 'siege_active'
-  | 'no_siege';
+  | 'no_siege'
+  | 'army_command'
+  | 'gendarmerie_command'
+  | 'police_command'
+  | 'rebels_need_leader'
+  | 'rebels_need_base'
+  | 'rebels_only'
+  | 'enemy_troops'
+  | 'needs_command_rank'
+  | 'outside_command'
+  | 'no_units'
+  | 'war_duty';
 
 export const MAX_PARTY_NAME = 24;
 
@@ -150,6 +163,8 @@ function pathError(state: ConquestState, action: ConquestAction): ConquestAction
       if (error) return error;
       return state.provinces[action.province]!.governor === state.player.party ? 'bad_party' : null;
     }
+    case 'public_duty':
+      return publicDutyError(state, action.province);
     default:
       return null;
   }
@@ -163,31 +178,41 @@ function civilWarError(state: ConquestState): ConquestActionError | null {
   return civilWarStrongholds(state).length ? null : 'no_stronghold';
 }
 
-/** Troops are trained where the player commands, or by a popular leader arming home rebels. */
-function trainError(state: ConquestState, commanded: string[], province: string): ConquestActionError | null {
+/** Troops are trained where the player commands them, or by a popular leader arming home rebels. */
+function trainError(state: ConquestState, province: string, named?: UnitType): ConquestActionError | null {
   if (!state.warMode) return 'war_disabled';
-  if (!commanded.includes(province) && !canArmRebels(state, province)) return 'not_commanded';
-  return needFunds(state, COSTS.train);
+  const unit = named ?? defaultRecruit(state, province);
+  if (!unit) return 'not_commanded';
+  return recruitError(state, province, unit) ?? needFunds(state, COSTS.train);
+}
+
+/** Troops march at peace too, between provinces of the same side; only war gives them enemies. */
+function moveError(
+  state: ConquestState,
+  { from, to, amount, unit: named }: Extract<ConquestAction, { type: 'move_troops' }>,
+): ConquestActionError | null {
+  const unit = named ?? defaultMarch(state, from);
+  if (!unit) return 'not_commanded';
+  const error = commandError(state, from, unit);
+  if (error) return error;
+  const { adjacent, units } = state.provinces[from]!;
+  if (!adjacent.includes(to)) return 'not_adjacent';
+  if (!units?.[unit]) return 'no_units';
+  return Number.isInteger(amount) && amount >= 1 && amount <= movableTroops(state, from, unit)
+    ? null
+    : 'bad_amount';
 }
 
 function warError(state: ConquestState, action: ConquestAction): ConquestActionError | null {
-  const commanded = commandedProvinces(state);
   switch (action.type) {
     case 'train_troops':
-      return trainError(state, commanded, action.province);
+      return trainError(state, action.province, action.unit);
     case 'develop_supplies':
       if (!state.warMode) return 'war_disabled';
-      if (!commanded.length) return 'not_commanded';
+      if (!commandedProvinces(state).length) return 'not_commanded';
       return needFunds(state, COSTS.supplies);
-    case 'move_troops': {
-      if (!state.warMode) return 'war_disabled';
-      if (!commanded.includes(action.from)) return 'not_commanded';
-      if (!state.provinces[action.from]!.adjacent.includes(action.to)) return 'not_adjacent';
-      const available = Math.min(state.provinces[action.from]!.troops - 1, troopCommandLimit(state));
-      return Number.isInteger(action.amount) && action.amount >= 1 && action.amount <= available
-        ? null
-        : 'bad_amount';
-    }
+    case 'move_troops':
+      return moveError(state, action);
     case 'civil_war':
       return civilWarError(state);
     default:

@@ -6,16 +6,24 @@ import { Color, MathUtils, MeshStandardMaterial } from 'three';
 import type { Group } from 'three';
 import { CAPITAL } from '@republica/game-engine';
 import type { ConquestProvince } from '@republica/game-engine';
-import { SELECTED_LIFT, anchor3d, provinceGeometry, provinceOutlines, troopAnchor } from './geometry.js';
+import {
+  CLICK_SLOP_PX,
+  SELECTED_LIFT,
+  anchor3d,
+  provinceGeometry,
+  provinceOutlines,
+  troopAnchor,
+} from './geometry.js';
 import { withRelief } from './relief.js';
 import { CapitalMarker } from './CapitalMarker.js';
 import { TroopMarkers } from './TroopMarkers.js';
 import { Town } from './Town.js';
 import { argentineCitySpots } from './campaign.js';
-import { CityCluster } from './Cities.js';
-import { Countryside } from './Countryside.js';
+import { CityNames } from './Cities.js';
+import { Crowd } from './Crowd.js';
 import { EventBeacon } from './EventBeacon.js';
 import { StreetScenes } from './StreetScenes.js';
+import { TOWN_NEAR, provinceSites } from './settlements.js';
 import { townHouses, townRadius } from './townLayout.js';
 import { SPOTLIGHT_COLORS } from '../map/eventSpotlight.js';
 import type { EventSpotlight } from '../map/eventSpotlight.js';
@@ -26,7 +34,6 @@ const GOLD = '#f5d020';
 const OWN_OUTLINE = '#e8edf4';
 /** Room the Obelisco and its palaces take up, which is not a town. */
 const CAPITAL_RADIUS = 0.14;
-const CLICK_SLOP_PX = 6;
 const MAX_FRAME_DELTA = 1 / 30;
 
 export interface ProvinceBlockProps {
@@ -41,13 +48,15 @@ export interface ProvinceBlockProps {
   own: boolean;
   /** Province weight relative to the heaviest one, 0 to 1: how big its capital town is. */
   size: number;
-  warMode: boolean;
   /** Online: the party colour of the player whose army holds the province. */
   armyColor?: string | undefined;
+  /** All of them in wartime; at peace, only the troops that take the player's orders. */
+  showTroops: boolean;
   showCount: boolean;
   reducedMotion: boolean;
   resources: MapResources;
   onSelect: (id: string) => void;
+  onTroops: (id: string) => void;
   onHover?: ((id: string | null) => void) | undefined;
 }
 
@@ -110,12 +119,13 @@ export function ProvinceBlock(props: ProvinceBlockProps) {
     own,
     size,
     color,
-    warMode,
     armyColor,
+    showTroops,
     showCount,
     reducedMotion,
     resources,
     onSelect,
+    onTroops,
     onHover,
   } = props;
   const { id } = province;
@@ -126,6 +136,7 @@ export function ProvinceBlock(props: ProvinceBlockProps) {
   const anchor = useMemo(() => anchor3d(id, height), [id, height]);
   const troopBase = useMemo(() => troopAnchor(id, height), [id, height]);
   const cities = useMemo(() => argentineCitySpots(id), [id]);
+  const sites = useMemo(() => provinceSites(id, size), [id, size]);
   const materials = useProvinceMaterials({ ...props, accent });
   const group = useLift(selected ? SELECTED_LIFT : 0, reducedMotion);
 
@@ -153,19 +164,19 @@ export function ProvinceBlock(props: ProvinceBlockProps) {
         />
       ))}
       {id === CAPITAL ? (
-        <CapitalMarker base={anchor} callout={warMode ? troopBase : null} />
+        <CapitalMarker base={anchor} callout={showTroops ? troopBase : null} />
       ) : (
-        <Town id={id} size={size} color={color} resources={resources} />
+        <Town id={id} size={size} color={color} />
       )}
       <StreetScenes
         province={province}
         townRadius={id === CAPITAL ? CAPITAL_RADIUS : townRadius(townHouses(size))}
         reducedMotion={reducedMotion}
       />
-      <Countryside id={id} />
       {spotlight && <EventBeacon spotlight={spotlight} position={anchor} reducedMotion={reducedMotion} />}
-      <CityCluster spots={cities} />
-      {warMode && (
+      <Crowd sites={sites} nearDistance={TOWN_NEAR} />
+      <CityNames spots={cities} />
+      {showTroops && (
         <TroopMarkers
           province={province}
           base={troopBase}
@@ -173,6 +184,7 @@ export function ProvinceBlock(props: ProvinceBlockProps) {
           armyColor={armyColor}
           showCount={showCount}
           reducedMotion={reducedMotion}
+          onPick={onTroops}
         />
       )}
     </group>

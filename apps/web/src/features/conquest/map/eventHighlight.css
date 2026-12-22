@@ -47,7 +47,17 @@
 
 .conquest-event-mark,
 .conquest-3d-event {
-  animation: conquest-event-rise 320ms var(--cq-ease-out);
+  animation: conquest-event-rise 240ms var(--cq-ease-out);
+}
+
+.conquest-event-highlight,
+.conquest-3d-event {
+  transition: opacity 150ms var(--cq-ease-out);
+}
+
+.conquest-event-highlight[data-leaving='true'],
+.conquest-3d-event[data-leaving='true'] {
+  opacity: 0;
 }
 
 @keyframes conquest-event-pulse {

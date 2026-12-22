@@ -10,10 +10,12 @@ const NO_LABELS: ReadonlySet<string> = new Set();
 /** Re-runs the label collision pass on every rendered frame, so camera moves and resizes update it. */
 export function useTroopLabels(
   game: ConquestState,
+  shown: ReadonlySet<string>,
+  /** Provinces whose troops obey the player: their counts win over the others. */
+  commanded: ReadonlySet<string>,
   heights: Record<string, number>,
   selected: string | null,
   hovered: string | null,
-  commanded: readonly string[],
 ): ReadonlySet<string> {
   const camera = useThree((state) => state.camera);
   const size = useThree((state) => state.size);
@@ -23,9 +25,9 @@ export function useTroopLabels(
   useEffect(() => invalidate(), [game, selected, hovered, invalidate]);
 
   useFrame(() => {
-    if (!game.warMode) return;
     camera.updateMatrixWorld();
-    const candidates = Object.values(game.provinces).map((province): LabelCandidate => {
+    const candidates = [...shown].map((id): LabelCandidate => {
+      const province = game.provinces[id]!;
       const point = troopAnchor(province.id, heights[province.id]!);
       point.y += BADGE_HEIGHT + (province.id === selected ? SELECTED_LIFT : 0);
       point.project(camera);
@@ -36,7 +38,7 @@ export function useTroopLabels(
         depth: point.z,
         ...badgeSize(province.troops),
         forced: province.id === selected || province.id === hovered,
-        rank: labelRank(commanded.includes(province.id), province.troops),
+        rank: labelRank(commanded.has(province.id), province.troops),
       };
     });
     const next = visibleLabels(candidates, size);

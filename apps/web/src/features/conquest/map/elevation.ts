@@ -5,6 +5,22 @@
 
 /** Andes crest: latitude, crest longitude, peak height (m). */
 const CREST: readonly (readonly [number, number, number])[] = [
+  [12, -75.5, 100],
+  [8.5, -75.6, 500],
+  [7, -75.6, 2600],
+  [5, -75.4, 4600],
+  [3, -76, 4700],
+  [1.5, -76.9, 4200],
+  [0, -78.2, 4800],
+  [-1.5, -78.6, 5400],
+  [-3, -79.1, 4000],
+  [-5, -79.2, 2900],
+  [-7, -78.4, 4000],
+  [-9, -77.6, 6000],
+  [-10.5, -76.7, 5600],
+  [-12, -75.6, 5000],
+  [-13.5, -73.2, 5400],
+  [-14.8, -71.4, 5600],
   [-16.5, -69, 5000],
   [-18, -69.1, 5400],
   [-20, -68.6, 5200],
@@ -62,17 +78,40 @@ const RANGES: readonly (readonly [number, number, number, number, number, number
   [-49.6, -24.6, 1000, 1.6, 1.4, 1],
   [-55.6, -32.4, 260, 1.2, 0.8, 1],
   [-59.3, -51.7, 450, 0.9, 0.25, 1],
+  [-66.3, -17.4, 3900, 1.5, 0.6, 2],
+  [-76.4, 5, 2600, 0.3, 2.2, 1],
+  [-73.4, 5.4, 3500, 0.7, 1.5, 1],
+  [-74.6, 3.6, 2900, 0.45, 1, 1],
+  [-72.6, 7.3, 3400, 0.4, 0.8, 1],
+  [-71, 8.6, 3800, 0.9, 0.4, 1],
+  [-73.7, 10.8, 4600, 0.35, 0.3, 1],
+  [-67, 10.3, 1500, 1.8, 0.25, 1],
+  [-62.4, 5.2, 1300, 2, 1.3, 2],
+  [-60.8, 5.2, 2300, 0.5, 0.4, 1],
+  [-65.6, 3.6, 1300, 1.5, 1.3, 1],
+  [-64.6, 1.4, 1600, 1.6, 0.5, 1],
+  [-55, 2, 500, 3, 0.8, 1],
+  [-44.7, -22.3, 1900, 1.3, 0.4, 1],
+  [-45.6, -23.2, 1000, 1.8, 0.3, 1],
+  [-41.9, -20.5, 1700, 0.4, 0.5, 1],
+  [-43.5, -18.5, 1400, 0.6, 2.2, 1],
+  [-41.5, -12.8, 1400, 0.8, 1.3, 1],
+  [-47.8, -15.2, 1100, 1.9, 2, 2],
+  [-57, -14.5, 650, 4, 1.2, 2],
+  [-51, -6.2, 650, 1.3, 0.6, 1],
+  [-41, -5, 700, 0.4, 1.5, 1],
+  [-36.5, -7.5, 800, 0.7, 1.2, 1],
 ];
 
-const smoothstep = (edge0: number, edge1: number, x: number) => {
+export const smoothstep = (edge0: number, edge1: number, x: number) => {
   const t = Math.min(1, Math.max(0, (x - edge0) / (edge1 - edge0)));
   return t * t * (3 - 2 * t);
 };
 
 let lastCrest: { lat: number; crest: [number, number] } | null = null;
 
-/** Raster rows share a latitude, so the last lookup is kept. */
-function crestAt(lat: number): [number, number] {
+/** Longitude and height of the Andes crest. Raster rows share a latitude, so the last lookup is kept. */
+export function crestAt(lat: number): [number, number] {
   if (lastCrest?.lat !== lat) lastCrest = { lat, crest: interpolateCrest(lat) };
   return lastCrest.crest;
 }
@@ -96,7 +135,7 @@ function hash(x: number, y: number): number {
   return h - Math.floor(h);
 }
 
-function valueNoise(x: number, y: number): number {
+export function valueNoise(x: number, y: number): number {
   const xi = Math.floor(x);
   const yi = Math.floor(y);
   const u = smoothstep(0, 1, x - xi);
@@ -134,6 +173,9 @@ function ranges(lon: number, lat: number): number {
   return height;
 }
 
+/** Below this height the crest is running out, and its foothills with it. */
+const LOWEST_FOOTHILL_CREST = 2500;
+
 /** `borderLon` (the Chilean border read from the map) replaces the traced crest where known. */
 export function elevationAt(lon: number, lat: number, borderLon?: number): number {
   const [tracedLon, crestHeight] = crestAt(lat);
@@ -142,11 +184,16 @@ export function elevationAt(lon: number, lat: number, borderLon?: number): numbe
   const north = smoothstep(-28.4, -26.4, lat);
   const patagonia = smoothstep(-37.5, -39.5, lat);
 
-  const eastWidth = 0.42 + 0.15 * north;
-  const ridge = crestHeight * Math.exp(-((d / (d > 0 ? eastWidth : 0.55)) ** 2));
+  const altiplano = north * (1 - smoothstep(-15.6, -13.6, lat));
+  const peru = smoothstep(-17, -14, lat) * (1 - smoothstep(-7, -4, lat));
+
+  const eastWidth = 0.42 + 0.15 * north + 0.7 * peru;
+  const ridge = crestHeight * Math.exp(-((d / (d > 0 ? eastWidth : 0.55 + 0.35 * peru)) ** 2));
   const punaEdge = 2.3 + 0.7 * smoothstep(-22.5, -20.5, lat);
-  const puna = 3700 * north * smoothstep(-2.1, -1.4, d) * (1 - smoothstep(punaEdge - 0.5, punaEdge + 0.4, d));
-  const foothills = (d > 0 ? 850 * Math.exp(-d / 2.2) : 1300 * Math.exp(d / 1.1)) * (1 - patagonia);
+  const puna =
+    3700 * altiplano * smoothstep(-2.1, -1.4, d) * (1 - smoothstep(punaEdge - 0.5, punaEdge + 0.4, d));
+  const rise = Math.min(1, crestHeight / LOWEST_FOOTHILL_CREST) * (1 - patagonia);
+  const foothills = (d > 0 ? 850 * Math.exp(-d / 2.2) : 1300 * Math.exp(d / 1.1)) * rise;
   const meseta = d > 0 ? patagonia * 1000 * Math.max(0, 1 - (d - 0.4) / 7) ** 1.3 : 0;
   const base = 40 + Math.max(foothills, meseta);
 

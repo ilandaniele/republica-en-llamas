@@ -1,8 +1,9 @@
 """Renders a satellite-style colour and light map of the conquest terrain.
 
-Run: npx tsx art/blender/export_terrain.ts <raster.bin>
-     blender -b --factory-startup --python art/blender/terrain_bake.py -- <raster.bin> <out.png> [scale]
-The image covers TERRAIN_BOUNDS exactly (north up), so the map shaders can sample it with the relief UVs.
+Run: npx tsx art/blender/export_terrain.ts <raster.bin>   (prints the crop of the detailed image)
+     blender -b --factory-startup --python art/blender/terrain_bake.py -- <raster.bin> <out.jpg> [pixels per cell] [crop]
+The crop is "first column, first row, end column, end row" in raster cells; without it the image covers
+TERRAIN_BOUNDS. The game uses terrain.jpg (whole continent, 3) and terrain-argentina.jpg (DETAIL_BOUNDS, 8).
 """
 import math
 import sys
@@ -13,10 +14,12 @@ import numpy as np
 ARGS = sys.argv[sys.argv.index("--") + 1:]
 SRC, OUT = ARGS[0], ARGS[1]
 SCALE = int(ARGS[2]) if len(ARGS) > 2 else 4
-UPSAMPLE = 2
 EXAGGERATION = 5.0
 BIOME_BLUR = 3.0
 METRES_PER_CELL = 9000.0
+UPSAMPLE = max(2, SCALE // 2)
+DETAIL_OCTAVES = int(math.log2(UPSAMPLE)) - 1
+CELLS_PER_NOISE = 64
 ROCK = np.array([0.42, 0.36, 0.30])
 SNOW = np.array([0.94, 0.95, 0.97])
 DRY = np.array([0.66, 0.56, 0.40])
@@ -25,12 +28,14 @@ SEA = np.array([0.10, 0.20, 0.30])
 raw = open(SRC, "rb").read()
 cols, rows = np.frombuffer(raw[:8], dtype="<u4")
 cells = np.frombuffer(
-    raw[8:], dtype=np.dtype([("h", "<f4"), ("land", "u1"), ("rgb", "u1", 3), ("lon", "<f4"), ("lat", "<f4")])
+    raw[8:], dtype=np.dtype([("h", "<f4"), ("land", "u1"), ("humidity", "u1"), ("pad", "u2"), ("lon", "<f4"), ("lat", "<f4")])
 )
 height = cells["h"].reshape(rows, cols).astype(np.float64)
 land = (cells["land"].reshape(rows, cols) > 0).astype(np.float64)
 lon = cells["lon"].reshape(rows, cols).astype(np.float64)
 lat = cells["lat"].reshape(rows, cols).astype(np.float64)
+tropical_humidity = cells["humidity"].reshape(rows, cols) / 255.0
+CROP = [int(value) for value in ARGS[3:7]] if len(ARGS) > 6 else [0, 0, int(cols), int(rows)]
 
 
 def smoothstep(edge0, edge1, x):
@@ -56,7 +61,9 @@ def satellite_biome():
     east = smoothstep(-69, -57, lon) * (0.3 + 0.7 * smoothstep(-43, -27, lat))
     pacific = smoothstep(-70.3, -72.8, lon) * smoothstep(-36, -41, lat)
     mediterranean = smoothstep(-69.5, -71.5, lon) * smoothstep(-29, -33, lat) * 0.45
-    humidity = np.clip(np.maximum.reduce([east, pacific, mediterranean]), 0, 1) * (len(RAMP) - 1)
+    humidity = np.clip(np.maximum.reduce([east, pacific, mediterranean]), 0, 1)
+    tropical = smoothstep(-21, -16, lat)
+    humidity = (humidity * (1 - tropical) + tropical_humidity * tropical) * (len(RAMP) - 1)
     low = np.floor(humidity).astype(int)
     high = np.minimum(low + 1, len(RAMP) - 1)
     t = (humidity - low)[..., None]
@@ -70,11 +77,10 @@ def satellite_biome():
 biome = satellite_biome()
 
 
-def upsample(grid, factor):
-    """Bilinear upsampling along both axes."""
+def sample(grid, ys, xs):
+    """Bilinear samples of a grid at every crossing of fractional rows and columns."""
     r, c = grid.shape[:2]
-    ys = np.linspace(0, r - 1, r * factor)
-    xs = np.linspace(0, c - 1, c * factor)
+    ys = np.clip(ys, 0, r - 1); xs = np.clip(xs, 0, c - 1)
     y0 = np.floor(ys).astype(int); y1 = np.minimum(y0 + 1, r - 1); fy = (ys - y0)[:, None]
     x0 = np.floor(xs).astype(int); x1 = np.minimum(x0 + 1, c - 1); fx = (xs - x0)[None, :]
     if grid.ndim == 3:
@@ -82,6 +88,15 @@ def upsample(grid, factor):
     top = grid[y0][:, x0] * (1 - fx) + grid[y0][:, x1] * fx
     bottom = grid[y1][:, x0] * (1 - fx) + grid[y1][:, x1] * fx
     return top * (1 - fy) + bottom * fy
+
+
+ROW_AT = CROP[1] + (np.arange((CROP[3] - CROP[1]) * UPSAMPLE) + 0.5) / UPSAMPLE - 0.5
+COLUMN_AT = CROP[0] + (np.arange((CROP[2] - CROP[0]) * UPSAMPLE) + 0.5) / UPSAMPLE - 0.5
+
+
+def upsample(grid):
+    """The crop of a raster grid, UPSAMPLE times finer."""
+    return sample(grid, ROW_AT, COLUMN_AT)
 
 
 def blur(grid, sigma):
@@ -98,39 +113,39 @@ def blur(grid, sigma):
     return out
 
 
-def fractal(shape, seed=3, octaves=5):
-    """Value-noise fBm so ridges and valleys show below the raster's resolution."""
+def fractal(seed=3, octaves=5):
+    """Value-noise fBm fixed to the raster, so ridges below its resolution match between images."""
     rng = np.random.default_rng(seed)
-    out = np.zeros(shape)
-    amplitude = 1.0
-    for octave in range(octaves):
-        size = 2 ** (octave + 3)
-        coarse = rng.standard_normal((size, int(size * shape[1] / shape[0]) + 2))
-        out += upsample(coarse, max(1, math.ceil(shape[0] / size)))[: shape[0], : shape[1]] * amplitude
-        amplitude *= 0.5
+    out = 0
+    for octave in range(octaves + DETAIL_OCTAVES):
+        step = CELLS_PER_NOISE / 2 ** octave
+        coarse = rng.standard_normal((int(rows / step) + 3, int(cols / step) + 3))
+        out = out + sample(coarse, (ROW_AT + 1) / step, (COLUMN_AT + 1) / step) * 0.5 ** octave
     return out / 2.0
 
 
-h = upsample(height, UPSAMPLE)
-mask = upsample(land, UPSAMPLE)
+h = upsample(height)
+mask = upsample(land)
 weight = blur(land, BIOME_BLUR)[..., None]
 biome = blur(biome * land[..., None], BIOME_BLUR) / np.maximum(weight, 1e-3)
-colour = upsample(biome, UPSAMPLE)
+colour = upsample(biome)
 r, c = h.shape
 mountain = np.clip(h / 2500.0, 0, 1)
-h = h + fractal(h.shape) * (40 + 380 * mountain) * (mask > 0.5)
-mottle = fractal(h.shape, seed=11, octaves=6)
+h = h + fractal() * (40 + 380 * mountain) * (mask > 0.5)
+mottle = fractal(seed=11, octaves=6)
 colour = np.clip(colour * (1 + mottle[..., None] * 0.16), 0, 1)
-h = np.where(mask > 0.5, np.maximum(h, 0), -400.0)
+h = np.where(mask > 0.5, np.maximum(h, 0), 0.0)
 z = h / METRES_PER_CELL * UPSAMPLE * EXAGGERATION
 
 gy, gx = np.gradient(z)
 slope = np.clip(np.hypot(gx, gy) * 1.1, 0, 1)
-snowline = np.linspace(4200, 900, r)[:, None]
+snowline = np.interp(upsample(lat)[:, :1], [-58, -16, -5, 12], [900, 4200, 4900, 4700])
 snow = np.clip((h - snowline) / 900.0, 0, 1)
 ground = colour * (1 - slope[..., None] * 0.75) + ROCK * slope[..., None] * 0.75
 ground = ground * (1 - snow[..., None]) + SNOW * snow[..., None]
-ground = np.where((mask > 0.5)[..., None], ground, SEA)
+# The land's colour runs on past the coast, so the map's sharper coastline never shows sea on land.
+shore = np.clip(upsample(weight) * 20, 0, 1)
+ground = ground * shore + SEA * (1 - shore)
 
 bpy.ops.object.select_all(action="SELECT")
 bpy.ops.object.delete()
@@ -150,8 +165,7 @@ attr = mesh.color_attributes.new("Ground", "FLOAT_COLOR", "POINT")
 rgba = np.concatenate([ground[iy, ix] ** 2.2, np.ones((len(ix), 1))], axis=1)
 attr.data.foreach_set("color", rgba.ravel())
 mesh.update()
-for poly in mesh.polygons:
-    poly.use_smooth = True
+mesh.polygons.foreach_set("use_smooth", np.ones(len(mesh.polygons), dtype=bool))
 
 material = bpy.data.materials.new("ground")
 material.use_nodes = True
@@ -184,8 +198,8 @@ camera.data.type = "ORTHO"
 camera.data.ortho_scale = max(c, r)
 camera.data.clip_end = 1000
 scene.camera = camera
-scene.render.resolution_x = cols * SCALE
-scene.render.resolution_y = rows * SCALE
+scene.render.resolution_x = (CROP[2] - CROP[0]) * SCALE
+scene.render.resolution_y = (CROP[3] - CROP[1]) * SCALE
 scene.render.image_settings.file_format = "JPEG"
 scene.render.image_settings.quality = 86
 scene.render.filepath = OUT
