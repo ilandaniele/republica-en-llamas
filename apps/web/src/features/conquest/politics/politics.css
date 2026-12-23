@@ -53,7 +53,7 @@
   gap: 0 12px;
   min-height: 52px;
   padding: 8px 12px;
-  border: 2px solid var(--cq-line);
+  border: 1px solid var(--cq-line);
   background: var(--cq-raised);
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
@@ -62,6 +62,7 @@
   transition:
     transform 140ms var(--cq-ease-out),
     border-color 150ms ease;
+  border-radius: var(--radius);
 }
 
 .conquest-ballot:active {
@@ -95,6 +96,7 @@
 
 .conquest-ballot-stripe[data-blank='true'] {
   border: 1px dashed var(--cq-muted);
+  border-radius: var(--radius);
 }
 
 .conquest-ballot strong,
@@ -148,13 +150,14 @@
   place-items: center;
   width: 44px;
   height: 44px;
-  border: 2px solid var(--cq-line);
+  border: 1px solid var(--cq-line);
   background: var(--cq-surface);
   -webkit-tap-highlight-color: transparent;
   touch-action: manipulation;
   transition:
     transform 140ms var(--cq-ease-out),
     border-color 150ms ease;
+  border-radius: var(--radius);
 }
 
 button.conquest-emblem-option:active {

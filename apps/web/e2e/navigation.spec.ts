@@ -17,7 +17,8 @@ test('moves between home, leaderboard and login with in-app and browser back', a
 
   await page.getByRole('button', { name: 'Iniciar sesión' }).first().click();
   await expect(page).toHaveURL(/\/login$/);
-  await page.getByRole('button', { name: 'Crear cuenta →' }).click();
+  await expect(page.getByLabel('Contraseña')).toBeVisible();
+  await page.getByRole('button', { name: 'Crear cuenta' }).click();
   await expect(page).toHaveURL(/\/register$/);
   await page.goBack();
   await expect(page).toHaveURL(/\/login$/);

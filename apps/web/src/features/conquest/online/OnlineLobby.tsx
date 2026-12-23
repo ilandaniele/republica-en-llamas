@@ -8,6 +8,7 @@ import {
   scenarioDrawnParties,
 } from '@republica/game-engine';
 import type { AiPartyId, ConquestRoomMember, ConquestRoomView, ConquestTrade } from '@republica/game-engine';
+import { SceneBackdrop } from '../../../components/scene/SceneBackdrop.js';
 import { useTransientValue } from '../../../hooks/useTransientValue.js';
 import { BackLink } from '../BackLink.js';
 import { ConfirmAction } from '../ConfirmAction.js';
@@ -247,6 +248,7 @@ export function OnlineLobby({ room }: { room: ConquestRoomView }) {
   const me = room.members.find((member) => member.seat === room.you)!;
   return (
     <div className="conquest-setup online-lobby">
+      <SceneBackdrop scene="mesa" quiet />
       <BackLink />
       <h1 className="conquest-setup-title">
         {t('conquest.online.room', { code: formatRoomCode(room.code) })}

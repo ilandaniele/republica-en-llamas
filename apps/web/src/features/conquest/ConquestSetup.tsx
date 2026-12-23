@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 import { CONQUEST_PROVINCE_IDS, HISTORICAL_SCENARIOS } from '@republica/game-engine';
 import type { ConquestStart, ScenarioId } from '@republica/game-engine';
+import { SceneBackdrop } from '../../components/scene/SceneBackdrop.js';
 import { prefetchOnIntent } from '../../app/routes.js';
 import { useAuth } from '../../hooks/useAuth.js';
 import { useEntitlements } from '../../hooks/useEntitlements.js';
@@ -63,6 +64,7 @@ export function ConquestSetup() {
 
   return (
     <div className="conquest-setup">
+      <SceneBackdrop scene="mesa" quiet />
       <BackLink />
       <h1 className="conquest-setup-title">{t('conquest.title')}</h1>
       <p className="conquest-setup-intro">{t('conquest.intro')}</p>

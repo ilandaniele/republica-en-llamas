@@ -54,6 +54,7 @@
   border: 1px solid var(--gold-dark);
   background: var(--cq-surface);
   font-size: 0.9rem;
+  border-radius: var(--radius);
 }
 
 .conquest-biography {

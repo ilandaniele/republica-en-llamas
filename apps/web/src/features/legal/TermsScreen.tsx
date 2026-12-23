@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { LanguageSelector } from '../../components/LanguageSelector.js';
 import { SiteFooter } from '../../components/SiteFooter.js';
 import { TERMS } from './termsContent.js';
+import { Icon } from '../../components/Icon.js';
 
 export default function TermsScreen() {
   const { t, i18n } = useTranslation();
@@ -13,13 +14,13 @@ export default function TermsScreen() {
       <div className="mb-6 flex flex-col items-start gap-3">
         <Link
           to="/"
-          className="inline-flex min-h-[44px] items-center font-mono text-sm text-smoke-300 hover:text-smoke-100"
+          className="inline-flex min-h-[44px] items-center text-sm text-smoke-300 hover:text-smoke-100"
         >
-          ← {t('common.backHome')}
+          <Icon name="chevronLeft" /> {t('common.backHome')}
         </Link>
         <LanguageSelector />
       </div>
-      <h1 className="mb-2 text-3xl font-bold text-gold-400">{t('legal.terms')}</h1>
+      <h1 className="mb-2 text-[clamp(36px,6vw,56px)] leading-none">{t('legal.terms')}</h1>
       <p className="mb-4 text-smoke-400">{terms.updated}</p>
       <p>{terms.intro}</p>
       {terms.sections.map(({ title, paragraphs, link }) => (
@@ -33,7 +34,7 @@ export default function TermsScreen() {
           {link && (
             <a
               href={link.href}
-              className="inline-flex min-h-[44px] items-center border-2 border-gold-400 px-4 font-bold text-gold-400 transition-transform duration-150 active:scale-[0.97]"
+              className="inline-flex min-h-[44px] items-center rounded-lg border border-gold-400 px-4 font-bold text-gold-400 transition-transform duration-150 active:scale-[0.97]"
             >
               {link.label}
             </a>

@@ -18,7 +18,7 @@ test('guest plays a full run, signs up from the result screen and saves the scor
   await page.getByRole('button', { name: /Iniciá sesión para guardar/i }).click();
   await expect(page).toHaveURL(/\/login$/);
 
-  await page.getByRole('button', { name: 'Crear cuenta →' }).click();
+  await page.getByRole('button', { name: 'Crear cuenta' }).click();
   await expect(page).toHaveURL(/\/register$/);
   await fillRegisterForm(page, account);
   await expect(page).toHaveURL(/\/gameover$/);

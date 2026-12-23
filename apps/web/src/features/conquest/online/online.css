@@ -4,13 +4,14 @@
   gap: 12px;
   margin-top: 20px;
   padding: 16px;
-  border: 2px solid var(--cq-line);
-  background: rgb(11 22 38 / 0.92);
+  border: 1px solid var(--cq-line);
+  background: rgb(19 27 44 / 0.92);
+  border-radius: var(--radius-panel);
 }
 
 .online-card-title {
-  font-size: 1.05rem;
-  color: var(--gold);
+  font-size: 1.2rem;
+  color: var(--white);
 }
 
 .online-card:disabled {
@@ -48,7 +49,8 @@
   gap: 8px;
   padding: 16px;
   border: 2px dashed var(--gold);
-  background: rgb(11 22 38 / 0.92);
+  background: rgb(19 27 44 / 0.92);
+  border-radius: var(--radius-panel);
 }
 
 .online-code-value {
@@ -86,6 +88,7 @@
   border: 1px solid var(--cq-line);
   background: var(--cq-surface);
   font-size: 0.9rem;
+  border-radius: var(--radius);
 }
 
 .online-member-remove {
@@ -107,6 +110,7 @@
   border: 1px solid var(--cq-line);
   background: var(--cq-surface);
   font-size: 0.9rem;
+  border-radius: var(--radius);
 }
 
 .online-member-name {
@@ -132,7 +136,7 @@
   grid-area: state;
   justify-self: end;
   color: var(--cq-muted);
-  font-size: 0.75rem;
+  font-size: 0.82rem;
 }
 
 .online-member[data-you='true'] {
@@ -178,6 +182,7 @@
   transition:
     color 200ms ease,
     border-color 200ms ease;
+  border-radius: 99px;
 }
 
 .online-timer[data-urgent='true'] {
@@ -200,6 +205,7 @@
   border: 1px solid var(--cq-line);
   background: var(--cq-surface);
   font-size: 0.9rem;
+  border-radius: var(--radius);
 }
 
 .online-plan-slot {
@@ -216,6 +222,7 @@
   border: 1px solid #2f6b47;
   color: #8be0a8;
   font-size: 0.9rem;
+  border-radius: var(--radius);
 }
 
 .online-connection,
@@ -229,6 +236,7 @@
 .online-connection {
   border: 1px solid var(--gold);
   color: var(--gold);
+  border-radius: var(--radius);
 }
 
 .online-error {
@@ -239,6 +247,7 @@
   border: 1px solid #ff6a4d;
   background: rgb(60 14 8 / 0.6);
   color: #ffd2c7;
+  border-radius: var(--radius);
 }
 
 .online-error .conquest-icon-button {

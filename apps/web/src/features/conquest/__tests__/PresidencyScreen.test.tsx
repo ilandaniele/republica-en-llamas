@@ -91,7 +91,7 @@ describe('Conquest presidency', () => {
 
     const dialog = screen.getByRole('dialog', { name: 'Decisión presidencial' });
     fireEvent.click(within(dialog).getAllByRole('button')[0]!);
-    fireEvent.click(within(dialog).getByRole('button', { name: /CONFIRMAR TURNO/ }));
+    fireEvent.click(within(dialog).getByRole('button', { name: /Confirmar turno/ }));
 
     const answered = useConquestStore.getState().game!;
     expect(answered.presidency!.cardId).toBeNull();
