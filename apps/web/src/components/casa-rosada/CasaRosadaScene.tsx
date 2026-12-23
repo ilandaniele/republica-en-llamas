@@ -2,8 +2,8 @@ import { useEffect, useRef, useId } from 'react';
 import { useReducedMotion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import type { GameOverReason, GameState } from '@republica/game-engine';
-import { getCasaRosadaMood, type CasaRosadaMood } from './getCasaRosadaMood.js';
-import { getOutcomeMood } from './getOutcomeMood.js';
+import type { CasaRosadaMood } from './getCasaRosadaMood.js';
+import { getSceneMood } from './getSceneMood.js';
 import { SkyLayer } from './SkyLayer.js';
 import { Building } from './Building.js';
 import { PlazaLayer } from './PlazaLayer.js';
@@ -149,25 +149,7 @@ interface Props {
 export function CasaRosadaScene({ state, outcome }: Props) {
   const { t } = useTranslation();
   const situation = getDioramaSituation(state, outcome);
-  const baseMood = outcome ? getOutcomeMood(outcome) : getCasaRosadaMood(state);
-  const mood: CasaRosadaMood = situation.inauguration
-    ? {
-        ...baseMood,
-        sky: 'day',
-        crowd: 0,
-        celebration: true,
-        fire: false,
-        police: false,
-        helicopter: false,
-        labelKey: 'casaRosada.situation.inauguration',
-      }
-    : situation.landing
-      ? { ...baseMood, labelKey: 'casaRosada.situation.landing', sky: 'dusk' }
-      : situation.britishFleet
-        ? { ...baseMood, labelKey: 'casaRosada.situation.fleet' }
-        : situation.combat
-          ? { ...baseMood, labelKey: 'casaRosada.situation.combat', sky: 'night' }
-          : baseMood;
+  const mood = getSceneMood(state, outcome);
   const svgRef = useRef<SVGSVGElement>(null);
   const visualState = outcome ? { ...state, isGameOver: true } : state;
   const riot = getRiotResponse(visualState, mood, situation).phase;
