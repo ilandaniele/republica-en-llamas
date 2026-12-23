@@ -13,7 +13,7 @@ import { useDisposable } from './resources.js';
 import { withRelief } from './relief.js';
 import type { ReliefUniforms } from './relief.js';
 import { drapedSegments, terrainY } from './terrainMesh.js';
-import { toWorld } from './world.js';
+import { BANK_COLOR, toWorld } from './world.js';
 
 const LINE_OFFSET = 0.01;
 const RIVER_COLOR = '#46696a';
@@ -56,7 +56,7 @@ function Neighbours({ relief }: { relief: ReliefUniforms }) {
     ),
   );
   const cliff = useDisposable(
-    useMemo(() => new MeshStandardMaterial({ color: '#2a312a', roughness: 1 }), []),
+    useMemo(() => new MeshStandardMaterial({ color: BANK_COLOR, roughness: 1 }), []),
   );
   const materials = useMemo(() => [top, cliff], [top, cliff]);
   return <mesh geometry={geometry} material={materials} receiveShadow />;

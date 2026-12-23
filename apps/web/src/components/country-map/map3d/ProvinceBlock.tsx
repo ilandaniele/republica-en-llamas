@@ -12,6 +12,7 @@ import { setProvinceLift } from './provinceLift.js';
 import { withRelief } from './relief.js';
 import { CapitalMarker } from './CapitalMarker.js';
 import { TroopMarkers } from './TroopMarkers.js';
+import { BANK_COLOR } from './world.js';
 import { Town } from './Town.js';
 import { argentineCitySpots } from './campaign.js';
 import { CityNames } from './Cities.js';
@@ -27,8 +28,6 @@ import { useDisposable } from './resources.js';
 import type { MapResources } from './resources.js';
 
 const GOLD = '#f5d020';
-/** Earth of the banks where the land meets the sea or a province stands over its neighbours. */
-const BANK_COLOR = '#6b5a44';
 const OWN_OUTLINE = '#e8edf4';
 /** Room the Obelisco and its palaces take up, which is not a town. */
 const MAX_FRAME_DELTA = 1 / 30;
