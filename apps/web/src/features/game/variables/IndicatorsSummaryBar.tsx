@@ -5,10 +5,11 @@ import { useGameStore, type VarSnapshot } from '../../../stores/gameStore.js';
 import { TrendArrow } from './Meter.js';
 import { getMeterLevel } from './meterLevel.js';
 import { DisclosureCaret } from './DisclosureCaret.js';
+import { Icon, type IconName } from '../../../components/Icon.js';
 
 interface KeyIndicator {
   key: keyof VarSnapshot;
-  icon: string;
+  icon: IconName;
   max: number;
   inverse: boolean;
   read: (state: GameState) => number;
@@ -17,35 +18,35 @@ interface KeyIndicator {
 const KEY_INDICATORS: KeyIndicator[] = [
   {
     key: 'popularity',
-    icon: '★',
+    icon: 'star',
     max: 100,
     inverse: false,
     read: (s) => s.political.popularity,
   },
   {
     key: 'socialStability',
-    icon: '⚖',
+    icon: 'scale',
     max: 100,
     inverse: false,
     read: (s) => s.political.socialStability,
   },
   {
     key: 'inflation',
-    icon: '💸',
+    icon: 'banknote',
     max: GAME_OVER.MAX_INFLATION,
     inverse: true,
     read: (s) => s.economic.inflation,
   },
   {
     key: 'foreignReserves',
-    icon: '🏦',
+    icon: 'bank',
     max: 100,
     inverse: false,
     read: (s) => s.economic.foreignReserves,
   },
   {
     key: 'publicDeficit',
-    icon: '📊',
+    icon: 'chartBar',
     max: 100,
     inverse: true,
     read: (s) => s.economic.publicDeficit,
@@ -70,11 +71,11 @@ function MiniMeter({
         aria-hidden="true"
         className={`flex items-center justify-center gap-0.5 font-bold tabular-nums ${isCritical ? 'text-crimson-400' : 'text-smoke-100'}`}
       >
-        <span>{indicator.icon}</span>
+        <Icon name={indicator.icon} />
         <span>{Math.round(value)}</span>
         <TrendArrow current={value} prev={prevValue} inverse={indicator.inverse} />
       </span>
-      <span aria-hidden="true" className="pixel-bar-container !h-2 !border">
+      <span aria-hidden="true" className="pixel-bar-container !h-1.5">
         <span className={`pixel-bar-fill block ${barFillClass}`} style={{ width: `${pct}%` }} />
       </span>
     </span>
@@ -93,7 +94,7 @@ export function IndicatorsSummaryBar({ state, open, controlsId, onToggle }: Indi
   const prevSnapshot = useGameStore((s) => s.prevVarSnapshot);
 
   return (
-    <div className="indicators-summary sticky top-0 z-20 -mx-4 mb-4 bg-navy-800 px-4 pb-2 shadow-[0_4px_0_var(--celeste-dark)] lg:hidden">
+    <div className="indicators-summary sticky top-0 z-20 -mx-4 mb-4 bg-navy-900/95 px-4 pb-2 shadow-lg lg:hidden">
       <button
         type="button"
         aria-expanded={open}
@@ -101,8 +102,8 @@ export function IndicatorsSummaryBar({ state, open, controlsId, onToggle }: Indi
         onClick={onToggle}
         className="block min-h-[44px] w-full select-none text-left transition-transform duration-100 ease-out active:scale-[0.98] motion-reduce:transform-none"
       >
-        <span className="mb-1.5 flex items-center justify-between text-sm uppercase tracking-wide">
-          <span style={{ color: 'var(--celeste)' }}>{t('indicators.title')}</span>
+        <span className="mb-1.5 flex items-center justify-between text-sm">
+          <span className="font-semibold text-smoke-100">{t('indicators.title')}</span>
           <span className="flex items-center gap-1 text-smoke-300">
             {t(open ? 'indicators.hide' : 'indicators.show')}
             <DisclosureCaret open={open} />

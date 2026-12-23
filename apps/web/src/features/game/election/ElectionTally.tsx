@@ -42,7 +42,7 @@ export function ElectionTally({ night, frame }: { night: ElectionNight; frame: E
           <h3>{t('count.national')}</h3>
           <ol className="election-party-results">
             {ranked.map((contender) => (
-              <li key={contender.party} style={{ borderColor: PARTY_COLORS[contender.party] }}>
+              <li key={contender.party}>
                 <div className="election-party-title">
                   <span style={{ color: PARTY_COLORS[contender.party] }}>
                     {t(`party.${contender.party}.label`)}

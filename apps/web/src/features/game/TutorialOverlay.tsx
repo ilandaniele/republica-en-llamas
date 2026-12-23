@@ -39,41 +39,19 @@ export function TutorialOverlay() {
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0, scale: 0.9 }}
           >
-            <div
-              style={{ fontFamily: 'var(--font-readable)', fontSize: '14px' }}
-              className="mb-3 uppercase text-gold-400"
-            >
-              {t('tutorial.progress', { step: tutorialStep + 1, total: TUTORIAL_STEPS.length })}
-            </div>
-            <h2
-              id={titleId}
-              style={{ fontFamily: 'var(--font-readable)', fontSize: '14px', lineHeight: '1.8' }}
-              className="mb-3 text-smoke-100"
-            >
+            <h2 id={titleId} className="mb-3 text-[28px] leading-[1.1] text-smoke-100">
               {t(`tutorial.${step}.title`)}
             </h2>
-            <p
-              style={{ fontFamily: 'var(--font-readable)', fontSize: '18px' }}
-              className="mb-6 leading-relaxed text-smoke-300"
-            >
+            <p className="mb-7 text-lg leading-relaxed text-smoke-200">
               {t(`tutorial.${step}.body`, { actions: CONGRESS_ACTION_POINTS })}
             </p>
           </m.div>
         </AnimatePresence>
         <div className="flex items-center justify-between">
-          <div className="flex gap-1" aria-hidden="true">
-            {TUTORIAL_STEPS.map((_, i) => (
-              <div
-                key={i}
-                className={`h-2 w-2 rounded-full ${i <= tutorialStep ? 'bg-gold-400' : 'bg-navy-600'}`}
-              />
-            ))}
-          </div>
-          <button
-            onClick={isLast ? completeTutorial : completeTutorialStep}
-            className="pixel-border-gold bg-gold-500 px-6 py-2 font-bold text-navy-900 transition-colors hover:bg-gold-400"
-            style={{ fontFamily: 'var(--font-readable)', fontSize: '14px' }}
-          >
+          <p className="text-base tabular-nums text-smoke-400">
+            {t('tutorial.progress', { step: tutorialStep + 1, total: TUTORIAL_STEPS.length })}
+          </p>
+          <button onClick={isLast ? completeTutorial : completeTutorialStep} className="play-button">
             {t(isLast ? 'tutorial.start' : 'tutorial.next')}
           </button>
         </div>

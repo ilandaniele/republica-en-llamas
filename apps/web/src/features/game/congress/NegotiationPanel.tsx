@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import type { CongressActionId, CongressOutcome, EventCard, GameState } from '@republica/game-engine';
 import { NEG_ACTIONS } from './congressData.js';
 import { LawBriefing } from './LawBriefing.js';
+import { Icon } from '../../../components/Icon.js';
 
 interface NegotiationPanelProps {
   card: EventCard;
@@ -19,9 +20,9 @@ function Projection({ outcome }: { outcome: CongressOutcome }) {
   const blocking = outcome.chambers.find((c) => !c.passed);
   return (
     <div className="rounded-lg border border-navy-600 bg-navy-800 px-4 py-3">
-      <span className="font-mono text-xs text-smoke-500">{t('congress.projection')}</span>
+      <span className="text-xs text-smoke-500">{t('congress.projection')}</span>
       {outcome.chambers.map((tally) => (
-        <div key={tally.chamber} className="flex items-center justify-between font-mono text-sm">
+        <div key={tally.chamber} className="flex items-center justify-between text-sm">
           <span className="text-smoke-300">{t(`congress.chamber.${tally.chamber}`)}</span>
           <span>
             <span className="text-emerald-400">
@@ -32,7 +33,7 @@ function Projection({ outcome }: { outcome: CongressOutcome }) {
           </span>
         </div>
       ))}
-      <p className={`mt-1 font-mono text-xs ${blocking ? 'text-crimson-400' : 'text-emerald-400'}`}>
+      <p className={`mt-1 text-xs ${blocking ? 'text-crimson-400' : 'text-emerald-400'}`}>
         {!blocking
           ? t('congress.projection.enough')
           : !blocking.quorumReached
@@ -53,14 +54,14 @@ function NegotiationActions({
   return (
     <>
       <div className="flex items-center gap-2">
-        <span className="font-mono text-xs text-smoke-500">{t('congress.actionsLeft')}</span>
+        <span className="text-xs text-smoke-500">{t('congress.actionsLeft')}</span>
         {Array.from({ length: 3 }).map((_, i) => (
           <div
             key={i}
             className={`h-3 w-3 rounded-full border ${i < actionPoints ? 'border-gold-300 bg-gold-400' : 'border-navy-600 bg-navy-700'}`}
           />
         ))}
-        <span className="ml-1 font-mono text-xs text-smoke-500">
+        <span className="ml-1 text-xs text-smoke-500">
           {t('congress.actionsRemaining', { count: actionPoints })}
         </span>
       </div>
@@ -70,7 +71,7 @@ function NegotiationActions({
           const forbidden = action.isDecree === true && !outcome.decreeAllowed;
           const canUse = !used && !forbidden && actionPoints > 0;
           return (
-            <m.button
+            <button
               key={action.id}
               onClick={() => onAction(action)}
               disabled={!canUse}
@@ -81,25 +82,24 @@ function NegotiationActions({
                     ? 'cursor-pointer border-crimson-700 bg-crimson-900/30 hover:bg-crimson-900/50'
                     : 'cursor-pointer border-navy-600 bg-navy-800 hover:border-gold-500 hover:bg-navy-700'
               } ${!canUse && !used ? 'cursor-not-allowed opacity-50' : ''}`}
-              whileHover={canUse ? { x: 2 } : {}}
             >
               <div className="flex items-start gap-3">
-                <span className="mt-0.5 shrink-0 text-lg">{action.icon}</span>
+                <span className="mt-0.5 shrink-0 text-lg">
+                  <Icon name={action.icon} />
+                </span>
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center justify-between gap-2">
                     <span
-                      className={`font-mono text-sm font-bold ${used ? 'text-smoke-600 line-through' : action.isDecree ? 'text-crimson-300' : 'text-smoke-200'}`}
+                      className={`text-sm font-bold ${used ? 'text-smoke-600 line-through' : action.isDecree ? 'text-crimson-300' : 'text-smoke-200'}`}
                     >
                       {t(`congress.action.${action.id}.label`)}
                     </span>
                     {!action.isDecree && !used && (
-                      <span className="shrink-0 font-mono text-xs text-emerald-400">
+                      <span className="shrink-0 text-xs text-emerald-400">
                         {t('congress.action.votes', { min: action.voteRange[0], max: action.voteRange[1] })}
                       </span>
                     )}
-                    {used && (
-                      <span className="font-mono text-xs text-smoke-600">{t('congress.action.used')}</span>
-                    )}
+                    {used && <span className="text-xs text-smoke-600">{t('congress.action.used')}</span>}
                   </div>
                   <p className="mt-1 text-sm text-smoke-300">
                     {forbidden ? t('congress.dnu.forbidden') : t(`congress.action.${action.id}.preview`)}
@@ -109,7 +109,7 @@ function NegotiationActions({
                   </p>
                 </div>
               </div>
-            </m.button>
+            </button>
           );
         })}
       </div>
@@ -137,12 +137,12 @@ export function NegotiationPanel({
       exit={{ opacity: 0, y: -20 }}
       className="space-y-4"
     >
-      <div className="text-center">
-        <p className="mb-1 font-mono text-xs uppercase tracking-widest text-smoke-500">
+      <div>
+        <p className="mb-1 text-xs text-smoke-500">
           {t(executive ? 'congress.session.executive' : 'congress.session.opposition')}
         </p>
-        <h2 className="font-serif text-xl font-bold text-smoke-100">{t(card.titleKey)}</h2>
-        <p className="mx-auto mt-1 max-w-lg text-sm leading-relaxed text-smoke-400">{t(card.bodyKey)}</p>
+        <h2 className="text-[28px] leading-tight text-smoke-100">{t(card.titleKey)}</h2>
+        <p className="mt-2 text-base leading-relaxed text-smoke-200">{t(card.bodyKey)}</p>
       </div>
 
       <LawBriefing card={card} congress={congress} />
@@ -151,21 +151,14 @@ export function NegotiationPanel({
       {executive && <NegotiationActions outcome={outcome} actionsUsed={actionsUsed} onAction={onAction} />}
 
       <div className="space-y-2">
-        {executive && (
-          <p className="font-mono text-xs uppercase tracking-widest text-smoke-500">
-            {t('congress.procedure.title')}
-          </p>
-        )}
-        <button
-          onClick={onVote}
-          className="w-full rounded-md bg-gold-500 px-6 py-3 font-serif font-bold uppercase tracking-wider text-navy-900 transition-colors hover:bg-gold-400"
-        >
+        {executive && <p className="text-xs text-smoke-500">{t('congress.procedure.title')}</p>}
+        <button onClick={onVote} className="play-button w-full">
           {t(executive ? 'congress.procedure.push' : 'congress.procedure.watch')}
         </button>
         {executive && (
           <button
             onClick={onWithdraw}
-            className="w-full rounded-md border border-navy-500 bg-navy-700 px-6 py-2 text-left font-mono text-sm text-smoke-200 transition-colors hover:bg-navy-600"
+            className="w-full rounded-md border border-navy-500 bg-navy-700 px-6 py-2 text-left text-sm text-smoke-200 transition-colors hover:bg-navy-600"
           >
             <span className="font-bold">{t('congress.procedure.withdraw')}</span>
             <span className="block text-xs text-smoke-400">{t('congress.procedure.withdrawHint')}</span>

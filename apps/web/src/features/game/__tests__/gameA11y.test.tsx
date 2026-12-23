@@ -27,10 +27,10 @@ const withMotion = (ui: ReactNode) => render(<LazyMotion features={domAnimation}
 const transition = { fromTurn: 1, toTurn: 2, statDeltas: [], headlineKey: 'Titular', hookKey: 'Gancho' };
 
 describe('TurnTransitionScreen', () => {
-  it('is a labelled dialog that focuses CONTINUAR', () => {
+  it('is a labelled dialog that focuses Continuar', () => {
     withMotion(<TurnTransitionScreen data={transition} onDismiss={vi.fn()} />);
-    expect(screen.getByRole('dialog', { name: /TURNO 1/ })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /CONTINUAR/ })).toHaveFocus();
+    expect(screen.getByRole('dialog', { name: /Turno 2/ })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Continuar/ })).toHaveFocus();
   });
 
   it('does not dismiss when Enter or Space is pressed on another control', () => {

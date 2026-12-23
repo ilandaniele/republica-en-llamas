@@ -106,7 +106,7 @@ describe('Congress session flow', () => {
     expect(screen.getByText(/Hemiciclo en vivo/)).toBeTruthy();
     expect(done).not.toHaveBeenCalled();
     act(() => vi.advanceTimersByTime(3000));
-    expect(screen.getByText('LEY APROBADA')).toBeTruthy();
+    expect(screen.getByText('Ley aprobada')).toBeTruthy();
     for (const tally of expected.chambers) {
       const row = within(screen.getByTestId(`chamber-${tally.chamber}`));
       expect(row.getByText(String(tally.present))).toBeTruthy();
@@ -120,7 +120,7 @@ describe('Congress session flow', () => {
     const state = stateWith(120);
     const done = renderSession(state);
     callVote();
-    expect(screen.getByText('LEY RECHAZADA')).toBeTruthy();
+    expect(screen.getByText('Ley rechazada')).toBeTruthy();
     expect(screen.queryByRole('button', { name: /Continuar con el gobierno/ })).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: /Convocar a consulta popular/ }));
     const expected = resolveCongressSession(state, getCard('law_003'), { ...NONE, response: 'consulta' });
@@ -142,7 +142,7 @@ describe('Congress session flow', () => {
   it('withdraws the bill without a vote', () => {
     const done = renderSession(stateWith(240));
     fireEvent.click(screen.getByRole('button', { name: /Retirar el proyecto/ }));
-    expect(screen.getByText('PROYECTO RETIRADO')).toBeTruthy();
+    expect(screen.getByText('Proyecto retirado')).toBeTruthy();
     continueGoverning();
     expect(done).toHaveBeenCalledExactlyOnceWith({ ...NONE, withdraw: true });
   });
@@ -150,7 +150,7 @@ describe('Congress session flow', () => {
   it('completes a decree immediately and disables it when negotiation points are exhausted', () => {
     const done = renderSession(stateWith(210));
     fireEvent.click(screen.getByRole('button', { name: /Amenazar con decreto/ }));
-    expect(screen.getByText('DECRETO DE NECESIDAD Y URGENCIA')).toBeTruthy();
+    expect(screen.getByText('Decreto de necesidad y urgencia')).toBeTruthy();
     continueGoverning();
     expect(done).toHaveBeenCalledExactlyOnceWith({ actions: ['decreto'], swingChoices: [] });
     cleanup();
@@ -185,9 +185,9 @@ describe('Congress session flow', () => {
     expect(screen.getByText('Proyecto impulsado por la oposición')).toBeTruthy();
     expect(screen.queryByRole('button', { name: /Retirar el proyecto/ })).toBeNull();
     callVote();
-    expect(screen.getByText('EL CONGRESO SANCIONÓ LA LEY')).toBeTruthy();
+    expect(screen.getByText('El Congreso sancionó la ley')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: /Vetar/ }));
-    expect(screen.getByText('VETO TOTAL: LA LEY NO RIGE')).toBeTruthy();
+    expect(screen.getByText('Veto total: la ley no rige')).toBeTruthy();
     expect(screen.getByText(/Insistencia del Congreso/)).toBeTruthy();
     continueGoverning();
     expect(done).toHaveBeenCalledExactlyOnceWith({ ...NONE, response: 'veto' });

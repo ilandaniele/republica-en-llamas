@@ -30,11 +30,11 @@ it('continues from a turn that opens while the previous one is still closing', (
   useGameStore.setState({ gameState, currentCard: drawNextCard(gameState), tutorialComplete: true });
   openTransition(2);
   renderScreen(<GameScreen />);
-  fireEvent.click(screen.getByRole('button', { name: /^CONTINUAR/ }));
+  fireEvent.click(screen.getByRole('button', { name: /^Continuar/ }));
   expect(useGameStore.getState().showTransition).toBe(false);
 
   act(() => openTransition(3));
-  fireEvent.click(screen.getAllByRole('button', { name: /^CONTINUAR/ }).at(-1)!);
+  fireEvent.click(screen.getAllByRole('button', { name: /^Continuar/ }).at(-1)!);
   expect(useGameStore.getState().showTransition).toBe(false);
 });
 
@@ -44,12 +44,12 @@ it('shows rising inflation as a rise, painted as bad news', () => {
       data={{
         fromTurn: 1,
         toTurn: 2,
-        statDeltas: [{ labelKey: 'stat.inflation', delta: 2, emoji: '💸', inverse: true }],
+        statDeltas: [{ labelKey: 'stat.inflation', delta: 2, icon: 'banknote', inverse: true }],
         headlineKey: 'transition.headline.quiet',
         hookKey: 'transition.hook.default',
       }}
       onDismiss={vi.fn()}
     />,
   );
-  expect(screen.getByText('▲ +2')).toHaveClass('text-crimson-400');
+  expect(screen.getByText('+2')).toHaveClass('text-crimson-400');
 });

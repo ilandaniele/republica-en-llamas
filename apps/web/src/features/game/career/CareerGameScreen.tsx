@@ -19,6 +19,7 @@ import { CareerOfficeScene } from '../../../components/career/CareerOfficeScene.
 import { ClassicSaveStatus } from '../../../components/classic-cloud/ClassicSaveStatus.js';
 import { PressPanel } from '../press/PressPanel.js';
 import { useChoiceHotkeys } from '../screen/useChoiceHotkeys.js';
+import { Icon } from '../../../components/Icon.js';
 
 export default function CareerGameScreen({ state }: { state: GameState }) {
   const { t } = useTranslation();
@@ -47,7 +48,7 @@ export default function CareerGameScreen({ state }: { state: GameState }) {
   return (
     <div className="mx-auto w-full max-w-6xl p-4 pb-16 font-sans">
       <Link to="/" className="text-celeste-light">
-        ← {t('career.mode')}
+        <Icon name="chevronLeft" /> {t('career.mode')}
       </Link>
       <h1 className="my-4 text-3xl text-gold-400">
         {t(`career.office.${career.office}`)} ·{' '}
@@ -67,7 +68,9 @@ export default function CareerGameScreen({ state }: { state: GameState }) {
             <h2 className="mb-3 text-2xl text-gold-400">{t(card.titleKey)}</h2>
             <p className="mb-4 text-xl">{t(card.bodyKey)}</p>
             {promotion && canAdvanceCareer(state) && (
-              <p className="mb-4 text-green-300">✓ {t('career.eligible')}</p>
+              <p className="mb-4 text-green-300">
+                <Icon name="check" /> {t('career.eligible')}
+              </p>
             )}
             <div className="grid gap-3 md:grid-cols-2">
               {card.choices.map((choice, index) => (
@@ -76,7 +79,7 @@ export default function CareerGameScreen({ state }: { state: GameState }) {
                   type="button"
                   disabled={showTransition || isAnimating}
                   aria-pressed={pending === index}
-                  className={`min-h-20 border-2 bg-navy-900 p-4 text-left text-xl ${pending === index ? 'border-gold-400' : 'border-celeste-dark'}`}
+                  className={`min-h-20 border bg-navy-900 p-4 text-left text-xl ${pending === index ? 'border-gold-400' : 'border-celeste-dark'}`}
                   onClick={() => selectChoice(card.id, index)}
                 >
                   <span className="mr-3 text-gold-400">{String.fromCharCode(65 + index)}</span>

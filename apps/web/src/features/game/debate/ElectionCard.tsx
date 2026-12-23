@@ -43,7 +43,7 @@ function ElectionSession({ state, card, selectedIndex, onSelect, onConfirm }: Pr
       data-choices-disabled={!complete}
     >
       <p className="debate-live">{t(card.titleKey)}</p>
-      <h2 id="election-title" className="my-4 text-gold-400">
+      <h2 id="election-title" className="my-2 text-[32px] leading-tight">
         {t(complete ? (won ? 'election.won' : 'election.lost') : 'count.live')}
       </h2>
       <p className="mb-5">{t(complete ? 'election.explanation' : 'count.intro')}</p>

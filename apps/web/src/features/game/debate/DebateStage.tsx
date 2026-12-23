@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { PRESIDENT_LABELS, type DebateState } from '@republica/game-engine';
 import { useGameImage } from '../../../hooks/useGameImage.js';
+import { Icon } from '../../../components/Icon.js';
 
 function Candidate({
   id,
@@ -21,7 +22,7 @@ function Candidate({
         <img src={image} alt={PRESIDENT_LABELS[id]} width={96} height={96} />
       </div>
       <div className="debate-podium" aria-hidden="true">
-        <span>▥</span>
+        <Icon name="podium" />
       </div>
       <p className="debate-name">
         {PRESIDENT_LABELS[id]}

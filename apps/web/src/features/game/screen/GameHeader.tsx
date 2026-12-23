@@ -24,14 +24,14 @@ function CrisisTimer({ timeLeft, label }: { timeLeft: number; label: string }) {
     <div
       role="timer"
       aria-label={t('game.secondsLeft', { timer: label, seconds: timeLeft })}
-      className={`pixel-border flex flex-col items-center px-3 py-1 font-mono ${
+      className={`pixel-border flex flex-col items-center px-3 py-1 ${
         timeLeft <= 10
           ? 'animate-[shake_0.3s_ease-in-out_infinite] bg-crimson-900/70 text-crimson-300'
           : 'bg-navy-800 text-smoke-300'
       }`}
     >
       <p className="text-sm" aria-hidden="true">
-        {label === 'Crisis Express' ? '⚡ EXPRESS' : '🔥 CRISIS'}
+        {label === 'Crisis Express' ? 'Express' : 'Crisis'}
       </p>
       <p className="text-lg font-bold leading-none" aria-hidden="true">
         {timeLeft}s

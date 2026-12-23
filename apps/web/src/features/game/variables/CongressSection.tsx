@@ -51,7 +51,7 @@ export function CongressSection({ congress }: { congress: GameState['congress'] 
   const { t } = useTranslation();
   return (
     <div className="space-y-2">
-      <p className="uppercase text-smoke-300">{t('indicators.section.congress')}</p>
+      <p className="text-smoke-300">{t('indicators.section.congress')}</p>
       {(Object.keys(CHAMBERS) as Chamber[]).map((chamber) => (
         <ChamberBar key={chamber} chamber={chamber} blocs={chamberBlocs(congress, chamber)} />
       ))}

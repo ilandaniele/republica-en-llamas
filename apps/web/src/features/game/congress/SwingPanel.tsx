@@ -4,6 +4,7 @@ import type { ChamberTally, SwingChoice } from '@republica/game-engine';
 import type { SwingSen } from '../../../components/congress/legislators.js';
 import type { Seat, VoteStatus } from './congressData.js';
 import { Hemicycle } from './Hemicycle.js';
+import { Icon } from '../../../components/Icon.js';
 
 interface SwingPanelProps {
   sen: SwingSen;
@@ -42,7 +43,7 @@ export function SwingPanel({
       />
 
       {/* Current count */}
-      <div className="text-center font-mono text-sm">
+      <div className="text-center text-sm">
         <span className="text-emerald-400">
           {tally.yes} {t('common.yes')}
         </span>
@@ -56,20 +57,20 @@ export function SwingPanel({
       </div>
 
       {/* Senator card */}
-      <div className="space-y-3 rounded-xl border-2 border-gold-600 bg-navy-800 p-4">
+      <div className="space-y-3 rounded-xl border border-gold-600 bg-navy-800 p-4">
         <div className="flex items-start gap-3">
           <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-navy-500 bg-navy-700 text-xl">
-            🏛
+            <Icon name="building" />
           </div>
           <div>
             <p className="font-serif font-bold text-smoke-100">{t(sen.titleKey, { name: sen.name })}</p>
-            <p className="font-mono text-xs text-smoke-500">
+            <p className="text-xs text-smoke-500">
               {sen.bloc} · {sen.province}
             </p>
           </div>
           <div className="bg-gold-900/40 border-gold-700 ml-auto rounded border px-2 py-1">
-            <p className="font-mono text-xs text-gold-400">{t('congress.swing.title')}</p>
-            <p className="font-mono text-xs text-smoke-500">
+            <p className="text-xs text-gold-400">{t('congress.swing.title')}</p>
+            <p className="text-xs text-smoke-500">
               {swingIdx + 1}/{swingCount}
             </p>
           </div>
@@ -80,7 +81,7 @@ export function SwingPanel({
         <div className="space-y-2">
           <button
             onClick={() => onChoice('accept')}
-            className="flex w-full items-center justify-between rounded-lg border border-emerald-600 bg-emerald-800/60 px-4 py-2 text-left font-mono text-sm text-emerald-200 transition-colors hover:bg-emerald-700/60"
+            className="flex w-full items-center justify-between rounded-lg border border-emerald-600 bg-emerald-800/60 px-4 py-2 text-left text-sm text-emerald-200 transition-colors hover:bg-emerald-700/60"
           >
             <span>{t('congress.swing.accept')}</span>
             <span className="text-xs text-emerald-400">
@@ -89,14 +90,14 @@ export function SwingPanel({
           </button>
           <button
             onClick={() => onChoice('refuse')}
-            className="flex w-full items-center justify-between rounded-lg border border-crimson-700 bg-crimson-900/40 px-4 py-2 text-left font-mono text-sm text-crimson-200 transition-colors hover:bg-crimson-800/40"
+            className="flex w-full items-center justify-between rounded-lg border border-crimson-700 bg-crimson-900/40 px-4 py-2 text-left text-sm text-crimson-200 transition-colors hover:bg-crimson-800/40"
           >
             <span>{t('congress.swing.refuse')}</span>
             <span className="text-xs text-crimson-400">{t('congress.swing.refuseEffect')}</span>
           </button>
           <button
             onClick={() => onChoice('decide')}
-            className="flex w-full items-center justify-between rounded-lg border border-navy-500 bg-navy-700 px-4 py-2 text-left font-mono text-sm text-smoke-300 transition-colors hover:bg-navy-600"
+            className="flex w-full items-center justify-between rounded-lg border border-navy-500 bg-navy-700 px-4 py-2 text-left text-sm text-smoke-300 transition-colors hover:bg-navy-600"
           >
             <span>{t('congress.swing.decide')}</span>
             <span className="text-xs text-smoke-500">50/50</span>

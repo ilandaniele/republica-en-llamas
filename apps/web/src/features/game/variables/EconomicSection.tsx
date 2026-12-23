@@ -33,16 +33,16 @@ function InflationMeter({
   flashDir: FlashDir | undefined;
 }) {
   const { t } = useTranslation();
-  const magnifier = hasBreakdown ? ' 🔍' : '';
   if (inflation < 0) {
     return (
       <Meter
-        label={`${t('meter.deflation')}${magnifier}`}
+        label={t('meter.deflation')}
+        hasDetails={hasBreakdown}
         value={Math.abs(inflation)}
         prevValue={prevInflation === undefined ? undefined : Math.abs(prevInflation)}
         max={20}
         color="bg-crimson-500"
-        icon="📉"
+        icon="trendDown"
         inverse
         flashDir={invertFlash(flashDir)}
       />
@@ -50,12 +50,13 @@ function InflationMeter({
   }
   return (
     <Meter
-      label={`${t('meter.inflation')}${magnifier}`}
+      label={t('meter.inflation')}
+      hasDetails={hasBreakdown}
       value={inflation}
       prevValue={prevInflation}
       max={GAME_OVER.MAX_INFLATION}
       color="bg-orange-500"
-      icon="💸"
+      icon="banknote"
       inverse
       flashDir={flashDir}
     />
@@ -68,7 +69,7 @@ export function EconomicSection({ economic, breakdown, prevSnapshot, flashMap }:
 
   return (
     <div className="space-y-3">
-      <p className="uppercase text-smoke-300">{t('indicators.section.economic')}</p>
+      <p className="text-smoke-300">{t('indicators.section.economic')}</p>
       <button
         className="w-full text-left"
         onClick={() => setShowInflationBreakdown((v) => !v)}
@@ -98,7 +99,7 @@ export function EconomicSection({ economic, breakdown, prevSnapshot, flashMap }:
         value={economic.publicDeficit}
         prevValue={prevSnapshot?.publicDeficit}
         color="bg-red-500"
-        icon="📊"
+        icon="chartBar"
         inverse
         flashDir={flashMap['publicDeficit']}
       />
@@ -107,7 +108,7 @@ export function EconomicSection({ economic, breakdown, prevSnapshot, flashMap }:
         value={economic.marketConfidence}
         prevValue={prevSnapshot?.marketConfidence}
         color="bg-teal-500"
-        icon="📈"
+        icon="trendUp"
         flashDir={flashMap['marketConfidence']}
       />
       <Meter
@@ -115,7 +116,7 @@ export function EconomicSection({ economic, breakdown, prevSnapshot, flashMap }:
         value={economic.currencyStrength}
         prevValue={prevSnapshot?.currencyStrength}
         color="bg-yellow-500"
-        icon="💰"
+        icon="coins"
         flashDir={flashMap['currencyStrength']}
       />
       <Meter
@@ -123,7 +124,7 @@ export function EconomicSection({ economic, breakdown, prevSnapshot, flashMap }:
         value={economic.foreignReserves}
         prevValue={prevSnapshot?.foreignReserves}
         color="bg-cyan-500"
-        icon="🏦"
+        icon="bank"
         flashDir={flashMap['foreignReserves']}
       />
       <div className="flex justify-between gap-2">

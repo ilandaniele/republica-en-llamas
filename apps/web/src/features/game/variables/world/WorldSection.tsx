@@ -11,9 +11,9 @@ export function WorldSection({ world }: { world: WorldState | undefined }) {
   if (!world) return null;
   return (
     <div className="space-y-3">
-      <p className="uppercase text-smoke-300">{t('indicators.section.world')}</p>
+      <p className="text-smoke-300">{t('indicators.section.world')}</p>
       <PopulationCounters world={world} />
-      <Meter label={t('meter.crime')} value={world.crime} color="bg-crimson-500" icon="🚨" inverse />
+      <Meter label={t('meter.crime')} value={world.crime} color="bg-crimson-500" icon="siren" inverse />
       <PandemicBlock world={world} />
       <WarBlock world={world} />
       <DiplomacyBlock world={world} />

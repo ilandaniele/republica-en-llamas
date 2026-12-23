@@ -5,6 +5,7 @@ import type { TurnEvent } from '@republica/game-engine';
 import { useGameStore } from '../../stores/gameStore.js';
 import { Modal } from '../../components/Modal.js';
 import { i18n } from '../../lib/i18n.js';
+import { Icon } from '../../components/Icon.js';
 
 const EFFECT_UNITS: Partial<Record<keyof TurnEvent['effectsApplied'], string>> = {
   popularityDelta: '%',
@@ -48,21 +49,21 @@ function DiaryEntry({ event, isFatal }: DiaryEntryProps) {
         isFatal ? 'rounded border-crimson-800 bg-crimson-900/20 px-2' : ''
       }`}
     >
-      <span className={`shrink-0 font-mono ${isFatal ? 'font-bold text-crimson-400' : 'text-smoke-600'}`}>
+      <span className={`shrink-0 ${isFatal ? 'font-bold text-crimson-400' : 'text-smoke-600'}`}>
         T{event.turn}
       </span>
       <div className="flex-1">
-        <div className={`font-mono ${hasBadEffect ? 'text-gold-400' : 'text-smoke-300'}`}>
+        <div className={`${hasBadEffect ? 'text-gold-400' : 'text-smoke-300'}`}>
           {effectStr}
           {isFatal && (
             <span className="ml-2 text-xs font-bold text-crimson-400">{t('diary.fatalDecision')}</span>
           )}
         </div>
         {event.crisisTriggered && (
-          <div className="mt-0.5 font-mono text-xs text-crimson-400">{t('diary.crisisTriggered')}</div>
+          <div className="mt-0.5 text-xs text-crimson-400">{t('diary.crisisTriggered')}</div>
         )}
         {event.crisisResolved && (
-          <div className="mt-0.5 font-mono text-xs text-emerald-400">{t('diary.crisisResolved')}</div>
+          <div className="mt-0.5 text-xs text-emerald-400">{t('diary.crisisResolved')}</div>
         )}
       </div>
     </div>
@@ -127,25 +128,22 @@ export function DecisionDiary({ isOpen, onClose }: Props) {
           >
             <div className="flex items-center justify-between border-b border-navy-600 p-4">
               <h2 id={titleId} className="font-serif text-base font-bold text-gold-400">
-                <span aria-hidden="true">📋 </span>
-                {t('diary.title')}
+                <Icon name="clipboard" /> {t('diary.title')}
               </h2>
               <button
                 onClick={onClose}
                 aria-label={t('diary.close')}
-                className="flex min-h-[44px] min-w-[44px] items-center justify-center font-mono text-sm text-smoke-300 hover:text-smoke-100"
+                className="flex min-h-[44px] min-w-[44px] items-center justify-center text-sm text-smoke-300 hover:text-smoke-100"
               >
-                <span aria-hidden="true">✕</span>
+                <Icon name="x" />
               </button>
             </div>
             <div className="p-3">
-              <p className="font-mono text-xs uppercase tracking-widest text-smoke-500">
-                {t('diary.currentTurn', { turn: gameState.turn })}
-              </p>
+              <p className="text-xs text-smoke-500">{t('diary.currentTurn', { turn: gameState.turn })}</p>
             </div>
             <div className="flex-1 overflow-y-auto px-4 pb-4">
               {history.length === 0 ? (
-                <p className="mt-4 font-mono text-xs italic text-smoke-600">{t('diary.empty')}</p>
+                <p className="mt-4 text-xs text-smoke-600">{t('diary.empty')}</p>
               ) : (
                 <div>
                   {[...history].reverse().map((event) => (

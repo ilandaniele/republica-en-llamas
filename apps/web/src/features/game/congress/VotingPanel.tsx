@@ -23,7 +23,7 @@ function LiveVoteBar({ seatVotes, required }: Pick<VotingPanelProps, 'seatVotes'
   const no = count('no') + count('abstain');
   return (
     <div className="px-2">
-      <div className="mb-1 flex justify-between font-mono text-xs text-smoke-400">
+      <div className="mb-1 flex justify-between text-xs text-smoke-400">
         <span className="text-crimson-400">
           {t('congress.vote.no')}: {no}
         </span>
@@ -46,7 +46,7 @@ function LiveVoteBar({ seatVotes, required }: Pick<VotingPanelProps, 'seatVotes'
           style={{ right: `${Math.min(1, required / total) * 100}%` }}
         />
       </div>
-      <p className="mt-1 text-center font-mono text-xs text-smoke-500">
+      <p className="mt-1 text-center text-xs text-smoke-500">
         {t('congress.vote.abstain')}: {count('abstain')} · {t('congress.vote.absent')}: {count('absent')}
       </p>
     </div>
@@ -63,7 +63,7 @@ export function BlocLegend() {
     ]),
   ];
   return (
-    <div className="flex flex-wrap justify-center gap-3 font-mono text-xs text-smoke-500">
+    <div className="flex flex-wrap justify-center gap-3 text-xs text-smoke-500">
       {entries.map(([color, label]) => (
         <span key={label} className="flex items-center gap-1">
           <span className="inline-block h-3 w-3 rounded-full" style={{ background: color }} />
@@ -79,8 +79,8 @@ export function VotingPanel({ title, chamber, seats, seatVotes, required, onFini
   return (
     <m.div key="voting" initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-3">
       <div className="text-center">
-        <p className="font-mono text-xs uppercase tracking-widest text-smoke-500">{title}</p>
-        <p className="mt-1 font-mono text-sm text-smoke-400">
+        <p className="text-xs text-smoke-500">{title}</p>
+        <p className="mt-1 text-sm text-smoke-400">
           {t('congress.live')} · {t(`congress.chamber.${chamber}`)}
         </p>
       </div>
@@ -89,7 +89,7 @@ export function VotingPanel({ title, chamber, seats, seatVotes, required, onFini
       <BlocLegend />
       <button
         onClick={onFinish}
-        className="min-h-11 w-full border border-navy-500 bg-navy-800 px-4 py-2 text-sm text-smoke-100 hover:bg-navy-700"
+        className="min-h-11 w-full rounded-lg border border-navy-500 bg-navy-800 px-4 py-2 text-sm text-smoke-100 hover:bg-navy-700"
       >
         {t('congress.finishCount')}
       </button>

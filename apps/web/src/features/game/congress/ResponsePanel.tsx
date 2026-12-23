@@ -7,13 +7,13 @@ interface ResponsePanelProps {
   onRespond: (response: LawResponse | null) => void;
 }
 
-const BUTTON = 'w-full rounded-lg border px-4 py-3 text-left font-mono text-sm transition-colors';
+const BUTTON = 'w-full rounded-lg border px-4 py-3 text-left text-sm transition-colors';
 
 export function ResponsePanel({ outcome, winChance, onRespond }: ResponsePanelProps) {
   const { t } = useTranslation();
   const opposition = outcome.initiative === 'opposition';
   return (
-    <div className="space-y-2 rounded-xl border-2 border-gold-600 bg-navy-800 p-4">
+    <div className="space-y-2 rounded-xl border border-gold-600 bg-navy-800 p-4">
       <p className="font-serif font-bold text-smoke-100">
         {t(opposition ? 'congress.response.opposition' : 'congress.response.failed')}
       </p>

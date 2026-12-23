@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { m } from 'framer-motion';
+import { useTranslation } from 'react-i18next';
 import { getMeterLevel } from './meterLevel.js';
+import { Icon, type IconName } from '../../../components/Icon.js';
 
 export type FlashDir = 'up' | 'down' | null;
 
@@ -10,7 +12,8 @@ interface MeterProps {
   prevValue?: number | undefined;
   max?: number | undefined;
   color: string;
-  icon: string;
+  icon: IconName;
+  hasDetails?: boolean | undefined;
   inverse?: boolean | undefined;
   flashDir?: FlashDir | undefined;
 }
@@ -24,23 +27,34 @@ export function TrendArrow({
   prev?: number | undefined;
   inverse?: boolean | undefined;
 }) {
+  const { t } = useTranslation();
   if (prev === undefined) return null;
   const delta = current - prev;
-  if (Math.abs(delta) < 1) return <span className="text-xs text-smoke-300">→</span>;
+  if (Math.abs(delta) < 1)
+    return (
+      <span className="text-xs text-smoke-300">
+        <Icon name="arrowRight" />
+        <span className="sr-only">{t('icon.steady')}</span>
+      </span>
+    );
   const goingUp = delta > 0;
   // For higher-is-better vars: up = green. For lower-is-better (inverse): down = green.
   const isGood = inverse ? !goingUp : goingUp;
   const isVeryBig = Math.abs(delta) > 10;
+  const direction = goingUp ? 'arrowUp' : 'arrowDown';
+  const trendLabel = <span className="sr-only">{t(goingUp ? 'icon.up' : 'icon.down')}</span>;
   if (isVeryBig) {
     return (
       <span className={isGood ? 'text-sm text-green-400' : 'text-sm text-crimson-400'}>
-        {goingUp ? '↑↑' : '↓↓'}
+        <Icon name={`${direction}Double`} />
+        {trendLabel}
       </span>
     );
   }
   return (
     <span className={isGood ? 'text-xs text-green-400' : 'text-xs text-crimson-400'}>
-      {goingUp ? '↑' : '↓'}
+      <Icon name={direction} />
+      {trendLabel}
     </span>
   );
 }
@@ -79,7 +93,16 @@ function AnimatedNumber({ value, inverse = false }: { value: number; inverse?: b
   );
 }
 
-export function Meter({ label, value, prevValue, max = 100, icon, inverse = false, flashDir }: MeterProps) {
+export function Meter({
+  label,
+  value,
+  prevValue,
+  max = 100,
+  icon,
+  hasDetails,
+  inverse = false,
+  flashDir,
+}: MeterProps) {
   const { pct, isCritical, isDanger, barFillClass } = getMeterLevel(value, max, inverse);
   const flashClass =
     flashDir === 'up' ? 'animate-bar-flash-up' : flashDir === 'down' ? 'animate-bar-flash-down' : '';
@@ -90,7 +113,8 @@ export function Meter({ label, value, prevValue, max = 100, icon, inverse = fals
         <span
           className={`flex items-center gap-1 ${isCritical ? 'text-crimson-400' : isDanger ? 'text-gold-400' : 'text-smoke-400'}`}
         >
-          {icon} {label}
+          <Icon name={icon} /> {label}
+          {hasDetails && <Icon name="search" />}
           {isDanger && <span className="text-crimson-400"> !</span>}
         </span>
         <span className="flex shrink-0 items-center gap-1 font-bold tabular-nums">
