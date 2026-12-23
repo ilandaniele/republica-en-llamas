@@ -27,6 +27,9 @@ function withTimeout(promise: Promise<void>, ms: number): Promise<void> {
   return Promise.race([promise, timeout]).finally(() => clearTimeout(timer));
 }
 
+/** Mobile networks put many players behind one address; still far below what filling the database takes. */
+export const GUESTS_PER_IP_AND_HOUR = 100;
+
 function createAuth(env: Env) {
   const problems = findEnvProblems(env);
   if (problems.length > 0) {
@@ -43,7 +46,7 @@ function createAuth(env: Env) {
     rateLimit: {
       enabled: true,
       storage: 'database',
-      customRules: { '/sign-in/anonymous': { window: 3600, max: 10 } },
+      customRules: { '/sign-in/anonymous': { window: 3600, max: GUESTS_PER_IP_AND_HOUR } },
     },
     emailAndPassword: {
       enabled: true,

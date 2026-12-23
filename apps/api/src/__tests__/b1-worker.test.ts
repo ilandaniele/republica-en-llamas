@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { GUESTS_PER_IP_AND_HOUR } from '../auth.js';
 import worker from '../index.js';
 import type { Env } from '../env.js';
 import { errorResponse, RequestError } from '../http.js';
@@ -205,7 +206,7 @@ describe('auth hardening', () => {
   it('caps anonymous sign-ins per IP per hour', async () => {
     vi.useFakeTimers({ toFake: ['Date'] });
     const signIn = () => post('/api/auth/sign-in/anonymous');
-    for (let i = 0; i < 10; i++) {
+    for (let i = 0; i < GUESTS_PER_IP_AND_HOUR; i++) {
       vi.setSystemTime(Date.now() + 11_000);
       expect((await signIn()).status).toBe(200);
     }
