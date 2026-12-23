@@ -86,7 +86,7 @@ void main() {
   float glance = pow(1.0 - max(dot(normal, toEye), 0.0), 4.0);
   water = mix(water, vec3(0.42, 0.56, 0.66), glance * 0.55);
   water *= 0.82 + 0.3 * max(dot(normal, SUN), 0.0);
-  water += vec3(1.0, 0.92, 0.76) * pow(max(dot(normal, normalize(SUN + toEye)), 0.0), 140.0) * 0.4 * near;
+  water += vec3(1.0, 0.92, 0.76) * pow(max(dot(normal, normalize(SUN + toEye)), 0.0), 220.0) * 0.24 * near;
   float ragged = noise(vWorld * 26.0) * 0.8 + noise(vWorld * 60.0 + uTime * 0.2) * 0.4;
   float surf = 0.5 + 0.5 * sin(coast * 2.4 - uTime * 1.1 + ragged * 2.5);
   float foam = (1.0 - smoothstep(0.2, 2.2, coast + ragged * 0.9)) * (0.25 + 0.4 * surf);

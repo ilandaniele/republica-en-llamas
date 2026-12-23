@@ -27,6 +27,10 @@ import { PresidencyStrip } from './presidency/PresidencyStrip.js';
 import { PresidentialCardModal } from './presidency/PresidentialCardModal.js';
 import { SettledCards } from './SettledCards.js';
 import { useSidePanelLayout } from './layout.js';
+import { TurnBand } from './TurnBand.js';
+import { TurnBanner } from './TurnBanner.js';
+import { currentDeal, useDealInView } from './turnDeal.js';
+import type { Deal } from './turnDeal.js';
 import './conquest.css';
 import './national/national.css';
 import './politics/politics.css';
@@ -35,25 +39,28 @@ import './trades/trades.css';
 interface TurnCardProps {
   game: ConquestState;
   nationalCard: EventCard | null;
+  deal: Deal | null;
   docked: boolean;
   act: (action: ConquestAction) => void;
 }
 
 /** The card to answer now: the province's first, then the presidential one. */
-function turnCard({ game, nationalCard, docked, act }: TurnCardProps) {
-  if (game.isOver) return null;
+function turnCard({ game, nationalCard, deal, docked, act }: TurnCardProps) {
+  if (!deal) return null;
+  const header = <TurnBand turn={game.turn} deal={deal} />;
   const { pendingEvent } = game;
   if (pendingEvent) {
-    return <EventCardModal key={`${game.turn}-${pendingEvent.cardId}`} game={game} docked={docked} />;
+    return <EventCardModal key={deal.key} game={game} docked={docked} header={header} />;
   }
   return (
     nationalCard && (
       <PresidentialCardModal
-        key={nationalCard.id}
+        key={deal.key}
         card={nationalCard}
         game={game.presidency!.game}
         session
         docked={docked}
+        header={header}
         onDecide={(decision) => act({ type: 'presidential_decision', decision })}
       />
     )
@@ -70,7 +77,9 @@ function ConquestGame() {
   const orders = useMapOrders(game, order, select);
   const nationalCard = useMemo(() => presidentialCard(game), [game]);
   const docked = useSidePanelLayout();
-  const card = turnCard({ game, nationalCard, docked, act });
+  const deal = currentDeal(game, nationalCard);
+  const table = useDealInView(deal);
+  const card = turnCard({ game, nationalCard, deal, docked, act });
   return (
     <div className="conquest-screen">
       <div className="conquest-topbar">
@@ -80,17 +89,20 @@ function ConquestGame() {
       <OutdatedNotice game={game} />
       <ConquestHud game={game} />
       <CrisisBanner game={game} />
-      <EconomyStrip game={game} />
-      {game.presidency && (
-        <PresidencyStrip
-          game={game.presidency.game}
-          showInflation={false}
-          wallet={Math.round(economicVote(game, game.player.party!))}
-        />
-      )}
-      <div className="conquest-layout">
+      <div className="conquest-strips">
+        <EconomyStrip game={game} />
+        {game.presidency && (
+          <PresidencyStrip
+            game={game.presidency.game}
+            showInflation={false}
+            wallet={Math.round(economicVote(game, game.player.party!))}
+          />
+        )}
+      </div>
+      <div ref={table} className="conquest-layout" data-dealt={deal ? true : undefined}>
         <div className="conquest-map-column">
           <ConquestMapView game={game} selected={selected} onSelect={select} orders={orders} />
+          {deal?.step === 1 && <TurnBanner key={game.turn} game={game} />}
           {order && !game.isOver && <OrderBar key={order.from} game={game} order={order} />}
           <MapLegend game={game} />
         </div>

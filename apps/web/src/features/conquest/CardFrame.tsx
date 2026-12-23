@@ -14,8 +14,8 @@ type Props = CardLabel & {
 
 function DockedCard({ className, children, ...label }: Omit<Props, 'docked' | 'onEscape'>) {
   const ref = useRef<HTMLElement>(null);
-  // Ending the turn removes the button that had the focus, and may leave the new card off screen.
-  useEffect(() => ref.current?.focus(), []);
+  // Ending the turn removes the button that had the focus.
+  useEffect(() => ref.current?.focus({ preventScroll: true }), []);
   return (
     <section ref={ref} tabIndex={-1} className={`${className} conquest-docked`} {...label}>
       {children}
@@ -27,7 +27,7 @@ function DockedCard({ className, children, ...label }: Omit<Props, 'docked' | 'o
 export function CardFrame({ docked, onEscape, ...card }: Props) {
   if (docked) return <DockedCard {...card} />;
   return (
-    <div className="conquest-backdrop conquest-backdrop-scroll">
+    <div className="conquest-backdrop conquest-deal-sheet">
       <Modal {...card} {...(onEscape && { onEscape })} />
     </div>
   );

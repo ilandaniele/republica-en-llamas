@@ -220,7 +220,7 @@
 
 .online-connection,
 .online-error {
-  max-width: 80rem;
+  max-width: var(--cq-width);
   margin: 8px auto;
   padding: 8px 12px;
   font-size: 0.9rem;

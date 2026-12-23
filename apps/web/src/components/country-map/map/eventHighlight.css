@@ -78,21 +78,6 @@
   }
 }
 
-/* The card leaves the map in sight: a lighter veil, and beside the map where there is room. */
-.conquest-backdrop:has(> .conquest-event) {
-  background: rgb(4 12 23 / 0.4);
-}
-
-@media (min-width: 1024px) {
-  .conquest-backdrop:has(> .conquest-event) {
-    place-items: center end;
-    padding-inline-end: max(12px, calc((100% - 80rem) / 2));
-  }
-  .conquest-event.conquest-dialog {
-    width: min(34rem, 42%);
-  }
-}
-
 /* Labels of the 3D table are layered among themselves, never over the map controls. */
 .conquest-map-3d {
   isolation: isolate;

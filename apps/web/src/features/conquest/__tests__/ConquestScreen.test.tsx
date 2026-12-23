@@ -123,6 +123,23 @@ describe('Conquest mode screen', () => {
     expect(screen.queryByRole('heading', { name: 'Mendoza' })).not.toBeInTheDocument();
   });
 
+  it('brings the map and the new card into view when a turn starts', () => {
+    stubScreen({ wide: true });
+    const scrollIntoView = vi.fn();
+    vi.stubGlobal('scrollTo', vi.fn());
+    Element.prototype.scrollIntoView = scrollIntoView;
+    loadGame(triggerConquestEvent(createConquestGame(3, { playerName: 'Ana', home: '14' }), 'flood', '14'));
+    const { container } = mount();
+    fireEvent.click(container.querySelector('.conquest-docked .conquest-event-choice:not(:disabled)')!);
+    expect(container.querySelector('.conquest-turn-banner')).not.toBeInTheDocument();
+    scrollIntoView.mockClear();
+
+    fireEvent.click(screen.getByRole('button', { name: /Terminar turno/ }));
+    expect(container.querySelector('.conquest-turn-band')).toHaveTextContent('Turno 2');
+    expect(container.querySelector('.conquest-turn-banner')).toHaveTextContent('Turno 2');
+    expect(scrollIntoView).toHaveBeenCalledTimes(1);
+  });
+
   it('deals a card before the first turn, over the map on narrow screens', () => {
     stubScreen({ wide: false });
     mount();
@@ -140,6 +157,8 @@ describe('Conquest mode screen', () => {
 
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     expect(container.querySelector('.conquest-docked')).toHaveFocus();
+    expect(container.querySelector('.conquest-docked .conquest-turn-band')).toHaveTextContent('Turno 1');
+    expect(container.querySelector('.conquest-turn-banner')).toHaveTextContent('Pasa algo en Córdoba');
     expect(screen.queryByRole('button', { name: /Terminar turno/ })).not.toBeInTheDocument();
 
     fireEvent.click(container.querySelector('.conquest-docked .conquest-event-choice:not(:disabled)')!);

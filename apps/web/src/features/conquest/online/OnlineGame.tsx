@@ -69,14 +69,16 @@ function OnlineBoard({ room, turn }: OnlineBoardProps) {
       <OnlineNotice game={game} />
       <ConquestHud game={game} hasProgram={!presidentSeat(match)} />
       <CrisisBanner game={game} />
-      <EconomyStrip game={game} />
-      {game.presidency && holdsPresidency(game) && (
-        <PresidencyStrip
-          game={game.presidency.game}
-          showInflation={!game.economy}
-          flatPoints={incumbent ? INCUMBENT_POINTS : undefined}
-        />
-      )}
+      <div className="conquest-strips">
+        <EconomyStrip game={game} />
+        {game.presidency && holdsPresidency(game) && (
+          <PresidencyStrip
+            game={game.presidency.game}
+            showInflation={!game.economy}
+            flatPoints={incumbent ? INCUMBENT_POINTS : undefined}
+          />
+        )}
+      </div>
       <div className="conquest-layout">
         <div className="conquest-map-column">
           <ConquestMapView
