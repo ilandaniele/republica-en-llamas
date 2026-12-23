@@ -82,7 +82,7 @@ export default function SceneEcoInflation() {
         y={3 * P}
         fill={P_CR}
         fontSize={11}
-        fontFamily="'Press Start 2P'"
+        fontFamily="Archivo"
         style={{ imageRendering: 'pixelated' as const }}
       >
         $$$

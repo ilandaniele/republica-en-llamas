@@ -44,14 +44,7 @@ export function MoyanoPortrait({ size = 80 }: Props) {
       {pxM(12, 9, 3, 2, '#2c1a0a')}
       {pxM(9, 11, 2, 3, '#cc8855')}
       {pxM(6, 13, 8, 2, '#7a3020')}
-      <text
-        x="40"
-        y="76"
-        textAnchor="middle"
-        fontSize="6"
-        fill="#ffe082"
-        fontFamily="'Press Start 2P', monospace"
-      >
+      <text x="40" y="76" textAnchor="middle" fontSize="6" fill="#ffe082" fontFamily="Archivo, sans-serif">
         MOYANO
       </text>
     </svg>

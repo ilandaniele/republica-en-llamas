@@ -22,7 +22,7 @@ export default function SceneSocHousing() {
         y={52}
         fill={P_WH}
         fontSize={4}
-        fontFamily="'Press Start 2P'"
+        fontFamily="Archivo"
         style={{ imageRendering: 'pixelated' as const }}
       >
         ALQUIL
@@ -33,7 +33,7 @@ export default function SceneSocHousing() {
         y={40}
         fill={P_WH}
         fontSize={4}
-        fontFamily="'Press Start 2P'"
+        fontFamily="Archivo"
         style={{ imageRendering: 'pixelated' as const }}
       >
         ALQUIL
@@ -52,7 +52,7 @@ export default function SceneSocHousing() {
         y={174}
         fill={P_RD}
         fontSize={8}
-        fontFamily="'Press Start 2P'"
+        fontFamily="Archivo"
         style={{ imageRendering: 'pixelated' as const }}
       >
         VIVIENDA

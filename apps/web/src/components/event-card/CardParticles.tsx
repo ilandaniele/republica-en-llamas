@@ -25,7 +25,7 @@ export function CardParticles({ category }: { category: string }) {
                 left: `${x}%`,
                 top: 0,
                 color: i % 2 === 0 ? '#2e7d32' : '#f9a825',
-                fontFamily: "'Press Start 2P', monospace",
+                fontFamily: 'var(--font-readable)',
                 fontSize: '9px',
                 userSelect: 'none',
               }}

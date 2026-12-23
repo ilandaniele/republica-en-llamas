@@ -36,7 +36,7 @@ export default function ScenePolElection() {
         y={174}
         fill={P_CB}
         fontSize={8}
-        fontFamily="'Press Start 2P'"
+        fontFamily="Archivo"
         style={{ imageRendering: 'pixelated' as const }}
       >
         ELECCIONES

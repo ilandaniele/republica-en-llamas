@@ -43,7 +43,7 @@ const DEFAULT_ANCHOR: React.CSSProperties = { ...ANCHOR_BASE, bottom: '20%', lef
 
 function particleStyle(p: ParticleSpec): React.CSSProperties {
   const textStyle: React.CSSProperties = p.text
-    ? { fontSize: '11px', fontFamily: "'Press Start 2P', monospace", lineHeight: '1' }
+    ? { fontSize: '11px', fontFamily: 'Archivo, monospace', lineHeight: '1' }
     : {};
   return {
     position: 'absolute',

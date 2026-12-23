@@ -78,7 +78,7 @@ export function EconomicIllustration() {
         y={11 * P}
         fill={P_GD}
         fontSize={7}
-        fontFamily="'Press Start 2P'"
+        fontFamily="Archivo"
         style={{ imageRendering: 'pixelated' as const }}
       >
         BANCO
@@ -96,7 +96,7 @@ export function EconomicIllustration() {
         y={18 * P}
         fill={P_WH}
         fontSize={6}
-        fontFamily="'Press Start 2P'"
+        fontFamily="Archivo"
         style={{ imageRendering: 'pixelated' as const }}
       >
         CERRADO
@@ -124,7 +124,7 @@ export function EconomicIllustration() {
         y={7 * P}
         fill={P_CR}
         fontSize={9}
-        fontFamily="'Press Start 2P'"
+        fontFamily="Archivo"
         style={{ imageRendering: 'pixelated' as const }}
       >
         $$$
@@ -136,7 +136,7 @@ export function EconomicIllustration() {
         y={174}
         fill={P_WH}
         fontSize={8}
-        fontFamily="'Press Start 2P'"
+        fontFamily="Archivo"
         style={{ imageRendering: 'pixelated' as const }}
       >
         ECONOMIA

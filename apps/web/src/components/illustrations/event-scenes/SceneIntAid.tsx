@@ -45,7 +45,7 @@ export default function SceneIntAid() {
         y={11 * P}
         fill={P_WH}
         fontSize={6}
-        fontFamily="'Press Start 2P'"
+        fontFamily="Archivo"
         style={{ imageRendering: 'pixelated' as const }}
       >
         ONU
