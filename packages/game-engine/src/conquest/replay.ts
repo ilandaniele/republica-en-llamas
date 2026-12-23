@@ -46,7 +46,7 @@ export function conquestSetupRecord(options: ConquestOptions): ConquestSetupReco
     home,
     warMode,
     scenarioId,
-    startAs: asPresident ? 'president' : 'civilian',
+    startAs: asPresident || startAs === 'voter' ? startAs : 'civilian',
     ...(openingCard && { openingCard }),
   };
 }
@@ -56,12 +56,15 @@ export function newConquestRecord(options: ConquestOptions, ticketId: string | n
   return { ticketId, rules: CONQUEST_RULES, setup: conquestSetupRecord(options), moves: [] };
 }
 
+const STARTS: readonly unknown[] = ['civilian', 'president', 'voter'];
+const isStart = (value: unknown): value is ConquestStart => STARTS.includes(value);
+
 export function parseConquestSetupRecord(value: unknown): ConquestSetupRecord | null {
   if (!isRecord(value)) return null;
   const { home, warMode, scenarioId, startAs, openingCard } = value;
   if (!isProvinceId(home) || typeof warMode !== 'boolean') return null;
   if (scenarioId !== null && !isScenarioId(scenarioId)) return null;
-  if (startAs !== 'civilian' && startAs !== 'president') return null;
+  if (!isStart(startAs)) return null;
   if (startAs === 'president' && scenarioId === null) return null;
   if (openingCard !== undefined && openingCard !== true) return null;
   return { home, warMode, scenarioId, startAs, ...(openingCard && { openingCard }) };

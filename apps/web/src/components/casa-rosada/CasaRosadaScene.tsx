@@ -169,7 +169,7 @@ export function CasaRosadaScene({ state, outcome }: Props) {
   );
   return (
     <figure
-      className="casa-rosada-scene w-full"
+      className="casa-rosada-scene"
       data-situation={
         situation.inauguration
           ? 'inauguration'
@@ -189,22 +189,12 @@ export function CasaRosadaScene({ state, outcome }: Props) {
         shapeRendering="crispEdges"
         role="img"
         aria-label={`Casa Rosada: ${sceneLabel}`}
-        style={{ width: '100%', height: 'auto', display: 'block', imageRendering: 'pixelated' }}
+        preserveAspectRatio="xMidYMid slice"
       >
         <SkyLayer sky={mood.sky} />
         {isTense(mood) ? <Shake dur="0.3s">{layers}</Shake> : layers}
       </svg>
-      <figcaption
-        className="bg-navy-900 py-1 text-center"
-        style={{
-          fontFamily: 'var(--font-readable)',
-          fontSize: '13px',
-          lineHeight: '1.4',
-          color: 'var(--gold)',
-        }}
-      >
-        {sceneLabel}
-      </figcaption>
+      <figcaption>{sceneLabel}</figcaption>
     </figure>
   );
 }

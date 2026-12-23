@@ -23,6 +23,7 @@ import { EconomyStrip } from './national/EconomyStrip.js';
 import { OrderBar } from './orders/OrderBar.js';
 import { useMapOrders } from './orders/useMapOrders.js';
 import { EndTurnButton } from './politics/EndTurnButton.js';
+import { HouseholdStrip } from './voter/HouseholdStrip.js';
 import { PresidencyStrip } from './presidency/PresidencyStrip.js';
 import { PresidentialCardModal } from './presidency/PresidentialCardModal.js';
 import { SettledCards } from './SettledCards.js';
@@ -90,6 +91,7 @@ function ConquestGame() {
       <ConquestHud game={game} />
       <CrisisBanner game={game} />
       <div className="conquest-strips">
+        <HouseholdStrip game={game} />
         <EconomyStrip game={game} />
         {game.presidency && (
           <PresidencyStrip

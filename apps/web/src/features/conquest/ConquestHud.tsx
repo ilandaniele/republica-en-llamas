@@ -62,7 +62,8 @@ function PartyMark({ game }: { game: ConquestState }) {
 export function ConquestHud({ game, hasProgram = true }: ComponentProps<typeof GovernmentLine>) {
   const { t } = useTranslation();
   const { player } = game;
-  const lowSecurity = player.security < ASSASSINATION_THRESHOLD;
+  const isVoter = !!game.household;
+  const lowSecurity = !isVoter && player.security < ASSASSINATION_THRESHOLD;
   const points = turnPoints(game);
   const year = conquestYear(game);
   return (
@@ -79,7 +80,10 @@ export function ConquestHud({ game, hasProgram = true }: ComponentProps<typeof G
         <p className="conquest-hud-identity">
           <PartyMark game={game} />
           <span>
-            {player.name} · {officeName(t, player.office)} · {partyName(t, player.party, game)}
+            {player.name} ·{' '}
+            {isVoter
+              ? t('conquest.mode.voter')
+              : `${officeName(t, player.office)} · ${partyName(t, player.party, game)}`}
           </span>
         </p>
       </div>
@@ -91,7 +95,7 @@ export function ConquestHud({ game, hasProgram = true }: ComponentProps<typeof G
         />
         <Stat label={t('conquest.hud.funds')} value={player.funds} />
         <Stat label={t('conquest.hud.renown')} value={player.renown} />
-        <Stat label={t('conquest.hud.security')} value={player.security} alert={lowSecurity} />
+        {!isVoter && <Stat label={t('conquest.hud.security')} value={player.security} alert={lowSecurity} />}
         {game.warMode && <Stat label={t('conquest.hud.supplies')} value={player.supplies} />}
       </dl>
       <GovernmentLine game={game} hasProgram={hasProgram} />

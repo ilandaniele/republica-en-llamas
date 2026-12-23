@@ -22,12 +22,12 @@ export function StoreLink({ labelKey = 'store.get' }: StoreLinkProps) {
         target="_blank"
         rel="noreferrer"
         onClick={() => trackPurchaseStarted({ entitlement, price })}
-        className="flex min-h-[48px] w-full items-center justify-center bg-gold-500 px-5 py-2 font-bold text-navy-900 transition-[transform,background-color] duration-150 ease-out hover:bg-gold-400 active:scale-[0.97]"
+        className="play-button flex w-full items-center justify-center"
       >
         {t(labelKey, { price: t('store.price', { price: amount }) })}
         <span className="sr-only"> {t('common.opensNewTab')}</span>
       </a>
-      <p className="mt-2 text-xs text-smoke-300">{t('store.howItWorks')}</p>
+      <p className="mt-3 text-sm text-smoke-300">{t('store.howItWorks')}</p>
     </div>
   );
 }

@@ -79,7 +79,7 @@ export const SHELL_ES: Record<string, string> = {
   'settings.haptics': 'Vibración en el celular',
 
   'store.fullAccess': 'Acceso Total',
-  'store.price': 'US$ {{price}}',
+  'store.price': 'US$\u00a0{{price}}',
   'store.get': 'Conseguir Acceso Total — {{price}}',
   'store.keepGoverning': 'Seguir gobernando — {{price}}',
   'store.howItWorks':
@@ -214,7 +214,7 @@ export const SHELL_EN: Record<string, string> = {
   'settings.haptics': 'Phone vibration',
 
   'store.fullAccess': 'Full Access',
-  'store.price': 'US$ {{price}}',
+  'store.price': 'US$\u00a0{{price}}',
   'store.get': 'Get Full Access — {{price}}',
   'store.keepGoverning': 'Keep governing — {{price}}',
   'store.howItWorks':

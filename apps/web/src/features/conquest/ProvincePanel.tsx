@@ -77,9 +77,11 @@ function ProvinceActions({ game, province }: { game: ConquestState; province: Co
     <div className="conquest-panel-actions">
       <ProtestActions game={game} province={province} />
       <DutyAction game={game} province={province} />
-      <ActionButton game={game} action={{ type: 'militate', province: province.id }}>
-        {t('conquest.action.militate')}
-      </ActionButton>
+      {!game.household && (
+        <ActionButton game={game} action={{ type: 'militate', province: province.id }}>
+          {t('conquest.action.militate')}
+        </ActionButton>
+      )}
       {game.player.candidacy && (
         <ActionButton
           game={game}

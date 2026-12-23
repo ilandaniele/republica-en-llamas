@@ -61,18 +61,21 @@ describe('LeaderboardScreen', () => {
     expect(screen.getByText('Vos')).toBeInTheDocument();
   });
 
-  it('has an online ranking by wins, without claiming anyone as you', async () => {
-    apiGet.mockResolvedValue([
+  it('has an online ranking by wins and finds you by your public name', async () => {
+    const rows = [
       { username: 'jugador_ana', wins: 3, matches: 5, best_score: 1240 },
       { username: 'jugador_beto', wins: 1, matches: 1, best_score: 80 },
-    ]);
+    ];
+    apiGet.mockImplementation(async (path: string) =>
+      path === 'profile' ? { username: 'jugador_beto' } : rows,
+    );
     mount('/leaderboard');
     fireEvent.click(screen.getByRole('button', { name: 'Online' }));
     expect(await screen.findByText('Ganó 3 de 5 partidas')).toBeInTheDocument();
     expect(screen.getByText('Mejor puntaje: 1.240')).toBeInTheDocument();
     expect(screen.getByText('Ganó 1 de 1 partida')).toBeInTheDocument();
-    expect(screen.queryByText('Vos')).not.toBeInTheDocument();
-    expect(apiGet).toHaveBeenLastCalledWith('conquest/online-leaderboard', { cache: 'no-cache' });
+    expect((await screen.findByText('Vos')).closest('li')).toHaveTextContent('jugador_beto');
+    expect(apiGet).toHaveBeenCalledWith('conquest/online-leaderboard', { cache: 'no-cache' });
   });
 
   it('explains an empty online ranking and lets you retry a failed one', async () => {

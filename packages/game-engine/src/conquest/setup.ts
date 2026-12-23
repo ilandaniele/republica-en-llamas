@@ -141,6 +141,10 @@ function sittingPresident(scenario: ConquestScenario): ConquestPlayer {
   };
 }
 
+/** Only a voter's game keeps track of the household. */
+const householdFor = (startAs: ConquestOptions['startAs']): Pick<ConquestState, 'household'> =>
+  startAs === 'voter' ? { household: { unpaidTurns: 0, voted: null } } : {};
+
 export function createConquestGame(seed: number, options: ConquestOptions): ConquestState {
   if (!isConquestProvince(options.home)) throw new Error(`Unknown province: ${options.home}`);
   const { scenarioId } = options;
@@ -166,6 +170,7 @@ export function createConquestGame(seed: number, options: ConquestOptions): Conq
     provinces,
     player: asPresident ? sittingPresident(scenario) : civilian(options),
     playerParty: null,
+    ...householdFor(options.startAs),
     ...(scenarioId && { scenarioId }),
     ...(scenario?.customParties && { customParties: scenario.customParties }),
     pendingEvent: null,

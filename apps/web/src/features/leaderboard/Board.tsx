@@ -7,7 +7,7 @@ import './leaderboard.css';
 interface BoardEntry {
   id: string;
   /** Marks your own row; boards that publish no ids leave it out. */
-  user_id?: string;
+  user_id?: string | undefined;
   username: string;
   score: number;
 }

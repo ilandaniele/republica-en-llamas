@@ -1,4 +1,6 @@
 export const CASA_ROSADA_ES: Record<string, string> = {
+  'casaRosada.showModel': 'Ver maqueta',
+  'casaRosada.showPicture': 'Ver foto',
   'casaRosada.mood.helicopter': 'Helicóptero en la terraza',
   'casaRosada.mood.jets': 'Cazas sobre la plaza',
   'casaRosada.mood.burning': 'Plaza en llamas',
@@ -30,6 +32,8 @@ export const CASA_ROSADA_ES: Record<string, string> = {
 };
 
 export const CASA_ROSADA_EN: Record<string, string> = {
+  'casaRosada.showModel': 'See the model',
+  'casaRosada.showPicture': 'See the picture',
   'casaRosada.mood.helicopter': 'Helicopter on the rooftop',
   'casaRosada.mood.jets': 'Fighter jets over the plaza',
   'casaRosada.mood.burning': 'Plaza in flames',

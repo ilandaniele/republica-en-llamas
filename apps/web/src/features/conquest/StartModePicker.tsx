@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import type { ConquestStart } from '@republica/game-engine';
 
-const STARTS: readonly ConquestStart[] = ['civilian', 'president'];
+const STARTS: readonly ConquestStart[] = ['civilian', 'voter', 'president'];
 
 interface StartModePickerProps {
   value: ConquestStart;
@@ -10,7 +10,7 @@ interface StartModePickerProps {
   onChange: (start: ConquestStart) => void;
 }
 
-/** The two ways into the game: story mode as a civilian, or legend mode as a historical president. */
+/** The ways into the game: a career from nothing, an ordinary citizen's life or a historical president. */
 export function StartModePicker({ value, presidentLocked, onChange }: StartModePickerProps) {
   const { t } = useTranslation();
   return (

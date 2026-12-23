@@ -86,6 +86,17 @@ export { CELLS_TO_RISE, CELL_EFFECT, EXPOSURE_EFFECT, cellsReady, exposureRisk }
 export { RISING_CONDITIONS, risingChance, risingEdge, risingFighters, risingNeighbours } from './rising.js';
 export type { RisingEdge } from './rising.js';
 export { REVOLUTION_COST, REVOLUTION_POINTS } from './revolution.js';
+export {
+  LIVING_COST,
+  MARCH_EFFECT,
+  MAX_UNPAID_TURNS,
+  SAVED_MONTHS,
+  VOLUNTEER_EFFECT,
+  livingConditions,
+  livingCost,
+  livingPoints,
+} from './voter.js';
+export type { LivingCondition } from './voter.js';
 export { stepRng } from './support.js';
 export { TRADES, TRADE_GROUPS } from './trades.js';
 export type { TradeGroup } from './trades.js';

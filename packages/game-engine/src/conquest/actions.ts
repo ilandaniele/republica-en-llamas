@@ -18,6 +18,7 @@ import { rollBetween, shiftSupport, stepRng, withProvince } from './support.js';
 import { applyTraining } from './training.js';
 import { startCivilWar } from './rising.js';
 import { disbandCells, organizeCell } from './uprising.js';
+import { ODD_JOB_PAY, marchInProtest, volunteerAtKitchen } from './voter.js';
 import { advanceTroops, commandedProvinces, settleResistance } from './war.js';
 import type { ConquestAction, ConquestPlayer, ConquestState } from './types.js';
 
@@ -44,6 +45,10 @@ function applyPathAction(state: ConquestState, action: ConquestAction): Conquest
       return changeTrade(state, action.path);
     case 'work':
       return applyWork(state);
+    case 'march':
+      return marchInProtest(state);
+    case 'volunteer':
+      return volunteerAtKitchen(state);
     case 'invest':
       return applyInvest(state, action.province);
     case 'spy_on':
@@ -80,9 +85,9 @@ export function applyCareerAction(state: ConquestState, action: ConquestAction):
       });
     case 'fundraise': {
       const [rng, next] = stepRng(state);
-      const rank = OFFICE_LADDER.indexOf(player.office);
+      const pay = state.household ? ODD_JOB_PAY : 8 + OFFICE_LADDER.indexOf(player.office) * 3;
       return updatePlayer(next, {
-        funds: player.funds + realIncome(state, 8 + rank * 3 + rollBetween(rng, 0, 4)),
+        funds: player.funds + realIncome(state, pay + rollBetween(rng, 0, 4)),
       });
     }
     case 'alliance':

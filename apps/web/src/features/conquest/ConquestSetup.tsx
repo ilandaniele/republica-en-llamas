@@ -20,6 +20,12 @@ import { StartModePicker } from './StartModePicker.js';
 
 const PROVINCES = [...CONQUEST_PROVINCE_IDS].sort((a, b) => provinceName(a).localeCompare(provinceName(b)));
 
+const START_LABELS: Record<ConquestStart, string> = {
+  civilian: 'conquest.setup.start',
+  president: 'conquest.mode.startPresident',
+  voter: 'conquest.mode.startVoter',
+};
+
 /** New conquest game: who you are, where and when you start, and whether war is on the table. */
 export function ConquestSetup() {
   const { t } = useTranslation();
@@ -37,10 +43,11 @@ export function ConquestSetup() {
   const locked = scenarioId !== null && isLocked(scenarioId);
   const firstUnlocked = SCENARIOS_BY_YEAR.find((id) => !isLocked(id)) ?? null;
   const asPresident = scenarioId !== null && startAs === 'president';
+  const asVoter = startAs === 'voter';
 
   const chooseMode = (mode: ConquestStart) => {
     setStartAs(mode);
-    if (mode === 'civilian') setScenarioId(null);
+    if (mode !== 'president') setScenarioId(null);
     else if (scenarioId === null || locked) setScenarioId(firstUnlocked);
   };
 
@@ -52,9 +59,10 @@ export function ConquestSetup() {
       home,
       warMode,
       openingCard: true,
-      ...(scenarioId && { scenarioId, startAs }),
+      startAs,
+      ...(scenarioId && { scenarioId }),
     };
-    if (!user) return start(options);
+    if (!user || asVoter) return start(options);
     setStarting(true);
     const ticket = await requestConquestTicket();
     // The account's game may have arrived from the cloud meanwhile; it is not replaced.
@@ -67,7 +75,7 @@ export function ConquestSetup() {
       <SceneBackdrop scene="mesa" quiet />
       <BackLink />
       <h1 className="conquest-setup-title">{t('conquest.title')}</h1>
-      <p className="conquest-setup-intro">{t('conquest.intro')}</p>
+      <p className="conquest-setup-intro">{t(asVoter ? 'conquest.voter.intro' : 'conquest.intro')}</p>
       <form onSubmit={submit} className="conquest-setup-form">
         <StartModePicker value={startAs} presidentLocked={!firstUnlocked} onChange={chooseMode} />
         <ScenarioPicker
@@ -123,9 +131,12 @@ export function ConquestSetup() {
           </div>
         </div>
         <button type="submit" className="play-button" disabled={locked || starting}>
-          {t(asPresident ? 'conquest.mode.startPresident' : 'conquest.setup.start')}
+          {t(START_LABELS[startAs])}
         </button>
-        <p className="conquest-muted">{t(user ? 'conquest.cloud.account' : 'conquest.cloud.guest')}</p>
+        <p className="conquest-muted">
+          {t(user ? 'conquest.cloud.account' : 'conquest.cloud.guest')}
+          {asVoter && ` ${t('conquest.voter.unranked')}`}
+        </p>
       </form>
       <button
         type="button"

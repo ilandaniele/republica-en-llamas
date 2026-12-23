@@ -137,6 +137,8 @@ export function parseConquestMove(value: unknown): ConquestMove | null {
   switch (type) {
     case 'end_turn':
     case 'work':
+    case 'march':
+    case 'volunteer':
     case 'organize_cell':
     case 'disband_cells':
       return { type };

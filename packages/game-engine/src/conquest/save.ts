@@ -16,6 +16,7 @@ import type { ConquestRecord } from './replay.js';
 import { isCount, isName, isOneOf, isParty } from './saveChecks.js';
 import { isScenarioId } from './scenarios.js';
 import { CELLS_TO_RISE } from './uprising.js';
+import { MAX_UNPAID_TURNS } from './voter.js';
 import type { ConquestForce, ConquestState, ConquestStatus, CrisisStage } from './types.js';
 
 /** A solo game as stored. Games begun before moves were recorded, or under older rules, cannot rank. */
@@ -27,7 +28,14 @@ export interface ConquestSave {
 type Json = Record<string, unknown>;
 
 const FORCES: readonly ConquestForce[] = ['state', 'rebels', 'foreign', 'resistance'];
-const STATUSES: readonly ConquestStatus[] = ['active', 'resistance', 'dead', 'eliminated', 'finished'];
+const STATUSES: readonly ConquestStatus[] = [
+  'active',
+  'resistance',
+  'dead',
+  'eliminated',
+  'emigrated',
+  'finished',
+];
 const CRISIS_STAGES: readonly CrisisStage[] = ['protests', 'riots', 'siege'];
 const UPRISING_ENTRIES: readonly unknown[] = ['cells_exposed', 'rising', 'joined'];
 
@@ -140,14 +148,25 @@ function hasValidClock(game: Json): boolean {
   );
 }
 
+function isHousehold(value: unknown): boolean {
+  if (!isRecord(value)) return false;
+  const { unpaidTurns, voted } = value;
+  return (
+    isCount(unpaidTurns) &&
+    (unpaidTurns as number) <= MAX_UNPAID_TURNS &&
+    (voted === null || voted === 'blank' || isParty(voted))
+  );
+}
+
 function hasValidExtras(game: Json): boolean {
-  const { playerParty, customParties, scenarioId, siege, politics, life } = game;
+  const { playerParty, customParties, scenarioId, siege, politics, life, household } = game;
   return (
     (playerParty === null || isFoundedParty(playerParty)) &&
     (customParties === undefined ||
       (isRecord(customParties) && Object.values(customParties).every(isFoundedParty))) &&
     (scenarioId === undefined || isScenarioId(scenarioId)) &&
     (siege === undefined || typeof siege === 'boolean') &&
+    (household === undefined || isHousehold(household)) &&
     (politics === undefined || isRecord(politics)) &&
     (life === undefined || isRecord(life))
   );

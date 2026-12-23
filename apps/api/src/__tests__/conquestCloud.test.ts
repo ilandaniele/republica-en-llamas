@@ -250,6 +250,7 @@ describe('conquest ranking', () => {
     expect((await submit({ ...body, moves: [{ type: 'run_for_office' }, ...body.moves] })).status).toBe(422);
     expect((await submit({ ...body, moves: [{ type: 'win' }] })).status).toBe(400);
     expect((await submit({ ...body, setup: { ...body.setup, home: '99' } })).status).toBe(400);
+    expect((await submit({ ...body, setup: { ...body.setup, startAs: 'voter' } })).status).toBe(400);
     expect((await submit({ ...body, ticketId: null })).status).toBe(400);
     expect(await count('conquest_runs')).toBe(0);
   });

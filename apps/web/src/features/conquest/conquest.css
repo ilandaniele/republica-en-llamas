@@ -771,7 +771,8 @@
 }
 
 .conquest-dialog-title[data-status='dead'],
-.conquest-dialog-title[data-status='eliminated'] {
+.conquest-dialog-title[data-status='eliminated'],
+.conquest-dialog-title[data-status='emigrated'] {
   color: #ff8a73;
 }
 

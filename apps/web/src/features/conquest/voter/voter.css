@@ -1,0 +1,37 @@
+.household {
+  font-size: 1rem;
+}
+
+.household-points {
+  margin-left: auto;
+  color: var(--gold);
+  font-variant-numeric: tabular-nums;
+}
+
+.household-conditions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+  gap: 6px 16px;
+  margin: 10px 0 8px;
+  padding: 0;
+  list-style: none;
+}
+
+.household-conditions li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--ink-muted);
+}
+
+.household-conditions li[data-met='true'] {
+  color: var(--white);
+}
+
+.household-conditions li[data-met='true'] .icon {
+  color: var(--mate-green);
+}
+
+.conquest-actionbar-grid.voter-actions {
+  grid-template-columns: 1fr;
+}

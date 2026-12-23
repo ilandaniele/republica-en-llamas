@@ -23,6 +23,7 @@ import { COUNTRY_MAP_ES } from './countryMap.js';
 import { CONQUEST_CLOUD_ES } from './conquestCloud.js';
 import { CONQUEST_FORCES_ES } from './conquestForces.js';
 import { CONQUEST_UPRISING_ES } from './conquestUprising.js';
+import { CONQUEST_VOTER_ES } from './conquestVoter.js';
 import { CONQUEST_NATION_ES } from './conquestNation.js';
 import { CONQUEST_ONLINE_ES } from './conquestOnline.js';
 import { CONQUEST_POLITICS_ES } from './conquestPolitics.js';
@@ -39,6 +40,7 @@ export const es: Record<string, string> = withNewsEs({
   ...CONQUEST_NATION_ES,
   ...CONQUEST_FORCES_ES,
   ...CONQUEST_UPRISING_ES,
+  ...CONQUEST_VOTER_ES,
   ...CONQUEST_ONLINE_ES,
   ...CONQUEST_POLITICS_ES,
   ...CONQUEST_TRADES_ES,
