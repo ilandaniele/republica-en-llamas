@@ -160,7 +160,7 @@ Salen de [funcionalidad-actual.md](funcionalidad-actual.md), sección 9.
 | Las mismas reglas que jugando solo: cartas, economía, presidencia y guerra | ✅ PR #206 |
 | Salas públicas, presidente histórico, bots que se sublevan y sacar jugadores | ✅ PR #212 |
 | Ranking online entre cuentas | ✅ PR #212 |
-| Tu fila marcada en la tabla online | 🔄 en este cambio |
+| Tu fila marcada en la tabla online | ✅ PR #218 |
 
 ## Fase 12: Realismo y diseño
 
@@ -169,15 +169,15 @@ Salen de [funcionalidad-actual.md](funcionalidad-actual.md), sección 9.
 | Relieve y color con datos satelitales reales | ✅ PR #216 |
 | Modelos nuevos en Blender y nada flotando sobre el mapa | ✅ PRs #205 y #216 |
 | Diseño nuevo en todas las pantallas, para celular y compu, con escenas hechas en Blender | ✅ PR #217 |
-| Maqueta animada de la Casa Rosada: se queda, con un botón para cambiar entre foto y maqueta | 🔄 en este cambio |
+| Maqueta animada de la Casa Rosada: se queda, con un botón para cambiar entre foto y maqueta | ✅ PR #218 |
 
 ## Fase 13: Ciudadano de a pie
 
 | Ítem | Estado |
 |---|---|
-| Jugar como alguien que trabaja, paga las cuentas y vota, sin partido ni cargos | 🔄 en este cambio |
-| Marchar contra el gobierno o ayudar en el comedor del barrio | 🔄 en este cambio |
-| Final propio: si no llegás a fin de mes cuatro turnos seguidos, te vas del país | 🔄 en este cambio |
+| Jugar como alguien que trabaja, paga las cuentas y vota, sin partido ni cargos | ✅ PR #218 |
+| Marchar contra el gobierno o ayudar en el comedor del barrio | ✅ PR #218 |
+| Final propio: si no llegás a fin de mes cuatro turnos seguidos, te vas del país | ✅ PR #218 |
 
 ## Ideas por ubicar
 
