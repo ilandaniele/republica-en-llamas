@@ -9,7 +9,7 @@ All components in this folder render pixel-art SVG illustrations.
 ## SVG Rules
 
 - Use only **`<rect>`** for pixel shapes — no `<circle>`, `<ellipse>`, or `<path>` except in portrait faces
-- No `rx` or `ry` on rects (border-radius is `0 !important` globally)
+- No `rx` or `ry` on rects
 - Coordinates use integer pixel values; avoid decimal positions
 - `viewBox` should be `"0 0 W H"` with W/H matching integer pixel dimensions
 - Always include `xmlns="http://www.w3.org/2000/svg"` on the root `<svg>`
@@ -33,12 +33,9 @@ Apply pixel animations via `style={{ animation: '...' }}` referencing these keyf
 | `pixel-rise 2s ease-in infinite` | Rising smoke / steam particles |
 | `pixel-fire 0.5s steps(2) infinite` | Flickering fire layers |
 | `pixel-float 3s ease-in-out infinite` | Gentle float (dollar bills, etc.) |
-| `dolar-float-up 2s ease-in forwards` | One-shot upward float |
 | `blink-star 2s ease-in-out infinite` | Star twinkle |
 | `colectivo-move 30s linear infinite` | Horizontal vehicle scroll |
 | `idle-look 4s ease-in-out infinite` | Subtle idle head movement |
-| `pixel-confetti 1.5s ease-out forwards` | Confetti piece fall |
-| `crowd-enter 0.4s ease-out forwards` | Crowd torch rise |
 
 Use `animationDelay` to stagger multiple instances.
 
@@ -84,8 +81,3 @@ Each portrait is a `function XxxPortrait({ mood })` returning a `<g>` drawn on t
 1. A new `function XxxPortrait({ mood })` component on the `200×240` canvas
 2. A new `{base === 'xxx' && …}` line in `PixelPortrait` (and an alias in the `base` mapping if the id is an archetype)
 3. Adding the new id to the `PortraitId` type union
-
-## BuenosAiresBackground
-
-Fixed full-screen overlay: `className="fixed inset-0 pointer-events-none z-0"` with `style={{ opacity: 0.15 }}`, set inside the component (it takes no props).  
-Always rendered as the **first child** of the root game div, before all other content.

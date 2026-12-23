@@ -2,6 +2,16 @@
 
 Leer primero `CLAUDE.md`, después este archivo y `security_best_practices_report.md`.
 
+## 2026-12-23 — Nuevo diseño visual
+
+- **Leer `DESIGN.md`** antes de tocar una pantalla: colores, tipografía (Archivo), escenas, componentes y reglas para celular y escritorio.
+- **Escenas en Blender:** `apps/web/public/scenes/` (código en `art/blender/keyart/`). `SceneBackdrop` las pone de fondo; `PlazaView` y `PlazaBackdrop` muestran la plaza según el ánimo del país (`getPlazaPicture`).
+- **Pantallas rehechas:** inicio, partida, resumen de turno (`turnRecap.css`), crisis (`crisisScreen.css`), Congreso, escrutinio, final, imagen para compartir (`shareImage.css`), cuentas, perfil, ranking, historial, tienda y entrada a Conquista.
+- **Iconos:** `components/Icon.tsx` reemplaza los emoji. Los nombres accesibles usan las claves `icon.*`.
+- **Textos:** los títulos en mayúsculas pasaron a mayúscula inicial, también en los eventos del motor.
+- **Quedó sin uso:** la maqueta animada de la Casa Rosada (`CasaRosadaScene.tsx` y lo que importa, `diorama-animation.css`, `locomotion.css` y las imágenes `cr_*`). Solo la usan sus pruebas. Falta que el dueño decida si se borra.
+- **Sin probar:** en un teléfono real; todo se miró con tamaños emulados (360, 390, 820, 1024 y 1440 px).
+
 ## 2026-12-22 — Menú de inicio, HUD, fin de partida, prensa, Congreso y juego sin conexión
 
 - **Inicio:** `features/home/` es un menú (`ModeMenu` + `ModePanel`). `ContinueRuns` muestra una partida por modo con `useResumableRuns()` y `resumeRun(modo)`.

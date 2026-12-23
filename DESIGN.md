@@ -1,0 +1,63 @@
+# Visual design
+
+República en Llamas looks like Plaza de Mayo after sunset: a dark sky, a lit palace, the flag and its sun. Photoreal
+scenes carry the mood; the interface around them stays quiet.
+
+The tokens live in `apps/web/src/styles/theme.css`. This file says how to use them.
+
+## Colour
+
+| Token | Value | Use |
+|---|---|---|
+| `--night` | `#0a101d` | Page background |
+| `--panel`, `--raised` | `#131b2c`, `#1d283e` | Panels, controls inside a panel |
+| `--white`, `--ink-soft`, `--ink-muted` | `#f3f5f9`, `#c4cfde`, `#a0aec2` | Titles, text, secondary text |
+| `--gold` | `#f7b733` | The main action, scores and achievements |
+| `--celeste` | `#8cbce6` | Argentine identity and government |
+| `--crisis-red` | `#d63a2f` | Crisis and danger only, never decoration |
+
+Tailwind's `navy-*`, `smoke-*`, `gold-*` and `crimson-*` map to the same palette. Never use colour alone: add an icon,
+a sign or a word.
+
+## Type
+
+One family, Archivo (variable weight and width, self-hosted in `public/fonts`). Titles are heavy and wide, text is
+regular. Body text is 16px or more. Sentence case everywhere: no all-caps labels and no wide letter spacing. Numbers
+that change use tabular figures.
+
+## Scenes
+
+`SceneBackdrop` puts a scene behind a screen; `quiet` dims it for screens with a lot of text. Each scene has a `wide`
+crop and a `tall` one, used below 900px.
+
+| Scene | Screens |
+|---|---|
+| `plaza` | Home |
+| `balcon` | Choosing a president, historical eras, ranking, history |
+| `barrio` | Political career |
+| `mesa` | Conquest and online rooms |
+| `despacho` | Account screens |
+| `estudio` | Debate |
+
+`PlazaView` and `PlazaBackdrop` show the plaza as the country feels it: calm, a march, a cacerolazo, fires or a party.
+`getPlazaPicture` chooses the picture. The game, the turn summary, the ending and the shared image all use it.
+
+All of them are rendered in Blender: see `art/README.md`.
+
+## Components
+
+- `.play-button`: the main action, one per screen. `data-tone="secondary"` and `.quiet-button` for the rest.
+- `Icon`: every icon of the interface. No emoji and no text glyphs as icons.
+- Panels have a 16px radius and controls 10px. Shadows are soft, never hard offsets.
+- Cards of the game show the art first, then the category and the title, then white answers with a letter.
+
+The portraits and the art of the event cards keep their illustrated pixel style on purpose: they are drawings inside
+a photographic world, like the cards of a board game.
+
+## Phone and desktop
+
+- Every screen works from 360px. On a phone the scene goes on top and the main action stays in reach.
+- Targets are at least 44px and inputs at least 16px.
+- Hover styles go inside `@media (hover: hover) and (pointer: fine)`; pressing scales to 0.97.
+- Use `dvh` or `svh`, never `vh`, for full-height layouts, and `env(safe-area-inset-*)` at the edges.
+- Motion answers an action or marks a change of turn. It is short and stops with reduced motion.
