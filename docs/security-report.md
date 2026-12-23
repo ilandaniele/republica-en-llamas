@@ -219,7 +219,7 @@ Totals: 43 Fixed, 12 Partial, 2 Not fixed, 19 Deferred.
 | F-12 | Deferred | Not batched. No email verification. |
 | F-13 | Fixed | `.github/workflows/deploy.yml`: Cloudflare secrets are step-level only. Config only, no test. |
 | F-14 | Fixed | `index.ts:49-57` checks the write origin before Better Auth. Test: `b1-worker.test.ts` (foreign `Origin` 403 on cookieless POSTs). |
-| F-15 | Fixed | `auth.ts:44` caps `/sign-in/anonymous` at 10 per hour per IP; `cleanup.ts` purges guests. Tests: `b1-worker.test.ts` (anonymous cap), `cleanup.test.ts`. Guest session TTL is unchanged. See R-03. |
+| F-15 | Fixed | `auth.ts:44` caps `/sign-in/anonymous` per hour and IP (10 at first, 100 since 2026-12-22 for shared networks); `cleanup.ts` purges guests. Tests: `b1-worker.test.ts` (anonymous cap), `cleanup.test.ts`. Guest session TTL is unchanged. See R-03. |
 | F-16 | Not fixed | `routes/runs.ts` still stores `final_state`, `decisions` and one event row per turn. No new migration. |
 | F-17 | Not fixed | `apps/api/wrangler.jsonc:15` still lists `/assets/*` in `run_worker_first`. |
 | F-18 | Fixed | `runValidation.ts:8` caps ranked runs at 58 decisions (`MAX_TURNS` + `LAME_DUCK_TURNS`). A legal run cannot exceed it: the election is at turn 40, lame duck adds 8 turns, and career runs are not submitted. Tests: `runAccess.test.ts:70`, `b3-runs-leaderboard.test.ts:225`. CPU time was not measured. |
@@ -290,7 +290,7 @@ No High regression found. Full rows are in the session scratchpad file `findings
 |---|---|---|---|
 | R-01 | Medium | `apps/api/src/auth.ts:29` | Any `findEnvProblems` entry (for example a lone Stripe or Google setting, or a secret shorter than 32 characters) returns 503 for login and every private route. |
 | R-02 | Medium | `apps/api/wrangler.jsonc:25` | The new `send_email` binding can fail the deploy if Email Routing is not enabled. Not verified remotely. |
-| R-03 | Low | `apps/api/src/auth.ts:44` | The anonymous sign-in cap of 10 per hour per IP hits shared networks; the web reports it as a network error. |
+| R-03 | Low | `apps/api/src/auth.ts:44` | The anonymous sign-in cap per IP can hit shared networks (raised from 10 to 100 per hour on 2026-12-22); the web reports it as a network error. |
 | R-04 | Low | `apps/api/src/cleanup.ts:5` | One pass of 2000 rows per table per day; a larger daily volume builds a backlog. |
 | R-05 | Low | `apps/web/src/lib/auth.ts:69-74` | `signOut` clears local state even when the request failed. |
 | R-06 | Low | `apps/web/src/features/auth/RegisterScreen.tsx:33-38` | A failed username save leaves a signed-in user on the form; resubmitting fails with "User already exists". |

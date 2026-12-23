@@ -19,8 +19,8 @@ Leer primero `CLAUDE.md`, después este archivo y `security_best_practices_repor
 
 - **Conquista online:** salas públicas (migración `0013_conquest_public_rooms.sql`), presidente histórico, bots que se sublevan, sacar jugadores del lobby y ranking (migración `0014_conquest_online_results.sql`, `GET /api/conquest/online-leaderboard`). El resultado lo escribe el Durable Object al terminar y reintenta cada minuto si D1 falla. Las migraciones van antes que el Worker.
 - **Balance del presidente online:** constantes en `multiplayer/incumbent.ts`; se mide con `npx tsx packages/game-engine/scripts/simulate-online-president.ts 200`.
-- **Límite de pedidos por IP (decisión pendiente):** Better Auth no reinicia la cuenta hasta que pasa una ventana entera sin pedidos de esa IP. Con muchas personas detrás de la misma IP (redes móviles), `get-session` (100 en 10 s) y las sesiones de invitado (10 por hora) pueden responder 429 aunque nadie abuse. La web ya reintenta sola la sesión cada 11 s (`AuthProvider.tsx`); cambiar los límites es configuración de login y necesita permiso.
-- **Pruebas de navegador:** al cambiar textos o botones de inicio, cuenta o partida, actualizar `apps/web/e2e/support/`. Correrlas dos veces seguidas puede chocar con el límite de sesiones de invitado (10 por hora).
+- **Límite de pedidos por IP:** las sesiones de invitado pasaron de 10 a 100 por hora y por IP (`GUESTS_PER_IP_AND_HOUR` en `auth.ts`), con permiso del usuario. Better Auth no reinicia la cuenta hasta que pasa una ventana entera sin pedidos de esa IP. Con muchas personas detrás de la misma IP (redes móviles), `get-session` (100 en 10 s, sin cambios) y las sesiones de invitado todavía pueden responder 429 aunque nadie abuse. La web ya reintenta sola la sesión cada 11 s (`AuthProvider.tsx`); cambiar los límites es configuración de login y necesita permiso.
+- **Pruebas de navegador:** al cambiar textos o botones de inicio, cuenta o partida, actualizar `apps/web/e2e/support/`. Correrlas dos veces seguidas ya no debería chocar con el límite de sesiones de invitado (100 por hora).
 
 ## 2026-12-22 — Botón de arrepentimiento
 
