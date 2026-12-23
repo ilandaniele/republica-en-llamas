@@ -16,7 +16,7 @@ import {
 } from '../../../components/country-map/map/terrain.js';
 import { biomeColor, reliefPixels, seaPixels } from '../../../components/country-map/map/terrainImages.js';
 import { tropical, tropicalHumidity } from '../../../components/country-map/map/tropics.js';
-import { MAP_PROVINCES } from '../../../components/country-map/palette.js';
+import { CAPITAL_INSET, MAP_PROVINCES } from '../../../components/country-map/palette.js';
 
 const cellAt = (lon: number, lat: number) => {
   const terrain = getTerrain();
@@ -34,6 +34,14 @@ describe('conquest map terrain', () => {
     const caba = MAP_PROVINCES.get('02')!;
     const [x, y] = project(-58.44, -34.61);
     expect(Math.hypot(x - caba.cx, y - caba.cy)).toBeLessThan(4);
+  });
+
+  it('draws the callout of Buenos Aires on the river, clear of both shores', () => {
+    const { cx, cy, r } = CAPITAL_INSET;
+    for (let angle = 0; angle < Math.PI * 2; angle += 0.2) {
+      const edge = [cx + Math.cos(angle) * r, cy + Math.sin(angle) * r] as const;
+      expect(landAt(getTerrain(), ...edge), `edge at ${edge.join(', ')}`).toBe(0);
+    }
   });
 
   const heightAt = (lon: number, lat: number) => sampleElevation(getTerrain(), ...project(lon, lat));

@@ -34,7 +34,7 @@ export function partyFill(party: ConquestPartyId, game: PartyColors): string {
 }
 
 /** CABA is a few map units wide, so it also gets a larger selectable callout over the river. */
-export const CAPITAL_INSET = { cx: 352, cy: 300, r: 11 } as const;
+export const CAPITAL_INSET = { cx: 339, cy: 341, r: 11 } as const;
 
 export function anchorOf(id: string): { cx: number; cy: number } {
   return id === CAPITAL ? CAPITAL_INSET : MAP_PROVINCES.get(id)!;
