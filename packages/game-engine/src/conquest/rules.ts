@@ -23,6 +23,8 @@ import { signatureError } from './signatures.js';
 import type { TradeError } from './signatures.js';
 import { trainingCost } from './training.js';
 import { cellsError, cellsReady, disbandError } from './uprising.js';
+import { voterError } from './voter.js';
+import type { VoterActionError } from './voter.js';
 import { civilWarStrongholds, commandedProvinces } from './war.js';
 import type { AiPartyId } from './constants.js';
 import type { ConquestAction, ConquestState, UnitType } from './types.js';
@@ -77,6 +79,7 @@ export type ConquestActionError =
   | 'cells_ready'
   | 'cells_needed'
   | 'no_cells'
+  | VoterActionError
   | PoliticsActionError;
 
 export const MAX_PARTY_NAME = 24;
@@ -246,6 +249,10 @@ function warError(state: ConquestState, action: ConquestAction): ConquestActionE
   }
 }
 
+function careerError(state: ConquestState, action: ConquestAction): ConquestActionError | null {
+  return voterError(state, action) ?? partyError(state, action) ?? campaignError(state, action);
+}
+
 /** Why an action is not allowed right now, or null when it can be applied. */
 export function conquestActionError(
   state: ConquestState,
@@ -260,8 +267,7 @@ export function conquestActionError(
   if (action.type === 'hire_security') return needFunds(state, COSTS.security);
   if (action.type === 'fundraise') return null;
   return (
-    partyError(state, action) ??
-    campaignError(state, action) ??
+    careerError(state, action) ??
     pathError(state, action) ??
     nationalError(state, action) ??
     politicsError(state, action) ??

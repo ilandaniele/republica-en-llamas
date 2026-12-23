@@ -12,6 +12,7 @@ import { UprisingPanel } from './UprisingPanel.js';
 import { officeName } from './labels.js';
 import { AllianceAction } from './politics/AllianceAction.js';
 import { CampaignPanel } from './politics/CampaignPanel.js';
+import { VoterActions } from './voter/VoterActions.js';
 import { PartyPanel } from './politics/PartyPanel.js';
 
 /** Career, security and war actions that do not depend on the selected province, plus the way to end the turn. */
@@ -19,6 +20,16 @@ export function ActionBar({ game, children }: { game: ConquestState; children?: 
   const { t } = useTranslation();
   const [choosingParty, setChoosingParty] = useState(false);
   const target = nextOffice(game.player.office);
+  if (game.household) {
+    return (
+      <section className="conquest-actionbar" aria-label={t('conquest.hud.actions')}>
+        <PathPanel game={game} />
+        <VoterActions game={game} />
+        <CampaignPanel game={game} />
+        {children}
+      </section>
+    );
+  }
   const leads = commandedProvinces(game).length > 0;
   return (
     <section className="conquest-actionbar" aria-label={t('conquest.hud.actions')}>

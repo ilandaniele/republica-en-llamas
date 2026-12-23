@@ -14,7 +14,8 @@ import { conquestTicketCutoff, issueConquestTicket } from '../tickets.js';
 
 export const CONQUEST_RUN_MAX_BYTES = 24_576;
 const LEADERBOARD_LIMIT = 100;
-const STARTS = new Set(['civilian', 'president']);
+/** The starts with a ranking; an ordinary citizen's life scores by other rules. */
+const STARTS = new Set<unknown>(['civilian', 'president']);
 
 interface Submission {
   ticketId: string;
@@ -37,7 +38,8 @@ function parseSubmission(body: unknown): Submission | null {
   if (!isRecord(body) || !isUuid(body.ticketId)) return null;
   const setup = parseConquestSetupRecord(body.setup);
   const moves = parseConquestMoves(body.moves);
-  return setup && moves && { ticketId: body.ticketId, setup, moves };
+  if (!setup || !STARTS.has(setup.startAs)) return null;
+  return moves && { ticketId: body.ticketId, setup, moves };
 }
 
 export async function startConquest(ctx: RouteContext): Promise<Response> {

@@ -1,6 +1,12 @@
 import type { CongressActionId, SessionStatus, SwingLegislatorId } from '../congressSession.js';
 import type { GameOverReason, GameState, ScenarioId } from '../types.js';
-import type { AllianceTerms, ConquestPolitics, PoliticsAction, PoliticsLogEntry } from './politics/types.js';
+import type {
+  AllianceTerms,
+  ConquestBallot,
+  ConquestPolitics,
+  PoliticsAction,
+  PoliticsLogEntry,
+} from './politics/types.js';
 
 export type ConquestPartyId = 'libertarios' | 'pj' | 'ucr' | 'pro' | 'izquierda' | 'provinciales' | 'player';
 
@@ -14,7 +20,7 @@ export type UnitType = 'army' | 'police' | 'gendarmerie' | 'rebels';
 
 export type ForceUnits = Record<UnitType, number>;
 
-export type ConquestStatus = 'active' | 'resistance' | 'dead' | 'eliminated' | 'finished';
+export type ConquestStatus = 'active' | 'resistance' | 'dead' | 'eliminated' | 'emigrated' | 'finished';
 
 /** A trade outside politics: a civilian can build a life, not only a career. */
 export type ConquestPath =
@@ -209,6 +215,7 @@ export type ConquestLogEntry =
   | { turn: number; kind: 'rising'; province: string; won: boolean }
   | { turn: number; kind: 'siege_declared' | 'siege_lifted' | 'botched' }
   | { turn: number; kind: 'uprising' | 'restored' | 'assassinated' | 'civil_war' | 'war_outbreak' }
+  | { turn: number; kind: 'marched' | 'emigrated' }
   | { turn: number; kind: 'ousted'; reason: GameOverReason }
   | LifeLogEntry
   | LawLogEntry
@@ -259,13 +266,20 @@ export interface ConquestOptions {
   electionEvery?: number;
   /** Start in a classic-mode historical scenario: its year, governors and party strength. */
   scenarioId?: ScenarioId;
-  /** With a scenario, 'president' starts as that era's sitting president. */
+  /** With a scenario, 'president' starts as that era's sitting president; 'voter' never holds office. */
   startAs?: ConquestStart;
   /** Deals a card before the first turn; a sitting president always has theirs. */
   openingCard?: boolean;
 }
 
-export type ConquestStart = 'civilian' | 'president';
+export type ConquestStart = 'civilian' | 'president' | 'voter';
+
+export interface ConquestHousehold {
+  /** Turns in a row the player could not cover the cost of living. */
+  unpaidTurns: number;
+  /** The last ballot cast, to know whether their candidate governs; null before the first election. */
+  voted: ConquestBallot | null;
+}
 
 export interface ConquestState {
   version: 1;
@@ -293,6 +307,8 @@ export interface ConquestState {
   politics?: ConquestPolitics;
   /** The player's trades so far and what they left behind. */
   life?: ConquestLife;
+  /** Voter games only: how the household is coping. */
+  household?: ConquestHousehold;
   /** A state of siege is in force. */
   siege?: boolean;
   /** Turns the country has spent on the brink of war; missing while it is calm. */
@@ -323,6 +339,7 @@ export type ConquestAction =
   | { type: 'organize_cell' | 'disband_cells' }
   | { type: 'choose_path'; path: ConquestTrade }
   | { type: 'work' }
+  | { type: 'march' | 'volunteer' }
   | { type: 'invest'; province: string }
   | { type: 'spy_on'; province: string }
   | { type: 'signature'; province: string }
