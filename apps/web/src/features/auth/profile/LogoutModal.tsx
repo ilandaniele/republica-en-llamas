@@ -26,36 +26,25 @@ export function LogoutModal({ open, onConfirm, onCancel }: LogoutModalProps) {
           className="fixed inset-0 z-50 flex items-center justify-center bg-navy-900/90 p-6"
         >
           <m.div
-            initial={{ scale: 0.9, opacity: 0 }}
+            initial={{ scale: 0.95, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
-            exit={{ scale: 0.9, opacity: 0 }}
-            className="pixel-border w-full max-w-sm bg-navy-800 p-6"
+            exit={{ scale: 0.95, opacity: 0 }}
+            className="w-full max-w-md rounded-2xl bg-navy-800 p-6 shadow-2xl sm:p-8"
           >
-            <h3
-              id={titleId}
-              style={{
-                fontFamily: 'var(--font-readable)',
-                fontSize: '14px',
-                color: 'var(--smoke-100)',
-                marginBottom: '12px',
-              }}
-            >
+            <h2 id={titleId} className="mb-3 text-[28px] leading-tight text-smoke-100">
               {t('profile.logoutConfirm')}
-            </h3>
+            </h2>
             <p className="mb-6 text-base text-smoke-300">{t('profile.logoutBody')}</p>
-            <div className="flex gap-3">
-              <button
-                onClick={onConfirm}
-                className="pixel-border-crisis flex-1 px-4 py-2 text-smoke-100 transition-colors"
-                style={{ fontFamily: 'var(--font-readable)', fontSize: '14px' }}
-              >
+            <div className="grid gap-3 sm:grid-cols-2">
+              <button type="button" className="play-button" onClick={onConfirm}>
                 {t('auth.logout')}
               </button>
               <button
                 ref={cancelRef}
+                type="button"
+                className="play-button"
+                data-tone="secondary"
                 onClick={onCancel}
-                className="pixel-border flex-1 bg-navy-700 px-4 py-2 text-smoke-300 transition-colors hover:bg-navy-600"
-                style={{ fontFamily: 'var(--font-readable)', fontSize: '14px' }}
               >
                 {t('common.cancel')}
               </button>
