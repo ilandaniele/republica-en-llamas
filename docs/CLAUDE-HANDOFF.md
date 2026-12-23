@@ -2,6 +2,15 @@
 
 Leer primero `CLAUDE.md`, después este archivo y `security_best_practices_report.md`.
 
+## 2026-12-23 — Ciudadano de a pie, maqueta de la Casa Rosada y tu fila online
+
+- **Maqueta animada: el dueño decidió conservarla.** `PlazaView` muestra la foto o la maqueta (`CasaRosadaScene`, carga aparte) con un botón; la elección queda en `plazaModel`. Las imágenes `cr_*` se siguen usando.
+- **Ciudadano de a pie** (`startAs: 'voter'`): reglas en `conquest/voter.ts`, pantalla en `features/conquest/voter/`. `ConquestState.household` solo existe en estas partidas, así que las demás se repiten igual y `CONQUEST_RULES` sigue en 4. Equilibrio: `npx tsx packages/game-engine/scripts/simulate-voter.ts 200`.
+- **Sin ranking:** la web no pide ticket para este modo y `submitConquest` responde 400. La tabla `conquest_runs` solo admite `civilian` y `president`; para sumarlo hace falta una migración.
+- **Tabla online:** `OnlineBoard` marca tu fila comparando tu nombre público, que es único. El servidor sigue sin publicar identificadores.
+- **Ventanas:** comprar y cerrar sesión usan los botones y tamaños de `DESIGN.md`.
+- **Plan del juego:** `docs/plan-desarrollo.md` está al día, con lo que depende del dueño al final.
+
 ## 2026-12-23 — Nuevo diseño visual
 
 - **Leer `DESIGN.md`** antes de tocar una pantalla: colores, tipografía (Archivo), escenas, componentes y reglas para celular y escritorio.
@@ -9,7 +18,6 @@ Leer primero `CLAUDE.md`, después este archivo y `security_best_practices_repor
 - **Pantallas rehechas:** inicio, partida, resumen de turno (`turnRecap.css`), crisis (`crisisScreen.css`), Congreso, escrutinio, final, imagen para compartir (`shareImage.css`), cuentas, perfil, ranking, historial, tienda y entrada a Conquista.
 - **Iconos:** `components/Icon.tsx` reemplaza los emoji. Los nombres accesibles usan las claves `icon.*`.
 - **Textos:** los títulos en mayúsculas pasaron a mayúscula inicial, también en los eventos del motor.
-- **Quedó sin uso:** la maqueta animada de la Casa Rosada (`CasaRosadaScene.tsx` y lo que importa, `diorama-animation.css`, `locomotion.css` y las imágenes `cr_*`). Solo la usan sus pruebas. Falta que el dueño decida si se borra.
 - **Sin probar:** en un teléfono real; todo se miró con tamaños emulados (360, 390, 820, 1024 y 1440 px).
 
 ## 2026-12-22 — Menú de inicio, HUD, fin de partida, prensa, Congreso y juego sin conexión

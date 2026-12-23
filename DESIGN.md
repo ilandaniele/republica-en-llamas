@@ -42,6 +42,9 @@ crop and a `tall` one, used below 900px.
 `PlazaView` and `PlazaBackdrop` show the plaza as the country feels it: calm, a march, a cacerolazo, fires or a party.
 `getPlazaPicture` chooses the picture. The game, the turn summary, the ending and the shared image all use it.
 
+A button on `PlazaView` switches the picture for the animated pixel model of the Casa Rosada (`CasaRosadaScene`), and
+the choice is remembered. The owner chose to keep the model: do not remove it.
+
 All of them are rendered in Blender: see `art/README.md`.
 
 ## Components

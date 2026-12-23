@@ -227,12 +227,14 @@ La pantalla de inicio (`apps/web/src/features/conquest/ConquestSetup.tsx`) prime
 
 - **Modo historia:** sos un civil sin cargo ni fama. Ponés tu nombre y tu provincia de origen, y elegís una época: "Carrera libre — hoy" (el mapa actual, con partidos y gobernadores ficticios pero plausibles) o uno de los 14 escenarios históricos.
 - **Modo leyenda:** sos el presidente de una época (Isabel Perón en 1975, Galtieri en 1982, Alfonsín en 1983 y 1989, Menem, De la Rúa, Néstor y Cristina Kirchner, Macri, Alberto Fernández o Milei). Ya gobernás desde la Capital, con su partido y sus aliados, y tenés que ganar la reelección. Se abre cuando tenés algún escenario histórico desbloqueado.
+- **Ciudadano de a pie:** no podés afiliarte, fundar un partido ni tener cargos. Ver 4.13. Se puede jugar hoy o en cualquier época que tengas desbloqueada.
 
 Además hay una casilla **"Empezar en guerra"**. Si no la marcás, el país arranca en paz y la guerra puede estallar sola (ver 4.9).
 
 | Arranque | Fondos | Renombre | Seguridad | Partido |
 |---|---|---|---|---|
 | Civil (Modo historia) | 40 | 0 | 50 | Ninguno |
+| Ciudadano de a pie | 40 | 0 | No se usa | Ninguno, nunca |
 | Presidente (Modo leyenda) | 60 | 90 | 70 | El de la época |
 
 **Escenarios** (`packages/game-engine/src/conquest/scenarios.ts`): cada época trae el voto aproximado de cada partido, el gobernador de cada provincia, un malestar propio y cartas que salen más seguido. En 1982 la "Junta Militar" ocupa el lugar de un partido y no te podés afiliar a ella. Los números están ajustados para que la partida sea jugable: no son datos electorales reales. Con escenario, la pantalla muestra el año y cada turno es medio año.
@@ -455,12 +457,23 @@ Las que más cambian una partida:
 ### 4.12 Puntaje, finales, guardado y ranking
 
 - **Sumás puntos mientras tenés un cargo** (tabla de 4.3), más el bono de presidente con buena aprobación y los 60 de tomar la Capital.
-- **Finales:** "Fin del mandato" (turno 40), "Te asesinaron" y "La resistencia cayó". La pantalla final muestra el puntaje, el último cargo ganado y tu biografía.
+- **Finales:** "Te fuiste del país" (solo el ciudadano de a pie), "Fin del mandato" (turno 40), "Te asesinaron" y "La resistencia cayó". La pantalla final muestra el puntaje, el último cargo ganado y tu biografía.
 - **Crónica:** registra elecciones, votos, batallas, medidas, protestas, oficios y cartas.
 - **Guardado:** siempre queda en el navegador. **Con sesión iniciada también se guarda en tu cuenta** al terminar cada turno, para seguir en otro dispositivo. Hay una partida por cuenta. Si dos dispositivos tienen partidas distintas, el juego pregunta con cuál seguís y la otra se borra.
 - **Ranking de Conquista:** entran las partidas terminadas que empezaste con la sesión iniciada y conexión, hasta 20 por día y dentro de los 30 días. El servidor **vuelve a jugar todas tus jugadas** y calcula el puntaje. Hay dos tablas de 100: desde civil y desde la presidencia. **Las partidas empezadas con reglas anteriores no entran:** el juego lo avisa en pantalla y ofrece empezar una nueva, con confirmación antes de borrar la vieja.
 
 ---
+
+### 4.13 Ciudadano de a pie
+
+Reglas en `packages/game-engine/src/conquest/voter.ts`; pantalla en `apps/web/src/features/conquest/voter/`.
+
+- **El mes:** cada turno pagás los gastos de tu casa. Arrancan en 8 fondos, suben 1 cada 8 turnos (la familia crece) y suben más cuando la inflación se come el sueldo.
+- **Puntos:** al cerrar el turno sumás 1 por cada cosa que se cumple: llegás a fin de mes, tenés ahorros (4 meses de gastos), el sueldo rinde (85 % o más), hay trabajo (desempleo de 12 % o menos), tu provincia está en calma y gobierna quien votaste. Son 6 como máximo.
+- **Acciones:** elegir y ejercer un oficio, hacer una changa (paga menos que un oficio), ir a la marcha (sube el malestar y le saca apoyo en tu provincia al partido que gobierna) y ayudar en el comedor (cuesta 6 fondos y calma la provincia). Votás en cada elección presidencial.
+- **Final propio:** si no cubrís los gastos 4 turnos seguidos, te vas del país. Si no, la partida termina en el turno 40.
+- **Dificultad por época:** en 200 partidas simuladas por época, quien elige el oficio de trabajador y siempre trabaja llega al final el 100 % de las veces si arranca hoy, el 50 % en 2001, el 45 % en 2023 y el 15 % en 1989. Quien no trabaja se va del país alrededor del turno 7.
+- **No entra al ranking:** el servidor rechaza estas partidas. Sí se guardan en la cuenta.
 
 ## 5. Conquista online
 
@@ -681,7 +694,6 @@ Lo de esta lista se verificó en el código, salvo donde se aclara otra cosa.
 - **Presidente histórico:** suma 3 puntos fijos por turno y el resto empieza con puntos de ventaja según la época. En simulaciones con 4 bots y cartas de evento gana el 47 % de las veces en promedio (de 36 a 58 % según la época). Sin cartas de evento varía de 30 a 63 %. No se midió con otra cantidad de jugadores ni con personas.
 - **Desempate:** a igualdad de puntos define el renombre y después el apoyo al partido en la provincia de cada jugador. Solo se comparte la victoria si también empatan en eso.
 - **Un invitado que sacaron de la sala puede volver** si borra las cookies, porque pasa a ser otro invitado. Una cuenta no puede.
-- **La tabla online no marca tu fila**, porque el servidor solo publica nombres.
 
 **Modo clásico**
 - Queda código que no se usa en pantalla: una negociación del Congreso vieja y los datos `media.sentiment` y `media.currentHeadline`.

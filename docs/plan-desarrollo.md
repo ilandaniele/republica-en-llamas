@@ -14,10 +14,11 @@ La descripción de lo que el juego hace hoy está en [funcionalidad-actual.md](f
 
 Un juego de rol de estrategia sobre la vida política argentina, como un rol de mundo abierto pero por turnos y en un mapa.
 
-Podés empezar de dos formas:
+Podés empezar de tres formas:
 
-- **Presidente:** tomás un presidente de una época histórica.
-- **Modo historia / modo leyenda:** arrancás como un civil cualquiera y armás tu vida según lo que hacés.
+- **Presidente (modo leyenda):** tomás un presidente de una época histórica.
+- **Modo historia:** arrancás como un civil cualquiera y armás tu vida según lo que hacés.
+- **Ciudadano de a pie:** no hacés política. Trabajás, votás y vivís lo que deciden otros.
 
 Cada turno te toca una carta, que puede ser una desgracia o una oportunidad. Lo que decidís cambia tu popularidad, tu plata, el país y el mapa. Si el país se desmadra hay protestas, represión, golpes y hasta guerra civil. Si el país aguanta, la partida sigue tranquila.
 
@@ -75,7 +76,7 @@ Salen de [funcionalidad-actual.md](funcionalidad-actual.md), sección 9.
 
 | Ítem | Estado |
 |---|---|
-| Elegir al empezar: presidente histórico o civil desde abajo | ✅ (existe; falta pulir el nombre "modo historia / leyenda") |
+| Elegir al empezar: presidente histórico o civil desde abajo | ✅ |
 | Elegir oficio: trabajador, empresario, militar, policía, espía (curso en la SIDE) o delincuente | ✅ PR #174 |
 | Rango dentro de cada oficio y fama en lo que hagas | ✅ PR #174 |
 | Delincuente: robos que dan plata y fama entre ladrones, y "calor" policial que termina en arresto | ✅ PR #174 |
@@ -141,16 +142,54 @@ Salen de [funcionalidad-actual.md](funcionalidad-actual.md), sección 9.
 | Delincuente: ganaba 18 fondos por turno sin riesgo; ahora los robos pueden salir mal | ✅ PR #180 |
 | Ajuste de cartas buenas y malas por oficio y por época | ✅ PR #194 |
 
+## Fase 10: Un solo juego, con mapa y cartas en todos lados
+
+| Ítem | Estado |
+|---|---|
+| Conquista con cartas ilustradas desde el primer turno, al lado del mapa | ✅ PRs #207 y #211 |
+| El modo presidente muestra el mapa y cómo va cada provincia | ✅ PR #211 |
+| Decretos, compra de legisladores y consulta popular dentro de Conquista | ✅ PR #212 |
+| Prensa: conferencias, pauta y peleas con los medios | ✅ PR #212 |
+| Menú de inicio por modos, con una partida guardada en cada uno | ✅ PR #212 |
+| Jugar sin conexión, solo | ✅ PR #212 |
+
+## Fase 11: Conquista online completa
+
+| Ítem | Estado |
+|---|---|
+| Las mismas reglas que jugando solo: cartas, economía, presidencia y guerra | ✅ PR #206 |
+| Salas públicas, presidente histórico, bots que se sublevan y sacar jugadores | ✅ PR #212 |
+| Ranking online entre cuentas | ✅ PR #212 |
+| Tu fila marcada en la tabla online | 🔄 en este cambio |
+
+## Fase 12: Realismo y diseño
+
+| Ítem | Estado |
+|---|---|
+| Relieve y color con datos satelitales reales | ✅ PR #216 |
+| Modelos nuevos en Blender y nada flotando sobre el mapa | ✅ PRs #205 y #216 |
+| Diseño nuevo en todas las pantallas, para celular y compu, con escenas hechas en Blender | ✅ PR #217 |
+| Maqueta animada de la Casa Rosada: se queda, con un botón para cambiar entre foto y maqueta | 🔄 en este cambio |
+
+## Fase 13: Ciudadano de a pie
+
+| Ítem | Estado |
+|---|---|
+| Jugar como alguien que trabaja, paga las cuentas y vota, sin partido ni cargos | 🔄 en este cambio |
+| Marchar contra el gobierno o ayudar en el comedor del barrio | 🔄 en este cambio |
+| Final propio: si no llegás a fin de mes cuatro turnos seguidos, te vas del país | 🔄 en este cambio |
+
 ## Ideas por ubicar
 
-- Mapa del mundo: a decidir si vale el costo frente a Sudamérica completa.
-- Modo "simple votante": jugar solo como ciudadano que vota y vive las consecuencias.
+- **Mapa del mundo.** Recomendación: no hacerlo por ahora. Sudamérica está completa y todo lo que pasa en el juego pasa ahí; un mapa mundial necesita ciudades, modelos y reglas para países que hoy no hacen nada.
+- **Rehacer las 324 ilustraciones de las cartas** con el estilo de las escenas nuevas. Es el trabajo más largo que queda y no cambia cómo se juega.
+- **Ranking para el ciudadano de a pie.** Hoy no tiene, porque suma puntos con otras reglas.
 
-## Cómo seguimos
+## Lo que depende de vos
 
-1. Cerrar los PRs abiertos: #174 (oficios) y #175 (edificios).
-2. Arreglos de la Fase 0 que más se notan: recuperar contraseña, selector de idioma, Turno X/50.
-3. Que el mapa muestre el efecto de las cartas.
-4. Tipos de fuerza y selección de tropas en el mapa.
-5. Votar en elecciones y candidatos de la IA.
-6. Economía visible y medidas económicas.
+| Qué | Para qué |
+|---|---|
+| Probarlo en tu celular y jugar una partida online con gente | Es lo único que no se probó: se miró con tamaños de celular simulados y con jugadores de prueba |
+| Un dominio propio | Recuperar la contraseña por mail |
+| Cuentas de desarrollador de Google y Apple (son pagas) | Publicar la app en las tiendas |
+| Que alguien de derecho lea los términos | Hoy están escritos, sin revisión legal |
