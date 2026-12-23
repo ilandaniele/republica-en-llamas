@@ -109,6 +109,7 @@ describe('offline worker', () => {
   it('paints a plain sky for a picture never seen, and fails for a model', async () => {
     const worker = startWorker(stores, offline);
     expect(await worker.request('/illustrations/new.webp')).toContain('<svg');
+    expect(await worker.request('/scenes/new.webp')).toContain('<svg');
     await expect(worker.request('/models/new.glb')).rejects.toThrow('Failed to fetch');
   });
 

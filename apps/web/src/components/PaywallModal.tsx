@@ -8,6 +8,7 @@ import { StoreLink } from './StoreLink.js';
 import { Modal } from './Modal.js';
 import { useAuth } from '../hooks/useAuth.js';
 import { getFeatureFlag, trackExperimentStarted, trackPaywallShown } from '../lib/analytics.js';
+import { Icon } from './Icon.js';
 
 const FULL_ACCESS_INCLUDES: { key: string; total?: number }[] = [
   { key: 'store.includes.presidents', total: ENTITLEMENT_PRODUCTS.presidents_pack.unlocks.length },
@@ -50,24 +51,16 @@ export function PaywallModal({ entitlement, triggerPoint, onClose }: Props) {
           animate={{ scale: 1, y: 0 }}
           exit={{ scale: 0.95, y: 12 }}
           transition={{ duration: 0.2, ease: [0.23, 1, 0.32, 1] }}
-          className="max-h-full w-full max-w-sm overflow-y-auto overscroll-contain border border-gold-600 bg-navy-800 p-6 shadow-2xl"
+          className="max-h-full w-full max-w-md overflow-y-auto overscroll-contain rounded-2xl bg-navy-800 p-6 shadow-2xl sm:p-8"
           onClick={(e) => e.stopPropagation()}
         >
-          <div className="mb-5 text-center">
-            <div className="mb-3 text-4xl" aria-hidden="true">
-              🔒
-            </div>
-            <h2 id={titleId} className="font-serif text-xl font-bold text-smoke-100">
-              {t(`store.locked.${entitlement}`)}
-            </h2>
-          </div>
-
-          <ul className="mb-5 space-y-1 border border-navy-600 bg-navy-900 p-4">
+          <h2 id={titleId} className="text-[28px] leading-tight text-smoke-100">
+            {t(`store.locked.${entitlement}`)}
+          </h2>
+          <ul className="my-5 space-y-3">
             {FULL_ACCESS_INCLUDES.map(({ key, total }) => (
-              <li key={key} className="flex gap-2 font-mono text-xs text-smoke-300">
-                <span className="text-gold-400" aria-hidden="true">
-                  ✓
-                </span>
+              <li key={key} className="flex gap-3 text-base leading-snug text-smoke-200">
+                <Icon name="check" className="mt-0.5 shrink-0 text-xl text-gold-400" />
                 <span>{t(key, { total })}</span>
               </li>
             ))}
@@ -80,7 +73,7 @@ export function PaywallModal({ entitlement, triggerPoint, onClose }: Props) {
           {user && (
             <Link
               to="/profile"
-              className="mt-2 flex min-h-[44px] items-center justify-center font-mono text-xs text-gold-400 underline"
+              className="mt-2 flex min-h-[44px] items-center justify-center text-base text-gold-400 underline"
             >
               {t('store.redeemInProfile')}
             </Link>
@@ -88,7 +81,7 @@ export function PaywallModal({ entitlement, triggerPoint, onClose }: Props) {
 
           <button
             onClick={onClose}
-            className="mt-1 min-h-[44px] w-full py-2 font-mono text-xs text-smoke-400 hover:text-smoke-200"
+            className="mt-1 min-h-[44px] w-full py-2 text-base text-smoke-300 hover:text-smoke-100"
           >
             {t('store.later')}
           </button>

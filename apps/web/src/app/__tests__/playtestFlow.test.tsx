@@ -84,7 +84,7 @@ describe('local playable review', { timeout: 30000 }, () => {
       );
       if (resume) fireEvent.click(resume);
     }
-    expect(await screen.findByRole('heading', { name: 'FIN DE ESTA CARRERA' })).toBeTruthy();
+    expect(await screen.findByRole('heading', { name: 'Fin de esta carrera' })).toBeTruthy();
     expect(useGameStore.getState().gameState?.gameOverReason).toBe('impeachment');
     expect(screen.queryByText('Termómetro nacional')).toBeNull();
     expect(useGameStore.getState().runTicketId).toBeNull();
@@ -149,11 +149,11 @@ describe('local playable review', { timeout: 30000 }, () => {
       if (useGameStore.getState().gameState?.career?.office !== 'president')
         fireEvent.click(screen.getByRole('button', { name: 'Continuar la carrera' }));
     }
-    expect(await screen.findByText('LLEGASTE A LA PRESIDENCIA')).toBeTruthy();
+    expect(await screen.findByText('Llegaste a la presidencia')).toBeTruthy();
     expect(useGameStore.getState().gameState?.turn).toBe(1);
     expect(useGameStore.getState().gameState?.career?.previousHistory).toHaveLength(18);
     expect(useGameStore.getState().gameState?.career?.promotions).toHaveLength(3);
-    fireEvent.click(screen.getByRole('button', { name: /CONTINUAR ▶/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Continuar/ }));
     await waitFor(() => expect(document.querySelectorAll('.pixel-choice-card').length).toBeGreaterThan(0));
     expect(useGameStore.getState().gameState).toEqual(
       replayRun(useGameStore.getState().runConfig!, useGameStore.getState().decisions),
@@ -207,8 +207,8 @@ describe('local playable review', { timeout: 30000 }, () => {
     expect(useGameStore.getState().runTicketId).toBeNull();
     fireEvent.click(document.querySelector('.pixel-choice-card')!);
     expect(document.querySelector('.pixel-choice-card')).toHaveAttribute('aria-pressed', 'true');
-    fireEvent.click(await screen.findByRole('button', { name: /CONFIRMAR TURNO/i }));
-    await screen.findByRole('button', { name: /CONTINUAR ▶/i });
+    fireEvent.click(await screen.findByRole('button', { name: /Confirmar turno/i }));
+    await screen.findByRole('button', { name: /Continuar/i });
     const committed = useGameStore.getState();
     expect(committed.decisions).toHaveLength(1);
     expect(committed.gameState).toEqual(replayRun(committed.runConfig!, committed.decisions));

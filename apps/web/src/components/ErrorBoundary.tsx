@@ -22,18 +22,15 @@ export function RecoveryScreen() {
   const text = RECOVERY_TEXT[storedLanguage()];
   return (
     <main
-      className="flex min-h-screen flex-col items-center justify-center gap-6 bg-navy-900 p-6 text-center text-smoke-100"
+      className="flex min-h-dvh flex-col items-center justify-center gap-5 p-6 text-center text-smoke-100"
       role="alert"
     >
-      <h1 className="font-serif text-sm text-gold-400">{text.title}</h1>
-      <p className="max-w-md font-mono text-xl">{text.body}</p>
-      <button
-        onClick={() => window.location.reload()}
-        className="pixel-border-gold bg-navy-800 px-6 py-4 font-mono text-xl text-gold-400"
-      >
+      <h1 className="text-4xl">{text.title}</h1>
+      <p className="max-w-md text-xl">{text.body}</p>
+      <button onClick={() => window.location.reload()} className="play-button">
         {text.retry}
       </button>
-      <a href="/" className="font-mono text-xl underline">
+      <a href="/" className="text-xl underline">
         {text.home}
       </a>
     </main>

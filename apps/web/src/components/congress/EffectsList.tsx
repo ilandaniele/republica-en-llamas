@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import type { ChoiceEffect, NumericEffectKey } from '@republica/game-engine';
+import { Icon } from '../Icon.js';
 
 interface EffectLine {
   key: NumericEffectKey;
@@ -25,7 +26,7 @@ function DeltaLine({ label, delta, line }: { label: string; delta: number; line:
   const good = line.lowerIsBetter ? delta < 0 : delta > 0;
   return (
     <p className={good ? 'text-green-400' : 'text-crimson-400'}>
-      {delta > 0 ? '▲' : '▼'} {label} {delta > 0 ? '+' : '-'}
+      <Icon name={delta > 0 ? 'caretUp' : 'caretDown'} /> {label} {delta > 0 ? '+' : '-'}
       {Math.abs(delta)}
       {line.unit ?? ''}
     </p>

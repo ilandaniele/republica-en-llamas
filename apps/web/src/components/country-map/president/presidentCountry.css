@@ -1,7 +1,8 @@
 .country-map {
   padding: 12px;
-  border: 2px solid var(--cq-line);
+  border-radius: var(--radius-panel);
   background: var(--cq-surface);
+  box-shadow: var(--shadow-raised);
   color: var(--cq-ink);
   /* Clears the sticky indicators bar of phones when the brief leads here. */
   scroll-margin-top: 6rem;
@@ -27,9 +28,8 @@
 }
 
 .country-header h2 {
-  font-size: 1.1rem;
-  font-weight: 700;
-  color: var(--gold);
+  font-size: 1.25rem;
+  font-weight: 800;
 }
 
 .country-header p {
@@ -57,8 +57,9 @@
   gap: 12px;
   min-height: 44px;
   padding: 8px 12px;
-  background: #0f1a2a;
-  color: #e8eef6;
+  border-radius: var(--radius);
+  background: rgb(19 27 44 / 92%);
+  color: var(--ink-soft);
   font-size: 0.9rem;
   -webkit-tap-highlight-color: transparent;
   touch-action: manipulation;
@@ -78,8 +79,7 @@
 
 .country-toggle {
   min-height: 44px;
-  padding: 0 12px;
-  border: 2px solid var(--cq-line);
+  padding: 0 14px;
   background: var(--cq-raised);
   color: var(--cq-ink);
   font-size: 0.85rem;
@@ -87,6 +87,7 @@
   touch-action: manipulation;
   user-select: none;
   transition: transform 120ms var(--ease-out, ease-out);
+  border-radius: var(--radius);
 }
 
 .country-toggle:active {
@@ -100,7 +101,7 @@
 
 @media (hover: hover) and (pointer: fine) {
   .country-toggle:hover {
-    border-color: var(--gold);
+    background: #2a3854;
   }
 }
 

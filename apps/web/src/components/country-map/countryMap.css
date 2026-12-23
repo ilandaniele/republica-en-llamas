@@ -3,10 +3,10 @@
 .conquest-setup,
 .conquest-conflict,
 .country-map {
-  --cq-ink: #e8edf4;
+  --cq-ink: var(--ink-soft);
   --cq-muted: #a9b6c8;
   --cq-line: #22364f;
-  --cq-surface: #0b1626;
+  --cq-surface: var(--panel);
   --cq-raised: #10213a;
   --cq-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --cq-ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
@@ -18,10 +18,11 @@
   padding: 8px 10px;
   background: var(--cq-surface);
   color: var(--cq-ink);
-  border: 2px solid var(--cq-line);
+  border: 1px solid var(--cq-line);
   font: inherit;
   font-size: 16px;
   caret-color: var(--gold);
+  border-radius: var(--radius);
 }
 .conquest-icon-button {
   -webkit-tap-highlight-color: transparent;
@@ -48,16 +49,18 @@
   place-items: center;
   width: 44px;
   height: 44px;
-  border: 2px solid var(--cq-line);
+  border: 1px solid var(--cq-line);
   background: var(--cq-surface);
   color: var(--cq-ink);
+  border-radius: var(--radius);
 }
 
 /* Map */
 .conquest-map {
   position: relative;
-  border: 2px solid var(--cq-line);
-  background: radial-gradient(ellipse at 55% 45%, #0b1a2b 0%, #08121f 70%);
+  border: 1px solid var(--cq-line);
+  background: radial-gradient(ellipse at 55% 45%, #0b1a2b 0%, var(--panel) 70%);
+  border-radius: var(--radius-panel);
 }
 
 .conquest-map-svg {
@@ -86,7 +89,7 @@
 }
 
 .conquest-province[data-home='true'] path[role='button'] {
-  stroke: #e8edf4;
+  stroke: var(--ink-soft);
   stroke-width: 1.5;
 }
 
@@ -97,7 +100,7 @@
 }
 
 .conquest-capital circle {
-  stroke: #08121f;
+  stroke: var(--panel);
   stroke-width: 1.5;
   cursor: pointer;
 }
@@ -156,8 +159,7 @@
 }
 
 .conquest-geo-label[data-kind='islands'] {
-  fill: #c9d4e0;
-  letter-spacing: 0.08em;
+  fill: var(--ink-soft);
 }
 
 /* The dark outline keeps names readable over any party color. */
@@ -165,16 +167,16 @@
   font-family: var(--font-readable);
   text-anchor: middle;
   dominant-baseline: middle;
-  fill: #dfe7f0;
-  stroke: #0a1420;
+  fill: var(--ink-soft);
+  stroke: var(--panel);
   stroke-linejoin: round;
   paint-order: stroke;
   user-select: none;
 }
 
 .conquest-city circle {
-  fill: #dfe7f0;
-  stroke: #0a1420;
+  fill: var(--ink-soft);
+  stroke: var(--panel);
 }
 
 .conquest-city[data-capital='true'] text {
@@ -183,7 +185,7 @@
 
 .conquest-highlight {
   fill: none;
-  stroke: #e8edf4;
+  stroke: var(--ink-soft);
   stroke-width: 1.5;
   stroke-linejoin: round;
 }
@@ -211,7 +213,7 @@
   align-items: center;
   gap: 6px 12px;
   padding: 8px;
-  border-top: 2px solid var(--cq-line);
+  border-top: 1px solid var(--cq-line);
 }
 
 .conquest-picker {
@@ -220,7 +222,7 @@
 
 .conquest-map-hint {
   flex: 1 1 14rem;
-  font-size: 0.75rem;
+  font-size: 0.82rem;
   color: var(--cq-muted);
 }
 
@@ -266,8 +268,9 @@
   left: 8px;
   z-index: 2;
   display: flex;
-  border: 2px solid var(--cq-line);
+  border: 1px solid var(--cq-line);
   background: var(--cq-surface);
+  border-radius: var(--radius);
 }
 
 .conquest-view-toggle button {
@@ -280,7 +283,6 @@
   font: inherit;
   font-size: 0.8rem;
   font-weight: 700;
-  letter-spacing: 0.04em;
   -webkit-tap-highlight-color: transparent;
   touch-action: manipulation;
   user-select: none;
@@ -288,10 +290,11 @@
     transform 140ms var(--cq-ease-out),
     color 150ms ease,
     background-color 150ms ease;
+  border-radius: var(--radius);
 }
 
 .conquest-view-toggle button + button {
-  border-left: 2px solid var(--cq-line);
+  border-left: 1px solid var(--cq-line);
 }
 
 .conquest-view-toggle button[aria-pressed='true'] {
@@ -387,19 +390,17 @@
 .conquest-3d-place[data-kind='city'],
 .conquest-3d-place[data-kind='capital'] {
   color: #d5dcd6;
-  font-size: 0.6rem;
-  letter-spacing: 0.08em;
+  font-size: 0.82rem;
 }
 
 .conquest-3d-place[data-kind='capital'] {
   color: #f3ead0;
-  font-size: 0.65rem;
+  font-size: 0.82rem;
 }
 
 .conquest-3d-place[data-kind='islands'] {
-  color: #d5dee8;
-  font-size: 0.65rem;
-  letter-spacing: 0.06em;
+  color: var(--ink-soft);
+  font-size: 0.82rem;
 }
 
 .conquest-target {

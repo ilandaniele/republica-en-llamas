@@ -35,11 +35,12 @@ import { browserStorage } from '../lib/browserStorage.js';
 import { restoreGameStore } from './restoreGameStore.js';
 import { activeRun, parkedBeside, toStoreFields } from './runSlots.js';
 import type { StoredRun } from './runSlots.js';
+import { type IconName } from '../components/Icon.js';
 
 export interface TransitionData {
   fromTurn: number;
   toTurn: number;
-  statDeltas: { labelKey: string; delta: number; emoji: string; inverse?: boolean }[];
+  statDeltas: { labelKey: string; delta: number; icon: IconName; inverse?: boolean }[];
   headlineKey: string;
   shockName?: string;
   hookKey: string;
@@ -171,13 +172,13 @@ function buildTransitionData(
   const mktDelta = after.economic.marketConfidence - before.economic.marketConfidence;
 
   if (Math.abs(polDelta) >= 1)
-    deltas.push({ labelKey: 'effect.popularityDelta', delta: polDelta, emoji: '★' });
+    deltas.push({ labelKey: 'effect.popularityDelta', delta: polDelta, icon: 'star' });
   if (Math.abs(stabDelta) >= 1)
-    deltas.push({ labelKey: 'effect.stabilityDelta', delta: stabDelta, emoji: '⚖' });
+    deltas.push({ labelKey: 'effect.stabilityDelta', delta: stabDelta, icon: 'scale' });
   if (Math.abs(infDelta) >= 1)
-    deltas.push({ labelKey: 'effect.inflationDelta', delta: infDelta, emoji: '💸', inverse: true });
+    deltas.push({ labelKey: 'effect.inflationDelta', delta: infDelta, icon: 'banknote', inverse: true });
   if (Math.abs(mktDelta) >= 1)
-    deltas.push({ labelKey: 'effect.marketConfidenceDelta', delta: mktDelta, emoji: '📈' });
+    deltas.push({ labelKey: 'effect.marketConfidenceDelta', delta: mktDelta, icon: 'trendUp' });
 
   return {
     fromTurn: before.turn,

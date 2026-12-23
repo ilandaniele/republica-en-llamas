@@ -38,17 +38,13 @@ export function UserMenu() {
   if (!user) {
     return (
       <div className="account-menu flex items-center gap-2">
-        <button
-          onClick={() => navigate('/login')}
-          {...prefetchOnIntent('login')}
-          className="rounded border border-navy-500 bg-navy-700 px-3 py-1.5 font-mono text-sm text-smoke-300 transition-colors hover:bg-navy-600"
-        >
+        <button onClick={() => navigate('/login')} {...prefetchOnIntent('login')} className="account-link">
           {t('auth.login')}
         </button>
         <button
           onClick={() => navigate('/register')}
           {...prefetchOnIntent('register')}
-          className="rounded bg-gold-600 px-3 py-1.5 font-mono text-sm font-bold text-navy-900 transition-colors hover:bg-gold-500"
+          className="account-link account-create"
         >
           {t('auth.createAccount')}
         </button>
@@ -64,10 +60,10 @@ export function UserMenu() {
         ref={toggleRef}
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
-        className="flex items-center gap-2 rounded-lg border border-navy-600 bg-navy-800 px-3 py-1.5 font-mono text-xs text-smoke-300 transition-colors hover:bg-navy-700"
+        className="account-link flex items-center gap-2"
       >
-        {personalBest && <span className="text-gold-400">🏆 {formatNumber(personalBest.score)}</span>}
-        <span>👤 {displayName}</span>
+        {personalBest && <span className="text-gold-400">{formatNumber(personalBest.score)}</span>}
+        <span>{displayName}</span>
         <span className="text-smoke-400" aria-hidden="true">
           {open ? '▴' : '▾'}
         </span>
@@ -81,9 +77,9 @@ export function UserMenu() {
               navigate('/profile');
             }}
             {...prefetchOnIntent('profile')}
-            className="w-full px-4 py-2 text-left font-mono text-xs text-smoke-300 transition-colors hover:bg-navy-700"
+            className="w-full px-4 py-2 text-left text-smoke-200 transition-colors hover:bg-navy-700"
           >
-            👤 {t('menu.profile')}
+            {t('menu.profile')}
           </button>
           <button
             onClick={() => {
@@ -91,9 +87,9 @@ export function UserMenu() {
               navigate('/history');
             }}
             {...prefetchOnIntent('history')}
-            className="w-full px-4 py-2 text-left font-mono text-xs text-smoke-300 transition-colors hover:bg-navy-700"
+            className="w-full px-4 py-2 text-left text-smoke-200 transition-colors hover:bg-navy-700"
           >
-            📋 {t('menu.runs')}
+            {t('menu.runs')}
           </button>
           <div className="my-1 border-t border-navy-600" />
           <button
@@ -101,7 +97,7 @@ export function UserMenu() {
               setOpen(false);
               void signOut().then(() => setUserId(null));
             }}
-            className="w-full px-4 py-2 text-left font-mono text-xs text-crimson-400 transition-colors hover:bg-navy-700"
+            className="w-full px-4 py-2 text-left text-xs text-crimson-400 transition-colors hover:bg-navy-700"
           >
             {t('auth.logout')}
           </button>
