@@ -66,7 +66,7 @@ export default function ScenePolProtest() {
         y={4 * P + 6}
         fill={P_RD}
         fontSize={7}
-        fontFamily="'Press Start 2P'"
+        fontFamily="Archivo"
         style={{ imageRendering: 'pixelated' as const }}
       >
         BASTA!

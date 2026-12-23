@@ -1,6 +1,24 @@
-# Pixel-art assets
+# Game art
 
-All game art is 16-bit pixel art: event scenes, Casa Rosada backgrounds, president portraits and event-card characters.
+The scenes behind the screens are photoreal Blender renders. The event scenes, president portraits and event-card
+characters are 16-bit pixel art.
+
+## Blender scenes
+
+Code in `art/blender/keyart/`, output in `apps/web/public/scenes/`. Scenes: `plaza` (title), `plaza:calma`,
+`plaza:marcha`, `plaza:cacerolazo`, `plaza:fuego`, `plaza:fiesta`, `mesa`, `barrio`, `balcon`, `despacho`, `estudio`.
+Crops: `wide` for computers, `tall` for phones, `band` for the moods of the plaza.
+
+```bash
+blender -b --factory-startup --python art/blender/keyart_render.py -- plaza wide plaza.png
+python art/blender/keyart_finish.py plaza.png apps/web/public/scenes/plaza-wide.webp
+```
+
+`mesa` needs the public height and satellite data that `art/blender/terrain/fetch.sh` downloads; set `KEYART_GEO` to
+that folder.
+
+## Pixel art
+
 Images are generated outside the repo (e.g. with Codex) and then pixelated into the web app by `scripts/pixel-art.py`.
 
 ## Files

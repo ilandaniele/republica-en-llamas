@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import type { WorldCardStatus } from '@republica/game-engine';
 import { i18n } from '../../../../lib/i18n.js';
+import { Icon } from '../../../../components/Icon.js';
 
 function requirementLabel(condition: string): string {
   const [kind, country] = condition.split(':');
@@ -19,7 +20,7 @@ export function WorldCardList({ title, statuses }: WorldCardListProps) {
     <details className="group">
       <summary className="flex cursor-pointer list-none justify-between text-smoke-300 [&::-webkit-details-marker]:hidden">
         <span>
-          <span className="inline-block transition-transform group-open:rotate-90">▸</span> {title}
+          <Icon name="chevronRight" className="transition-transform group-open:rotate-90" /> {title}
         </span>
         <span className="tabular-nums text-smoke-400">
           {unlockedCount}/{statuses.length}
@@ -29,7 +30,9 @@ export function WorldCardList({ title, statuses }: WorldCardListProps) {
         {statuses.map(({ card, unlocked }) => (
           <li key={card.id} className="flex justify-between gap-2">
             <span className={unlocked ? 'text-emerald-400' : 'text-smoke-400'}>
-              {unlocked ? '✓' : '🔒'} {t(card.titleKey)}
+              <Icon name={unlocked ? 'check' : 'lock'} />
+              <span className="sr-only">{t(unlocked ? 'icon.unlocked' : 'icon.locked')}</span>{' '}
+              {t(card.titleKey)}
             </span>
             <span className="shrink-0 whitespace-nowrap text-smoke-400">
               {requirementLabel(card.requiredWorld)}

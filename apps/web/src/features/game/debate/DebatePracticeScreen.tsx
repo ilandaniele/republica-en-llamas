@@ -14,6 +14,7 @@ import {
   resolveTurn,
   type GameState,
 } from '@republica/game-engine';
+import { SceneBackdrop } from '../../../components/scene/SceneBackdrop.js';
 import { useEntitlements } from '../../../hooks/useEntitlements.js';
 import { DebateCard } from './DebateCard.js';
 import { DebateSummary } from './DebateSummary.js';
@@ -69,15 +70,16 @@ export default function DebatePracticeScreen() {
   }
   return (
     <div className="mx-auto max-w-4xl p-4">
-      <Link to="/" className="text-celeste-light">
+      <SceneBackdrop scene="estudio" quiet />
+      <Link to="/" className="inline-flex min-h-[44px] items-center text-smoke-200">
         {t('debate.practice.back')}
       </Link>
-      <h1 className="my-4 text-3xl text-gold-400">{t('debate.practice.title')}</h1>
+      <h1 className="my-4 text-[clamp(36px,6vw,56px)] leading-none">{t('debate.practice.title')}</h1>
       <p className="mb-4 text-lg">{t('debate.practice.intro')}</p>
       <label className="mb-4 block text-lg">
         {t('debate.practice.candidate')}
         <select
-          className="ml-3 border-2 border-celeste-dark bg-navy-800 p-2"
+          className="ml-3 rounded-lg border border-celeste-dark bg-navy-800 p-2"
           value={candidate}
           onChange={(event) => reset(event.target.value)}
         >
@@ -131,7 +133,7 @@ export default function DebatePracticeScreen() {
           )}
           <button
             type="button"
-            className="mt-4 min-h-11 border-2 border-celeste p-3"
+            className="mt-4 min-h-11 rounded-lg border border-celeste p-3"
             onClick={() => reset(candidate)}
           >
             {t('debate.practice.restart')}

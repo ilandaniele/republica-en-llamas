@@ -48,7 +48,7 @@ export default function SceneIntConflictoIran() {
         y={174}
         fill={P_OR}
         fontSize={8}
-        fontFamily="'Press Start 2P'"
+        fontFamily="Archivo"
         style={{ imageRendering: 'pixelated' as const }}
       >
         CONFLICTO IRÁN 2024

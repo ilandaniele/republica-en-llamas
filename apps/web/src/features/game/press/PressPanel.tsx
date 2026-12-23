@@ -8,6 +8,7 @@ import { DisclosureCaret } from '../variables/DisclosureCaret.js';
 import { PressAftermathLine, PressChanges } from './PressEffects.js';
 import { PressOptionButton } from './PressOptionButton.js';
 import './press.css';
+import { Icon } from '../../../components/Icon.js';
 
 interface PressPanelProps {
   state: GameState;
@@ -49,8 +50,7 @@ export function PressPanel({ state, card, paused }: PressPanelProps) {
         onClick={toggle}
       >
         <span className="text-lg text-celeste-light">
-          <span aria-hidden="true">🎙 </span>
-          {t('press.title')}
+          <Icon name="mic" /> {t('press.title')}
         </span>
         <span className={`flex items-center gap-2 text-base ${block ? 'text-smoke-300' : 'text-gold-400'}`}>
           {t(`press.status.${block?.reason ?? 'ready'}`, { count })}

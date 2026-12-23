@@ -1,0 +1,114 @@
+.turn-recap {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--night);
+}
+
+.turn-recap > .plaza-view {
+  border-radius: 0;
+}
+
+.turn-recap > .plaza-view img {
+  height: 38svh;
+  object-fit: cover;
+}
+
+.turn-recap > .plaza-view figcaption {
+  padding: 90px 20px 4px;
+  background: linear-gradient(transparent, var(--night));
+}
+
+.turn-recap-body {
+  display: grid;
+  gap: 16px;
+  padding: 0 20px calc(20px + env(safe-area-inset-bottom));
+}
+
+.turn-recap-body > h2 {
+  font-size: clamp(48px, 13vw, 84px);
+  line-height: 1;
+}
+
+.turn-recap-paper {
+  padding: 16px 18px 18px;
+  border-radius: 4px;
+  background: #f4f4ef;
+  color: #15181f;
+}
+
+.turn-recap-paper p {
+  margin-bottom: 4px;
+  color: #4b505b;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.turn-recap-paper h3 {
+  color: inherit;
+  font-size: 24px;
+  line-height: 1.2;
+}
+
+.turn-recap-deltas {
+  display: grid;
+  gap: 0 24px;
+}
+
+.turn-recap-deltas li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 42px;
+  border-bottom: 1px solid var(--line);
+  color: var(--ink-soft);
+  font-size: 17px;
+}
+
+.turn-recap-deltas strong {
+  margin-left: auto;
+  font-size: 20px;
+  font-variant-numeric: tabular-nums;
+}
+
+.turn-recap-hook {
+  color: var(--ink-soft);
+  font-size: 18px;
+}
+
+.turn-recap-continue {
+  position: sticky;
+  bottom: calc(16px + env(safe-area-inset-bottom));
+}
+
+@media (min-width: 900px) {
+  .turn-recap {
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(400px, 1fr);
+  }
+
+  .turn-recap > .plaza-view {
+    position: sticky;
+    top: 0;
+    height: 100dvh;
+  }
+
+  .turn-recap > .plaza-view img {
+    height: 100%;
+  }
+
+  .turn-recap > .plaza-view figcaption {
+    padding: 140px 40px 36px;
+    background: linear-gradient(transparent, rgb(10 16 29 / 85%));
+    font-size: 22px;
+  }
+
+  .turn-recap-body {
+    align-content: center;
+    max-width: 640px;
+    min-height: 100dvh;
+    padding: 40px clamp(32px, 4vw, 64px);
+  }
+}

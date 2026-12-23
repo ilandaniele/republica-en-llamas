@@ -17,6 +17,7 @@ import { NegotiationPanel } from './congress/NegotiationPanel.js';
 import { VotingPanel } from './congress/VotingPanel.js';
 import { SwingPanel } from './congress/SwingPanel.js';
 import { ResultPanel } from './congress/ResultPanel.js';
+import { Icon } from '../../components/Icon.js';
 
 interface Props {
   card: EventCard;
@@ -129,8 +130,8 @@ export function CongressSession({ card, gameState, onComplete }: Props) {
 
   return (
     <div className="congress-session event-card">
-      <div className="mb-3 flex items-center gap-2 font-mono text-xs font-bold uppercase tracking-widest text-blue-400">
-        <span className="text-base">🏛</span>
+      <div className="mb-3 flex items-center gap-2 text-sm font-semibold text-celeste-light">
+        <Icon name="building" className="text-base" />
         <span>{t('congress.header')}</span>
       </div>
 

@@ -1,0 +1,92 @@
+.crisis-screen {
+  display: flex;
+  align-items: flex-end;
+  min-height: 100dvh;
+  padding: 34svh 16px calc(20px + env(safe-area-inset-bottom));
+  background:
+    linear-gradient(rgb(20 6 8 / 30%), rgb(20 6 8 / 40%) 34%, #140a0d 62%),
+    url('/scenes/plaza-fuego.webp') 50% 0 / auto 56svh no-repeat #140a0d;
+}
+
+.crisis-panel {
+  width: 100%;
+  max-width: 600px;
+}
+
+.crisis-panel h1 {
+  font-size: clamp(56px, 10vw, 104px);
+  line-height: 0.95;
+}
+
+.crisis-intro {
+  margin: 8px 0 20px;
+  font-size: 19px;
+}
+
+.crisis-panel ul {
+  display: grid;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.crisis-panel li {
+  display: flex;
+  gap: 14px;
+  padding: 16px;
+  border-radius: var(--radius-panel);
+  background: rgb(46 16 20 / 90%);
+}
+
+.crisis-panel li > svg {
+  flex: none;
+  color: #ff9a8c;
+  font-size: 26px;
+}
+
+.crisis-panel li > div {
+  flex: 1;
+}
+
+.crisis-panel h2 {
+  font-size: 21px;
+  line-height: 1.2;
+}
+
+.crisis-panel li p {
+  margin-top: 4px;
+  color: #e6cfd0;
+  font-size: 16px;
+}
+
+.crisis-panel .crisis-deadline {
+  color: #fff;
+  font-weight: 650;
+}
+
+.crisis-timer {
+  height: 6px;
+  margin-top: 8px;
+  overflow: hidden;
+  border-radius: 99px;
+  background: rgb(255 255 255 / 14%);
+}
+
+.crisis-timer > div {
+  height: 100%;
+  border-radius: 99px;
+  background: #ff6b5a;
+}
+
+.crisis-panel .play-button {
+  width: 100%;
+}
+
+@media (min-width: 768px) {
+  .crisis-screen {
+    align-items: center;
+    padding: 40px clamp(40px, 7vw, 112px);
+    background:
+      linear-gradient(90deg, rgb(20 8 11 / 94%), rgb(20 8 11 / 78%) 42%, rgb(20 8 11 / 15%) 78%),
+      url('/scenes/plaza-fuego.webp') 50% 40% / cover no-repeat #140a0d;
+  }
+}

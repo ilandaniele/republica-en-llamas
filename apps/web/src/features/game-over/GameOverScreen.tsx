@@ -16,7 +16,7 @@ import { NewspaperFront } from './newspaper/NewspaperFront.js';
 import { NewspaperRecap } from './newspaper/NewspaperRecap.js';
 import { StatBoxes } from './newspaper/StatBoxes.js';
 import { ScoreReport } from './newspaper/ScoreReport.js';
-import { CasaRosadaScene } from '../../components/casa-rosada/CasaRosadaScene.js';
+import { PlazaView } from '../../components/casa-rosada/PlazaView.js';
 
 const PresidentCountry = lazy(() => import('../../components/country-map/president/PresidentCountry.js'));
 
@@ -62,7 +62,7 @@ function PresidentialGameOverScreen() {
     <>
       <m.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="game-over">
         <div className="game-over-scene">
-          <CasaRosadaScene state={gameState} outcome={reason} />
+          <PlazaView state={gameState} outcome={reason} />
         </div>
         <ResultPanel gameState={gameState} />
         <article className="newspaper">

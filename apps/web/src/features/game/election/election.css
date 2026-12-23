@@ -2,9 +2,10 @@
   margin: 18px 0;
 }
 .election-count-progress {
-  border: 2px solid var(--celeste-dark);
+  border: 1px solid var(--line);
   padding: 12px;
-  background: #091525;
+  background: var(--panel);
+  border-radius: var(--radius-panel);
 }
 .election-count-progress strong {
   color: var(--gold);
@@ -19,9 +20,10 @@
 .election-progress,
 .election-vote-bar {
   height: 12px;
-  background: #040c17;
-  border: 1px solid #425d7e;
+  background: var(--night);
+  border: 1px solid var(--line);
   margin-top: 8px;
+  border-radius: 99px;
 }
 .election-progress > div {
   height: 100%;
@@ -34,10 +36,11 @@
   margin-top: 18px;
 }
 .election-map {
-  background: #091525;
-  border: 2px solid var(--celeste-dark);
+  background: var(--panel);
+  border: 1px solid var(--line);
   align-self: start;
   padding: 10px;
+  border-radius: var(--radius-panel);
 }
 .election-map svg {
   width: 100%;
@@ -81,9 +84,9 @@
   gap: 10px;
 }
 .election-party-results li {
-  border-left: 5px solid;
-  background: #091525;
+  background: var(--panel);
   padding: 10px 12px;
+  border-radius: var(--radius);
 }
 .election-party-title {
   display: flex;
@@ -115,18 +118,20 @@
 }
 .election-district-picker select {
   min-height: 44px;
-  background: #091525;
-  border: 2px solid var(--celeste-dark);
+  background: var(--panel);
+  border: 1px solid var(--line);
   padding: 8px;
   color: var(--white);
   width: 100%;
   min-width: 0;
+  border-radius: var(--radius);
 }
 .election-district-detail {
-  border: 2px solid var(--celeste-dark);
+  border: 1px solid var(--line);
   margin-top: 12px;
   padding: 12px;
   font-size: 16px;
+  border-radius: var(--radius-panel);
 }
 .election-district-detail h4 {
   color: var(--white);
@@ -140,11 +145,12 @@
 }
 .election-skip {
   min-height: 44px;
-  border: 2px solid var(--celeste);
+  border: 1px solid var(--celeste);
   color: var(--celeste-light);
-  background: #162d4a;
+  background: var(--raised);
   padding: 10px 16px;
   margin-bottom: 16px;
+  border-radius: var(--radius);
 }
 .election-controls {
   display: flex;
@@ -163,19 +169,21 @@
 .election-controls select,
 .election-districts select {
   min-height: 44px;
-  border: 2px solid var(--celeste-dark);
-  background: #091525;
+  border: 1px solid var(--line);
+  background: var(--panel);
   color: var(--white);
   padding: 8px;
+  border-radius: var(--radius-panel);
 }
 .election-controls p {
   flex-basis: 100%;
   color: var(--celeste-light);
 }
 .election-districts {
-  border: 2px solid var(--celeste-dark);
+  border: 1px solid var(--line);
   padding: 12px;
   margin: 18px 0;
+  border-radius: var(--radius-panel);
 }
 .election-districts summary {
   color: var(--celeste-light);
@@ -195,7 +203,7 @@
 .election-districts td {
   padding: 8px;
   text-align: left;
-  border-bottom: 1px solid var(--celeste-dark);
+  border-bottom: 1px solid var(--line);
 }
 .election-districts th[scope='row'] {
   min-width: 180px;
@@ -205,6 +213,7 @@
   text-align: left;
   padding: 4px;
   border: 2px solid transparent;
+  border-radius: var(--radius-panel);
 }
 .election-districts button[aria-pressed='true'] {
   border-color: var(--gold);

@@ -19,26 +19,26 @@ export function TensionMeter({ state }: { state: GameState }) {
   const tension = computeTension(state);
   const color =
     tension > 80
-      ? 'bg-crimson-500'
+      ? 'bg-crimson-400'
       : tension > 60
-        ? 'bg-orange-500'
+        ? 'bg-[#f08a3c]'
         : tension > 40
-          ? 'bg-yellow-500'
-          : 'bg-green-500';
+          ? 'bg-gold-400'
+          : 'bg-[#5fae72]';
 
   return (
     <div className="flex items-center gap-3">
-      <span className="whitespace-nowrap font-mono text-xs uppercase tracking-wider text-smoke-100">
-        {t('game.tension')}
-      </span>
-      <div className="h-2 flex-1 overflow-hidden rounded-full bg-navy-700">
+      <span className="text-base text-smoke-100">{t('game.tension')}</span>
+      <div className="h-2 flex-1 overflow-hidden rounded-full bg-navy-900/70">
         <m.div
           className={`h-full rounded-full ${color}`}
           animate={{ width: `${tension}%` }}
           transition={{ duration: 0.8, ease: 'easeOut' }}
         />
       </div>
-      <span className="w-8 text-right font-mono text-xs text-smoke-100">{Math.round(tension)}</span>
+      <span className="w-8 text-right text-base font-bold tabular-nums text-smoke-100">
+        {Math.round(tension)}
+      </span>
     </div>
   );
 }

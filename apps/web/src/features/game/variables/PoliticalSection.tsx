@@ -14,13 +14,13 @@ export function PoliticalSection({ political, prevSnapshot, flashMap }: Politica
   const { t } = useTranslation();
   return (
     <div className="space-y-3">
-      <p className="uppercase text-smoke-300">{t('indicators.section.political')}</p>
+      <p className="text-smoke-300">{t('indicators.section.political')}</p>
       <Meter
         label={t('meter.popularity')}
         value={political.popularity}
         prevValue={prevSnapshot?.popularity}
         color="bg-blue-500"
-        icon="★"
+        icon="star"
         flashDir={flashMap['popularity']}
       />
       <Meter
@@ -28,21 +28,21 @@ export function PoliticalSection({ political, prevSnapshot, flashMap }: Politica
         value={political.socialStability}
         prevValue={prevSnapshot?.socialStability}
         color="bg-emerald-500"
-        icon="⚖"
+        icon="scale"
         flashDir={flashMap['socialStability']}
       />
       <Meter
         label={t('meter.mediaCredibility')}
         value={political.mediaCredibility}
         color="bg-purple-500"
-        icon="📺"
+        icon="tv"
       />
       {political.presidentialSecurity !== undefined && (
         <Meter
           label={t('meter.presidentialSecurity')}
           value={political.presidentialSecurity}
           color="bg-celeste-500"
-          icon="🛡"
+          icon="shield"
         />
       )}
       <div className="flex justify-between">

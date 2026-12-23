@@ -3,6 +3,7 @@ import type { GameOverReason, GameState } from '@republica/game-engine';
 import { getRunMedals } from '../gameOverCopy.js';
 import type { Medal } from '../gameOverCopy.js';
 import { useTranslation } from 'react-i18next';
+import { Icon } from '../../../components/Icon.js';
 
 type FatalDecision = ReturnType<typeof getFatalDecision>;
 
@@ -80,7 +81,7 @@ function MedalsList({ medals }: { medals: Medal[] }) {
       <ul className="newspaper-medals">
         {medals.map((medal) => (
           <li key={medal.labelKey}>
-            <span aria-hidden="true">{medal.icon}</span> {t(medal.labelKey)}
+            <Icon name={medal.icon} /> {t(medal.labelKey)}
           </li>
         ))}
       </ul>
@@ -100,7 +101,7 @@ export function ScoreReport({ gameState, reason, isWin, isCrisisExpress, anibalL
       {medals.length > 0 && <MedalsList medals={medals} />}
       {anibalLine && (
         <p className="newspaper-quote">
-          <span aria-hidden="true">📻</span> &ldquo;{anibalLine}&rdquo; {t('report.radioSignature')}
+          <Icon name="radio" /> &ldquo;{anibalLine}&rdquo; {t('report.radioSignature')}
         </p>
       )}
     </div>

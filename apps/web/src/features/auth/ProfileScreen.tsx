@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router';
 import { m } from 'framer-motion';
 import { useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
+import { SceneBackdrop } from '../../components/scene/SceneBackdrop.js';
 import { useAuth } from '../../hooks/useAuth.js';
 import { useGameStore } from '../../stores/gameStore.js';
 import { profileUsernameQuery, useProfileUsername, useRecentRuns } from './useProfile.js';
@@ -19,6 +20,7 @@ import { entitlementsQuery } from '../../hooks/useEntitlements.js';
 import { translateAuthError } from '../../lib/auth.js';
 import { LanguageSelector } from '../../components/LanguageSelector.js';
 import { SiteFooter } from '../../components/SiteFooter.js';
+import { Icon } from '../../components/Icon.js';
 
 const REDEEM_ERROR_KEYS: Record<number, string> = {
   400: 'redeem.error.invalid',
@@ -31,8 +33,8 @@ function NoSession({ onBack }: { onBack: () => void }) {
     <div className="flex min-h-screen items-center justify-center p-6">
       <div className="text-center">
         <h1 className="sr-only">{t('route.profile')}</h1>
-        <p className="mb-4 font-mono text-smoke-400">{t('profile.noSession')}</p>
-        <button onClick={onBack} className="font-mono text-sm text-gold-400 underline">
+        <p className="mb-4 text-smoke-200">{t('profile.noSession')}</p>
+        <button onClick={onBack} className="text-base text-gold-400 underline">
           {t('common.backHome')}
         </button>
       </div>
@@ -84,14 +86,15 @@ export default function ProfileScreen() {
 
   return (
     <m.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="min-h-screen p-6">
+      <SceneBackdrop scene="despacho" quiet />
       <div className="mx-auto max-w-2xl">
         <h1 className="sr-only">{t('route.profile')}</h1>
-        <div className="mb-6 flex flex-col items-start gap-3">
+        <div className="mb-6 flex items-center justify-between gap-3 pr-14">
           <button
             onClick={() => navigate(-1)}
-            className="flex min-h-[44px] items-center gap-1 font-mono text-xs text-smoke-500 hover:text-smoke-300"
+            className="flex min-h-[44px] items-center gap-1 text-base text-smoke-200 hover:text-smoke-100"
           >
-            ← {t('common.back')}
+            <Icon name="chevronLeft" /> {t('common.back')}
           </button>
           <LanguageSelector />
         </div>

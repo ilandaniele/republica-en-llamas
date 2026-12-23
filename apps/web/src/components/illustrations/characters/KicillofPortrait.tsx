@@ -56,14 +56,7 @@ export function KicillofPortrait({ size = 80 }: Props) {
       {pxK(4, 11, 12, 3, '#1a0a00', 0.45)}
       {pxK(9, 10, 2, 2, '#dda060')}
       {pxK(6, 13, 8, 1, '#7a3020')}
-      <text
-        x="40"
-        y="76"
-        textAnchor="middle"
-        fontSize="6"
-        fill="#ffe082"
-        fontFamily="'Press Start 2P', monospace"
-      >
+      <text x="40" y="76" textAnchor="middle" fontSize="6" fill="#ffe082" fontFamily="Archivo, sans-serif">
         KICILLOF
       </text>
     </svg>

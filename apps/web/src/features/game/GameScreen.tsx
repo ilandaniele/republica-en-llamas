@@ -18,7 +18,7 @@ import { TurnTransitionScreen } from './TurnTransitionScreen.js';
 import { DecisionDiary } from './DecisionDiary.js';
 import type { PortraitMood } from '../../components/illustrations/PixelPortrait.js';
 import { getFeatureFlag, trackExperimentStarted } from '../../lib/analytics.js';
-import { BuenosAiresBackground } from '../../components/illustrations/BuenosAiresBackground.js';
+import { PlazaBackdrop } from '../../components/casa-rosada/PlazaView.js';
 import { AnibalTicker } from './AnibalTicker.js';
 import { PaywallModal } from '../../components/PaywallModal.js';
 import { useEntitlements } from '../../hooks/useEntitlements.js';
@@ -30,7 +30,7 @@ import { useEasterEggs } from './screen/useEasterEggs.js';
 import { useChoiceHotkeys } from './screen/useChoiceHotkeys.js';
 import { GameHeader } from './screen/GameHeader.js';
 import { CardArea } from './screen/CardArea.js';
-import { ActiveShocks, EasterEggOverlays, MilestoneToast } from './screen/GameOverlays.js';
+import { ActiveShocks, LawConfetti, MilestoneToast } from './screen/GameOverlays.js';
 import { PressPanel } from './press/PressPanel.js';
 import { IndicatorsSummaryBar } from './variables/IndicatorsSummaryBar.js';
 import { usePersistentToggle } from '../../hooks/usePersistentToggle.js';
@@ -48,12 +48,6 @@ function isAnyVariableBelowTen(gameState: GameState): boolean {
     gameState.economic.currencyStrength,
     gameState.economic.foreignReserves,
   ].some((v) => v < 10);
-}
-
-function getMoodBackground(gameState: GameState): string {
-  if (gameState.activeCrises.length > 0) return '#7A2A20';
-  if (isAnyVariableBelowTen(gameState) || gameState.political.popularity < 35) return '#34507A';
-  return 'var(--celeste-dark)';
 }
 
 function getPresidentMood(gameState: GameState): PortraitMood {
@@ -118,7 +112,7 @@ function PresidentialGameScreen() {
   const cardShaking = useCardShake(currentCard);
   useSoundCue('playCardFlip', currentCard);
   const idlePresidentMood = useIdlePresidentMood();
-  const { showDolarFloat, showCrowd, showConfetti, milestone } = useEasterEggs(gameState);
+  const { showConfetti, milestone } = useEasterEggs(gameState);
   useChoiceHotkeys({
     card: currentCard,
     enabled: !controlsPaused,
@@ -136,11 +130,8 @@ function PresidentialGameScreen() {
   const hasCrisis = gameState.activeCrises.length > 0;
 
   return (
-    <div
-      className="game-screen relative min-h-screen transition-colors duration-700"
-      style={{ background: getMoodBackground(gameState) }}
-    >
-      <BuenosAiresBackground />
+    <div className="game-screen relative isolate min-h-screen">
+      <PlazaBackdrop state={gameState} />
       <OfflineBanner />
       {gameState.career && <CareerJourney career={gameState.career} />}
       <MilestoneToast milestone={milestone} />
@@ -217,7 +208,7 @@ function PresidentialGameScreen() {
       </div>
 
       <AnibalTicker isCrisis={hasCrisis} />
-      <EasterEggOverlays showDolarFloat={showDolarFloat} showCrowd={showCrowd} showConfetti={showConfetti} />
+      {showConfetti && <LawConfetti />}
       {showMidGamePaywall && (
         <PaywallModal
           entitlement="full_access"

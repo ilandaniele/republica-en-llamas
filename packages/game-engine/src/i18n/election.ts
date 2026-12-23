@@ -1,5 +1,5 @@
 export const ELECTION_ES: Record<string, string> = {
-  'count.live': 'ESCRUTINIO EN VIVO',
+  'count.live': 'Escrutinio en vivo',
   'count.intro':
     'Llegan las cargas de los distritos. Los colores muestran qué fuerza va primera y pueden cambiar mientras avanza el recuento.',
   'count.counted': 'de votos contados',
@@ -39,7 +39,7 @@ export const ELECTION_ES: Record<string, string> = {
 };
 
 export const ELECTION_EN: Record<string, string> = {
-  'count.live': 'LIVE ELECTION COUNT',
+  'count.live': 'Live election count',
   'count.intro':
     'District returns are arriving. Colors show the leading party and may change as the count progresses.',
   'count.counted': 'of votes counted',

@@ -25,7 +25,7 @@ export function LanguageSelector() {
 
   return (
     <div>
-      <div role="group" aria-label={t('language.label')} className="flex">
+      <div role="group" aria-label={t('language.label')} className="language-switch">
         {LANGUAGES.map(({ id, name }) => (
           <button
             key={id}
@@ -34,18 +34,13 @@ export function LanguageSelector() {
             aria-label={name}
             aria-pressed={i18n.language === id}
             onClick={() => void choose(id)}
-            className={`min-h-[44px] min-w-[44px] border-b-4 px-3 font-mono text-sm uppercase transition-transform duration-150 ease-out active:scale-[0.97] ${
-              i18n.language === id
-                ? 'border-gold-400 bg-navy-700 font-bold text-gold-400'
-                : 'border-navy-600 bg-navy-800 text-smoke-300 hover:bg-navy-700'
-            }`}
           >
             {id}
           </button>
         ))}
       </div>
       {failed && (
-        <p role="alert" className="mt-1 font-mono text-xs text-crimson-300">
+        <p role="alert" className="mt-1 text-sm text-crimson-300">
           {t('language.failed')}
         </p>
       )}

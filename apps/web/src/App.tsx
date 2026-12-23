@@ -6,7 +6,6 @@ import { SoundProvider } from './components/SoundManager.js';
 import { initAnalytics } from './lib/analytics.js';
 import { useEntitlements } from './hooks/useEntitlements.js';
 import { useTransientValue } from './hooks/useTransientValue.js';
-import { PixelMate } from './components/illustrations/PixelMate.js';
 import { RouteFocus } from './components/RouteFocus.js';
 import { ClassicCloudSave } from './components/classic-cloud/ClassicCloudSave.js';
 import { prefetchRoutesWhenIdle, screens } from './app/routes.js';
@@ -33,22 +32,9 @@ const {
 function LoadingSpinner() {
   const { t } = useTranslation();
   return (
-    <div
-      role="status"
-      className="flex min-h-screen flex-col items-center justify-center gap-6"
-      style={{ background: 'var(--night-blue)' }}
-    >
-      <PixelMate steaming width={80} height={100} />
-      <div
-        style={{
-          fontFamily: 'var(--font-readable)',
-          fontSize: '16px',
-          color: 'var(--gold)',
-          lineHeight: 2,
-        }}
-      >
-        {t('common.loading')}
-      </div>
+    <div role="status" className="loading-screen">
+      <span aria-hidden="true" />
+      {t('common.loading')}
     </div>
   );
 }
@@ -83,7 +69,7 @@ export function PurchaseSuccessToast() {
   return (
     <div
       role="status"
-      className="fixed left-1/2 top-4 z-50 -translate-x-1/2 rounded-xl border border-emerald-500 bg-emerald-800 px-6 py-3 font-mono text-sm text-emerald-100 shadow-xl"
+      className="fixed left-1/2 top-4 z-50 -translate-x-1/2 rounded-xl border border-emerald-500 bg-emerald-800 px-6 py-3 text-sm text-emerald-100 shadow-xl"
     >
       {message}
     </div>
@@ -99,7 +85,7 @@ export default function App() {
     <SoundProvider>
       <BrowserRouter>
         <RouteFocus />
-        <main>
+        <main className="relative isolate">
           <Suspense fallback={<LoadingSpinner />}>
             <PurchaseSuccessToast />
             <ClassicCloudSave />

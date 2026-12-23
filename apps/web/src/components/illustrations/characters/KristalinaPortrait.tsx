@@ -56,14 +56,7 @@ export function KristalinaPortrait({ size = 80 }: Props) {
       {pxKr(12, 8, 2, 2, '#4a2c0a')}
       {pxKr(9, 10, 2, 2, '#cca882')}
       {pxKr(7, 12, 6, 1, '#a08060')}
-      <text
-        x="40"
-        y="76"
-        textAnchor="middle"
-        fontSize="6"
-        fill="#ffe082"
-        fontFamily="'Press Start 2P', monospace"
-      >
+      <text x="40" y="76" textAnchor="middle" fontSize="6" fill="#ffe082" fontFamily="Archivo, sans-serif">
         KRISTALINA
       </text>
     </svg>

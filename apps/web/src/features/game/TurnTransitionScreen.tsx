@@ -1,48 +1,34 @@
 import React, { useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { m } from 'framer-motion';
 import type { GameState } from '@republica/game-engine';
 import type { TransitionData } from '../../stores/gameStore.js';
 import { InflationBreakdownPanel } from './InflationBreakdownPanel.js';
 import { useGameStore } from '../../stores/gameStore.js';
-import { CasaRosadaScene } from '../../components/casa-rosada/CasaRosadaScene.js';
+import { PlazaView } from '../../components/casa-rosada/PlazaView.js';
 import { DebateSummary } from './debate/DebateSummary.js';
 import { Modal } from '../../components/Modal.js';
 import { shockLabel } from '../../lib/shockLabel.js';
-
-function CasaRosadaBanner({ gameState }: { gameState: GameState }) {
-  return (
-    <m.div
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      transition={{ delay: 0.1 }}
-      className="pixel-border mb-4 w-full overflow-hidden rounded"
-    >
-      <CasaRosadaScene state={gameState} />
-    </m.div>
-  );
-}
+import { Icon } from '../../components/Icon.js';
+import './turnRecap.css';
 
 function StatDeltas({ deltas }: { deltas: TransitionData['statDeltas'] }) {
   const { t } = useTranslation();
   return (
-    <div className="pixel-border mb-4 grid grid-cols-2 gap-2 bg-navy-800 p-4">
+    <ul className="turn-recap-deltas">
       {deltas.map((d) => {
         const isGood = d.inverse ? d.delta < 0 : d.delta > 0;
-        const wentUp = d.delta > 0;
         const amount = Math.round(Math.abs(d.delta));
         return (
-          <div key={d.labelKey} className="flex items-center justify-between bg-navy-900/60 px-3 py-2">
-            <span className="text-base text-smoke-300">
-              {d.emoji} {t(d.labelKey)}
-            </span>
-            <span className={`text-lg font-bold ${isGood ? 'text-green-400' : 'text-crimson-400'}`}>
-              {wentUp ? `▲ +${amount}` : `▼ -${amount}`}
-            </span>
-          </div>
+          <li key={d.labelKey}>
+            <Icon name={d.icon} />
+            <span>{t(d.labelKey)}</span>
+            <strong className={isGood ? 'text-green-400' : 'text-crimson-400'}>
+              {d.delta > 0 ? `+${amount}` : `-${amount}`}
+            </strong>
+          </li>
         );
       })}
-    </div>
+    </ul>
   );
 }
 
@@ -76,88 +62,35 @@ export function TurnTransitionScreen({ data, onDismiss }: Props) {
     <Modal
       aria-labelledby={titleId}
       initialFocusRef={continueRef}
-      initial={{ y: '-100%', opacity: 0 }}
-      animate={{ y: 0, opacity: 1 }}
-      exit={{ y: '-100%', opacity: 0 }}
-      transition={{ type: 'spring', stiffness: 300, damping: 30 }}
-      className="fixed inset-0 z-50 overflow-y-auto bg-navy-900/95"
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      transition={{ duration: 0.2 }}
+      className="turn-recap"
     >
-      <div className="mx-auto w-full max-w-xl px-4 py-4">
-        {gameState && <CasaRosadaBanner gameState={gameState} />}
+      {gameState && <PlazaView state={gameState} />}
+      <div className="turn-recap-body">
+        <h2 id={titleId}>
+          {startsPresidency ? t('career.presidentStart') : t('transition.turn', { turn: data.toTurn })}
+        </h2>
+        {startsPresidency && <p className="turn-recap-hook">{t('career.presidentIntro')}</p>}
+
         {gameState?.debate?.rounds.at(-1) && gameState.history.at(-1)?.cardId.startsWith('pol_debate_') && (
           <DebateSummary debate={gameState.debate} />
         )}
 
-        {/* Turn counter */}
-        <div className="mb-4 text-center">
-          <h2 id={titleId} className="text-2xl font-bold text-smoke-100">
-            {startsPresidency
-              ? t('career.presidentStart')
-              : t('transition.turn', { from: data.fromTurn, to: data.toTurn })}
-          </h2>
+        <div className="turn-recap-paper">
+          <p>{t('gazette.name')}</p>
+          <h3>{t(data.headlineKey, { shock: data.shockName && shockLabel(data.shockName) })}</h3>
         </div>
 
-        {startsPresidency && <p className="mb-4 text-lg text-celeste-light">{t('career.presidentIntro')}</p>}
-
-        {/* Stat deltas */}
         {data.statDeltas.length > 0 && <StatDeltas deltas={data.statDeltas} />}
+        {breakdown && Math.abs(breakdown.delta) > 0.5 && <InflationBreakdownPanel breakdown={breakdown} />}
 
-        {/* Newspaper headline */}
-        <m.div
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.8 }}
-          className="pixel-border mb-4 bg-[#f4f4f0] p-4 text-smoke-900"
-          style={{ borderColor: '#888' }}
-        >
-          <div className="mb-2 text-base text-smoke-800">{t('gazette.name')}</div>
-          <div
-            style={{ fontFamily: 'var(--font-readable)', fontSize: '22px', lineHeight: '1.35' }}
-            className="font-black leading-tight text-smoke-900"
-          >
-            {t(data.headlineKey, { shock: data.shockName && shockLabel(data.shockName) })}
-          </div>
-        </m.div>
-
-        {/* Inflation breakdown (shown when delta > 0.5) */}
-        {breakdown && Math.abs(breakdown.delta) > 0.5 && (
-          <m.div
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 1.0 }}
-            className="mb-4"
-          >
-            <InflationBreakdownPanel breakdown={breakdown} />
-          </m.div>
-        )}
-
-        {/* Hook text */}
-        <m.p
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 1.2 }}
-          className="mb-6 text-center leading-relaxed text-smoke-200"
-          style={{ fontFamily: 'var(--font-readable)', fontSize: '16px' }}
-        >
-          {t(data.hookKey)}
-        </m.p>
-
-        {/* Continue button */}
-        <m.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 1.5 }}
-          className="w-full"
-        >
-          <button ref={continueRef} onClick={handleContinue} className="play-button w-full">
-            {t('transition.continue')}
-          </button>
-          {!clicked && (
-            <p className="mt-2 animate-pulse text-center font-mono text-xs text-smoke-300" aria-hidden="true">
-              {t('transition.continueHint')}
-            </p>
-          )}
-        </m.div>
+        <p className="turn-recap-hook">{t(data.hookKey)}</p>
+        <button ref={continueRef} onClick={handleContinue} className="play-button turn-recap-continue">
+          {t('transition.continue')}
+        </button>
       </div>
     </Modal>
   );

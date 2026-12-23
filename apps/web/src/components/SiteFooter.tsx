@@ -10,7 +10,7 @@ export function SiteFooter() {
   const { t, i18n } = useTranslation();
   const language = i18n.language === 'en' ? 'en' : 'es';
   return (
-    <footer className="site-footer mt-8 text-center font-mono text-xs">
+    <footer className="site-footer mt-8 text-center text-sm">
       <nav aria-label={t('legal.links')} className="flex flex-wrap justify-center gap-x-6">
         <Link to="/terminos" {...prefetchOnIntent('terms')} className={LINK}>
           {t('legal.terms')}

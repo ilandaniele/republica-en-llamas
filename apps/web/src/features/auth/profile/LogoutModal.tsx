@@ -42,7 +42,7 @@ export function LogoutModal({ open, onConfirm, onCancel }: LogoutModalProps) {
             >
               {t('profile.logoutConfirm')}
             </h3>
-            <p className="mb-6 font-mono text-xs text-smoke-400">{t('profile.logoutBody')}</p>
+            <p className="mb-6 text-base text-smoke-300">{t('profile.logoutBody')}</p>
             <div className="flex gap-3">
               <button
                 onClick={onConfirm}

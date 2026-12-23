@@ -56,7 +56,7 @@ export function PixelColectivo({ width = 160, height = 80, moving = false }: Pro
       <rect x="116" y="36" width="10" height="28" fill="#AA0D00" />
       <rect x="118" y="36" width="1" height="28" fill="rgba(0,0,0,0.3)" />
       {/* Route number */}
-      <text x="10" y="50" fontFamily="'Press Start 2P', monospace" fontSize="8" fill="#FFD600">
+      <text x="10" y="50" fontFamily="Archivo, monospace" fontSize="8" fill="#FFD600">
         60
       </text>
       {/* Bumper */}

@@ -21,7 +21,7 @@ export default function SceneArgCorralito() {
         y={5 * P + 4}
         fill={P_GD}
         fontSize={6}
-        fontFamily="'Press Start 2P'"
+        fontFamily="Archivo"
         style={{ imageRendering: 'pixelated' as const }}
       >
         BANCO □
@@ -46,7 +46,7 @@ export default function SceneArgCorralito() {
         y={14 * P}
         fill={P_WH}
         fontSize={6}
-        fontFamily="'Press Start 2P'"
+        fontFamily="Archivo"
         style={{ imageRendering: 'pixelated' as const }}
       >
         CERRADO

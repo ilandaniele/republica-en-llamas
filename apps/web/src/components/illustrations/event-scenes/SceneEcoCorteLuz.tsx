@@ -32,7 +32,7 @@ export default function SceneEcoCorteLuz() {
         y={174}
         fill={P_YL}
         fontSize={8}
-        fontFamily="'Press Start 2P'"
+        fontFamily="Archivo"
         style={{ imageRendering: 'pixelated' as const }}
       >
         CORTE DE LUZ

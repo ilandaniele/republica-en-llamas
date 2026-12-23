@@ -5,6 +5,7 @@ import {
   type GameState,
   type CareerState,
 } from '@republica/game-engine';
+import { Icon } from '../Icon.js';
 
 export function CareerJourney({ career }: { career: CareerState }) {
   const { t } = useTranslation();
@@ -21,9 +22,12 @@ export function CareerJourney({ career }: { career: CareerState }) {
             aria-current={office === career.office ? 'step' : undefined}
             className={office === career.office ? 'text-gold-400' : 'text-celeste-light'}
           >
-            {index + start < current ? '✓ ' : ''}
+            {index + start < current && (
+              <>
+                <Icon name="check" /> <span className="sr-only">{t('icon.done')} </span>
+              </>
+            )}
             {t(`career.office.${office}`)}
-            {office !== 'president' ? ' →' : ''}
           </li>
         ))}
       </ol>
@@ -44,7 +48,7 @@ export function CareerMetrics({ state }: { state: GameState }) {
   return (
     <div className="mb-4 grid grid-cols-2 gap-3 sm:grid-cols-5">
       {Object.entries(values).map(([key, value]) => (
-        <div key={key} className="border-2 border-celeste-dark bg-navy-800 p-3">
+        <div key={key} className="rounded-lg border border-celeste-dark bg-navy-800 p-3">
           <p className="text-base text-celeste-light">{t(`career.stat.${key}`)}</p>
           <p className="text-2xl text-gold-400">{value.toFixed(1)}</p>
           <div
@@ -71,8 +75,8 @@ export function CareerRequirements({ state }: { state: GameState }) {
       <ul className="flex flex-wrap gap-4 text-lg">
         {getCareerRequirements(state).map((item) => (
           <li key={item.key} className={item.value >= item.required ? 'text-green-300' : 'text-smoke-200'}>
-            {item.value >= item.required ? '✓' : '○'} {t(`career.stat.${item.key}`)}: {item.value.toFixed(1)}/
-            {item.required}
+            <Icon name={item.value >= item.required ? 'check' : 'circle'} /> {t(`career.stat.${item.key}`)}:{' '}
+            {item.value.toFixed(1)}/{item.required}
           </li>
         ))}
       </ul>

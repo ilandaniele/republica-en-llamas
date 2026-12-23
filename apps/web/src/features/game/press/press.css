@@ -23,9 +23,10 @@
   width: 100%;
   min-height: 44px;
   padding: 10px 12px;
-  border: 2px solid var(--celeste-dark);
+  border: 1px solid var(--line);
   background: var(--night-blue);
   text-align: left;
+  border-radius: var(--radius);
 }
 
 .press-option[aria-pressed='true'] {
@@ -44,6 +45,7 @@
   background: var(--gold);
   color: var(--night-blue);
   font-weight: 700;
+  border-radius: var(--radius);
 }
 
 .press-confirm:disabled {

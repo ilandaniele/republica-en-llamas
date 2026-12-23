@@ -52,7 +52,7 @@ describe('tutorial', () => {
     const text = readStep(4);
     expect(text).toMatch(/juicio político: si no lo frenás a tiempo, perdés el cargo/);
     expect(text).toMatch(/Las demás no terminan la partida solas/);
-    fireEvent.click(screen.getByRole('button', { name: 'COMENZAR' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Comenzar' }));
     expect(useGameStore.getState().tutorialComplete).toBe(true);
   });
 });

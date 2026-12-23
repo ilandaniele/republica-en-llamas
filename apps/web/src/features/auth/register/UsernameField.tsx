@@ -2,6 +2,7 @@ import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
 import { MIN_USERNAME_LENGTH } from '../useUsernameAvailability.js';
 import { usernameFormatError } from './validateRegistration.js';
+import { Icon } from '../../../components/Icon.js';
 
 interface UsernameFieldProps {
   value: string;
@@ -12,8 +13,13 @@ interface UsernameFieldProps {
 
 function availabilityIndicator(checking: boolean, available: boolean | null) {
   if (checking) return { className: 'text-smoke-500', symbol: '...', textKey: 'auth.username.checking' };
-  if (available) return { className: 'text-emerald-400', symbol: '✓', textKey: 'auth.username.available' };
-  return { className: 'text-crimson-400', symbol: '✗', textKey: 'auth.username.unavailable' };
+  if (available)
+    return {
+      className: 'text-emerald-400',
+      symbol: <Icon name="check" />,
+      textKey: 'auth.username.available',
+    };
+  return { className: 'text-crimson-400', symbol: <Icon name="x" />, textKey: 'auth.username.unavailable' };
 }
 
 export function UsernameField({ value, onChange, available, checking }: UsernameFieldProps) {

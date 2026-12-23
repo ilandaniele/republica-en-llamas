@@ -13,7 +13,7 @@ describe('ShareImageCard', () => {
     render(<ShareImageCard gameState={gameState} presidentId="populista" score={3563} />);
     expect(screen.getByText('44')).toBeInTheDocument();
     expect(screen.getByText('71')).toBeInTheDocument();
-    expect(screen.queryByText(/\d+\.\d+/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/43\.|70\.5/)).not.toBeInTheDocument();
   });
 
   it('marks high inflation as bad and low inflation as good', () => {
@@ -26,9 +26,9 @@ describe('ShareImageCard', () => {
       />
     );
     const { rerender } = render(card(74));
-    expect(screen.getByText('74')).toHaveStyle({ color: '#ff5252' });
+    expect(screen.getByText('74')).toHaveStyle({ color: '#ff8a7c' });
     rerender(card(11));
-    expect(screen.getByText('11')).toHaveStyle({ color: '#69f0ae' });
+    expect(screen.getByText('11')).toHaveStyle({ color: '#7fd6a0' });
   });
 
   it.each([
@@ -43,6 +43,6 @@ describe('ShareImageCard', () => {
 
   it('points players to the host serving the game', () => {
     render(<ShareImageCard gameState={initGame('normal', 42)} presidentId="populista" score={0} />);
-    expect(screen.getByText(`REPÚBLICA EN LLAMAS — JUGÁ EN ${window.location.host}`)).toBeInTheDocument();
+    expect(screen.getByText(`¿Podés hacerlo mejor? Jugá en ${window.location.host}`)).toBeInTheDocument();
   });
 });

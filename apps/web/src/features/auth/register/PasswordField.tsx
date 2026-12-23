@@ -24,10 +24,6 @@ export function PasswordField({ value, onChange }: { value: string; onChange: (v
       />
       {isTooShort && (
         <p id={hintId} className="text-base text-crimson-300">
-          <span aria-hidden="true">
-            {'▓'.repeat(value.length)}
-            {'░'.repeat(MIN_PASSWORD_LENGTH - value.length)}{' '}
-          </span>
           {value.length}/{MIN_PASSWORD_LENGTH}
           <span className="sr-only"> {t('auth.characters')}</span>
         </p>

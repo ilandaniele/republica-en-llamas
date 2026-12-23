@@ -44,7 +44,7 @@ export default function SceneEcoReserves() {
         y={5 * P}
         fill={P_GD}
         fontSize={7}
-        fontFamily="'Press Start 2P'"
+        fontFamily="Archivo"
         style={{ imageRendering: 'pixelated' as const }}
       >
         BCRA

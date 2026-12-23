@@ -38,6 +38,17 @@ function tone(ctx: AudioContext, type: OscillatorType, freq: number, dur: number
   };
 }
 
+function SpeakerIcon({ on }: { on: boolean }) {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M4 9.5v5h3.5L12 18.5v-13L7.500 9.5z" fill="currentColor" stroke="none" />
+      <path
+        d={on ? 'M15.5 9a4.200 4.200 0 0 1 0 6M18 6.500a7.800 7.800 0 0 1 0 11' : 'm15.500 9.500 5 5m0-5-5 5'}
+      />
+    </svg>
+  );
+}
+
 export function SoundProvider({ children }: { children: React.ReactNode }) {
   const { t } = useTranslation();
   const [soundEnabled, setSoundEnabled] = useState(() => browserStorage.getItem('soundEnabled') !== 'false');
@@ -133,10 +144,10 @@ export function SoundProvider({ children }: { children: React.ReactNode }) {
         onClick={toggleSound}
         aria-label={t('sound.label')}
         aria-pressed={soundEnabled}
-        className="absolute right-2 top-2 z-50 flex h-11 w-11 items-center justify-center border border-navy-600 bg-navy-800 text-sm"
+        className="sound-toggle"
         title={t(soundEnabled ? 'sound.mute' : 'sound.unmute')}
       >
-        <span aria-hidden="true">{soundEnabled ? '🔊' : '🔇'}</span>
+        <SpeakerIcon on={soundEnabled} />
       </button>
     </SoundContext.Provider>
   );

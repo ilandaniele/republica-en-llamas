@@ -634,7 +634,7 @@ describe('online scenarios and presidency', () => {
       });
     } else {
       fireEvent.click(within(dialog).getAllByRole('button')[0]!);
-      fireEvent.click(within(dialog).getByRole('button', { name: /CONFIRMAR TURNO/ }));
+      fireEvent.click(within(dialog).getByRole('button', { name: /Confirmar turno/ }));
       expect(JSON.parse(socket.sent.at(-1)!)).toMatchObject({ type: 'presidential' });
     }
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();

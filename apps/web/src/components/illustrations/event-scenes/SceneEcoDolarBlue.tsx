@@ -16,7 +16,7 @@ export default function SceneEcoDolarBlue() {
         y={50}
         fill={P_WH}
         fontSize={5}
-        fontFamily="'Press Start 2P'"
+        fontFamily="Archivo"
         style={{ imageRendering: 'pixelated' as const }}
       >
         OFICIAL
@@ -26,7 +26,7 @@ export default function SceneEcoDolarBlue() {
         y={62}
         fill={P_GD}
         fontSize={6}
-        fontFamily="'Press Start 2P'"
+        fontFamily="Archivo"
         style={{ imageRendering: 'pixelated' as const }}
       >
         $1100
@@ -39,7 +39,7 @@ export default function SceneEcoDolarBlue() {
         y={42}
         fill={P_RD}
         fontSize={4}
-        fontFamily="'Press Start 2P'"
+        fontFamily="Archivo"
         style={{ imageRendering: 'pixelated' as const }}
       >
         BLUE
@@ -49,7 +49,7 @@ export default function SceneEcoDolarBlue() {
         y={62}
         fill={P_OR}
         fontSize={6}
-        fontFamily="'Press Start 2P'"
+        fontFamily="Archivo"
         style={{ imageRendering: 'pixelated' as const }}
       >
         $2900
@@ -72,7 +72,7 @@ export default function SceneEcoDolarBlue() {
         y={174}
         fill={P_GD}
         fontSize={8}
-        fontFamily="'Press Start 2P'"
+        fontFamily="Archivo"
         style={{ imageRendering: 'pixelated' as const }}
       >
         DOLAR BLUE

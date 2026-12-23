@@ -48,12 +48,12 @@ describe('animated Argentine election map', () => {
     expect(container.querySelector('[data-choices-disabled="true"]')).not.toBeNull();
     expect(container.querySelectorAll('[data-district]')).toHaveLength(24);
     expect(container.querySelectorAll('[data-party="pending"]')).toHaveLength(24);
-    expect(screen.queryByText('EL ELECTORADO RENUEVA TU MANDATO')).toBeNull();
+    expect(screen.queryByText('El electorado renueva tu mandato')).toBeNull();
     expect(vi.getTimerCount()).toBe(1);
     act(() => vi.advanceTimersByTime(COUNT_INTERVAL_MS * ELECTION_COUNT_STEPS));
     expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '100');
     expect(container.querySelector('[data-choices-disabled="true"]')).toBeNull();
-    expect(screen.getByText('EL ELECTORADO RENUEVA TU MANDATO')).toBeTruthy();
+    expect(screen.getByText('El electorado renueva tu mandato')).toBeTruthy();
     expect(vi.getTimerCount()).toBe(0);
     expect(onSelect).not.toHaveBeenCalled();
     expect(onConfirm).not.toHaveBeenCalled();

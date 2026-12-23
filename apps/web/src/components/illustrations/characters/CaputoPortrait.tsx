@@ -46,14 +46,7 @@ export function CaputoPortrait({ size = 80 }: Props) {
       {px(7, 12, 1, 1, '#a0522d')}
       {px(8, 11, 4, 1, '#a0522d')}
       {px(12, 12, 1, 1, '#a0522d')}
-      <text
-        x="40"
-        y="76"
-        textAnchor="middle"
-        fontSize="6"
-        fill="#ffe082"
-        fontFamily="'Press Start 2P', monospace"
-      >
+      <text x="40" y="76" textAnchor="middle" fontSize="6" fill="#ffe082" fontFamily="Archivo, sans-serif">
         CAPUTO
       </text>
     </svg>

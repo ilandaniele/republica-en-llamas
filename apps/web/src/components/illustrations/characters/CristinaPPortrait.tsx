@@ -50,14 +50,7 @@ export function CristinaPPortrait({ size = 80 }: Props) {
       {pxCP(12, 12, 1, 1, '#c62828')}
       {pxCP(15, 9, 3, 3, '#666')}
       {pxCP(16, 12, 1, 4, '#888')}
-      <text
-        x="40"
-        y="76"
-        textAnchor="middle"
-        fontSize="6"
-        fill="#ffe082"
-        fontFamily="'Press Start 2P', monospace"
-      >
+      <text x="40" y="76" textAnchor="middle" fontSize="6" fill="#ffe082" fontFamily="Archivo, sans-serif">
         C. PEREZ
       </text>
     </svg>

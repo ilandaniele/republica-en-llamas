@@ -47,7 +47,7 @@ function RunOption({ title, save, savedAt, onChoose }: RunOptionProps) {
       type="button"
       disabled={!state}
       onClick={onChoose}
-      className="flex min-h-[56px] w-full flex-col gap-1 border-2 border-celeste-dark bg-navy-900 px-4 py-3 text-left transition-[transform,border-color] duration-150 ease-out hover:border-gold-400 active:scale-[0.97] disabled:border-navy-500 motion-reduce:transform-none"
+      className="flex min-h-[56px] w-full flex-col gap-1 rounded-lg border border-celeste-dark bg-navy-900 px-4 py-3 text-left transition-[transform,border-color] duration-150 ease-out hover:border-gold-400 active:scale-[0.97] disabled:border-navy-500 motion-reduce:transform-none"
     >
       <strong className="text-lg leading-snug text-smoke-100">{title}</strong>
       <span className="text-base tabular-nums leading-snug text-celeste-light">{summary}</span>
@@ -89,7 +89,7 @@ export function RunConflictDialog({ mode, conflict: { local, cloud } }: RunConfl
         initial={{ scale: 0.97, y: 8 }}
         animate={{ scale: 1, y: 0 }}
         transition={{ duration: 0.2, ease: [0.23, 1, 0.32, 1] }}
-        className="max-h-full w-full max-w-lg space-y-4 overflow-y-auto overscroll-contain border-2 border-gold-600 bg-navy-800 p-5 shadow-2xl"
+        className="max-h-full w-full max-w-lg space-y-4 overflow-y-auto overscroll-contain rounded-lg border border-gold-600 bg-navy-800 p-5 shadow-2xl"
       >
         <h2
           id={titleId}

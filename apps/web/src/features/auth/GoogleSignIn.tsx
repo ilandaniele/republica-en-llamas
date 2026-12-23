@@ -24,7 +24,7 @@ export function GoogleSignIn({ dividerLabel, className = '' }: GoogleSignInProps
       </button>
       <div className="flex items-center gap-3">
         <div className="h-px flex-1 bg-navy-600" />
-        <span className="font-mono text-xs text-smoke-400">{dividerLabel}</span>
+        <span className="text-xs text-smoke-400">{dividerLabel}</span>
         <div className="h-px flex-1 bg-navy-600" />
       </div>
     </div>

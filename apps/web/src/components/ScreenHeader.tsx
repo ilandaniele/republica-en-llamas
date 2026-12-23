@@ -1,5 +1,6 @@
 import { useNavigate } from 'react-router';
 import { useTranslation } from 'react-i18next';
+import { Icon } from './Icon.js';
 
 interface ScreenHeaderProps {
   title: string;
@@ -13,7 +14,7 @@ export function ScreenHeader({ title, subtitle }: ScreenHeaderProps) {
   return (
     <header className="screen-header">
       <button className="quiet-button" onClick={() => navigate('/')}>
-        ← {t('common.back')}
+        <Icon name="chevronLeft" /> {t('common.back')}
       </button>
       <h1>{title}</h1>
       {subtitle && <p>{subtitle}</p>}

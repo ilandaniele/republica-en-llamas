@@ -3,8 +3,9 @@
   max-width: var(--cq-width);
   margin: -4px auto 12px;
   padding: 10px 12px;
-  border: 2px solid var(--cq-line);
-  background: rgb(11 22 38 / 0.85);
+  border: 1px solid var(--cq-line);
+  background: rgb(19 27 44 / 0.92);
+  border-radius: var(--radius-panel);
 }
 
 /* Side by side, one line per figure, so the map starts higher up. */
@@ -78,7 +79,7 @@
   display: block;
   margin-top: 2px;
   color: var(--cq-muted);
-  font-size: 0.75rem;
+  font-size: 0.82rem;
   line-height: 1.4;
 }
 
@@ -124,6 +125,7 @@
   margin: 0;
   padding: 10px;
   border: 1px solid #6b3a1a;
+  border-radius: var(--radius);
 }
 
 .conquest-protest legend {

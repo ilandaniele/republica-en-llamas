@@ -3,7 +3,7 @@ import { expect, type Page } from '@playwright/test';
 const PROGRESS_BUTTONS = [
   /^Siguiente/i,
   /^Comenzar/i,
-  /^Continuar ▶/i,
+  /^Continuar/i,
   /^Confirmar turno/i,
   /^Afrontar la Crisis/i,
   /Llamar a votar/i,

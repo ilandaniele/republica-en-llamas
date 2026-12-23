@@ -1,0 +1,20 @@
+.crisis-alert {
+  padding: 14px 16px;
+  border-radius: var(--radius-panel);
+  background: #7a1c1a;
+  color: #fff;
+}
+
+.crisis-alert > p {
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.crisis-alert li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 16px;
+  margin-top: 8px;
+  font-size: 16px;
+}

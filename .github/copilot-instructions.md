@@ -27,48 +27,15 @@ const gameState = useGameStore((s) => s.gameState);
 const store = useGameStore();
 ```
 
-## Design System — Pixel Art
+## Design System
 
-This project uses a pixel-art aesthetic.
+Read `DESIGN.md` before changing any screen. It covers colours, type, the Blender scenes, the shared components and the
+rules for phone and desktop. The tokens are in `apps/web/src/styles/theme.css`.
 
-### Fonts
-- Headlines / labels / buttons / narrative: local Pixelify Sans, weights 400–700 (`var(--font-readable)`); use readable sizes, typically 16–22px.
-- Logo: local Press Start 2P. Avoid tiny text and synthetic italics for Spanish accents.
-- Legacy Playfair Display: `font-classic`
-- Legacy JetBrains Mono: `font-code`
-
-### Colors (Tailwind tokens)
-| Token | Hex | Use |
-|---|---|---|
-| `nightBlue` / `var(--night-blue)` | `#0D1B2A` | Page backgrounds — BA de noche |
-| `celeste` / `var(--celeste)` | `#74ACDF` | Argentine identity, government seats |
-| `gold-400` / `var(--gold)` | `#F6B40E` | Scores, achievements — Sol de Mayo |
-| `crimson-*` | `#CC2200` | **Crisis only — never decorative** |
-| `smoke-*` | — | Text on dark backgrounds |
-| `navy-*` | — | Card/panel backgrounds |
-
-**Color discipline rules:**
-- Maximum 5–6 base colors + luminosity variants — never add new base colors
-- `crimson`/`var(--crisis-red)` is reserved **only** for crisis states
-- Celeste = identity/government; Gold = achievement/success
-- Always pair color with shape or icon for accessibility (never color alone)
-
-### CSS Classes
-Apply these instead of inline styles:
-- `.pixel-border` — 2px solid celeste-dark, no border-radius
-- `.pixel-border-gold` — 2px solid gold
-- `.pixel-border-crisis` — 2px solid crisis-red, crimson background tint
-- `.pixel-bar-container` / `.pixel-bar-fill` — segmented stat bars; add `.bar-critical`, `.bar-warning`, or `.bar-good`
-- `.pixel-choice-card` — event choice option; add `.selected` when chosen
-- `.ticker-container` / `.ticker-text` — bottom news ticker
-- `.glow-celeste` — box-shadow glow in celeste
-
-### Global Rules
-- `border-radius: 0 !important` is applied globally in `theme.css`, so `rounded-*` classes have no effect — don't add them
-- **`image-rendering: pixelated`** is applied globally; don't override it
-
-### Animations (Tailwind `animate-*` utilities)
-`ticker-scroll`, `pixel-float`, `pixel-rise`, `pixel-confetti`, `blink-star`, `pixel-fire`, `crisis-ticker-flash`, `crowd-enter`, `colectivo-move`, `idle-look`, `dolar-float-up`
+- Page backgrounds: `var(--night)`; panels: `var(--panel)`; main action and scores: `var(--gold)`.
+- `crimson` / `var(--crisis-red)` is reserved for crisis states, never decoration.
+- Main action: `.play-button`. Icons: `<Icon name="…" />`, never emoji.
+- `.pixel-*` class names are historical: they now draw the rounded panels and bars of the current design.
 
 ## Illustrations / SVG Components
 

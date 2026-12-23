@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 import type { PressAftermath, PressChange, PressStat } from '@republica/game-engine';
 import { formatNumber } from '../../../lib/locale.js';
 import { pressStatKey } from './pressStatKey.js';
+import { Icon } from '../../../components/Icon.js';
 
 const formatDelta = (delta: number) =>
   formatNumber(delta, { maximumFractionDigits: 1, signDisplay: 'exceptZero' });
@@ -9,8 +10,7 @@ const formatDelta = (delta: number) =>
 function PressEffect({ delta, isGood, text }: { delta: number; isGood: boolean; text: string }) {
   return (
     <span className={`tabular-nums ${isGood ? 'text-green-400' : 'text-crimson-300'}`}>
-      <span aria-hidden="true">{delta > 0 ? '▲' : '▼'} </span>
-      {text}
+      <Icon name={delta > 0 ? 'caretUp' : 'caretDown'} /> {text}
     </span>
   );
 }

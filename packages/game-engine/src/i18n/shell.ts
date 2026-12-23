@@ -81,7 +81,7 @@ export const SHELL_ES: Record<string, string> = {
   'store.fullAccess': 'Acceso Total',
   'store.price': 'US$ {{price}}',
   'store.get': 'Conseguir Acceso Total — {{price}}',
-  'store.keepGoverning': 'SEGUIR GOBERNANDO — {{price}}',
+  'store.keepGoverning': 'Seguir gobernando — {{price}}',
   'store.howItWorks':
     'Pagás en la tienda, en tu moneda, y recibís un código de un solo uso. Lo canjeás en tu perfil: necesitás una cuenta.',
   'store.redeemInProfile': 'Ya tengo un código',
@@ -122,6 +122,14 @@ export const SHELL_ES: Record<string, string> = {
   'legal.links': 'Información legal',
   'legal.terms': 'Términos de uso',
   'legal.privacy': 'Privacidad',
+  'icon.done': 'Completado',
+  'icon.locked': 'Bloqueada',
+  'icon.unlocked': 'Disponible',
+  'icon.won': 'Victoria',
+  'icon.lost': 'Derrota',
+  'icon.up': 'Sube',
+  'icon.down': 'Baja',
+  'icon.steady': 'Sin cambios',
 };
 
 export const SHELL_EN: Record<string, string> = {
@@ -208,7 +216,7 @@ export const SHELL_EN: Record<string, string> = {
   'store.fullAccess': 'Full Access',
   'store.price': 'US$ {{price}}',
   'store.get': 'Get Full Access — {{price}}',
-  'store.keepGoverning': 'KEEP GOVERNING — {{price}}',
+  'store.keepGoverning': 'Keep governing — {{price}}',
   'store.howItWorks':
     'You pay in the store, in your currency, and get a single-use code. Redeem it in your profile: you need an account.',
   'store.redeemInProfile': 'I already have a code',
@@ -248,4 +256,12 @@ export const SHELL_EN: Record<string, string> = {
   'legal.links': 'Legal information',
   'legal.terms': 'Terms of use',
   'legal.privacy': 'Privacy',
+  'icon.done': 'Completed',
+  'icon.locked': 'Locked',
+  'icon.unlocked': 'Unlocked',
+  'icon.won': 'Won',
+  'icon.lost': 'Lost',
+  'icon.up': 'Rising',
+  'icon.down': 'Falling',
+  'icon.steady': 'Unchanged',
 };

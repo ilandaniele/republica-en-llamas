@@ -3,6 +3,7 @@ import type { FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router';
 import { MATCH_TURN_LIMITS } from '@republica/game-engine';
+import { SceneBackdrop } from '../../../components/scene/SceneBackdrop.js';
 import { browserStorage } from '../../../lib/browserStorage.js';
 import { BackLink } from '../BackLink.js';
 import { ROOM_CODE_LENGTH, formatRoomCode, normalizeRoomCode } from './onlineApi.js';
@@ -74,6 +75,7 @@ export function OnlineEntry() {
 
   return (
     <div className="conquest-setup online-entry">
+      <SceneBackdrop scene="mesa" quiet />
       <BackLink />
       <h1 className="conquest-setup-title">{t('conquest.online.title')}</h1>
       <p className="conquest-setup-intro">{t('conquest.online.intro')}</p>

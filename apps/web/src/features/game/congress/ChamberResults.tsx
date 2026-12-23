@@ -8,8 +8,8 @@ export function ChamberResults({ chambers, title }: { chambers: ChamberTally[]; 
   if (chambers.length === 0) return null;
   return (
     <div className="overflow-x-auto rounded-lg border border-navy-600 bg-navy-800 px-3 py-2">
-      {title && <p className="mb-1 font-mono text-xs uppercase tracking-widest text-smoke-500">{title}</p>}
-      <table className="w-full text-center font-mono text-xs text-smoke-300">
+      {title && <p className="mb-1 text-xs text-smoke-500">{title}</p>}
+      <table className="w-full text-center text-xs text-smoke-300">
         <thead>
           <tr className="text-smoke-500">
             <th scope="col" className="py-1 text-left">

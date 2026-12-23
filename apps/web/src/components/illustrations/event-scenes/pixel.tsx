@@ -32,7 +32,7 @@ export function lbl(text: string, col = '#ECE8E0'): React.ReactElement {
         y={174}
         fill={col}
         fontSize={8}
-        fontFamily="'Press Start 2P'"
+        fontFamily="Archivo"
         style={{ imageRendering: 'pixelated' as const }}
       >
         {text}

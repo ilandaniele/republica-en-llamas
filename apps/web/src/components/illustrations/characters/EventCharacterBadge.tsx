@@ -17,10 +17,10 @@ export function EventCharacterBadge({
   if (!characterId || !imageUrl) return null;
   return (
     <div className="pointer-events-none absolute bottom-2 left-2 z-10 flex items-end gap-2">
-      <div className="border-2 border-[#111] bg-[#1a1a2e]">
+      <div className="overflow-hidden rounded-lg bg-navy-900 shadow-lg">
         <CharacterPortrait characterId={characterId} size={64} panic={panic} />
       </div>
-      <span className="border border-[#111] bg-[#1a1a2e] px-2 py-1 font-mono text-xs text-white">
+      <span className="rounded-md bg-navy-900/90 px-3 py-1 text-sm font-semibold text-white">
         {t(`character.${characterId}`)}
       </span>
     </div>

@@ -27,7 +27,7 @@ export default function ScenePolVeto() {
           y={72}
           fill={P_WH}
           fontSize={14}
-          fontFamily="'Press Start 2P'"
+          fontFamily="Archivo"
           fontWeight="bold"
           style={{ imageRendering: 'pixelated' as const }}
         >
@@ -52,7 +52,7 @@ export default function ScenePolVeto() {
         y={174}
         fill={P_CR}
         fontSize={8}
-        fontFamily="'Press Start 2P'"
+        fontFamily="Archivo"
         style={{ imageRendering: 'pixelated' as const }}
       >
         PRESIDENTE VETA

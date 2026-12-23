@@ -1,5 +1,6 @@
 import { CONGRESS_ACTIONS } from '@republica/game-engine';
 import type { BlocId, ChamberId, CongressActionId } from '@republica/game-engine';
+import { type IconName } from '../../../components/Icon.js';
 
 export type Phase = 'negotiation' | 'voting' | 'swing' | 'result';
 export type VoteStatus = 'pending' | 'yes' | 'no' | 'abstain' | 'absent';
@@ -42,12 +43,12 @@ export function seatColor(seat: Seat, vote: VoteStatus): string {
   return VOTE_COLORS[vote] ?? BLOC_COLORS[seat.bloc];
 }
 
-const NEG_ACTION_ICONS: Record<CongressActionId, string> = {
-  radical: '📞',
-  presupuesto: '💰',
-  cadena: '📺',
-  gobernadores: '🤝',
-  decreto: '⚡',
+const NEG_ACTION_ICONS: Record<CongressActionId, IconName> = {
+  radical: 'phone',
+  presupuesto: 'coins',
+  cadena: 'tv',
+  gobernadores: 'handshake',
+  decreto: 'bolt',
 };
 
 const NEG_ACTION_ORDER: CongressActionId[] = ['radical', 'presupuesto', 'cadena', 'gobernadores', 'decreto'];

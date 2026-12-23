@@ -1,8 +1,8 @@
 import React, { useId, useState } from 'react';
 import { useNavigate } from 'react-router';
-import { m } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../hooks/useAuth.js';
+import { AuthLayout } from './AuthLayout.js';
 import { MIN_USERNAME_LENGTH, useUsernameAvailability } from './useUsernameAvailability.js';
 import { isOfflineMode } from '../../lib/api.js';
 import { translateAuthError } from '../../lib/auth.js';
@@ -14,6 +14,7 @@ import { SiteFooter } from '../../components/SiteFooter.js';
 import { UsernameField } from './register/UsernameField.js';
 import { PasswordField } from './register/PasswordField.js';
 import { validateRegistration } from './register/validateRegistration.js';
+import { Icon } from '../../components/Icon.js';
 
 export default function RegisterScreen() {
   const { t } = useTranslation();
@@ -72,75 +73,69 @@ export default function RegisterScreen() {
   if (isOfflineMode) return <OfflineNotice onPlayOffline={() => navigate('/')} />;
 
   return (
-    <m.div
-      initial={{ opacity: 0, x: 40 }}
-      animate={{ opacity: 1, x: 0 }}
-      className="flex min-h-screen flex-col items-center justify-center p-6"
-    >
-      <div className="w-full max-w-md">
-        <button
-          onClick={() => navigate(-1)}
-          className="mb-6 inline-flex min-h-[44px] min-w-[44px] items-center gap-1 text-base text-smoke-500 hover:text-smoke-300"
-        >
-          ← {t('common.back')}
-        </button>
-        <h1 className="mb-2 text-4xl font-bold text-smoke-100">{t('auth.createAccount')}</h1>
-        <p className="mb-6 text-base text-smoke-400">{t('auth.registerSubtitle')}</p>
+    <AuthLayout>
+      <button
+        onClick={() => navigate(-1)}
+        className="mb-6 inline-flex min-h-[44px] min-w-[44px] items-center gap-1 text-base text-smoke-100"
+      >
+        <Icon name="chevronLeft" /> {t('common.back')}
+      </button>
+      <h1 className="mb-2 text-[40px] leading-none text-smoke-100">{t('auth.createAccount')}</h1>
+      <p className="mb-6 text-base text-smoke-400">{t('auth.registerSubtitle')}</p>
 
-        <GoogleSignIn dividerLabel={t('auth.orWithEmail')} className="mb-4 space-y-4" />
+      <GoogleSignIn dividerLabel={t('auth.orWithEmail')} className="mb-4 space-y-4" />
 
-        <form
-          onSubmit={(e) => {
-            void handleSubmit(e);
-          }}
-          className="space-y-4"
-        >
-          <UsernameField
-            value={username}
-            onChange={setUsername}
-            available={usernameAvailable}
-            checking={checkingUsername}
+      <form
+        onSubmit={(e) => {
+          void handleSubmit(e);
+        }}
+        className="space-y-4"
+      >
+        <UsernameField
+          value={username}
+          onChange={setUsername}
+          available={usernameAvailable}
+          checking={checkingUsername}
+        />
+        <div className="field">
+          <label htmlFor={emailId}>{t('auth.email')}</label>
+          <input
+            id={emailId}
+            type="email"
+            autoComplete="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            required
+            className="field-input"
           />
-          <div className="field">
-            <label htmlFor={emailId}>{t('auth.email')}</label>
-            <input
-              id={emailId}
-              type="email"
-              autoComplete="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              required
-              className="field-input"
-            />
+        </div>
+        <PasswordField value={password} onChange={setPassword} />
+
+        {error && (
+          <div role="alert" className="rounded border border-crimson-700 bg-crimson-900/40 px-3 py-2">
+            <p className="text-base text-crimson-300">{error}</p>
           </div>
-          <PasswordField value={password} onChange={setPassword} />
+        )}
 
-          {error && (
-            <div role="alert" className="rounded border border-crimson-700 bg-crimson-900/40 px-3 py-2">
-              <p className="text-base text-crimson-300">{error}</p>
-            </div>
-          )}
+        <button
+          type="submit"
+          disabled={
+            loading ||
+            (!accountCreated && (usernameAvailable === false || username.length < MIN_USERNAME_LENGTH))
+          }
+          className="play-button w-full"
+        >
+          {t(accountCreated ? 'auth.continue' : loading ? 'auth.registering' : 'auth.registerAndPlay')}
+        </button>
+      </form>
 
-          <button
-            type="submit"
-            disabled={
-              loading ||
-              (!accountCreated && (usernameAvailable === false || username.length < MIN_USERNAME_LENGTH))
-            }
-            className="play-button w-full"
-          >
-            {t(accountCreated ? 'auth.continue' : loading ? 'auth.registering' : 'auth.registerAndPlay')}
-          </button>
-        </form>
-
-        <p className="mt-6 text-center text-base text-smoke-500">
-          {t('auth.haveAccount')}{' '}
-          <button onClick={goToLogin} className="text-gold-400 underline hover:text-gold-300">
-            {t('auth.goToLogin')}
-          </button>
-        </p>
-        <SiteFooter />
-      </div>
-    </m.div>
+      <p className="mt-6 text-center text-base text-smoke-500">
+        {t('auth.haveAccount')}{' '}
+        <button onClick={goToLogin} className="text-gold-400 underline hover:text-gold-300">
+          {t('auth.goToLogin')}
+        </button>
+      </p>
+      <SiteFooter />
+    </AuthLayout>
   );
 }

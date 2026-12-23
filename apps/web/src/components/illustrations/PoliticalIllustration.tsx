@@ -152,7 +152,7 @@ export function PoliticalIllustration() {
         y={174}
         fill={P_WH}
         fontSize={8}
-        fontFamily="'Press Start 2P'"
+        fontFamily="Archivo"
         style={{ imageRendering: 'pixelated' as const }}
       >
         CONGRESO

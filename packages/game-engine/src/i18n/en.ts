@@ -181,7 +181,7 @@ export const en: Record<string, string> = withNewsEn({
   'event.pol_015.choice_b': 'Reject the report as foreign interference',
 
   // ─── Presidential election arc ───────────────────────────────────────────
-  'event.pol_election_campaign.title': 'ELECTION CAMPAIGN',
+  'event.pol_election_campaign.title': 'Election campaign',
   'event.pol_election_campaign.body':
     'The presidential election is approaching. Polls are tight. How will you fight for re-election?',
   'event.pol_election_campaign.choice_a': 'Massive spending campaign: rallies, ads, and popular promises',
@@ -189,13 +189,13 @@ export const en: Record<string, string> = withNewsEn({
   'event.pol_election_campaign.choice_c': 'Media campaign: TV debates and social media',
   'event.pol_election_campaign.choice_d': 'Re-election economic plan: promises to key sectors',
 
-  'event.pol_election_result.title': 'ELECTION DAY',
+  'event.pol_election_result.title': 'Election day',
   'event.pol_election_result.body':
     'Argentines went to the polls. Results are coming in from across the country. Tonight the fate of the government is decided.',
   'event.pol_election_result.choice_win': 'The government wins: the people renew the mandate',
   'event.pol_election_result.choice_lose': 'Historic defeat: the opposition wins the election',
 
-  'event.pol_congressional_elections.title': 'MID-TERM ELECTIONS',
+  'event.pol_congressional_elections.title': 'Mid-term elections',
   'event.pol_congressional_elections.body':
     'Argentines go to the polls to renew half of Congress. The result could strengthen or weaken the ruling bloc.',
   'event.pol_congressional_elections.choice_a':
@@ -555,35 +555,35 @@ export const en: Record<string, string> = withNewsEn({
   'gameover.term_complete.headline': 'TERM COMPLETED! President Hands Over Power With Head Held High',
 
   // ─── Mandatory legislative sessions (every 4 turns) ──────────────────────
-  'event.session_law_001.title': 'LEGISLATIVE SESSION: BUDGET LAW',
+  'event.session_law_001.title': 'Legislative session: budget law',
   'event.session_law_001.body':
     'Congress debates the National Budget. Without a parliamentary agreement, public spending spirals. The opposition demands funds for their provinces. Negotiation time.',
   'event.session_law_001.choice_a': 'Budget passed — deficit reduced through fiscal discipline',
   'event.session_law_001.choice_b': 'Budget rejected — government loses fiscal credibility',
   'event.session_law_001.choice_c': 'Executive Decree: President passes the budget unilaterally',
 
-  'event.session_law_002.title': 'LEGISLATIVE SESSION: BASES LAW',
+  'event.session_law_002.title': 'Legislative session: Bases Law',
   'event.session_law_002.body':
     'The ambitious structural reform promises deregulation and investment. Unions oppose it. Markets are waiting. The independent vote is decisive.',
   'event.session_law_002.choice_a': 'Bases Law passed — markets celebrate, stability suffers',
   'event.session_law_002.choice_b': 'Bases Law rejected — markets collapse',
   'event.session_law_002.choice_c': 'Emergency Decree: Bases Law passed by executive order',
 
-  'event.session_law_003.title': 'LEGISLATIVE SESSION: PENSION REFORM',
+  'event.session_law_003.title': 'Legislative session: pension reform',
   'event.session_law_003.body':
     'Congress debates pension adjustments. Seniors fill the Plaza de Mayo. The IMF watches. Pension spending already represents 12% of GDP.',
   'event.session_law_003.choice_a': 'Reform passed — retirees recover purchasing power',
   'event.session_law_003.choice_b': 'Reform rejected — retirees march against the government',
   'event.session_law_003.choice_c': 'Emergency Decree: pension adjustment by presidential order',
 
-  'event.session_law_004.title': 'LEGISLATIVE SESSION: UNIVERSITY FUNDING',
+  'event.session_law_004.title': 'Legislative session: university funding',
   'event.session_law_004.body':
     "Public universities demand funding for salaries and operations. Students camp outside Congress. At stake: social stability and the country's human capital.",
   'event.session_law_004.choice_a': 'Law passed — universities receive their budget',
   'event.session_law_004.choice_b': 'Law rejected — widespread student mobilization',
   'event.session_law_004.choice_c': 'Emergency Decree: university funding by executive order',
 
-  'event.session_law_005.title': 'LEGISLATIVE SESSION: DNU RATIFICATION',
+  'event.session_law_005.title': 'Legislative session: DNU ratification',
   'event.session_law_005.body':
     'Congress debates whether to ratify the executive decrees. Ratification consolidates presidential power; rejection reduces governability.',
   'event.session_law_005.choice_a': 'Ratification approved in a tight session — decrees stand',
@@ -591,7 +591,7 @@ export const en: Record<string, string> = withNewsEn({
   'event.session_law_005.choice_c': 'Executive issues new decrees before Congress votes',
 
   // ─── 10 new event cards ──────────────────────────────────────────────────
-  'event.new_001.title': 'HISTORIC DROUGHT IN THE PAMPAS',
+  'event.new_001.title': 'Historic drought in the Pampas',
   'event.new_001.body':
     'The worst drought in 60 years devastates the soybean and corn harvest. Agro exports fall 35%. The Central Bank watches reserves evaporate. The farming sector demands urgent action.',
   'event.new_001.choice_a': 'Emergency farming plan with soft credit lines',
@@ -599,7 +599,7 @@ export const en: Record<string, string> = withNewsEn({
   'event.new_001.choice_c': 'Declare national emergency and request IMF credit',
   'event.new_001.choice_d': 'Do not intervene — the market will self-correct',
 
-  'event.new_002.title': 'MASSIVE BLACKOUT: THE LIGHTS GO OUT',
+  'event.new_002.title': 'Massive blackout: the lights go out',
   'event.new_002.body':
     'A failure in the power transmission system leaves 12 provinces without electricity for 18 hours. Hospitals run on generators. Public mood plummets. Energy companies blame the State.',
   'event.new_002.choice_a': 'Temporarily intervene in the energy companies',
@@ -607,7 +607,7 @@ export const en: Record<string, string> = withNewsEn({
   'event.new_002.choice_c': 'Urgently tender private power generation contracts',
   'event.new_002.choice_d': 'Investigate whether the outage was politically motivated sabotage',
 
-  'event.new_003.title': 'CYBERATTACK ON THE CENTRAL BANK',
+  'event.new_003.title': 'Cyberattack on the Central Bank',
   'event.new_003.body':
     'Hackers breach the BCRA servers. The payment system collapses for 6 hours. Foreign reserve data is leaked. Markets lose confidence. Intelligence points to foreign actors.',
   'event.new_003.choice_a': 'Quiet technical response with no public statements',
@@ -615,7 +615,7 @@ export const en: Record<string, string> = withNewsEn({
   'event.new_003.choice_c': 'Contract an Israeli cybersecurity firm',
   'event.new_003.choice_d': 'Create a National Financial Cybersecurity Agency',
 
-  'event.new_004.title': 'INTERNAL ESPIONAGE SCANDAL',
+  'event.new_004.title': 'Internal espionage scandal',
   'event.new_004.body':
     'The AFI was spying on judges, journalists and opposition leaders. A former agent leaked the data to the press. The scandal rocks the government. The opposition demands intervention.',
   'event.new_004.choice_a': 'Fire the director and open an audit',
@@ -623,7 +623,7 @@ export const en: Record<string, string> = withNewsEn({
   'event.new_004.choice_c': 'Dissolve the AFI and create a new agency',
   'event.new_004.choice_d': 'Stay silent and wait for the media cycle to move on',
 
-  'event.new_005.title': 'LITHIUM: THE WHITE GOLD AWAKENS',
+  'event.new_005.title': 'Lithium: the white gold awakens',
   'event.new_005.body':
     'A multinational offers a record U$D 8 billion investment in lithium in the NOA. Jujuy and Salta push to proceed. Environmentalists and indigenous communities block access.',
   'event.new_005.choice_a': 'Approve the investment with minimal environmental protocol',
@@ -631,7 +631,7 @@ export const en: Record<string, string> = withNewsEn({
   'event.new_005.choice_c': 'Nationalize the deposit and operate it with CONICET',
   'event.new_005.choice_d': 'Postpone the decision until the next election',
 
-  'event.new_006.title': 'G20 SUMMIT IN BUENOS AIRES',
+  'event.new_006.title': 'G20 summit in Buenos Aires',
   'event.new_006.body':
     'Argentina will chair the G20. A unique opportunity to project an image to the world and attract investment. But social movements threaten massive protests during the summit.',
   'event.new_006.choice_a': 'Successful summit: showcase stability and reforms',
@@ -639,7 +639,7 @@ export const en: Record<string, string> = withNewsEn({
   'event.new_006.choice_c': 'Dialogue with social movements to avoid clashes',
   'event.new_006.choice_d': 'Use the summit to close urgent bilateral deals',
 
-  'event.new_007.title': "TRUCKERS' STRIKE",
+  'event.new_007.title': "Truckers' strike",
   'event.new_007.body':
     'Freight transport unions declare an indefinite strike over wage increases. Supermarket shelves empty. Exports stall at ports. The interior of the country is cut off.',
   'event.new_007.choice_a': 'Negotiate a 30% raise and extraordinary bonus',
@@ -647,7 +647,7 @@ export const en: Record<string, string> = withNewsEn({
   'event.new_007.choice_c': 'Activate military forces to guarantee transport',
   'event.new_007.choice_d': 'Mediate with business sector to absorb the costs',
 
-  'event.new_008.title': 'HOUSING CRISIS IN CABA',
+  'event.new_008.title': 'Housing crisis in CABA',
   'event.new_008.body':
     'Rent prices in Buenos Aires rose 280% in a year. Middle-class families camp outside the Ministry. Land seizures on the periphery grew 60%. The housing deficit exceeds one million units.',
   'event.new_008.choice_a': 'Relaunch ProCreAr plan with subsidized credit lines',
@@ -655,7 +655,7 @@ export const en: Record<string, string> = withNewsEn({
   'event.new_008.choice_c': 'Build 50,000 emergency housing units in 18 months',
   'event.new_008.choice_d': 'Push rental law reform through Congress',
 
-  'event.new_009.title': 'ARTIFICIAL INTELLIGENCE AND EMPLOYMENT',
+  'event.new_009.title': 'Artificial intelligence and employment',
   'event.new_009.body':
     'A MTSS report estimates AI will eliminate 1.2 million jobs in Argentina in 5 years. Unions demand regulation. Tech companies threaten to leave if barriers are imposed.',
   'event.new_009.choice_a': 'Create a job retraining fund financed by an AI tax',
@@ -663,7 +663,7 @@ export const en: Record<string, string> = withNewsEn({
   'event.new_009.choice_c': 'Bet on AI: position Argentina as a regional tech hub',
   'event.new_009.choice_d': 'Declare a 2-year moratorium on AI use in critical jobs',
 
-  'event.new_010.title': 'FLOODING IN THE LITTORAL',
+  'event.new_010.title': 'Flooding in the Littoral',
   'event.new_010.body':
     'The Paraná River overflow affects 18 municipalities in Entre Ríos and Santa Fe. 80,000 evacuees. Productive fields submerged. The governor demands emergency declaration and urgent national funds.',
   'event.new_010.choice_a': 'Declare national emergency and release Soybean Fund resources',
@@ -753,102 +753,102 @@ export const en: Record<string, string> = withNewsEn({
     'You inherited 142% inflation, negative reserves and an opposition with two-thirds of Congress. Adjustment is unavoidable. Can you survive politically?',
 
   // ── Conspiraciones & Operetas ─────────────────────────────────────────────
-  'event.con_001.title': 'THE BOSS PULLS STRINGS',
+  'event.con_001.title': 'The boss pulls strings',
   'event.con_001.body':
     "Intermediaries linked to CFK are operating in Congress. Loyal legislators vote in bloc against every government initiative. The anti-K plaza fills, but the legislative numbers don't add up.",
   'event.con_001.choice_a': 'Denounce the operation in a national address',
   'event.con_001.choice_b': 'Negotiate quietly with Peronist blocs',
   'event.con_001.choice_c': 'Appeal to the Judiciary to block the manoeuvre',
 
-  'event.con_002.title': 'JUDICIAL SMEAR CAMPAIGN',
+  'event.con_002.title': 'Judicial smear campaign',
   'event.con_002.body':
     'Kirchner-aligned judges block key Executive decrees. The government cries "reverse lawfare". The judiciary claims it acts within the law.',
   'event.con_002.choice_a': 'Attack the judges on social media',
   'event.con_002.choice_b': 'Comply with the ruling and find another legal path',
 
-  'event.con_003.title': 'CFK DECLARES HERSELF OUTLAWED',
+  'event.con_003.title': 'CFK declares herself outlawed',
   'event.con_003.body':
     'With a firm conviction, CFK appears on the Patria Institute balcony. Thousands of supporters block the 9 de Julio Avenue. Media split: fair trial or political persecution?',
   'event.con_003.choice_a': 'Defend judicial independence and say nothing more',
   'event.con_003.choice_b': 'Amplify the news to delegitimise Kirchnerism',
   'event.con_003.choice_c': 'Offer institutional dialogue to ease tensions',
 
-  'event.con_004.title': 'PERONISM REORGANISES',
+  'event.con_004.title': 'Peronism reorganises',
   'event.con_004.body':
     'A PJ congress elects new authorities and vows to govern from opposition in Congress. Control of quorum is their weapon.',
   'event.con_004.choice_a': 'Challenge opposition quorum with emergency decrees',
   'event.con_004.choice_b': 'Open a dialogue table before it escalates',
   'event.con_004.choice_c': 'Lure moderate PJ legislators with public works',
 
-  'event.con_005.title': 'SPEECH AT THE PATRIA INSTITUTE',
+  'event.con_005.title': 'Speech at the Patria Institute',
   'event.con_005.body':
     'CFK accuses the government of "austerity for the poor and a party for the IMF". The blue dollar jumps 4 points in hours. Nervous markets watch the legislative floor.',
   'event.con_005.choice_a': 'Ignore the speech publicly',
   'event.con_005.choice_b': 'Rebut with macroeconomic data',
   'event.con_005.choice_c': 'Hold a press conference with the Economy Minister',
 
-  'event.con_006.title': 'CRYPTO SCANDAL: $LIBRA CRASHES',
+  'event.con_006.title': 'Crypto scandal: $LIBRA crashes',
   'event.con_006.body':
     'A token launched with presidential backing collapsed 95% in 24 hours. Thousands of Argentine savers lost their savings. Justice investigates possible market manipulation.',
   'event.con_006.choice_a': 'Defend yourself: "I never promoted investing in it"',
   'event.con_006.choice_b': 'Announce a Congressional investigative commission',
   'event.con_006.choice_c': 'Blame external operators and disinformation networks',
 
-  'event.con_007.title': 'THE SPOKESMAN FLIES ON ARG-01',
+  'event.con_007.title': 'The spokesman flies on ARG-01',
   'event.con_007.body':
     'Leaked tickets: the presidential spokesman used the official aircraft for a private trip. "Airlines closed for the people, plane open for friends," trending on X.',
   'event.con_007.choice_a': "Ask for the spokesman's immediate resignation",
   'event.con_007.choice_b': 'Defend the decision: "the presidential plane is for the State"',
   'event.con_007.choice_c': 'Issue a technical statement and wait for it to blow over',
 
-  'event.con_008.title': 'THE GOVERNOR DECLARES FISCAL WAR',
+  'event.con_008.title': 'The governor declares fiscal war',
   'event.con_008.body':
     'Kicillof withholds federal revenue sharing funds and accuses the Executive of "strangling the most populous province". The Supreme Court could intervene, but it\'s slow.',
   'event.con_008.choice_a': 'Cut more funds: full pressure game',
   'event.con_008.choice_b': 'Reach a bilateral agreement off-camera',
   'event.con_008.choice_c': 'Take the case to the Supreme Court and wait',
 
-  'event.con_009.title': 'OFFICIALS GET NACIÓN MORTGAGES',
+  'event.con_009.title': 'Officials get Nación mortgages',
   'event.con_009.body':
     'A report reveals senior officials accessed subsidised mortgage loans from Banco Nación while public credit was frozen for ordinary Argentines.',
   'event.con_009.choice_a': 'Cancel the programme and demand explanations',
   'event.con_009.choice_b': 'Defend its legality and provide no further information',
 
-  'event.con_010.title': 'BRIBERY AUDIOS FROM ANDIS',
+  'event.con_010.title': 'Bribery audios from ANDIS',
   'event.con_010.body':
     'Leaked audio of ANDIS disability agency officials negotiating overpriced contracts. Opposition demands intervention; families march in protest.',
   'event.con_010.choice_a': 'Intervene ANDIS and pursue arrests',
   'event.con_010.choice_b': 'Create a bicameral investigative commission',
   'event.con_010.choice_c': 'Remove authorities without a public process',
 
-  'event.con_011.title': 'IRAN: TERRORIST STATE?',
+  'event.con_011.title': 'Iran: terrorist state?',
   'event.con_011.body':
     'The government weighs designating Iran a terrorist state on the AMIA bombing anniversary. Israel and the US push for it; China warns it would jeopardise trade deals.',
   'event.con_011.choice_a': 'Proceed with designation: "principles over trade"',
   'event.con_011.choice_b': 'Abstain to preserve trade ties',
   'event.con_011.choice_c': 'Request a technical study before deciding',
 
-  'event.con_012.title': 'ANTI-PICKET PROTOCOL',
+  'event.con_012.title': 'Anti-picket protocol',
   'event.con_012.body':
     'The government activates a protocol to disperse pickets using federal forces. Unions threaten a general strike. Businesses applaud.',
   'event.con_012.choice_a': 'Apply the protocol firmly',
   'event.con_012.choice_b': 'Suspend it and negotiate with unions',
   'event.con_012.choice_c': 'Apply it only in extreme cases with prior notice',
 
-  'event.con_013.title': 'ATHENA REACHES ORBIT',
+  'event.con_013.title': 'Athena reaches orbit',
   'event.con_013.body':
     'Argentina successfully launches its first earth-observation nanosatellite. International media pick it up, generating national pride in a difficult moment.',
   'event.con_013.choice_a': 'Capitalise on the news with a Casa Rosada ceremony',
   'event.con_013.choice_b': 'Announce additional investment in space technology',
 
-  'event.con_014.title': 'FORMER PRESIDENT CONVICTED',
+  'event.con_014.title': 'Former president convicted',
   'event.con_014.body':
     "The Federal Court confirms CFK's conviction. Social media explodes. Supporters block motorways. Kirchnerism calls for active resistance.",
   'event.con_014.choice_a': 'Stay silent: "it is an independent judicial ruling"',
   'event.con_014.choice_b': 'Celebrate it politically before your base',
   'event.con_014.choice_c': 'Call for calm and institutional dialogue',
 
-  'event.con_015.title': 'CRACK IN THE RULING COALITION',
+  'event.con_015.title': 'Crack in the ruling coalition',
   'event.con_015.body':
     "A hardline faction of La Libertad Avanza wants to radicalise the austerity drive. The moderate wing threatens to vote with the opposition if the course isn't moderated.",
   'event.con_015.choice_a': 'Give the hardliners free rein',
@@ -856,7 +856,7 @@ export const en: Record<string, string> = withNewsEn({
   'event.con_015.choice_c': 'Call for an internal agreement with mutual concessions',
 
   // ── Hyperinflation 1989 cards ─────────────────────────────────────────────
-  'event.hist_hiper_001.title': 'PRICES SPIRAL OUT OF CONTROL',
+  'event.hist_hiper_001.title': 'Prices spiral out of control',
   'event.hist_hiper_001.body':
     'Prices doubled in a single week. Shoppers are buying whatever they can before the next rise. The economy minister has resigned twice this month.',
   'event.hist_hiper_001.choice_a': 'Summon supermarket executives and impose price caps',
@@ -864,14 +864,14 @@ export const en: Record<string, string> = withNewsEn({
   'event.hist_hiper_001.choice_c': 'Launch an IMF-backed shock stabilisation plan',
   'event.hist_hiper_001.choice_d': 'Print money to ease hunger and buy time',
 
-  'event.hist_hiper_002.title': 'ALFONSÍN CALLS MENEM',
+  'event.hist_hiper_002.title': 'Alfonsín calls Menem',
   'event.hist_hiper_002.body':
     'The president-elect takes office in five months, but the situation cannot hold. Alfonsín is weighing an early transfer of power — unprecedented in Argentine democracy.',
   'event.hist_hiper_002.choice_a': 'Hand over power early — the country cannot wait',
   'event.hist_hiper_002.choice_b': 'Serve out the full term — conceding is unconstitutional',
   'event.hist_hiper_002.choice_c': 'Negotiate a transitional unity government',
 
-  'event.hist_hiper_003.title': 'PLAN BÓNEX: CONFISCATE OR STABILISE',
+  'event.hist_hiper_003.title': 'Plan Bónex: confiscate or stabilise',
   'event.hist_hiper_003.body':
     'The incoming government is considering converting fixed-term deposits into ten-year bonds overnight. It would stop inflation cold — but Argentines would lose access to their savings.',
   'event.hist_hiper_003.choice_a': 'Implement Plan Bónex — stability at any cost',
@@ -879,7 +879,7 @@ export const en: Record<string, string> = withNewsEn({
   'event.hist_hiper_003.choice_c': 'Convert only deposits over $1 million',
 
   // ── El Corralito 2001 cards ───────────────────────────────────────────────
-  'event.hist_corral_001.title': 'THE DOLLARS ARE FLEEING',
+  'event.hist_corral_001.title': 'The dollars are fleeing',
   'event.hist_corral_001.body':
     'Capital flight is at a record high. $2bn left the banking system last week alone. Banks no longer have reserves to honour mass withdrawals.',
   'event.hist_corral_001.choice_a': 'Declare the corralito: cap withdrawals at $250 per week',
@@ -887,14 +887,14 @@ export const en: Record<string, string> = withNewsEn({
   'event.hist_corral_001.choice_c': 'Request an IMF rescue package',
   'event.hist_corral_001.choice_d': 'Launch a national confidence campaign in the peso',
 
-  'event.hist_corral_002.title': 'THE CACEROLAZO: CITIZENS IN THE STREETS',
+  'event.hist_corral_002.title': 'The cacerolazo: citizens in the streets',
   'event.hist_corral_002.body':
     '"¡Que se vayan todos!" Plaza de Mayo is overflowing. The president declares a state of siege. The crackdown leaves 38 dead. No one in government knows what to do next.',
   'event.hist_corral_002.choice_a': 'Resign — the country needs a democratic way out',
   'event.hist_corral_002.choice_b': 'Maintain the state of siege and convertibility',
   'event.hist_corral_002.choice_c': 'Lift the state of siege and negotiate with the opposition',
 
-  'event.hist_corral_003.title': 'THE DEFAULT',
+  'event.hist_corral_003.title': 'The default',
   'event.hist_corral_003.body':
     'Argentina cannot meet its debt repayments. The IMF cut funding. Four presidents in one week. Congress has appointed you as a last resort.',
   'event.hist_corral_003.choice_a': 'Declare the default — suspend foreign debt payments',
@@ -902,21 +902,21 @@ export const en: Record<string, string> = withNewsEn({
   'event.hist_corral_003.choice_c': 'Restructure debt, suspending interest payments',
 
   // ── La Convertibilidad cards ──────────────────────────────────────────────
-  'event.hist_conv_001.title': 'ONE PESO, ONE DOLLAR',
+  'event.hist_conv_001.title': 'One peso, one dollar',
   'event.hist_conv_001.body':
     'Minister Cavallo proposes pegging the peso to the dollar with a currency board. It would kill inflation overnight — but Argentina would permanently surrender its monetary flexibility.',
   'event.hist_conv_001.choice_a': 'Pass the Convertibility Law',
   'event.hist_conv_001.choice_b': 'Reject it — a fixed exchange rate is a trap',
   'event.hist_conv_001.choice_c': 'Negotiate a managed float band instead',
 
-  'event.hist_conv_002.title': 'RESERVES RUNNING DRY',
+  'event.hist_conv_002.title': 'Reserves running dry',
   'event.hist_conv_002.body':
     'The central bank has lost $8bn in reserves over three months. To maintain parity, Argentina must keep borrowing or keep selling. The clock is ticking.',
   'event.hist_conv_002.choice_a': 'Hold the peg and take on more debt',
   'event.hist_conv_002.choice_b': 'Abandon the fixed exchange rate before it is too late',
   'event.hist_conv_002.choice_c': 'Negotiate an IMF financial shield ("Blindaje")',
 
-  'event.hist_conv_003.title': 'THE BLINDAJE OR THE DEVALUATION',
+  'event.hist_conv_003.title': 'The blindaje or the devaluation',
   'event.hist_conv_003.body':
     "The IMF's Blindaje package arrives late and with harsh conditions. Recession has dragged on for three years. Unemployment tops 17%. Nobody believes one-to-one can survive.",
   'event.hist_conv_003.choice_a': 'Devalue — the peso becomes 1.40 to the dollar',
@@ -924,21 +924,21 @@ export const en: Record<string, string> = withNewsEn({
   'event.hist_conv_003.choice_c': 'Full dollarisation — abolish the peso entirely',
 
   // ── El Rodrigazo 1975 cards ───────────────────────────────────────────────
-  'event.hist_rod_001.title': "RODRIGO'S TARIFF SHOCK",
+  'event.hist_rod_001.title': "Rodrigo's tariff shock",
   'event.hist_rod_001.body':
     'Minister Celestino Rodrigo announces: fuel up 172%, electricity up 75%, transport up 75%. Effective immediately. The unions have declared war.',
   'event.hist_rod_001.choice_a': 'Defend the hikes — they are the only anti-inflation medicine',
   'event.hist_rod_001.choice_b': 'Reverse them — the political cost is unsustainable',
   'event.hist_rod_001.choice_c': 'Segment: raise only freight and premium fuel',
 
-  'event.hist_rod_002.title': 'THE CGT CALLS A GENERAL STRIKE',
+  'event.hist_rod_002.title': 'The CGT calls a general strike',
   'event.hist_rod_002.body':
     'The CGT calls a 48-hour stoppage. Factories halt, buses sit idle, banks close. Isabel Perón must choose between her minister and the unions.',
   'event.hist_rod_002.choice_a': 'Fire Rodrigo and yield to the unions',
   'event.hist_rod_002.choice_b': 'Back the minister — unions do not govern',
   'event.hist_rod_002.choice_c': 'Negotiate: cut tariffs 30% and ask for a truce',
 
-  'event.hist_rod_003.title': 'ISABEL PERÓN AT THE CROSSROADS',
+  'event.hist_rod_003.title': 'Isabel Perón at the crossroads',
   'event.hist_rod_003.body':
     "Without Rodrigo, without an economic plan, and with guerrilla activity intensifying, Isabel's government is unravelling. The armed forces are watching closely.",
   'event.hist_rod_003.choice_a': 'Resist to the end as a constitutionalist',
@@ -946,21 +946,21 @@ export const en: Record<string, string> = withNewsEn({
   'event.hist_rod_003.choice_c': 'Attempt a national coalition government without the army',
 
   // ── Malvinas 1982 cards ───────────────────────────────────────────────────
-  'event.hist_mal_001.title': 'LANDING ON THE FALKLANDS',
+  'event.hist_mal_001.title': 'Landing on the Falklands',
   'event.hist_mal_001.body':
     'The junta orders the forceful recovery of the islands. Plaza de Mayo erupts in patriotic fervour. The world watches in disbelief. Thatcher mobilises the Task Force.',
   'event.hist_mal_001.choice_a': 'Press on — the islands are Argentine, whatever the cost',
   'event.hist_mal_001.choice_b': 'Halt the operation before Britain declares war',
   'event.hist_mal_001.choice_c': 'Pursue a UN diplomatic solution before any fighting',
 
-  'event.hist_mal_002.title': 'THE BRITISH FLEET APPROACHES',
+  'event.hist_mal_002.title': 'The British fleet approaches',
   'event.hist_mal_002.body':
     'Warships have left Portsmouth. Reagan offers mediation; Haig is on a peace tour. Time is running out: reinforce the islands or seek an exit.',
   'event.hist_mal_002.choice_a': 'Reinforce with more troops and weapons',
   'event.hist_mal_002.choice_b': 'Resist and rally Latin American solidarity',
   'event.hist_mal_002.choice_c': 'Accept mediation — withdraw the bulk of the forces',
 
-  'event.hist_mal_003.title': 'DEFEAT AT PORT STANLEY',
+  'event.hist_mal_003.title': 'Defeat at Port Stanley',
   'event.hist_mal_003.body':
     'General Menéndez surrenders the Argentine garrison. The war lasted 74 days. 649 Argentine soldiers are dead. Patriotic fervour has turned to fury at the junta.',
   'event.hist_mal_003.choice_a': 'Call immediate democratic elections',
@@ -968,21 +968,21 @@ export const en: Record<string, string> = withNewsEn({
   'event.hist_mal_003.choice_c': 'Negotiate an orderly transition with political parties',
 
   // ── Kirchnerismo Boom 2003–2007 cards ─────────────────────────────────────
-  'event.hist_kirch_001.title': 'SOYA AT $300: THE TAILWIND ARRIVES',
+  'event.hist_kirch_001.title': 'Soya at $300: the tailwind arrives',
   'event.hist_kirch_001.body':
     "China's demand for soya is driving prices to record highs. Agri-export revenues are exploding. The fiscal surplus lets the government rebuild the social fabric destroyed in 2001.",
   'event.hist_kirch_001.choice_a': 'Invest in public works and poverty reduction',
   'event.hist_kirch_001.choice_b': 'Use the surplus to rebuild central bank reserves',
   'event.hist_kirch_001.choice_c': 'Cut taxes to strengthen competitiveness',
 
-  'event.hist_kirch_002.title': 'IMF PAYMENT: INDEPENDENCE OR TRAP',
+  'event.hist_kirch_002.title': 'IMF payment: independence or trap',
   'event.hist_kirch_002.body':
     'Kirchner announces the full repayment of IMF debt in a single payment: $9.81bn. Argentina breaks free of Fund conditionality — but empties its reserves.',
   'event.hist_kirch_002.choice_a': 'Pay it all at once — full economic sovereignty',
   'event.hist_kirch_002.choice_b': 'Refinance in instalments to preserve reserves',
   'event.hist_kirch_002.choice_c': 'Pay and negotiate a new standby arrangement',
 
-  'event.hist_kirch_003.title': 'INDEC: THE REAL INFLATION',
+  'event.hist_kirch_003.title': 'INDEC: the real inflation',
   'event.hist_kirch_003.body':
     '8% growth alongside 20% real inflation. The government intervenes in the statistics agency to suppress the numbers. Private economists publish their own alternative figures.',
   'event.hist_kirch_003.choice_a': 'Let INDEC under-report — the lie serves short-term interests',
@@ -1011,21 +1011,21 @@ export const en: Record<string, string> = withNewsEn({
   'scenario.primavera_1983.description':
     'Democracy returns after seven years of dictatorship. Hope is huge, so is the debt, and the barracks still reject the trials.',
 
-  'event.hist_prim_001.title': 'THE TRIAL OF THE JUNTAS',
+  'event.hist_prim_001.title': 'The trial of the Juntas',
   'event.hist_prim_001.body':
     'CONADEP has delivered the Nunca Más report. Society demands justice for the disappeared and the military warns it will not accept trials.',
   'event.hist_prim_001.choice_a': 'Full civilian trial of the commanders',
   'event.hist_prim_001.choice_b': 'Try only the top brass and close the rest',
   'event.hist_prim_001.choice_c': 'Leave the case to military courts',
 
-  'event.hist_prim_002.title': 'THE AUSTRAL PLAN',
+  'event.hist_prim_002.title': 'The Austral Plan',
   'event.hist_prim_002.body':
     'Inflation tops 1,000% a year. Sourrouille proposes a new currency, the austral, with a freeze on prices and wages.',
   'event.hist_prim_002.choice_a': 'Launch the austral with a full freeze',
   'event.hist_prim_002.choice_b': 'Gradual adjustment without a new currency',
   'event.hist_prim_002.choice_c': 'Declare a moratorium on foreign debt',
 
-  'event.hist_prim_003.title': 'EASTER WEEK: THE CARAPINTADAS',
+  'event.hist_prim_003.title': 'Easter Week: the carapintadas',
   'event.hist_prim_003.body':
     'Rebel officers at Campo de Mayo demand an end to the trials. Thousands surround the barracks to defend democracy.',
   'event.hist_prim_003.choice_a': 'Negotiate in person and declare the house in order',
@@ -1038,21 +1038,21 @@ export const en: Record<string, string> = withNewsEn({
   'scenario.crisis_campo_2008.description':
     'Resolution 125 raises soybean export taxes. Farmers block the roads, shelves empty and Congress decides the fate of the government.',
 
-  'event.hist_campo_001.title': 'RESOLUTION 125: SLIDING EXPORT TAXES',
+  'event.hist_campo_001.title': 'Resolution 125: sliding export taxes',
   'event.hist_campo_001.body':
     'The government ties export taxes to the world soybean price. The four farm associations call an indefinite strike.',
   'event.hist_campo_001.choice_a': 'Keep Resolution 125 unchanged',
   'event.hist_campo_001.choice_b': 'Back down and suspend the measure',
   'event.hist_campo_001.choice_c': 'Compensate small producers',
 
-  'event.hist_campo_002.title': 'ROSARIO VERSUS PLAZA DE MAYO',
+  'event.hist_campo_002.title': 'Rosario versus Plaza de Mayo',
   'event.hist_campo_002.body':
     'Farmers gather 200,000 people at the Flag Memorial. Roads remain blocked and milk is missing from supermarkets.',
   'event.hist_campo_002.choice_a': 'Answer with a mass rally in Plaza de Mayo',
   'event.hist_campo_002.choice_b': 'Open talks with the farm leaders',
   'event.hist_campo_002.choice_c': 'Import food to break the shortages',
 
-  'event.hist_campo_003.title': 'THE NON-POSITIVE VOTE',
+  'event.hist_campo_003.title': 'The non-positive vote',
   'event.hist_campo_003.body':
     'The Senate is tied. The vice-president must break the tie and hints he will vote against his own government.',
   'event.hist_campo_003.choice_a': 'Put Resolution 125 to the vote anyway',
@@ -1065,21 +1065,21 @@ export const en: Record<string, string> = withNewsEn({
   'scenario.corrida_2018.description':
     'Investment funds dump their peso positions. The dollar doubles, a drought hits exports and the IMF returns to Argentina.',
 
-  'event.hist_corr_001.title': 'THE DOLLAR JUMPS FROM 20 TO 40',
+  'event.hist_corr_001.title': 'The dollar jumps from 20 to 40',
   'event.hist_corr_001.body':
     'Central bank notes mature and nobody rolls them over. The peso loses half its value in a few weeks.',
   'event.hist_corr_001.choice_a': 'Raise rates to 60% to stop the run',
   'event.hist_corr_001.choice_b': 'Sell reserves to prop up the peso',
   'event.hist_corr_001.choice_c': 'Let the dollar float freely',
 
-  'event.hist_corr_002.title': 'BACK TO THE IMF',
+  'event.hist_corr_002.title': 'Back to the IMF',
   'event.hist_corr_002.body':
     'The Fund offers the largest loan in its history in exchange for a zero deficit. The letters IMF still burn in the memory of 2001.',
   'event.hist_corr_002.choice_a': 'Sign the record stand-by deal',
   'event.hist_corr_002.choice_b': 'Reject the loan and look for another way out',
   'event.hist_corr_002.choice_c': 'Expand the currency swap with China',
 
-  'event.hist_corr_003.title': 'BLACK MONDAY AFTER THE PRIMARIES',
+  'event.hist_corr_003.title': 'Black Monday after the primaries',
   'event.hist_corr_003.body':
     'The government loses the primaries by 15 points. The next day the dollar jumps 30% and bonds collapse.',
   'event.hist_corr_003.choice_a': 'Reprofile the debt and impose capital controls',
@@ -1092,21 +1092,21 @@ export const en: Record<string, string> = withNewsEn({
   'scenario.pandemia_2020.description':
     'A new virus brings the world to a halt. You must weigh health against the economy with hospitals at capacity, shops closed and freshly restructured debt.',
 
-  'event.hist_pand_001.title': 'MANDATORY SOCIAL ISOLATION',
+  'event.hist_pand_001.title': 'Mandatory social isolation',
   'event.hist_pand_001.body':
     'Infections double every three days. Epidemiologists want everything closed and shopkeepers warn they will not survive.',
   'event.hist_pand_001.choice_a': 'Strict nationwide lockdown',
   'event.hist_pand_001.choice_b': 'Targeted lockdown in the big cities',
   'event.hist_pand_001.choice_c': 'Keep the economy open',
 
-  'event.hist_pand_002.title': 'EMERGENCY AID: PRINT TO SURVIVE?',
+  'event.hist_pand_002.title': 'Emergency aid: print to survive?',
   'event.hist_pand_002.body':
     'Nine million people apply for emergency income. Companies cannot pay wages without state help.',
   'event.hist_pand_002.choice_a': 'Print pesos to pay for everything',
   'event.hist_pand_002.choice_b': 'Fund the aid with peso debt',
   'event.hist_pand_002.choice_c': 'Limit the aid to the poorest',
 
-  'event.hist_pand_003.title': 'THE VIP VACCINATION SCANDAL',
+  'event.hist_pand_003.title': 'The VIP vaccination scandal',
   'event.hist_pand_003.body':
     'Officials and friends of power got vaccinated before doctors and the elderly. Outrage is total.',
   'event.hist_pand_003.choice_a': 'Fire the health minister immediately',
@@ -1119,56 +1119,56 @@ export const en: Record<string, string> = withNewsEn({
   'scenario.cepo_2011.description':
     'Re-elected with 54%, the government shuts down dollar purchases. A black-market dollar is born, the gap soars and a New York judge puts the holdouts at the door.',
 
-  'event.hist_cepo_001.title': 'THE CLAMP: BUYING DOLLARS NEEDS TAX AGENCY APPROVAL',
+  'event.hist_cepo_001.title': 'The clamp: buying dollars needs tax agency approval',
   'event.hist_cepo_001.body':
     "To stop capital flight, the tax agency must approve every dollar purchase. A black-market 'blue' dollar appears and the gap widens every week.",
   'event.hist_cepo_001.choice_a': 'Tighten the controls and block imports',
   'event.hist_cepo_001.choice_b': 'Free the exchange rate and devalue',
   'event.hist_cepo_001.choice_c': 'Allow savings dollars with a surcharge',
 
-  'event.hist_cepo_002.title': "YPF: EXPROPRIATE REPSOL'S 51%",
+  'event.hist_cepo_002.title': "YPF: expropriate Repsol's 51%",
   'event.hist_cepo_002.body':
     'The energy deficit eats into reserves. The government accuses Repsol of draining YPF and weighs taking back control of the oil company.',
   'event.hist_cepo_002.choice_a': 'Expropriate 51% of the shares',
   'event.hist_cepo_002.choice_b': 'Demand more investment without expropriating',
   'event.hist_cepo_002.choice_c': 'Import more energy and keep the subsidies',
 
-  'event.hist_cepo_003.title': 'MEDIA LAW: THE WAR WITH THE MEDIA GROUP',
+  'event.hist_cepo_003.title': 'Media law: the war with the media group',
   'event.hist_cepo_003.body':
     "The Supreme Court must decide whether the country's largest media group has to divest. Some call it censorship, others call it democratizing speech.",
   'event.hist_cepo_003.choice_a': 'Demand immediate divestment',
   'event.hist_cepo_003.choice_b': 'Negotiate a voluntary compliance plan',
   'event.hist_cepo_003.choice_c': 'Fund friendly outlets with state advertising',
 
-  'event.hist_cepo_004.title': 'GRIESA RULING: HOMELAND OR VULTURES',
+  'event.hist_cepo_004.title': 'Griesa ruling: homeland or vultures',
   'event.hist_cepo_004.body':
     'A New York judge orders full payment to holdouts before restructured bondholders. Without a deal, the country falls into technical default.',
   'event.hist_cepo_004.choice_a': 'Pay the holdouts',
   'event.hist_cepo_004.choice_b': 'Refuse to pay: homeland or vultures',
   'event.hist_cepo_004.choice_c': 'Move the payment venue to Buenos Aires',
 
-  'event.hist_lla_001.title': 'THE CHAINSAW DECREE',
+  'event.hist_lla_001.title': 'The chainsaw decree',
   'event.hist_lla_001.body':
     'The decree repeals more than 300 rules at a stroke. Markets cheer, the CGT calls it an attack on labour rights and the courts block the labour chapter.',
   'event.hist_lla_001.choice_a': 'Keep the full decree and defy the courts',
   'event.hist_lla_001.choice_b': 'Send the reforms to Congress as an omnibus bill',
   'event.hist_lla_001.choice_c': 'Trim the decree and negotiate with the governors',
 
-  'event.hist_lla_002.title': 'A GENERAL STRIKE AFTER 45 DAYS',
+  'event.hist_lla_002.title': 'A general strike after 45 days',
   'event.hist_lla_002.body':
     'The CGT shuts the country down before the government turns two months old. Pensioners march every Wednesday outside Congress.',
   'event.hist_lla_002.choice_a': 'Enforce the anti-blockade protocol in full',
   'event.hist_lla_002.choice_b': 'Meet the CGT and offer pensioners a bonus',
   'event.hist_lla_002.choice_c': 'Ignore the strike and speak only on social media',
 
-  'event.hist_lla_003.title': 'LIFT THE CURRENCY CONTROLS?',
+  'event.hist_lla_003.title': 'Lift the currency controls?',
   'event.hist_lla_003.body':
     'Monthly inflation falls from 25% to single digits. The IMF and markets want the controls lifted, but net reserves are still negative.',
   'event.hist_lla_003.choice_a': 'Lift the controls overnight',
   'event.hist_lla_003.choice_b': 'Exchange-rate bands with a new IMF deal',
   'event.hist_lla_003.choice_c': 'Keep the controls until after the elections',
 
-  'event.hist_iran_001.title': 'FULL ALIGNMENT WITH ISRAEL',
+  'event.hist_iran_001.title': 'Full alignment with Israel',
   'event.hist_iran_001.body':
     'Washington wants clear gestures. The Jewish community remembers the AMIA and Embassy bombings, and security agencies warn of attack risk.',
   'event.hist_iran_001.choice_a': 'Align fully with Israel and the United States',
@@ -1176,7 +1176,7 @@ export const en: Record<string, string> = withNewsEn({
   'event.hist_iran_001.choice_c': 'Tighten security and list Hamas as a terrorist group',
 
   // ── Geopolitical event cards ──────────────────────────────────────────────
-  'event.geo_001.title': 'GLOBAL ENERGY CRISIS',
+  'event.geo_001.title': 'Global energy crisis',
   'event.geo_001.body':
     'The international conflict doubled oil prices. Electricity and gas bills are pushing the public budget and household finances to the limit.',
   'event.geo_001.choice_a': 'Subsidize tariffs to protect consumers',
@@ -1184,48 +1184,48 @@ export const en: Record<string, string> = withNewsEn({
   'event.geo_001.choice_c': 'Negotiate joint purchases with neighboring countries',
   'event.geo_001.choice_d': 'Accelerate Vaca Muerta production as a local alternative',
 
-  'event.geo_002.title': 'UKRAINIAN REFUGEES ARRIVE',
+  'event.geo_002.title': 'Ukrainian refugees arrive',
   'event.geo_002.body':
     'Argentina opened a humanitarian corridor. Thousands of Ukrainians seek asylum. Public solidarity is high, but resources to integrate them are scarce.',
   'event.geo_002.choice_a': 'Open the doors wide: Argentina was built by immigrants',
   'event.geo_002.choice_b': 'Limit intake and prioritize state capacity',
 
-  'event.geo_003.title': 'RUSSIA OFFERS CHEAP WHEAT',
+  'event.geo_003.title': 'Russia offers cheap wheat',
   'event.geo_003.body':
     'Moscow offers discounted wheat in exchange for not voting UN sanctions. The West watches. Argentine grain producers eye Russian competition warily.',
   'event.geo_003.choice_a': 'Accept the wheat: domestic supply is the priority',
   'event.geo_003.choice_b': 'Refuse: sovereignty is not for sale for cheap grain',
   'event.geo_003.choice_c': 'Abstain at the UN and maintain diplomatic silence',
 
-  'event.geo_004.title': 'UKRAINE REQUESTS SURPLUS MILITARY GEAR',
+  'event.geo_004.title': 'Ukraine requests surplus military gear',
   'event.geo_004.body':
     'Kyiv requests obsolete equipment from Argentine armed forces. The US is pushing. Russia warns any shipment will have commercial consequences.',
   'event.geo_004.choice_a': 'Send non-lethal materials — humanitarian position',
   'event.geo_004.choice_b': 'Refuse any shipment: Argentina is not part of the conflict',
   'event.geo_004.choice_c': 'Refer the decision to Congress to avoid the political cost',
 
-  'event.geo_005.title': 'ATTACK ON OIL FACILITY',
+  'event.geo_005.title': 'Attack on oil facility',
   'event.geo_005.body':
     'A missile hits an allied regional refinery. Barrel price jumps 18% in 48 hours. YPF warns import costs will exceed the budgeted forecast.',
   'event.geo_005.choice_a': 'Accelerate Vaca Muerta production with emergency investment',
   'event.geo_005.choice_b': 'Negotiate a long-term LNG contract with Qatar',
   'event.geo_005.choice_c': 'Raise tariffs immediately to balance the energy budget',
 
-  'event.geo_006.title': 'IRAN BLOCKS STRAIT OF HORMUZ',
+  'event.geo_006.title': 'Iran blocks Strait of Hormuz',
   'event.geo_006.body':
     'The strait is closed. Maritime trade is diverted and cargo insurance multiplies. Argentine exports to Asia face unprecedented cost overruns.',
   'event.geo_006.choice_a': 'Find alternative routes with European shippers',
   'event.geo_006.choice_b': 'Push diplomatically for reopening the strait',
   'event.geo_006.choice_c': 'Accept the losses and prioritize American markets',
 
-  'event.geo_007.title': 'US DEMANDS GEOPOLITICAL ALIGNMENT',
+  'event.geo_007.title': 'US demands geopolitical alignment',
   'event.geo_007.body':
     'Washington demands Argentina publicly side with the Western bloc. In exchange: preferential market access and IMF support. Refusal would bring indirect sanctions.',
   'event.geo_007.choice_a': 'Align openly with the Western bloc',
   'event.geo_007.choice_b': 'Declare neutrality: "Argentina has no military alliances"',
   'event.geo_007.choice_c': 'Negotiate bilaterally without a public statement',
 
-  'event.geo_008.title': 'IMF FREEZES DISBURSEMENT',
+  'event.geo_008.title': 'IMF freezes disbursement',
   'event.geo_008.body':
     'The Fund warns that the geopolitical context raises country risk and freezes the next disbursement until the government demonstrates additional fiscal discipline.',
   'event.geo_008.choice_a': 'Accept new conditions and cut further to unlock funds',
@@ -1233,7 +1233,7 @@ export const en: Record<string, string> = withNewsEn({
   'event.geo_008.choice_c': 'Open technical renegotiation without public commitment',
 
   // ─── NUCLEAR WAR ARC ────────────────────────────────────────────────
-  'event.guerra_001.title': 'THE PRESIDENT JOINS THE WAR',
+  'event.guerra_001.title': 'The president joins the war',
   'event.guerra_001.body':
     'The international armed conflict intensifies. The government’s hard-line faction proposes that Argentina take an active side and send military support. The generals await orders. The world is watching.',
   'event.guerra_001.choice_a': 'Join the conflict: send troops and logistical support',
@@ -1241,7 +1241,7 @@ export const en: Record<string, string> = withNewsEn({
   'event.guerra_001.choice_c': 'Offer mediation as a neutral country',
   'event.guerra_001.choice_d': 'Ignore the conflict: Argentina has its own problems',
 
-  'event.guerra_002.title': 'NUCLEAR ULTIMATUM: STAND DOWN OR BE ERASED',
+  'event.guerra_002.title': 'Nuclear ultimatum: stand down or be erased',
   'event.guerra_002.body':
     'A nuclear power sends a secret ultimatum: Argentina has 48 hours to withdraw all support from the conflict, or Buenos Aires will pay the price. The President must decide now.',
   'event.guerra_002.choice_a': 'Stand down immediately: the risk is not worth it',
@@ -1249,14 +1249,14 @@ export const en: Record<string, string> = withNewsEn({
   'event.guerra_002.choice_c': 'Seek urgent UN mediation to de-escalate',
   'event.guerra_002.choice_d': 'Escalate: show that Argentina is not afraid',
 
-  'event.guerra_003.title': 'NUCLEAR BOMB OVER BUENOS AIRES',
+  'event.guerra_003.title': 'Nuclear bomb over Buenos Aires',
   'event.guerra_003.body':
     'The threat was real. At 4:17 AM, a ballistic missile strikes the Buenos Aires metro area. Radioactive fallout covers the city. There is nothing left to decide.',
   'event.guerra_003.choice_a': 'Pray',
   'event.guerra_003.choice_b': 'Run',
 
   // ─── MALVINAS CONFLICT ARC ──────────────────────────────────────────
-  'event.malvinas_001.title': 'MALVINAS SOVEREIGNTY CLAIM',
+  'event.malvinas_001.title': 'Malvinas sovereignty claim',
   'event.malvinas_001.body':
     'A parliamentary bloc pushes a resolution declaring Argentine sovereignty over the Falkland Islands. Public opinion is favorable. London watches with concern.',
   'event.malvinas_001.choice_a': 'Support the formal claim and bring it before the UN',
@@ -1264,7 +1264,7 @@ export const en: Record<string, string> = withNewsEn({
   'event.malvinas_001.choice_c': 'Ignore the resolution: this is not the political moment',
   'event.malvinas_001.choice_d': 'Bring the case to the OAS seeking regional backing',
 
-  'event.malvinas_002.title': 'GREAT BRITAIN DEPLOYS THE FLEET',
+  'event.malvinas_002.title': 'Great Britain deploys the fleet',
   'event.malvinas_002.body':
     'The Royal Navy sails toward the South Atlantic. Thatcher — or her successor — warns that any military action will be met with full force. The Argentine Armed Forces are on alert.',
   'event.malvinas_002.choice_a': 'Hold the position: Argentina defends its sovereignty',
@@ -1272,7 +1272,7 @@ export const en: Record<string, string> = withNewsEn({
   'event.malvinas_002.choice_c': 'Request urgent UN Security Council mediation',
   'event.malvinas_002.choice_d': 'Ask the US to discreetly mediate',
 
-  'event.malvinas_003.title': 'ARMED CONFLICT IN THE ISLANDS',
+  'event.malvinas_003.title': 'Armed conflict in the islands',
   'event.malvinas_003.body':
     'First clashes between Argentine and British forces leave casualties on both sides. War is a fact. Time is running out. The country stands behind the president.',
   'event.malvinas_003.choice_a': 'Commit the full fleet to total engagement',
@@ -1280,7 +1280,7 @@ export const en: Record<string, string> = withNewsEn({
   'event.malvinas_003.choice_c': 'Limited operation: show of force then negotiate from position',
   'event.malvinas_003.choice_d': 'Attempt a last-minute emergency diplomatic channel',
 
-  'event.malvinas_004.title': 'UK DESTROYS THE ARGENTINE FLEET',
+  'event.malvinas_004.title': 'UK destroys the Argentine fleet',
   'event.malvinas_004.body':
     'The ARA Belgrano and escort ships are sunk. Naval aviation loses 60% of its aircraft. The islands fall. The government collapses under the defeat. History repeats itself.',
   'event.malvinas_004.choice_a': 'Announce the surrender',
@@ -1299,13 +1299,13 @@ export const en: Record<string, string> = withNewsEn({
   'gameover.nuclear_annihilation.label': 'Nuclear annihilation',
   'gameover.military_defeat.label': 'Military defeat',
   'gameover.assassinated.label': 'Assassination',
-  'gameover.nuclear_annihilation.headline': 'NUCLEAR ANNIHILATION',
+  'gameover.nuclear_annihilation.headline': 'Nuclear annihilation',
   'gameover.nuclear_annihilation.sub': "You didn't survive the bomb. Neither did the country.",
-  'gameover.military_defeat.headline': 'MILITARY DEFEAT',
+  'gameover.military_defeat.headline': 'Military defeat',
   'gameover.military_defeat.sub': 'The Falklands remain British. The government did not survive the defeat.',
 
   // ─── Chained consequence cards ────────────────────────────────────────────────
-  'event.pol_chain_001.title': 'THE UNIONS STRIKE BACK',
+  'event.pol_chain_001.title': 'The unions strike back',
   'event.pol_chain_001.body':
     'After the confrontation, the CTA and CGT unified. Ramírez calls a 48-hour general strike. The government must decide whether to negotiate, resist, legislate, or dialogue.',
   'event.pol_chain_001.choice_a': 'Declare the strike illegal by decree — zero tolerance',
@@ -1313,7 +1313,7 @@ export const en: Record<string, string> = withNewsEn({
   'event.pol_chain_001.choice_c': 'Present a labor reform bill to Congress',
   'event.pol_chain_001.choice_d': 'Call Ramírez to the Casa Rosada and negotiate in private',
 
-  'event.pol_chain_002.title': 'THE INVESTIGATION GOES PUBLIC',
+  'event.pol_chain_002.title': 'The investigation goes public',
   'event.pol_chain_002.body':
     'Sofía Guerrero published the report. Opposition media amplify the scandal. The ruling coalition demands a rebuttal. The President must choose how to respond publicly.',
   'event.pol_chain_002.choice_a': 'Publicly attack Guerrero — launch a smear campaign',
@@ -1321,7 +1321,7 @@ export const en: Record<string, string> = withNewsEn({
   'event.pol_chain_002.choice_c': 'Say nothing — "The government does not debate activist journalism"',
   'event.pol_chain_002.choice_d': 'Leak information that contradicts the report (off the record)',
 
-  'event.pol_chain_003.title': "THE AMBASSADOR'S DEAL IS READY",
+  'event.pol_chain_003.title': "The ambassador's deal is ready",
   'event.pol_chain_003.body':
     'Harrison presents the bilateral agreement draft. It includes USD 2B in credit lines but demands foreign policy concessions. Congress must ratify it.',
   'event.pol_chain_003.choice_a': 'Sign the agreement as-is — economic priority',
@@ -1329,7 +1329,7 @@ export const en: Record<string, string> = withNewsEn({
   'event.pol_chain_003.choice_c': 'Accept the credit lines but reject the political clauses',
   'event.pol_chain_003.choice_d': 'Submit the agreement for congressional ratification',
 
-  'event.eco_chain_001.title': "THE MINISTER'S PLAN IS EXECUTED",
+  'event.eco_chain_001.title': "The minister's plan is executed",
   'event.eco_chain_001.body':
     'Carrizo presents the first results of the fiscal plan: primary surplus, but the social cost is visible. Unions and the opposition pressure for softer measures.',
   'event.eco_chain_001.choice_a': 'Hold the adjustment unchanged — the plan is working',
@@ -1337,7 +1337,7 @@ export const en: Record<string, string> = withNewsEn({
   'event.eco_chain_001.choice_c': 'Accelerate the adjustment while the political window is open',
   'event.eco_chain_001.choice_d': 'Bring the debate to Congress to provide political cover for the plan',
 
-  'event.eco_chain_002.title': 'FISCAL WAR WITH THE PROVINCE',
+  'event.eco_chain_002.title': 'Fiscal war with the province',
   'event.eco_chain_002.body':
     'Governor Vidal withholds federal revenue-sharing funds in retaliation. Three allied provinces follow. The national government faces an income crisis and cross-cutting political pressure.',
   'event.eco_chain_002.choice_a': 'Activate national fund retention as a countermeasure',
@@ -1345,7 +1345,7 @@ export const en: Record<string, string> = withNewsEn({
   'event.eco_chain_002.choice_c': 'Bring the conflict before the Supreme Court',
   'event.eco_chain_002.choice_d': 'Propose a revenue-sharing reform bill to Congress',
 
-  'event.eco_chain_003.title': 'RESERVES IN FREE FALL',
+  'event.eco_chain_003.title': 'Reserves in free fall',
   'event.eco_chain_003.body':
     'The fiscal-provincial tension triggers capital flight. The BCRA loses USD 800M in a week. Markets start pricing in an imminent devaluation.',
   'event.eco_chain_003.choice_a': 'Raise interest rates to stop capital flight — recession risk',
@@ -1354,7 +1354,7 @@ export const en: Record<string, string> = withNewsEn({
   'event.eco_chain_003.choice_d':
     'Announce a comprehensive stabilization plan with fiscal and currency anchors',
 
-  'event.soc_chain_001.title': 'RAMÍREZ CALLS A GENERAL STRIKE',
+  'event.soc_chain_001.title': 'Ramírez calls a general strike',
   'event.soc_chain_001.body':
     'After the first meeting, Ramírez reads the government as weak and calls a general strike. Essential services are paralyzed. The government has 48 hours.',
   'event.soc_chain_001.choice_a': 'Yield: call Ramírez and sign an emergency agreement',
@@ -1362,7 +1362,7 @@ export const en: Record<string, string> = withNewsEn({
   'event.soc_chain_001.choice_c': 'Mediate: propose a neutral arbitrator and a 5-day truce',
   'event.soc_chain_001.choice_d': 'Deflect: announce a media-friendly bonus payout — no negotiation',
 
-  'event.soc_chain_002.title': 'RAMÍREZ PUSHES FOR MORE',
+  'event.soc_chain_002.title': 'Ramírez pushes for more',
   'event.soc_chain_002.body':
     'After the concession, Ramírez rallies every union: "The government has shown it yields under pressure." A new list of demands arrives at the Casa Rosada.',
   'event.soc_chain_002.choice_a': 'Concede partially again to avoid another strike',
@@ -1370,7 +1370,7 @@ export const en: Record<string, string> = withNewsEn({
   'event.soc_chain_002.choice_c': 'Try to split the unions with sector-specific deals',
   'event.soc_chain_002.choice_d': 'Propose a tripartite government-unions-business table to Congress',
 
-  'event.soc_chain_003.title': 'VIDAL PROPOSES A SOCIAL PROGRAM',
+  'event.soc_chain_003.title': 'Vidal proposes a social program',
   'event.soc_chain_003.body':
     "After the first contact, Governor Vidal presents a provincial employment program requiring national co-funding. It's an alliance opportunity — or a political trap.",
   'event.soc_chain_003.choice_a': 'Co-fund the program: federal cooperation gesture',
@@ -1378,463 +1378,463 @@ export const en: Record<string, string> = withNewsEn({
   'event.soc_chain_003.choice_c': 'Negotiate: support it if Vidal backs structural reforms',
   'event.soc_chain_003.choice_d': 'Federalize it: extend the program to all provinces',
 
-  'event.soc_chain_004.title': 'MEDIA CRISIS SPILLS INTO THE STREETS',
+  'event.soc_chain_004.title': 'Media crisis spills into the streets',
   'event.soc_chain_004.body':
     'The media crisis has overflowed into public protests. Human rights organizations and university groups are marching. Social media amplifies the image of an authoritarian government.',
   'event.soc_chain_004.choice_a': 'Ignore the protests — do not legitimize the demonstrators',
   'event.soc_chain_004.choice_b': 'Receive representatives and commit to reviewing press policy',
   'event.soc_chain_004.choice_c': 'Announce an independent freedom-of-expression commission',
   'event.soc_chain_004.choice_d': 'Propose a media law to Congress that regulates but protects',
-  'event.party_libertario_fiscal.title': 'FISCAL BALANCE',
+  'event.party_libertario_fiscal.title': 'Fiscal balance',
   'event.party_libertario_fiscal.body':
     'Your caucus proposes faster spending cuts. Governors and unions demand a transition.',
   'event.party_libertario_fiscal.choice_a': 'Cut spending immediately',
   'event.party_libertario_fiscal.choice_b': 'Negotiate gradual reductions',
   'event.party_libertario_fiscal.choice_c': 'Maintain social spending',
-  'event.party_libertario_reglas.title': 'DEREGULATION',
+  'event.party_libertario_reglas.title': 'Deregulation',
   'event.party_libertario_reglas.body':
     'The cabinet proposes removing trade restrictions. Small businesses ask for time to adapt.',
   'event.party_libertario_reglas.choice_a': 'Remove trade restrictions',
   'event.party_libertario_reglas.choice_b': 'Phase in the changes',
   'event.party_libertario_reglas.choice_c': 'Keep sector protections',
-  'event.party_peronista_obra.title': 'PUBLIC WORKS',
+  'event.party_peronista_obra.title': 'Public works',
   'event.party_peronista_obra.body':
     'Your coalition demands public works and jobs. Treasury warns that funds are limited.',
   'event.party_peronista_obra.choice_a': 'Fund a national plan',
   'event.party_peronista_obra.choice_b': 'Prioritize ongoing projects',
   'event.party_peronista_obra.choice_c': 'Postpone new contracts',
-  'event.party_peronista_tarifas.title': 'UTILITY SUBSIDIES',
+  'event.party_peronista_tarifas.title': 'Utility subsidies',
   'event.party_peronista_tarifas.body':
     'The cabinet debates consumer support. Utility companies seek higher rates.',
   'event.party_peronista_tarifas.choice_a': 'Keep broad subsidies',
   'event.party_peronista_tarifas.choice_b': 'Target vulnerable households',
   'event.party_peronista_tarifas.choice_c': 'Cut subsidies and raise rates',
-  'event.party_pro_inversion.title': 'PRIVATE INVESTMENT',
+  'event.party_pro_inversion.title': 'Private investment',
   'event.party_pro_inversion.body':
     'Your caucus proposes investment incentives. The opposition asks about fiscal costs.',
   'event.party_pro_inversion.choice_a': 'Offer broad incentives',
   'event.party_pro_inversion.choice_b': 'Require verified investment and jobs',
   'event.party_pro_inversion.choice_c': 'Fund public enterprises',
-  'event.party_pro_apertura.title': 'TRADE OPENING',
+  'event.party_pro_apertura.title': 'Trade opening',
   'event.party_pro_apertura.body':
     'The economic team proposes lower tariffs. Manufacturers and consumers have competing interests.',
   'event.party_pro_apertura.choice_a': 'Lower tariffs immediately',
   'event.party_pro_apertura.choice_b': 'Negotiate sector agreements',
   'event.party_pro_apertura.choice_c': 'Keep industrial tariffs',
-  'event.party_izquierda_jornada.title': 'WORKING HOURS',
+  'event.party_izquierda_jornada.title': 'Working hours',
   'event.party_izquierda_jornada.body':
     'Your caucus proposes shorter hours without wage cuts. Employers question adjustment costs.',
   'event.party_izquierda_jornada.choice_a': 'Legislate shorter working hours',
   'event.party_izquierda_jornada.choice_b': 'Pilot sector agreements',
   'event.party_izquierda_jornada.choice_c': 'Prioritize hiring incentives',
-  'event.party_izquierda_banca.title': 'BANKING POLICY',
+  'event.party_izquierda_banca.title': 'Banking policy',
   'event.party_izquierda_banca.body':
     'Your coalition seeks public control of lending. Savers and banks demand deposit guarantees.',
   'event.party_izquierda_banca.choice_a': 'Propose unified public banking',
   'event.party_izquierda_banca.choice_b': 'Expand audited public lending',
   'event.party_izquierda_banca.choice_c': 'Keep the current banking system',
-  'event.party_federal_fondos.title': 'FEDERAL REVENUE',
+  'event.party_federal_fondos.title': 'Federal revenue',
   'event.party_federal_fondos.body':
     'Governors seek a new revenue-sharing deal. The national treasury wants to retain resources.',
   'event.party_federal_fondos.choice_a': 'Increase provincial transfers',
   'event.party_federal_fondos.choice_b': 'Agree on gradual sharing targets',
   'event.party_federal_fondos.choice_c': 'Retain national funding',
-  'event.party_federal_rutas.title': 'REGIONAL CONNECTIONS',
+  'event.party_federal_rutas.title': 'Regional connections',
   'event.party_federal_rutas.body':
     'Provinces propose roads and freight corridors. You must choose how to fund them.',
   'event.party_federal_rutas.choice_a': 'Fund provincial corridors',
   'event.party_federal_rutas.choice_b': 'Share costs with provinces',
   'event.party_federal_rutas.choice_c': 'Concession the corridors',
   // ─── WORLD SIMULATION CARDS ───
-  'event.pandemia_brote.title': 'UNKNOWN VIRUS DETECTED IN THE COUNTRY',
+  'event.pandemia_brote.title': 'Unknown virus detected in the country',
   'event.pandemia_brote.body':
     'Health officials confirm the first cases of a fast-spreading virus. Epidemiologists demand an immediate response plan.',
   'event.pandemia_brote.choice_a': 'Strict nationwide lockdown',
   'event.pandemia_brote.choice_b': 'Targeted care and mass testing',
   'event.pandemia_brote.choice_c': 'Downplay the risk and stay open',
   'event.pandemia_brote.choice_d': 'Let each minister say their own thing',
-  'event.pandemia_politica_001.title': 'EXPERT PANEL DEMANDS A CLEAR STRATEGY',
+  'event.pandemia_politica_001.title': 'Expert panel demands a clear strategy',
   'event.pandemia_politica_001.body':
     'Epidemiologists demand a clear health policy before the curve takes off. Every day without direction costs lives.',
   'event.pandemia_politica_001.choice_a': 'Strict lockdown and business closures',
   'event.pandemia_politica_001.choice_b': 'Targeted care and contact tracing',
   'event.pandemia_politica_001.choice_c': 'Reopen everything and live with the virus',
   'event.pandemia_politica_001.choice_d': 'Let each minister say something different',
-  'event.pandemia_politica_002.title': 'RISING CASES FORCE A NEW DECISION',
+  'event.pandemia_politica_002.title': 'Rising cases force a new decision',
   'event.pandemia_politica_002.body':
     'Case numbers shift course and governors press for a national response. The Cabinet meets in an emergency session.',
   'event.pandemia_politica_002.choice_a': 'Strict lockdown and business closures',
   'event.pandemia_politica_002.choice_b': 'Targeted care and contact tracing',
   'event.pandemia_politica_002.choice_c': 'Reopen everything and live with the virus',
   'event.pandemia_politica_002.choice_d': 'Let each minister say something different',
-  'event.pandemia_politica_003.title': 'EXPERTS AND GOVERNORS URGE A POLICY REVIEW',
+  'event.pandemia_politica_003.title': 'Experts and governors urge a policy review',
   'event.pandemia_politica_003.body':
     'Restrictions have lasted months and fatigue is growing nationwide. You must decide whether to keep, adjust or drop them.',
   'event.pandemia_politica_003.choice_a': 'Strict lockdown and business closures',
   'event.pandemia_politica_003.choice_b': 'Targeted care and contact tracing',
   'event.pandemia_politica_003.choice_c': 'Reopen everything and live with the virus',
   'event.pandemia_politica_003.choice_d': 'Let each minister say something different',
-  'event.pandemia_politica_004.title': 'SOCIAL FATIGUE: TIME TO RETHINK THE STRATEGY',
+  'event.pandemia_politica_004.title': 'Social fatigue: time to rethink the strategy',
   'event.pandemia_politica_004.body':
     'Polls show a society worn out by the pandemic. The government must choose its course for the next stretch.',
   'event.pandemia_politica_004.choice_a': 'Strict lockdown and business closures',
   'event.pandemia_politica_004.choice_b': 'Targeted care and contact tracing',
   'event.pandemia_politica_004.choice_c': 'Reopen everything and live with the virus',
   'event.pandemia_politica_004.choice_d': 'Let each minister say something different',
-  'event.pandemia_vacunas.title': 'VACCINE OFFERS ARRIVE: WHO DO WE BUY FROM?',
+  'event.pandemia_vacunas.title': 'Vaccine offers arrive: who do we buy from?',
   'event.pandemia_vacunas.body':
     'Three powers offer doses in exchange for political alignment. Labs demand an answer this week.',
   'event.pandemia_vacunas.choice_a': 'Buy Pfizer from the United States',
   'event.pandemia_vacunas.choice_b': 'Buy Sputnik from Russia',
   'event.pandemia_vacunas.choice_c': 'Buy Sinopharm from China',
   'event.pandemia_vacunas.choice_d': 'Wait for the COVAX mechanism',
-  'event.pandemia_vacunatorio_vip.title': 'SCANDAL: OFFICIALS GOT VACCINATED OUT OF TURN',
+  'event.pandemia_vacunatorio_vip.title': 'Scandal: officials got vaccinated out of turn',
   'event.pandemia_vacunatorio_vip.body':
     'A journalist reveals that government insiders got doses before health workers. The opposition demands resignations.',
   'event.pandemia_vacunatorio_vip.choice_a': 'Fire the Health Minister',
   'event.pandemia_vacunatorio_vip.choice_b': 'Defend the minister',
   'event.pandemia_vacunatorio_vip.choice_c': 'Cover it up and deny the story',
-  'event.pandemia_hospitales.title': 'INTENSIVE CARE UNITS COLLAPSE',
+  'event.pandemia_hospitales.title': 'Intensive care units collapse',
   'event.pandemia_hospitales.body':
     'Critical care beds run short and doctors warn they cannot cope. You must decide where the resources come from.',
   'event.pandemia_hospitales.choice_a': 'Build field hospitals',
   'event.pandemia_hospitales.choice_b': 'Ask the Army for logistical help',
   'event.pandemia_hospitales.choice_c': 'Wait for the wave to pass',
-  'event.pandemia_marcha_anticuarentena.title': 'MASS MARCH AGAINST THE LOCKDOWN',
+  'event.pandemia_marcha_anticuarentena.title': 'Mass march against the lockdown',
   'event.pandemia_marcha_anticuarentena.body':
     'Thousands of people without masks fill the Obelisk and demand reopening. Security forces await orders.',
   'event.pandemia_marcha_anticuarentena.choice_a': 'Crack down on the march',
   'event.pandemia_marcha_anticuarentena.choice_b': 'Allow the protest',
   'event.pandemia_marcha_anticuarentena.choice_c': 'Relax the restrictions',
-  'event.guerra_tropas_001.title': 'GENERAL STAFF REQUESTS REINFORCEMENTS FOR THE FRONT',
+  'event.guerra_tropas_001.title': 'General staff requests reinforcements for the front',
   'event.guerra_tropas_001.body':
     'Commanders warn that the deployed troops are not enough. They demand a decision before the front gives way.',
   'event.guerra_tropas_001.choice_a': 'Send 5,000 more soldiers',
   'event.guerra_tropas_001.choice_b': 'Send 20,000 soldiers',
   'event.guerra_tropas_001.choice_c': 'Hold the current positions',
   'event.guerra_tropas_001.choice_d': 'Withdraw from the conflict',
-  'event.guerra_tropas_002.title': 'COMMANDERS PUSH FOR MORE SOLDIERS',
+  'event.guerra_tropas_002.title': 'Commanders push for more soldiers',
   'event.guerra_tropas_002.body':
     'The Army asks for more men to hold captured positions. Fear of another deployment grows at home.',
   'event.guerra_tropas_002.choice_a': 'Send 5,000 more soldiers',
   'event.guerra_tropas_002.choice_b': 'Send 20,000 soldiers',
   'event.guerra_tropas_002.choice_c': 'Hold the current positions',
   'event.guerra_tropas_002.choice_d': 'Withdraw from the conflict',
-  'event.guerra_tropas_003.title': 'THE FRONT STALLS: DO WE SEND MORE TROOPS?',
+  'event.guerra_tropas_003.title': 'The front stalls: do we send more troops?',
   'event.guerra_tropas_003.body':
     'The war bogs down and generals promise a breakthrough with more troops. Families demand their soldiers come home.',
   'event.guerra_tropas_003.choice_a': 'Send 5,000 more soldiers',
   'event.guerra_tropas_003.choice_b': 'Send 20,000 soldiers',
   'event.guerra_tropas_003.choice_c': 'Hold the current positions',
   'event.guerra_tropas_003.choice_d': 'Withdraw from the conflict',
-  'event.guerra_tropas_004.title': 'FINAL OFFENSIVE: ARMY ASKS FOR A MAJOR REINFORCEMENT',
+  'event.guerra_tropas_004.title': 'Final offensive: army asks for a major reinforcement',
   'event.guerra_tropas_004.body':
     'The General Staff proposes a decisive offensive if massive reinforcements are sent. The alternative is to hold or withdraw.',
   'event.guerra_tropas_004.choice_a': 'Send 5,000 more soldiers',
   'event.guerra_tropas_004.choice_b': 'Send 20,000 soldiers',
   'event.guerra_tropas_004.choice_c': 'Hold the current positions',
   'event.guerra_tropas_004.choice_d': 'Withdraw from the conflict',
-  'event.guerra_reclutamiento.title': 'ARMY PROPOSES MANDATORY MILITARY SERVICE',
+  'event.guerra_reclutamiento.title': 'Army proposes mandatory military service',
   'event.guerra_reclutamiento.body':
     'The front lacks soldiers and the General Staff asks to reinstate the draft. Mothers of young men are already mobilizing.',
   'event.guerra_reclutamiento.choice_a': 'Mandatory conscription for everyone',
   'event.guerra_reclutamiento.choice_b': 'Call up volunteers only',
   'event.guerra_reclutamiento.choice_c': 'Recruit no one else',
-  'event.guerra_heridos.title': 'WOUNDED VETERANS RETURN TO NO CARE',
+  'event.guerra_heridos.title': 'Wounded veterans return to no care',
   'event.guerra_heridos.body':
     'Wounded veterans demand care in overwhelmed military hospitals. Their families block the avenue outside the Defense Ministry.',
   'event.guerra_heridos.choice_a': 'Fund hospitals and pensions',
   'event.guerra_heridos.choice_b': 'Ignore the demand',
   'event.guerra_heridos.choice_c': 'An official tribute with no funds',
-  'event.guerra_armas_eeuu.title': 'WASHINGTON OFFERS ARMS... WITH AN INVOICE',
+  'event.guerra_armas_eeuu.title': 'Washington offers arms... with an invoice',
   'event.guerra_armas_eeuu.body':
     'The Pentagon offers missiles and spare parts for the front. Cash up front, of course, plus a smiling photo in the Oval Office.',
   'event.guerra_armas_eeuu.choice_a': 'Buy the full package',
   'event.guerra_armas_eeuu.choice_b': 'Take the used stock, it is cheaper',
   'event.guerra_armas_eeuu.choice_c': 'Decline: sovereignty is not bought in installments',
-  'event.guerra_armas_rusia.title': 'MOSCOW HAS WEAPONS AND FEW QUESTIONS',
+  'event.guerra_armas_rusia.title': 'Moscow has weapons and few questions',
   'event.guerra_armas_rusia.body':
     'A Russian envoy offers armor and air defense with no political strings. Washington is already counting the minutes before it calls.',
   'event.guerra_armas_rusia.choice_a': 'Buy the Russian weapons',
   'event.guerra_armas_rusia.choice_b': 'Pay in grain and beef',
   'event.guerra_armas_rusia.choice_c': 'Reject the offer',
-  'event.guerra_vaticano.title': 'THE VATICAN OFFERS TO MEDIATE',
+  'event.guerra_vaticano.title': 'The Vatican offers to mediate',
   'event.guerra_vaticano.body':
     'Rome proposes a discreet round of talks between the parties. The Pope promises to pray; the generals promise to ignore him.',
   'event.guerra_vaticano.choice_a': 'Accept mediation and withdraw the troops',
   'event.guerra_vaticano.choice_b': 'Accept a tactical pause',
   'event.guerra_vaticano.choice_c': 'Reject: this will be settled on the battlefield',
-  'event.guerra_onu_alto_fuego.title': 'THE UN VOTES FOR A CEASEFIRE',
+  'event.guerra_onu_alto_fuego.title': 'The UN votes for a ceasefire',
   'event.guerra_onu_alto_fuego.body':
     'The Security Council passes a resolution demanding an end to hostilities. After hours of speeches, nobody knows who will comply.',
   'event.guerra_onu_alto_fuego.choice_a': 'Comply with the resolution and withdraw',
   'event.guerra_onu_alto_fuego.choice_b': 'Half comply: lower the intensity',
   'event.guerra_onu_alto_fuego.choice_c': 'Ignore the resolution',
-  'event.guerra_bonos.title': 'MINISTRY PROPOSES WAR BONDS',
+  'event.guerra_bonos.title': 'Ministry proposes war bonds',
   'event.guerra_bonos.body':
     'The war is draining the treasury and the minister has an idea: borrow money from patriotism. The market stares back with a poker face.',
   'event.guerra_bonos.choice_a': 'Issue patriotic bonds',
   'event.guerra_bonos.choice_b': 'Raise export duties',
   'event.guerra_bonos.choice_c': 'Print money and pray',
-  'event.guerra_propaganda.title': '"WE ARE WINNING": THE FRONT-LINE NARRATIVE',
+  'event.guerra_propaganda.title': '"We are winning": the front-line narrative',
   'event.guerra_propaganda.body':
     'The Defense Ministry wants an upbeat war bulletin. Meanwhile, correspondents are sending photos of evacuation trucks.',
   'event.guerra_propaganda.choice_a': 'Censor independent reports',
   'event.guerra_propaganda.choice_b': 'Let the press report everything',
   'event.guerra_propaganda.choice_c': 'Announce an imminent victory',
-  'event.guerra_bloqueo_naval.title': 'NAVY PROPOSES A NAVAL BLOCKADE',
+  'event.guerra_bloqueo_naval.title': 'Navy proposes a naval blockade',
   'event.guerra_bloqueo_naval.body':
     'Admirals claim that cutting enemy supplies by sea will speed up the war. They have not moved the fleet in decades, but they are very enthusiastic.',
   'event.guerra_bloqueo_naval.choice_a': 'Order a full blockade',
   'event.guerra_bloqueo_naval.choice_b': 'Only escort our own convoys',
   'event.guerra_bloqueo_naval.choice_c': 'Keep the fleet in port',
-  'event.guerra_apoyo_vecinos.title': 'NEIGHBORS OFFER LOGISTICAL SUPPORT',
+  'event.guerra_apoyo_vecinos.title': 'Neighbors offer logistical support',
   'event.guerra_apoyo_vecinos.body':
     'Brasilia offers a supply corridor and Santiago a field hospital and an airstrip. Nobody says how much the favor will cost.',
   'event.guerra_apoyo_vecinos.choice_a': 'Accept the Brazilian supply corridor',
   'event.guerra_apoyo_vecinos.choice_b': 'Accept the Chilean hospital and airstrip',
   'event.guerra_apoyo_vecinos.choice_c': 'Thank them and decline: this war is ours',
-  'event.guerra_protesta_conscriptos.title': 'MOTHERS OF CONSCRIPTS MARCH',
+  'event.guerra_protesta_conscriptos.title': 'Mothers of conscripts march',
   'event.guerra_protesta_conscriptos.body':
     'Thousands of mothers fill the squares across the provinces: their sons went to the front with a rifle and a pocketful of crackers. They want them home.',
   'event.guerra_protesta_conscriptos.choice_a': 'Reduce the recruit quota',
   'event.guerra_protesta_conscriptos.choice_b': 'Keep the quota and send in the police',
   'event.guerra_protesta_conscriptos.choice_c': 'Exempt university students',
-  'event.guerra_sanciones.title': 'SANCTIONS THREATENED OVER WAR CONDUCT',
+  'event.guerra_sanciones.title': 'Sanctions threatened over war conduct',
   'event.guerra_sanciones.body':
     'Washington and Brussels threaten sanctions unless the rules of engagement are respected. The foreign ministry asks for calm; the army asks for more ammunition.',
   'event.guerra_sanciones.choice_a': 'Follow the rules and tone down operations',
   'event.guerra_sanciones.choice_b': 'Defy the West',
   'event.guerra_sanciones.choice_c': 'Seek the umbrella of Moscow and Beijing',
-  'event.guerra_espias.title': 'OPERATIONS PLANS LEAKED',
+  'event.guerra_espias.title': 'Operations plans leaked',
   'event.guerra_espias.body':
     'A newspaper publishes the full timetable of the next offensive. The enemy thanks us for the courtesy and has already moved its forces.',
   'event.guerra_espias.choice_a': 'Purge the General Staff',
   'event.guerra_espias.choice_b': 'Counterintelligence with CIA help',
   'event.guerra_espias.choice_c': 'Blame the opposition',
-  'event.guerra_mision_paz_onu.title': 'THE UN ASKS FOR ARGENTINE BLUE HELMETS',
+  'event.guerra_mision_paz_onu.title': 'The UN asks for Argentine blue helmets',
   'event.guerra_mision_paz_onu.body':
     'The United Nations needs a contingent to monitor a ceasefire on another continent. Blue helmets, they say, are for peace. The salaries are for the Treasury.',
   'event.guerra_mision_paz_onu.choice_a': 'Send a full contingent',
   'event.guerra_mision_paz_onu.choice_b': 'Send only doctors and logistics',
   'event.guerra_mision_paz_onu.choice_c': 'Decline the invitation',
-  'event.guerra_coalicion_usa.title': 'WASHINGTON BUILDS A COALITION AND INVITES US',
+  'event.guerra_coalicion_usa.title': 'Washington builds a coalition and invites us',
   'event.guerra_coalicion_usa.body':
     'The White House is assembling a military coalition abroad and wants Argentina in the picture. Credits come included; so do the coffins.',
   'event.guerra_coalicion_usa.choice_a': 'Join the coalition',
   'event.guerra_coalicion_usa.choice_b': 'Offer a symbolic contribution',
   'event.guerra_coalicion_usa.choice_c': 'Reject the invitation',
-  'event.comercio_mercosur_ue.title': 'EU OFFERS TO SEAL THE MERCOSUR DEAL',
+  'event.comercio_mercosur_ue.title': 'EU offers to seal the Mercosur deal',
   'event.comercio_mercosur_ue.body':
     'Brussels proposes signing the free trade treaty after two decades of talks. Industrialists and environmentalists are divided.',
   'event.comercio_mercosur_ue.choice_a': 'Sign the full agreement',
   'event.comercio_mercosur_ue.choice_b': 'Renegotiate with protection clauses',
   'event.comercio_mercosur_ue.choice_c': 'Reject the treaty',
-  'event.comercio_swap_china.title': 'CHINA OFFERS TO EXPAND THE CURRENCY SWAP',
+  'event.comercio_swap_china.title': 'China offers to expand the currency swap',
   'event.comercio_swap_china.body':
     'Beijing offers to expand the swap in exchange for more resource access and infrastructure projects. Washington watches warily.',
   'event.comercio_swap_china.choice_a': 'Accept the swap and the projects',
   'event.comercio_swap_china.choice_b': 'Accept only the swap, no projects',
   'event.comercio_swap_china.choice_c': 'Reject the offer',
-  'event.comercio_tlc_eeuu.title': 'WASHINGTON PROPOSES A FREE TRADE AGREEMENT',
+  'event.comercio_tlc_eeuu.title': 'Washington proposes a free trade agreement',
   'event.comercio_tlc_eeuu.body':
     'The White House offers zero tariffs on Argentine goods if the local market opens. Domestic industry fears an import flood.',
   'event.comercio_tlc_eeuu.choice_a': 'Sign the treaty',
   'event.comercio_tlc_eeuu.choice_b': 'Negotiate a sector-only deal',
   'event.comercio_tlc_eeuu.choice_c': 'Reject and protect local industry',
-  'event.comercio_petroleo_venezuela.title': 'CARACAS OFFERS OIL FOR FOOD',
+  'event.comercio_petroleo_venezuela.title': 'Caracas offers oil for food',
   'event.comercio_petroleo_venezuela.body':
     'Venezuela proposes bartering crude for Argentine machinery and food. Washington warns of secondary sanctions.',
   'event.comercio_petroleo_venezuela.choice_a': 'Accept the barter',
   'event.comercio_petroleo_venezuela.choice_b': 'Reject the barter',
-  'event.comercio_medicos_cuba.title': 'CUBA OFFERS DOCTORS IN EXCHANGE FOR FOOD',
+  'event.comercio_medicos_cuba.title': 'Cuba offers doctors in exchange for food',
   'event.comercio_medicos_cuba.body':
     'Havana proposes sending health brigades to the poorest neighborhoods. The opposition denounces ideological meddling.',
   'event.comercio_medicos_cuba.choice_a': 'Welcome the medical brigades',
   'event.comercio_medicos_cuba.choice_b': 'Reject the proposal',
-  'event.comercio_iran.title': 'TEHRAN OFFERS A TRADE DEAL',
+  'event.comercio_iran.title': 'Tehran offers a trade deal',
   'event.comercio_iran.body':
     'Iran proposes buying grain and beef on long-term credit. The United States threatens financial retaliation.',
   'event.comercio_iran.choice_a': 'Sign the trade deal',
   'event.comercio_iran.choice_b': 'Reject the deal',
-  'event.comercio_rusia_energia.title': 'RUSSIA OFFERS NUCLEAR POWER AND GAS',
+  'event.comercio_rusia_energia.title': 'Russia offers nuclear power and gas',
   'event.comercio_rusia_energia.body':
     'Moscow proposes building a plant and selling discounted gas. Markets view the eastward shift with distrust.',
   'event.comercio_rusia_energia.choice_a': 'Sign the energy agreement',
   'event.comercio_rusia_energia.choice_b': 'Reject the offer',
-  'event.comercio_brics.title': 'BRICS INVITES ARGENTINA TO JOIN',
+  'event.comercio_brics.title': 'BRICS invites Argentina to join',
   'event.comercio_brics.body':
     'Beijing and Moscow offer a seat in the bloc with access to alternative financing. Washington and Brussels warn they would see it as a shift in alignment.',
   'event.comercio_brics.choice_a': 'Join the BRICS',
   'event.comercio_brics.choice_b': 'Request observer status',
   'event.comercio_brics.choice_c': 'Decline the invitation',
-  'event.comercio_gas_bolivia.title': 'BOLIVIA DEMANDS A NEW GAS CONTRACT',
+  'event.comercio_gas_bolivia.title': 'Bolivia demands a new gas contract',
   'event.comercio_gas_bolivia.body':
     'La Paz demands better prices and threatens to cut supply in winter. Argentine industry depends on Bolivian gas.',
   'event.comercio_gas_bolivia.choice_a': 'Sign a new gas contract',
   'event.comercio_gas_bolivia.choice_b': 'Look for other suppliers',
-  'event.comercio_gas_chile.title': 'CHILE PROPOSES A BINATIONAL GAS PIPELINE',
+  'event.comercio_gas_chile.title': 'Chile proposes a binational gas pipeline',
   'event.comercio_gas_chile.body':
     'Santiago offers to buy Vaca Muerta gas through a new pipeline. Andean provinces demand royalties.',
   'event.comercio_gas_chile.choice_a': 'Sign the gas agreement',
   'event.comercio_gas_chile.choice_b': 'Reserve the gas for the domestic market',
-  'event.comercio_puerto_uruguay.title': 'URUGUAY OFFERS A PORT FOR EXPORTS',
+  'event.comercio_puerto_uruguay.title': 'Uruguay offers a port for exports',
   'event.comercio_puerto_uruguay.body':
     'Montevideo proposes a deep-water terminal for Argentine cargo. Local port unions are opposed.',
   'event.comercio_puerto_uruguay.choice_a': 'Use the Uruguayan port',
   'event.comercio_puerto_uruguay.choice_b': 'Prioritize Argentine ports',
-  'event.comercio_itaipu_paraguay.title': 'PARAGUAY OFFERS ENERGY AT A PREFERENTIAL PRICE',
+  'event.comercio_itaipu_paraguay.title': 'Paraguay offers energy at a preferential price',
   'event.comercio_itaipu_paraguay.body':
     'Asunción proposes selling surplus power in exchange for deals on shared dams. Industrialists cheer while engineers hesitate.',
   'event.comercio_itaipu_paraguay.choice_a': 'Sign the energy agreement',
   'event.comercio_itaipu_paraguay.choice_b': 'Reject the offer',
-  'event.comercio_brasil_industria.title': 'BRAZIL PROPOSES AN AUTOMOTIVE INDUSTRY PACT',
+  'event.comercio_brasil_industria.title': 'Brazil proposes an automotive industry pact',
   'event.comercio_brasil_industria.body':
     'Brasília offers to integrate automotive and metalworking value chains. Unions fear job losses.',
   'event.comercio_brasil_industria.choice_a': 'Sign the industrial pact',
   'event.comercio_brasil_industria.choice_b': 'Negotiate sector quotas',
   'event.comercio_brasil_industria.choice_c': 'Reject and protect local jobs',
-  'event.diplomacia_embajador_eeuu.title': 'US AMBASSADOR CRITICIZES THE DEALS WITH CHINA',
+  'event.diplomacia_embajador_eeuu.title': 'US ambassador criticizes the deals with China',
   'event.diplomacia_embajador_eeuu.body':
     'The US ambassador warns that the pivot east will have consequences. The Foreign Ministry weighs its response.',
   'event.diplomacia_embajador_eeuu.choice_a': 'Apologize and calm Washington',
   'event.diplomacia_embajador_eeuu.choice_b': 'Publicly defy the ambassador',
-  'event.vecinos_cumbre_mercosur.title': 'MERCOSUR SUMMIT: EVERYONE WANTS THE PHOTO',
+  'event.vecinos_cumbre_mercosur.title': 'Mercosur summit: everyone wants the photo',
   'event.vecinos_cumbre_mercosur.body':
     'The bloc presidents arrive for the summit. There is a common external tariff nobody respects and a final declaration nobody will read.',
   'event.vecinos_cumbre_mercosur.choice_a': 'Host the summit and pick up the catering tab',
   'event.vecinos_cumbre_mercosur.choice_b': 'Attend and lecture on the external tariff',
   'event.vecinos_cumbre_mercosur.choice_c': 'Send the foreign minister and stay home',
-  'event.vecinos_hielos_continentales.title': 'THE CONTINENTAL ICE FIELDS, ONCE AGAIN',
+  'event.vecinos_hielos_continentales.title': 'The Continental Ice Fields, once again',
   'event.vecinos_hielos_continentales.body':
     'Santiago and Buenos Aires disagree on where the border ends... on a glacier that melts every year. The maps of both countries no longer match.',
   'event.vecinos_hielos_continentales.choice_a': 'Ratify the border agreement',
   'event.vecinos_hielos_continentales.choice_b': 'Defend the Argentine map at all costs',
   'event.vecinos_hielos_continentales.choice_c': 'Send border guards to the glacier',
-  'event.vecinos_papeleras_puente.title': 'BRIDGE BLOCKADE OVER THE PULP MILLS',
+  'event.vecinos_papeleras_puente.title': 'Bridge blockade over the pulp mills',
   'event.vecinos_papeleras_puente.body':
     'Activists in Gualeguaychu are blocking the bridge to Uruguay again over the pulp mill. Trucks pile up and Montevideo complains.',
   'event.vecinos_papeleras_puente.choice_a': 'Back the blockade',
   'event.vecinos_papeleras_puente.choice_b': 'Clear the bridge with border guards',
   'event.vecinos_papeleras_puente.choice_c': 'Offer joint environmental monitoring',
-  'event.vecinos_triple_frontera.title': 'SMUGGLING ON THE TRI-BORDER',
+  'event.vecinos_triple_frontera.title': 'Smuggling on the Tri-Border',
   'event.vecinos_triple_frontera.body':
     'A report reveals that everything crosses the tri-border: electronics, cigarettes and weapons. The trucks do not even slow down to say hello.',
   'event.vecinos_triple_frontera.choice_a': 'Joint operation with Paraguay',
   'event.vecinos_triple_frontera.choice_b': 'Look the other way and collect tolls',
   'event.vecinos_triple_frontera.choice_c': 'Shared scanners with Brazil',
-  'event.vecinos_migracion_bolivia.title': 'BOLIVIAN MIGRATION DIVIDES OPINION',
+  'event.vecinos_migracion_bolivia.title': 'Bolivian migration divides opinion',
   'event.vecinos_migracion_bolivia.body':
     'More and more Bolivian families settle in the neighborhoods and workshops of greater Buenos Aires. On the radio, the topic takes up six hours a day.',
   'event.vecinos_migracion_bolivia.choice_a': 'Launch a mass regularization',
   'event.vecinos_migracion_bolivia.choice_b': 'Tighten border controls',
   'event.vecinos_migracion_bolivia.choice_c': 'Charge foreigners for healthcare',
-  'event.vecinos_crisis_bolivia.title': 'POLITICAL CRISIS IN BOLIVIA: ASYLUM REQUESTED',
+  'event.vecinos_crisis_bolivia.title': 'Political crisis in Bolivia: asylum requested',
   'event.vecinos_crisis_bolivia.body':
     'A power shift in La Paz leaves a deposed minister knocking at our embassy door. The new government demands we do not open it.',
   'event.vecinos_crisis_bolivia.choice_a': 'Grant asylum',
   'event.vecinos_crisis_bolivia.choice_b': 'Recognize the new government',
   'event.vecinos_crisis_bolivia.choice_c': 'Propose regional mediation',
-  'event.vecinos_brasil_tensiones.title': 'BRAZILIAN PRESIDENT CRITICIZES OUR POLICY',
+  'event.vecinos_brasil_tensiones.title': 'Brazilian president criticizes our policy',
   'event.vecinos_brasil_tensiones.body':
     'From Brasilia, the president says in an interview that Argentina "cannot go on like this". The quote hits every phone in the country before noon.',
   'event.vecinos_brasil_tensiones.choice_a': 'Respond with an incendiary tweet',
   'event.vecinos_brasil_tensiones.choice_b': 'Call to cool things down',
   'event.vecinos_brasil_tensiones.choice_c': 'Slap tariffs on Brazilian cars',
-  'event.vecinos_yacyreta.title': 'PARAGUAY DEMANDS PAYMENT OVER YACYRETA DEBT',
+  'event.vecinos_yacyreta.title': 'Paraguay demands payment over Yacyreta debt',
   'event.vecinos_yacyreta.body':
     'Asuncion demands that the dam debt be settled and that the energy be paid at a better price. Every time a light bulb turns on, someone sends a bill.',
   'event.vecinos_yacyreta.choice_a': 'Forgive the debt',
   'event.vecinos_yacyreta.choice_b': 'Renegotiate the tariff downward',
   'event.vecinos_yacyreta.choice_c': 'Pay in energy instead of cash',
-  'event.vecinos_refugiados_venezolanos.title': 'VENEZUELAN REFUGEES ARRIVE AT EZEIZA',
+  'event.vecinos_refugiados_venezolanos.title': 'Venezuelan refugees arrive at Ezeiza',
   'event.vecinos_refugiados_venezolanos.body':
     'Thousands of Venezuelan families arrive with suitcases and half-expired papers. At the immigration office, the line wraps twice around the building.',
   'event.vecinos_refugiados_venezolanos.choice_a': 'Open the doors with express residency',
   'event.vecinos_refugiados_venezolanos.choice_b': 'Set a monthly quota',
   'event.vecinos_refugiados_venezolanos.choice_c': 'Close entry',
-  'event.vecinos_tunel_andino.title': 'CHILE PROPOSES A JOINT ANDEAN TUNNEL',
+  'event.vecinos_tunel_andino.title': 'Chile proposes a joint Andean tunnel',
   'event.vecinos_tunel_andino.body':
     'Thanks to the good relationship, Santiago offers to build a low-altitude tunnel linking both sides of the Andes. Mendoza already dreams of smooth-flowing trucks.',
   'event.vecinos_tunel_andino.choice_a': 'Build it with shared financing',
   'event.vecinos_tunel_andino.choice_b': 'Concession it to a private consortium',
   'event.vecinos_tunel_andino.choice_c': 'Shelve the project',
-  'event.vecinos_copa_america.title': 'COPA AMERICA: FOOTBALL OR DIPLOMACY?',
+  'event.vecinos_copa_america.title': 'Copa America: football or diplomacy?',
   'event.vecinos_copa_america.body':
     'Conmebol is looking for a host for the next tournament. A good penalty is worth more than a thousand press releases, and the president knows it.',
   'event.vecinos_copa_america.choice_a': 'Bid jointly with Chile and Uruguay',
   'event.vecinos_copa_america.choice_b': 'Bid alone with drums and fanfare',
   'event.vecinos_copa_america.choice_c': 'Pass on hosting and invest in hospitals',
-  'event.vecinos_extradicion.title': 'CHILE REQUESTS A FUGITIVE EXTRADITION',
+  'event.vecinos_extradicion.title': 'Chile requests a fugitive extradition',
   'event.vecinos_extradicion.body':
     'Chilean courts demand a former official who lives quietly in a Palermo apartment. He says he is a political persecutee; Chile says he is a thief.',
   'event.vecinos_extradicion.choice_a': 'Extradite him',
   'event.vecinos_extradicion.choice_b': 'Stall the process in the courts',
   'event.vecinos_extradicion.choice_c': 'Grant him refugee status',
-  'event.vecinos_brasil_devaluacion.title': 'BRAZIL DEVALUES AND ARGENTINE INDUSTRY SCREAMS',
+  'event.vecinos_brasil_devaluacion.title': 'Brazil devalues and Argentine industry screams',
   'event.vecinos_brasil_devaluacion.body':
     'The real tumbles and Brazilian products flood the local market at clearance prices. Industrialists demand protection; the minister demands patience.',
   'event.vecinos_brasil_devaluacion.choice_a': 'Devalue the peso to compete',
   'event.vecinos_brasil_devaluacion.choice_b': 'Subsidize domestic industry',
   'event.vecinos_brasil_devaluacion.choice_c': 'Trigger tariff safeguards',
-  'event.vecinos_brasil_credito.title': 'BRAZIL OFFERS A BNDES CREDIT LINE',
+  'event.vecinos_brasil_credito.title': 'Brazil offers a BNDES credit line',
   'event.vecinos_brasil_credito.body':
     'Brasilia, in a great mood with us, offers to finance infrastructure projects and back our stance before the IMF. It is rare to see such generosity without fine print.',
   'event.vecinos_brasil_credito.choice_a': 'Accept the infrastructure credit',
   'event.vecinos_brasil_credito.choice_b': 'Ask for backing before the IMF',
   'event.vecinos_brasil_credito.choice_c': 'Thank them and decline out of pride',
-  'event.vecinos_chile_conflicto.title': 'CHILE CLOSES THE PASS AND ESCALATES TENSION',
+  'event.vecinos_chile_conflicto.title': 'Chile closes the pass and escalates tension',
   'event.vecinos_chile_conflicto.body':
     'With relations in the gutter, Santiago shuts the Cristo Redentor pass "for technical reasons". Stranded truckers call it something else.',
   'event.vecinos_chile_conflicto.choice_a': 'Retaliate by cutting gas exports',
   'event.vecinos_chile_conflicto.choice_b': 'Travel to Santiago to negotiate',
   'event.vecinos_chile_conflicto.choice_c': 'Take it to Mercosur',
-  'event.seguridad_mano_dura.title': 'THE CALL FOR MORE SECURITY DOMINATES THE AGENDA',
+  'event.seguridad_mano_dura.title': 'The call for more security dominates the agenda',
   'event.seguridad_mano_dura.body':
     'Crime soars and neighbors march with candles on every corner. The government must choose its recipe.',
   'event.seguridad_mano_dura.choice_a': 'Iron fist: police in every neighborhood',
   'event.seguridad_mano_dura.choice_b': 'Prevention and youth employment',
   'event.seguridad_mano_dura.choice_c': 'Blame the previous government',
-  'event.seguridad_gendarmeria_rosario.title': 'SHOOTINGS IN ROSARIO: CALLS FOR FEDERAL FORCES',
+  'event.seguridad_gendarmeria_rosario.title': 'Shootings in Rosario: calls for federal forces',
   'event.seguridad_gendarmeria_rosario.body':
     'Drug gangs fight over entire neighborhoods while the province asks for federal help. Rosario residents demand the state show up.',
   'event.seguridad_gendarmeria_rosario.choice_a': 'Send gendarmes to Rosario',
   'event.seguridad_gendarmeria_rosario.choice_b': 'Leave it to the province',
-  'event.provincia_amba_contagios.title': 'THE BUENOS AIRES AREA CONCENTRATES THE INFECTIONS',
+  'event.provincia_amba_contagios.title': 'The Buenos Aires area concentrates the infections',
   'event.provincia_amba_contagios.body':
     'Greater Buenos Aires and the capital report over half of all cases. The governor asks to coordinate measures.',
   'event.provincia_amba_contagios.choice_a': 'Fully close the Buenos Aires area',
   'event.provincia_amba_contagios.choice_b': 'Let the governor decide',
-  'event.provincia_tucuman_hospitales.title': 'TUCUMÁN: HOSPITALS AT THE LIMIT AND OUT OF SUPPLIES',
+  'event.provincia_tucuman_hospitales.title': 'Tucumán: hospitals at the limit and out of supplies',
   'event.provincia_tucuman_hospitales.body':
     'Doctors and nurses strike at public hospitals over missing supplies and overdue wages. The governor asks the nation for funds.',
   'event.provincia_tucuman_hospitales.choice_a': 'Send emergency funds',
   'event.provincia_tucuman_hospitales.choice_b': 'Demand the province sort it out',
-  'event.provincia_vaca_muerta_paro.title': 'OIL STRIKE PARALYZES VACA MUERTA',
+  'event.provincia_vaca_muerta_paro.title': 'Oil strike paralyzes Vaca Muerta',
   'event.provincia_vaca_muerta_paro.body':
     'Neuquén oil workers halt production demanding higher wages. Crude and gas exports suffer.',
   'event.provincia_vaca_muerta_paro.choice_a': 'Give in to the wage demands',
   'event.provincia_vaca_muerta_paro.choice_b': 'Declare the activity essential',
   'event.provincia_vaca_muerta_paro.choice_c': 'Mediate with the operators',
-  'event.provincia_cordoba_campo.title': 'CÓRDOBA FARMERS ON THE WARPATH',
+  'event.provincia_cordoba_campo.title': 'Córdoba farmers on the warpath',
   'event.provincia_cordoba_campo.body':
     'Córdoba producers threaten a farm strike over export taxes. Tractor protests are already blocking highways.',
   'event.provincia_cordoba_campo.choice_a': 'Cut the export taxes',
   'event.provincia_cordoba_campo.choice_b': 'Keep the export taxes',
   'event.provincia_cordoba_campo.choice_c': 'Open a dialogue table',
-  'event.provincia_mendoza_frontera.title': 'SMUGGLING AND DRUG TRAFFICKING AT THE CHILEAN BORDER',
+  'event.provincia_mendoza_frontera.title': 'Smuggling and drug trafficking at the Chilean border',
   'event.provincia_mendoza_frontera.body':
     'Border police detect clandestine crossings in the Mendoza Andes. Santiago asks to coordinate checks.',
   'event.provincia_mendoza_frontera.choice_a': 'Reinforce the border with Chile',
   'event.provincia_mendoza_frontera.choice_b': 'Close the crossing unilaterally',
   'event.provincia_mendoza_frontera.choice_c': 'Turn a blind eye',
-  'event.seguridad_saqueos.title': 'LOOTING AT SUPERMARKETS IN THE SUBURBS',
+  'event.seguridad_saqueos.title': 'Looting at supermarkets in the suburbs',
   'event.seguridad_saqueos.body':
     'Crowds ransack stores as prices rise and police are stretched thin. Shopkeepers demand order.',
   'event.seguridad_saqueos.choice_a': 'Crack down with federal forces',
   'event.seguridad_saqueos.choice_b': 'Distribute urgent food aid',
 
-  'event.cri_debt_004.title': 'CRISIS: DEFAULT DECLARED',
+  'event.cri_debt_004.title': 'Crisis: default declared',
   'event.cri_debt_004.body':
     'The bond is due and the vault is empty. Investment banks already drafted the press release. You just have to speak first.',
   'event.cri_debt_004.choice_a': 'Declare default on national television with a patriotic speech',
@@ -1842,7 +1842,7 @@ export const en: Record<string, string> = withNewsEn({
   'event.cri_debt_004.choice_c': 'Ask bondholders for a 30-day extension',
   'event.cri_debt_004.choice_d': 'Pay by printing money and hope nobody notices',
 
-  'event.cri_debt_005.title': 'CRISIS: VULTURE FUNDS SEIZE A FRIGATE',
+  'event.cri_debt_005.title': 'Crisis: vulture funds seize a frigate',
   'event.cri_debt_005.body':
     'A judge in Ghana orders the navy flagship held at port. The holdout funds want full payment, with interest and a bow on top.',
   'event.cri_debt_005.choice_a': 'Pay the vultures what they ask',
@@ -1850,7 +1850,7 @@ export const en: Record<string, string> = withNewsEn({
   'event.cri_debt_005.choice_c': 'Send an army of lawyers to Accra',
   'event.cri_debt_005.choice_d': 'Launch a national fundraiser to free the frigate',
 
-  'event.cri_debt_006.title': 'CRISIS: DEBT SWAP, THE MINISTER PROMISES RELIEF',
+  'event.cri_debt_006.title': 'Crisis: debt swap, the minister promises relief',
   'event.cri_debt_006.body':
     'The Economy Ministry builds a swap to push out maturities. Creditors want fine print; the minister wants applause. Someone pays the difference.',
   'event.cri_debt_006.choice_a': 'Voluntary swap into very long-dated bonds',
@@ -1858,7 +1858,7 @@ export const en: Record<string, string> = withNewsEn({
   'event.cri_debt_006.choice_c': 'Swap with a coupon tied to GDP growth',
   'event.cri_debt_006.choice_d': 'Kick the maturities down to the next government',
 
-  'event.cri_debt_007.title': 'CRISIS: MEGASWAP 2.0, MILLION-DOLLAR FEES',
+  'event.cri_debt_007.title': 'Crisis: megaswap 2.0, million-dollar fees',
   'event.cri_debt_007.body':
     'A friendly bank offers to restructure the whole package for dizzying fees. The newspaper already has the contract.',
   'event.cri_debt_007.choice_a': 'Sign with the friendly bank and cross your fingers',
@@ -1866,7 +1866,7 @@ export const en: Record<string, string> = withNewsEn({
   'event.cri_debt_007.choice_c': 'Call a transparent tender and wait',
   'event.cri_debt_007.choice_d': 'Run it halfway with a family-owned law firm',
 
-  'event.cri_debt_008.title': 'CRISIS: FX CONTROLS, NOBODY CAN BUY DOLLARS',
+  'event.cri_debt_008.title': 'Crisis: FX controls, nobody can buy dollars',
   'event.cri_debt_008.body':
     'Reserves bleed out and the gap with the blue dollar is a canyon. Economists brawl on TV; you pick which controls to keep.',
   'event.cri_debt_008.choice_a': 'Tighten the controls and shut every tap',
@@ -1874,7 +1874,7 @@ export const en: Record<string, string> = withNewsEn({
   'event.cri_debt_008.choice_c': '200 dollar monthly cap and a surcharge on cards',
   'event.cri_debt_008.choice_d': 'Look the other way on the blue dollar and the street dealers',
 
-  'event.cri_debt_009.title': 'CRISIS: BANK RUN, LINES TO THE PLAZA',
+  'event.cri_debt_009.title': 'Crisis: bank run, lines to the plaza',
   'event.cri_debt_009.body':
     'Savers queue from dawn. Branch managers lower the shutters from the inside. Everybody remembers December 2001.',
   'event.cri_debt_009.choice_a': 'Corralito: cap withdrawals to stop the bleeding',
@@ -1882,7 +1882,7 @@ export const en: Record<string, string> = withNewsEn({
   'event.cri_debt_009.choice_c': 'Three-day bank holiday for "systems maintenance"',
   'event.cri_debt_009.choice_d': 'Bank bailout with help from the IMF',
 
-  'event.cri_debt_010.title': 'CRISIS: RECORD COUNTRY RISK, 3,000 POINTS',
+  'event.cri_debt_010.title': 'Crisis: record country risk, 3,000 points',
   'event.cri_debt_010.body':
     'Country risk hits a record and tweeters compare it to your age. Nobody will lend us bus fare.',
   'event.cri_debt_010.choice_a': 'Express fiscal adjustment to soothe the markets',
@@ -1890,7 +1890,7 @@ export const en: Record<string, string> = withNewsEn({
   'event.cri_debt_010.choice_c': 'Wall Street roadshow with a suit and a smile',
   'event.cri_debt_010.choice_d': 'Buy back bonds with reserves to push yields down',
 
-  'event.cri_debt_011.title': 'CRISIS: PROVINCES IN DEFAULT, BONDS UNPAID',
+  'event.cri_debt_011.title': 'Crisis: provinces in default, bonds unpaid',
   'event.cri_debt_011.body':
     'Three governors announce there is no money for provincial bonds and that "the Nation must step in". The governor smiles in the photo.',
   'event.cri_debt_011.choice_a': 'National bailout with Treasury funds',
@@ -1898,7 +1898,7 @@ export const en: Record<string, string> = withNewsEn({
   'event.cri_debt_011.choice_c': 'Advance revenue sharing in exchange for votes in Congress',
   'event.cri_debt_011.choice_d': 'Back the bonds with future royalties',
 
-  'event.cri_hyper_004.title': 'CRISIS: REPRICERS, PRICES CHANGE TWICE A DAY',
+  'event.cri_hyper_004.title': 'Crisis: repricers, prices change twice a day',
   'event.cri_hyper_004.body':
     'Supermarket clerks sprint with the label gun and the milk price rises while you drop it in the cart. People now buy without looking.',
   'event.cri_hyper_004.choice_a': 'Fine the chains for repricing',
@@ -1906,7 +1906,7 @@ export const en: Record<string, string> = withNewsEn({
   'event.cri_hyper_004.choice_c': 'Hard monetary squeeze: sky-high interest rates',
   'event.cri_hyper_004.choice_d': 'Let the market adjust and call it "a reality check"',
 
-  'event.cri_hyper_005.title': 'CRISIS: PROVINCES PRINT THEIR OWN MONEY',
+  'event.cri_hyper_005.title': 'Crisis: provinces print their own money',
   'event.cri_hyper_005.body':
     'Three provinces pay wages with bonds they print themselves. Corner shops take them, banks do not. Money looks more like Monopoly every day.',
   'event.cri_hyper_005.choice_a': 'Ban quasi-currencies by decree',
@@ -1914,7 +1914,7 @@ export const en: Record<string, string> = withNewsEn({
   'event.cri_hyper_005.choice_c': 'Accept them for federal taxes',
   'event.cri_hyper_005.choice_d': 'Bail them out with a national emergency fund',
 
-  'event.cri_hyper_006.title': 'CRISIS: SUPERMARKET LOOTING, THE SUBURBS BURN',
+  'event.cri_hyper_006.title': 'Crisis: supermarket looting, the suburbs burn',
   'event.cri_hyper_006.body':
     'Lines of desperate people strip entire aisles. Shopkeepers pull down shutters and mayors call you every ten minutes.',
   'event.cri_hyper_006.choice_a': 'Send federal forces into the neighborhoods',
@@ -1922,7 +1922,7 @@ export const en: Record<string, string> = withNewsEn({
   'event.cri_hyper_006.choice_c': 'Claim it is not looting but "desperate shopping"',
   'event.cri_hyper_006.choice_d': 'Dialogue table with mayors and supermarket owners',
 
-  'event.cri_hyper_007.title': 'CRISIS: DOLLARIZATION BILL, ERASE THE PESO',
+  'event.cri_hyper_007.title': 'Crisis: dollarization bill, erase the peso',
   'event.cri_hyper_007.body':
     'A congressman files a bill to abolish the peso. Commenters cheer, economists weep on TV, and the Central Bank lowers its shutter.',
   'event.cri_hyper_007.choice_a': 'Back full dollarization without anesthesia',
@@ -1930,7 +1930,7 @@ export const en: Record<string, string> = withNewsEn({
   'event.cri_hyper_007.choice_c': 'Currency board with a cap on issuance',
   'event.cri_hyper_007.choice_d': 'Call a referendum to spread the blame',
 
-  'event.cri_hyper_008.title': 'CRISIS: SIX ZEROS CHOPPED OFF THE CURRENCY',
+  'event.cri_hyper_008.title': 'Crisis: six zeros chopped off the currency',
   'event.cri_hyper_008.body':
     'A million-peso bill no longer buys bread. The Mint proposes starting over with a new name, a new national hero and fewer zeros.',
   'event.cri_hyper_008.choice_a': 'New currency minus six zeros and frozen issuance',
@@ -1938,7 +1938,7 @@ export const en: Record<string, string> = withNewsEn({
   'event.cri_hyper_008.choice_c': 'Cut zeros only on banknotes and print extra',
   'event.cri_hyper_008.choice_d': 'Keep printing higher-denomination bills',
 
-  'event.cri_hyper_009.title': 'CRISIS: PRICE CEILINGS, THE STATE SETS THE BASKET',
+  'event.cri_hyper_009.title': 'Crisis: price ceilings, the state sets the basket',
   'event.cri_hyper_009.body':
     'Shelves empty faster than the speech. Inspectors tour supermarkets with clipboards while products vanish.',
   'event.cri_hyper_009.choice_a': 'Freeze 300 products with inspectors in every supermarket',
@@ -1946,7 +1946,7 @@ export const en: Record<string, string> = withNewsEn({
   'event.cri_hyper_009.choice_c': 'Shut down food exports',
   'event.cri_hyper_009.choice_d': 'Lift the controls and trust supply and demand',
 
-  'event.cri_hyper_010.title': 'CRISIS: BARTER CLUBS, THE NEIGHBORHOOD MARKET',
+  'event.cri_hyper_010.title': 'Crisis: barter clubs, the neighborhood market',
   'event.cri_hyper_010.body':
     'A loaf of bread for an hour of plumbing, a hen for a haircut. The economy slides back to the Middle Ages and the clubs fill up.',
   'event.cri_hyper_010.choice_a': 'Recognize the clubs and grant them social tax status',
@@ -1954,7 +1954,7 @@ export const en: Record<string, string> = withNewsEn({
   'event.cri_hyper_010.choice_c': 'Ignore them and bet everything on stabilizing the currency',
   'event.cri_hyper_010.choice_d': 'Pay part of public wages in barter vouchers',
 
-  'event.cri_hyper_011.title': 'CRISIS: UNIONS DEMAND WAGE INDEXATION',
+  'event.cri_hyper_011.title': 'Crisis: unions demand wage indexation',
   'event.cri_hyper_011.body':
     'The CGT threatens a general strike unless wages track inflation every month. Business owners reply that this way inflation never falls.',
   'event.cri_hyper_011.choice_a': 'Give in to monthly indexation and hope for the best',

@@ -14,7 +14,7 @@ export function CabinetAdvice({ card }: { card: EventCard }) {
       <span className="font-bold">{t('card.cabinetAdvice')}</span>
       {advice.map((entry) => (
         <span key={entry.characterId}>
-          {entry.avatar} {entry.name} → {String.fromCharCode(65 + entry.choiceIndex)}
+          {entry.name} → {String.fromCharCode(65 + entry.choiceIndex)}
         </span>
       ))}
     </p>

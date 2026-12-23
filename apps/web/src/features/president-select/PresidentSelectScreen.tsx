@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { canPlayPresident, HISTORICAL_SCENARIOS } from '@republica/game-engine';
+import { SceneBackdrop } from '../../components/scene/SceneBackdrop.js';
 import { PaywallModal } from '../../components/PaywallModal.js';
 import { useEntitlements } from '../../hooks/useEntitlements.js';
 import { crisisSecondsPerTurn } from '../../lib/crisisExpress.js';
@@ -50,6 +51,7 @@ export default function PresidentSelectScreen() {
 
   return (
     <div className="president-select">
+      <SceneBackdrop scene="balcon" quiet />
       <header>
         <button type="button" className="president-select-back" onClick={leave}>
           {t('common.backHome')}

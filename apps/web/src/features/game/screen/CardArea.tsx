@@ -75,7 +75,7 @@ export function CardArea({ gameState }: { gameState: GameState }) {
           animate={{ opacity: 1 }}
           className="flex h-64 items-center justify-center"
         >
-          <p className="animate-pulse font-mono text-2xl text-gold-400">{t('game.applying')}</p>
+          <p className="animate-pulse text-2xl text-gold-400">{t('game.applying')}</p>
         </m.div>
       )}
     </>

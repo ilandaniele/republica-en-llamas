@@ -45,20 +45,12 @@ function CardHeading({ card, contextPrefix }: CardHeadingProps) {
   const isCrisis = card.category === 'crisis';
   return (
     <div className="event-heading">
-      {contextPrefix && <p className="mb-2 text-sm italic text-[#444]">{contextPrefix}</p>}
+      {contextPrefix && <p className="event-context">{contextPrefix}</p>}
       {(card.requiredChoice || (card.requiredFlags && card.requiredFlags.length > 0)) && (
-        <div
-          className="mb-2 flex items-center gap-1 border-2 border-[#111] px-2 py-1 text-[#111]"
-          style={{ fontFamily: 'var(--font-readable)', fontSize: '13px', display: 'inline-flex' }}
-        >
-          <span>↩</span>
-          <span>{t('card.consequence')}</span>
-        </div>
+        <p className="event-consequence">{t('card.consequence')}</p>
       )}
       <CategoryBadge category={card.category} />
-      <h2 className={`event-title uppercase ${isCrisis ? 'text-[#8B0000]' : 'text-[#111]'}`}>
-        {t(card.titleKey)}
-      </h2>
+      <h2 className={`event-title ${isCrisis ? 'text-[#8B0000]' : ''}`}>{t(card.titleKey)}</h2>
     </div>
   );
 }
@@ -74,7 +66,7 @@ export function EventCardComponent({
   gameState,
   advice,
 }: Props) {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const isCrisis = card.category === 'crisis';
   const isEasy = gameState?.difficulty === 'easy';
   const isCharacterPanicked = isCrisis || (gameState?.political.socialStability ?? 50) < 25;
@@ -192,15 +184,8 @@ export function EventCardComponent({
       )}
 
       <CardParticles category={card.category} />
-      <CardHeading card={card} contextPrefix={contextPrefix} />
-      {card.requiredParty && (
-        <p className="border-b border-navy-600 bg-navy-800 px-4 py-2 font-mono text-xs text-gold-400">
-          {t('card.agenda', { party: t(`party.${card.requiredParty}.label`) })}
-        </p>
-      )}
-
       {/* Full-bleed illustration — no horizontal padding */}
-      <div className="event-art relative w-full overflow-hidden border-y-4 border-[#111]">
+      <div className="event-art relative w-full overflow-hidden">
         {card.characterId && PRESIDENT_IDS.has(card.characterId) ? (
           <div className="absolute inset-0 flex items-center justify-center border-y border-navy-700 bg-navy-800/60">
             <PixelPortrait id={card.characterId as PortraitId} mood="neutral" px={112} />
@@ -208,9 +193,7 @@ export function EventCardComponent({
         ) : card.characterId ? (
           <div className="absolute inset-0 flex items-center gap-3 border-y border-navy-600 bg-navy-800/60 px-4">
             <CharacterPortrait characterId={card.characterId} size={72} panic={isCharacterPanicked} />
-            <div className="font-mono text-xs italic text-smoke-400 opacity-70">
-              {t('card.recurringCharacter')}
-            </div>
+            <div className="text-xs italic text-smoke-400 opacity-70">{t('card.recurringCharacter')}</div>
           </div>
         ) : (
           <>
@@ -225,18 +208,9 @@ export function EventCardComponent({
         )}
       </div>
 
-      {/* President strip — visual novel style, shown for a known president when no card-specific character */}
-      {!card.characterId && i18n.exists(`card.president.${presidentId}`) && (
-        <div className="event-president flex items-center gap-3 border-b-4 border-[#111] bg-[#111] px-4 py-1">
-          <PixelPortrait id={presidentId as PortraitId} px={28} />
-          <span
-            style={{
-              color: 'var(--celeste)',
-            }}
-          >
-            {t(`card.president.${presidentId}`)}
-          </span>
-        </div>
+      <CardHeading card={card} contextPrefix={contextPrefix} />
+      {card.requiredParty && (
+        <p className="event-agenda">{t('card.agenda', { party: t(`party.${card.requiredParty}.label`) })}</p>
       )}
 
       {/* Body + choices + confirm */}
@@ -260,7 +234,7 @@ export function EventCardComponent({
               <m.button
                 key={choice.id}
                 initial={{ opacity: 0, y: 12 }}
-                animate={{ opacity: 1, y: 0, scale: isSelected ? 1.02 : 1 }}
+                animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.2, delay: index * 0.05 }}
                 whileTap={!disabled ? { scale: 0.97 } : {}}
                 onClick={() => handleChoiceClick(index)}
@@ -269,33 +243,16 @@ export function EventCardComponent({
                 className={`pixel-choice-card ${CHOICE_COLORS[index]} w-full text-left ${isSelected ? 'selected' : ''}`}
               >
                 {ripplingChoice === index && <span className="choice-ripple" />}
-                <div className="flex items-start gap-2">
-                  <span
-                    style={{
-                      background: isSelected ? 'var(--gold)' : '#111',
-                      color: isSelected ? '#111' : 'white',
-                      padding: '3px 5px',
-                      display: 'inline-block',
-                      flexShrink: 0,
-                    }}
-                  >
-                    {letter}
-                  </span>
+                <div className="flex items-start gap-3">
+                  <span className="choice-letter">{letter}</span>
                   <span className="choice-description">{t(choice.textKey)}</span>
                   {isEasy && index === safestIndex && (
-                    <span
-                      className="ml-auto shrink-0 bg-[#111] px-1 text-[11px] text-gold-400"
-                      title={t('card.safestTitle')}
-                    >
+                    <span className="choice-safest" title={t('card.safestTitle')}>
                       {t('card.safest')}
                     </span>
                   )}
                 </div>
-                {choice.requiresVote && (
-                  <div className="mt-2 inline-flex items-center border-2 border-white px-2 py-1">
-                    {t('card.requiresCongress')}
-                  </div>
-                )}
+                {choice.requiresVote && <div className="choice-vote">{t('card.requiresCongress')}</div>}
               </m.button>
             );
           })}
@@ -307,14 +264,10 @@ export function EventCardComponent({
             animate={{ opacity: 1, y: 0 }}
             className="event-confirm mt-3"
           >
-            <button
-              onClick={onConfirm}
-              disabled={disabled}
-              className="w-full border-4 border-[#111] bg-[var(--gold)] px-6 py-3 font-bold text-[#111] shadow-[4px_4px_0_#111] hover:bg-gold-400 disabled:opacity-50"
-            >
+            <button onClick={onConfirm} disabled={disabled} className="play-button w-full">
               {t('card.confirm')}
             </button>
-            <p className="mt-2 text-center text-sm text-[#444]">{t('card.confirmHint')}</p>
+            <p className="event-context mt-2 text-center">{t('card.confirmHint')}</p>
           </m.div>
         )}
       </div>

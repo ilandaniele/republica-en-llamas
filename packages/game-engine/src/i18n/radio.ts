@@ -1,5 +1,5 @@
 export const RADIO_ES: Record<string, string> = {
-  'radio.ticker': '📻 Aníbal (AM 1010): "{{line}}"',
+  'radio.ticker': 'Aníbal (AM 1010): "{{line}}"',
   'radio.hyperinflation.0':
     'Con esta inflación, el kilo de asado ya vale más que un departamento en Palermo.',
   'radio.hyperinflation.1': 'Escuché que en el mercado te piden el CBU antes del precio. Y con razón.',
@@ -100,7 +100,7 @@ export const RADIO_ES: Record<string, string> = {
 };
 
 export const RADIO_EN: Record<string, string> = {
-  'radio.ticker': '📻 Aníbal (AM 1010): "{{line}}"',
+  'radio.ticker': 'Aníbal (AM 1010): "{{line}}"',
   'radio.hyperinflation.0':
     'With this inflation, two pounds of asado now cost more than an apartment in Palermo.',
   'radio.hyperinflation.1':

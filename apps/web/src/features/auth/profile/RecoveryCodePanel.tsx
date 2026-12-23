@@ -44,26 +44,26 @@ export function RecoveryCodePanel({ userId }: { userId: string }) {
 
   return (
     <section className="pixel-border mb-6 bg-navy-800 p-6" aria-labelledby="recovery-title">
-      <h2 id="recovery-title" className="mb-1 font-serif text-lg font-bold text-smoke-100">
+      <h2 id="recovery-title" className="mb-1 text-2xl text-smoke-100">
         {t('recovery.title')}
       </h2>
-      <p className="mb-3 font-mono text-xs text-smoke-500">{t('recovery.intro')}</p>
+      <p className="mb-3 text-base text-smoke-300">{t('recovery.intro')}</p>
       {code ? (
-        <div className="mb-3 rounded border border-gold-500 bg-navy-900 p-3">
-          <p className="mb-2 font-mono text-xs text-gold-400">{t('recovery.saveNow')}</p>
+        <div className="mb-3 rounded-lg border border-gold-500 bg-navy-900 p-3">
+          <p className="mb-2 text-base text-gold-400">{t('recovery.saveNow')}</p>
           <div className="flex items-center gap-2">
-            <code className="min-w-0 flex-1 break-all font-mono text-sm text-smoke-100">{code}</code>
+            <code className="min-w-0 flex-1 break-all text-base text-smoke-100">{code}</code>
             <button
               type="button"
               onClick={() => void copy()}
-              className="shrink-0 rounded border border-navy-500 px-3 py-1 font-mono text-xs text-smoke-300 hover:border-gold-500"
+              className="shrink-0 rounded-lg border border-navy-500 px-3 py-1 text-base text-smoke-300 hover:border-gold-500"
             >
               {t(copied ? 'recovery.copied' : 'recovery.copy')}
             </button>
           </div>
         </div>
       ) : (
-        <p className="mb-3 font-mono text-xs text-smoke-400">
+        <p className="mb-3 text-base text-smoke-300">
           {status.createdAt
             ? t('recovery.activeSince', { date: formatDate(status.createdAt) })
             : t('recovery.none')}
@@ -73,7 +73,7 @@ export function RecoveryCodePanel({ userId }: { userId: string }) {
         type="button"
         onClick={() => void generate()}
         disabled={pending}
-        className="rounded border border-gold-500 bg-navy-700 px-4 py-2 font-mono text-xs text-gold-400 transition-colors hover:bg-navy-600 disabled:opacity-50"
+        className="min-h-[44px] rounded-lg border border-gold-500 bg-navy-700 px-4 py-2 text-base text-gold-400 transition-colors hover:bg-navy-600 disabled:opacity-50"
       >
         {t(
           pending
@@ -83,10 +83,8 @@ export function RecoveryCodePanel({ userId }: { userId: string }) {
               : 'recovery.generate',
         )}
       </button>
-      {status.createdAt && !code && (
-        <p className="mt-2 font-mono text-xs text-smoke-500">{t('recovery.replaces')}</p>
-      )}
-      <p role="status" className="mt-2 font-mono text-xs text-crimson-400">
+      {status.createdAt && !code && <p className="mt-2 text-base text-smoke-300">{t('recovery.replaces')}</p>}
+      <p role="status" className="mt-2 text-base text-crimson-400">
         {error}
       </p>
     </section>

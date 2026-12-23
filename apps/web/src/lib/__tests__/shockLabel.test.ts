@@ -6,12 +6,12 @@ describe('shockLabel', () => {
   it('translates historical scenario shocks', async () => {
     localStorage.setItem('language', 'es');
     await initI18n();
-    expect(shockLabel('shock.rodrigazo.huelga')).toBe('HUELGA GENERAL');
-    expect(shockLabel('shock.campo.paro')).toBe('PARO AGROPECUARIO');
+    expect(shockLabel('shock.rodrigazo.huelga')).toBe('Huelga General');
+    expect(shockLabel('shock.campo.paro')).toBe('Paro Agropecuario');
   });
 
   it('keeps global shock names and falls back for unknown keys', () => {
-    expect(shockLabel('shock.pandemic')).toBe('PANDEMIA');
-    expect(shockLabel('shock.unknown.key')).toBe('UNKNOWN.KEY');
+    expect(shockLabel('shock.pandemic')).toBe('Pandemia');
+    expect(shockLabel('shock.unknown.key')).toBe('unknown.key');
   });
 });

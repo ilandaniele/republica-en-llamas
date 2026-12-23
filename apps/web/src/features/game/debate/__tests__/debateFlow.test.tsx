@@ -67,7 +67,7 @@ describe('debate through the real game store', () => {
     expect(state.debate?.outcome).toBe('win');
     const skipCount = screen.queryByRole('button', { name: 'Ver resultado completo' });
     if (skipCount) fireEvent.click(skipCount);
-    expect(screen.getByText('EL ELECTORADO RENUEVA TU MANDATO')).toBeTruthy();
+    expect(screen.getByText('El electorado renueva tu mandato')).toBeTruthy();
     expect(screen.queryByRole('button', { name: /Reconocer el resultado/ })).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Aceptar el nuevo mandato' }));
     fireEvent.click(screen.getByRole('button', { name: 'Confirmar el escrutinio' }));
@@ -89,7 +89,7 @@ describe('debate through the real game store', () => {
     }
     state = useGameStore.getState().gameState!;
     render(<DebateSummary debate={state.debate!} />);
-    expect(screen.getByText('GANASTE EL DEBATE')).toBeTruthy();
+    expect(screen.getByText('Ganaste el debate')).toBeTruthy();
     expect(screen.getByText(/Puntaje por resultado del debate: 60/)).toBeTruthy();
     expect(screen.getByText(/ganar el debate no garantiza ganar las urnas/)).toBeTruthy();
   });
@@ -101,7 +101,7 @@ describe('debate through the real game store', () => {
     render(<CardArea gameState={state} />);
     const skipCount = screen.queryByRole('button', { name: 'Ver resultado completo' });
     if (skipCount) fireEvent.click(skipCount);
-    expect(screen.getByText('LA OPOSICIÓN GANA LAS ELECCIONES')).toBeTruthy();
+    expect(screen.getByText('La oposición gana las elecciones')).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Aceptar el nuevo mandato' })).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Reconocer el resultado y preparar la transición' }));
     fireEvent.click(screen.getByRole('button', { name: 'Confirmar el escrutinio' }));

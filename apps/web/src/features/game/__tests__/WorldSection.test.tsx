@@ -38,8 +38,8 @@ describe('WorldSection', () => {
     expect(screen.getByText('Bolivia')).toBeTruthy();
     const list = screen.getByRole('list', { name: /Cartas diplomáticas/ });
     expect(list.textContent).toContain('Aliado de Chile');
-    expect(list.textContent).toContain('✓');
-    expect(list.textContent).toContain('🔒');
+    expect(list.textContent).toContain('Disponible');
+    expect(list.textContent).toContain('Bloqueada');
   });
 
   it('shows war cards unlocked during a war', () => {
@@ -47,7 +47,7 @@ describe('WorldSection', () => {
     const list = screen.getByRole('list', { name: /Cartas de guerra/ });
     expect(list.textContent).toContain('En guerra');
     expect(list.textContent).toContain('Sin guerra');
-    expect(list.textContent).toContain('✓');
+    expect(list.textContent).toContain('Disponible');
   });
 
   it('collapses card lists until the summary is clicked', () => {
