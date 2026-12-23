@@ -2,8 +2,8 @@ const { version, shell } = __BUILD__;
 
 const SHELL_CACHE = `shell-${version}`;
 const MEDIA_CACHE = 'media-v1';
-const ART_PATH = '/illustrations/';
-const MEDIA_PATHS = [ART_PATH, '/models/'];
+const ART_PATHS = ['/illustrations/', '/scenes/'];
+const MEDIA_PATHS = [...ART_PATHS, '/models/'];
 const DUSK = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 9" preserveAspectRatio="none">
 <path fill="#14213f" d="M0 0h16v9H0z"/><path fill="#2b2a5c" d="M0 3h16v6H0z"/>
 <path fill="#5b3468" d="M0 5h16v4H0z"/><path fill="#a34a5c" d="M0 7h16v2H0z"/></svg>`;
@@ -13,7 +13,7 @@ const findSaved = async (cacheName, request) => {
   return cache.match(request, { ignoreVary: true });
 };
 
-const isArt = ({ url }) => new URL(url).pathname.startsWith(ART_PATH);
+const isArt = ({ url }) => ART_PATHS.some((path) => new URL(url).pathname.startsWith(path));
 const duskArt = () => new Response(DUSK, { headers: { 'content-type': 'image/svg+xml' } });
 
 /** Pictures and models have no hash in their name, so the saved copy is shown and renewed for next time. */
