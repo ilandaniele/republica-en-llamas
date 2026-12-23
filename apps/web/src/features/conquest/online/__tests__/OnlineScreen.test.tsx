@@ -509,6 +509,24 @@ describe('online war and events', () => {
     expect(screen.getByRole('dialog')).toBeInTheDocument();
   });
 
+  it('deals the event card beside the map on wide screens, with the turn and the time left', async () => {
+    vi.stubGlobal('matchMedia', () => ({
+      matches: true,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+    }));
+    const view = warView();
+    view.match!.seats[0]!.event = { cardId: 'donor', province: '50' };
+    const socket = await enterRoom(view);
+    const card = screen.getByRole('region', { name: 'Un empresario quiere "colaborar"' });
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(within(card).getByText(`Turno ${view.match!.turn}`)).toBeInTheDocument();
+    expect(within(card).getByText(/Cierra en/)).toBeInTheDocument();
+    fireEvent.click(within(card).getByRole('button', { name: /Aceptar el sobre/ }));
+    expect(JSON.parse(socket.sent.at(-1)!)).toEqual({ type: 'event', choice: 0 });
+    expect(screen.getByText('Respondiste: Aceptar el sobre')).toBeInTheDocument();
+  });
+
   it('tells the battle story in the chronicle', () => {
     const view = warView();
     view.match!.seats.forEach((seat) => (seat.event = null));

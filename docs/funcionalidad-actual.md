@@ -569,7 +569,7 @@ Está en `apps/web/src/components/country-map/map3d/` y usa three.js.
 - **Ciudades:** 23 capitales provinciales, otras 24 ciudades argentinas y 54 ciudades de países vecinos. Cada una es una grilla de manzanas con calles, plaza e iglesia, sobre un suelo urbano (veredas, baldíos y jardines) que se funde con el campo. Las capitales provinciales tienen su casa de gobierno con la bandera del partido que gobierna; las ciudades chicas llevan tanque de agua y las grandes, estadio.
 - **Casas según la región:** chalets y estancias en la pampa, ranchos en el noroeste, casas sobre pilotes en el noreste y cabañas en la Patagonia, además de casas modernas, edificios y torres.
 - **Capital Federal:** el Obelisco, la Casa Rosada y el Congreso.
-- **Campo, energía y puertos:** parcelas sembradas en la pampa, 7 molinos, 7 aerogeneradores, 6 bombas de petróleo, 6 silos, 5 viñedos, 2 represas y 7 puertos con barco y grúa. Hasta 2.300 árboles.
+- **Campo, energía y puertos:** parcelas sembradas en la pampa, 7 molinos, 7 aerogeneradores, 6 bombas de petróleo, 6 silos, 5 viñedos, 2 represas y 7 puertos con barco y grúa. Hasta 6.500 árboles, agrupados en bosques.
 - **Rutas:** unen las capitales por tierra, con camiones de granos y micros.
 - **Todo pisa el suelo:** vehículos, tropas, casas y columnas en marcha se apoyan en el terreno que se dibuja, se inclinan con la pendiente y tienen sombra al pie. Al elegir una provincia, suben con ella.
 - **El malestar se ve por escalones** alrededor de cada capital provincial: patrulleros desde 40, marcha desde 50, piquetes con gomas quemadas desde 60, y barricada con fuego y humo desde 65. Una provincia ocupada siempre muestra patrulleros y fuego.
