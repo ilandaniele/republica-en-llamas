@@ -29,8 +29,8 @@ export function RedeemCodeForm({ onRedeem }: RedeemCodeFormProps) {
 
   return (
     <form onSubmit={(event) => void submit(event)} className="pixel-border mb-6 bg-navy-800 p-6">
-      <h2 className="mb-1 font-serif text-lg font-bold text-smoke-100">{t('redeem.title')}</h2>
-      <p className="mb-3 font-mono text-xs text-smoke-500">
+      <h2 className="mb-1 text-2xl text-smoke-100">{t('redeem.title')}</h2>
+      <p className="mb-3 text-base text-smoke-300">
         {t('redeem.intro')}{' '}
         <a href={STORE_URL} target="_blank" rel="noreferrer" className="text-gold-400 underline">
           {t('redeem.buy')}
@@ -45,17 +45,17 @@ export function RedeemCodeForm({ onRedeem }: RedeemCodeFormProps) {
           autoComplete="off"
           spellCheck={false}
           maxLength={40}
-          className="min-w-0 flex-1 rounded border border-navy-500 bg-navy-900 px-3 py-2 font-mono text-sm uppercase text-smoke-100 focus:border-gold-500 focus:outline-none"
+          className="min-w-0 flex-1 rounded-lg border border-navy-500 bg-navy-900 px-3 py-2 text-base uppercase text-smoke-100 focus:border-gold-500 focus:outline-none"
         />
         <button
           type="submit"
           disabled={pending || code.trim() === ''}
-          className="shrink-0 rounded border border-gold-500 bg-navy-700 px-4 py-2 font-mono text-xs text-gold-400 transition-colors hover:bg-navy-600 disabled:opacity-50"
+          className="min-h-[44px] shrink-0 rounded-lg border border-gold-500 bg-navy-700 px-4 py-2 text-base text-gold-400 transition-colors hover:bg-navy-600 disabled:opacity-50"
         >
           {t(pending ? 'redeem.pending' : 'redeem.submit')}
         </button>
       </div>
-      <p role="status" className="mt-2 font-mono text-xs">
+      <p role="status" className="mt-2 text-base">
         {error && <span className="text-crimson-400">{error}</span>}
         {redeemed && <span className="text-gold-400">{t('redeem.done')}</span>}
       </p>

@@ -1,0 +1,23 @@
+.auth-layout {
+  min-height: 100dvh;
+  padding: 22svh 20px calc(24px + env(safe-area-inset-bottom));
+}
+
+.auth-form {
+  width: 100%;
+  max-width: 420px;
+}
+
+@media (max-width: 767px) {
+  .auth-layout .scene-backdrop {
+    height: 54svh;
+  }
+}
+
+@media (min-width: 768px) {
+  .auth-layout {
+    display: flex;
+    align-items: center;
+    padding: 48px clamp(40px, 7vw, 112px);
+  }
+}

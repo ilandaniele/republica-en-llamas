@@ -14,7 +14,7 @@ const gameState = { ...initGame('normal', 42), turn: 40 };
 describe('game over copy', () => {
   it('has a front page for the deflationary spiral', () => {
     render(<NewspaperFront turn={20} reason="deflation_spiral" presidentId="populista" isWin={false} />);
-    expect(screen.getByText(/ESPIRAL DEFLACIONARIA/)).toBeInTheDocument();
+    expect(screen.getByText(/Espiral deflacionaria/)).toBeInTheDocument();
     expect(screen.getByText(/nadie compra ni invierte/)).toBeInTheDocument();
   });
 

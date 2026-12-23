@@ -1,8 +1,9 @@
 import { useTranslation } from 'react-i18next';
 import type { AchievementTier, ScenarioAchievement } from '@republica/game-engine';
 import { formatNumber } from '../../lib/locale.js';
+import { Icon, type IconName } from '../../components/Icon.js';
 
-const TIER_ICON: Record<AchievementTier, string> = { locked: '🔒', played: '🎖️', won: '🏆' };
+const TIER_ICON: Record<AchievementTier, IconName> = { locked: 'lock', played: 'medal', won: 'trophy' };
 
 export function ScenarioAchievements({ achievements }: { achievements: ScenarioAchievement[] }) {
   const { t } = useTranslation();
@@ -16,8 +17,7 @@ export function ScenarioAchievements({ achievements }: { achievements: ScenarioA
         {achievements.map(({ scenarioId, tier, labelKey, bestScore }) => (
           <li key={scenarioId} className="history-achievement" data-tier={tier}>
             <strong>
-              <span aria-hidden="true">{TIER_ICON[tier]} </span>
-              {t(labelKey)}
+              <Icon name={TIER_ICON[tier]} /> {t(labelKey)}
             </strong>
             {t(`history.tier.${tier}`)}
             {bestScore > 0 && `: ${formatNumber(bestScore)}`}

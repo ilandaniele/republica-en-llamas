@@ -22,7 +22,7 @@ describe('UsernameField accessibility', () => {
     expect(status).toHaveAttribute('aria-live', 'polite');
     expect(input).toHaveAttribute('aria-describedby', status.id);
     expect(input).toHaveAttribute('aria-invalid', 'false');
-    expect(screen.getByText('✓')).toHaveAttribute('aria-hidden', 'true');
+    expect(status.querySelector('[data-icon="check"]')).toHaveAttribute('aria-hidden', 'true');
   });
 
   it('announces unavailable names and marks the input invalid', () => {

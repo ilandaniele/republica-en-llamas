@@ -3,6 +3,7 @@ import type { FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useSearchParams } from 'react-router';
 import { authClient } from '../../lib/auth.js';
+import { AuthLayout } from './AuthLayout.js';
 import { RecoverWithCodeForm } from './RecoverWithCodeForm.js';
 import { MAX_PASSWORD, MIN_PASSWORD, passwordProblem } from './recovery.js';
 
@@ -50,8 +51,8 @@ export default function PasswordResetScreen() {
   };
 
   return (
-    <div className="mx-auto max-w-lg p-6">
-      <h1 className="mb-5 text-3xl text-gold-400">{t('reset.title')}</h1>
+    <AuthLayout>
+      <h1 className="mb-5 text-[40px] leading-none">{t('reset.title')}</h1>
       {error && (
         <p role="alert" className="mb-4 text-xl text-crimson-300">
           {error}
@@ -105,6 +106,6 @@ export default function PasswordResetScreen() {
       <Link to="/login" className="mt-5 inline-block text-xl text-celeste-light">
         {t('reset.backToLogin')}
       </Link>
-    </div>
+    </AuthLayout>
   );
 }

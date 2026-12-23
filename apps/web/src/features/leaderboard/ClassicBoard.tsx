@@ -4,6 +4,7 @@ import { DAILY_LEADERBOARD, useLeaderboard } from '../../hooks/useLeaderboard.js
 import { DIFFICULTIES } from '../../lib/difficulties.js';
 import { Board } from './Board.js';
 import { FilterButtons } from './FilterButtons.js';
+import { Icon } from '../../components/Icon.js';
 
 const DIFFICULTY_FILTERS = [
   { id: '', labelKey: 'leaderboard.all' },
@@ -31,7 +32,13 @@ export function ClassicBoard() {
         renderDetail={(entry) => (
           <span className="board-detail">
             {t(`difficulty.${entry.difficulty}.name`)}
-            {entry.is_win && ' 👑'}
+            {entry.is_win && (
+              <>
+                {' '}
+                <Icon name="crown" />
+                <span className="sr-only">{t('icon.won')}</span>
+              </>
+            )}
           </span>
         )}
       />

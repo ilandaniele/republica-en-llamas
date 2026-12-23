@@ -48,14 +48,14 @@ export function DeleteAccountPanel({ userId, email, onDeleted }: DeleteAccountPa
 
   return (
     <section className="pixel-border mt-6 bg-navy-800 p-6" aria-labelledby={titleId}>
-      <h2 id={titleId} className="mb-1 font-serif text-lg font-bold text-smoke-100">
+      <h2 id={titleId} className="mb-1 text-2xl text-smoke-100">
         {t('deleteAccount.title')}
       </h2>
-      <p className="mb-3 font-mono text-xs text-smoke-400">{t('deleteAccount.intro')}</p>
+      <p className="mb-3 text-base text-smoke-300">{t('deleteAccount.intro')}</p>
       {open ? (
         <form onSubmit={(event) => void submit(event)}>
-          <p className="mb-4 font-mono text-xs text-smoke-400">{t('deleteAccount.purchase')}</p>
-          <label htmlFor={proofId} className="mb-2 block break-words font-mono text-xs text-smoke-100">
+          <p className="mb-4 text-base text-smoke-300">{t('deleteAccount.purchase')}</p>
+          <label htmlFor={proofId} className="mb-2 block break-words text-base text-smoke-100">
             {hasPassword ? t('deleteAccount.password') : t('deleteAccount.email', { email })}
           </label>
           <input
@@ -71,13 +71,13 @@ export function DeleteAccountPanel({ userId, email, onDeleted }: DeleteAccountPa
             maxLength={320}
             aria-invalid={error !== null}
             aria-describedby={errorId}
-            className="mb-3 min-h-[44px] w-full rounded border border-navy-500 bg-navy-900 px-3 py-2 font-mono text-base text-smoke-100 focus:border-gold-500 focus:outline-none"
+            className="mb-3 min-h-[44px] w-full rounded-lg border border-navy-500 bg-navy-900 px-3 py-2 text-base text-smoke-100 focus:border-gold-500 focus:outline-none"
           />
           <div className="flex flex-wrap gap-3">
             <button
               type="submit"
               disabled={pending || proof === ''}
-              className="pixel-border-crisis min-h-[44px] flex-1 px-4 py-2 font-mono text-sm text-smoke-100 disabled:opacity-50"
+              className="pixel-border-crisis min-h-[44px] flex-1 px-4 py-2 text-base text-smoke-100 disabled:opacity-50"
             >
               {t(pending ? 'deleteAccount.pending' : 'deleteAccount.confirm')}
             </button>
@@ -85,7 +85,7 @@ export function DeleteAccountPanel({ userId, email, onDeleted }: DeleteAccountPa
               type="button"
               onClick={close}
               disabled={pending}
-              className="min-h-[44px] flex-1 rounded border border-navy-500 bg-navy-700 px-4 py-2 font-mono text-sm text-smoke-300 hover:bg-navy-600"
+              className="min-h-[44px] flex-1 rounded-lg border border-navy-500 bg-navy-700 px-4 py-2 text-base text-smoke-300 hover:bg-navy-600"
             >
               {t('common.cancel')}
             </button>
@@ -95,12 +95,12 @@ export function DeleteAccountPanel({ userId, email, onDeleted }: DeleteAccountPa
         <button
           type="button"
           onClick={() => setOpen(true)}
-          className="min-h-[44px] font-mono text-xs text-crimson-400 underline underline-offset-4"
+          className="min-h-[44px] text-base text-crimson-400 underline underline-offset-4"
         >
           {t('deleteAccount.open')}
         </button>
       )}
-      <p id={errorId} role="status" className="mt-2 font-mono text-xs text-crimson-400">
+      <p id={errorId} role="status" className="mt-2 text-base text-crimson-400">
         {error}
       </p>
     </section>

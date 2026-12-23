@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router';
 import { m } from 'framer-motion';
 import type { ConquestStart } from '@republica/game-engine';
+import { SceneBackdrop } from '../../components/scene/SceneBackdrop.js';
 import { ClassicBoard } from './ClassicBoard.js';
 import { ConquestBoard } from './ConquestBoard.js';
 import { FilterButtons } from './FilterButtons.js';
@@ -21,6 +22,7 @@ export default function LeaderboardScreen() {
 
   return (
     <div className="ui-screen mx-auto min-h-screen max-w-3xl p-6">
+      <SceneBackdrop scene="balcon" quiet />
       <m.div initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }}>
         <ScreenHeader title={t('leaderboard.title')} subtitle={t('leaderboard.subtitle')} />
         <FilterButtons

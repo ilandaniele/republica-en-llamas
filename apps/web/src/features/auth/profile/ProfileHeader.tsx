@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { MIN_USERNAME_LENGTH } from '../useUsernameAvailability.js';
+import { Icon } from '../../../components/Icon.js';
 
 interface ProfileHeaderProps {
   displayName: string;
@@ -50,7 +51,7 @@ function UsernameEditor({
           aria-label={t('auth.username')}
           value={newUsername}
           onChange={(e) => setNewUsername(e.target.value)}
-          className="min-w-0 rounded border border-navy-500 bg-navy-900 px-3 py-1 font-mono text-sm text-smoke-100 focus:border-gold-500 focus:outline-none"
+          className="min-w-0 rounded-lg border border-navy-500 bg-navy-900 px-3 py-1 text-base text-smoke-100 focus:border-gold-500 focus:outline-none"
           // eslint-disable-next-line jsx-a11y/no-autofocus -- inline edit opened by explicit user click
           autoFocus
         />
@@ -58,15 +59,18 @@ function UsernameEditor({
           onClick={() => {
             void handleSave();
           }}
-          className="font-mono text-xs text-gold-400 hover:text-gold-300"
+          className="text-base text-gold-400 hover:text-gold-300"
         >
           {t('common.save')}
         </button>
-        <button onClick={onClose} className="font-mono text-xs text-smoke-500 hover:text-smoke-300">
+        <button
+          onClick={onClose}
+          className="grid min-h-[44px] min-w-[44px] place-items-center text-lg text-smoke-300 hover:text-smoke-300"
+        >
           {t('common.cancel')}
         </button>
       </div>
-      {usernameError && <p className="mt-1 font-mono text-xs text-crimson-400">{usernameError}</p>}
+      {usernameError && <p className="mt-1 text-base text-crimson-400">{usernameError}</p>}
     </>
   );
 }
@@ -98,21 +102,21 @@ export function ProfileHeader({
           />
         ) : (
           <div className="flex items-center gap-2">
-            <h2 className="min-w-0 break-words font-serif text-xl font-bold text-smoke-100">{displayName}</h2>
+            <h2 className="min-w-0 break-words text-2xl text-smoke-100">{displayName}</h2>
             <button
               onClick={() => setEditingUsername(true)}
               aria-label={t('profile.editUsername')}
-              className="font-mono text-xs text-smoke-600 hover:text-smoke-400"
+              className="grid min-h-[44px] min-w-[44px] place-items-center text-lg text-smoke-300 hover:text-smoke-300"
             >
-              <span aria-hidden="true">✎</span>
+              <Icon name="pencil" />
             </button>
           </div>
         )}
-        <p className="mt-1 break-all font-mono text-xs text-smoke-500">{email}</p>
+        <p className="mt-1 break-all text-base text-smoke-300">{email}</p>
       </div>
       <button
         onClick={onLogoutClick}
-        className="min-h-[44px] shrink-0 rounded border border-navy-500 bg-navy-700 px-4 py-2 font-mono text-xs text-smoke-400 transition-colors hover:bg-navy-600"
+        className="min-h-[44px] shrink-0 rounded-lg border border-navy-500 bg-navy-700 px-4 py-2 text-base text-smoke-300 transition-colors hover:bg-navy-600"
       >
         {t('auth.logout')}
       </button>

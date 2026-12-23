@@ -97,7 +97,7 @@ describe('AuthScreen accessibility', () => {
 
   it('uses readable text colors for secondary copy', () => {
     mount(<AuthScreen />);
-    expect(screen.getByText(/v0\.4\.0/).className).not.toContain('text-smoke-600');
+    expect(screen.getByText('(el progreso no se guarda)').className).not.toContain('text-smoke-600');
   });
 });
 

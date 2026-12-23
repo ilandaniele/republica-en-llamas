@@ -19,30 +19,11 @@ export function ProfileStats({ recentRuns, totalRuns, personalBest }: ProfileSta
   ];
 
   return (
-    <div className="mb-6 grid grid-cols-3 gap-4">
+    <div className="mb-6 grid grid-cols-3 gap-3">
       {stats.map((stat) => (
-        <div key={stat.label} className="pixel-border bg-navy-800 p-4 text-center">
-          <p
-            style={{
-              fontFamily: 'var(--font-readable)',
-              fontSize: '14px',
-              color: 'var(--peso-grey)',
-              textTransform: 'uppercase',
-              letterSpacing: '0.08em',
-            }}
-          >
-            {stat.label}
-          </p>
-          <p
-            style={{
-              fontFamily: 'var(--font-readable)',
-              fontSize: '14px',
-              color: 'var(--gold)',
-              marginTop: '6px',
-            }}
-          >
-            {stat.value}
-          </p>
+        <div key={stat.label} className="pixel-border flex flex-col justify-between bg-navy-800 p-4">
+          <p className="text-base leading-tight text-smoke-300">{stat.label}</p>
+          <p className="mt-1 text-3xl font-extrabold tabular-nums text-gold-400">{stat.value}</p>
         </div>
       ))}
     </div>

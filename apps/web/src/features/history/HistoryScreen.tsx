@@ -1,5 +1,6 @@
 import { useNavigate } from 'react-router';
 import { useTranslation } from 'react-i18next';
+import { SceneBackdrop } from '../../components/scene/SceneBackdrop.js';
 import { ScreenHeader } from '../../components/ScreenHeader.js';
 import { useAuth } from '../../hooks/useAuth.js';
 import { prefetchOnIntent } from '../../app/routes.js';
@@ -61,6 +62,7 @@ export default function HistoryScreen() {
   const { user } = useAuth();
   return (
     <div className="history">
+      <SceneBackdrop scene="balcon" quiet />
       <ScreenHeader title={t('history.title')} {...(user && { subtitle: t('history.subtitle') })} />
       {user ? <SignedInHistory userId={user.id} /> : <SignedOutHistory />}
     </div>

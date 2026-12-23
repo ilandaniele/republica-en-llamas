@@ -15,8 +15,8 @@ export function DailyCapBanner() {
       role="status"
       className="mb-4 rounded-xl border border-crimson-700 bg-crimson-900/40 p-4 text-center"
     >
-      <p className="mb-1 font-mono text-sm font-bold text-crimson-300">⏰ {t('store.dailyCap.title')}</p>
-      <p className="mb-3 font-mono text-xs text-smoke-400">
+      <p className="mb-1 text-sm font-bold text-crimson-300">⏰ {t('store.dailyCap.title')}</p>
+      <p className="mb-3 text-xs text-smoke-400">
         {t(hasPremium ? 'store.dailyCap.body' : 'store.dailyCap.bodyUnlock')}
       </p>
       {!hasPremium && <StoreLink />}
