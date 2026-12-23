@@ -47,7 +47,7 @@ export const PRESIDENT_EXPANSION_CARDS: EventCard[] = EXPANSION_AGENDAS.flatMap(
     PRESIDENT_EXPANSION_ART[sequel] = profile.scene;
     for (const language of [0, 1] as const) {
       const dictionary = language === 0 ? PRESIDENT_EXPANSION_ES : PRESIDENT_EXPANSION_EN;
-      const title = `${agenda.name}: ${topic.title[language]}`.toUpperCase();
+      const title = `${agenda.name}: ${topic.title[language]}`;
       dictionary[`event.${id}.title`] = title;
       dictionary[`event.${id}.body`] = `${topic.situation[language]} ${agenda.priority[language]}`;
       dictionary[`event.${id}.choice_a`] = agenda.action[language];
@@ -55,7 +55,7 @@ export const PRESIDENT_EXPANSION_CARDS: EventCard[] = EXPANSION_AGENDAS.flatMap(
       dictionary[`event.${id}.choice_c`] =
         language === 0 ? 'Mantener el esquema actual' : 'Keep the current system';
       dictionary[`event.${sequel}.title`] =
-        `${language === 0 ? 'IMPLEMENTACIÓN' : 'IMPLEMENTATION'} / ${title}`;
+        `${language === 0 ? 'Implementación' : 'Implementation'} / ${title}`;
       dictionary[`event.${sequel}.body`] = topic.followup[language];
       for (let i = 0; i < 3; i++)
         dictionary[`event.${sequel}.choice_${'abc'[i]}`] = profile.options[i * 2 + language]!;

@@ -30,8 +30,8 @@ const PERSONAL_EN: Record<string, string> = {
 };
 
 export const DEBATE_ES: Record<string, string> = {
-  'debate.title': 'DEBATE PRESIDENCIAL',
-  'debate.practice.back': '← Volver al juego',
+  'debate.title': 'Debate presidencial',
+  'debate.practice.back': 'Volver al juego',
   'debate.practice.title': 'Práctica del debate presidencial',
   'debate.practice.intro': 'Tres cruces y el escrutinio. No modifica tu partida ni suma puntaje.',
   'debate.practice.candidate': 'Personaje',
@@ -42,7 +42,7 @@ export const DEBATE_ES: Record<string, string> = {
   'debate.practice.toElection': 'Ir a las elecciones',
   'debate.practice.next': 'Siguiente cruce',
   'debate.practice.restart': 'Reiniciar práctica',
-  'debate.live': 'EN VIVO · FICCIÓN POLÍTICA',
+  'debate.live': 'En vivo · ficción política',
   'debate.round': 'Cruce {{round}} de 3',
   'debate.topic.personal':
     'Los candidatos se cruzan por su estilo y carácter. El público espera tu respuesta.',
@@ -84,14 +84,14 @@ export const DEBATE_ES: Record<string, string> = {
   'debate.confirm': 'Responder en el debate',
   'debate.previous': 'Cruce anterior',
   'debate.points': '{{points}} puntos en el debate',
-  'debate.outcome.win': 'GANASTE EL DEBATE',
-  'debate.outcome.draw': 'DEBATE EMPATADO',
-  'debate.outcome.loss': 'PERDISTE EL DEBATE',
+  'debate.outcome.win': 'Ganaste el debate',
+  'debate.outcome.draw': 'Debate empatado',
+  'debate.outcome.loss': 'Perdiste el debate',
   'debate.impact': 'Popularidad del cruce: {{popularity}}. Puntaje por resultado del debate: {{bonus}}.',
   'debate.nextElection':
     'Las elecciones llegan en el turno 40. El debate influye a través de tu popularidad; ganar el debate no garantiza ganar las urnas.',
-  'election.won': 'EL ELECTORADO RENUEVA TU MANDATO',
-  'election.lost': 'LA OPOSICIÓN GANA LAS ELECCIONES',
+  'election.won': 'El electorado renueva tu mandato',
+  'election.lost': 'La oposición gana las elecciones',
   'election.explanation':
     'El escrutinio lo resuelve el juego según tu popularidad y la confianza económica. Las respuestas del debate ya influyeron en tu apoyo.',
   'election.winAction': 'Aceptar el nuevo mandato',
@@ -100,8 +100,8 @@ export const DEBATE_ES: Record<string, string> = {
 };
 
 export const DEBATE_EN: Record<string, string> = {
-  'debate.title': 'PRESIDENTIAL DEBATE',
-  'debate.practice.back': '← Back to the game',
+  'debate.title': 'Presidential debate',
+  'debate.practice.back': 'Back to the game',
   'debate.practice.title': 'Presidential debate practice',
   'debate.practice.intro':
     'Three exchanges and the vote count. It does not change your run or add to your score.',
@@ -113,7 +113,7 @@ export const DEBATE_EN: Record<string, string> = {
   'debate.practice.toElection': 'Go to the election',
   'debate.practice.next': 'Next exchange',
   'debate.practice.restart': 'Restart practice',
-  'debate.live': 'LIVE · POLITICAL FICTION',
+  'debate.live': 'Live · political fiction',
   'debate.round': 'Exchange {{round}} of 3',
   'debate.topic.personal': 'Candidates clash over style and character. The audience awaits your answer.',
   'debate.topic.economy':
@@ -153,14 +153,14 @@ export const DEBATE_EN: Record<string, string> = {
   'debate.confirm': 'Answer in the debate',
   'debate.previous': 'Previous exchange',
   'debate.points': '{{points}} debate points',
-  'debate.outcome.win': 'YOU WON THE DEBATE',
-  'debate.outcome.draw': 'THE DEBATE IS TIED',
-  'debate.outcome.loss': 'YOU LOST THE DEBATE',
+  'debate.outcome.win': 'You won the debate',
+  'debate.outcome.draw': 'The debate is tied',
+  'debate.outcome.loss': 'You lost the debate',
   'debate.impact': 'Popularity this exchange: {{popularity}}. Score from the debate result: {{bonus}}.',
   'debate.nextElection':
     'The election is on turn 40. The debate influences your popularity; winning the debate does not guarantee winning the election.',
-  'election.won': 'VOTERS RENEW YOUR MANDATE',
-  'election.lost': 'THE OPPOSITION WINS THE ELECTION',
+  'election.won': 'Voters renew your mandate',
+  'election.lost': 'The opposition wins the election',
   'election.explanation':
     'The game resolves the count from your popularity and economic confidence. Debate responses already affected your support.',
   'election.winAction': 'Accept the new mandate',

@@ -14,7 +14,7 @@ export const EXPANSION_TOPICS: ExpansionTopic[] = [
   {
     id: 'subsidios_agua',
     profile: 'fiscal',
-    title: ['LA FACTURA DEL AGUA', 'THE WATER BILL'],
+    title: ['La factura del agua', 'The water bill'],
     situation: [
       'Las prestadoras de agua piden revisar subsidios mientras los barrios denuncian cortes diarios.',
       'Water utilities request a subsidy review while neighborhoods report daily outages.',
@@ -27,7 +27,7 @@ export const EXPANSION_TOPICS: ExpansionTopic[] = [
   {
     id: 'cajas_previsionales',
     profile: 'fiscal',
-    title: ['CAJAS EN ROJO', 'PENSION FUNDS IN THE RED'],
+    title: ['Cajas en rojo', 'Pension funds in the red'],
     situation: [
       'Las cajas previsionales provinciales necesitan transferencias para pagar el próximo mes.',
       'Provincial pension funds need transfers to cover next month’s payments.',
@@ -40,7 +40,7 @@ export const EXPANSION_TOPICS: ExpansionTopic[] = [
   {
     id: 'aduana_digital',
     profile: 'fiscal',
-    title: ['LA ADUANA Y LOS PAPELES', 'CUSTOMS PAPERWORK'],
+    title: ['La aduana y los papeles', 'Customs paperwork'],
     situation: [
       'Los puertos acumulan cargas retenidas y Aduana reclama recursos para digitalizar controles.',
       'Ports accumulate held cargo and Customs requests funding to digitize inspections.',
@@ -53,7 +53,7 @@ export const EXPANSION_TOPICS: ExpansionTopic[] = [
   {
     id: 'impuesto_inmuebles',
     profile: 'fiscal',
-    title: ['EL MAPA DEL IMPUESTO', 'THE PROPERTY TAX MAP'],
+    title: ['El mapa del impuesto', 'The property tax map'],
     situation: [
       'Los catastros provinciales llevan años desactualizados y los municipios reclaman revisar la recaudación.',
       'Provincial land registries are years out of date and municipalities request a revenue review.',
@@ -66,7 +66,7 @@ export const EXPANSION_TOPICS: ExpansionTopic[] = [
   {
     id: 'gasto_tributario',
     profile: 'fiscal',
-    title: ['EXENCIONES BAJO LA LUPA', 'TAX BREAKS UNDER REVIEW'],
+    title: ['Exenciones bajo la lupa', 'Tax breaks under review'],
     situation: [
       'Un informe muestra beneficios fiscales superpuestos y las cámaras empresarias piden conservarlos.',
       'A report finds overlapping tax breaks and business associations request their preservation.',
@@ -79,7 +79,7 @@ export const EXPANSION_TOPICS: ExpansionTopic[] = [
   {
     id: 'red_agua',
     profile: 'investment',
-    title: ['AGUA PARA EL INTERIOR', 'WATER FOR INLAND TOWNS'],
+    title: ['Agua para el interior', 'Water for inland towns'],
     situation: [
       'Una red de acueductos incompleta deja a cinco localidades dependiendo de camiones cisterna.',
       'An unfinished aqueduct network leaves five towns dependent on tanker trucks.',
@@ -92,7 +92,7 @@ export const EXPANSION_TOPICS: ExpansionTopic[] = [
   {
     id: 'trenes_carga',
     profile: 'investment',
-    title: ['VÍAS PARA LA COSECHA', 'RAILS FOR THE HARVEST'],
+    title: ['Vías para la cosecha', 'Rails for the harvest'],
     situation: [
       'Productores pierden ventas por una vía de cargas clausurada y solicitan reactivar el corredor.',
       'Producers lose sales because of a closed freight line and request its reopening.',
@@ -105,7 +105,7 @@ export const EXPANSION_TOPICS: ExpansionTopic[] = [
   {
     id: 'puertos_fluviales',
     profile: 'investment',
-    title: ['EL PUERTO SE QUEDA CHICO', 'THE PORT RUNS OUT OF ROOM'],
+    title: ['El puerto se queda chico', 'The port runs out of room'],
     situation: [
       'Un puerto fluvial opera al límite y las provincias compiten por recibir su ampliación.',
       'A river port operates at capacity and provinces compete to host its expansion.',
@@ -118,7 +118,7 @@ export const EXPANSION_TOPICS: ExpansionTopic[] = [
   {
     id: 'vivienda_suelo',
     profile: 'investment',
-    title: ['LOTES SIN SERVICIOS', 'LOTS WITHOUT UTILITIES'],
+    title: ['Lotes sin servicios', 'Lots without utilities'],
     situation: [
       'Miles de lotes adjudicados siguen sin electricidad ni cloacas y las familias piden una fecha de entrega.',
       'Thousands of allocated lots still lack electricity and sewers and families request a handover date.',
@@ -131,7 +131,7 @@ export const EXPANSION_TOPICS: ExpansionTopic[] = [
   {
     id: 'fibra_rural',
     profile: 'investment',
-    title: ['EL ÚLTIMO KILÓMETRO DIGITAL', 'THE DIGITAL LAST MILE'],
+    title: ['El último kilómetro digital', 'The digital last mile'],
     situation: [
       'Escuelas rurales y cooperativas comparten una conexión inestable y piden extender la fibra óptica.',
       'Rural schools and cooperatives share an unreliable connection and request fiber expansion.',
@@ -144,7 +144,7 @@ export const EXPANSION_TOPICS: ExpansionTopic[] = [
   {
     id: 'alquiler_temporal',
     profile: 'regulation',
-    title: ['LA CIUDAD EN ALQUILER', 'THE CITY FOR RENT'],
+    title: ['La ciudad en alquiler', 'The city for rent'],
     situation: [
       'Los alquileres temporarios crecen y residentes y propietarios disputan las reglas del mercado.',
       'Short-term rentals grow and residents and landlords dispute market rules.',
@@ -157,7 +157,7 @@ export const EXPANSION_TOPICS: ExpansionTopic[] = [
   {
     id: 'litio_licencias',
     profile: 'regulation',
-    title: ['LICENCIAS EN EL SALAR', 'LICENSES AT THE SALT FLAT'],
+    title: ['Licencias en el salar', 'Licenses at the salt flat'],
     situation: [
       'Un proyecto de litio solicita permisos mientras comunidades reclaman garantías sobre el uso de agua.',
       'A lithium project requests permits while communities demand water-use guarantees.',
@@ -170,7 +170,7 @@ export const EXPANSION_TOPICS: ExpansionTopic[] = [
   {
     id: 'energia_distribuida',
     profile: 'regulation',
-    title: ['PANELES EN LOS TECHOS', 'ROOFTOP SOLAR'],
+    title: ['Paneles en los techos', 'Rooftop solar'],
     situation: [
       'Cooperativas quieren vender energía solar a la red y las distribuidoras exigen nuevas reglas tarifarias.',
       'Cooperatives want to sell solar power to the grid and distributors demand new tariff rules.',
@@ -183,7 +183,7 @@ export const EXPANSION_TOPICS: ExpansionTopic[] = [
   {
     id: 'datos_personales',
     profile: 'regulation',
-    title: ['¿DE QUIÉN SON LOS DATOS?', 'WHO OWNS THE DATA?'],
+    title: ['¿De quién son los datos?', 'Who owns the data?'],
     situation: [
       'Una filtración de bases comerciales dispara pedidos de actualizar las reglas de protección de datos.',
       'A commercial database leak triggers demands to update data protection rules.',
@@ -196,7 +196,7 @@ export const EXPANSION_TOPICS: ExpansionTopic[] = [
   {
     id: 'pesca_cuotas',
     profile: 'regulation',
-    title: ['CUOTAS EN EL MAR', 'QUOTAS AT SEA'],
+    title: ['Cuotas en el mar', 'Quotas at sea'],
     situation: [
       'Flotas industriales y pescadores costeros disputan cuotas ante una caída de las capturas.',
       'Industrial fleets and coastal fishers dispute quotas as catches decline.',
@@ -209,7 +209,7 @@ export const EXPANSION_TOPICS: ExpansionTopic[] = [
   {
     id: 'guardias_hospital',
     profile: 'social',
-    title: ['LA GUARDIA NO DA ABASTO', 'THE EMERGENCY ROOM OVERFLOWS'],
+    title: ['La guardia no da abasto', 'The emergency room overflows'],
     situation: [
       'Hospitales del conurbano suspenden turnos por falta de personal y pacientes esperan en los pasillos.',
       'Metropolitan hospitals cancel appointments for lack of staff and patients wait in corridors.',
@@ -222,7 +222,7 @@ export const EXPANSION_TOPICS: ExpansionTopic[] = [
   {
     id: 'comedores_escolares',
     profile: 'social',
-    title: ['UN PLATO EN LA ESCUELA', 'A MEAL AT SCHOOL'],
+    title: ['Un plato en la escuela', 'A meal at school'],
     situation: [
       'Escuelas informan más demanda de almuerzos y proveedores avisan que los contratos quedaron atrasados.',
       'Schools report rising lunch demand and suppliers warn that contracts lag behind costs.',
@@ -235,7 +235,7 @@ export const EXPANSION_TOPICS: ExpansionTopic[] = [
   {
     id: 'discapacidad_acceso',
     profile: 'social',
-    title: ['RAMPAS Y DERECHOS', 'RAMPS AND RIGHTS'],
+    title: ['Rampas y derechos', 'Ramps and rights'],
     situation: [
       'Personas con discapacidad denuncian edificios públicos inaccesibles y reclaman un programa de adaptación.',
       'People with disabilities report inaccessible public buildings and demand an adaptation program.',
@@ -248,7 +248,7 @@ export const EXPANSION_TOPICS: ExpansionTopic[] = [
   {
     id: 'salud_mental',
     profile: 'social',
-    title: ['UNA RED DE ESCUCHA', 'A MENTAL HEALTH NETWORK'],
+    title: ['Una red de escucha', 'A mental health network'],
     situation: [
       'Centros de salud registran listas de espera para atención psicológica y municipios piden equipos comunitarios.',
       'Health centers report waiting lists for psychological care and municipalities request community teams.',
@@ -261,7 +261,7 @@ export const EXPANSION_TOPICS: ExpansionTopic[] = [
   {
     id: 'cuidados_mayores',
     profile: 'social',
-    title: ['QUIÉN CUIDA A LOS MAYORES', 'WHO CARES FOR OLDER PEOPLE'],
+    title: ['Quién cuida a los mayores', 'Who cares for older people'],
     situation: [
       'Familias que cuidan adultos mayores reclaman centros diurnos y apoyo para sostener el trabajo.',
       'Families caring for older adults request day centers and support to stay employed.',
@@ -274,7 +274,7 @@ export const EXPANSION_TOPICS: ExpansionTopic[] = [
   {
     id: 'plataformas_reparto',
     profile: 'labor',
-    title: ['EL REPARTO Y LOS DERECHOS', 'DELIVERIES AND LABOR RIGHTS'],
+    title: ['El reparto y los derechos', 'Deliveries and labor rights'],
     situation: [
       'Repartidores reclaman cobertura por accidentes y las plataformas alertan sobre costos de contratación.',
       'Couriers demand accident coverage and platforms warn about hiring costs.',
@@ -287,7 +287,7 @@ export const EXPANSION_TOPICS: ExpansionTopic[] = [
   {
     id: 'cosecha_temporal',
     profile: 'labor',
-    title: ['TRABAJO DE COSECHA', 'HARVEST WORK'],
+    title: ['Trabajo de cosecha', 'Harvest work'],
     situation: [
       'Empaques frutícolas necesitan personal de temporada y trabajadores denuncian alojamiento precario.',
       'Fruit packers need seasonal workers and laborers report substandard accommodation.',
@@ -300,7 +300,7 @@ export const EXPANSION_TOPICS: ExpansionTopic[] = [
   {
     id: 'reconversion_autopartes',
     profile: 'labor',
-    title: ['LA FÁBRICA CAMBIA DE MOTOR', 'THE FACTORY CHANGES ENGINES'],
+    title: ['La fábrica cambia de motor', 'The factory changes engines'],
     situation: [
       'Una autopartista anuncia reconversión tecnológica y su personal exige garantías contra despidos.',
       'An auto-parts maker announces technological conversion and staff demand safeguards against layoffs.',
@@ -313,7 +313,7 @@ export const EXPANSION_TOPICS: ExpansionTopic[] = [
   {
     id: 'enfermeria_turnos',
     profile: 'labor',
-    title: ['TURNOS QUE AGOTAN', 'EXHAUSTING SHIFTS'],
+    title: ['Turnos que agotan', 'Exhausting shifts'],
     situation: [
       'Enfermeros denuncian jornadas dobles y los hospitales advierten que no pueden cubrir las guardias.',
       'Nurses report double shifts and hospitals warn that they cannot staff emergency services.',
@@ -326,7 +326,7 @@ export const EXPANSION_TOPICS: ExpansionTopic[] = [
   {
     id: 'teletrabajo',
     profile: 'labor',
-    title: ['LA OFICINA EN CASA', 'THE OFFICE AT HOME'],
+    title: ['La oficina en casa', 'The office at home'],
     situation: [
       'Empresas piden revisar el régimen de teletrabajo y empleados reclaman compensar conectividad y horarios extendidos.',
       'Companies request remote-work rule changes and employees demand compensation for connectivity and longer hours.',
@@ -339,7 +339,7 @@ export const EXPANSION_TOPICS: ExpansionTopic[] = [
   {
     id: 'seguridad_estaciones',
     profile: 'security',
-    title: ['ANDENES SIN CUIDADO', 'UNSAFE STATION PLATFORMS'],
+    title: ['Andenes sin cuidado', 'Unsafe station platforms'],
     situation: [
       'Usuarios denuncian robos en estaciones y organizaciones barriales piden seguridad con control civil.',
       'Passengers report station robberies and neighborhood groups request security with civilian oversight.',
@@ -352,7 +352,7 @@ export const EXPANSION_TOPICS: ExpansionTopic[] = [
   {
     id: 'ciberfraude',
     profile: 'security',
-    title: ['ESTAFAS EN EL TELÉFONO', 'PHONE SCAMS'],
+    title: ['Estafas en el teléfono', 'Phone scams'],
     situation: [
       'Una ola de estafas vacía cuentas y fiscales solicitan una unidad especializada con controles judiciales.',
       'A wave of scams drains accounts and prosecutors request a specialized unit with judicial oversight.',
@@ -365,7 +365,7 @@ export const EXPANSION_TOPICS: ExpansionTopic[] = [
   {
     id: 'incendios_brigadas',
     profile: 'security',
-    title: ['BRIGADAS EN ALERTA', 'FIRE CREWS ON ALERT'],
+    title: ['Brigadas en alerta', 'Fire crews on alert'],
     situation: [
       'La temporada seca adelanta incendios y brigadistas reclaman coordinación entre provincias.',
       'The dry season brings early fires and firefighters request interprovincial coordination.',
@@ -378,7 +378,7 @@ export const EXPANSION_TOPICS: ExpansionTopic[] = [
   {
     id: 'violencia_estadios',
     profile: 'security',
-    title: ['EL PARTIDO FUERA DE LA CANCHA', 'THE MATCH OUTSIDE THE PITCH'],
+    title: ['El partido fuera de la cancha', 'The match outside the pitch'],
     situation: [
       'Clubes y vecinos reclaman prevenir violencia en estadios sin cerrar el acceso de familias.',
       'Clubs and neighbors demand prevention of stadium violence while keeping family access open.',
@@ -391,7 +391,7 @@ export const EXPANSION_TOPICS: ExpansionTopic[] = [
   {
     id: 'alerta_inundacion',
     profile: 'security',
-    title: ['LA SIRENA ANTES DEL AGUA', 'THE SIREN BEFORE THE FLOOD'],
+    title: ['La sirena antes del agua', 'The siren before the flood'],
     situation: [
       'Pueblos ribereños solicitan alertas tempranas y refugios ante un pronóstico de lluvias intensas.',
       'Riverside towns request early warnings and shelters ahead of heavy rain forecasts.',
@@ -404,7 +404,7 @@ export const EXPANSION_TOPICS: ExpansionTopic[] = [
   {
     id: 'hospitales_federales',
     profile: 'coalition',
-    title: ['EL HOSPITAL Y LOS VOTOS', 'THE HOSPITAL AND THE VOTES'],
+    title: ['El hospital y los votos', 'The hospital and the votes'],
     situation: [
       'Gobernadores condicionan su apoyo legislativo a un acuerdo de financiamiento hospitalario.',
       'Governors condition legislative support on a hospital funding agreement.',
@@ -417,7 +417,7 @@ export const EXPANSION_TOPICS: ExpansionTopic[] = [
   {
     id: 'calendario_escolar',
     profile: 'coalition',
-    title: ['UN CALENDARIO, MUCHAS PROVINCIAS', 'ONE CALENDAR, MANY PROVINCES'],
+    title: ['Un calendario, muchas provincias', 'One calendar, many provinces'],
     situation: [
       'El Consejo Federal discute días de clase y las provincias reclaman recursos para sostener el acuerdo.',
       'The Federal Council debates school days and provinces request resources to sustain an agreement.',
@@ -430,7 +430,7 @@ export const EXPANSION_TOPICS: ExpansionTopic[] = [
   {
     id: 'transporte_metropolitano',
     profile: 'coalition',
-    title: ['QUIÉN PAGA EL COLECTIVO', 'WHO PAYS FOR THE BUS'],
+    title: ['Quién paga el colectivo', 'Who pays for the bus'],
     situation: [
       'Nación y provincias disputan quién financia los subsidios de líneas que cruzan jurisdicciones.',
       'National and provincial governments dispute funding for bus lines crossing jurisdictions.',
@@ -443,7 +443,7 @@ export const EXPANSION_TOPICS: ExpansionTopic[] = [
   {
     id: 'justicia_provincias',
     profile: 'coalition',
-    title: ['TRIBUNALES Y ACUERDOS', 'COURTS AND AGREEMENTS'],
+    title: ['Tribunales y acuerdos', 'Courts and agreements'],
     situation: [
       'Un proyecto de modernización judicial necesita votos provinciales y cada bloque propone condiciones.',
       'A court modernization bill needs provincial votes and each caucus proposes conditions.',
@@ -456,7 +456,7 @@ export const EXPANSION_TOPICS: ExpansionTopic[] = [
   {
     id: 'bosques_federal',
     profile: 'coalition',
-    title: ['EL FONDO DEL BOSQUE', 'THE FOREST FUND'],
+    title: ['El fondo del bosque', 'The forest fund'],
     situation: [
       'Provincias con bosques nativos piden un reparto estable del fondo ambiental a cambio de apoyar el presupuesto.',
       'Provinces with native forests seek stable environmental funding in exchange for budget support.',
@@ -469,7 +469,7 @@ export const EXPANSION_TOPICS: ExpansionTopic[] = [
   {
     id: 'mercosur_fronteras',
     profile: 'diplomacy',
-    title: ['CAMIONES EN LA FRONTERA', 'TRUCKS AT THE BORDER'],
+    title: ['Camiones en la frontera', 'Trucks at the border'],
     situation: [
       'Un socio del Mercosur propone controles comunes para reducir filas de camiones en la frontera.',
       'A Mercosur partner proposes shared controls to reduce border truck queues.',
@@ -482,7 +482,7 @@ export const EXPANSION_TOPICS: ExpansionTopic[] = [
   {
     id: 'vacunas_acuerdo',
     profile: 'diplomacy',
-    title: ['VACUNAS SIN FRONTERAS', 'VACCINES WITHOUT BORDERS'],
+    title: ['Vacunas sin fronteras', 'Vaccines without borders'],
     situation: [
       'Países vecinos ofrecen compras conjuntas de vacunas con compromisos de entrega y aportes anticipados.',
       'Neighboring countries offer joint vaccine purchases with delivery commitments and advance contributions.',
@@ -495,7 +495,7 @@ export const EXPANSION_TOPICS: ExpansionTopic[] = [
   {
     id: 'antartida_cooperacion',
     profile: 'diplomacy',
-    title: ['COOPERACIÓN EN EL HIELO', 'COOPERATION ON THE ICE'],
+    title: ['Cooperación en el hielo', 'Cooperation on the ice'],
     situation: [
       'Una misión científica internacional invita al país a compartir logística antártica y resultados de investigación.',
       'An international scientific mission invites the country to share Antarctic logistics and research results.',
@@ -508,7 +508,7 @@ export const EXPANSION_TOPICS: ExpansionTopic[] = [
   {
     id: 'remesas_regionales',
     profile: 'diplomacy',
-    title: ['EL COSTO DE ENVIAR DINERO', 'THE COST OF SENDING MONEY'],
+    title: ['El costo de enviar dinero', 'The cost of sending money'],
     situation: [
       'Países de la región proponen abaratar remesas con una plataforma común y reglas compartidas.',
       'Regional countries propose cheaper remittances through a shared platform and common rules.',
@@ -521,7 +521,7 @@ export const EXPANSION_TOPICS: ExpansionTopic[] = [
   {
     id: 'exportacion_alimentos',
     profile: 'diplomacy',
-    title: ['UN MERCADO PARA LA COSECHA', 'A MARKET FOR THE HARVEST'],
+    title: ['Un mercado para la cosecha', 'A market for the harvest'],
     situation: [
       'Una delegación comercial ofrece abrir su mercado de alimentos si se acuerdan certificaciones sanitarias.',
       'A trade delegation offers food-market access if sanitary certifications are agreed.',
@@ -534,7 +534,7 @@ export const EXPANSION_TOPICS: ExpansionTopic[] = [
   {
     id: 'compras_medicamentos',
     profile: 'transparency',
-    title: ['EL PRECIO DE LA PASTILLA', 'THE PRICE OF A PILL'],
+    title: ['El precio de la pastilla', 'The price of a pill'],
     situation: [
       'Compras hospitalarias muestran precios muy distintos para el mismo medicamento y se reclama una auditoría.',
       'Hospital purchases show widely different prices for the same medicine and an audit is requested.',
@@ -547,7 +547,7 @@ export const EXPANSION_TOPICS: ExpansionTopic[] = [
   {
     id: 'publicidad_oficial',
     profile: 'transparency',
-    title: ['LA PAUTA A LA VISTA', 'PUBLIC ADVERTISING IN VIEW'],
+    title: ['La pauta a la vista', 'Public advertising in view'],
     situation: [
       'Medios locales piden criterios públicos para repartir publicidad oficial y evitar favoritismos.',
       'Local media request public criteria for allocating government advertising and preventing favoritism.',
@@ -560,7 +560,7 @@ export const EXPANSION_TOPICS: ExpansionTopic[] = [
   {
     id: 'licitacion_escuelas',
     profile: 'transparency',
-    title: ['AULAS Y SOBRES CERRADOS', 'CLASSROOMS AND SEALED BIDS'],
+    title: ['Aulas y sobres cerrados', 'Classrooms and sealed bids'],
     situation: [
       'Una licitación de reparaciones escolares recibe ofertas idénticas y las familias piden revisar la competencia.',
       'A school repair tender receives identical bids and families request a competition review.',
@@ -573,7 +573,7 @@ export const EXPANSION_TOPICS: ExpansionTopic[] = [
   {
     id: 'patrimonio_funcionarios',
     profile: 'transparency',
-    title: ['DECLARACIONES PENDIENTES', 'OUTSTANDING DISCLOSURES'],
+    title: ['Declaraciones pendientes', 'Outstanding disclosures'],
     situation: [
       'Organizaciones civiles advierten demoras en declaraciones patrimoniales y piden controles sobre el gabinete.',
       'Civil groups report delayed asset disclosures and request cabinet oversight.',
@@ -586,7 +586,7 @@ export const EXPANSION_TOPICS: ExpansionTopic[] = [
   {
     id: 'algoritmos_estado',
     profile: 'transparency',
-    title: ['EL ALGORITMO DECIDE', 'THE ALGORITHM DECIDES'],
+    title: ['El algoritmo decide', 'The algorithm decides'],
     situation: [
       'Un sistema automático rechaza trámites sin explicar motivos y usuarios reclaman una revisión independiente.',
       'An automated system rejects applications without reasons and users demand independent review.',
@@ -599,7 +599,7 @@ export const EXPANSION_TOPICS: ExpansionTopic[] = [
   {
     id: 'satelite_incendios',
     profile: 'science',
-    title: ['OJOS SOBRE EL FUEGO', 'EYES ON THE FIRE'],
+    title: ['Ojos sobre el fuego', 'Eyes on the fire'],
     situation: [
       'Investigadores proponen un sistema satelital de detección temprana y solicitan continuidad presupuestaria.',
       'Researchers propose a satellite early-detection system and request stable funding.',
@@ -612,7 +612,7 @@ export const EXPANSION_TOPICS: ExpansionTopic[] = [
   {
     id: 'semillas_sequia',
     profile: 'science',
-    title: ['SEMILLAS CONTRA LA SEQUÍA', 'SEEDS AGAINST DROUGHT'],
+    title: ['Semillas contra la sequía', 'Seeds against drought'],
     situation: [
       'Un instituto público presenta ensayos de cultivos resistentes y pide financiar la siguiente campaña experimental.',
       'A public institute presents resilient crop trials and requests funding for the next experimental season.',
@@ -625,7 +625,7 @@ export const EXPANSION_TOPICS: ExpansionTopic[] = [
   {
     id: 'reactor_medicina',
     profile: 'science',
-    title: ['CIENCIA PARA EL DIAGNÓSTICO', 'SCIENCE FOR DIAGNOSIS'],
+    title: ['Ciencia para el diagnóstico', 'Science for diagnosis'],
     situation: [
       'Un laboratorio propone producir insumos de medicina nuclear y necesita equipos y personal especializado.',
       'A laboratory proposes nuclear medicine supplies and needs equipment and specialist staff.',
@@ -638,7 +638,7 @@ export const EXPANSION_TOPICS: ExpansionTopic[] = [
   {
     id: 'baterias_nacionales',
     profile: 'science',
-    title: ['DEL MINERAL A LA BATERÍA', 'FROM MINERAL TO BATTERY'],
+    title: ['Del mineral a la batería', 'From mineral to battery'],
     situation: [
       'Universidades y empresas presentan una planta piloto de baterías y disputan cómo financiar su desarrollo.',
       'Universities and firms present a battery pilot plant and debate development funding.',
@@ -651,7 +651,7 @@ export const EXPANSION_TOPICS: ExpansionTopic[] = [
   {
     id: 'resistencia_antibioticos',
     profile: 'science',
-    title: ['BACTERIAS QUE RESISTEN', 'RESISTANT BACTERIA'],
+    title: ['Bacterias que resisten', 'Resistant bacteria'],
     situation: [
       'Hospitales y universidades solicitan una red de vigilancia de resistencia a antibióticos con laboratorios regionales.',
       'Hospitals and universities request an antibiotic-resistance monitoring network with regional laboratories.',

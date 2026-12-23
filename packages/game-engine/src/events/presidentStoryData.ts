@@ -513,8 +513,8 @@ export const PRESIDENT_STORIES: PresidentStory[] = [
     president: 'milei',
     profile: 'fiscal',
     title: {
-      es: 'EL MAPA DE MINISTERIOS',
-      en: 'MINISTRY REORGANIZATION',
+      es: 'El mapa de ministerios',
+      en: 'Ministry reorganization',
     },
     proposal: {
       es: 'fusionar ministerios y reducir cargos políticos',
@@ -530,8 +530,8 @@ export const PRESIDENT_STORIES: PresidentStory[] = [
     president: 'milei',
     profile: 'regulation',
     title: {
-      es: 'ABRIR LA COMPETENCIA',
-      en: 'OPENING COMPETITION',
+      es: 'Abrir la competencia',
+      en: 'Opening competition',
     },
     proposal: {
       es: 'simplificar permisos para nuevos comercios',
@@ -547,8 +547,8 @@ export const PRESIDENT_STORIES: PresidentStory[] = [
     president: 'milei',
     profile: 'diplomacy',
     title: {
-      es: 'ACUERDO DE ESTABILIZACIÓN MONETARIA',
-      en: 'MONETARY STABILIZATION DEAL',
+      es: 'Acuerdo de estabilización monetaria',
+      en: 'Monetary stabilization deal',
     },
     proposal: {
       es: 'negociar respaldo externo para una transición monetaria',
@@ -564,8 +564,8 @@ export const PRESIDENT_STORIES: PresidentStory[] = [
     president: 'milei',
     profile: 'investment',
     title: {
-      es: 'CONCESIONES BAJO LA LUPA',
-      en: 'CONCESSIONS UNDER REVIEW',
+      es: 'Concesiones bajo la lupa',
+      en: 'Concessions under review',
     },
     proposal: {
       es: 'abrir licitaciones para operar corredores ferroviarios',
@@ -581,8 +581,8 @@ export const PRESIDENT_STORIES: PresidentStory[] = [
     president: 'milei',
     profile: 'transparency',
     title: {
-      es: 'AUDITORÍA DEL PADRÓN DE AYUDAS',
-      en: 'BENEFIT REGISTER AUDIT',
+      es: 'Auditoría del padrón de ayudas',
+      en: 'Benefit register audit',
     },
     proposal: {
       es: 'auditar intermediarios y beneficiarios con supervisión independiente',
@@ -598,8 +598,8 @@ export const PRESIDENT_STORIES: PresidentStory[] = [
     president: 'massa',
     profile: 'regulation',
     title: {
-      es: 'MESA DE PRECIOS Y ABASTECIMIENTO',
-      en: 'PRICES AND SUPPLY TALKS',
+      es: 'Mesa de precios y abastecimiento',
+      en: 'Prices and supply talks',
     },
     proposal: {
       es: 'acordar precios y metas de abastecimiento con productores',
@@ -615,8 +615,8 @@ export const PRESIDENT_STORIES: PresidentStory[] = [
     president: 'massa',
     profile: 'diplomacy',
     title: {
-      es: 'DÓLARES PARA LA PRODUCCIÓN',
-      en: 'FOREIGN CURRENCY FOR PRODUCTION',
+      es: 'Dólares para la producción',
+      en: 'Foreign currency for production',
     },
     proposal: {
       es: 'negociar anticipos de exportaciones a cambio de garantías',
@@ -632,8 +632,8 @@ export const PRESIDENT_STORIES: PresidentStory[] = [
     president: 'massa',
     profile: 'investment',
     title: {
-      es: 'CRÉDITO PARA PYMES',
-      en: 'SMALL BUSINESS CREDIT',
+      es: 'Crédito para pymes',
+      en: 'Small business credit',
     },
     proposal: {
       es: 'abrir líneas de crédito para capital de trabajo de pymes',
@@ -649,8 +649,8 @@ export const PRESIDENT_STORIES: PresidentStory[] = [
     president: 'massa',
     profile: 'labor',
     title: {
-      es: 'SALARIOS EN LA MESA TRIPARTITA',
-      en: 'TRIPARTITE WAGE TALKS',
+      es: 'Salarios en la mesa tripartita',
+      en: 'Tripartite wage talks',
     },
     proposal: {
       es: 'coordinar aumentos salariales entre sindicatos y empresas',
@@ -670,8 +670,8 @@ export const PRESIDENT_STORIES: PresidentStory[] = [
     president: 'massa',
     profile: 'coalition',
     title: {
-      es: 'GOBERNADORES EN LA MISMA MESA',
-      en: 'GOVERNORS AT ONE TABLE',
+      es: 'Gobernadores en la misma mesa',
+      en: 'Governors at one table',
     },
     proposal: {
       es: 'coordinar un presupuesto con gobernadores de distintos bloques',
@@ -691,8 +691,8 @@ export const PRESIDENT_STORIES: PresidentStory[] = [
     president: 'bullrich',
     profile: 'security',
     title: {
-      es: 'FRONTERAS Y COORDINACIÓN',
-      en: 'BORDER COORDINATION',
+      es: 'Fronteras y coordinación',
+      en: 'Border coordination',
     },
     proposal: {
       es: 'coordinar controles fronterizos con las provincias',
@@ -708,8 +708,8 @@ export const PRESIDENT_STORIES: PresidentStory[] = [
     president: 'bullrich',
     profile: 'security',
     title: {
-      es: 'SEGURIDAD EN EVENTOS MASIVOS',
-      en: 'SECURITY AT LARGE EVENTS',
+      es: 'Seguridad en eventos masivos',
+      en: 'Security at large events',
     },
     proposal: {
       es: 'crear un dispositivo de seguridad para actos multitudinarios',
@@ -729,8 +729,8 @@ export const PRESIDENT_STORIES: PresidentStory[] = [
     president: 'bullrich',
     profile: 'transparency',
     title: {
-      es: 'CONTROL EXTERNO DE LAS FUERZAS',
-      en: 'INDEPENDENT POLICE OVERSIGHT',
+      es: 'Control externo de las fuerzas',
+      en: 'Independent police oversight',
     },
     proposal: {
       es: 'publicar evaluaciones externas sobre las fuerzas de seguridad',
@@ -750,8 +750,8 @@ export const PRESIDENT_STORIES: PresidentStory[] = [
     president: 'bullrich',
     profile: 'coalition',
     title: {
-      es: 'ACUERDO FEDERAL DE JUSTICIA',
-      en: 'FEDERAL JUSTICE AGREEMENT',
+      es: 'Acuerdo federal de justicia',
+      en: 'Federal justice agreement',
     },
     proposal: {
       es: 'coordinar recursos judiciales entre Nación y provincias',
@@ -771,8 +771,8 @@ export const PRESIDENT_STORIES: PresidentStory[] = [
     president: 'bullrich',
     profile: 'science',
     title: {
-      es: 'CENTROS DE RESPUESTA A EMERGENCIAS',
-      en: 'EMERGENCY RESPONSE CENTERS',
+      es: 'Centros de respuesta a emergencias',
+      en: 'Emergency response centers',
     },
     proposal: {
       es: 'modernizar comunicaciones entre hospitales, bomberos y seguridad',
@@ -788,8 +788,8 @@ export const PRESIDENT_STORIES: PresidentStory[] = [
     president: 'bregman',
     profile: 'labor',
     title: {
-      es: 'JORNADA Y REPARTO DEL EMPLEO',
-      en: 'WORKING HOURS AND JOB SHARING',
+      es: 'Jornada y reparto del empleo',
+      en: 'Working hours and job sharing',
     },
     proposal: {
       es: 'reducir horas de trabajo sin reducir salarios',
@@ -813,8 +813,8 @@ export const PRESIDENT_STORIES: PresidentStory[] = [
     president: 'bregman',
     profile: 'social',
     title: {
-      es: 'VIVIENDA PARA INQUILINOS',
-      en: 'HOUSING FOR TENANTS',
+      es: 'Vivienda para inquilinos',
+      en: 'Housing for tenants',
     },
     proposal: {
       es: 'crear un programa público de alquileres accesibles',
@@ -834,8 +834,8 @@ export const PRESIDENT_STORIES: PresidentStory[] = [
     president: 'bregman',
     profile: 'transparency',
     title: {
-      es: 'CONTROL CIVIL Y DERECHO A PROTESTAR',
-      en: 'CIVIL OVERSIGHT AND PROTEST RIGHTS',
+      es: 'Control civil y derecho a protestar',
+      en: 'Civil oversight and protest rights',
     },
     proposal: {
       es: 'crear controles civiles sobre los protocolos de seguridad',
@@ -855,8 +855,8 @@ export const PRESIDENT_STORIES: PresidentStory[] = [
     president: 'bregman',
     profile: 'social',
     title: {
-      es: 'RED PÚBLICA DE CUIDADOS',
-      en: 'PUBLIC CARE NETWORK',
+      es: 'Red pública de cuidados',
+      en: 'Public care network',
     },
     proposal: {
       es: 'ampliar jardines y servicios de cuidado para trabajadores',
@@ -876,8 +876,8 @@ export const PRESIDENT_STORIES: PresidentStory[] = [
     president: 'bregman',
     profile: 'diplomacy',
     title: {
-      es: 'AUDITORÍA Y NEGOCIACIÓN DE DEUDA',
-      en: 'DEBT AUDIT AND NEGOTIATIONS',
+      es: 'Auditoría y negociación de deuda',
+      en: 'Debt audit and negotiations',
     },
     proposal: {
       es: 'negociar vencimientos mientras una auditoría revisa la deuda',
@@ -897,8 +897,8 @@ export const PRESIDENT_STORIES: PresidentStory[] = [
     president: 'schiaretti',
     profile: 'investment',
     title: {
-      es: 'RUTAS PARA EL INTERIOR',
-      en: 'ROADS FOR THE REGIONS',
+      es: 'Rutas para el interior',
+      en: 'Roads for the regions',
     },
     proposal: {
       es: 'conectar corredores productivos alejados de los grandes puertos',
@@ -914,8 +914,8 @@ export const PRESIDENT_STORIES: PresidentStory[] = [
     president: 'schiaretti',
     profile: 'coalition',
     title: {
-      es: 'COPARTICIPACIÓN EN DISCUSIÓN',
-      en: 'REVENUE SHARING TALKS',
+      es: 'Coparticipación en discusión',
+      en: 'Revenue sharing talks',
     },
     proposal: {
       es: 'negociar criterios federales para repartir recursos',
@@ -931,8 +931,8 @@ export const PRESIDENT_STORIES: PresidentStory[] = [
     president: 'schiaretti',
     profile: 'science',
     title: {
-      es: 'ESCUELAS TÉCNICAS REGIONALES',
-      en: 'REGIONAL TECHNICAL SCHOOLS',
+      es: 'Escuelas técnicas regionales',
+      en: 'Regional technical schools',
     },
     proposal: {
       es: 'vincular escuelas técnicas con sectores productivos regionales',
@@ -948,8 +948,8 @@ export const PRESIDENT_STORIES: PresidentStory[] = [
     president: 'schiaretti',
     profile: 'regulation',
     title: {
-      es: 'LOGÍSTICA SIN FRONTERAS INTERNAS',
-      en: 'REMOVING INTERNAL LOGISTICS BARRIERS',
+      es: 'Logística sin fronteras internas',
+      en: 'Removing internal logistics barriers',
     },
     proposal: {
       es: 'unificar trámites de transporte entre provincias',
@@ -965,8 +965,8 @@ export const PRESIDENT_STORIES: PresidentStory[] = [
     president: 'schiaretti',
     profile: 'investment',
     title: {
-      es: 'ENERGÍA PARA LOS PARQUES INDUSTRIALES',
-      en: 'ENERGY FOR INDUSTRIAL PARKS',
+      es: 'Energía para los parques industriales',
+      en: 'Energy for industrial parks',
     },
     proposal: {
       es: 'ampliar conexiones eléctricas en parques industriales del interior',
@@ -982,8 +982,8 @@ export const PRESIDENT_STORIES: PresidentStory[] = [
     president: 'larreta',
     profile: 'science',
     title: {
-      es: 'TABLERO DE SERVICIOS PÚBLICOS',
-      en: 'PUBLIC SERVICE DASHBOARD',
+      es: 'Tablero de servicios públicos',
+      en: 'Public service dashboard',
     },
     proposal: {
       es: 'medir tiempos de atención de los servicios nacionales',
@@ -999,8 +999,8 @@ export const PRESIDENT_STORIES: PresidentStory[] = [
     president: 'larreta',
     profile: 'investment',
     title: {
-      es: 'INTEGRACIÓN DEL TRANSPORTE',
-      en: 'INTEGRATED TRANSPORT',
+      es: 'Integración del transporte',
+      en: 'Integrated transport',
     },
     proposal: {
       es: 'integrar boletos y conexiones entre redes de transporte',
@@ -1016,8 +1016,8 @@ export const PRESIDENT_STORIES: PresidentStory[] = [
     president: 'larreta',
     profile: 'coalition',
     title: {
-      es: 'PRESUPUESTO DE CONSENSO',
-      en: 'CONSENSUS BUDGET',
+      es: 'Presupuesto de consenso',
+      en: 'Consensus budget',
     },
     proposal: {
       es: 'acordar un presupuesto plurianual con bloques opositores',
@@ -1033,8 +1033,8 @@ export const PRESIDENT_STORIES: PresidentStory[] = [
     president: 'larreta',
     profile: 'regulation',
     title: {
-      es: 'VENTANILLA ÚNICA DE TRÁMITES',
-      en: 'SINGLE WINDOW FOR PERMITS',
+      es: 'Ventanilla única de trámites',
+      en: 'Single window for permits',
     },
     proposal: {
       es: 'unificar habilitaciones nacionales en una ventanilla digital',
@@ -1050,8 +1050,8 @@ export const PRESIDENT_STORIES: PresidentStory[] = [
     president: 'larreta',
     profile: 'transparency',
     title: {
-      es: 'COMPRAS ABIERTAS DEL ESTADO',
-      en: 'OPEN PUBLIC PROCUREMENT',
+      es: 'Compras abiertas del Estado',
+      en: 'Open public procurement',
     },
     proposal: {
       es: 'publicar contratos y criterios de compras del Estado',
@@ -1067,8 +1067,8 @@ export const PRESIDENT_STORIES: PresidentStory[] = [
     president: 'nestor',
     profile: 'investment',
     title: {
-      es: 'REACTIVAR OBRAS PARALIZADAS',
-      en: 'RESTARTING STALLED PUBLIC WORKS',
+      es: 'Reactivar obras paralizadas',
+      en: 'Restarting stalled public works',
     },
     proposal: {
       es: 'reactivar obras detenidas y contratar trabajadores locales',
@@ -1084,8 +1084,8 @@ export const PRESIDENT_STORIES: PresidentStory[] = [
     president: 'nestor',
     profile: 'diplomacy',
     title: {
-      es: 'RESERVAS Y AUTONOMÍA FINANCIERA',
-      en: 'RESERVES AND FINANCIAL AUTONOMY',
+      es: 'Reservas y autonomía financiera',
+      en: 'Reserves and financial autonomy',
     },
     proposal: {
       es: 'negociar una cancelación anticipada de compromisos externos',
@@ -1101,8 +1101,8 @@ export const PRESIDENT_STORIES: PresidentStory[] = [
     president: 'nestor',
     profile: 'labor',
     title: {
-      es: 'REABRIR LA NEGOCIACIÓN SALARIAL',
-      en: 'REOPENING WAGE NEGOTIATIONS',
+      es: 'Reabrir la negociación salarial',
+      en: 'Reopening wage negotiations',
     },
     proposal: {
       es: 'reactivar convenios salariales con sindicatos y empleadores',
@@ -1118,8 +1118,8 @@ export const PRESIDENT_STORIES: PresidentStory[] = [
     president: 'nestor',
     profile: 'transparency',
     title: {
-      es: 'RENOVACIÓN INSTITUCIONAL',
-      en: 'INSTITUTIONAL RENEWAL',
+      es: 'Renovación institucional',
+      en: 'Institutional renewal',
     },
     proposal: {
       es: 'abrir procedimientos públicos de selección de autoridades',
@@ -1139,8 +1139,8 @@ export const PRESIDENT_STORIES: PresidentStory[] = [
     president: 'nestor',
     profile: 'coalition',
     title: {
-      es: 'PACTO PRODUCTIVO CON PROVINCIAS',
-      en: 'PRODUCTION PACT WITH PROVINCES',
+      es: 'Pacto productivo con provincias',
+      en: 'Production pact with provinces',
     },
     proposal: {
       es: 'coordinar incentivos regionales con gobernadores',
@@ -1156,8 +1156,8 @@ export const PRESIDENT_STORIES: PresidentStory[] = [
     president: 'cristina',
     profile: 'social',
     title: {
-      es: 'CRÉDITO PARA EL CONSUMO',
-      en: 'CONSUMER CREDIT PROGRAM',
+      es: 'Crédito para el consumo',
+      en: 'Consumer credit program',
     },
     proposal: {
       es: 'ampliar acceso a crédito para bienes de producción nacional',
@@ -1177,8 +1177,8 @@ export const PRESIDENT_STORIES: PresidentStory[] = [
     president: 'cristina',
     profile: 'investment',
     title: {
-      es: 'INVERSIÓN EN ENERGÍA NACIONAL',
-      en: 'NATIONAL ENERGY INVESTMENT',
+      es: 'Inversión en energía nacional',
+      en: 'National energy investment',
     },
     proposal: {
       es: 'ampliar la inversión pública en producción energética',
@@ -1194,8 +1194,8 @@ export const PRESIDENT_STORIES: PresidentStory[] = [
     president: 'cristina',
     profile: 'social',
     title: {
-      es: 'COBERTURA PREVISIONAL',
-      en: 'PENSION COVERAGE',
+      es: 'Cobertura previsional',
+      en: 'Pension coverage',
     },
     proposal: {
       es: 'extender cobertura previsional a personas con aportes incompletos',
@@ -1211,8 +1211,8 @@ export const PRESIDENT_STORIES: PresidentStory[] = [
     president: 'cristina',
     profile: 'science',
     title: {
-      es: 'CIENCIA Y SATÉLITES',
-      en: 'SCIENCE AND SATELLITES',
+      es: 'Ciencia y satélites',
+      en: 'Science and satellites',
     },
     proposal: {
       es: 'financiar tecnología satelital y laboratorios públicos',
@@ -1228,8 +1228,8 @@ export const PRESIDENT_STORIES: PresidentStory[] = [
     president: 'cristina',
     profile: 'regulation',
     title: {
-      es: 'IMPORTACIONES E INDUSTRIA',
-      en: 'IMPORTS AND INDUSTRY',
+      es: 'Importaciones e industria',
+      en: 'Imports and industry',
     },
     proposal: {
       es: 'revisar permisos de importación para insumos industriales',
@@ -1245,8 +1245,8 @@ export const PRESIDENT_STORIES: PresidentStory[] = [
     president: 'macri',
     profile: 'regulation',
     title: {
-      es: 'EXPORTAR CON MENOS TRÁMITES',
-      en: 'CUTTING EXPORT RED TAPE',
+      es: 'Exportar con menos trámites',
+      en: 'Cutting export red tape',
     },
     proposal: {
       es: 'simplificar controles administrativos para exportaciones',
@@ -1262,8 +1262,8 @@ export const PRESIDENT_STORIES: PresidentStory[] = [
     president: 'macri',
     profile: 'investment',
     title: {
-      es: 'INFRAESTRUCTURA CON INVERSORES',
-      en: 'INFRASTRUCTURE WITH INVESTORS',
+      es: 'Infraestructura con inversores',
+      en: 'Infrastructure with investors',
     },
     proposal: {
       es: 'financiar infraestructura mediante contratos con privados',
@@ -1283,8 +1283,8 @@ export const PRESIDENT_STORIES: PresidentStory[] = [
     president: 'macri',
     profile: 'diplomacy',
     title: {
-      es: 'REGRESAR AL FINANCIAMIENTO EXTERNO',
-      en: 'ACCESSING EXTERNAL FINANCING',
+      es: 'Regresar al financiamiento externo',
+      en: 'Accessing external financing',
     },
     proposal: {
       es: 'negociar nuevas líneas de financiamiento internacional',
@@ -1300,8 +1300,8 @@ export const PRESIDENT_STORIES: PresidentStory[] = [
     president: 'macri',
     profile: 'fiscal',
     title: {
-      es: 'REORDENAR SUBSIDIOS',
-      en: 'RESTRUCTURING SUBSIDIES',
+      es: 'Reordenar subsidios',
+      en: 'Restructuring subsidies',
     },
     proposal: {
       es: 'reducir subsidios generales y revisar tarifas',
@@ -1317,8 +1317,8 @@ export const PRESIDENT_STORIES: PresidentStory[] = [
     president: 'macri',
     profile: 'transparency',
     title: {
-      es: 'GARANTÍAS PARA INVERTIR',
-      en: 'INVESTMENT GUARANTEES',
+      es: 'Garantías para invertir',
+      en: 'Investment guarantees',
     },
     proposal: {
       es: 'publicar reglas y contratos para grandes inversiones',
@@ -1334,8 +1334,8 @@ export const PRESIDENT_STORIES: PresidentStory[] = [
     president: 'del_cano',
     profile: 'labor',
     title: {
-      es: 'REPARTIR EL TRABAJO DISPONIBLE',
-      en: 'SHARING AVAILABLE WORK',
+      es: 'Repartir el trabajo disponible',
+      en: 'Sharing available work',
     },
     proposal: {
       es: 'crear acuerdos de reducción de jornada con nuevas contrataciones',
@@ -1351,8 +1351,8 @@ export const PRESIDENT_STORIES: PresidentStory[] = [
     president: 'del_cano',
     profile: 'social',
     title: {
-      es: 'TRANSPORTE PARA TRABAJADORES',
-      en: 'TRANSPORT FOR WORKERS',
+      es: 'Transporte para trabajadores',
+      en: 'Transport for workers',
     },
     proposal: {
       es: 'financiar un abono de transporte para trabajadores de bajos ingresos',
@@ -1373,8 +1373,8 @@ export const PRESIDENT_STORIES: PresidentStory[] = [
     president: 'del_cano',
     profile: 'regulation',
     title: {
-      es: 'CRÉDITO BAJO CONTROL PÚBLICO',
-      en: 'PUBLIC OVERSIGHT OF LENDING',
+      es: 'Crédito bajo control público',
+      en: 'Public oversight of lending',
     },
     proposal: {
       es: 'ampliar la banca pública con controles de trabajadores y usuarios',
@@ -1394,8 +1394,8 @@ export const PRESIDENT_STORIES: PresidentStory[] = [
     president: 'del_cano',
     profile: 'coalition',
     title: {
-      es: 'ORGANIZACIONES EN LA MESA',
-      en: 'COMMUNITY ORGANIZATIONS AT THE TABLE',
+      es: 'Organizaciones en la mesa',
+      en: 'Community organizations at the table',
     },
     proposal: {
       es: 'incorporar organizaciones laborales y barriales al debate presupuestario',
@@ -1415,8 +1415,8 @@ export const PRESIDENT_STORIES: PresidentStory[] = [
     president: 'del_cano',
     profile: 'science',
     title: {
-      es: 'TRANSICIÓN CON TRABAJO',
-      en: 'TRANSITION WITH JOBS',
+      es: 'Transición con trabajo',
+      en: 'Transition with jobs',
     },
     proposal: {
       es: 'reconvertir industrias contaminantes con formación y empleo protegido',
