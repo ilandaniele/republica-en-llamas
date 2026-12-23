@@ -11,7 +11,7 @@
   border-radius: 0;
 }
 
-.turn-recap > .plaza-view img {
+.turn-recap > .plaza-view :is(img, .casa-rosada-scene > svg) {
   height: 38svh;
   object-fit: cover;
 }
@@ -95,7 +95,11 @@
     height: 100dvh;
   }
 
-  .turn-recap > .plaza-view img {
+  .turn-recap > .plaza-view > figure {
+    height: 100%;
+  }
+
+  .turn-recap > .plaza-view :is(img, .casa-rosada-scene > svg) {
     height: 100%;
   }
 
