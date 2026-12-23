@@ -1,49 +1,45 @@
-"""Woods: each model is a small stand of trees, so forests read at the scale of the towns."""
+"""Woods: each model is a patch of forest, so side by side they read as one canopy at the scale of the towns."""
 import math
 
 from .common import *  # noqa: F403
 from .palette import *  # noqa: F403
 from .sketch import *  # noqa: F403
 
+GOLDEN_ANGLE = 2.399963
+
+
+def patch(count, reach):
+    """Evenly scattered places in a disc, with a number that varies from tree to tree."""
+    for i in range(count):
+        angle, distance = i * GOLDEN_ANGLE, reach * math.sqrt((i + 0.4) / count)
+        yield i, math.cos(angle) * distance, math.sin(angle) * distance, (i * 7 % 10) / 10
+
 
 def crown(x, y, z, radius, colour, seed):
-    """Broad crown: overlapping lumps, lit on top, with loose clusters of leaves up close."""
-    ball(colour, radius, (x, y, z), (1, 1, 0.8), 2, 0.07, 0.05)
-    for i in range(3):
-        angle = seed + i * 2.1
-        ball(colour, radius * 0.62, (x + math.cos(angle) * radius * 0.62, y + math.sin(angle) * radius * 0.62,
-                                     z - radius * 0.12 + (i % 2) * radius * 0.4), (1, 1, 0.82), 1, 0.1, 0.12)
+    """A lumpy crown, with looser clusters of leaves up close."""
+    ball(colour, radius, (x, y, z), (1, 1, 0.82), 1, 0.13, 0.08)
     with detail():
-        for i in range(9):
-            angle = seed + i * 2.399963
-            rise = -0.35 + i * 0.12
-            reach = radius * math.sqrt(max(0.1, 1 - rise * rise)) * 0.86
-            ball(LEAF_LIGHT if i % 3 == 0 else colour, radius * 0.34,
-                 (x + math.cos(angle) * reach, y + math.sin(angle) * reach, z + rise * radius * 0.85), (1, 1, 0.8), 1, 0.16, 0.16)
+        for i in range(5):
+            angle = seed + i * GOLDEN_ANGLE
+            rise = i * 0.18 - 0.2
+            across = radius * math.sqrt(1 - rise * rise) * 0.72
+            ball(LEAF_LIGHT if i % 3 == 0 else colour, radius * 0.5,
+                 (x + math.cos(angle) * across, y + math.sin(angle) * across, z + rise * radius * 0.8), (1, 1, 0.8), 1, 0.16, 0.12)
 
 
 def broadleaf():
-    """A stand of lowland forest: three spreading trees of different ages and some undergrowth."""
-    for index, (x, y, height, colour) in enumerate((
-        (-0.028, 0.012, 0.105, LEAF), (0.034, 0.022, 0.084, LEAF_DARK), (0.012, -0.034, 0.072, LEAF_LIGHT),
-    )):
-        radius = height * 0.36
-        fork = (x + height * 0.03, y, height * 0.42)
-        rod(TRUNK, (x, y, 0), fork, height * 0.04, 6, height * 0.028)
-        with detail():
-            for i in range(3):
-                angle = index + i * 2.1
-                rod(TRUNK, fork, (x + math.cos(angle) * radius * 0.6, y + math.sin(angle) * radius * 0.6, height * 0.62), height * 0.018, 4)
-        crown(x, y, height * 0.7, radius, colour, index * 1.3)
-    with detail():
-        for x, y in ((-0.05, -0.022), (0.052, -0.012), (-0.008, 0.05)):
-            ball(LEAF_DARK, 0.011, (x, y, 0.006), (1, 1, 0.75), 1, 0.15, 0.1)
+    """Lowland forest: crowns of different ages closing over each other."""
+    for i, x, y, chance in patch(13, 0.105):
+        height = 0.042 + chance * 0.026
+        radius = height * (0.44 + chance * 0.08)
+        rod(TRUNK, (x, y, -0.02), (x, y, height * 0.6), height * 0.05, 4)
+        crown(x, y, height * 0.72, radius, (LEAF, LEAF_DARK, LEAF, LEAF_LIGHT, LEAF_DARK)[i % 5], i * 1.3)
 
 
 def pine():
-    """A stand of Andean conifers of different heights."""
-    for index, (x, y, height) in enumerate(((-0.026, 0.008, 0.155), (0.03, 0.02, 0.125), (0.01, -0.032, 0.105), (-0.034, -0.036, 0.07))):
-        conifer(x, y, height, tiers=6 if index < 2 else 5, sides=10, colour=CONIFER if index % 2 else LEAF_DARK)
+    """Andean-Patagonian forest: conifers of every height."""
+    for i, x, y, chance in patch(15, 0.1):
+        conifer(x, y, 0.055 + chance * 0.04, -0.004, 4 if i % 2 else 5, 7, (CONIFER, LEAF_DARK, CONIFER, CONIFER_LIGHT)[i % 4])
 
 
 MODELS = (broadleaf, pine)

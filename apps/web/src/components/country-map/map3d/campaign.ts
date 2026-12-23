@@ -74,8 +74,8 @@ function hash(a: number, b: number): number {
 /** North of this map row the woods only fill the background: wider apart, and fewer. */
 const BACKGROUND_FROM = -130;
 const WOODS = [
-  { top: BACKGROUND_FROM, bottom: TERRAIN_BOUNDS.y + TERRAIN_BOUNDS.height, spacing: 6, most: 1400 },
-  { top: TERRAIN_BOUNDS.y, bottom: BACKGROUND_FROM, spacing: 15, most: 900 },
+  { top: BACKGROUND_FROM, bottom: TERRAIN_BOUNDS.y + TERRAIN_BOUNDS.height, spacing: 3, most: 5200 },
+  { top: TERRAIN_BOUNDS.y, bottom: BACKGROUND_FROM, spacing: 12, most: 1300 },
 ] as const;
 export const MAX_TREES = WOODS.reduce((sum, { most }) => sum + most, 0);
 

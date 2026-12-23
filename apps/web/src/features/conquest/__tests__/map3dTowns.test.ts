@@ -15,15 +15,15 @@ const spot = (matrix: Matrix4) => new Vector3().setFromMatrixPosition(matrix);
 const town = (id: string, size: number) => provinceTown(id, size, provinceRegion(id));
 
 describe('3D towns', () => {
-  it('lay out one building per block, each on its own street tile', () => {
+  it('lay out one building per paved block and suburbs on the blocks around them', () => {
     for (const [id, size] of [
       ['14', 0.5],
       ['94', 0.05],
       [CAPITAL, 0.4],
     ] as const) {
-      const { pieces, streets } = town(id, size);
+      const { pieces, suburbs, streets } = town(id, size);
       expect(streets).toHaveLength(pieces.length);
-      const cells = pieces.map(({ matrix }) => {
+      const cells = [...pieces, ...suburbs].map(({ matrix }) => {
         const { x, z } = spot(matrix).divideScalar(BLOCK);
         return `${Math.round(x)},${Math.round(z)}`;
       });
@@ -57,7 +57,15 @@ describe('3D towns', () => {
 });
 
 /** Models that reach under the ground on purpose: foundations, a quay wall in the water, a dam's spillway. */
-const FOUNDED = { street: 0.0801, crane: 0.0126, dam: 0.0051 } as Record<string, number>;
+const FOUNDED = {
+  street: 0.0801,
+  crane: 0.0126,
+  islet: 0.0126,
+  suburb: 0.0126,
+  broadleaf: 0.0201,
+  pine: 0.0045,
+  dam: 0.0051,
+} as Record<string, number>;
 const HUB_CENTRED = ['windmill_rotor', 'wind_rotor'];
 
 /** Lowest vertex of a GLB, which its header states. */

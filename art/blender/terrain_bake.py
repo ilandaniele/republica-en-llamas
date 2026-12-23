@@ -1,207 +1,121 @@
-"""Renders a satellite-style colour and light map of the conquest terrain.
+"""Renders the ground of the conquest map: real heights and satellite colours lit by the game's sun.
 
-Run: npx tsx art/blender/export_terrain.ts <raster.bin>   (prints the crop of the detailed image)
-     blender -b --factory-startup --python art/blender/terrain_bake.py -- <raster.bin> <out.jpg> [pixels per cell] [crop]
+Run: sh art/blender/terrain/fetch.sh <folder>             (once: about 19 MB of free data)
+     npx tsx art/blender/export_terrain.ts <raster.bin>   (prints the crop of the detailed image)
+     blender -b --factory-startup --python art/blender/terrain_bake.py -- <raster.bin> <folder> <out.webp> \
+         [pixels per cell] [crop] [cover.webp]
 The crop is "first column, first row, end column, end row" in raster cells; without it the image covers
-TERRAIN_BOUNDS. The game uses terrain.jpg (whole continent, 3) and terrain-argentina.jpg (DETAIL_BOUNDS, 8).
+TERRAIN_BOUNDS. The game uses terrain.webp (whole continent, 3), terrain-argentina.webp (DETAIL_BOUNDS, 8) and
+terrain-cover.webp: how much rock (red), woods (green) and farmland (blue) there is.
 """
 import math
+import os
 import sys
 
 import bpy
 import numpy as np
 
-ARGS = sys.argv[sys.argv.index("--") + 1:]
-SRC, OUT = ARGS[0], ARGS[1]
-SCALE = int(ARGS[2]) if len(ARGS) > 2 else 4
-EXAGGERATION = 5.0
-BIOME_BLUR = 3.0
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
+from terrain import geodata, ground  # noqa: E402
+from terrain.raster import Raster, Window, blur, fractal, smoothstep  # noqa: E402
+
+ARGS = sys.argv[sys.argv.index("--") + 1 :]
+RASTER, FOLDER, OUT = ARGS[:3]
+SCALE = int(ARGS[3]) if len(ARGS) > 3 else 3
+COVER = ARGS[8] if len(ARGS) > 8 else None
 METRES_PER_CELL = 9000.0
-UPSAMPLE = max(2, SCALE // 2)
-DETAIL_OCTAVES = int(math.log2(UPSAMPLE)) - 1
-CELLS_PER_NOISE = 64
-ROCK = np.array([0.42, 0.36, 0.30])
-SNOW = np.array([0.94, 0.95, 0.97])
-DRY = np.array([0.66, 0.56, 0.40])
-SEA = np.array([0.10, 0.20, 0.30])
+EXAGGERATION = 7.5
+#: The sun of MapScene.tsx: north-west, 45 degrees up.
+SUN = (math.radians(47), 0, math.radians(139))
+COVER_SCALE = 3
 
-raw = open(SRC, "rb").read()
-cols, rows = np.frombuffer(raw[:8], dtype="<u4")
-cells = np.frombuffer(
-    raw[8:], dtype=np.dtype([("h", "<f4"), ("land", "u1"), ("humidity", "u1"), ("pad", "u2"), ("lon", "<f4"), ("lat", "<f4")])
-)
-height = cells["h"].reshape(rows, cols).astype(np.float64)
-land = (cells["land"].reshape(rows, cols) > 0).astype(np.float64)
-lon = cells["lon"].reshape(rows, cols).astype(np.float64)
-lat = cells["lat"].reshape(rows, cols).astype(np.float64)
-tropical_humidity = cells["humidity"].reshape(rows, cols) / 255.0
-CROP = [int(value) for value in ARGS[3:7]] if len(ARGS) > 6 else [0, 0, int(cols), int(rows)]
-
-
-def smoothstep(edge0, edge1, x):
-    t = np.clip((x - edge0) / (edge1 - edge0), 0, 1)
-    return t * t * (3 - 2 * t)
-
-
-# Satellite tones from bare desert to rainforest, picked from how the region reads from orbit.
-RAMP = np.array([
-    [0.78, 0.68, 0.52],  # desert
-    [0.68, 0.61, 0.46],  # steppe
-    [0.56, 0.52, 0.36],  # dry scrub
-    [0.47, 0.53, 0.31],  # pampa grassland
-    [0.30, 0.45, 0.22],  # humid grassland
-    [0.17, 0.34, 0.16],  # forest
-])
-PUNA = np.array([0.62, 0.47, 0.36])
-COLD = np.array([0.60, 0.60, 0.52])
-
-
-def satellite_biome():
-    """Humidity from the Atlantic in the north-east and the Pacific in the south-west, then a colour ramp."""
-    east = smoothstep(-69, -57, lon) * (0.3 + 0.7 * smoothstep(-43, -27, lat))
-    pacific = smoothstep(-70.3, -72.8, lon) * smoothstep(-36, -41, lat)
-    mediterranean = smoothstep(-69.5, -71.5, lon) * smoothstep(-29, -33, lat) * 0.45
-    humidity = np.clip(np.maximum.reduce([east, pacific, mediterranean]), 0, 1)
-    tropical = smoothstep(-21, -16, lat)
-    humidity = (humidity * (1 - tropical) + tropical_humidity * tropical) * (len(RAMP) - 1)
-    low = np.floor(humidity).astype(int)
-    high = np.minimum(low + 1, len(RAMP) - 1)
-    t = (humidity - low)[..., None]
-    out = RAMP[low] * (1 - t) + RAMP[high] * t
-    puna = (smoothstep(2800, 3800, height) * smoothstep(-31, -25, lat))[..., None]
-    out = out * (1 - puna) + PUNA * puna
-    cold = (smoothstep(-44, -54, lat) * (1 - pacific) * 0.6)[..., None]
-    return out * (1 - cold) + COLD * cold
-
-
-biome = satellite_biome()
-
-
-def sample(grid, ys, xs):
-    """Bilinear samples of a grid at every crossing of fractional rows and columns."""
-    r, c = grid.shape[:2]
-    ys = np.clip(ys, 0, r - 1); xs = np.clip(xs, 0, c - 1)
-    y0 = np.floor(ys).astype(int); y1 = np.minimum(y0 + 1, r - 1); fy = (ys - y0)[:, None]
-    x0 = np.floor(xs).astype(int); x1 = np.minimum(x0 + 1, c - 1); fx = (xs - x0)[None, :]
-    if grid.ndim == 3:
-        fy = fy[..., None]; fx = fx[..., None]
-    top = grid[y0][:, x0] * (1 - fx) + grid[y0][:, x1] * fx
-    bottom = grid[y1][:, x0] * (1 - fx) + grid[y1][:, x1] * fx
-    return top * (1 - fy) + bottom * fy
-
-
-ROW_AT = CROP[1] + (np.arange((CROP[3] - CROP[1]) * UPSAMPLE) + 0.5) / UPSAMPLE - 0.5
-COLUMN_AT = CROP[0] + (np.arange((CROP[2] - CROP[0]) * UPSAMPLE) + 0.5) / UPSAMPLE - 0.5
-
-
-def upsample(grid):
-    """The crop of a raster grid, UPSAMPLE times finer."""
-    return sample(grid, ROW_AT, COLUMN_AT)
-
-
-def blur(grid, sigma):
-    """Separable Gaussian blur, so biome bands melt into each other like real vegetation."""
-    radius = int(sigma * 3)
-    kernel = np.exp(-0.5 * (np.arange(-radius, radius + 1) / sigma) ** 2)
-    kernel /= kernel.sum()
-    out = grid
-    for axis in (0, 1):
-        padded = np.pad(out, [(radius, radius) if a == axis else (0, 0) for a in range(out.ndim)], mode="edge")
-        out = sum(
-            kernel[k] * np.take(padded, range(k, k + out.shape[axis]), axis=axis) for k in range(len(kernel))
-        )
-    return out
-
-
-def fractal(seed=3, octaves=5):
-    """Value-noise fBm fixed to the raster, so ridges below its resolution match between images."""
-    rng = np.random.default_rng(seed)
-    out = 0
-    for octave in range(octaves + DETAIL_OCTAVES):
-        step = CELLS_PER_NOISE / 2 ** octave
-        coarse = rng.standard_normal((int(rows / step) + 3, int(cols / step) + 3))
-        out = out + sample(coarse, (ROW_AT + 1) / step, (COLUMN_AT + 1) / step) * 0.5 ** octave
-    return out / 2.0
-
-
-h = upsample(height)
-mask = upsample(land)
-weight = blur(land, BIOME_BLUR)[..., None]
-biome = blur(biome * land[..., None], BIOME_BLUR) / np.maximum(weight, 1e-3)
-colour = upsample(biome)
-r, c = h.shape
-mountain = np.clip(h / 2500.0, 0, 1)
-h = h + fractal() * (40 + 380 * mountain) * (mask > 0.5)
-mottle = fractal(seed=11, octaves=6)
-colour = np.clip(colour * (1 + mottle[..., None] * 0.16), 0, 1)
-h = np.where(mask > 0.5, np.maximum(h, 0), 0.0)
-z = h / METRES_PER_CELL * UPSAMPLE * EXAGGERATION
-
+raster = Raster(RASTER)
+CROP = [int(value) for value in ARGS[4:8]] if len(ARGS) > 7 else [0, 0, raster.cols, raster.rows]
+window = Window(CROP, SCALE)
+lon, lat = window.of(raster.lon), window.of(raster.lat)
+land = smoothstep(0.35, 0.6, window.of(raster.land))
+height = np.maximum(geodata.heights(FOLDER, lon[0], lat[:, 0]), 0)
+rough = np.abs(height - blur(height, SCALE * 0.6)) / 220
+relief = np.clip(blur(rough, SCALE * 0.7), 0, 1)
+# Spurs smaller than the survey's grid, only where the land is broken.
+height = height + relief * (np.abs(fractal(window, 3, 1.4, 4)) * -520 + 150)
+height = height * land
+z = height / METRES_PER_CELL * SCALE * EXAGGERATION
 gy, gx = np.gradient(z)
-slope = np.clip(np.hypot(gx, gy) * 1.1, 0, 1)
-snowline = np.interp(upsample(lat)[:, :1], [-58, -16, -5, 12], [900, 4200, 4900, 4700])
-snow = np.clip((h - snowline) / 900.0, 0, 1)
-ground = colour * (1 - slope[..., None] * 0.75) + ROCK * slope[..., None] * 0.75
-ground = ground * (1 - snow[..., None]) + SNOW * snow[..., None]
-# The land's colour runs on past the coast, so the map's sharper coastline never shows sea on land.
-shore = np.clip(upsample(weight) * 20, 0, 1)
-ground = ground * shore + SEA * (1 - shore)
+slope = np.clip(np.hypot(gx, gy) * 0.8, 0, 1)
+colour, cover = ground.paint(
+    window, geodata.colours(FOLDER, lon[0], lat[:, 0]), height, relief, slope, land, lon, lat, window.of(raster.river)
+)
 
-bpy.ops.object.select_all(action="SELECT")
-bpy.ops.object.delete()
-bpy.ops.mesh.primitive_grid_add(x_subdivisions=c - 1, y_subdivisions=r - 1, size=1)
-plane = bpy.context.active_object
-plane.scale = (c, r, 1)
-bpy.ops.object.transform_apply(scale=True)
-mesh = plane.data
-co = np.empty(len(mesh.vertices) * 3)
-mesh.vertices.foreach_get("co", co)
-co = co.reshape(-1, 3)
-ix = np.clip(np.round(co[:, 0] + c / 2 - 0.5), 0, c - 1).astype(int)
-iy = np.clip(np.round(r / 2 - co[:, 1] - 0.5), 0, r - 1).astype(int)
-co[:, 2] = z[iy, ix]
-mesh.vertices.foreach_set("co", co.ravel())
-attr = mesh.color_attributes.new("Ground", "FLOAT_COLOR", "POINT")
-rgba = np.concatenate([ground[iy, ix] ** 2.2, np.ones((len(ix), 1))], axis=1)
-attr.data.foreach_set("color", rgba.ravel())
-mesh.update()
-mesh.polygons.foreach_set("use_smooth", np.ones(len(mesh.polygons), dtype=bool))
+rows, cols = z.shape
 
-material = bpy.data.materials.new("ground")
-material.use_nodes = True
-nodes = material.node_tree.nodes
-shader = nodes["Principled BSDF"]
-shader.inputs["Roughness"].default_value = 0.95
-attribute = nodes.new("ShaderNodeAttribute")
-attribute.attribute_name = "Ground"
-material.node_tree.links.new(attribute.outputs["Color"], shader.inputs["Base Color"])
-mesh.materials.append(material)
 
-scene = bpy.context.scene
-scene.render.engine = "CYCLES"
-scene.cycles.device = "CPU"
-scene.cycles.samples = 48
-scene.cycles.use_denoising = True
-scene.view_settings.view_transform = "Standard"
-scene.world = bpy.data.worlds.new("sky")
-scene.world.use_nodes = True
-scene.world.node_tree.nodes["Background"].inputs["Color"].default_value = (0.55, 0.62, 0.72, 1)
-scene.world.node_tree.nodes["Background"].inputs["Strength"].default_value = 0.55
-bpy.ops.object.light_add(type="SUN", rotation=(math.radians(52), 0, math.radians(135)))
-sun = bpy.context.active_object
-sun.data.energy = 3.2
-sun.data.angle = math.radians(3)
+def save(pixels, path):
+    """Writes an image as it is, without the colour management of a render."""
+    image = bpy.data.images.new("out", pixels.shape[1], pixels.shape[0], alpha=False)
+    rgba = np.concatenate([pixels[::-1], np.ones((*pixels.shape[:2], 1))], axis=2).astype(np.float32)
+    image.pixels.foreach_set(rgba.ravel())
+    image.filepath_raw, image.file_format = os.path.abspath(path), "WEBP"
+    image.save(quality=80)
 
-bpy.ops.object.camera_add(location=(0, 0, 400), rotation=(0, 0, 0))
-camera = bpy.context.active_object
-camera.data.type = "ORTHO"
-camera.data.ortho_scale = max(c, r)
-camera.data.clip_end = 1000
-scene.camera = camera
-scene.render.resolution_x = (CROP[2] - CROP[0]) * SCALE
-scene.render.resolution_y = (CROP[3] - CROP[1]) * SCALE
-scene.render.image_settings.file_format = "JPEG"
-scene.render.image_settings.quality = 86
-scene.render.filepath = OUT
-bpy.ops.render.render(write_still=True)
-print("TERRAIN_OK", scene.render.resolution_x, scene.render.resolution_y)
+
+def light_on(surface):
+    """Cycles light on a white model of the land: sun, long shadows of the ranges and sky in the valleys."""
+    bpy.ops.object.select_all(action="SELECT")
+    bpy.ops.object.delete()
+    ys, xs = np.mgrid[0:rows, 0:cols]
+    vertices = np.stack([xs - cols / 2 + 0.5, rows / 2 - ys - 0.5, surface], axis=-1).reshape(-1, 3)
+    corner = (ys[:-1, :-1] * cols + xs[:-1, :-1]).ravel()
+    quads = np.stack([corner, corner + cols, corner + cols + 1, corner + 1], axis=-1)
+    mesh = bpy.data.meshes.new("land")
+    mesh.vertices.add(len(vertices))
+    mesh.vertices.foreach_set("co", vertices.ravel())
+    mesh.loops.add(quads.size)
+    mesh.loops.foreach_set("vertex_index", quads.ravel())
+    mesh.polygons.add(len(quads))
+    mesh.polygons.foreach_set("loop_start", np.arange(0, quads.size, 4))
+    mesh.polygons.foreach_set("use_smooth", np.ones(len(quads), dtype=bool))
+    mesh.update(calc_edges=True)
+    bpy.context.collection.objects.link(bpy.data.objects.new("land", mesh))
+    material = bpy.data.materials.new("white")
+    material.use_nodes = True
+    shader = material.node_tree.nodes["Principled BSDF"]
+    shader.inputs["Base Color"].default_value = (0.7, 0.7, 0.7, 1)
+    shader.inputs["Roughness"].default_value = 1
+    mesh.materials.append(material)
+    bpy.ops.object.light_add(type="SUN", rotation=SUN)
+    sun = bpy.context.active_object
+    sun.data.energy, sun.data.angle, sun.data.color = 3.3, math.radians(2.5), (1, 0.95, 0.86)
+    bpy.ops.object.camera_add(location=(0, 0, 900))
+    camera = bpy.context.active_object
+    camera.data.type, camera.data.ortho_scale, camera.data.clip_end = "ORTHO", max(rows, cols), 2000
+    scene = bpy.context.scene
+    scene.camera = camera
+    scene.world = bpy.data.worlds.new("sky")
+    scene.world.use_nodes = True
+    sky = scene.world.node_tree.nodes["Background"].inputs
+    sky["Color"].default_value, sky["Strength"].default_value = (0.62, 0.72, 0.9, 1), 0.5
+    scene.render.engine = "CYCLES"
+    scene.cycles.device, scene.cycles.samples, scene.cycles.use_denoising = "CPU", 32, True
+    scene.view_settings.view_transform = "Raw"
+    scene.render.resolution_x, scene.render.resolution_y = cols, rows
+    scene.render.resolution_percentage = 100
+    scene.render.image_settings.file_format = "OPEN_EXR"
+    scene.render.filepath = os.path.join(bpy.app.tempdir, "light.exr")
+    bpy.ops.render.render(write_still=True)
+    image = bpy.data.images.load(scene.render.filepath)
+    pixels = np.empty(rows * cols * 4, dtype=np.float32)
+    image.pixels.foreach_get(pixels)
+    return pixels.reshape(rows, cols, 4)[::-1, :, :3].astype(np.float64)
+
+
+light = light_on(z)
+flat = np.median(light[(slope < 0.02) & (land > 0.5)], axis=0)
+light = np.clip(light / flat, 0, 2.2)
+linear = colour ** 2.2 * light
+save(np.clip(linear, 0, 1) ** (1 / 2.2), OUT)
+if COVER:
+    step = SCALE // COVER_SCALE if SCALE % COVER_SCALE == 0 else SCALE // 2
+    save(blur(cover, step * 0.5)[step // 2 :: step, step // 2 :: step], COVER)
+print("TERRAIN_OK", cols, rows, round(float(light.min()), 2), round(float(light.max()), 2))

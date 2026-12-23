@@ -1,7 +1,8 @@
 """The open country: homesteads of each region, farms, energy and water works."""
 import math
 
-from .city import cabin_house, cardon, chalet_house, timber_house
+from .blocks import cardon
+from .homes import cabin_house, chalet_house, timber_house
 from .common import *  # noqa: F403
 from .palette import *  # noqa: F403
 from .sketch import *  # noqa: F403

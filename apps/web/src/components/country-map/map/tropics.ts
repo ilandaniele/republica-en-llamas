@@ -29,7 +29,7 @@ export function tropicalHumidity(lon: number, lat: number): number {
     const distance = Math.hypot((lon - cLon) / rLon, (lat - cLat) / rLat);
     humidity = Math.min(humidity, centre + (1 - centre) * smoothstep(0.2, 1.1, distance + ragged));
   }
-  const west = crestAt(lat)[0] - lon;
+  const west = crestAt(lat) - lon;
   const desert = smoothstep(DESERT_WEST, DESERT_WEST + 0.6, west) * (1 - smoothstep(-5, -2.5, lat));
   return humidity * (1 - desert);
 }

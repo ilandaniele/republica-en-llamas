@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest';
-import { elevationAt } from '../../../components/country-map/map/elevation.js';
 import {
   GEO_LABELS,
   NEIGHBOURS,
@@ -37,11 +36,13 @@ describe('conquest map terrain', () => {
     expect(Math.hypot(x - caba.cx, y - caba.cy)).toBeLessThan(4);
   });
 
+  const heightAt = (lon: number, lat: number) => sampleElevation(getTerrain(), ...project(lon, lat));
+
   it('raises the Andes and keeps the Pampa flat', () => {
-    expect(elevationAt(-70.0, -32.65)).toBeGreaterThan(5000);
-    expect(elevationAt(-66.5, -24)).toBeGreaterThan(3000);
-    expect(elevationAt(-61, -35)).toBeLessThan(250);
-    expect(elevationAt(-60, -27)).toBeLessThan(250);
+    expect(heightAt(-70.0, -32.65)).toBeGreaterThan(4500);
+    expect(heightAt(-66.5, -24)).toBeGreaterThan(3000);
+    expect(heightAt(-61, -35)).toBeLessThan(250);
+    expect(heightAt(-60, -27)).toBeLessThan(250);
   });
 
   it('rasterises Argentina, its neighbours and the sea', () => {

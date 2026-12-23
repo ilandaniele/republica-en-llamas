@@ -5,7 +5,7 @@ import type { CitySpot } from './campaign.js';
 import { Crowd } from './Crowd.js';
 import { PlaceLabel } from './PlaceLabel.js';
 import { CITY_NAME_DROP, cityRank } from './placeRanks.js';
-import { TOWN_NEAR, citySite } from './settlements.js';
+import { citySite, townNear } from './settlements.js';
 
 const LABEL_OFFSET = [0, -0.02, 0.09] as const;
 
@@ -31,7 +31,7 @@ export function Cities() {
   const sites = useMemo(() => spots.map(citySite), [spots]);
   return (
     <>
-      <Crowd sites={sites} nearDistance={TOWN_NEAR} />
+      <Crowd sites={sites} nearDistance={townNear()} />
       <CityNames spots={spots} />
     </>
   );

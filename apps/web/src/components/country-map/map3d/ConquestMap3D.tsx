@@ -25,6 +25,7 @@ export default function ConquestMap3D(props: ConquestMapProps) {
           frameloop="demand"
           dpr={[1, 2]}
           flat
+          shadows="percentage"
           camera={{ position: HOME_POSITION.toArray(), fov: 38, near: 0.8, far: 260 }}
           onCreated={() => setReady(true)}
         >

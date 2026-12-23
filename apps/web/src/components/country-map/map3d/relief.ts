@@ -1,14 +1,30 @@
-import { DataTexture, LinearFilter, RGBAFormat, SRGBColorSpace, TextureLoader, Vector4 } from 'three';
+import {
+  DataTexture,
+  LinearFilter,
+  LinearMipmapLinearFilter,
+  NoColorSpace,
+  RGBAFormat,
+  RepeatWrapping,
+  SRGBColorSpace,
+  TextureLoader,
+  Vector4,
+} from 'three';
 import type { Material, Texture, WebGLProgramParametersWithUniforms } from 'three';
 import { DETAIL_BOUNDS, TERRAIN_BOUNDS, getTerrain } from '../map/terrain.js';
 import { terrainBiome } from '../map/terrainImages.js';
 import { GROUND_DETAIL_FRAGMENT, GROUND_DETAIL_VERTEX } from './groundDetail.js';
+import { paintProvinceEdges } from './provinceEdges.js';
 import { WORLD_SCALE, toWorld } from './world.js';
 
 const MAX_ELEVATION = 7000;
-/** Satellite-style ground rendered in Blender by art/blender/terrain_bake.py over the same raster. */
-const DETAIL_URL = '/textures/terrain-argentina.jpg';
-const CONTINENT_URL = '/textures/terrain.jpg';
+/** The camera looks along the ground: without this it blurs a little way off. */
+const GROUND_ANISOTROPY = 8;
+/** Satellite colours lit in Blender by art/blender/terrain_bake.py over the same raster. */
+const DETAIL_URL = '/textures/terrain-argentina.webp';
+const CONTINENT_URL = '/textures/terrain.webp';
+/** Rock, woods and farmland over the same area as the detailed ground. */
+const COVER_URL = '/textures/terrain-cover.webp';
+const GRAIN_URL = '/textures/ground-grain.webp';
 
 export interface ReliefUniforms {
   uRelief: { value: DataTexture };
@@ -26,6 +42,12 @@ export interface ReliefUniforms {
   /** Where people have worn the ground: towns in red, roads and yards in green. */
   uMarks: { value: Texture };
   uMarksMix: { value: number };
+  uCover: { value: Texture };
+  /** Seamless close-up texture: grass, rock and tree crowns, one per channel. */
+  uGrain: { value: Texture };
+  uGrainMix: { value: number };
+  /** Distance to the nearest provincial border, over the same area as the detailed ground. */
+  uEdges: { value: DataTexture };
 }
 
 function rasterTexture(data: Uint8Array, cols: number, rows: number): DataTexture {
@@ -71,6 +93,10 @@ export function createRelief(): ReliefUniforms {
     uDetailMix: { value: 0 },
     uMarks: { value: texture },
     uMarksMix: { value: 0 },
+    uCover: { value: texture },
+    uGrain: { value: texture },
+    uGrainMix: { value: 0 },
+    uEdges: { value: paintProvinceEdges() },
     uDetailRect: {
       value: new Vector4(
         (DETAIL_BOUNDS.x - TERRAIN_BOUNDS.x) / TERRAIN_BOUNDS.width,
@@ -91,19 +117,35 @@ export function showGroundMarks(relief: ReliefUniforms, marks: Texture) {
 /** Streams the baked ground in after the map is up; the biome tint shows until then. */
 export function loadSatellite(relief: ReliefUniforms, onLoad: () => void): () => void {
   let cancelled = false;
-  const load = (url: string, image: { value: Texture }, mix: { value: number }) =>
+  const load = (url: string, use: (texture: Texture) => void) =>
     new TextureLoader().load(url, (texture) => {
       if (cancelled) return texture.dispose();
       texture.flipY = false;
-      texture.colorSpace = SRGBColorSpace;
-      texture.anisotropy = 4;
+      texture.anisotropy = GROUND_ANISOTROPY;
+      use(texture);
       texture.needsUpdate = true;
-      image.value = texture;
-      mix.value = 1;
       onLoad();
     });
-  load(DETAIL_URL, relief.uDetail, relief.uDetailMix);
-  load(CONTINENT_URL, relief.uSatellite, relief.uSatelliteMix);
+  load(DETAIL_URL, (texture) => {
+    texture.colorSpace = SRGBColorSpace;
+    relief.uDetail.value = texture;
+    relief.uDetailMix.value = 1;
+  });
+  load(CONTINENT_URL, (texture) => {
+    texture.colorSpace = SRGBColorSpace;
+    relief.uSatellite.value = texture;
+    relief.uSatelliteMix.value = 1;
+  });
+  load(COVER_URL, (cover) => {
+    load(GRAIN_URL, (grain) => {
+      grain.colorSpace = NoColorSpace;
+      grain.wrapS = grain.wrapT = RepeatWrapping;
+      grain.minFilter = LinearMipmapLinearFilter;
+      relief.uCover.value = cover;
+      relief.uGrain.value = grain;
+      relief.uGrainMix.value = 1;
+    });
+  });
   return () => {
     cancelled = true;
   };
@@ -119,8 +161,6 @@ vec2 reliefUv(vec4 world) {
 
 const GROUND_FRAGMENT = /* glsl */ `
 #define DETAIL_FADE 0.06
-/** How much more of the real ground shows through the party colour up close. */
-#define CLOSE_GROUND 0.22
 uniform sampler2D uRelief;
 uniform sampler2D uBiome;
 uniform sampler2D uSatellite;
@@ -130,25 +170,36 @@ uniform float uDetailMix;
 uniform vec4 uDetailRect;
 uniform sampler2D uMarks;
 uniform float uMarksMix;
-uniform float uReliefSnow;
-uniform float uBiomeMix;
+uniform sampler2D uCover;
+uniform sampler2D uEdges;
+uniform float uParty;
 varying vec2 vReliefUv;
+
+/** How much of the party colour lies on the ground: a band along the border and a veil that lifts up close. */
+float partyShare(vec2 detailUv, float distance) {
+  float fromBorder = texture2D(uEdges, detailUv).r;
+  float band = 1.0 - smoothstep(0.0, 1.0, fromBorder);
+  float veil = mix(0.04, 0.26, smoothstep(4.0, 26.0, distance));
+  return (veil + band * band * 0.46) * uParty;
+}
+`;
+
+/** The baked ground already has its light: the sun of the scene only has to add the shape of the great ranges. */
+const FLATTENED_NORMAL = /* glsl */ `
+#include <beginnormal_vertex>
+objectNormal = normalize(mix(objectNormal, vec3(0.0, 1.0, 0.0), 0.72));
 `;
 
 /**
- * Lays the biome tint, hillshade and snow over a standard material, so party colours keep their hue
- * but sit on real-looking ground. One shader program is shared by every province.
+ * Lays the real ground over a standard material. `party` is how strongly its own colour marks the land, along
+ * the borders above all: 1 for the provinces and 0 abroad. One shader program is shared by every province.
  */
-export function withRelief<T extends Material>(
-  material: T,
-  relief: ReliefUniforms,
-  snow = 0.55,
-  biome = 0.55,
-): T {
+export function withRelief<T extends Material>(material: T, relief: ReliefUniforms, party = 1): T {
   material.onBeforeCompile = (shader: WebGLProgramParametersWithUniforms) => {
-    Object.assign(shader.uniforms, relief, { uReliefSnow: { value: snow }, uBiomeMix: { value: biome } });
+    Object.assign(shader.uniforms, relief, { uParty: { value: party } });
     shader.vertexShader = shader.vertexShader
       .replace('#include <common>', `#include <common>\n${RELIEF_VERTEX}${GROUND_DETAIL_VERTEX}`)
+      .replace('#include <beginnormal_vertex>', FLATTENED_NORMAL)
       .replace(
         '#include <project_vertex>',
         '#include <project_vertex>\nvGround = (modelMatrix * vec4(transformed, 1.0)).xz;\nvReliefUv = reliefUv(vec4(vGround.x, 0.0, vGround.y, 1.0));',
@@ -159,24 +210,21 @@ export function withRelief<T extends Material>(
         '#include <map_fragment>',
         `#include <map_fragment>
 vec4 relief = texture2D(uRelief, vReliefUv);
-vec4 biome = texture2D(uBiome, vReliefUv);
 vec2 detailUv = (vReliefUv - uDetailRect.xy) * uDetailRect.zw;
 vec2 inside = smoothstep(vec2(0.0), vec2(DETAIL_FADE), detailUv) * smoothstep(vec2(0.0), vec2(DETAIL_FADE), 1.0 - detailUv);
 float detail = inside.x * inside.y * uDetailMix;
-float baked = mix(uSatelliteMix, 1.0, detail);
-vec3 ground = mix(biome.rgb, texture2D(uSatellite, vReliefUv).rgb * 1.15, uSatelliteMix);
-ground = mix(ground, texture2D(uDetail, detailUv).rgb * 1.15, detail);
 float eyeDistance = length(vViewPosition);
-float groundMix = uBiomeMix + CLOSE_GROUND * (1.0 - uBiomeMix) * (1.0 - smoothstep(3.0, 9.0, eyeDistance));
-diffuseColor.rgb = mix(diffuseColor.rgb, ground, groundMix * biome.a) * groundDetail(relief.g, eyeDistance);
-float reliefSnow = smoothstep(0.42, 0.66, relief.g) * uReliefSnow * (1.0 - 0.6 * baked);
-diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.93, 0.95, 1.0), reliefSnow);
+vec3 drawn = texture2D(uBiome, vReliefUv).rgb * clamp(1.0 + (relief.r * 2.0 - 1.0) * 1.3, 0.22, 1.7);
+vec3 ground = mix(drawn, texture2D(uSatellite, vReliefUv).rgb, uSatelliteMix);
+ground = mix(ground, texture2D(uDetail, detailUv).rgb, detail);
+ground *= groundGrain(mix(vec3(0.0), texture2D(uCover, detailUv).rgb, detail), eyeDistance);
 vec4 worn = wornGround(texture2D(uMarks, vReliefUv).rg * uMarksMix, eyeDistance);
-diffuseColor.rgb = mix(diffuseColor.rgb, worn.rgb, worn.a);
-float reliefLight = mix(1.3, 0.7, baked) * (1.0 - 0.6 * worn.a);
-diffuseColor.rgb *= clamp(1.0 + (relief.r * 2.0 - 1.0) * reliefLight, 0.22, 1.7);`,
+ground = mix(ground, worn.rgb, worn.a);
+float groundLight = dot(ground, vec3(0.3, 0.59, 0.11));
+vec3 party = diffuseColor.rgb * (0.35 + 2.1 * groundLight);
+diffuseColor.rgb = mix(ground, party, partyShare(detailUv, eyeDistance));`,
       );
   };
-  material.customProgramCacheKey = () => `relief-${snow}-${biome}`;
+  material.customProgramCacheKey = () => 'relief';
   return material;
 }

@@ -1,17 +1,22 @@
 import { useEffect, useImperativeHandle, useRef } from 'react';
 import type { Ref } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
-import { MathUtils } from 'three';
-import type { Fog, PerspectiveCamera, Vector3 } from 'three';
+import { MathUtils, Spherical, Vector3 } from 'three';
+import type { Fog, PerspectiveCamera } from 'three';
 import type { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import {
   HOME_POSITION,
   HOME_TARGET,
   MAX_DISTANCE,
+  MAX_TILT,
   MIN_DISTANCE,
+  MIN_TILT,
   clampToContinent,
+  tiltAt,
   viewDepth,
 } from './camera.js';
+import { terrainY } from './terrainMesh.js';
+import { toMap } from './world.js';
 
 const FOCUS_DISTANCE = 5.5;
 /** Wide enough to place the card's province among its neighbours. */
@@ -43,6 +48,32 @@ function clampTarget(controls: OrbitControls) {
   if (clamped.equals(target)) return;
   object.position.add(clamped.clone().sub(target));
   target.copy(clamped);
+}
+
+const offset = new Vector3();
+const orbit = new Spherical();
+/** The camera never goes closer to a mountain than this. */
+const CLEARANCE = 0.14;
+
+/** Leans the camera as it nears or leaves the ground; what the player tilted by hand stays on top of that. */
+function leanWithZoom({ target, object }: OrbitControls, before: number): number {
+  orbit.setFromVector3(offset.subVectors(object.position, target));
+  const distance = orbit.radius;
+  if (Math.abs(distance - before) > before * 1e-4) {
+    orbit.phi = MathUtils.clamp(orbit.phi + tiltAt(distance) - tiltAt(before), MIN_TILT, MAX_TILT);
+    object.position.copy(target).add(offset.setFromSpherical(orbit));
+    object.lookAt(target);
+  }
+  return distance;
+}
+
+/** Keeps the camera over the peaks. */
+function clearGround({ target, object }: OrbitControls) {
+  const floor = terrainY(...toMap(object.position.x, object.position.z)) + CLEARANCE;
+  const short = floor - object.position.y;
+  if (short <= 0) return;
+  object.position.y += short;
+  target.y += short;
 }
 
 /** Relative change of the near plane worth a new projection. */
@@ -94,9 +125,11 @@ export function CameraRig({
   };
 
   const orbitAt = (target: Vector3, distance: number) => {
-    const direction = controls!.object.position.clone().sub(controls!.target).normalize();
+    orbit.setFromVector3(offset.subVectors(controls!.object.position, controls!.target));
     const clamped = MathUtils.clamp(distance, MIN_DISTANCE, MAX_DISTANCE);
-    return target.clone().addScaledVector(direction, clamped);
+    orbit.phi = MathUtils.clamp(orbit.phi + tiltAt(clamped) - tiltAt(orbit.radius), MIN_TILT, MAX_TILT);
+    orbit.radius = clamped;
+    return target.clone().add(new Vector3().setFromSpherical(orbit));
   };
 
   useImperativeHandle(handle, () => ({
@@ -114,7 +147,14 @@ export function CameraRig({
       flight.current = null;
       visitedFrom.current = null;
     };
-    const clamp = () => clampTarget(controls);
+    let distance = controls.object.position.distanceTo(controls.target);
+    const clamp = () => {
+      // A flight already ends at the tilt of its distance.
+      if (flight.current) distance = controls.object.position.distanceTo(controls.target);
+      else distance = leanWithZoom(controls, distance);
+      clampTarget(controls);
+      clearGround(controls);
+    };
     controls.addEventListener('start', cancel);
     controls.addEventListener('change', clamp);
     return () => {

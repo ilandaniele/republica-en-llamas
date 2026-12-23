@@ -106,4 +106,26 @@ def crane():
     truck(-0.004, -0.0115, 0.0015, RIGHT, WHITE, CONTAINERS[1], 0.03)
 
 
-MODELS = (ship, crane)
+def islet():
+    """A low river island, flat on top, where an army with no room ashore makes its camp."""
+    def shore(radius, z, seed):
+        points = []
+        for i in range(36):
+            angle = i * math.tau / 36
+            wave = 1 + 0.07 * math.sin(angle * 3 + 1.1) + 0.045 * math.sin(angle * 5 + 0.4) + 0.02 * math.sin(angle * 9 + seed)
+            points.append((math.cos(angle) * radius * wave * 1.12, math.sin(angle) * radius * wave * 0.94, z))
+        return points
+
+    loft(SOIL, [shore(0.265, -0.012, 0), shore(0.25, 0.002, 0), shore(0.232, 0.01, 1)], 60, (False, False), jitter=0.02)
+    loft(GRASS_DRY, [shore(0.232, 0.01, 1), shore(0.215, 0.022, 2)], 60, (False, False), jitter=0.03)
+    loft(GRASS, [shore(0.215, 0.022, 2), shore(0.195, 0.0275, 3), shore(0.1, 0.0285, 3)], 60, (False, True), jitter=0.03)
+    for i in range(16):
+        angle = i * 2.399963
+        reach = 0.19 + (i % 3) * 0.012
+        x, y = math.cos(angle) * reach * 1.1, math.sin(angle) * reach * 0.92
+        if y < -0.06:
+            continue
+        tree(x, y, 0.024 + (i % 4) * 0.004, 0.022, spread=1.2)
+
+
+MODELS = (ship, crane, islet)

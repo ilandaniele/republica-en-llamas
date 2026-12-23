@@ -36,12 +36,14 @@ export function Crowd({ sites, nearDistance }: { sites: readonly CrowdSite[]; ne
 
   return (
     <group ref={group} raycast={() => null}>
-      {plan.layers.map(({ key, geometry, material, capacity }, index) => (
+      {plan.layers.map(({ key, geometry, material, capacity, isSolid }, index) => (
         <instancedMesh
           key={`${key}-${geometry.uuid}-${capacity}`}
           ref={(mesh) => void (meshes.current[index] = mesh)}
           args={[geometry, material, capacity]}
           dispose={null}
+          castShadow={isSolid}
+          receiveShadow={isSolid}
           raycast={() => null}
         />
       ))}

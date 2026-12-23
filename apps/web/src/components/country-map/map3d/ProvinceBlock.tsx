@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import type { ThreeEvent } from '@react-three/fiber';
 import { Line } from '@react-three/drei';
-import { Color, MathUtils, MeshStandardMaterial } from 'three';
+import { MathUtils, MeshStandardMaterial } from 'three';
 import type { Group } from 'three';
 import { CAPITAL } from '@republica/game-engine';
 import type { ConquestProvince } from '@republica/game-engine';
@@ -18,7 +18,7 @@ import { CityNames } from './Cities.js';
 import { Crowd } from './Crowd.js';
 import { EventBeacon } from './EventBeacon.js';
 import { StreetScenes } from './StreetScenes.js';
-import { TOWN_NEAR, provinceSites } from './settlements.js';
+import { provinceSites, townNear } from './settlements.js';
 import { provinceTownRadius } from './townPlan.js';
 import { SPOTLIGHT_COLORS } from '../map/eventSpotlight.js';
 import type { EventSpotlight } from '../map/eventSpotlight.js';
@@ -27,6 +27,8 @@ import { useDisposable } from './resources.js';
 import type { MapResources } from './resources.js';
 
 const GOLD = '#f5d020';
+/** Earth of the banks where the land meets the sea or a province stands over its neighbours. */
+const BANK_COLOR = '#6b5a44';
 const OWN_OUTLINE = '#e8edf4';
 /** Room the Obelisco and its palaces take up, which is not a town. */
 const MAX_FRAME_DELTA = 1 / 30;
@@ -80,10 +82,7 @@ function useProvinceMaterials({
     ),
   );
   const side = useDisposable(
-    useMemo(
-      () => new MeshStandardMaterial({ roughness: 1, color: new Color(color).multiplyScalar(0.35) }),
-      [color],
-    ),
+    useMemo(() => new MeshStandardMaterial({ roughness: 1, color: BANK_COLOR }), []),
   );
   return useMemo(() => [cap, side], [cap, side]);
 }
@@ -143,7 +142,7 @@ export function ProvinceBlock(props: ProvinceBlockProps) {
 
   return (
     <group ref={group} userData={{ province: id } satisfies MapPiece} {...hover}>
-      <mesh geometry={geometry} material={materials} />
+      <mesh geometry={geometry} material={materials} receiveShadow />
       {outlines.map((points, index) => (
         <Line
           key={index}
@@ -163,7 +162,7 @@ export function ProvinceBlock(props: ProvinceBlockProps) {
         reducedMotion={reducedMotion}
       />
       {spotlight && <EventBeacon spotlight={spotlight} position={anchor} reducedMotion={reducedMotion} />}
-      <Crowd sites={sites} nearDistance={TOWN_NEAR} />
+      <Crowd sites={sites} nearDistance={townNear()} />
       <CityNames spots={cities} />
       {showTroops && (
         <TroopMarkers

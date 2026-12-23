@@ -8,7 +8,7 @@ import { warArrows } from '../map/warMarks.js';
 import { selectionOnly } from '../orders/selectionOnly.js';
 import { useEventSpotlight } from '../map/eventSpotlight.js';
 import { prefersReducedMotion } from '../../../lib/reducedMotion.js';
-import { HOME_TARGET, MAX_DISTANCE, MIN_DISTANCE } from './camera.js';
+import { HOME_TARGET, MAX_DISTANCE, MAX_TILT, MIN_DISTANCE, MIN_TILT } from './camera.js';
 import { CameraRig } from './CameraRig.js';
 import type { CameraRigHandle } from './CameraRig.js';
 import { anchor3d, provinceHeights, provinceSizes } from './anchors.js';
@@ -27,17 +27,15 @@ import { Roads } from './Roads.js';
 import { Traffic } from './Traffic.js';
 import { loadSatellite, showGroundMarks } from './relief.js';
 import { useMapResources } from './resources.js';
-import { SEA_DEEP, Sea } from './Sea.js';
+import { HAZE, Sea } from './Sea.js';
+import { Sun } from './Sun.js';
 import { useMapTaps } from './useMapTaps.js';
 import { useTroopLabels } from './useTroopLabels.js';
 import { WarArcs } from './WarArcs.js';
 import { Battlefield } from './Battlefield.js';
+import { hasFinePointer } from './pointer.js';
 
 const HOME_TARGET_TUPLE = HOME_TARGET.toArray();
-
-function hasFinePointer(): boolean {
-  return Boolean(window.matchMedia?.('(hover: hover) and (pointer: fine)').matches);
-}
 
 interface MapSceneProps extends ConquestMapProps {
   rig: Ref<CameraRigHandle>;
@@ -60,10 +58,11 @@ export function MapScene({
   const invalidate = useThree((state) => state.invalidate);
   useEffect(() => loadSatellite(resources.relief, invalidate), [resources, invalidate]);
   const [sizes] = useState(() => provinceSizes(game));
+  const [marks] = useState(() => paintGroundMarks(countryMarks(sizes)));
   useEffect(() => {
-    showGroundMarks(resources.relief, paintGroundMarks(countryMarks(sizes)));
+    showGroundMarks(resources.relief, marks);
     invalidate();
-  }, [resources, sizes, invalidate]);
+  }, [resources, marks, invalidate]);
   const { orderable, targets, order } = orders;
   const yours = useMemo(() => (commanded ? new Set(commanded) : orderable), [commanded, orderable]);
   const withTroops = useMemo(
@@ -86,15 +85,15 @@ export function MapScene({
 
   return (
     <PlaceLabels>
-      <color attach="background" args={[SEA_DEEP]} />
-      <fog attach="fog" args={[SEA_DEEP, 34, 90]} />
-      <hemisphereLight args={['#dce6f5', '#1b2433', 0.95]} />
-      <directionalLight position={[-7, 11, -6]} intensity={2.3} color="#fff0db" />
+      <color attach="background" args={[HAZE]} />
+      <fog attach="fog" args={[HAZE, 34, 90]} />
+      <hemisphereLight args={['#dfe9f7', '#4a4434', 1.05]} />
+      <Sun shadows={finePointer} />
       {/* The sun stands in the north, so the walls the player looks at need the light of the open sky. */}
       <directionalLight position={[5, 4, 10]} intensity={0.9} color="#cfe0f5" />
       <Landscape relief={resources.relief} />
       <Cities />
-      <Forests />
+      <Forests marks={marks} />
       <Roads />
       <Traffic />
       <Harbors reducedMotion={reducedMotion} />
@@ -107,8 +106,8 @@ export function MapScene({
         minDistance={MIN_DISTANCE}
         maxDistance={MAX_DISTANCE}
         zoomToCursor
-        minPolarAngle={0.15}
-        maxPolarAngle={1.12}
+        minPolarAngle={MIN_TILT}
+        maxPolarAngle={MAX_TILT}
         screenSpacePanning={false}
       />
       <CameraRig focus={focus} visit={visit} reducedMotion={reducedMotion} handle={rig} />

@@ -14,6 +14,7 @@ export const MODEL_NAMES = [
   'adobe_block',
   'timber_block',
   'cabin_block',
+  'suburb',
   'statehouse',
   'church',
   'plaza',
@@ -49,6 +50,7 @@ export const MODEL_NAMES = [
   'coach',
   'ship',
   'crane',
+  'islet',
 ] as const;
 
 export type MapModelName = (typeof MODEL_NAMES)[number];

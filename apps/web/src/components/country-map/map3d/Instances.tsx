@@ -72,6 +72,8 @@ export function Instances({
         ref={mesh}
         args={[geometry, material, copies.length]}
         dispose={null}
+        castShadow
+        receiveShadow
         raycast={() => null}
       />
       <instancedMesh

@@ -6,12 +6,12 @@ import { CAPITAL } from '@republica/game-engine';
 import type { ConquestProvince } from '@republica/game-engine';
 import { FORCE_BADGE } from '../map/warMarks.js';
 import { UNIT_COLORS, unitSegments } from '../orders/unitMarks.js';
+import { Banner } from './Banner.js';
 import { BADGE_HEIGHT } from './geometry.js';
 import { levelGround } from './ground.js';
 import { MapLabel } from './MapLabel.js';
 import { useMapModels } from './models.js';
 import type { MapResources } from './resources.js';
-import { SHADOW_GEOMETRY, SHADOW_MATERIAL } from './shadow.js';
 import { TroopFigures } from './TroopFigures.js';
 import type { MapPiece } from './useMapTaps.js';
 import { ZoomGroup } from './ZoomGroup.js';
@@ -19,15 +19,10 @@ import { ZoomGroup } from './ZoomGroup.js';
 /** Plain pawns stand in until the models load, up to six; the badge carries the exact count. */
 const MAX_PAWNS = 6;
 const PAWN_RING = 0.11;
-const POLE_HEIGHT = 0.22;
-/** Part of the pole that goes into the ground, whatever its slope. */
-const POLE_FOOT = 0.04;
-/** Radius and height of the concrete block that holds the pole. */
-const POLE_BASE = [0.008, 0.007] as const;
-const POLE_SHADOW = 0.024;
-const FLAG = [0.09, 0.056] as const;
 /** Armies shrink with the cities, but stay bigger than them so each type reads from afar. */
 const TROOP_SCALE = 1.35;
+/** The army of Buenos Aires grows no further than its island. */
+const ISLET_FACTOR = 0.62;
 
 const placer = new Object3D();
 
@@ -93,7 +88,7 @@ export function TroopMarkers({
 
   return (
     <group position={base} userData={{ troops: province.id } satisfies MapPiece}>
-      <ZoomGroup base={TROOP_SCALE}>
+      <ZoomGroup base={TROOP_SCALE} {...(platform && { max: ISLET_FACTOR })}>
         {models && province.units ? (
           <TroopFigures
             units={province.units}
@@ -105,27 +100,7 @@ export function TroopMarkers({
         ) : (
           <Pawns province={province} resources={resources} />
         )}
-        <mesh
-          position={[0, (POLE_HEIGHT - POLE_FOOT) / 2, 0]}
-          material={resources.pawnMaterials[province.force]}
-        >
-          <cylinderGeometry args={[0.0022, 0.0028, POLE_HEIGHT + POLE_FOOT, 6]} />
-        </mesh>
-        <mesh position={[0, (POLE_BASE[1] - POLE_FOOT) / 2, 0]}>
-          <cylinderGeometry args={[POLE_BASE[0], POLE_BASE[0], POLE_BASE[1] + POLE_FOOT, 8]} />
-          <meshLambertMaterial color="#8d8a82" />
-        </mesh>
-        <mesh
-          geometry={SHADOW_GEOMETRY}
-          material={SHADOW_MATERIAL}
-          position={[0, 0.0012, 0]}
-          scale={[POLE_SHADOW, 1, POLE_SHADOW]}
-          dispose={null}
-        />
-        <mesh position={[FLAG[0] / 2, POLE_HEIGHT - FLAG[1] / 2, 0]}>
-          <planeGeometry args={FLAG} />
-          <meshBasicMaterial color={armyColor ?? badge.fill} side={2} />
-        </mesh>
+        <Banner force={province.force} color={armyColor} />
       </ZoomGroup>
       <MapLabel
         position={[0, BADGE_HEIGHT, 0]}

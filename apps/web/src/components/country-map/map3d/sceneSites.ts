@@ -16,7 +16,7 @@ export interface RotorPart {
   speed: number;
 }
 
-export const LANDMARK_SCALE = 0.9;
+export const LANDMARK_SCALE = 0.72;
 /** Landmarks whose tower a crowd draws and whose blades spin apart from it. */
 export const ROTORS: Partial<Record<LandmarkModel, RotorPart>> = {
   windmill: { model: 'windmill_rotor', hub: [0, 0.208, 0.012], speed: 1.6 },
@@ -41,6 +41,7 @@ export function quaySites(): CrowdSite[] {
   });
 }
 
+const TRAFFIC_SCALE = 0.62;
 export const TRAFFIC_SEEN: Seen = [6, 9];
 
 /** Grain trucks and coaches on the roads between the capitals. */
@@ -48,7 +49,7 @@ export function trafficSites(): CrowdSite[] {
   return trafficSpots().map(({ position, turn }, index) => {
     const { normal, province } = groundAt(position.x, position.z);
     const model = index % 3 ? 'grain_truck' : 'coach';
-    const matrix = placed([0, 0, 0], turn, 1, normal);
+    const matrix = placed([0, 0, 0], turn, TRAFFIC_SCALE, normal);
     return {
       position,
       province,
@@ -58,15 +59,16 @@ export function trafficSites(): CrowdSite[] {
   });
 }
 
-/** Trees at the same reduced scale as the towns so a forest reads as a forest, not a few giants. */
-const TREE_SCALE = 0.45;
+/** Patches of wood at the same reduced scale as the towns. */
+const TREE_SCALE = 0.32;
 /** South of this latitude the woods are Andean-Patagonian conifers; north of it, broadleaf forest. */
 const CONIFER_LATITUDE = -38;
-const SHADES = [0.8, 0.85, 0.9, 0.95, 1].map((light) => new Color(light, light, light));
+const SHADES = [1.15, 1.3, 1.4, 1.5, 1.65].map((light) => new Color(light, light, light * 0.94));
 
-/** Woods over the forest biomes. */
-export function treeSites(): CrowdSite[] {
+/** Woods over the forest biomes, but for the places people have cleared. */
+export function treeSites(isCleared: (x: number, y: number) => boolean = () => false): CrowdSite[] {
   return treeSpots().flatMap(([x, y], index) => {
+    if (isCleared(x, y)) return [];
     const [wx, wz] = toWorld(x, y);
     const { y: height, province, isLand } = groundAt(wx, wz);
     if (!isLand) return [];

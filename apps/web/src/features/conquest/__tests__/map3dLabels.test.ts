@@ -141,10 +141,10 @@ describe('CABA troop callout', () => {
 
   it('stands offshore, with room for the pawns, close to CABA', () => {
     const { x, y } = CAPITAL_CALLOUT_SVG;
-    const plinthRadius = 10;
+    const islandRadius = 7;
     for (let step = 0; step < 16; step++) {
       const angle = (step / 16) * Math.PI * 2;
-      expect(onLand(x + Math.cos(angle) * plinthRadius, y + Math.sin(angle) * plinthRadius)).toBe(false);
+      expect(onLand(x + Math.cos(angle) * islandRadius, y + Math.sin(angle) * islandRadius)).toBe(false);
     }
     expect(onLand(x, y)).toBe(false);
     expect(troopAnchor(CAPITAL, 0.3).distanceTo(anchor3d(CAPITAL, 0.3))).toBeLessThan(0.7);

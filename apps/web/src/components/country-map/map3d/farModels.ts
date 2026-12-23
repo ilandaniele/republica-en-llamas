@@ -9,6 +9,7 @@ import {
   Vector3,
 } from 'three';
 import type { BufferGeometry } from 'three';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import type { MapModelName, MapModels } from './models.js';
 
 export type FarShape = 'box' | 'blob' | 'cone' | 'mark';
@@ -17,10 +18,27 @@ export const MARK = 'mark';
 /** What a crowd can place: a model, or a plain mark that never needs one. */
 export type CrowdModel = MapModelName | typeof MARK;
 
+/** Three uneven lumps of leaves, so a wood keeps a broken outline from afar. */
+function canopy(): BufferGeometry {
+  const lumps = [
+    [0.34, -0.17, 0.62, -0.1],
+    [0.3, 0.2, 0.5, -0.16],
+    [0.32, 0.03, 0.55, 0.22],
+  ] as const;
+  return mergeGeometries(
+    lumps.map(([radius, x, y, z], turn) =>
+      new IcosahedronGeometry(radius, 0)
+        .rotateY(turn * 2)
+        .scale(1, 1.25, 1)
+        .translate(x, y, z),
+    ),
+  );
+}
+
 /** Shapes one unit wide and tall, standing on the ground, that replace models too far away to tell apart. */
 export const FAR_GEOMETRY: Record<FarShape, BufferGeometry> = {
   box: new BoxGeometry(1, 1, 1).translate(0, 0.5, 0),
-  blob: new IcosahedronGeometry(0.56, 0).translate(0, 0.5, 0),
+  blob: canopy(),
   mark: new CylinderGeometry(0.5, 0.5, 1, 20),
   cone: new ConeGeometry(0.42, 1, 7, 1, true).translate(0, 0.5, 0),
 };
@@ -61,7 +79,7 @@ const HOUSE_GIRTH = 0.55;
 const BUILDING_GIRTH = 0.8;
 const FULL_TILE: ReadonlySet<CrowdModel> = new Set(['street', 'plaza']);
 /** Windows, trim and leaves catch light on a real model; a plain shape needs it added. */
-const FAR_LIGHT: Record<Exclude<FarShape, typeof MARK>, number> = { box: 1.1, blob: 2.1, cone: 2.8 };
+const FAR_LIGHT: Record<Exclude<FarShape, typeof MARK>, number> = { box: 1.1, blob: 0.95, cone: 1.2 };
 
 /** From afar and above a building is its roof: the higher and flatter a face, the more it counts. */
 function colorFromAbove(geometry: BufferGeometry, light: number): Color {

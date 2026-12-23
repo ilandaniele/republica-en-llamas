@@ -5,10 +5,10 @@ import { BufferGeometry, LineBasicMaterial, MeshStandardMaterial } from 'three';
 import { CONQUEST_MAP } from '../palette.js';
 import { COUNTRY_BORDERS, GEO_LABELS, RIVERS } from '../map/geography.js';
 import { parseRings } from '../map/rings.js';
-import { drawnHeight } from './ground.js';
 import { neighbourGeometry } from './geometry.js';
 import { PlaceLabel } from './PlaceLabel.js';
 import { COUNTRY_RANK, ISLANDS_RANK, SEA_RANK } from './placeRanks.js';
+import { Ribbons } from './Ribbons.js';
 import { useDisposable } from './resources.js';
 import { withRelief } from './relief.js';
 import type { ReliefUniforms } from './relief.js';
@@ -16,7 +16,8 @@ import { drapedSegments, terrainY } from './terrainMesh.js';
 import { toWorld } from './world.js';
 
 const LINE_OFFSET = 0.01;
-const RIVER_COLOR = '#69acd4';
+const RIVER_COLOR = '#46696a';
+const WATERWAYS = RIVERS.map(({ points, major }) => ({ line: points, reach: major ? 0.85 : 0.36 }));
 const COUNTRY_BORDER = '#0a1520';
 /** Background lines bend less often than the provinces': their relief is far from the camera. */
 const BACKGROUND_STEP = 5;
@@ -49,8 +50,7 @@ function Neighbours({ relief }: { relief: ReliefUniforms }) {
             polygonOffsetUnits: 1,
           }),
           relief,
-          0.8,
-          0.85,
+          0,
         ),
       [relief],
     ),
@@ -59,7 +59,7 @@ function Neighbours({ relief }: { relief: ReliefUniforms }) {
     useMemo(() => new MeshStandardMaterial({ color: '#2a312a', roughness: 1 }), []),
   );
   const materials = useMemo(() => [top, cliff], [top, cliff]);
-  return <mesh geometry={geometry} material={materials} />;
+  return <mesh geometry={geometry} material={materials} receiveShadow />;
 }
 
 function GeoLabels() {
@@ -86,18 +86,6 @@ export function Landscape({ relief }: { relief: ReliefUniforms }) {
   const borderMaterial = useDisposable(
     useMemo(() => new LineBasicMaterial({ color: '#0a1520', transparent: true, opacity: 0.55 }), []),
   );
-  const rivers = useMemo(
-    () =>
-      [true, false].map((major) =>
-        drapedSegments(
-          RIVERS.filter((river) => river.major === major).map(({ points }) => points),
-          LINE_OFFSET,
-          undefined,
-          drawnHeight,
-        ),
-      ),
-    [],
-  );
   const countryBorders = useMemo(() => drapedSegments(COUNTRY_BORDERS, LINE_OFFSET, BACKGROUND_STEP), []);
 
   return (
@@ -112,9 +100,7 @@ export function Landscape({ relief }: { relief: ReliefUniforms }) {
         transparent
         opacity={0.7}
       />
-      {rivers.map((points, minor) => (
-        <Line key={minor} segments points={points} color={RIVER_COLOR} lineWidth={minor ? 1.3 : 2} />
-      ))}
+      <Ribbons ribbons={WATERWAYS} color={RIVER_COLOR} roughness={0.3} lift={0.005} meander={0.9} />
       <GeoLabels />
     </>
   );

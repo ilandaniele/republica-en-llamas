@@ -11,14 +11,15 @@ import { ZoomGroup } from './ZoomGroup.js';
 import { BUILDING_FACTOR } from './zoomScale.js';
 
 const STONE = '#f1ead8';
-const PLINTH = '#1b2e47';
-const LEADER = '#9fb3c8';
+const LEADER = '#d8cdb0';
 const SHAFT_HEIGHT = 0.3;
 const SHAFT_WIDTH = 0.022;
 const CALLOUT_RADIUS = 0.19;
+/** Its flat top is this high for a scale of one. */
+const ISLET_TOP = 0.0285;
 const LABEL_OFFSET = new Vector3(0, -0.02, 0.14);
 
-/** The monuments of Buenos Aires; its army stands on an offshore callout tied back by a leader line. */
+/** The monuments of Buenos Aires; its army camps on an island of the river, tied back by a leader line. */
 export function CapitalMarker({ base, callout }: { base: Vector3; callout: Vector3 | null }) {
   const models = useMapModels();
   const city = useMemo(() => townBase(CAPITAL), []);
@@ -62,10 +63,11 @@ export function CapitalMarker({ base, callout }: { base: Vector3; callout: Vecto
       {callout && leader && (
         <>
           <Line points={leader} color={LEADER} lineWidth={1.25} transparent opacity={0.8} />
-          <mesh position={[callout.x, callout.y / 2, callout.z]}>
-            <cylinderGeometry args={[CALLOUT_RADIUS, CALLOUT_RADIUS, callout.y, 24]} />
-            <meshStandardMaterial color={PLINTH} roughness={0.9} />
-          </mesh>
+          {models && (
+            <group position={[callout.x, 0, callout.z]} scale={callout.y / ISLET_TOP}>
+              <Model name="islet" models={models} />
+            </group>
+          )}
         </>
       )}
     </>

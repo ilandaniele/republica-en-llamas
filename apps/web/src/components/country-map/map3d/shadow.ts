@@ -10,7 +10,8 @@ import {
 import type { BufferGeometry } from 'three';
 
 const TEXELS = 32;
-const DARKNESS = 0.68;
+/** Only the dark where a model meets the ground: the sun casts the rest. */
+const DARKNESS = 0.42;
 /** The sun is in the north-west: shadows fall a little to the south-east of what casts them. */
 const FALL = { x: 0.07, z: 0.06 } as const;
 /** The soft edge reaches past the footprint of the model. */
