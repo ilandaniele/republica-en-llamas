@@ -5,7 +5,7 @@ import { TOWN_HOME } from './regions.js';
 import type { Region } from './regions.js';
 import type { MapModelName } from './models.js';
 import { groundAt } from './ground.js';
-import { BLOCK, cellMatrix, townBlocks, townLayout, townRadius } from './townLayout.js';
+import { BLOCK, cellMatrix, townBlocks, townFringe, townLayout, townRadius } from './townLayout.js';
 import type { BuildingKind, Cell, Civic } from './townLayout.js';
 import { toMap } from './world.js';
 import { MIN_FACTOR } from './zoomScale.js';
@@ -19,6 +19,10 @@ const MAX_TOWERS = 4;
 const TOWN_LIFT = 0.002;
 /** Steepest a block may be from one corner to another, in world units: beyond it the foundations would show. */
 const MAX_SLOPE = 0.026;
+/** The loose homes past the last street have shallow foundations. */
+const MAX_FRINGE_SLOPE = 0.012;
+/** Blocks of suburbs for each paved block of a town. */
+const FRINGE_SHARE = 0.55;
 /** Side of a block where it matters: up close towns have their smallest size. */
 const BLOCK_SIDE = BLOCK * MIN_FACTOR;
 const CORNERS = [
@@ -65,6 +69,8 @@ export interface TownPiece {
 
 export interface TownPlan {
   pieces: TownPiece[];
+  /** Loose homes around the edge of the town, with no pavement under them. */
+  suburbs: TownPiece[];
   /** The roadway around every block. */
   streets: Matrix4[];
 }
@@ -88,12 +94,12 @@ function groundUnder(base: Vector3, [east, south]: Cell) {
 }
 
 /** Whether a block of a town falls on dry and fairly level ground of its own country. */
-function hasRoom(base: Vector3, cell: Cell): boolean {
+function hasRoom(base: Vector3, cell: Cell, steepest = MAX_SLOPE): boolean {
   const ground = groundUnder(base, cell);
   const heights = ground.map(({ y }) => y);
   const isAbroad = groundAt(base.x, base.z).province === null;
   const isHome = ground.every(({ isLand, province }) => isLand && (province === null) === isAbroad);
-  return isHome && Math.max(...heights) - Math.min(...heights) < MAX_SLOPE;
+  return isHome && Math.max(...heights) - Math.min(...heights) < steepest;
 }
 
 /** Height of a block over the centre of its town, in the town's own scale. */
@@ -137,7 +143,11 @@ function planTown(
     cellMatrix(cell, blockHeight(base, cell), quarterTurns, scale);
   const seats = civic.filter(({ cell }, index) => index === 0 || hasRoom(base, cell));
   const occupied = new Set([...civic.map(({ cell }) => cell), ...taken].map(String));
-  const layout = townLayout(blocks, towers, (cell) => !occupied.has(String(cell)) && hasRoom(base, cell));
+  const isFree = (cell: Cell) => !occupied.has(String(cell)) && hasRoom(base, cell);
+  const layout = townLayout(blocks, towers, isFree);
+  const fringe = townFringe(blocks, Math.ceil(blocks * FRINGE_SHARE), isFree).filter((cell) =>
+    hasRoom(base, cell, MAX_FRINGE_SLOPE),
+  );
   const last = layout.at(-1);
   const edge = last && outskirts(towers, region);
   const built = edge ? layout.slice(0, -1) : layout;
@@ -150,6 +160,7 @@ function planTown(
       })),
       ...(edge ? [{ model: edge.model, matrix: at(last.cell, 0, edge.scale) }] : []),
     ],
+    suburbs: fringe.map((cell, index) => ({ model: 'suburb', matrix: at(cell, index % 4) })),
     streets: [...seats, ...layout].map(({ cell }) => at(cell)),
   };
 }

@@ -53,6 +53,10 @@ const LATTICE: readonly Cell[] = Array.from({ length: (2 * REACH + 1) ** 2 }, (_
 /** The camera looks from the south, so the tallest blocks go north of the centre and hide nothing. */
 const lowness = (cell: Cell) => remoteness(cell) + Math.max(0, cell[1] + 0.5) * 3;
 
+/** Free blocks around a town, past its last street: where it frays into the country. */
+export const townFringe = (blocks: number, count: number, isFree: (cell: Cell) => boolean): Cell[] =>
+  LATTICE.filter(isFree).slice(blocks, blocks + count);
+
 /** Models with a place of their own in a town, by the block they fill. */
 export type Civic = readonly { model: MapModelName; cell: Cell }[];
 

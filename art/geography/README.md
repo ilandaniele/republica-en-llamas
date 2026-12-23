@@ -23,4 +23,11 @@ Licencia: [dominio público, condiciones de Natural Earth](https://www.naturalea
 
 El recorte conserva sin cambiar la geometría de los doce países sudamericanos, Guayana Francesa, Trinidad y Tobago, Panamá y Costa Rica, los tramos de veinte ríos dentro del continente (coordenadas a tres decimales) y la transformación TopoJSON original. Quedan afuera los territorios lejanos (Galápagos, Isla de Pascua) y las Malvinas de esa fuente: el juego las dibuja con los límites oficiales de Georef, dentro de Tierra del Fuego.
 
-Reproducir el mapa con `node scripts/build-south-america-map.mjs`; el resultado es `apps/web/src/assets/south-america-map.json`. El relieve, los climas y las ciudades son una aproximación propia escrita en `apps/web/src/components/country-map/map/` y `map3d/cityData.ts`, no datos medidos. Las texturas `terrain.jpg` y `terrain-argentina.jpg` se generan a partir de eso con `art/blender/export_terrain.ts` y `art/blender/terrain_bake.py`.
+Reproducir el mapa con `node scripts/build-south-america-map.mjs`; el resultado es `apps/web/src/assets/south-america-map.json`. Los climas y las ciudades son una aproximación propia escrita en `apps/web/src/components/country-map/map/` y `map3d/cityData.ts`, no datos medidos.
+
+## Relieve y colores del terreno
+
+- Alturas: ETOPO1 (NOAA National Centers for Environmental Information, [doi:10.7289/V5C8276M](https://doi.org/10.7289/V5C8276M)), descargadas del servidor ERDDAP de NOAA CoastWatch. Datos del gobierno de Estados Unidos, de dominio público.
+- Colores: Blue Marble Next Generation (NASA Earth Observatory), descargados de NASA GIBS. Uso libre; NASA pide que se la nombre como fuente.
+
+`art/blender/terrain/fetch.sh` baja los dos archivos (unos 19 MB, fuera del repositorio). Con ellos, `art/blender/terrain_heights.py` escribe `apps/web/src/assets/terrain-heights.json` y `art/blender/terrain_bake.py` genera las texturas `terrain.webp`, `terrain-argentina.webp` y `terrain-cover.webp`.

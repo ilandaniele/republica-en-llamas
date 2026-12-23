@@ -20,7 +20,7 @@ interface EventCardDialogProps {
   chosen?: EventChoice | null;
   onEscape?: () => void;
   docked?: boolean;
-  /** Shown above the title, e.g. the online turn timer. */
+  /** Shown above the title, e.g. which turn it opens. */
   header?: ReactNode;
   footer?: ReactNode;
 }
@@ -95,12 +95,17 @@ export function EventCardDialog({
 }
 
 /** The solo turn's event, answered through the local game store. */
-export function EventCardModal({ game, docked }: { game: ConquestState; docked: boolean }) {
+export function EventCardModal({
+  game,
+  docked,
+  header,
+}: Pick<EventCardDialogProps, 'game' | 'header'> & { docked: boolean }) {
   const act = useConquestStore((s) => s.act);
   return (
     <EventCardDialog
       game={game}
       docked={docked}
+      header={header}
       onChoose={(choice) => act({ type: 'resolve_event', choice })}
     />
   );

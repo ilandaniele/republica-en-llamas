@@ -22,6 +22,17 @@ const URBAN = 0;
 const WORN = 1;
 const ROAD_RADIUS = 0.75;
 const ROAD_STEP = 0.5;
+/** Wear above which nothing grows. */
+const CLEARED = 60;
+
+/** Tells whether people have cleared a spot, in map units, for a town, a road or a yard. */
+export function clearings({ image }: DataTexture): (x: number, y: number) => boolean {
+  const data = image.data as Uint8Array;
+  return (x, y) => {
+    const texel = (Math.floor(y - TOP) * COLS + Math.floor(x - LEFT)) * 2;
+    return Math.max(data[texel + URBAN] ?? 0, data[texel + WORN] ?? 0) > CLEARED;
+  };
+}
 
 /** One texel per map unit: red for towns and green for bare soil, fading out so no edge shows. */
 export function paintGroundMarks({ urban, worn, roads }: GroundMarks): DataTexture {

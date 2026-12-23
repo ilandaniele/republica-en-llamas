@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest';
-import { elevationAt } from '../../../components/country-map/map/elevation.js';
 import {
   GEO_LABELS,
   NEIGHBOURS,
@@ -17,7 +16,7 @@ import {
 } from '../../../components/country-map/map/terrain.js';
 import { biomeColor, reliefPixels, seaPixels } from '../../../components/country-map/map/terrainImages.js';
 import { tropical, tropicalHumidity } from '../../../components/country-map/map/tropics.js';
-import { MAP_PROVINCES } from '../../../components/country-map/palette.js';
+import { CAPITAL_INSET, MAP_PROVINCES } from '../../../components/country-map/palette.js';
 
 const cellAt = (lon: number, lat: number) => {
   const terrain = getTerrain();
@@ -37,11 +36,21 @@ describe('conquest map terrain', () => {
     expect(Math.hypot(x - caba.cx, y - caba.cy)).toBeLessThan(4);
   });
 
+  it('draws the callout of Buenos Aires on the river, clear of both shores', () => {
+    const { cx, cy, r } = CAPITAL_INSET;
+    for (let angle = 0; angle < Math.PI * 2; angle += 0.2) {
+      const edge = [cx + Math.cos(angle) * r, cy + Math.sin(angle) * r] as const;
+      expect(landAt(getTerrain(), ...edge), `edge at ${edge.join(', ')}`).toBe(0);
+    }
+  });
+
+  const heightAt = (lon: number, lat: number) => sampleElevation(getTerrain(), ...project(lon, lat));
+
   it('raises the Andes and keeps the Pampa flat', () => {
-    expect(elevationAt(-70.0, -32.65)).toBeGreaterThan(5000);
-    expect(elevationAt(-66.5, -24)).toBeGreaterThan(3000);
-    expect(elevationAt(-61, -35)).toBeLessThan(250);
-    expect(elevationAt(-60, -27)).toBeLessThan(250);
+    expect(heightAt(-70.0, -32.65)).toBeGreaterThan(4500);
+    expect(heightAt(-66.5, -24)).toBeGreaterThan(3000);
+    expect(heightAt(-61, -35)).toBeLessThan(250);
+    expect(heightAt(-60, -27)).toBeLessThan(250);
   });
 
   it('rasterises Argentina, its neighbours and the sea', () => {

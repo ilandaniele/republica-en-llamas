@@ -63,7 +63,7 @@
 .conquest-map-svg {
   display: block;
   width: 100%;
-  height: min(72dvh, 46rem);
+  height: var(--cq-map-height, min(72dvh, 46rem));
   touch-action: none;
   cursor: grab;
 }
@@ -321,7 +321,7 @@
 }
 
 .conquest-map-3d {
-  height: min(72dvh, 46rem);
+  height: var(--cq-map-height, min(72dvh, 46rem));
   touch-action: none;
   cursor: grab;
   opacity: 0;
@@ -339,7 +339,7 @@
 .conquest-map-loading {
   display: grid;
   place-items: center;
-  min-height: min(72dvh, 46rem);
+  min-height: var(--cq-map-height, min(72dvh, 46rem));
 }
 
 .conquest-map-notice {

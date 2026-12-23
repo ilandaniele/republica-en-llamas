@@ -5,6 +5,7 @@ import { unrestScenes } from '../map/unrestScenes.js';
 import type { UnrestScene } from '../map/unrestScenes.js';
 import type { ConquestProvince } from '@republica/game-engine';
 import { Fire } from './Fire.js';
+import { groundAt } from './ground.js';
 import { GroundedGroup } from './GroundedGroup.js';
 import { Instances } from './Instances.js';
 import type { Standing } from './placement.js';
@@ -12,6 +13,7 @@ import { useMapModels } from './models.js';
 import type { MapModelName, MapModels } from './models.js';
 import { townBase } from './townPlan.js';
 import { ZoomGroup } from './ZoomGroup.js';
+import { MIN_FACTOR } from './zoomScale.js';
 
 /** Where each scene stands around the town: degrees clockwise from east, seen from above. */
 const BEARING: Record<UnrestScene, number> = { protest: 48, police: 132, pickets: 340, turmoil: 200 };
@@ -27,9 +29,22 @@ function away(bearing: number, distance: number): Offset {
   return [Math.cos(angle) * distance, Math.sin(angle) * distance];
 }
 
+/** Turns of a scene around its town, from the smallest, until it stands on dry land. */
+const TURNS = [0, 30, -30, 60, -60, 90, -90, 130, -130, 180];
+/** Room a scene takes around its middle. */
+const SCENE_RADIUS = 0.1;
+
+/** Where a scene stands at a bearing of its town, or as near to it as the coast allows, at every size it can have. */
+function ashore(base: Vector3, bearing: number, distance: number): Offset {
+  const isDry = ([x, z]: Offset) =>
+    [MIN_FACTOR, SCENE_FACTOR].every((factor) => groundAt(base.x + x * factor, base.z + z * factor).isLand);
+  const turn = TURNS.find((degrees) => isDry(away(bearing + degrees, distance + SCENE_RADIUS))) ?? 0;
+  return away(bearing + turn, distance);
+}
+
 const copy = (x: number, z: number, turn: number, scale = 1): Standing => ({ at: [x, z], turn, scale });
 
-const CARS = [copy(0, 0, 0.4), copy(0.07, 0.03, -0.3), copy(-0.06, 0.05, 1.2)];
+const CARS = [copy(0, 0, 0.4, 0.6), copy(0.05, 0.02, -0.3, 0.6), copy(-0.04, 0.035, 1.2, 0.6)];
 const CROWD = [copy(0, 0, 0.25, 1.6)];
 const ROADBLOCK = [copy(-0.06, 0, 0.25, 1.1), copy(0.08, 0.03, -0.35, 1.1)];
 const BURNING_TYRES = [
@@ -99,9 +114,9 @@ export function StreetScenes({
   const base = useMemo(() => townBase(id), [id]);
   const scenes = unrestScenes(province);
   const offsets = useMemo(() => {
-    const at = (scene: UnrestScene) => away(BEARING[scene], townRadius + TOWN_GAP);
+    const at = (scene: UnrestScene) => ashore(base, BEARING[scene], townRadius + TOWN_GAP);
     return { protest: at('protest'), police: at('police'), pickets: at('pickets'), turmoil: at('turmoil') };
-  }, [townRadius]);
+  }, [base, townRadius]);
   if (!models || scenes.length === 0) return null;
   return (
     <ZoomGroup position={base} base={1} max={SCENE_FACTOR}>

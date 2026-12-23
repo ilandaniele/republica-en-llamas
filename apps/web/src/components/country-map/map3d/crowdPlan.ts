@@ -38,6 +38,8 @@ export interface CrowdLayer {
   geometry: BufferGeometry;
   material: Material;
   capacity: number;
+  /** A real model, which casts and takes shadows, and not one of the shapes seen from afar. */
+  isSolid: boolean;
 }
 
 interface Placed {
@@ -85,8 +87,9 @@ const PALING = [8, 20] as const;
 export function planCrowd(sites: readonly CrowdSite[], models: MapModels | null): CrowdPlan {
   const layers: CrowdLayer[] = [];
   const indexes = new Map<string, number>();
-  const stand = (key: string, geometry: BufferGeometry, material: Material): number => {
-    if (!indexes.has(key)) indexes.set(key, layers.push({ key, geometry, material, capacity: 0 }) - 1);
+  const stand = (key: string, geometry: BufferGeometry, material: Material, isSolid = false): number => {
+    if (!indexes.has(key))
+      indexes.set(key, layers.push({ key, geometry, material, capacity: 0, isSolid }) - 1);
     const index = indexes.get(key)!;
     layers[index]!.capacity++;
     return index;
@@ -110,7 +113,7 @@ export function planCrowd(sites: readonly CrowdSite[], models: MapModels | null)
       if (model === MARK) return far(prop);
       const geometry = loaded[detail][model];
       return {
-        layer: stand(geometry.uuid, geometry, loaded.material),
+        layer: stand(geometry.uuid, geometry, loaded.material, true),
         matrix,
         color: tint,
         seen,

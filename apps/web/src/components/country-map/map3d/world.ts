@@ -12,3 +12,6 @@ export function toWorld(x: number, y: number): [number, number] {
 export function toMap(x: number, z: number): [number, number] {
   return [x / WORLD_SCALE + CONQUEST_MAP.width / 2, z / WORLD_SCALE + CONQUEST_MAP.height / 2];
 }
+
+/** Earth of the banks where land meets the sea, or a province stands over its neighbours. */
+export const BANK_COLOR = '#6b5a44';

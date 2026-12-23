@@ -5,6 +5,7 @@
   color: var(--cq-ink);
   font-family: var(--font-readable);
   padding: 12px 12px calc(24px + env(safe-area-inset-bottom));
+  --cq-width: 80rem;
 }
 
 .conquest-setup {
@@ -240,7 +241,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 0 16px;
-  max-width: 80rem;
+  max-width: var(--cq-width);
   margin: 4px auto 0;
   padding: 4px 12px;
   border: 1px solid var(--gold);
@@ -355,14 +356,14 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 4px 16px;
-  max-width: 80rem;
+  max-width: var(--cq-width);
   margin: 0 auto;
   /* Room for the sound button. */
   padding-right: 92px;
 }
 
 .conquest-hud {
-  max-width: 80rem;
+  max-width: var(--cq-width);
   margin: 4px auto 12px;
   padding: 12px;
   border: 2px solid var(--cq-line);
@@ -439,8 +440,16 @@
 .conquest-layout {
   display: grid;
   gap: 12px;
-  max-width: 80rem;
+  max-width: var(--cq-width);
   margin: 0 auto;
+}
+
+.conquest-layout {
+  scroll-margin-top: 12px;
+}
+
+.conquest-map-column {
+  position: relative;
 }
 
 .conquest-side {
@@ -450,8 +459,13 @@
 }
 
 @media (min-width: 1024px) {
+  /* The map takes all the room there is and fills the window once it is scrolled to. */
+  .conquest-screen {
+    --cq-width: 120rem;
+    --cq-map-height: clamp(26rem, calc(100dvh - 5rem), 64rem);
+  }
   .conquest-layout {
-    grid-template-columns: minmax(0, 1.15fr) minmax(20rem, 0.85fr);
+    grid-template-columns: minmax(0, 1fr) clamp(22rem, 32vw, 30rem);
     align-items: start;
   }
   .conquest-map-column {
@@ -641,10 +655,14 @@
 }
 
 .conquest-end-turn {
+  position: sticky;
+  bottom: calc(12px + env(safe-area-inset-bottom));
+  z-index: 4;
   justify-content: center;
   margin-top: 12px;
   padding-block: 12px;
   font-size: 1rem;
+  box-shadow: 0 6px 18px rgb(0 0 0 / 0.45);
 }
 
 .conquest-move {
@@ -764,10 +782,112 @@
   aspect-ratio: 16 / 9;
 }
 
-/* The card beside the map: as wide as its column and outlined like the province it is about. */
+/* The card beside the map, dealt from it: it turns over on its way to its column. */
 .conquest-docked {
+  position: relative;
   width: 100%;
-  scroll-margin-top: 12px;
+  margin: 0;
+  animation: conquest-deal 460ms var(--cq-ease-out) backwards;
+}
+
+.conquest-docked::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border: 6px solid #f4f4f0;
+  background: repeating-linear-gradient(45deg, #14304f 0 12px, #1d4670 12px 24px);
+  visibility: hidden;
+  pointer-events: none;
+  animation: conquest-card-back 460ms var(--cq-ease-out);
+}
+
+@keyframes conquest-deal {
+  from {
+    transform: perspective(1400px) translateX(-55%) rotateY(-180deg) scale(0.8);
+  }
+}
+
+/* Seen until the card is edge-on, which this easing reaches in the first fifth. */
+@keyframes conquest-card-back {
+  0%,
+  16% {
+    visibility: visible;
+  }
+  17%,
+  100% {
+    visibility: hidden;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .conquest-docked,
+  .conquest-docked::after {
+    animation: none;
+  }
+}
+
+.conquest-turn-band {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 12px;
+  padding: 8px 14px;
+  background: #0b1626;
+  color: var(--cq-ink);
+  font-size: 0.85rem;
+}
+
+.conquest-turn-band-turn {
+  color: var(--gold);
+  font-size: 1.05rem;
+}
+
+/* A turn starts: said large over the map, out of the way of the pointer, and gone by itself. */
+.conquest-turn-banner {
+  position: absolute;
+  inset: 14% 0 auto;
+  z-index: 5;
+  display: grid;
+  gap: 4px;
+  padding: 14px 16px;
+  background: linear-gradient(90deg, transparent, rgb(8 18 31 / 0.86) 22% 78%, transparent);
+  color: var(--cq-ink);
+  text-align: center;
+  pointer-events: none;
+  visibility: hidden;
+  animation: conquest-turn-banner 2600ms var(--cq-ease-out);
+}
+
+.conquest-turn-banner strong {
+  color: var(--gold);
+  font-size: clamp(1.75rem, 4vw, 3rem);
+  line-height: 1.05;
+}
+
+@keyframes conquest-turn-banner {
+  0% {
+    visibility: visible;
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  12%,
+  82% {
+    visibility: visible;
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    visibility: visible;
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .conquest-turn-banner {
+    animation-timing-function: step-end;
+  }
 }
 
 .conquest-docked:focus {
@@ -977,7 +1097,7 @@
 
 /* National government while president: classic indicators and the presidential card. */
 .conquest-presidency {
-  max-width: 80rem;
+  max-width: var(--cq-width);
   margin: -4px auto 12px;
   padding: 10px 12px;
   border: 2px solid var(--gold-dark);
@@ -1031,9 +1151,64 @@
   color: #f0a58f;
 }
 
-.conquest-backdrop-scroll {
+/* Small screens: the card comes up over the lower part, and the map stays in sight above it. */
+.conquest-deal-sheet {
+  place-items: end center;
+  padding: 0;
+  background: linear-gradient(transparent 24%, rgb(4 12 23 / 0.78) 52%);
+}
+
+.conquest-deal-sheet > * {
+  max-height: 66dvh;
+  margin: 0;
   overflow-y: auto;
-  align-items: start;
+  overscroll-behavior: contain;
+  padding-bottom: env(safe-area-inset-bottom);
+  transform: none;
+  transition: transform 300ms var(--cq-ease-drawer);
+}
+
+@starting-style {
+  .conquest-deal-sheet > * {
+    opacity: 1;
+    transform: translateY(100%);
+  }
+}
+
+.conquest-deal-sheet .event-art {
+  height: auto;
+  aspect-ratio: 21 / 9;
+}
+
+.conquest-deal-sheet .conquest-turn-band {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+}
+
+@media (max-width: 1023px) {
+  .conquest-layout[data-dealt] {
+    --cq-map-height: 36dvh;
+  }
+}
+
+/* Short phones: a lower picture, so both answers are seen without scrolling. */
+@media (max-width: 1023px) and (max-height: 760px) {
+  .conquest-layout[data-dealt] {
+    --cq-map-height: 32dvh;
+  }
+  .conquest-deal-sheet > * {
+    max-height: 70dvh;
+  }
+  .conquest-deal-sheet .event-art {
+    aspect-ratio: 3 / 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .conquest-deal-sheet > * {
+    transition: none;
+  }
 }
 
 .conquest-presidential {

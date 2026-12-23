@@ -25,7 +25,7 @@ import {
 } from '../../../components/country-map/map3d/crowdPlan.js';
 import { FAR_GEOMETRY } from '../../../components/country-map/map3d/farModels.js';
 import type { MapModels } from '../../../components/country-map/map3d/models.js';
-import { TOWN_NEAR, provinceSites } from '../../../components/country-map/map3d/settlements.js';
+import { townNear, provinceSites } from '../../../components/country-map/map3d/settlements.js';
 import { toWorld } from '../../../components/country-map/map3d/world.js';
 
 describe('3D map camera', () => {
@@ -62,6 +62,7 @@ describe('3D map crowds', () => {
     light: new Proxy({}, { get: () => geometry }),
     material: new MeshBasicMaterial(),
   } as unknown as MapModels;
+  const TOWN_NEAR = townNear();
   const sites = provinceSites('14', 0.8);
   const { position } = sites[0]!;
 

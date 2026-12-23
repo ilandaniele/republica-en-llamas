@@ -1,10 +1,49 @@
 /* National layer: the economy strip, government measures, capital moves and protest handling. */
 .conquest-economy {
-  max-width: 80rem;
+  max-width: var(--cq-width);
   margin: -4px auto 12px;
   padding: 10px 12px;
   border: 2px solid var(--cq-line);
   background: rgb(11 22 38 / 0.85);
+}
+
+/* Side by side, one line per figure, so the map starts higher up. */
+.conquest-strips {
+  max-width: var(--cq-width);
+  margin: 0 auto;
+}
+
+@media (min-width: 1024px) {
+  .conquest-strips {
+    display: flex;
+    gap: 12px;
+  }
+
+  .conquest-strips > * {
+    flex: 1 1 24rem;
+    margin-inline: 0;
+  }
+
+  .conquest-strips > .conquest-presidency {
+    flex-grow: 2;
+  }
+
+  .conquest-strips .conquest-economy-stats,
+  .conquest-strips .conquest-presidency-stats {
+    grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  }
+
+  .conquest-strips :is(.conquest-stat, .conquest-presidency-stat) {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 4px 8px;
+  }
+
+  .conquest-strips dd {
+    font-size: 1rem;
+  }
 }
 
 .conquest-economy-top {

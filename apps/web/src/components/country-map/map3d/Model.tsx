@@ -23,6 +23,8 @@ export function Model({
       ref={mesh}
       geometry={models.light[name]}
       material={models.material}
+      castShadow
+      receiveShadow
       raycast={() => null}
       {...props}
     />

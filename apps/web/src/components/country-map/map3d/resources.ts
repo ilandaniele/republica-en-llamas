@@ -1,12 +1,5 @@
 import { useEffect, useMemo } from 'react';
-import {
-  CanvasTexture,
-  ConeGeometry,
-  MeshStandardMaterial,
-  NearestFilter,
-  RepeatWrapping,
-  SRGBColorSpace,
-} from 'three';
+import { CanvasTexture, ConeGeometry, MeshStandardMaterial, RepeatWrapping, SRGBColorSpace } from 'three';
 import type { ConquestForce } from '@republica/game-engine';
 import { FORCE_BADGE } from '../map/warMarks.js';
 import { createRelief } from './relief.js';
@@ -22,12 +15,15 @@ export function useDisposable<T extends Disposable>(value: T): T {
   return value;
 }
 
+const STRIPE_TILE = 128;
+
 /** UCR keeps the red-and-white stripes of the 2D map and legend. */
 function createStripes(): CanvasTexture {
   const canvas = document.createElement('canvas');
-  canvas.width = canvas.height = 12;
+  canvas.width = canvas.height = STRIPE_TILE;
   const context = canvas.getContext('2d')!;
-  context.fillStyle = '#fdf2f2';
+  context.scale(STRIPE_TILE / 12, STRIPE_TILE / 12);
+  context.fillStyle = '#f0b9b2';
   context.fillRect(0, 0, 12, 12);
   context.fillStyle = '#e5484d';
   for (let offset = -12; offset < 24; offset += 6) {
@@ -41,7 +37,7 @@ function createStripes(): CanvasTexture {
   const texture = new CanvasTexture(canvas);
   texture.wrapS = texture.wrapT = RepeatWrapping;
   texture.repeat.set(7, 7);
-  texture.magFilter = NearestFilter;
+  texture.anisotropy = 8;
   texture.colorSpace = SRGBColorSpace;
   return texture;
 }

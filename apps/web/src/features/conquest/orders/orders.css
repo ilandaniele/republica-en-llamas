@@ -147,7 +147,7 @@
 }
 
 .conquest-crisis {
-  max-width: 80rem;
+  max-width: var(--cq-width);
   margin: 0 auto 12px;
   padding: 10px 12px;
   border: 2px solid var(--crisis-red);

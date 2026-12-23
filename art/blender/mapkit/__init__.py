@@ -1,7 +1,7 @@
 """The 3D map models and the kit they are drawn with; see ../map_models.py. Runs inside Blender."""
-from . import city, country, harbour, landmarks, nature, people, vehicles
+from . import blocks, city, country, harbour, landmarks, nature, people, vehicles
 
-THEMES = (city, landmarks, country, nature, vehicles, people, harbour)
+THEMES = (blocks, city, landmarks, country, nature, vehicles, people, harbour)
 MODELS = tuple(model for theme in THEMES for model in theme.MODELS)
 
 SPINNING = {"ground": False, "from_anywhere": True}

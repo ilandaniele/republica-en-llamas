@@ -40,8 +40,8 @@ export function anchor3d(id: string, height: number): Vector3 {
 }
 
 /** CABA is too small for its army, so its troops stand offshore on the Rio de la Plata. */
-export const CAPITAL_CALLOUT_SVG = { x: 326, y: 317 };
-export const CALLOUT_HEIGHT = 0.04;
+export const CAPITAL_CALLOUT_SVG = { x: 323, y: 327 };
+export const CALLOUT_HEIGHT = 0.021;
 
 export function troopAnchor(id: string, height: number): Vector3 {
   if (id !== CAPITAL) return anchor3d(id, height);

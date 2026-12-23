@@ -240,7 +240,7 @@ Además hay una casilla **"Empezar en guerra"**. Si no la marcás, el país arra
 ### 4.2 Turnos
 
 - La partida dura **40 turnos**, con **elecciones cada 4** y **2 acciones por turno**.
-- Cada turno, desde el primero, sale **una carta de conquista** que hay que responder. No gasta acción. Si sos presidente, además te llega una carta del modo clásico (ver 4.8).
+- Cada turno, desde el primero, sale **una carta de conquista** que hay que responder. Un cartel sobre el mapa anuncia el turno y el lugar, la cámara va hacia ahí y la carta se reparte: al costado del mapa en pantallas grandes, desde abajo en el teléfono, siempre con el mapa a la vista. Si el turno trae dos cartas, dice cuál es cada una. No gasta acción. Si sos presidente, además te llega una carta del modo clásico (ver 4.8).
 - Al cerrar el turno se cobran sueldos y ganancias, se mueve la economía, cambian el malestar y los apoyos, actúan las fuerzas hostiles si hay guerra, se vota si toca y sale la carta siguiente.
 
 ### 4.3 Cargos y acciones básicas
@@ -564,11 +564,12 @@ Está en `apps/web/src/components/country-map/map3d/` y usa three.js.
 
 - **Toda Sudamérica:** Argentina es el tablero y el resto del continente es paisaje, con relieve, fronteras, ríos y nombres de países y mares.
 - **Cámara:** se puede girar, acercar, alejar y mover sin perder el mapa. Al elegir una provincia, vuela hacia ella, salvo que el dispositivo pida reducir animaciones. La provincia de la carta del turno se marca con un haz de luz.
-- **Terreno:** relieve con dos imágenes tipo satélite, una de Argentina y otra del continente (`apps/web/public/textures/terrain-argentina.jpg` y `apps/web/public/textures/terrain.jpg`).
+- **Terreno:** alturas reales (ETOPO1) y colores de satélite (Blue Marble), con montañas de roca y nieve, bosques y campos. Las imágenes están en `apps/web/public/textures/`: `terrain-argentina.webp`, `terrain.webp`, `terrain-cover.webp` y `ground-grain.webp`.
+- **Luz y agua:** en computadoras, el sol proyecta sombras de cerca. El mar tiene olas y reflejos, y el Río de la Plata es marrón.
 - **Ciudades:** 23 capitales provinciales, otras 24 ciudades argentinas y 54 ciudades de países vecinos. Cada una es una grilla de manzanas con calles, plaza e iglesia, sobre un suelo urbano (veredas, baldíos y jardines) que se funde con el campo. Las capitales provinciales tienen su casa de gobierno con la bandera del partido que gobierna; las ciudades chicas llevan tanque de agua y las grandes, estadio.
 - **Casas según la región:** chalets y estancias en la pampa, ranchos en el noroeste, casas sobre pilotes en el noreste y cabañas en la Patagonia, además de casas modernas, edificios y torres.
 - **Capital Federal:** el Obelisco, la Casa Rosada y el Congreso.
-- **Campo, energía y puertos:** parcelas sembradas en la pampa, 7 molinos, 7 aerogeneradores, 6 bombas de petróleo, 6 silos, 5 viñedos, 2 represas y 7 puertos con barco y grúa. Hasta 2.300 árboles.
+- **Campo, energía y puertos:** parcelas sembradas en la pampa, 7 molinos, 7 aerogeneradores, 6 bombas de petróleo, 6 silos, 5 viñedos, 2 represas y 7 puertos con barco y grúa. Hasta 6.500 árboles, agrupados en bosques.
 - **Rutas:** unen las capitales por tierra, con camiones de granos y micros.
 - **Todo pisa el suelo:** vehículos, tropas, casas y columnas en marcha se apoyan en el terreno que se dibuja, se inclinan con la pendiente y tienen sombra al pie. Al elegir una provincia, suben con ella.
 - **El malestar se ve por escalones** alrededor de cada capital provincial: patrulleros desde 40, marcha desde 50, piquetes con gomas quemadas desde 60, y barricada con fuego y humo desde 65. Una provincia ocupada siempre muestra patrulleros y fuego.

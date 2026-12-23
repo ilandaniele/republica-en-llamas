@@ -1,6 +1,6 @@
 import { CONQUEST_MAP } from '../palette.js';
-import { elevationAt } from './elevation.js';
-import { NEIGHBOURS, UNITS_PER_DEGREE, unproject } from './geography.js';
+import heightData from '../../../assets/terrain-heights.json';
+import { NEIGHBOURS, UNITS_PER_DEGREE } from './geography.js';
 import { parseRings } from './rings.js';
 import type { Ring } from './rings.js';
 
@@ -128,25 +128,19 @@ function coastDistance(land: Uint8Array): Float32Array {
   return distance;
 }
 
-const BORDER_LATITUDES = [-52.1, -23.4] as const;
-const BORDER_SMOOTHING_ROWS = 4;
-
-/** Per raster row, the westernmost Argentine cell: the Andes crest follows the border with Chile. */
-function chileanBorder(land: Uint8Array): (number | undefined)[] {
-  const west = Array.from({ length: ROWS }, (_, row) => {
-    const lat = unproject(0, TERRAIN_BOUNDS.y + (row + 0.5) * STEP)[1];
-    if (lat < BORDER_LATITUDES[0] || lat > BORDER_LATITUDES[1]) return undefined;
-    const col = land.subarray(row * COLS, (row + 1) * COLS).indexOf(LAND_ARGENTINA);
-    return col < 0 ? undefined : TERRAIN_BOUNDS.x + (col + 0.5) * STEP;
-  });
-  return west.map((x, row) => {
-    if (x === undefined) return undefined;
-    const window = west
-      .slice(Math.max(0, row - BORDER_SMOOTHING_ROWS), row + BORDER_SMOOTHING_ROWS + 1)
-      .filter((value) => value !== undefined);
-    const mean = window.reduce((sum, value) => sum + value, 0) / window.length;
-    return unproject(mean, 0)[0];
-  });
+/**
+ * Real heights (NOAA ETOPO1) of every cell, written by art/blender/terrain_heights.py: the square root of each,
+ * as a step from the one before it.
+ */
+function readHeights(land: Uint8Array): Float32Array {
+  const elevation = new Float32Array(land.length);
+  const steps = atob(heightData.heights);
+  let coded = 0;
+  for (let i = 0; i < land.length; i++) {
+    coded = (coded + steps.charCodeAt(i)) & 255;
+    if (land[i]) elevation[i] = (coded / 255) ** 2 * heightData.top;
+  }
+  return elevation;
 }
 
 /** Provinces are traced apart, so where three meet a lone cell can be left empty: it is not a lake. */
@@ -165,19 +159,7 @@ function buildTerrain(): Terrain {
     LAND_ARGENTINA,
   );
   closePinholes(land);
-  const border = chileanBorder(land);
-  const elevation = new Float32Array(COLS * ROWS);
-  for (let row = 0; row < ROWS; row++) {
-    for (let col = 0; col < COLS; col++) {
-      const i = row * COLS + col;
-      if (!land[i]) continue;
-      const [lon, lat] = unproject(
-        TERRAIN_BOUNDS.x + (col + 0.5) * STEP,
-        TERRAIN_BOUNDS.y + (row + 0.5) * STEP,
-      );
-      elevation[i] = elevationAt(lon, lat, border[row]);
-    }
-  }
+  const elevation = readHeights(land);
   return { cols: COLS, rows: ROWS, land, elevation, shade: hillshade(elevation), coast: coastDistance(land) };
 }
 

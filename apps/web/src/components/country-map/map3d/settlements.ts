@@ -3,19 +3,24 @@ import { argentineCitySpots } from './campaign.js';
 import type { CitySpot } from './campaign.js';
 import type { CrowdProp, CrowdSite, Seen } from './crowdPlan.js';
 import { MARK } from './farModels.js';
+import { hasFinePointer } from './pointer.js';
 import { placed } from './placement.js';
 import { RURAL_HOME, provinceRegion, regionOfPoint, ruralSpots } from './regions.js';
 import { cityTown, provinceTown, townBase } from './townPlan.js';
 import type { TownPlan } from './townPlan.js';
 
-/** From here on a building is a few pixels wide and its simple version looks the same. */
-export const TOWN_NEAR = 8;
+/**
+ * From here on towns are drawn with simple shapes. A computer can afford its real streets from the home view; on a
+ * phone they are a few pixels wide.
+ */
+export const townNear = () => (hasFinePointer() ? 30 : 8);
 
 /** Same reduced scale as the woods around them. */
-const HOMESTEAD_SCALE = 0.55;
+const HOMESTEAD_SCALE = 0.42;
 
 /** Homesteads are detail for whoever comes close: from the home view they would only be specks. */
 const HOMESTEAD_SEEN: Seen = [6.5, 8.5];
+const SUBURB_SEEN: Seen = [6, 8];
 /** Distances at which the last building of a town and the one at its centre are gone. */
 const OUTSKIRTS_GONE = 20;
 const CENTRE_GONE = 42;
@@ -50,7 +55,7 @@ const FACADES = ['#ffffff', '#fbf3e6', '#f6e6d8', '#eef3f7', '#f5eee2', '#e8ebed
   (hex) => new Color(hex),
 );
 
-function townProps({ pieces, streets }: TownPlan): CrowdProp[] {
+function townProps({ pieces, suburbs, streets }: TownPlan): CrowdProp[] {
   return [
     ...pieces.map(({ model, matrix }, index) => ({
       model,
@@ -58,6 +63,7 @@ function townProps({ pieces, streets }: TownPlan): CrowdProp[] {
       tint: FACADES[(index * 5) % FACADES.length]!,
       seen: seenFrom(index, pieces.length),
     })),
+    ...suburbs.map(({ model, matrix }) => ({ model, matrix, isGround: true, seen: SUBURB_SEEN })),
     ...streets.map((matrix, index) => ({
       model: 'street' as const,
       isGround: true,

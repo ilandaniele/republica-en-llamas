@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import type { ThreeEvent } from '@react-three/fiber';
 import { Line } from '@react-three/drei';
-import { Color, MathUtils, MeshStandardMaterial } from 'three';
+import { MathUtils, MeshStandardMaterial } from 'three';
 import type { Group } from 'three';
 import { CAPITAL } from '@republica/game-engine';
 import type { ConquestProvince } from '@republica/game-engine';
@@ -12,13 +12,14 @@ import { setProvinceLift } from './provinceLift.js';
 import { withRelief } from './relief.js';
 import { CapitalMarker } from './CapitalMarker.js';
 import { TroopMarkers } from './TroopMarkers.js';
+import { BANK_COLOR } from './world.js';
 import { Town } from './Town.js';
 import { argentineCitySpots } from './campaign.js';
 import { CityNames } from './Cities.js';
 import { Crowd } from './Crowd.js';
 import { EventBeacon } from './EventBeacon.js';
 import { StreetScenes } from './StreetScenes.js';
-import { TOWN_NEAR, provinceSites } from './settlements.js';
+import { provinceSites, townNear } from './settlements.js';
 import { provinceTownRadius } from './townPlan.js';
 import { SPOTLIGHT_COLORS } from '../map/eventSpotlight.js';
 import type { EventSpotlight } from '../map/eventSpotlight.js';
@@ -80,10 +81,7 @@ function useProvinceMaterials({
     ),
   );
   const side = useDisposable(
-    useMemo(
-      () => new MeshStandardMaterial({ roughness: 1, color: new Color(color).multiplyScalar(0.35) }),
-      [color],
-    ),
+    useMemo(() => new MeshStandardMaterial({ roughness: 1, color: BANK_COLOR }), []),
   );
   return useMemo(() => [cap, side], [cap, side]);
 }
@@ -143,7 +141,7 @@ export function ProvinceBlock(props: ProvinceBlockProps) {
 
   return (
     <group ref={group} userData={{ province: id } satisfies MapPiece} {...hover}>
-      <mesh geometry={geometry} material={materials} />
+      <mesh geometry={geometry} material={materials} receiveShadow />
       {outlines.map((points, index) => (
         <Line
           key={index}
@@ -163,7 +161,7 @@ export function ProvinceBlock(props: ProvinceBlockProps) {
         reducedMotion={reducedMotion}
       />
       {spotlight && <EventBeacon spotlight={spotlight} position={anchor} reducedMotion={reducedMotion} />}
-      <Crowd sites={sites} nearDistance={TOWN_NEAR} />
+      <Crowd sites={sites} nearDistance={townNear()} />
       <CityNames spots={cities} />
       {showTroops && (
         <TroopMarkers
