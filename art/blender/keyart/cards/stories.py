@@ -279,35 +279,6 @@ def _digger(rust):
         shapes.tube(yellow, [(0.2, side, 0.55), (-1.9, side, 0.4)], 0.08, 8)
 
 
-def flooded_street():
-    """The water came in where they had warned; people wait on the roofs."""
-    stage.sky([(0.45, "#3A4248"), (0.5, "#8E9AA2"), (0.62, "#5E6A74"), (1.0, "#36424E")], 0.9, clouds=1.0, cloud_colour="#3E4850")
-    shapes.ground(solid("#6E5A40", 0.05, bump=0.6, scale=0.35), 300, 0.85)
-    _houses(-22, 14, tuple((w, c, h * 0.62) for w, c, h in ROW))
-    for i, (x, y, z, turn, pose) in enumerate(((-7.0, 15.6, 3.8, 10, "wave"), (-5.9, 15.4, 3.8, 0, "phone"), (-4.7, 15.7, 3.8, -5, "cheer"), (1.2, 15.6, 3.7, 5, "phone"), (2.2, 15.4, 3.7, 0, "cheer"), (9.0, 15.6, 3.6, -8, "wave"))):
-        props.person(x, y, turn, pose, i * 7 + 3, z=z)
-    _car(4.6, 9.4, "#8E8E86")
-    for x in (-6.6, 7.6):
-        shapes.slab(solid("#4A3626", 0.9), 0.16, 0.16, 7, x, 10.5)
-        shapes.slab(solid("#4A3626", 0.9), 1.5, 0.1, 0.1, x, 10.5, 6.3)
-    shapes.tube(solid("#121416", 0.8), [(-6.6, 10.5, 6.4), (0, 10.5, 5.7), (7.6, 10.5, 6.4)], 0.02, 5)
-    boat = solid("#D8602A", 0.4, coat=0.4)
-    shapes.tube(boat, [(-3.9, 7.2, 0.98), (-0.4, 7.4, 0.98), (0.3, 7.95, 1.02), (-0.4, 8.5, 0.98), (-3.9, 8.6, 0.98), (-3.9, 7.2, 0.98)], 0.26, 14)
-    shapes.slab(solid("#3A3A3A", 0.8), 3.4, 1.1, 0.06, -2.1, 7.9, 0.88)
-    for i, x in enumerate((-3.1, -1.4)):
-        props.officer(x, 7.9, -60 + 30 * i, "worker", armed=False, seed=i + 4, pose=("stand", "wave")[i], z=0.9)
-    rng = random.Random(5)
-    for _ in range(14):
-        props.carton(rng.uniform(-6, 7), rng.uniform(4, 9), 0.72, (0.5, 0.4, 0.35), rng.uniform(0, 90))
-    rain = solid("#C9DCE8", 0.2)
-    for _ in range(260):
-        x, y, z = rng.uniform(-8, 8), rng.uniform(1.5, 12), rng.uniform(0.9, 7)
-        shapes.tube(rain, [(x, y, z), (x - 0.05, y, z - 0.42)], 0.005, 3)
-    stage.light("AREA", (-4, 0, 9), "#C9DCF0", 900, (0, 12, 1), 6, visible=False)
-    stage.camera((-0.6, -0.6, 2.4), (0.0, 12, 2.7), 27)
-    return 0.45
-
-
 def night_shift():
     """An open factory gate at night and a machine that waits for hands."""
     stage.sky(props.NIGHT, 0.8, clouds=0.4, cloud_colour="#2A3A5C")
@@ -394,7 +365,6 @@ SCENES = {
     "broken_promise": broken_promise,
     "drone_sale": drone_sale,
     "blocked_stream": blocked_stream,
-    "flooded_street": flooded_street,
     "night_shift": night_shift,
     "ruling": ruling,
 }

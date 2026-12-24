@@ -102,41 +102,6 @@ def _bouquet(rng, x, y):
         shapes.lathe(solid(colour, 0.8), [(0.001, -0.03), (0.045, 0), (0.001, 0.03)], spot, 8, 80)
 
 
-def curfew():
-    """A patrol stops somebody on an empty avenue."""
-    stage.sky(props.NIGHT, 0.7, clouds=0.4, cloud_colour="#24324E")
-    shapes.ground(wet_paving("#3E3D3C", 0.16, 0.52), 200)
-    for side in (-1, 1):
-        shapes.slab(solid("#7D776E", 0.75, grime=0.35, bump=0.3), 3.4, 120, 0.14, side * 8.2, 40, 0, bevel=0.03)
-        for i in range(6):
-            buildings.office(side * 10, 6 + i * 13, 12, 12, 13 + (i * 7) % 9, 30 + i, -side * 90, 0.2)
-    for i in range(5):
-        street.lamp_post(-6.9, 8 + i * 12, 5.0, 1, "#FFB876", 26)
-        props.lamp((-6.9, 8 + i * 12, 5.0), "#FFB06A", 900, 0.3)
-    props.map_model("apc", (2.6, 11.0, 0), 6.4, 200)
-    for x in (1.6, 3.4):
-        shapes.lathe(glow("#FFF2D0", 90), [(0.001, 0), (0.13, 0), (0.13, 0.04), (0.001, 0.04)], (x, 7.7, 1.15), 18, rotation=(90, 0, 0))
-        stage.light("SPOT", (x, 7.6, 1.15), "#FFEBC4", 1500, (x - 2.2, -4, 0.3), 0.12, 44, 0.7)
-    for px in (-3.6, 0.6):
-        _barrier(px, 6.4)
-    props.officer(-1.5, 5.0, -10, "army", seed=6)
-    props.officer(0.1, 5.6, -25, "army", seed=7)
-    props.officer(4.9, 6.4, -30, "army", seed=8)
-    props.person(-1.9, 1.7, 190, "cheer", 8)
-    props.lamp((-2.6, 3.4, 3.4), "#FFE2B0", 160, 0.5)
-    stage.camera((-3.6, -3.2, 1.7), (0.7, 8, 1.6), 30)
-    return 0.7
-
-
-def _barrier(x, y):
-    for i in range(6):
-        shapes.box(solid("#C8372C" if i % 2 else "#F1EEE4", 0.6), (0.4, 0.05, 0.22), (x - 1.0 + i * 0.4, y, 0.95))
-    for side in (-1, 1):
-        shapes.box(solid("#3B3E42", 0.6), (0.06, 0.5, 0.06), (x + side * 0.9, y, 0.03))
-        shapes.slab(solid("#3B3E42", 0.6), 0.06, 0.06, 1.0, x + side * 0.9, y)
-    shapes.lathe(glow("#FF8A1E", 40), [(0.001, 0), (0.07, 0.02), (0.05, 0.13), (0.001, 0.15)], (x, y, 1.08), 12, 80)
-
-
 def arrest():
     """A police control at the side of the road, over one broken light."""
     stage.sky(props.NIGHT, 0.7)
@@ -219,26 +184,6 @@ def _truck(x, y, turn=-24, canvas="#58643F"):
             props.wheel(px, 1.12, 0.52, 0.52)
 
     props.group(build, (x, y, 0), turn)
-
-
-def police_camp():
-    """Unpaid officers sleep in front of the governor's palace."""
-    stage.sky(props.NIGHT, 0.9, clouds=0.4, cloud_colour="#2A3A5C")
-    shapes.ground(wet_paving("#55524E", 1.0, 0.5), 200)
-    props.map_model("statehouse", (0, 22, 0), 24, 0)
-    for x in (-8, 0, 8):
-        stage.light("SPOT", (x, 11, 0.3), "#FFC98A", 1700, (x * 0.8, 21, 6), 0.4, 80, 0.8)
-    for x, y, turn, tone in ((-6.2, 7.6, 12, "#2E5E9C"), (-2.7, 8.6, 5, "#2B568E"), (0.9, 8.6, -4, "#2E5E9C"), (4.4, 7.8, -10, "#2B568E")):
-        props.group(lambda: props.tent(tone, lit="#FFCF90"), (x, y, 0), turn, 1.1)
-    for x, turn, colour in ((-8.6, 62, "#2F6BFF"), (8.3, -62, "#2F6BFF")):
-        props.map_model("police_car", (x, 6.0, 0), 4.6, turn)
-        props.lamp((x, 5.2, 2.4), colour, 500, 0.2)
-        shapes.slab(glow(colour, 12), 0.9, 0.3, 0.16, x, 6.0, 1.4)
-    props.campfire(-0.4, 5.2, 420)
-    for x, y, turn in ((-1.7, 5.4, 80), (-1.2, 6.3, 20), (0.9, 5.7, -70), (0.4, 6.5, -20), (3.1, 5.6, 30)):
-        props.officer(x, y, turn, "police", armed=False, seed=int(x * 10) + 40)
-    stage.camera((-0.6, -2.4, 1.8), (0.2, 9, 2.4), 28)
-    return 0.6
 
 
 def empty_lot():
@@ -355,10 +300,8 @@ def _seated(x, y, dress, seed):
 SCENES = {
     "last_bus": last_bus,
     "candles": candles,
-    "curfew": curfew,
     "arrest": arrest,
     "soldiers_in_square": soldiers_in_square,
-    "police_camp": police_camp,
     "empty_lot": empty_lot,
     "another_flag": another_flag,
     "mothers": mothers,

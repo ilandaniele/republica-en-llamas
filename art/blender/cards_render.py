@@ -9,8 +9,10 @@ import traceback
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from keyart import shading, stage  # noqa: E402
+from keyart import ink, shading, stage  # noqa: E402
 from keyart.cards import SCENES  # noqa: E402
+
+LOOK = "AgX - Punchy"
 
 folder, scale, samples, *names = sys.argv[sys.argv.index("--") + 1 :]
 for name in names or SCENES:
@@ -19,7 +21,9 @@ for name in names or SCENES:
     try:
         exposure = SCENES[name]()
         size = [round(side * float(scale)) for side in (1440, 810)]
-        stage.render(os.path.abspath(os.path.join(folder, f"{name}.png")), *size, int(samples), exposure)
+        path = os.path.abspath(os.path.join(folder, name))
+        stage.render(f"{path}.png", *size, int(samples), exposure, LOOK)
+        ink.save(path)
     except Exception:
         traceback.print_exc()
         print("FAILED", name)

@@ -2,6 +2,15 @@
 
 Leer primero `CLAUDE.md`, después este archivo y `security_best_practices_report.md`.
 
+## 2026-12-24 — Personajes con cara para las ilustraciones (3 de muestra)
+
+- Se compararon las ilustraciones clásicas con las 41 `mundo_*`: las clásicas son mejores y **no se tocan**. Las que hay que subir de nivel son las 41.
+- Rehechas como muestra: `mundo_flooded_street`, `mundo_curfew` y `mundo_police_camp` (`art/blender/keyart/cards/vivid.py`). Las otras 38 esperan la decisión del usuario.
+- `keyart/cast/`: personas con cara, gesto, pelo, manos, ropa y equipo. `figure(x, y, giro, Look(...), "pose")`; poses en `poses.py`, equipo en `gear.py`. Lámina de prueba: `blender -b --factory-startup --python art/blender/cast_sheet.py -- <png>`.
+- `keyart/city.py` (edificios con balcones, árboles, Obelisco, casa de gobierno) y `keyart/wheels.py` (auto, patrullero, camión blindado).
+- `keyart/ink.py` guarda `<nombre>.npz` junto al PNG; `cards_finish.py` lo usa para la línea oscura y la lluvia. Con una segunda carpeta (`cards_finish.py <renders> <vista previa>`) no escribe en el juego.
+- `cards_render.py` y `cards_finish.py` cambiaron de color y tono: si se rehace una de las 38 sin pasarla a `cast`, va a verse distinta de la publicada.
+
 ## 2026-12-24 — Ilustraciones propias del mundo vivo
 
 - 41 escenas `mundo_*` en `apps/web/public/illustrations/`, hechas en Blender y pasadas a pixel art (480×270 celdas, 64 colores). Ninguna carta del mundo vivo comparte imagen con otra de tema distinto; `livingWorld.test.tsx` lista las parejas permitidas.
