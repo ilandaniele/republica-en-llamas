@@ -310,6 +310,7 @@ describe('ranked conquest games', () => {
       path === 'conquest/start' ? TICKET : { revision: 'r' },
     );
     mount();
+    fireEvent.click(screen.getByRole('radio', { name: 'Conquista clásica' }));
     fireEvent.click(screen.getByRole('button', { name: 'Empezar la carrera' }));
     await waitFor(() => expect(useConquestStore.getState().game?.seed).toBe(77));
     expect(useConquestStore.getState().record).toMatchObject({ ticketId: TICKET.ticketId, moves: [] });
@@ -317,6 +318,7 @@ describe('ranked conquest games', () => {
 
   it('starts unranked when the server gives no ticket', async () => {
     mount();
+    fireEvent.click(screen.getByRole('radio', { name: 'Conquista clásica' }));
     fireEvent.click(screen.getByRole('button', { name: 'Empezar la carrera' }));
     await waitFor(() => expect(turn()).toBe(1));
     expect(useConquestStore.getState().record?.ticketId).toBeNull();

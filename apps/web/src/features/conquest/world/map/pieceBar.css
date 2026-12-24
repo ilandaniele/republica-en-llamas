@@ -1,0 +1,187 @@
+.piece-bar {
+  display: grid;
+  gap: 10px;
+  margin-top: 8px;
+  padding: 12px;
+  border: 1px solid var(--cq-line);
+  border-radius: var(--radius-panel);
+  background: var(--panel);
+  color: var(--white);
+}
+
+.piece-head {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+.piece-icon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--celeste);
+  color: var(--night);
+}
+
+.piece-icon[data-side='hero'] {
+  background: var(--gold);
+}
+
+.piece-icon[data-side='rebels'] {
+  background: #ff8a73;
+}
+
+.piece-icon[data-side='foreign'] {
+  background: #d9d6cc;
+}
+
+.piece-icon[data-side='resistance'] {
+  background: #f7a14a;
+}
+
+.piece-name h2 {
+  overflow: hidden;
+  font-size: 1.05rem;
+  font-weight: 700;
+  line-height: 1.2;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.piece-name p {
+  color: var(--ink-muted);
+  font-size: 0.85rem;
+  line-height: 1.35;
+}
+
+.piece-gauges {
+  display: flex;
+  flex-wrap: wrap;
+  grid-column: 1 / -1;
+  order: 1;
+  gap: 4px 20px;
+}
+
+.piece-gauge {
+  display: flex;
+  flex: 1 1 8rem;
+  align-items: center;
+  gap: 8px;
+  color: var(--ink-muted);
+  font-size: 0.85rem;
+}
+
+.piece-gauge strong {
+  min-width: 1.5rem;
+  color: var(--white);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.piece-gauge-track {
+  flex: 1;
+  height: 6px;
+  overflow: hidden;
+  border-radius: 99px;
+  background: var(--raised);
+}
+
+.piece-gauge-track > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--celeste);
+  transform-origin: left;
+  transition: transform 240ms var(--ease-out);
+}
+
+.piece-turn .conquest-end-turn {
+  position: static;
+  width: auto;
+  margin: 0;
+  padding-inline: 16px;
+  box-shadow: none;
+  white-space: nowrap;
+}
+
+.piece-hint {
+  color: var(--ink-soft);
+  font-size: 0.9rem;
+  line-height: 1.45;
+}
+
+.piece-goal {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+}
+
+.piece-goal p {
+  display: grid;
+  flex: 1 1 12rem;
+  gap: 2px;
+  color: var(--ink-soft);
+  font-size: 0.9rem;
+}
+
+.piece-goal p strong {
+  color: var(--white);
+}
+
+.piece-goal-buttons,
+.piece-orders {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.piece-goal-buttons .conquest-button,
+.piece-orders .conquest-button {
+  width: auto;
+  min-width: 6.5rem;
+  justify-content: center;
+}
+
+.piece-orders:empty {
+  display: none;
+}
+
+.piece-acts {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 13rem), 1fr));
+  gap: 8px;
+}
+
+.piece-acts .conquest-button {
+  height: 100%;
+}
+
+.piece-acts .conquest-button > span {
+  display: grid;
+  gap: 1px;
+  line-height: 1.3;
+}
+
+.piece-acts small {
+  color: var(--ink-muted);
+  font-size: 0.8rem;
+}
+
+@media (min-width: 640px) {
+  .piece-head {
+    grid-template-columns: auto minmax(8rem, auto) minmax(0, 1fr) auto;
+  }
+  .piece-gauges {
+    grid-column: 3;
+    grid-row: 1;
+    justify-content: center;
+  }
+  .piece-gauge {
+    flex: 0 1 11rem;
+  }
+}

@@ -2,10 +2,10 @@ import type { ComponentProps } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   ASSASSINATION_THRESHOLD,
-  CONQUEST_DEFAULTS,
   HISTORICAL_SCENARIOS,
   conquestYear,
   projectElection,
+  turnActions,
   turnPoints,
   turnsUntilElection,
 } from '@republica/game-engine';
@@ -25,7 +25,8 @@ function Stat({ label, value, alert }: { label: string; value: string | number; 
   );
 }
 
-function ElectionLine({ game }: { game: ConquestState }) {
+/** When the next election comes and how the player's candidacy looks. */
+export function ElectionLine({ game }: { game: ConquestState }) {
   const { t } = useTranslation();
   const { candidacy, status } = game.player;
   if (status === 'resistance') return <p className="conquest-hud-line">{t('conquest.hud.resistance')}</p>;
@@ -49,7 +50,7 @@ function ElectionLine({ game }: { game: ConquestState }) {
 }
 
 /** The player's party at a glance: its colour, or the emblem of a party they founded. */
-function PartyMark({ game }: { game: ConquestState }) {
+export function PartyMark({ game }: { game: ConquestState }) {
   const emblem = useEmblemStore((s) => s.emblem);
   const { party } = game.player;
   if (!party) return null;
@@ -89,10 +90,7 @@ export function ConquestHud({ game, hasProgram = true }: ComponentProps<typeof G
       </div>
       <dl className="conquest-stats">
         <Stat label={t('conquest.hud.score')} value={game.score} />
-        <Stat
-          label={t('conquest.hud.actions')}
-          value={`${game.actionPoints}/${CONQUEST_DEFAULTS.actionPoints}`}
-        />
+        <Stat label={t('conquest.hud.actions')} value={`${game.actionPoints}/${turnActions(game)}`} />
         <Stat label={t('conquest.hud.funds')} value={player.funds} />
         <Stat label={t('conquest.hud.renown')} value={player.renown} />
         {!isVoter && <Stat label={t('conquest.hud.security')} value={player.security} alert={lowSecurity} />}

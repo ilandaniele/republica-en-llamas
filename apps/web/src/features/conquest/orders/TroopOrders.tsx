@@ -92,7 +92,9 @@ export function TroopOrders({ game, province }: { game: ConquestState; province:
       <UnitPicker units={units} options={UNIT_TYPES} value={unit} onChange={setPicked} />
       <p className="conquest-muted">{t(`conquest.unit.role.${unit}`)}</p>
       <TrainOrder game={game} id={id} unit={unit} />
-      {movableTroops(game, id, unit) > 0 && <MoveOrders game={game} province={province} unit={unit} />}
+      {!game.world && movableTroops(game, id, unit) > 0 && (
+        <MoveOrders game={game} province={province} unit={unit} />
+      )}
       {moveError && moveError !== trainError && units[unit] > 0 && (
         <p className="conquest-action-reason">{errorText(t, moveError, game)}</p>
       )}

@@ -10,6 +10,7 @@ import { useAuth } from '../../hooks/useAuth.js';
 import { useEntitlements } from '../../hooks/useEntitlements.js';
 import { ScenarioIllustration } from '../../components/illustrations/ScenarioIllustration.js';
 import { BackLink } from './BackLink.js';
+import { GameModePicker } from './GameModePicker.js';
 import { requestConquestTicket } from './cloud/cloudApi.js';
 import { useConquestStore } from './conquestStore.js';
 import { HomeProvinceMap } from './HomeProvinceMap.js';
@@ -34,6 +35,7 @@ export function ConquestSetup() {
   const [playerName, setPlayerName] = useState('');
   const [home, setHome] = useState('14');
   const [warMode, setWarMode] = useState(false);
+  const [prefersWorld, setPrefersWorld] = useState(true);
   const [scenarioId, setScenarioId] = useState<ScenarioId | null>(null);
   const [startAs, setStartAs] = useState<ConquestStart>('civilian');
   const [starting, setStarting] = useState(false);
@@ -44,6 +46,7 @@ export function ConquestSetup() {
   const firstUnlocked = SCENARIOS_BY_YEAR.find((id) => !isLocked(id)) ?? null;
   const asPresident = scenarioId !== null && startAs === 'president';
   const asVoter = startAs === 'voter';
+  const isWorld = prefersWorld && !asVoter;
 
   const chooseMode = (mode: ConquestStart) => {
     setStartAs(mode);
@@ -58,11 +61,12 @@ export function ConquestSetup() {
       playerName,
       home,
       warMode,
+      world: isWorld,
       openingCard: true,
       startAs,
       ...(scenarioId && { scenarioId }),
     };
-    if (!user || asVoter) return start(options);
+    if (!user || asVoter || isWorld) return start(options);
     setStarting(true);
     const ticket = await requestConquestTicket();
     // The account's game may have arrived from the cloud meanwhile; it is not replaced.
@@ -78,6 +82,7 @@ export function ConquestSetup() {
       <p className="conquest-setup-intro">{t(asVoter ? 'conquest.voter.intro' : 'conquest.intro')}</p>
       <form onSubmit={submit} className="conquest-setup-form">
         <StartModePicker value={startAs} presidentLocked={!firstUnlocked} onChange={chooseMode} />
+        {!asVoter && <GameModePicker isWorld={isWorld} onChange={setPrefersWorld} />}
         <ScenarioPicker
           scenarioId={scenarioId}
           asPresident={asPresident}
@@ -136,6 +141,7 @@ export function ConquestSetup() {
         <p className="conquest-muted">
           {t(user ? 'conquest.cloud.account' : 'conquest.cloud.guest')}
           {asVoter && ` ${t('conquest.voter.unranked')}`}
+          {isWorld && ` ${t('conquest.world.ui.unranked')}`}
         </p>
       </form>
       <button

@@ -1,0 +1,127 @@
+/* The globe, its names, buttons and legend. */
+.nations-globe {
+  position: relative;
+  min-width: 0;
+  overflow: hidden;
+  background: radial-gradient(90% 90% at 40% 38%, #14233f 0%, var(--night) 78%);
+}
+
+.nations-canvas {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 260ms ease;
+}
+
+.nations-canvas[data-ready='true'] {
+  opacity: 1;
+}
+
+.nations-canvas canvas {
+  cursor: grab;
+}
+
+.nations-canvas canvas:active {
+  cursor: grabbing;
+}
+
+.nations-globe .conquest-3d-label {
+  position: absolute;
+  top: 0;
+  left: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.nations-globe-label {
+  display: block;
+  padding: 2px 8px;
+  border-radius: 99px;
+  background: rgb(10 16 29 / 0.82);
+  color: var(--white);
+  font-size: 0.8rem;
+  font-weight: 600;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+.nations-globe-label[data-tone='open'] {
+  background: var(--white);
+  color: var(--night);
+}
+
+.nations-globe-label[data-tone='home'] {
+  color: var(--gold-light);
+}
+
+.nations-globe-label[data-tone='war'] {
+  color: #ffb3a3;
+}
+
+.nations-globe-label[data-tone='tense'] {
+  color: #ffc79a;
+}
+
+.nations-globe-failed {
+  display: grid;
+  height: 100%;
+  place-items: center;
+  padding: 24px;
+  text-align: center;
+}
+
+.nations-controls {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  display: grid;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: rgb(19 27 44 / 0.86);
+}
+
+.nations-controls button {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  border-radius: 0;
+  color: var(--ink-soft);
+  transition:
+    transform 140ms var(--ease-out),
+    background-color 150ms ease;
+}
+
+.nations-controls button + button {
+  border-top: 1px solid var(--line);
+}
+
+.nations-controls button:focus-visible {
+  outline-offset: -3px;
+}
+
+.nations-legend {
+  display: none;
+}
+
+@media (min-width: 860px) {
+  .nations-legend {
+    position: absolute;
+    bottom: 12px;
+    left: 12px;
+    display: grid;
+    gap: 4px;
+    padding: 10px 12px;
+    border-radius: var(--radius);
+    background: rgb(10 16 29 / 0.78);
+    font-size: 0.85rem;
+    pointer-events: none;
+  }
+
+  .nations-legend li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+}

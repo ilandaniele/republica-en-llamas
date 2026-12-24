@@ -12,8 +12,9 @@ export interface Deal {
 
 /** The card on the table and its place among the turn's cards; null when there is nothing left to answer. */
 export function currentDeal(game: ConquestState, nationalCard: EventCard | null): Deal | null {
-  const { log, turn, pendingEvent, isOver } = game;
-  const open = [pendingEvent?.cardId, nationalCard?.id].filter((id) => id !== undefined);
+  const { log, turn, pendingEvent, isOver, world } = game;
+  const worldCards = world?.cards.map(({ id, cell }) => `${id}-${cell}`) ?? [];
+  const open = [...worldCards, pendingEvent?.cardId, nationalCard?.id].filter((id) => id !== undefined);
   if (isOver || !open.length) return null;
   // A province's card enters the log when it is dealt, not when it is answered.
   const dealt = log.filter((entry) => entry.kind === 'event' && entry.turn === turn).length;
