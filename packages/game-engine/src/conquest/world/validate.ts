@@ -2,16 +2,17 @@ import { isRecord } from '../../runValidation.js';
 import { CONQUEST_PARTIES, CONQUEST_PROVINCE_IDS } from '../constants.js';
 import { isProvinceId } from '../multiplayer/schema.js';
 import { isCount, isOneOf } from '../saveChecks.js';
-import { isWorldCardId } from './cards/index.js';
-import { isBill } from './congress.js';
+import { TECH_CARD, isWorldCardId } from './cards/index.js';
+import { CHAMBER_SEATS, FAITH_BILL, TREATY_BILLS, isBill } from './congress.js';
 import { DECREES } from './decrees.js';
 import { FAITHS } from './faith.js';
 import { CELL_COUNT, isAbroad, isCell, isSea } from './grid.js';
 import { WAR_RUNG, isNation } from './nations.js';
 import { MAX_UNITS_PER_SIDE } from './state.js';
-import { isTechnology } from './tech.js';
+import { isTechnology, openTechnologies } from './tech.js';
 import { FIELD_UNITS, MAX_STRENGTH } from './units.js';
-import type { WorldNews } from './types.js';
+import type { ConquestState } from '../types.js';
+import type { Chamber, VoteCount, WorldNews } from './types.js';
 
 type Json = Record<string, unknown>;
 
@@ -53,6 +54,7 @@ const NEWS: Record<WorldNews, true> = {
   amnesty: true,
   trained: true,
   slipped_away: true,
+  ally_joined: true,
 };
 
 const isMissingOr = (check: (value: unknown) => boolean) => (value: unknown) =>
@@ -131,6 +133,12 @@ const isScar = (value: unknown): boolean =>
 const isScene = (value: unknown): boolean =>
   isRecord(value) && isOneOf(SCENE_KINDS, value.kind) && isCell(value.from) && isCell(value.at);
 
+/** A treaty needs its country and an official faith its name, or passing the bill would break the game. */
+function isMotion({ bill, nation, faith }: Json): boolean {
+  if (!isBill(bill)) return false;
+  return (!isOneOf(TREATY_BILLS, bill) || isNation(nation)) && (bill !== FAITH_BILL || isFaith(faith));
+}
+
 /** Every card carries what its text and options name, or answering it would break the game. */
 function isCard(value: unknown): boolean {
   if (!isRecord(value) || !isWorldCardId(value.id) || !isCell(value.cell)) return false;
@@ -139,25 +147,36 @@ function isCard(value: unknown): boolean {
   return (
     (needsNation ? isNation(nation) : isMissingOr(isNation)(nation)) &&
     (id.startsWith('faith_') && id !== 'faith_leaders' ? isFaith(faith) : isMissingOr(isFaith)(faith)) &&
-    (id === 'bill_vote' ? isBill(bill) : isMissingOr(isBill)(bill)) &&
+    (id === 'bill_vote' ? isMotion(value) : isMissingOr(isBill)(bill)) &&
     isMissingOr(isTechnology)(tech) &&
     isMissingOr(isNation)(rival)
   );
 }
+
+/** The cards on the table; the one that picks a technology needs one left to pick. */
+const areCards = (value: unknown, world: Json): boolean =>
+  isListOf(isCard, 10)(value) &&
+  (!(value as { id: string }[]).some(({ id }) => id === TECH_CARD) ||
+    openTechnologies({ world } as unknown as ConquestState).length > 0);
 
 const isBloc = (value: unknown): boolean =>
   isRecord(value) &&
   isOneOf(CONQUEST_PARTIES, value.party) &&
   [value.yes, value.no, value.away].every(isCount);
 
+/** Every seat of the chamber voted, abstained or stayed away. */
+const fillsChamber = (blocs: { yes: number; no: number; away: number }[], chamber: Chamber): boolean =>
+  blocs.reduce((sum, { yes, no, away }) => sum + yes + no + away, 0) === CHAMBER_SEATS[chamber];
+
 const isVote = (value: unknown): boolean =>
   isRecord(value) &&
   isTurn(value.turn) &&
-  isBill(value.bill) &&
+  isMotion(value) &&
   isMissingOr(isNation)(value.nation) &&
   isMissingOr(isFaith)(value.faith) &&
   isOneOf(CHAMBERS, value.chamber) &&
   isListOf(isBloc, CONQUEST_PARTIES.length)(value.blocs) &&
+  fillsChamber(value.blocs as VoteCount['blocs'], value.chamber as Chamber) &&
   isCount(value.yes) &&
   isCount(value.no) &&
   typeof value.passed === 'boolean';
@@ -175,7 +194,7 @@ const CHECKS: Record<string, (value: unknown, world: Json) => boolean> = {
   official: (value) => value === null || isFaith(value),
   decrees: areTurnsBy((key) => isOneOf(DECREES, key)),
   scars: isListOf(isScar),
-  cards: isListOf(isCard, 10),
+  cards: areCards,
   vote: (value) => value === null || isVote(value),
   scenes: isListOf(isScene, 20),
   dealt: areTurnsBy(() => true),

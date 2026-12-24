@@ -1,6 +1,8 @@
+import { CONQUEST_PROVINCE_IDS } from '../constants.js';
 import { shiftNation } from '../economy.js';
 import { holdsPresidency } from '../presidency.js';
-import { stepRng } from '../support.js';
+import { muster } from '../forces.js';
+import { stepRng, withProvince } from '../support.js';
 import type { ConquestState } from '../types.js';
 import { voteBill } from './congress.js';
 import { BORDERING_NATIONS } from './grid.js';
@@ -100,12 +102,16 @@ export function startWar(state: ConquestState, nation: string): ConquestState {
   if (isAtWarWith(state, nation)) return state;
   const broken = changeTies(state, nation, () => ({ tension: WAR_RUNG, relation: -100, treaties: [] }));
   const wars = [...broken.world!.wars, { nation, since: state.turn, score: 0 }];
-  const shaken = shiftNation(updateWorld(broken, { wars }), { dollar: 5, markets: -8, unrest: 3 });
+  const cards = broken.world!.cards.filter(
+    (card) => card.nation !== nation || !card.id.startsWith('nation_'),
+  );
+  const shaken = shiftNation(updateWorld(broken, { wars, cards }), { dollar: 5, markets: -8, unrest: 3 });
   return logWorld(shaken, 'war_declared', { nation });
 }
 
-/** One rung up the ladder; the last one is war. */
+/** One rung up the ladder; the last one is war, and only peace leaves it. */
 export function escalate(state: ConquestState, nation: string): ConquestState {
+  if (isAtWarWith(state, nation)) return state;
   const { tension } = tiesWith(state, nation);
   if (tension + 1 >= WAR_RUNG) return worldReacts(startWar(state, nation), nation, -12);
   const climbed = changeTies(state, nation, ({ relation }) => ({
@@ -118,6 +124,7 @@ export function escalate(state: ConquestState, nation: string): ConquestState {
 }
 
 export function calmDown(state: ConquestState, nation: string, rungs = 1, warmth = 8): ConquestState {
+  if (isAtWarWith(state, nation)) return state;
   const calmer = changeTies(state, nation, ({ tension, relation }) => ({
     tension: Math.max(0, tension - rungs),
     relation: relation + warmth,
@@ -137,6 +144,31 @@ export function strikeAbroad(state: ConquestState, nation: string): ConquestStat
   return addScene(updateWorld(told, { wars }), { kind: 'shot', from: cell, at: cell });
 }
 
+const FRIEND_RELATION = 30;
+
+/** The country closest to Argentina joins it against another, if any is close enough. */
+export function rallyAlly(state: ConquestState, enemy: string): ConquestState {
+  const { nations } = state.world!;
+  const ally = Object.keys(nations)
+    .filter((id) => id !== enemy && !isAtWarWith(state, id) && !nations[id]!.treaties.includes('defense'))
+    .filter((id) => nations[id]!.relation >= FRIEND_RELATION)
+    .sort((a, b) => nations[b]!.relation - nations[a]!.relation || a.localeCompare(b))[0];
+  if (!ally) return state;
+  const joined = changeTies(state, ally, ({ treaties }) => ({ treaties: [...treaties, 'defense'] }));
+  return logWorld(joined, 'ally_joined', { nation: ally });
+}
+
+const FREED_GARRISON = 3;
+
+/** With no war left, the cities a foreign army still held go back to the state. */
+function freeCities(state: ConquestState): ConquestState {
+  if (state.world!.wars.length) return state;
+  return CONQUEST_PROVINCE_IDS.filter((id) => state.provinces[id]!.force === 'foreign').reduce(
+    (next, id) => withProvince(next, id, (p) => ({ force: 'state', ...muster(p, FREED_GARRISON, 'army') })),
+    state,
+  );
+}
+
 /** The guns stop: foreign troops go home and the country breathes, or swallows the terms it was given. */
 export function signPeace(state: ConquestState, nation: string): ConquestState {
   const score = warWith(state, nation)?.score ?? 0;
@@ -145,7 +177,7 @@ export function signPeace(state: ConquestState, nation: string): ConquestState {
     wars: world.wars.filter((war) => war.nation !== nation),
     units: world.units.filter((unit) => unit.nation !== nation),
   });
-  const settled = changeTies(quiet, nation, () => ({ tension: 2, relation: -25 }));
+  const settled = changeTies(freeCities(quiet), nation, () => ({ tension: 2, relation: -25 }));
   const spoils = Math.round(score / 10);
   const felt = shiftNation(settled, {
     approval: spoils,
@@ -276,12 +308,27 @@ function speaker(state: ConquestState, luck: number): string {
   return weights.find(({ weight }) => (left -= weight) <= 0)?.id ?? 'br';
 }
 
+const LOST_SCORE = -60;
+const LONG_WAR = 12;
+
+/** Whether an enemy already dictates the terms. */
+export const isLosing = ({ score }: War): boolean => score <= LOST_SCORE;
+
+/** The computer's president signs when the enemy is willing, when all is lost or when it drags on. */
+function endWars(state: ConquestState): ConquestState {
+  return state
+    .world!.wars.filter(
+      (war) => isWearyEnemy(war, state.turn) || isLosing(war) || state.turn - war.since >= LONG_WAR,
+    )
+    .reduce((next, { nation }) => signPeace(next, nation), state);
+}
+
 const NATION_CARD_CHANCE = 0.62;
 const CARD_REST = 5;
 
 /** One country a turn acts on what it wants. The computer's president deals with it alone. */
 export function runNations(state: ConquestState): ConquestState {
-  const [rng, rolled] = stepRng(state);
+  const [rng, rolled] = stepRng(holdsPresidency(state) ? state : endWars(state));
   if (rng() > NATION_CARD_CHANCE) return rolled;
   const nation = speaker(rolled, rng());
   const { relation, tension } = tiesWith(rolled, nation);

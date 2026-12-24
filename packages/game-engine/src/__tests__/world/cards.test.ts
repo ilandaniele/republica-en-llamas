@@ -75,6 +75,7 @@ describe('cards of the living world', () => {
 
   it('has someone to meet in every kind of place', () => {
     const game = answered(civilianGame());
+    const president = presidentGame();
     for (const { cell, kind } of PLACES) {
       const spot = { cell, kind, terrain: 'plain' as const };
       expect(
@@ -82,7 +83,7 @@ describe('cards of the living world', () => {
         kind,
       ).toBe(true);
       expect(
-        ENCOUNTERS.some(({ when }) => when!(presidentGame(), spot) > 0),
+        ENCOUNTERS.some(({ when }) => when!(president, spot) > 0),
         kind,
       ).toBe(true);
     }

@@ -5,7 +5,7 @@ import { withProvince } from '../support.js';
 import type { ConquestPath, ConquestState } from '../types.js';
 import { inForce } from './decrees.js';
 import { PLACES, capitalAt, capitalCell, provinceOf } from './grid.js';
-import { isBesieged, placeUnit, removeUnit, unitsOf, MAX_UNITS_PER_SIDE } from './state.js';
+import { isBesieged, placeUnit, removeUnit, roomError } from './state.js';
 import { leadsResistance } from './sides.js';
 import { hasTech } from './tech.js';
 import { FIELD_UNITS, MAX_STRENGTH, UNIT_PROFILES } from './units.js';
@@ -64,8 +64,7 @@ export function raiseError(state: ConquestState, type: FieldUnitType, province: 
   const { tech } = UNIT_PROFILES[type];
   if (tech && !hasTech(state, tech)) return 'needs_tech';
   const side = leadsResistance(state) ? 'resistance' : 'state';
-  if (unitsOf(state, side).length >= MAX_UNITS_PER_SIDE) return 'too_many_units';
-  return state.player.funds < raiseCost(state, type) ? 'needs_funds' : null;
+  return roomError(state, side) ?? (state.player.funds < raiseCost(state, type) ? 'needs_funds' : null);
 }
 
 /** A new unit musters beside the provincial capital, or off its quay, and marches from the next turn on. */
@@ -92,10 +91,10 @@ export function columnError(state: ConquestState, type: ColumnType, province: st
   if (!isMine) return 'no_command';
   const available = units?.[UNIT_PROFILES[type].garrison!] ?? 0;
   if (available < COLUMN_TROOPS || troops <= COLUMN_TROOPS) return 'thin_garrison';
-  return unitsOf(state, force).length >= MAX_UNITS_PER_SIDE ? 'too_many_units' : null;
+  return roomError(state, force);
 }
 
-/** Part of a garrison takes the field as a column. */
+/** Part of a garrison takes the field as a column, which marches from the next turn on. */
 export function formColumn(state: ConquestState, type: ColumnType, province: string): ConquestState {
   const garrison = UNIT_PROFILES[type].garrison!;
   const [, staying] = detach(state.provinces[province]!, COLUMN_TROOPS, garrison);
@@ -103,11 +102,7 @@ export function formColumn(state: ConquestState, type: ColumnType, province: str
   return placeUnit(
     withProvince(state, province, () => staying),
     capitalCell(province),
-    {
-      type,
-      side: force,
-      moves: UNIT_PROFILES[type].moves,
-    },
+    { type, side: force, hasFought: true },
   );
 }
 

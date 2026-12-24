@@ -46,6 +46,7 @@ export const CONQUEST_WORLD_NAMES_ES: Record<string, string> = {
       amnesty: 'Turno {{turn}}: dejaste las armas y volviste a la ley.',
       trained: 'Turno {{turn}}: una nueva banda se armó en {{province}}.',
       slipped_away: 'Turno {{turn}}: te escabulliste del cerco en {{province}}.',
+      ally_joined: 'Turno {{turn}}: {{nation}} entró en la guerra de nuestro lado.',
     },
     unit: {
       infantry: 'Infantería',
@@ -395,6 +396,7 @@ export const CONQUEST_WORLD_NAMES_EN: Record<string, string> = {
       amnesty: 'Turn {{turn}}: you laid down your weapons and returned to the law.',
       trained: 'Turn {{turn}}: a new band took up arms in {{province}}.',
       slipped_away: 'Turn {{turn}}: you slipped through the cordon in {{province}}.',
+      ally_joined: 'Turn {{turn}}: {{nation}} joined the war on our side.',
     },
     unit: {
       infantry: 'Infantry',

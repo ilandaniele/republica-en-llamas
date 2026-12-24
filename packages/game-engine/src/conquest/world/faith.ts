@@ -47,6 +47,8 @@ export function growFaith(
   const next = Object.fromEntries(
     FAITHS.map((id) => [id, tenths(id === faith ? target : shares[id] * scale)]),
   ) as Shares;
+  const largest = FAITHS.reduce((most, id) => (next[id] > next[most] ? id : most));
+  next[largest] = tenths(next[largest] + 100 - FAITHS.reduce((sum, id) => sum + next[id], 0));
   return updateWorld(state, { faiths: { ...state.world!.faiths, [province]: next } });
 }
 

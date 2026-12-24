@@ -7,7 +7,7 @@ import { spotAt } from '../acts.js';
 import { isCornered } from '../armies.js';
 import { nextBill, voteBill } from '../congress.js';
 import { dispatchState } from '../dispatch.js';
-import { isWearyEnemy } from '../diplomacy.js';
+import { isLosing, isWearyEnemy } from '../diplomacy.js';
 import { CREEDS } from '../faith.js';
 import { CITIES, PLACES, capitalCell, nearestProvince, terrainAt } from '../grid.js';
 import { chooseTechnology, openTechnologies } from '../tech.js';
@@ -51,7 +51,7 @@ export function worldOptionError(state: ConquestState, choice: number): WorldErr
   return chosen.error?.(state, card) ?? null;
 }
 
-/** Answers the card on the table; a tech card with nothing left to choose is just put away. */
+/** Answers the card on the table and brings the next one up. */
 export function answerWorldCard(state: ConquestState, choice: number): ConquestState {
   const card = currentWorldCard(state)!;
   const chosen = worldOptions(state, card)[choice]!;
@@ -148,10 +148,10 @@ function dealBill(state: ConquestState): ConquestState {
 
 function dealWar(state: ConquestState): ConquestState {
   return state.world!.wars.reduce((next, war) => {
-    const { nation, score, since } = war;
+    const { nation, since } = war;
     const card = { cell: next.world!.hero.cell, nation };
     if (since === next.turn - 1) return dealWorldCard(next, { id: 'war_council', ...card });
-    if (score <= -60) return dealWorldCard(next, { id: 'peace_dictated', ...card });
+    if (isLosing(war)) return dealWorldCard(next, { id: 'peace_dictated', ...card });
     const isTime = isWearyEnemy(war, next.turn) && !wasDealtSince(next, 'peace_offer', 4);
     return isTime ? dealWorldCard(next, { id: 'peace_offer', ...card }) : next;
   }, state);

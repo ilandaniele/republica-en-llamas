@@ -1,7 +1,7 @@
 import type { ConquestState } from '../types.js';
 import { attackTarget } from './battle.js';
-import { cellDistance, isAbroad, isSea } from './grid.js';
-import { heroDomain, heroMoves } from './hero.js';
+import { cellDistance } from './grid.js';
+import { heroDomain, heroMoves, isLanding } from './hero.js';
 import { pathTo, stepCost, travel, unitTrip } from './movement.js';
 import { UNIT_PROFILES } from './units.js';
 import type { Domain } from './units.js';
@@ -44,7 +44,7 @@ function schedule(path: number[], { domain, left, full, isExpedition }: Pace): P
 /** The way the player would follow to a place and how long it takes, or null when there is none. */
 export function heroRoute(state: ConquestState, to: number): PlannedRoute | null {
   const { cell, moves } = state.world!.hero;
-  if (to === cell || isSea(to) || isAbroad(to)) return null;
+  if (to === cell || !isLanding(to)) return null;
   const domain = heroDomain(state);
   const path = pathTo(travel({ domain, from: cell, goal: to }), to);
   return path && schedule(path, { domain, left: moves, full: heroMoves(state) });

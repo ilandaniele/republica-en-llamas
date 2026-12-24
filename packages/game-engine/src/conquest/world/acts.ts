@@ -7,7 +7,7 @@ import { dispatchState } from './dispatch.js';
 import { growFaith } from './faith.js';
 import { leadsResistance } from './sides.js';
 import { roll } from './hero.js';
-import { addScene, logWorld, placeUnit, unitsWithin, updateWorld } from './state.js';
+import { addScene, logWorld, placeUnit, roomError, unitsWithin, updateWorld } from './state.js';
 import { addScience, hasTech } from './tech.js';
 import type { WorldError } from './errors.js';
 import type { Faith, FieldUnitType, ScarKind, WorldNews } from './types.js';
@@ -52,8 +52,11 @@ export const shrineFaith = (cell: number): Faith =>
   placeAt(cell)?.id === 'mezquita_palermo' ? 'muslim' : 'catholic';
 
 const outlawOnly = (state: ConquestState): WorldError | null => (leadsResistance(state) ? null : 'not_here');
+/** Whoever is outside the law and can still lead one more unit. */
+const recruiterOnly = (state: ConquestState): WorldError | null =>
+  outlawOnly(state) ?? roomError(state, 'resistance');
 const armedOnly = (state: ConquestState): WorldError | null =>
-  outlawOnly(state) ?? (state.world!.arms > 0 ? null : 'needs_arms');
+  recruiterOnly(state) ?? (state.world!.arms > 0 ? null : 'needs_arms');
 /** Jobs nobody imagines a president doing. */
 const workerOnly = (state: ConquestState): WorldError | null =>
   holdsPresidency(state) ? 'official_office' : null;
@@ -123,7 +126,7 @@ export const ACTS: Record<ActId, Act> = {
   steal_tank: {
     at: ['base'],
     effect: { heat: 25, renown: 7 },
-    error: outlawOnly,
+    error: recruiterOnly,
     risk: { chance: 0.38, caught: { heat: 25, security: -22 } },
     apply: (state, cell) => placeUnit(state, cell, { type: 'armor', side: 'resistance' }),
     answer: ['infantry', 'drone'],

@@ -178,7 +178,8 @@ export type WorldNews =
   | 'went_underground'
   | 'amnesty'
   | 'trained'
-  | 'slipped_away';
+  | 'slipped_away'
+  | 'ally_joined';
 
 export interface WorldLogEntry {
   turn: number;

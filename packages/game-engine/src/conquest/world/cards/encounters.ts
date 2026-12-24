@@ -6,7 +6,7 @@ import { dispatchState } from '../dispatch.js';
 import { growFaith } from '../faith.js';
 import { nearestProvince } from '../grid.js';
 import { addScience } from '../tech.js';
-import { placeUnit, updateWorld } from '../state.js';
+import { placeUnit, roomError, updateWorld } from '../state.js';
 import type { Spot, WorldCardDefinition, WorldOption } from './types.js';
 
 type When = NonNullable<WorldCardDefinition['when']>;
@@ -351,9 +351,13 @@ export const ENCOUNTERS: readonly WorldCardDefinition[] = [
     when: outlawAt(({ kind }) => kind === null || kind === 'farm'),
     options: [
       option('rest', { heat: -12, security: 6 }),
-      option('train_people', { renown: 2, heat: 4 }, (state, { cell }) =>
-        placeUnit(state, cell, { type: 'rebels', side: 'resistance', strength: 5 }),
-      ),
+      {
+        id: 'train_people',
+        effect: { renown: 2, heat: 4 },
+        error: (state) => roomError(state, 'resistance'),
+        apply: (state, { cell }) =>
+          placeUnit(state, cell, { type: 'rebels', side: 'resistance', strength: 5 }),
+      },
       option('share_loot', { funds: -6, unrest: 4, renown: 5 }),
     ],
   },

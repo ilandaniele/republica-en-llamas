@@ -1,3 +1,4 @@
+import { CAPITAL } from '../constants.js';
 import { holdsPresidency } from '../presidency.js';
 import { stepRng } from '../support.js';
 import type { ConquestOffice, ConquestState } from '../types.js';
@@ -27,17 +28,28 @@ export function heroMoves(state: ConquestState): number {
   return TRAVEL[state.player.office] + byRail;
 }
 
+let mainland: ReadonlySet<number> | undefined;
+
+/** Solid ground of the country a person can also leave: islands no road or ferry reaches are out. */
+export function isLanding(cell: number): boolean {
+  if (isSea(cell) || isAbroad(cell)) return false;
+  if (!mainland) {
+    const { cost } = travel({ domain: 'land', from: capitalCell(CAPITAL) });
+    mainland = new Set([...cost.keys()].filter((id) => cost[id]! >= 0));
+  }
+  return mainland.has(cell);
+}
+
 /** Where a life begins: in the province's capital, or out in its fields. */
 export function startingCell(home: string, rng: () => number): number {
   if (rng() >= COUNTRYSIDE_START) return capitalCell(home);
-  const fields = provinceCells(home).filter((cell) => ['plain', 'woods'].includes(terrainAt(cell)));
+  const fields = provinceCells(home).filter(
+    (cell) => ['plain', 'woods'].includes(terrainAt(cell)) && isLanding(cell),
+  );
   return fields[Math.floor(rng() * fields.length)] ?? capitalCell(home);
 }
 
 const heroTrip = (state: ConquestState) => ({ domain: heroDomain(state), from: state.world!.hero.cell });
-
-/** Solid ground of the country, where a person can get off. */
-const isLanding = (cell: number): boolean => !isSea(cell) && !isAbroad(cell);
 
 /** Cells the player can get to this turn and what each costs. */
 export function heroReach(state: ConquestState): Map<number, number> {

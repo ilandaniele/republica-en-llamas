@@ -528,7 +528,7 @@ const NATIONS_ES: TextTree = {
     'El parlamento de {{nation}} vota esta noche la declaración de guerra. Queda una llamada posible y un salón lleno de asesores en silencio.',
     {
       last_call: 'Hacer la última llamada y ceder',
-      ask_allies: 'Ir a la guerra y salir a buscar aliados',
+      ask_allies: 'Ir a la guerra y llamar al país más amigo',
       accept_war: 'Aceptar la guerra',
     },
   ),
@@ -1139,7 +1139,7 @@ const NATIONS_EN: TextTree = {
     'The {{nation}} parliament votes tonight on a declaration of war. There is one call left to make and a room full of silent advisers.',
     {
       last_call: 'Make the last call and give way',
-      ask_allies: 'Go to war and look for allies',
+      ask_allies: 'Go to war and call on our closest friend',
       accept_war: 'Accept the war',
     },
   ),

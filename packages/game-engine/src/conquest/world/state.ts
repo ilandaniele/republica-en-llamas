@@ -3,6 +3,7 @@ import { adjacentCells, cellDistance, isAbroad, isSea, nearestCell, terrainAt } 
 import { isHostileCity } from './movement.js';
 import { MAX_STRENGTH, UNIT_PROFILES } from './units.js';
 import type { Domain } from './units.js';
+import type { WorldError } from './errors.js';
 import type { ConquestWorld, FieldUnit, WorldCard, WorldLogEntry, WorldNews, WorldScene } from './types.js';
 
 /** Bands and armies each side can keep in the field. */
@@ -88,13 +89,17 @@ export function freeCellNear(
   );
 }
 
+/** Why a side cannot put one more unit in the field, if it cannot. */
+export const roomError = (state: ConquestState, side: FieldUnit['side']): WorldError | null =>
+  unitsOf(state, side).length >= MAX_UNITS_PER_SIDE ? 'too_many_units' : null;
+
 type NewUnit = Pick<FieldUnit, 'type' | 'side'> &
-  Partial<Pick<FieldUnit, 'strength' | 'moves' | 'nation' | 'target'>>;
+  Partial<Pick<FieldUnit, 'strength' | 'moves' | 'nation' | 'target' | 'hasFought'>>;
 
 /** Puts a new unit on the map, next to a point when that cell is taken. */
 export function placeUnit(state: ConquestState, near: number, unit: NewUnit): ConquestState {
   const { units, nextUnit } = state.world!;
-  if (unitsOf(state, unit.side).length >= MAX_UNITS_PER_SIDE) return state;
+  if (roomError(state, unit.side)) return state;
   const cell = freeCellNear(state, unit, near);
   if (cell === null) return state;
   const placed: FieldUnit = {

@@ -1,6 +1,6 @@
 import type { ConquestState } from '../../types.js';
 import { voteBill } from '../congress.js';
-import { calmDown, escalate, signPeace, strikeAbroad } from '../diplomacy.js';
+import { calmDown, escalate, rallyAlly, signPeace, strikeAbroad } from '../diplomacy.js';
 import { growFaith, setOfficialFaith } from '../faith.js';
 import { nearestProvince } from '../grid.js';
 import { changeTies, tiesWith, warmTo } from '../nations.js';
@@ -151,7 +151,11 @@ const NATION_CARDS: readonly WorldCardDefinition[] = [
     id: 'nation_declares_war',
     options: [
       { id: 'last_call', effect: { funds: -8, nation: { approval: -6 } }, apply: cool(2) },
-      { id: 'ask_allies', effect: { renown: 3 }, apply: climb },
+      {
+        id: 'ask_allies',
+        effect: { renown: 3 },
+        apply: (state, { nation }) => rallyAlly(escalate(state, nation!), nation!),
+      },
       { id: 'accept_war', effect: { nation: { approval: 4 } }, apply: climb },
     ],
   },

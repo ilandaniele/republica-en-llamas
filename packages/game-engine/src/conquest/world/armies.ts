@@ -24,7 +24,7 @@ import { nationOf, withTreaty } from './nations.js';
 import { hasTech } from './tech.js';
 import { findUnit, isBesieged, placeUnit, unitsOf, updateWorld } from './state.js';
 import { MAX_STRENGTH, UNIT_PROFILES } from './units.js';
-import type { FieldUnit, FieldUnitType, War } from './types.js';
+import type { ConquestWorld, FieldUnit, FieldUnitType, War } from './types.js';
 
 const REFIT = 3;
 /** What good supply lines add for the state. */
@@ -239,10 +239,17 @@ export function alignFlags(state: ConquestState): ConquestState {
   return updateWorld(state, { units: world.units.map(reflag), outlaw: world.outlaw && !isPresident });
 }
 
-/** Orders given to the state's forces lapse once they get there. */
+/** Whether a unit got where it was going, or next to it because one of its own is already there. */
+function hasArrived({ units }: ConquestWorld, { id, side, cell, target }: FieldUnit): boolean {
+  if (target === undefined || target === cell) return target === cell;
+  const isTaken = units.some((other) => other.id !== id && other.side === side && other.cell === target);
+  return isTaken && cellDistance(cell, target) <= 1;
+}
+
+/** Marching orders lapse once they are carried out. */
 export function clearArrivals(state: ConquestState): ConquestState {
   return state
-    .world!.units.filter((unit) => unit.target === unit.cell)
+    .world!.units.filter((unit) => hasArrived(state.world!, unit))
     .reduce((next, { id }) => {
       const { target: _target, ...idle } = findUnit(next, id)!;
       return updateWorld(next, { units: next.world!.units.map((unit) => (unit.id === id ? idle : unit)) });
