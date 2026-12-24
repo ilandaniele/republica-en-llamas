@@ -56,7 +56,8 @@ export function answerWorldCard(state: ConquestState, choice: number): ConquestS
   const card = currentWorldCard(state)!;
   const chosen = worldOptions(state, card)[choice]!;
   const cleared = updateWorld(state, { cards: state.world!.cards.slice(1) });
-  const felt = chosen.effect ? applyEffect(cleared, nearestProvince(card.cell), chosen.effect) : cleared;
+  const province = chosen.isAtHome ? state.player.home : nearestProvince(card.cell);
+  const felt = chosen.effect ? applyEffect(cleared, province, chosen.effect) : cleared;
   return chosen.apply?.(felt, card) ?? felt;
 }
 

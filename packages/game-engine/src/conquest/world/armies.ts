@@ -4,7 +4,7 @@ import { holdsPresidency } from '../presidency.js';
 import { keepStrongest } from '../forces.js';
 import { stepRng, withProvince } from '../support.js';
 import type { ConquestState } from '../types.js';
-import { attackTarget, isInRange } from './battle.js';
+import { attackTarget, isInRange, shiftWar } from './battle.js';
 import { canRefit, commandsUnit } from './command.js';
 import { inForce } from './decrees.js';
 import { isStateMovedByAi } from './dispatch.js';
@@ -20,12 +20,17 @@ import {
 } from './grid.js';
 import { marchUnit } from './march.js';
 import { isHidden } from './movement.js';
-import { nationOf } from './nations.js';
+import { nationOf, withTreaty } from './nations.js';
+import { hasTech } from './tech.js';
 import { findUnit, isBesieged, placeUnit, unitsOf, updateWorld } from './state.js';
 import { MAX_STRENGTH, UNIT_PROFILES } from './units.js';
 import type { FieldUnit, FieldUnitType, War } from './types.js';
 
 const REFIT = 3;
+/** What good supply lines add for the state. */
+const LOGISTICS_REFIT = 2;
+const HELP_PER_ALLY = 2;
+const MAX_ALLY_HELP = 6;
 const SIEGE_LOSS = 1;
 const SIEGE_UNREST = 5;
 const OCCUPIED_TOWN_UNREST = 3;
@@ -37,9 +42,11 @@ const HUNTED_HEAT = 35;
 
 /** Every unit rests: it can move and fight again, and refits where its side is safe. */
 export function restUnits(state: ConquestState): ConquestState {
+  const supply = hasTech(state, 'logistics') ? LOGISTICS_REFIT : 0;
   const units = state.world!.units.map((unit) => {
+    const refit = REFIT + (unit.side === 'state' ? supply : 0);
     const { trail: _trail, ...rested } = unit;
-    const strength = canRefit(state, unit) ? Math.min(MAX_STRENGTH, unit.strength + REFIT) : unit.strength;
+    const strength = canRefit(state, unit) ? Math.min(MAX_STRENGTH, unit.strength + refit) : unit.strength;
     return { ...rested, strength, moves: UNIT_PROFILES[unit.type].moves, hasFought: false };
   });
   return updateWorld(state, { units });
@@ -172,8 +179,15 @@ function reinforceState(state: ConquestState): ConquestState {
   });
 }
 
+/** Countries with a defence pact or a base here lean on whoever is at war with Argentina. */
+function allyHelp(state: ConquestState): ConquestState {
+  const allies = new Set([...withTreaty(state, 'defense'), ...withTreaty(state, 'base')]).size;
+  const help = Math.min(MAX_ALLY_HELP, allies * HELP_PER_ALLY);
+  return help ? state.world!.wars.reduce((next, { nation }) => shiftWar(next, nation, help), state) : state;
+}
+
 export function musterArmies(state: ConquestState): ConquestState {
-  const rebels = musterRebels(state);
+  const rebels = allyHelp(musterRebels(state));
   return reinforceState(rebels.world!.wars.reduce(invade, rebels));
 }
 

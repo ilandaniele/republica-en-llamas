@@ -286,12 +286,12 @@ export function runNations(state: ConquestState): ConquestState {
   const nation = speaker(rolled, rng());
   const { relation, tension } = tiesWith(rolled, nation);
   const id = approachCard(relation, tension, rng());
-  const rival = NATIONS[Math.floor(rng() * NATIONS.length)]!.id;
+  const others = NATIONS.filter((other) => other.id !== nation);
+  const rival = others[Math.floor(rng() * others.length)]!.id;
   if (holdsPresidency(rolled)) {
     const isRecent = rolled.turn - (rolled.world!.dealt[id] ?? -CARD_REST) < CARD_REST && tension < 5;
     if (isRecent) return rolled;
-    const card = { id, cell: rolled.world!.hero.cell, nation };
-    return dealWorldCard(rolled, rival === nation ? card : { ...card, rival });
+    return dealWorldCard(rolled, { id, cell: rolled.world!.hero.cell, nation, rival });
   }
   return settleAlone(rolled, nation, id, rng());
 }

@@ -254,7 +254,12 @@ const HOUSE_CARDS: readonly WorldCardDefinition[] = [
     options: [
       { id: 'vote_yes', effect: { renown: 1 }, apply: cast(1.2) },
       { id: 'vote_no', effect: { renown: 1 }, apply: cast(-1.2) },
-      { id: 'trade_vote', effect: { unrest: -5, support: 2, renown: -2 }, apply: cast(1.2, 0.25) },
+      {
+        id: 'trade_vote',
+        effect: { unrest: -5, support: 2, renown: -2 },
+        isAtHome: true,
+        apply: cast(1.2, 0.25),
+      },
       { id: 'lead_against', effect: { funds: -5, renown: 4 }, apply: cast(-1.6, -0.6) },
     ],
   },

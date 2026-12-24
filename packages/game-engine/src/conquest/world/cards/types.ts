@@ -5,8 +5,10 @@ import type { WorldCard } from '../types.js';
 
 export interface WorldOption {
   id: string;
-  /** Shown on the button; felt where the card happens. */
+  /** Shown on the button; felt where the card happens, unless told otherwise. */
   effect?: ConquestEventChoice;
+  /** Felt in the player's own province instead. */
+  isAtHome?: boolean;
   error?: (state: ConquestState, card: WorldCard) => WorldError | null;
   /** What it does beyond the listed effect. */
   apply?: (state: ConquestState, card: WorldCard) => ConquestState;

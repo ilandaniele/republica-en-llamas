@@ -6,6 +6,7 @@ import type { ConquestPath, ConquestState } from '../types.js';
 import { inForce } from './decrees.js';
 import { PLACES, capitalAt, capitalCell, provinceOf } from './grid.js';
 import { isBesieged, placeUnit, removeUnit, unitsOf, MAX_UNITS_PER_SIDE } from './state.js';
+import { leadsResistance } from './sides.js';
 import { hasTech } from './tech.js';
 import { FIELD_UNITS, MAX_STRENGTH, UNIT_PROFILES } from './units.js';
 import type { FieldUnit, FieldUnitType } from './types.js';
@@ -20,10 +21,6 @@ const STATE_FORCES = FIELD_UNITS.filter((type) => type !== 'rebels');
 /** Troops that leave a garrison to form a column, and that it gives back. */
 export const COLUMN_TROOPS = 2;
 const MOBILIZED_COST = 0.7;
-
-/** The player leads the resistance, in the open or still in hiding. */
-export const leadsResistance = (state: ConquestState): boolean =>
-  state.player.status === 'resistance' || state.world!.outlaw;
 
 /** The kinds of state forces that follow the player in a province. */
 export function stateForcesUnder(state: ConquestState, province: string | null): readonly FieldUnitType[] {

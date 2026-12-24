@@ -9,7 +9,7 @@ import { nearestProvince } from '../grid.js';
 import { roll } from '../hero.js';
 import { hasTech } from '../tech.js';
 import { unitsWithin, updateWorld, hurtUnit, logWorld } from '../state.js';
-import type { Decree, FieldUnitType, WorldCard } from '../types.js';
+import type { Decree, FieldUnitType, WorldCard, WorldNews } from '../types.js';
 import type { WorldCardDefinition, WorldOption } from './types.js';
 
 type Apply = NonNullable<WorldOption['apply']>;
@@ -30,14 +30,15 @@ const gamble =
     good: ConquestEventChoice,
     bad: ConquestEventChoice,
     always: Apply = (state) => state,
+    news: WorldNews | null = 'attack_foiled',
   ): Apply =>
   (state, card) => {
     const [luck, rolled] = roll(state);
     const went = luck < chance;
     const province = nearestProvince(card.cell);
     const felt = applyEffect(rolled, province, went ? good : bad);
-    const cleared = went ? logWorld(clearScar(felt, card), 'attack_foiled', { province }) : felt;
-    return always(cleared, card);
+    const cleared = went ? clearScar(felt, card) : felt;
+    return always(went && news ? logWorld(cleared, news, { province }) : cleared, card);
   };
 
 const decree =
@@ -197,7 +198,13 @@ export const CRISIS_CARDS: readonly WorldCardDefinition[] = [
     options: [
       {
         id: 'slip_away',
-        apply: gamble(0.62, { heat: -10, renown: 3 }, { security: -25, funds: -10, heat: 5 }),
+        apply: gamble(
+          0.62,
+          { heat: -10, renown: 3 },
+          { security: -25, funds: -10, heat: 5 },
+          undefined,
+          'slipped_away',
+        ),
       },
       {
         id: 'open_fire',

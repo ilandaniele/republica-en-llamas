@@ -5,12 +5,12 @@ import { capitalAt, cityAt, nearestProvince, placeAt } from './grid.js';
 import type { PlaceKind } from './grid.js';
 import { dispatchState } from './dispatch.js';
 import { growFaith } from './faith.js';
-import { leadsResistance } from './command.js';
+import { leadsResistance } from './sides.js';
 import { roll } from './hero.js';
 import { addScene, logWorld, placeUnit, unitsWithin, updateWorld } from './state.js';
 import { addScience, hasTech } from './tech.js';
 import type { WorldError } from './errors.js';
-import type { FieldUnitType, ScarKind, WorldNews } from './types.js';
+import type { Faith, FieldUnitType, ScarKind, WorldNews } from './types.js';
 
 export type ActId =
   | 'study'
@@ -47,9 +47,16 @@ interface Act {
 
 export const spotAt = (cell: number): Spot | null => placeAt(cell)?.kind ?? (cityAt(cell) ? 'city' : null);
 
+/** The faith of whoever prays at a shrine. */
+export const shrineFaith = (cell: number): Faith =>
+  placeAt(cell)?.id === 'mezquita_palermo' ? 'muslim' : 'catholic';
+
 const outlawOnly = (state: ConquestState): WorldError | null => (leadsResistance(state) ? null : 'not_here');
 const armedOnly = (state: ConquestState): WorldError | null =>
   outlawOnly(state) ?? (state.world!.arms > 0 ? null : 'needs_arms');
+/** Jobs nobody imagines a president doing. */
+const workerOnly = (state: ConquestState): WorldError | null =>
+  holdsPresidency(state) ? 'official_office' : null;
 /** Whoever governs or lives from the law has too much to lose. */
 const canGoUnder = (state: ConquestState): WorldError | null => {
   if (leadsResistance(state)) return 'already_known';
@@ -85,13 +92,10 @@ export const ACTS: Record<ActId, Act> = {
   pray: {
     at: ['shrine'],
     effect: { unrest: -5, security: 3 },
-    apply: (state, cell) => {
-      const faith = placeAt(cell)!.id === 'mezquita_palermo' ? 'muslim' : 'catholic';
-      return growFaith(state, nearestProvince(cell), faith, 1);
-    },
+    apply: (state, cell) => growFaith(state, nearestProvince(cell), shrineFaith(cell), 1),
   },
-  harvest: { at: ['farm'], effect: { funds: 9, support: 1 } },
-  load_ships: { at: ['port'], effect: { funds: 11, security: -2 } },
+  harvest: { at: ['farm'], effect: { funds: 9, support: 1 }, error: workerOnly },
+  load_ships: { at: ['port'], effect: { funds: 11, security: -2 }, error: workerOnly },
   visit_troops: { at: ['base', 'naval'], effect: { security: 9, renown: 2 } },
   inspect_works: { at: ['oil', 'mine'], effect: { renown: 4, unrest: -3 } },
   help_migrants: { at: ['border'], effect: { funds: -3, renown: 5, unrest: -2 } },

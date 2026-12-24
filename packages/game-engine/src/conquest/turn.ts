@@ -103,7 +103,8 @@ function finishIfDone(state: ConquestState): ConquestState {
   return { ...state, turn: state.turnLimit, isOver: true, player: { ...state.player, status } };
 }
 
-const turnActions = ({ world }: ConquestState): number =>
+/** Actions a player has every turn. */
+export const turnActions = ({ world }: ConquestState): number =>
   world ? WORLD_ACTION_POINTS : CONQUEST_DEFAULTS.actionPoints;
 
 /**

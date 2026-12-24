@@ -2,7 +2,7 @@ export { createConquestGame, isConquestProvince } from './setup.js';
 export { CONQUEST_SCENARIOS, conquestYear, isScenarioId, scenarioEventBias } from './scenarios.js';
 export type { ConquestScenario } from './scenarios.js';
 export { applyConquestAction } from './actions.js';
-export { endConquestTurn, turnPoints } from './turn.js';
+export { endConquestTurn, turnActions, turnPoints } from './turn.js';
 export { UNREST_LADDER, inCrisis, isTroubled, unrestLevel } from './crisis.js';
 export {
   RUNAWAY_STRESS,

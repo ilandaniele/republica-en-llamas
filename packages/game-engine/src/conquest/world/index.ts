@@ -14,12 +14,12 @@ export {
   commandsUnit,
   garrisonable,
   isColumnType,
-  leadsResistance,
   raisableTypes,
   raiseCost,
   raiseError,
 } from './command.js';
 export type { ColumnType } from './command.js';
+export { leadsResistance } from './sides.js';
 export { BILLS, CHAMBER_SEATS, FAITH_BILL, TREATY_BILLS, benchWill, chamberSeats } from './congress.js';
 export { DECREES, DECREE_RULES, decreeError, inForce } from './decrees.js';
 export { DIPLOMACY, DIPLOMACY_COST, diplomacyError } from './diplomacy.js';
@@ -27,6 +27,7 @@ export type { Diplomacy } from './diplomacy.js';
 export { CREEDS, FAITHS, faithShock, nationalFaith } from './faith.js';
 export {
   BORDERING_NATIONS,
+  CELL_COUNT,
   CITIES,
   PLACES,
   adjacentCells,
@@ -45,11 +46,14 @@ export {
   terrainAt,
 } from './grid.js';
 export type { City, Place, PlaceKind, Terrain } from './grid.js';
+export { GRID_COLS } from './gridData.js';
 export { canHeroGo, heroMoves, heroReach } from './hero.js';
 export { canMarch } from './march.js';
 export { isHidden, reachableCells, unitAt } from './movement.js';
 export { NATIONS, RUNGS, WAR_RUNG, nationOf, tiesWith } from './nations.js';
 export type { Lean, Nation, Rung } from './nations.js';
+export { heroRoute, unitRoute } from './routes.js';
+export type { PlannedRoute } from './routes.js';
 export { findUnit, isBesieged, unitsOf } from './state.js';
 export {
   TECHNOLOGIES,

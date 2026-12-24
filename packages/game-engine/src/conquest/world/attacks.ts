@@ -35,6 +35,8 @@ const HARM: Record<ScarKind, { unrest: number; nation: NationalEffect }> = {
 const BASE_CHANCE = 0.05;
 const CALM_UNREST = 28;
 const NEAR = 5;
+/** Share of the alarm left when people were already out of harm's way. */
+const EVACUATED = 0.5;
 
 /** The Frente Ceniza lives off an angry country; a hostile power needs a quarrel already far along. */
 function attackChance(state: ConquestState, hostile: string | undefined): number {
@@ -83,7 +85,8 @@ export function sufferAttack(
 ): ConquestState {
   const province = nearestProvince(cell);
   const { unrest, nation: harm } = HARM[kind];
-  const hurt = withProvince(state, province, (p) => ({ unrest: clamp(p.unrest + unrest, 0, 100) }));
+  const alarm = unrest * (inForce(state, 'evacuation') ? EVACUATED : 1);
+  const hurt = withProvince(state, province, (p) => ({ unrest: clamp(p.unrest + alarm, 0, 100) }));
   const scarred = scarPlace(shiftNation(hurt, harm), kind, cell, 4);
   const told = logWorld(scarred, 'attack', { province, scar: kind, ...(nation && { nation }) });
   return kind === 'siege' ? besiege(told, cell) : told;

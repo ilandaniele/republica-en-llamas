@@ -126,7 +126,7 @@ export function chamberSeats(
 export function benchWill(state: ConquestState, motion: Motion, party: ConquestPartyId, pull = 0): number {
   const government = currentGovernment(state)?.party ?? null;
   const isAlly = holdsPresidency(state) && state.player.allies.includes(party);
-  const loyalty = party === government ? 2.2 : isAlly ? 1.2 : -0.5;
+  const loyalty = party === government ? 2 : isAlly ? 1.1 : -1;
   const belief = party === 'player' ? 0 : leanOf(motion)[party];
   return 1 / (1 + Math.exp(-(belief * 0.9 + loyalty + pull)));
 }

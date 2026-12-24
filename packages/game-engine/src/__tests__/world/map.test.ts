@@ -10,11 +10,16 @@ import {
   provinceOf,
   reachableCells,
   terrainAt,
+  heroRoute,
+  unitRoute,
+  applyWorldAction,
+  findUnit,
+  unitsOf,
 } from '../../conquest/index.js';
 import { CONQUEST_PROVINCE_IDS } from '../../conquest/constants.js';
 import { travel } from '../../conquest/world/movement.js';
 import { BORDERING_NATIONS, foreignCityCell } from '../../conquest/world/grid.js';
-import { civilianGame } from './helpers.js';
+import { answered, civilianGame, presidentGame } from './helpers.js';
 
 describe('campaign grid', () => {
   it('gives every province a capital on its own dry land', () => {
@@ -67,5 +72,29 @@ describe('movement', () => {
       return Math.max(...[...reachableCells(game, unit).keys()].map((cell) => cellDistance(unit.cell, cell)));
     };
     expect(furthest('armor')).toBeGreaterThan(furthest('infantry'));
+  });
+});
+
+describe('planned routes', () => {
+  it('tells how many turns a trip takes and how far it gets today', () => {
+    const game = answered(civilianGame());
+    const far = heroRoute(game, capitalCell('94'))!;
+    expect(far.turns).toBeGreaterThan(3);
+    expect(far.path[0]).toBe(game.world!.hero.cell);
+    expect(far.path.at(-1)).toBe(capitalCell('94'));
+    const walked = applyWorldAction(game, { type: 'walk', to: capitalCell('94') });
+    expect(walked.world!.hero.cell).toBe(far.path[far.today]);
+  });
+
+  it('has no way across the sea for a person on foot', () => {
+    expect(heroRoute(civilianGame(), 0)).toBeNull();
+  });
+
+  it('stops a column where it will really stop', () => {
+    const game = presidentGame();
+    const unit = unitsOf(game, 'state').find(({ type }) => type === 'infantry')!;
+    const route = unitRoute(game, unit, capitalCell('66'))!;
+    const marched = applyWorldAction(game, { type: 'march_unit', unit: unit.id, to: capitalCell('66') });
+    expect(findUnit(marched, unit.id)!.cell).toBe(route.path[route.today]);
   });
 });

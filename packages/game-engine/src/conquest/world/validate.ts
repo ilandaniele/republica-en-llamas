@@ -52,7 +52,7 @@ const NEWS: Record<WorldNews, true> = {
   went_underground: true,
   amnesty: true,
   trained: true,
-  nation_moved: true,
+  slipped_away: true,
 };
 
 const isMissingOr = (check: (value: unknown) => boolean) => (value: unknown) =>

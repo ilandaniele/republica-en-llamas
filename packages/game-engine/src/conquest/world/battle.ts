@@ -3,7 +3,16 @@ import { keepStrongest, muster } from '../forces.js';
 import { stepRng, withProvince } from '../support.js';
 import type { ConquestState, UnitType } from '../types.js';
 import { inForce } from './decrees.js';
-import { adjacentCells, capitalAt, cellDistance, foreignCityAt, isSea, terrainAt } from './grid.js';
+import { leadsPlayerSide } from './sides.js';
+import {
+  adjacentCells,
+  capitalAt,
+  cellDistance,
+  foreignCityAt,
+  isSea,
+  nearestProvince,
+  terrainAt,
+} from './grid.js';
 import { areEnemies, isHidden, isHostileCity, unitAt } from './movement.js';
 import { addScene, changeUnit, clearTarget, hurtUnit, logWorld, removeUnit, updateWorld } from './state.js';
 import { MAX_STRENGTH, TERRAIN_EDGE, UNIT_PROFILES } from './units.js';
@@ -118,7 +127,15 @@ export function shiftWar(state: ConquestState, nation: string | undefined, delta
   return updateWorld(state, { wars });
 }
 
-function scoreKill(state: ConquestState, winner: FieldUnit['side'], fallen: FieldUnit): ConquestState {
+/** A unit falls: whoever leads one of the two sides hears about it. */
+function tellFall(state: ConquestState, winner: FieldUnit['side'], fallen: FieldUnit): ConquestState {
+  const place = { province: nearestProvince(fallen.cell), unit: fallen.type };
+  if (leadsPlayerSide(state, winner)) return logWorld(state, 'clash_won', place);
+  return leadsPlayerSide(state, fallen.side) ? logWorld(state, 'clash_lost', place) : state;
+}
+
+function scoreKill(before: ConquestState, winner: FieldUnit['side'], fallen: FieldUnit): ConquestState {
+  const state = tellFall(before, winner, fallen);
   const invader = fallen.side === 'foreign' ? fallen.nation : undefined;
   if (fallen.side === 'foreign') return shiftWar(state, invader, WAR_SCORE.kill);
   return winner === 'foreign' ? shiftWar(state, undefined, -WAR_SCORE.kill) : state;

@@ -1,7 +1,7 @@
 import { holdsPresidency } from '../../presidency.js';
 import type { ConquestEventChoice, ConquestState } from '../../types.js';
-import { ACTS, goUnderground } from '../acts.js';
-import { leadsResistance } from '../command.js';
+import { ACTS, goUnderground, shrineFaith } from '../acts.js';
+import { leadsResistance } from '../sides.js';
 import { dispatchState } from '../dispatch.js';
 import { growFaith } from '../faith.js';
 import { nearestProvince } from '../grid.js';
@@ -167,7 +167,7 @@ export const ENCOUNTERS: readonly WorldCardDefinition[] = [
     when: at('shrine'),
     options: [
       option('walk_along', { renown: 3, support: 2 }, (state, { cell }) =>
-        growFaith(state, nearestProvince(cell), 'catholic', 0.5),
+        growFaith(state, nearestProvince(cell), shrineFaith(cell), 0.5),
       ),
       option('give_water', { funds: -3, support: 4 }),
       option('take_photo', { renown: 3, support: -1 }),
