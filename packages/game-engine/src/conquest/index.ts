@@ -1,4 +1,4 @@
-export { createConquestGame, isConquestProvince } from './setup.js';
+export { beganAsPresident, createConquestGame, isConquestProvince } from './setup.js';
 export { CONQUEST_SCENARIOS, conquestYear, isScenarioId, scenarioEventBias } from './scenarios.js';
 export type { ConquestScenario } from './scenarios.js';
 export { applyConquestAction } from './actions.js';
