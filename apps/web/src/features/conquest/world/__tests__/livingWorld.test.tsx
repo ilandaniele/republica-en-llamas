@@ -78,9 +78,10 @@ const unit: FieldUnit = {
 describe('living world', () => {
   it('is what a new game starts in, unranked and with its card on the table', () => {
     mount();
-    fireEvent.click(button('Empezar la carrera'));
+    fireEvent.click(button('Empezar'));
     expect(world().hero.cell).toBeGreaterThan(0);
-    expect(loadConquestSave()).toMatchObject({ record: null, game: { turnLimit: 60 } });
+    expect(loadConquestSave()).toMatchObject({ record: null });
+    expect(loadConquestSave()!.game.turnLimit).toBeUndefined();
     expect(button(/Terminar turno/)).toBeDisabled();
   });
 

@@ -38,13 +38,13 @@ beforeEach(async () => {
 afterEach(cleanup);
 
 describe('ordinary citizen mode', () => {
-  it('is one of the ways to start, and says it is not ranked', () => {
+  it('is one of the civilians to play as, with the month at home on screen', () => {
     open(null);
-    fireEvent.click(screen.getByRole('radio', { name: 'Ciudadano de a pie' }));
-    expect(screen.getByText(/no entra al ranking/)).toBeInTheDocument();
-    fireEvent.click(button('Empezar mi vida'));
+    fireEvent.click(button('Un civil'));
+    fireEvent.click(screen.getByRole('radio', { name: /^Familia que vota/ }));
+    fireEvent.click(button('Empezar'));
     expect(current().household).toEqual({ unpaidTurns: 0, voted: null });
-    expect(useConquestStore.getState().record?.ticketId ?? null).toBeNull();
+    expect(screen.getByRole('region', { name: 'Tu casa' })).toBeInTheDocument();
   });
 
   it('shows the month at home and hides the political career', () => {

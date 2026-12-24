@@ -1,5 +1,12 @@
 import { useTranslation } from 'react-i18next';
-import { CONQUEST_COSTS, CONQUEST_PARTIES, CONQUEST_PATH_COSTS, unrestLevel } from '@republica/game-engine';
+import {
+  CONQUEST_COSTS,
+  CONQUEST_PARTIES,
+  CONQUEST_PATH_COSTS,
+  crimeLevel,
+  provinceCrime,
+  unrestLevel,
+} from '@republica/game-engine';
 import type { ConquestProvince, ConquestState } from '@republica/game-engine';
 import { ActionButton } from './ActionButton.js';
 import { DutyAction } from './DutyAction.js';
@@ -8,6 +15,7 @@ import { ProvincePolitics } from './politics/ProvincePolitics.js';
 import { partyName, provinceName } from './labels.js';
 import { SignatureAction } from './trades/SignatureAction.js';
 import { TroopOrders } from './orders/TroopOrders.js';
+import { isDangerous } from './world/crime.js';
 import { partyColor } from '../../components/country-map/palette.js';
 
 function SupportBars({ game, province }: { game: ConquestState; province: ConquestProvince }) {
@@ -128,6 +136,7 @@ export function ProvincePanel({
   const { t } = useTranslation();
   const province = game.provinces[id]!;
   const level = unrestLevel(province);
+  const crime = provinceCrime(game, id);
   return (
     <aside className="conquest-panel" aria-labelledby="conquest-panel-title">
       <header className="conquest-panel-header">
@@ -161,6 +170,11 @@ export function ProvincePanel({
         label={`${t('conquest.panel.unrest')} · ${t(`conquest.unrest.${level}`)}`}
         value={province.unrest}
         danger={level === 'riot' || level === 'revolt'}
+      />
+      <Meter
+        label={`${t('conquest.crime.title')} · ${t(`conquest.crime.level.${crimeLevel(crime)}`)}`}
+        value={crime}
+        danger={isDangerous(crime)}
       />
       {game.warMode && (
         <dl className="conquest-facts">

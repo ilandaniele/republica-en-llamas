@@ -67,6 +67,10 @@ const NEWS_FIELDS: Record<WorldNews, readonly string[]> = {
   trained: ['province'],
   slipped_away: ['province'],
   ally_joined: ['nation'],
+  robbed: ['province'],
+  escaped_thieves: ['province'],
+  wounded: ['province'],
+  murdered: ['province'],
 };
 
 const ERRORS: Record<WorldError, true> = {

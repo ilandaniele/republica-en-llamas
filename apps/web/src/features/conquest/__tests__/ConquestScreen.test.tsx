@@ -8,7 +8,12 @@ import ConquestScreen from '../ConquestScreen.js';
 import { CONQUEST_SAVE_KEY, loadConquestSave, useConquestStore } from '../conquestStore.js';
 
 vi.mock('@gsap/react', () => ({ useGSAP: vi.fn() }));
-vi.mock('../../../lib/analytics.js', () => ({ trackGameStarted: vi.fn() }));
+vi.mock('../../../lib/analytics.js', () => ({
+  trackGameStarted: vi.fn(),
+  trackPaywallShown: vi.fn(),
+  trackExperimentStarted: vi.fn(),
+  getFeatureFlag: () => undefined,
+}));
 
 const entitlements = vi.hoisted(() => ({ owned: [] as string[] }));
 vi.mock('../../../hooks/useEntitlements.js', () => ({
@@ -23,7 +28,9 @@ function mount() {
   );
 }
 
-const chooseClassic = () => fireEvent.click(screen.getByRole('radio', { name: 'Conquista clásica' }));
+const pickGroup = (name: string) => fireEvent.click(screen.getByRole('button', { name }));
+const pickCharacter = (name: RegExp) => fireEvent.click(screen.getByRole('radio', { name }));
+const begin = () => fireEvent.click(screen.getByRole('button', { name: 'Empezar' }));
 
 function loadGame(game: ConquestState) {
   act(() => useConquestStore.setState({ game, selected: null }));
@@ -57,75 +64,104 @@ afterEach(() => {
 });
 
 describe('Conquest mode screen', () => {
-  it('starts a game from the setup form and saves it locally', () => {
-    const { container } = mount();
-    chooseClassic();
+  it('starts as a civilian from the setup form, without a last turn, and saves it locally', () => {
+    mount();
+    pickGroup('Un civil');
+    pickCharacter(/^Docente/);
     fireEvent.change(screen.getByLabelText('Tu nombre'), { target: { value: 'Rocío' } });
     fireEvent.change(screen.getByLabelText('Provincia de origen'), { target: { value: '50' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Empezar la carrera' }));
+    begin();
 
-    expect(screen.getByRole('heading', { name: 'Turno 1 de 40' })).toBeInTheDocument();
-    expect(container.querySelectorAll('[data-province]')).toHaveLength(24);
-    expect(screen.getByRole('heading', { name: 'Mendoza' })).toBeInTheDocument();
-    expect(loadConquestSave()?.game.player).toMatchObject({ name: 'Rocío', home: '50' });
+    expect(screen.getByRole('heading', { name: 'Turno 1' })).toBeInTheDocument();
+    const { game } = loadConquestSave()!;
+    expect(game.turnLimit).toBeUndefined();
+    expect(game).toMatchObject({
+      character: 'teacher',
+      player: { name: 'Rocío', home: '50', office: 'civilian', path: 'teacher' },
+    });
   });
 
-  it('shows paid scenarios locked without the entitlement', () => {
+  it('starts as somebody who already holds an office', () => {
     mount();
-    const origin = screen.getByLabelText('Punto de partida');
-    const option = within(origin).getByRole('option', { name: '1989 · La Hiperinflación · bloqueado' });
-    expect(option).toBeDisabled();
-    fireEvent.change(origin, { target: { value: 'hiperinflacion_1989' } });
-    expect(screen.getByRole('button', { name: 'Empezar la carrera' })).toBeDisabled();
+    pickGroup('Alguien importante');
+    pickCharacter(/^Gobernador/);
+    begin();
+    const { player, provinces } = useConquestStore.getState().game!;
+    expect(player).toMatchObject({
+      name: 'Gobernador',
+      office: 'gobernador',
+      party: provinces['14']!.governor,
+    });
+  });
+
+  it('governs as a president of today, with their name and party', () => {
+    mount();
+    pickCharacter(/^Sergio Massa/);
+    expect(screen.queryByLabelText('Tu nombre')).not.toBeInTheDocument();
+    begin();
+    expect(useConquestStore.getState().game).toMatchObject({
+      character: 'massa',
+      player: { office: 'presidente', party: 'pj', home: '02' },
+    });
+    expect(useConquestStore.getState().game!.presidency).toBeTruthy();
+  });
+
+  it('offers to buy a locked president instead of starting', () => {
+    mount();
+    pickCharacter(/^Carlos Menem, 1991.*Bloqueado/);
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+    expect(screen.getByRole('radio', { name: /^Carlos Menem, 1991/ })).not.toBeChecked();
     expect(useConquestStore.getState().game).toBeNull();
   });
 
   it('starts as the historical president of an owned scenario', () => {
     entitlements.owned = ['mode_historical'];
     mount();
-    chooseClassic();
-    fireEvent.click(screen.getByRole('radio', { name: 'Modo leyenda' }));
-    fireEvent.change(screen.getByLabelText('Punto de partida'), { target: { value: 'convertibilidad' } });
-    expect(screen.queryByRole('option', { name: /Carrera libre/ })).not.toBeInTheDocument();
-    expect(screen.getByRole('option', { name: '2023 · La Motosierra · bloqueado' })).toBeDisabled();
-    expect(screen.getByText(/Gobernás como Carlos Menem/)).toBeInTheDocument();
-    expect(screen.queryByLabelText('Tu nombre')).not.toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'Asumir la presidencia' }));
-
-    expect(screen.getByText('1991 · La Convertibilidad')).toBeInTheDocument();
+    pickCharacter(/^Carlos Menem, 1991/);
+    begin();
     expect(loadConquestSave()?.game).toMatchObject({
       scenarioId: 'convertibilidad',
       player: { name: 'Carlos Menem', office: 'presidente', party: 'pj', home: '02' },
     });
   });
 
-  it('explains both ways to start and keeps legend mode closed without a scenario', () => {
+  it('keeps paid moments of history locked for the rest of the cast', () => {
     mount();
-    expect(screen.getByRole('radio', { name: 'Modo historia' })).toBeChecked();
-    const legend = screen.getByRole('radio', { name: 'Modo leyenda' });
-    expect(legend).toBeDisabled();
-    expect(legend).toHaveAccessibleDescription(/presidente histórico.*Se abre con los escenarios/);
+    pickGroup('Un civil');
+    const origin = screen.getByLabelText('Punto de partida');
+    expect(
+      within(origin).getByRole('option', { name: '1989 · La Hiperinflación · bloqueado' }),
+    ).toBeDisabled();
   });
 
-  it('goes back to the free career when legend mode is left', () => {
-    entitlements.owned = ['mode_historical'];
+  it('opens everything to somebody who bought full access', () => {
+    entitlements.owned = ['full_access'];
     mount();
-    fireEvent.click(screen.getByRole('radio', { name: 'Modo leyenda' }));
-    expect(screen.getByLabelText('Punto de partida')).not.toHaveValue('free');
-    fireEvent.click(screen.getByRole('radio', { name: 'Modo historia' }));
-    expect(screen.getByLabelText('Punto de partida')).toHaveValue('free');
-    expect(screen.getByLabelText('Tu nombre')).toBeInTheDocument();
+    expect(screen.queryAllByRole('radio', { name: /Bloqueado/ })).toHaveLength(0);
+    pickGroup('Un civil');
+    expect(screen.queryAllByRole('option', { name: /bloqueado/ })).toHaveLength(0);
   });
 
-  it('keeps the map visible on narrow screens when a game starts', () => {
-    stubScreen({ wide: false });
+  it('closes the story when the player retires', () => {
+    loadGame(createConquestGame(3, { playerName: 'Ana', home: '14', world: true }));
     mount();
-    chooseClassic();
-    fireEvent.change(screen.getByLabelText('Provincia de origen'), { target: { value: '50' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Empezar la carrera' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Retirarme' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Retirarme' }));
+    expect(screen.getByRole('heading', { name: 'Te retiraste' })).toBeInTheDocument();
+    expect(screen.getByText('Duraste un turno')).toBeInTheDocument();
+  });
 
-    expect(screen.getByRole('heading', { name: 'Turno 1 de 40' })).toBeInTheDocument();
-    expect(screen.queryByRole('heading', { name: 'Mendoza' })).not.toBeInTheDocument();
+  it('tells where a robbery ended the story', () => {
+    const game = createConquestGame(3, { playerName: 'Ana', home: '14', world: true });
+    loadGame({
+      ...game,
+      isOver: true,
+      player: { ...game.player, status: 'dead' },
+      log: [{ kind: 'world', turn: 1, news: 'murdered', province: '14' }],
+    });
+    mount();
+    expect(screen.getByRole('heading', { name: 'Te mataron en un asalto' })).toBeInTheDocument();
+    expect(screen.getByText(/^Fue en Córdoba, con la inseguridad en \d+/)).toBeInTheDocument();
   });
 
   it('brings the map and the new card into view when a turn starts', () => {
@@ -148,9 +184,7 @@ describe('Conquest mode screen', () => {
   it('deals a card before the first turn, over the map on narrow screens', () => {
     stubScreen({ wide: false });
     mount();
-    fireEvent.click(screen.getByRole('button', { name: 'Empezar la carrera' }));
-
-    expect(useConquestStore.getState().game?.pendingEvent).not.toBeNull();
+    begin();
     expect(screen.getByRole('dialog')).toBeInTheDocument();
   });
 
@@ -272,7 +306,7 @@ describe('Conquest mode screen', () => {
     mount();
     expect(screen.getByRole('heading', { name: 'Te asesinaron' })).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Nueva partida' }));
-    expect(screen.getByRole('button', { name: 'Empezar la carrera' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Empezar' })).toBeInTheDocument();
     expect(localStorage.getItem(CONQUEST_SAVE_KEY)).toBeNull();
   });
 

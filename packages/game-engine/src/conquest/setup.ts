@@ -11,9 +11,10 @@ import {
   CONQUEST_DEFAULTS,
   SCENARIO_PRESIDENT_START,
   STRONGHOLDS,
-  WORLD_CLOCK,
+  WORLD_ELECTION_EVERY,
 } from './constants.js';
 import type { AiPartyId } from './constants.js';
+import { asCharacter, characterOf } from './characters.js';
 import { startingEconomy } from './economy.js';
 import { drawConquestEvent } from './events.js';
 import { splitForces } from './forces.js';
@@ -143,13 +144,19 @@ function sittingPresident(scenario: ConquestScenario): ConquestPlayer {
   };
 }
 
-/** Whether the player is the era's own president, even after leaving office. */
-export const beganAsPresident = ({ scenarioId, player }: ConquestState): boolean =>
-  !!scenarioId && CONQUEST_SCENARIOS[scenarioId].president.name === player.name;
+/** Whether the player began the game governing the country, even after leaving office. */
+export const beganAsPresident = ({ scenarioId, player, character }: ConquestState): boolean =>
+  characterOf(character)?.group === 'president' ||
+  (!!scenarioId && CONQUEST_SCENARIOS[scenarioId].president.name === player.name);
 
 /** Only a voter's game keeps track of the household. */
-const householdFor = (startAs: ConquestOptions['startAs']): Pick<ConquestState, 'household'> =>
-  startAs === 'voter' ? { household: { unpaidTurns: 0, voted: null } } : {};
+const householdFor = ({
+  startAs,
+  character,
+}: Pick<ConquestOptions, 'startAs' | 'character'>): Pick<ConquestState, 'household'> =>
+  startAs === 'voter' || characterOf(character)?.isVoter
+    ? { household: { unpaidTurns: 0, voted: null } }
+    : {};
 
 /** The scenario a game asks for, or an error for one that does not exist. */
 function scenarioOf({ scenarioId }: ConquestOptions): ConquestScenario | undefined {
@@ -160,18 +167,30 @@ function scenarioOf({ scenarioId }: ConquestOptions): ConquestScenario | undefin
   return CONQUEST_SCENARIOS[scenarioId];
 }
 
-const isWorldGame = ({ world, startAs }: ConquestOptions): boolean => !!world && startAs !== 'voter';
+/** How often the country votes, and when a game on the classic board ends; the living world never does. */
+function clockFor({
+  world,
+  turnLimit = world ? undefined : CONQUEST_DEFAULTS.turnLimit,
+  electionEvery = world ? WORLD_ELECTION_EVERY : CONQUEST_DEFAULTS.electionEvery,
+}: ConquestOptions): Pick<ConquestState, 'turnLimit' | 'electionEvery'> {
+  return { electionEvery, ...(turnLimit !== undefined && { turnLimit }) };
+}
 
-/** How long the game lasts and how often the country votes. */
-function clockFor(options: ConquestOptions): Pick<ConquestState, 'turnLimit' | 'electionEvery'> {
-  const clock = isWorldGame(options) ? WORLD_CLOCK : CONQUEST_DEFAULTS;
-  return {
-    turnLimit: options.turnLimit ?? clock.turnLimit,
-    electionEvery: options.electionEvery ?? clock.electionEvery,
-  };
+/** Who the player is on the first turn: the era's president, somebody from the cast, or a nobody. */
+function startingPlayer(
+  options: ConquestOptions,
+  provinces: ConquestState['provinces'],
+  scenario?: ConquestScenario,
+): ConquestPlayer {
+  if (scenario && options.startAs === 'president') return sittingPresident(scenario);
+  const nobody = civilian(options);
+  const character = characterOf(options.character);
+  return character ? asCharacter(nobody, character, provinces[options.home]!.governor as AiPartyId) : nobody;
 }
 
 export function createConquestGame(seed: number, options: ConquestOptions): ConquestState {
+  if (options.character && !characterOf(options.character))
+    throw new Error(`Unknown character: ${options.character}`);
   if (!isConquestProvince(options.home)) throw new Error(`Unknown province: ${options.home}`);
   const { scenarioId } = options;
   const scenario = scenarioOf(options);
@@ -179,7 +198,7 @@ export function createConquestGame(seed: number, options: ConquestOptions): Conq
   const provinces = Object.fromEntries(
     ELECTION_DISTRICTS.map(([id, , weight]) => [id, createProvince(id, weight, rng, scenario)]),
   );
-  const asPresident = scenario && options.startAs === 'president';
+  const player = startingPlayer(options, provinces, scenario);
   const game = withPoliticsDefaults({
     version: 1,
     seed,
@@ -190,9 +209,10 @@ export function createConquestGame(seed: number, options: ConquestOptions): Conq
     actionPoints: CONQUEST_DEFAULTS.actionPoints,
     score: 0,
     provinces,
-    player: asPresident ? sittingPresident(scenario) : civilian(options),
+    player,
     playerParty: null,
-    ...householdFor(options.startAs),
+    ...householdFor(options),
+    ...(options.character && { character: options.character }),
     ...(scenarioId && { scenarioId }),
     ...(scenario?.customParties && { customParties: scenario.customParties }),
     pendingEvent: null,
@@ -201,7 +221,7 @@ export function createConquestGame(seed: number, options: ConquestOptions): Conq
     isOver: false,
   });
   const settled = withLifeDefaults(game);
-  const living = isWorldGame(options) ? withWorld(settled) : settled;
-  if (asPresident) return drawPresidentialCard(syncPresidency(living));
+  const living = options.world ? withWorld(settled) : settled;
+  if (player.office === 'presidente') return drawPresidentialCard(syncPresidency(living));
   return options.openingCard ? drawConquestEvent(living) : living;
 }

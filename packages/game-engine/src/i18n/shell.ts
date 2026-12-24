@@ -43,9 +43,10 @@ export const SHELL_ES: Record<string, string> = {
   'home.mode.president.name': 'Presidente',
   'home.mode.president.intro':
     'Elegí quién gobierna y aguantá el mandato. Cada carta mueve la calle, la caja y el Congreso.',
-  'home.mode.conquest.name': 'Conquista',
+  'home.quick': 'Partidas rápidas de cartas',
+  'home.mode.conquest.name': 'Tu historia',
   'home.mode.conquest.intro':
-    'La Argentina es el tablero. Empezá como un civil sin cargo o directo en la Rosada, y ganá provincia por provincia.',
+    'Sé un presidente, alguien con poder o un vecino cualquiera. El país se mueve con vos, y la partida dura mientras sigas con vida.',
   'home.mode.career.name': 'Carrera política',
   'home.mode.career.intro':
     'Arrancá con un cargo chico, cumplí el mandato y ganá elecciones hasta llegar a la presidencia.',
@@ -177,9 +178,10 @@ export const SHELL_EN: Record<string, string> = {
   'home.mode.president.name': 'President',
   'home.mode.president.intro':
     'Choose who governs and survive the term. Every card moves the streets, the treasury and Congress.',
-  'home.mode.conquest.name': 'Conquest',
+  'home.quick': 'Quick card games',
+  'home.mode.conquest.name': 'Your story',
   'home.mode.conquest.intro':
-    'Argentina is the board. Start as a civilian with no office or straight in the Casa Rosada, and win it province by province.',
+    'Be a president, somebody powerful or just a neighbour. The country moves with you, and the game lasts as long as you stay alive.',
   'home.mode.career.name': 'Political career',
   'home.mode.career.intro':
     'Start in a small office, serve your term and win elections until you reach the presidency.',

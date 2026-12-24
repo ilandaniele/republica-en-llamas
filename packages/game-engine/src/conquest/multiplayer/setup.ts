@@ -154,10 +154,11 @@ export function createConquestMatch(seed: number, options: ConquestMatchOptions)
   const seats = options.seats.map((seat) =>
     newSeat(seed, seat, seat.id === president ? scenarioId : undefined),
   );
+  const turnLimit = matchTurnLimit(options.turnLimit);
   const world = createConquestGame(seed, {
     playerName: '',
     home: options.seats[0]!.home,
-    turnLimit: matchTurnLimit(options.turnLimit),
+    turnLimit,
     ...(scenarioId && { scenarioId }),
   });
   const headStart = scenarioId && president ? rivalHeadStart(scenarioId, options) : 0;
@@ -166,7 +167,7 @@ export function createConquestMatch(seed: number, options: ConquestMatchOptions)
     seed,
     rngStep: world.rngStep,
     turn: world.turn,
-    turnLimit: world.turnLimit,
+    turnLimit,
     electionEvery: world.electionEvery,
     provinces: world.provinces,
     seats: seats.map((seat) => (seat.incumbent ? seat : { ...seat, score: headStart })),

@@ -13,6 +13,8 @@ const PRICE_PRESSURE = 0.5;
 export const ODD_JOB_PAY = 4;
 /** The family grows: every so many turns the month costs a bit more. */
 export const FAMILY_GROWS_EVERY = 8;
+/** The children leave home sooner or later: the month stops getting dearer. */
+const MAX_FAMILY = 6;
 /** Months of bills put aside that count as savings. */
 export const SAVED_MONTHS = 4;
 /** Turns in a row without covering the month before the player leaves the country. */
@@ -36,7 +38,7 @@ export type LivingCondition = 'bills' | 'savings' | 'wages' | 'jobs' | 'calm' | 
 export type VoterActionError = 'voter_life' | 'voters_only';
 
 export function livingCost(state: ConquestState): number {
-  const base = LIVING_COST + Math.floor(state.turn / FAMILY_GROWS_EVERY);
+  const base = LIVING_COST + Math.min(MAX_FAMILY, Math.floor(state.turn / FAMILY_GROWS_EVERY));
   return Math.round(base * (1 + (1 - purchasingPower(state)) * PRICE_PRESSURE));
 }
 

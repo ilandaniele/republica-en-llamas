@@ -1,12 +1,13 @@
 import type { SceneName } from '../../components/scene/SceneBackdrop.js';
 
-export type HomeMode = 'president' | 'conquest' | 'career' | 'eras' | 'daily' | 'debate';
+export type HomeMode = 'conquest' | 'president' | 'career' | 'eras' | 'daily' | 'debate';
 
+/** The game itself, then the short card games around it. */
 export const HOME_MODES: { id: HomeMode; scene: SceneName }[] = [
-  { id: 'president', scene: 'plaza' },
-  { id: 'conquest', scene: 'mesa' },
+  { id: 'conquest', scene: 'plaza' },
+  { id: 'president', scene: 'balcon' },
   { id: 'career', scene: 'barrio' },
-  { id: 'eras', scene: 'balcon' },
+  { id: 'eras', scene: 'mesa' },
   { id: 'daily', scene: 'despacho' },
   { id: 'debate', scene: 'estudio' },
 ];

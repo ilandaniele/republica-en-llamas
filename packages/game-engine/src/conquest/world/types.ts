@@ -189,7 +189,11 @@ export type WorldNews =
   | 'amnesty'
   | 'trained'
   | 'slipped_away'
-  | 'ally_joined';
+  | 'ally_joined'
+  | 'robbed'
+  | 'escaped_thieves'
+  | 'wounded'
+  | 'murdered';
 
 export interface WorldLogEntry {
   turn: number;

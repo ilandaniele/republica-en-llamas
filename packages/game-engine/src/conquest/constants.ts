@@ -151,10 +151,11 @@ export const EXPOSURE: Record<ConquestOffice, number> = {
 
 /** Actions a turn in the living world, where there is more to do than in the classic game. */
 export const WORLD_ACTION_POINTS = 3;
-/** A longer story and longer mandates than the classic game: wars, treaties and inventions take time. */
-export const WORLD_CLOCK = { turnLimit: 60, electionEvery: 6 } as const;
+/** Longer mandates than the classic game: wars, treaties and inventions take time. */
+export const WORLD_ELECTION_EVERY = 6;
 
 export const CONQUEST_DEFAULTS = {
+  /** Only the classic board and its ranking end by the calendar; the living world has no last turn. */
   turnLimit: 40,
   electionEvery: 4,
   actionPoints: 2,

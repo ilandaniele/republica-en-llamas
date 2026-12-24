@@ -94,13 +94,14 @@ function runNation(state: ConquestState): ConquestState {
 }
 
 function finishIfDone(state: ConquestState): ConquestState {
-  if (state.turn <= state.turnLimit) return state;
-  if (state.isOver) return { ...state, turn: state.turnLimit };
+  const { turnLimit } = state;
+  if (turnLimit === undefined || state.turn <= turnLimit) return state;
+  if (state.isOver) return { ...state, turn: turnLimit };
   const status =
     state.player.status === 'active' || state.player.status === 'resistance'
       ? 'finished'
       : state.player.status;
-  return { ...state, turn: state.turnLimit, isOver: true, player: { ...state.player, status } };
+  return { ...state, turn: turnLimit, isOver: true, player: { ...state.player, status } };
 }
 
 /** Actions a player has every turn. */

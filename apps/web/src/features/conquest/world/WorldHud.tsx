@@ -1,8 +1,16 @@
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ASSASSINATION_THRESHOLD, turnActions, turnsUntilElection } from '@republica/game-engine';
+import {
+  ASSASSINATION_THRESHOLD,
+  crimeAround,
+  robberyChance,
+  turnActions,
+  turnsUntilElection,
+} from '@republica/game-engine';
 import type { ConquestState } from '@republica/game-engine';
 import { PartyMark } from '../ConquestHud.js';
+import { turnText } from '../labels.js';
+import { crimeText, isDangerous } from './crime.js';
 import { roleName } from './worldLabels.js';
 import './worldHud.css';
 
@@ -29,10 +37,11 @@ export function WorldHud({ game }: { game: ConquestState }) {
   const { player, actionPoints } = game;
   const total = turnActions(game);
   const until = turnsUntilElection(game);
+  const crime = crimeAround(game);
   const isLow = player.security < ASSASSINATION_THRESHOLD;
   return (
     <header className="world-hud">
-      <h1>{t('conquest.hud.turn', { turn: game.turn, limit: game.turnLimit })}</h1>
+      <h1>{turnText(t, game)}</h1>
       <p className="world-hud-who">
         <PartyMark game={game} />
         <strong>{player.name}</strong>
@@ -51,6 +60,9 @@ export function WorldHud({ game }: { game: ConquestState }) {
         <Reading label={t('conquest.hud.security')} isAlert={isLow}>
           {player.security}
         </Reading>
+        <Reading label={t('conquest.crime.title')} isAlert={isDangerous(crime)}>
+          {crimeText(t, crime)}
+        </Reading>
         <Reading label={t('conquest.world.ui.elections')}>
           {until === 0 ? t('conquest.world.ui.now') : t('conquest.world.ui.inTurns', { count: until })}
         </Reading>
@@ -58,6 +70,11 @@ export function WorldHud({ game }: { game: ConquestState }) {
       {isLow && !game.isOver && (
         <p className="world-hud-warning" role="status">
           {t('conquest.hud.securityLow')}
+        </p>
+      )}
+      {isDangerous(crime) && robberyChance(game) > 0 && !game.isOver && (
+        <p className="world-hud-warning" role="status">
+          {t('conquest.crime.warning')}
         </p>
       )}
     </header>

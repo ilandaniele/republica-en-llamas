@@ -303,28 +303,6 @@ describe('conquest cloud save', () => {
 });
 
 describe('ranked conquest games', () => {
-  const TICKET = { ticketId: 'b1f8e0d2-0000-4000-8000-000000000000', seed: 77 };
-
-  it('starts with the seed the server issued', async () => {
-    api.apiSend.mockImplementation(async (path: string) =>
-      path === 'conquest/start' ? TICKET : { revision: 'r' },
-    );
-    mount();
-    fireEvent.click(screen.getByRole('radio', { name: 'Conquista clásica' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Empezar la carrera' }));
-    await waitFor(() => expect(useConquestStore.getState().game?.seed).toBe(77));
-    expect(useConquestStore.getState().record).toMatchObject({ ticketId: TICKET.ticketId, moves: [] });
-  });
-
-  it('starts unranked when the server gives no ticket', async () => {
-    mount();
-    fireEvent.click(screen.getByRole('radio', { name: 'Conquista clásica' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Empezar la carrera' }));
-    await waitFor(() => expect(turn()).toBe(1));
-    expect(useConquestStore.getState().record?.ticketId).toBeNull();
-    expect(screen.getByText(/Fuera del ranking/)).toBeInTheDocument();
-  });
-
   function finish(user: typeof USER | null = USER) {
     start(3);
     play((s) => s.act({ type: 'fundraise' }));
@@ -345,24 +323,6 @@ describe('ranked conquest games', () => {
       setup: { home: '14', warMode: false, scenarioId: null, startAs: 'civilian' },
       moves: [{ type: 'fundraise' }],
     });
-  });
-
-  it('says a game from older rules cannot rank, and asks before replacing it', () => {
-    start(3);
-    const { game, record } = loadConquestSave()!;
-    const stored = { game, record: { ...record, rules: CONQUEST_RULES - 1 } };
-    localStorage.setItem(CONQUEST_SAVE_KEY, JSON.stringify(stored));
-    act(() => useConquestStore.setState(loadConquestSave()!));
-    mount();
-    expect(screen.getByText(/empezó con reglas anteriores/)).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'Empezar una para el ranking' }));
-    expect(screen.getByText(/esta \(turno 1, 0 puntos\) se borra/)).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'Cancelar' }));
-    expect(useConquestStore.getState().game).toEqual(game);
-    fireEvent.click(screen.getByRole('button', { name: 'Empezar una para el ranking' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Borrarla y empezar otra' }));
-    expect(useConquestStore.getState().game).toBeNull();
-    expect(screen.getByRole('button', { name: /Empezar/ })).toBeInTheDocument();
   });
 
   it('explains a refused game', async () => {

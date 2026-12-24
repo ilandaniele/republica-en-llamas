@@ -26,7 +26,8 @@ describe('home menu', () => {
   });
   afterEach(cleanup);
 
-  it('starts on the president mode and opens the president select', async () => {
+  it('opens the president select for a quick card game', async () => {
+    pick('Presidente');
     expect(screen.getByRole('button', { name: 'Presidente' })).toHaveAttribute('aria-pressed', 'true');
     pick('Jugar');
     await waitFor(() => expect(navigate).toHaveBeenCalledWith('/president'));
@@ -34,7 +35,7 @@ describe('home menu', () => {
   });
 
   it('opens the conquest alone or with friends', () => {
-    pick('Conquista');
+    pick('Tu historia');
     pick('Jugar');
     expect(navigate).toHaveBeenLastCalledWith('/conquista');
     pick('Jugar con amigos');
@@ -60,7 +61,7 @@ describe('home menu', () => {
     expect(screen.getByText(/reemplaza la presidencia/)).toBeTruthy();
     pick('Carrera política');
     expect(screen.getByText(/reemplaza la carrera/)).toBeTruthy();
-    pick('Conquista');
+    pick('Tu historia');
     expect(screen.queryByText(/reemplaza/)).toBeNull();
 
     pick('Seguir la presidencia, turno 1');

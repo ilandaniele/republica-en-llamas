@@ -145,7 +145,7 @@ export function simulateWorld(
 ): ConquestState {
   const rng = createRng(seed ^ 0x5bd1);
   let state = createConquestGame(seed, { playerName: 'Bot', home: '14', world: true, ...options });
-  for (let turns = 0; turns < 80 && !state.isOver; turns++) {
+  for (let turns = 0; turns < (options.turnLimit ?? 80) && !state.isOver; turns++) {
     const before = state.turn;
     state = playTurn(state, rng, watch);
     if (state.turn === before && !state.isOver) throw new Error(`Stuck on turn ${before}`);

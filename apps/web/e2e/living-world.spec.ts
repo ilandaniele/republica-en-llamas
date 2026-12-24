@@ -20,9 +20,9 @@ async function openDrawer(page: Page, name: RegExp) {
 
 test('a civilian answers cards, travels the map and keeps the game after a reload', async ({ page }) => {
   await page.goto('/conquista');
-  await expect(page.getByRole('radio', { name: 'Mundo vivo' })).toBeChecked();
+  await page.getByRole('button', { name: 'Un civil' }).click();
   await page.getByLabel('Tu nombre').fill('Vera');
-  await page.getByRole('button', { name: 'Empezar la carrera' }).click();
+  await page.getByRole('button', { name: 'Empezar', exact: true }).click();
 
   await expect(page.locator('.conquest-event-choice').first()).toBeVisible();
   await clearTable(page);
@@ -41,8 +41,8 @@ test('a civilian answers cards, travels the map and keeps the game after a reloa
   }
 
   await endTurn(page).click();
-  await expect(page.getByRole('heading', { name: 'Turno 2 de 60' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Turno 2', exact: true })).toBeVisible();
   await clearTable(page);
   await page.reload();
-  await expect(page.getByRole('heading', { name: 'Turno 2 de 60' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Turno 2', exact: true })).toBeVisible();
 });

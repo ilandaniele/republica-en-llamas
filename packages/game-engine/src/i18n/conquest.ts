@@ -1,14 +1,13 @@
 export const CONQUEST_ES: Record<string, string> = {
-  'conquest.title': 'Modo Conquista',
+  'conquest.title': 'Tu historia',
   'conquest.intro':
-    'La Argentina entera es el tablero. Militá, recaudá y ganá elecciones: concejal, intendente, diputado, gobernador y presidente. Sumás puntos solo mientras tenés un cargo.',
+    'Elegí quién ser y mirá hasta dónde llega. La partida no tiene un último turno: dura mientras sigas con vida.',
   'conquest.setup.name': 'Tu nombre',
   'conquest.setup.namePlaceholder': 'Ej.: Rocío Benítez',
   'conquest.setup.home': 'Provincia de origen',
   'conquest.setup.war': 'Empezar en guerra',
   'conquest.setup.warHint':
     'El país arranca en guerra. Sin marcar, arranca en paz y la guerra estalla sola si se desmadra: muchas provincias al borde de la rebelión, la Capital al borde del golpe o una economía fuera de control.',
-  'conquest.setup.start': 'Empezar la carrera',
   'conquest.setup.continue': 'Continuar partida — turno {{turn}}',
   'conquest.setup.origin': 'Punto de partida',
   'conquest.setup.free': 'Carrera libre — hoy',
@@ -43,6 +42,7 @@ export const CONQUEST_ES: Record<string, string> = {
   'conquest.force.resistance': 'Resistencia',
 
   'conquest.hud.turn': 'Turno {{turn}} de {{limit}}',
+  'conquest.hud.turnOnly': 'Turno {{turn}}',
   'conquest.hud.score': 'Puntos',
   'conquest.hud.actions': 'Acciones',
   'conquest.hud.funds': 'Fondos',
@@ -403,16 +403,15 @@ export const CONQUEST_ES: Record<string, string> = {
 };
 
 export const CONQUEST_EN: Record<string, string> = {
-  'conquest.title': 'Conquest Mode',
+  'conquest.title': 'Your story',
   'conquest.intro':
-    'All of Argentina is the board. Organize, raise funds and win elections: councillor, mayor, deputy, governor and president. You only score while holding office.',
+    'Choose who to be and see how far they get. There is no last turn: the game lasts as long as you stay alive.',
   'conquest.setup.name': 'Your name',
   'conquest.setup.namePlaceholder': 'E.g. Rocío Benítez',
   'conquest.setup.home': 'Home province',
   'conquest.setup.war': 'Start at war',
   'conquest.setup.warHint':
     'The country starts at war. Unticked, it starts at peace and war breaks out on its own if things fall apart: many provinces near revolt, the capital near a coup or a runaway economy.',
-  'conquest.setup.start': 'Start the career',
   'conquest.setup.continue': 'Continue game — turn {{turn}}',
   'conquest.setup.origin': 'Starting point',
   'conquest.setup.free': 'Free career — today',
@@ -447,6 +446,7 @@ export const CONQUEST_EN: Record<string, string> = {
   'conquest.force.resistance': 'Resistance',
 
   'conquest.hud.turn': 'Turn {{turn}} of {{limit}}',
+  'conquest.hud.turnOnly': 'Turn {{turn}}',
   'conquest.hud.score': 'Score',
   'conquest.hud.actions': 'Actions',
   'conquest.hud.funds': 'Funds',

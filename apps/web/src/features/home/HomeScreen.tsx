@@ -25,7 +25,7 @@ export default function HomeScreen() {
   const prefetchLeaderboard = usePrefetchLeaderboard();
   const saveRecoveryKey = useGameStore((s) => s.saveRecoveryKey);
   const [mode, setMode] = useState<HomeMode>(() =>
-    useGameStore.getState().careerStart ? 'career' : 'president',
+    useGameStore.getState().careerStart ? 'career' : 'conquest',
   );
   const { user } = useAuth();
   const runs = useResumableRuns();

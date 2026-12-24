@@ -5,7 +5,7 @@ import random
 
 from .. import desk, shapes, stage
 from ..shading import glow, solid
-from . import props
+from . import folk, props
 
 
 def sealed_letter():
@@ -122,16 +122,16 @@ def truce_table():
     cross = solid("#3A2214", 0.6)
     shapes.slab(cross, 0.1, 0.05, 1.0, -2.6, 7.95, 2.2)
     shapes.slab(cross, 0.62, 0.05, 0.1, -2.6, 7.95, 2.85)
-    props.person(-2.1, 5.2, 70, "stand", 4)
-    guest = props.officer(2.3, 5.1, -70, "rebel", armed=False, seed=9)
-    guest.location.z = 0
-    priest = props.person(0.0, 6.2, 0, "stand", 13)
-    priest.data.materials[0] = priest.data.materials[1] = solid("#17171B", 0.9)
-    shapes.slab(solid("#F4F1E8", 0.7), 0.07, 0.02, 0.03, 0, 6.06, 1.45)
+    folk.person(-1.5, 4.2, 58, "seat", 6, mood="worried", colour="#3E6EA8", hands={-1: (-0.1, -0.5, 0.86), 1: (0.12, -0.52, 0.86)})
+    folk.officer(1.5, 4.2, -58, "rebel", False, 9, "seat", mood="angry", hands={-1: (-0.12, -0.5, 0.86), 1: (0.1, -0.52, 0.86)})
+    priest = dict(top="shirt", colour="#22222A", lining="#22222A", trousers="#1C1C24", hair="bald", hair_colour="#D8D2C8", brow_colour="#B0A89C", old=True, glasses=True, mood="calm", gear=("collar",))
+    folk.put(0.0, 5.45, 0, folk.neighbour(3, **priest), "stretch", hands={-1: (-0.42, -0.42, 1.2), 1: (0.42, -0.42, 1.2)}, lean=8, head=(0, 4, 0))
+    folk.person(-2.9, 6.2, 34, "crossed", 1, mood="worried")
+    folk.officer(2.9, 6.2, -34, "rebel", True, 4, mood="calm")
     stage.light("SPOT", (0.6, 10.5, 5.5), "#FFDCA0", 5200, (0, 4, 0.5), 0.3, 40, 0.4)
-    stage.light("AREA", (0, 1.0, 3.8), "#FFE2C0", 110, (0, 4.6, 0.8), 2.4, visible=False)
-    stage.camera((-0.5, -0.5, 1.75), (0, 5, 1.25), 28)
-    return 0.45
+    stage.light("AREA", (0, 1.0, 3.8), "#FFE2C0", 260, (0, 4.6, 0.8), 2.4, visible=False)
+    stage.camera((0.0, -0.6, 1.65), (0, 5, 1.45), 28)
+    return 0.6
 
 
 def unmarked_crates():
@@ -144,16 +144,26 @@ def unmarked_crates():
     for i, (x, y, z, turn) in enumerate(((-2.7, 6.4, 0, 8), (-2.6, 6.4, 0.72, -5), (-1.0, 6.8, 0, -4), (2.9, 6.6, 0, 12), (2.8, 6.6, 0.72, 4), (2.9, 6.7, 1.44, -9))):
         props.crate(x, y, z, (1.5, 0.95, 0.72), turn, "#6F6A48")
     _open_arms(0.55, 4.7)
-    lantern = solid("#B5452E", 0.4, 0.5)
-    shapes.lathe(lantern, [(0.12, 0), (0.12, 0.06), (0.07, 0.1)], (-1.0, 6.6, 0.72), 20)
-    shapes.lathe(glow("#FFC670", 45), [(0.06, 0.1), (0.09, 0.2), (0.06, 0.32)], (-1.0, 6.6, 0.72), 20, 80)
-    shapes.lathe(lantern, [(0.08, 0.32), (0.05, 0.42), (0.01, 0.44)], (-1.0, 6.6, 0.72), 20)
-    props.lamp((-0.95, 5.9, 1.5), "#FFB45C", 210, 0.15)
-    props.person(-2.0, 4.7, 110, "stand", 7)
-    props.officer(2.2, 5.0, -60, "rebel", armed=False, seed=8)
-    stage.light("AREA", (4, 0, 4.5), "#4F78C0", 150, (0, 5, 0), 2.5, visible=False)
-    stage.camera((0.0, 0.4, 1.75), (0.15, 5.6, 0.95), 28)
+    _lantern(-1.0, 6.6, 0.72)
+    props.lamp((-0.95, 5.9, 1.5), "#FFB45C", 380, 0.2)
+    folk.person(-1.75, 3.9, 40, "crossed", 5, mood="worried", colour="#3E6EA8")
+    folk.officer(2.2, 4.4, -34, "rebel", False, 8, "hips", mood="glad")
+    folk.officer(-3.3, 5.0, 30, "rebel", True, 12, mood="angry")
+    stage.light("AREA", (4, 0, 4.5), "#9CB4E8", 420, (0, 4, 1), 2.5, visible=False)
+    stage.camera((0.0, -0.9, 1.7), (0.1, 5.6, 1.25), 28)
     return 0.7
+
+
+def _lantern(x, y, z):
+    """A paraffin lamp: a wide base, the flame behind four wires, a roof and its handle."""
+    iron = solid("#B5452E", 0.4, 0.5)
+    shapes.lathe(iron, [(0.17, 0), (0.17, 0.09), (0.12, 0.12)], (x, y, z), 20)
+    flame = shapes.lathe(glow("#FFB655", 2.6), [(0.01, 0.13), (0.05, 0.18), (0.01, 0.3)], (x, y, z), 12, 80)
+    flame.pass_index = 1
+    shapes.lathe(iron, [(0.12, 0.36), (0.14, 0.38), (0.06, 0.46), (0.06, 0.5)], (x, y, z), 20)
+    for dx, dy in ((-0.12, -0.05), (0.12, -0.05), (-0.09, 0.09), (0.09, 0.09)):
+        shapes.tube(iron, [(x + dx, y + dy, z + 0.1), (x + dx, y + dy, z + 0.38)], 0.012, 6)
+    shapes.tube(iron, [(x - 0.13, y, z + 0.4), (x - 0.1, y, z + 0.62), (x + 0.1, y, z + 0.62), (x + 0.13, y, z + 0.4)], 0.012, 6)
 
 
 def _open_arms(x, y):
@@ -196,7 +206,10 @@ def vaccines():
         shapes.box(ice, (0.035, 0.035, 0.035), spot, (rng.uniform(0, 90), rng.uniform(0, 90), 0), 0.005)
     stage.light("AREA", (-1.6, -0.6, 1.7), "#F2FAFF", 46, (0, 0.2, 0), 0.9, visible=False)
     stage.light("AREA", (1.8, 0.4, 1.2), "#FFD7A8", 18, (0, 0.2, 0), 0.7, visible=False)
-    stage.camera((0.12, -1.1, 0.66), (0.06, 0.35, 0.14), 30, 1.2, 5.6)
+    for x, turn, seed, look in ((-0.62, 14, 1, dict(mood="glad", hair="bun")), (0.72, -14, 4, dict(mood="calm", glasses=True, hair="short", beard=False))):
+        coat = dict(top="coat", colour="#F2F5F6", lining="#5EA8B8", trousers="#4E6E80", old=False, gear=())
+        folk.put(x, 1.42, turn, folk.neighbour(seed, **{**coat, **look}), "stand", -0.72, hands={-1: (-0.2, -0.36, 1.12), 1: (0.2, -0.36, 1.12)}, head=(0, 14, 0))
+    stage.camera((0.06, -1.95, 0.86), (0.04, 0.5, 0.43), 30)
     return 0.0
 
 
@@ -240,22 +253,24 @@ def knock():
         obj.parent = hinge
     hinge.location, hinge.rotation_euler = (-0.15, 5.0, 0), (0, 0, math.radians(-100))
     shapes.ground(props.earth("#2A2620", "#3A3A28", 0.4), 200, -0.12)
-    for x, y, turn, seed in ((0.35, 6.3, 8, 5), (1.05, 6.8, -6, 8)):
-        props.officer(x, y, turn, "rebel", armed=True, seed=seed, z=-0.1)
-    shapes.lathe(glow("#FFC670", 60), [(0.03, 0), (0.06, 0.08), (0.03, 0.18)], (0.75, 6.05, 0.72), 16, 80)
+    for x, y, turn, seed, mood in ((0.25, 5.7, 4, 5, "angry"), (1.05, 6.2, -8, 8, "calm")):
+        folk.officer(x, y, turn, "rebel", True, seed, z=-0.1, mood=mood)
+    shapes.lathe(glow("#FFC670", 6), [(0.03, 0), (0.06, 0.08), (0.03, 0.18)], (0.75, 6.05, 0.72), 16, 80)
     props.lamp((0.75, 5.75, 1.0), "#FFB65E", 260, 0.15)
     table = solid("#6E4426", 0.6, grime=0.3)
-    shapes.slab(table, 1.7, 1.0, 0.07, -2.0, 3.6, 0.75, bevel=0.01)
-    for px in (-2.7, -1.3):
+    shapes.slab(table, 1.7, 1.0, 0.07, -3.0, 3.6, 0.75, bevel=0.01)
+    for px in (-3.7, -2.3):
         shapes.slab(table, 0.09, 0.8, 0.75, px, 3.6)
-    shapes.lathe(solid("#C98A4A", 0.9, bump=0.6), [(0.01, 0), (0.2, 0.04), (0.17, 0.13), (0.01, 0.17)], (-1.8, 3.4, 0.82), 18, 80, scale=(1.35, 0.8, 1))
-    shapes.lathe(solid("#7FA8C0", 0.15), [(0.07, 0), (0.1, 0.1), (0.06, 0.24), (0.08, 0.3)], (-2.35, 3.5, 0.82), 20, 60, caps=False)
+    shapes.lathe(solid("#C98A4A", 0.9, bump=0.6), [(0.01, 0), (0.2, 0.04), (0.17, 0.13), (0.01, 0.17)], (-2.8, 3.4, 0.82), 18, 80, scale=(1.35, 0.8, 1))
+    shapes.lathe(solid("#7FA8C0", 0.15), [(0.07, 0), (0.1, 0.1), (0.06, 0.24), (0.08, 0.3)], (-3.3, 3.5, 0.82), 20, 60, caps=False)
     shapes.panel(glow("#33508A", 1.2), [(-0.5, 0), (0.5, 0), (0.5, 1.1), (-0.5, 1.1)], 4.97, (-2.3, 0, 1.4))
     for px in (-0.5, 0, 0.5):
         shapes.slab(solid("#3E2616", 0.7), 0.05, 0.06, 1.15, -2.3 + px, 4.94, 1.38)
-    props.person(2.55, 3.3, 145, "stand", 12)
-    stage.light("AREA", (-1, -1, 3.2), "#5F86C8", 260, (0, 4, 1), 2.2, visible=False)
-    stage.camera((-0.4, -0.9, 1.6), (0.25, 5, 1.3), 28)
+    folk.person(-1.15, 3.6, 24, "hold", 1, mood="scared", colour="#8A5A9C")
+    folk.put(-0.75, 3.25, 18, folk.child(2, colour="#F2C230", mood="scared"), "mourn")
+    folk.person(2.2, 3.9, -40, "halt", 4, mood="scared", colour="#4E8A5E")
+    stage.light("AREA", (-1, -1, 3.2), "#8CA8E8", 420, (0, 4, 1), 2.2, visible=False)
+    stage.camera((0.0, -1.1, 1.6), (0.2, 5, 1.45), 28)
     return 0.7
 
 

@@ -4,6 +4,7 @@ import { endTurn, resolveTurn } from '../run.js';
 import type { TurnDecision } from '../run.js';
 import type { EventCard, GameState } from '../types.js';
 import { clamp } from '../utils.js';
+import { characterOf } from './characters.js';
 import { nationalEconomy } from './economy.js';
 import { congressDecisions, lawNews } from './lawSession.js';
 import { drawNationalCard } from './nationalCards.js';
@@ -111,7 +112,14 @@ export function inheritEconomy(game: GameState, { economy }: Pick<ConquestState,
 
 function startPresidency(state: ConquestState): ConquestState {
   const [rng, next] = stepRng(state);
-  const game = initGame(PRESIDENCY_DIFFICULTY, Math.floor(rng() * 2 ** 31), 'es', state.scenarioId);
+  const president = characterOf(state.character)?.president && state.character;
+  const game = initGame(
+    PRESIDENCY_DIFFICULTY,
+    Math.floor(rng() * 2 ** 31),
+    'es',
+    state.scenarioId,
+    president,
+  );
   return { ...next, presidency: { game: inheritEconomy(game, state), cardId: null, since: state.turn } };
 }
 

@@ -14,11 +14,13 @@ La descripción de lo que el juego hace hoy está en [funcionalidad-actual.md](f
 
 Un juego de rol de estrategia sobre la vida política argentina, como un rol de mundo abierto pero por turnos y en un mapa.
 
-Podés empezar de tres formas (en las tres sos un personaje en el mapa, ver [mundo vivo](mundo-vivo.md)):
+Hay un solo modo, "Tu historia", y cambia según a quién elegís (ver [mundo vivo](mundo-vivo.md)):
 
-- **Presidente (modo leyenda):** tomás un presidente de una época histórica.
-- **Modo historia:** arrancás como un civil cualquiera y armás tu vida según lo que hacés.
-- **Ciudadano de a pie:** no hacés política. Trabajás, votás y vivís lo que deciden otros.
+- **Un presidente:** uno de hoy o el de una época histórica.
+- **Alguien importante:** un gobernador, un general, un empresario, alguien que ya tiene poder.
+- **Un civil:** arrancás de cero y armás tu vida, o solo trabajás, votás y vivís lo que deciden otros.
+
+La partida no tiene un último turno: dura mientras sigas con vida.
 
 Cada turno te toca una carta, que puede ser una desgracia o una oportunidad. Lo que decidís cambia tu popularidad, tu plata, el país y el mapa. Si el país se desmadra hay protestas, represión, golpes y hasta guerra civil. Si el país aguanta, la partida sigue tranquila.
 
@@ -258,6 +260,16 @@ deciden solos. El diseño completo está en [mundo-vivo.md](mundo-vivo.md).
 | Cartas por cargo, oficio, guerra, decretos, inventos, columnas y clandestinidad (72 nuevas) | ✅ Publicado |
 | Cada respuesta avisa qué trae: relación, tensión, ciencia, unidades y probabilidad | ✅ Publicado |
 | Ilustraciones propias: 41 escenas nuevas hechas en Blender | ✅ Hecho |
+
+## Fase 23: Un solo modo, sin límite de turnos
+
+| Ítem | Estado |
+|---|---|
+| Elegir personaje: presidente, alguien importante o un civil (26 de hoy y 14 de otras épocas) | ✅ Publicado |
+| Partida sin último turno: termina si te matan, te echan o te retirás | ✅ Publicado |
+| Inseguridad por provincia, a la vista arriba del mapa, en cada provincia y en tu ficha | ✅ Publicado |
+| Asaltos que te pueden matar, y cartas del barrio y del gobierno sobre la inseguridad | ✅ Publicado |
+| Las 41 ilustraciones del mundo vivo rehechas con gente con cara, 3 nuevas y 14 retratos | ✅ Publicado |
 
 ## Ideas por ubicar
 

@@ -24,6 +24,7 @@ const CHOICE_BUTTONS = 'button.pixel-choice-card:visible:not([disabled]), button
 
 export async function startGuestRun(page: Page, difficulty = 'Crisis') {
   await page.goto('/');
+  await page.getByRole('button', { name: 'Presidente', exact: true }).click();
   await page.getByRole('button', { name: new RegExp(`^${difficulty}`) }).click();
   const startRun = page.waitForResponse((r) => r.url().endsWith('/api/start-run'));
   await page.getByRole('button', { name: 'Jugar', exact: true }).click();
