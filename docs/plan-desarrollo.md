@@ -265,11 +265,11 @@ deciden solos. El diseño completo está en [mundo-vivo.md](mundo-vivo.md).
 
 | Ítem | Estado |
 |---|---|
-| Elegir personaje: presidente, alguien importante o un civil (26 de hoy y 14 de otras épocas) | 🔄 En curso |
-| Partida sin último turno: termina si te matan, te echan o te retirás | 🔄 En curso |
-| Inseguridad por provincia, a la vista arriba del mapa, en cada provincia y en tu ficha | 🔄 En curso |
-| Asaltos que te pueden matar, y cartas del barrio y del gobierno sobre la inseguridad | 🔄 En curso |
-| Las 41 ilustraciones del mundo vivo rehechas con gente con cara, 3 nuevas y 14 retratos | 🔄 En curso |
+| Elegir personaje: presidente, alguien importante o un civil (26 de hoy y 14 de otras épocas) | ✅ Publicado |
+| Partida sin último turno: termina si te matan, te echan o te retirás | ✅ Publicado |
+| Inseguridad por provincia, a la vista arriba del mapa, en cada provincia y en tu ficha | ✅ Publicado |
+| Asaltos que te pueden matar, y cartas del barrio y del gobierno sobre la inseguridad | ✅ Publicado |
+| Las 41 ilustraciones del mundo vivo rehechas con gente con cara, 3 nuevas y 14 retratos | ✅ Publicado |
 
 ## Ideas por ubicar
 
