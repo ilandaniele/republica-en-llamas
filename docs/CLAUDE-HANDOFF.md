@@ -2,6 +2,15 @@
 
 Leer primero `CLAUDE.md`, después este archivo y `security_best_practices_report.md`.
 
+## 2026-12-24 — Ilustraciones propias del mundo vivo
+
+- 41 escenas `mundo_*` en `apps/web/public/illustrations/`, hechas en Blender y pasadas a pixel art (480×270 celdas, 64 colores). Ninguna carta del mundo vivo comparte imagen con otra de tema distinto; `livingWorld.test.tsx` lista las parejas permitidas.
+- Escenas en `art/blender/keyart/cards/` (una función por imagen, en el `SCENES` de cada módulo). Para rehacerlas, en una carpeta vacía:
+  1. `blender -b --factory-startup --python art/blender/cards_render.py -- <carpeta> 1 128 [nombres]` (unos 5 s por escena con placa de video).
+  2. `python art/blender/cards_finish.py <carpeta>`: escribe el WebP y lo anota en `image-manifest.json`.
+  3. Asignar la escena en `worldCardScenes.ts`.
+- `cards_finish.py` convierte todos los PNG de la carpeta: no mezclar con otras capturas.
+
 ## 2026-12-24 — Mundo vivo: historias y 72 cartas (fase 22)
 
 - **Historias:** una respuesta con `leadsTo: { card, turns }` abre un `OpenStory` en `world.stories` (`world/stories.ts`). `dealTurnCards` la cuenta en su turno (`hearNews`) y `meetSomeone`, si el personaje vuelve al lugar. Las cartas finales están en `cards/stories.ts` y llevan un texto `.story` con el nombre del asunto.
