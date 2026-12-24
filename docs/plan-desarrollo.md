@@ -14,7 +14,7 @@ La descripción de lo que el juego hace hoy está en [funcionalidad-actual.md](f
 
 Un juego de rol de estrategia sobre la vida política argentina, como un rol de mundo abierto pero por turnos y en un mapa.
 
-Podés empezar de tres formas:
+Podés empezar de tres formas (en las tres sos un personaje en el mapa, ver [mundo vivo](mundo-vivo.md)):
 
 - **Presidente (modo leyenda):** tomás un presidente de una época histórica.
 - **Modo historia:** arrancás como un civil cualquiera y armás tu vida según lo que hacés.
@@ -179,9 +179,80 @@ Salen de [funcionalidad-actual.md](funcionalidad-actual.md), sección 9.
 | Marchar contra el gobierno o ayudar en el comedor del barrio | ✅ PR #218 |
 | Final propio: si no llegás a fin de mes cuatro turnos seguidos, te vas del país | ✅ PR #218 |
 
+## Mundo vivo (fases 14 a 21)
+
+La Conquista de un jugador pasa a ser un mundo donde sos un personaje en el mapa, las unidades se desplazan y los demás
+deciden solos. El diseño completo está en [mundo-vivo.md](mundo-vivo.md).
+
+## Fase 14: Unidades que se mueven
+
+| Ítem | Estado |
+|---|---|
+| Grilla de terreno real, con rutas, sierras, montañas y mar | 🔄 |
+| Infantería, blindados, artillería, buques, submarinos, drones y enjambres | 🔄 |
+| Las columnas caminan, siguen un rumbo y pelean donde se encuentran | 🔄 |
+| Sitios: rodear una ciudad la desgasta | 🔄 |
+| La computadora mueve rebeldes, invasores y al Estado | 🔄 |
+
+## Fase 15: Tu personaje
+
+| Ítem | Estado |
+|---|---|
+| Un muñeco en el mapa, en una ciudad o en medio del campo | 🔄 |
+| Cartas según el lugar al que llegás, tu oficio y tu cargo | 🔄 |
+| Hay que estar en el lugar para actuar ahí | 🔄 |
+| Rebelde: robar armas, llevarse un blindado, sabotear y tomar ciudades | 🔄 |
+
+## Fase 16: Árbol de tecnologías
+
+| Ítem | Estado |
+|---|---|
+| 24 tecnologías en cuatro ramas, que elige el presidente | 🔄 |
+| Las tecnologías abren unidades y mejoran al país | 🔄 |
+
+## Fase 17: Congreso con vida propia
+
+| Ítem | Estado |
+|---|---|
+| El presidente de la computadora manda leyes y tratados | 🔄 |
+| Como diputado o senador votás cada ley, y se ve la votación | 🔄 |
+| Bloques y legisladores que deciden por su cuenta | 🔄 |
+
+## Fase 18: Todos los países
+
+| Ítem | Estado |
+|---|---|
+| Relación y tensión con cada país del mundo, con un mapa mundial | 🔄 |
+| Países que proponen, piden, sancionan, amenazan y negocian | 🔄 |
+| Guerra solo después de escalar, con invasión, buques y bombardeos | 🔄 |
+| Paz, tratados, préstamos y visitas | 🔄 |
+
+## Fase 19: Religión
+
+| Ítem | Estado |
+|---|---|
+| Comunidades por provincia que crecen y piden cosas | 🔄 |
+| Religión oficial o Estado laico, con consecuencias | 🔄 |
+
+## Fase 20: Atentados y órdenes de último momento
+
+| Ítem | Estado |
+|---|---|
+| Bombas, rehenes, sabotajes y sitios que se ven en la ciudad | 🔄 |
+| El presidente decide qué manda | 🔄 |
+| Fronteras, espacio aéreo, movilización, toque de queda y cadena nacional | 🔄 |
+
+## Fase 21: Que se vea y se sienta bien
+
+| Ítem | Estado |
+|---|---|
+| Modelos nuevos en Blender para cada unidad y el personaje | 🔄 |
+| Paneles de tecnologías, mundo y Congreso, en compu y celular | 🔄 |
+| Equilibrio medido con partidas simuladas | 🔄 |
+
 ## Ideas por ubicar
 
-- **Mapa del mundo.** Recomendación: no hacerlo por ahora. Sudamérica está completa y todo lo que pasa en el juego pasa ahí; un mapa mundial necesita ciudades, modelos y reglas para países que hoy no hacen nada.
+- **Ranking del mundo vivo.** Tiene otras reglas y cientos de movimientos por partida: necesita su propia tabla.
 - **Rehacer las 324 ilustraciones de las cartas** con el estilo de las escenas nuevas. Es el trabajo más largo que queda y no cambia cómo se juega.
 - **Ranking para el ciudadano de a pie.** Hoy no tiene, porque suma puntos con otras reglas.
 

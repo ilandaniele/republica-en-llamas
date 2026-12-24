@@ -1,0 +1,115 @@
+# Mundo vivo: diseño
+
+Contrato de las fases 14 a 21 del [plan](plan-desarrollo.md). Quien programe una parte lee esto primero.
+
+## Idea
+
+La Conquista de un jugador deja de ser un tablero de provincias. Sos **un personaje parado en un punto del mapa**. Caminás,
+te cruzás con gente y lugares, y eso te trae cartas. Las unidades son piezas que se desplazan por el terreno, como en Rome:
+Total War o Civilization. Los demás políticos, los grupos armados y los países deciden por su cuenta.
+
+Todo pasa por el mismo circuito:
+
+1. **Algo pasa** en un lugar: caminaste hasta ahí, una unidad llegó, un país se enojó, el Congreso recibió una ley.
+2. **Sale una carta** que lo cuenta, con el mapa a la vista y marcado el lugar.
+3. **Decidís**, y la decisión mueve cosas que se ven: columnas, humo, relaciones, malestar, votos.
+4. **El mundo responde** al cerrar el turno, y de ahí nace la carta siguiente.
+
+Ninguna función existe suelta: cada sistema produce cartas y recibe sus efectos.
+
+## Decisiones tomadas
+
+- **Es una capa sobre Conquista** (`ConquestState.world`). Economía, partidos, elecciones, oficios, votante y presidencia siguen
+  igual y se suman. Las partidas viejas y las online no tienen `world` y se juegan como siempre.
+- **Sin ranking por ahora.** Una partida de mundo vivo tiene cientos de movimientos y otras reglas. La Conquista clásica, con ranking,
+  queda como opción al empezar.
+- **Guarnición y columna son cosas distintas.** `province.troops` es la gente dentro de la ciudad. Las unidades de campo
+  salen de ahí, o se entrenan, y se mueven solas.
+- **Los países son los reales**, pero todo lo que hacen sale de la simulación. Ninguno trae un ataque escrito de antemano.
+- **Ninguna religión está asociada a la violencia.** Los grupos armados son inventados (Frente Ceniza) o servicios de un
+  país con el que ya escalaste un conflicto. Las religiones crecen, piden cosas y se reparten el país.
+- **La guerra entre países es rara.** Hay que subir siete escalones, y en cada uno se puede bajar.
+
+## Mapa
+
+- Grilla de 60 × 115 celdas de 8 unidades de mapa (unos 36 km), generada desde el relieve real por
+  `apps/web/scripts/build-campaign-grid.ts`. Una celda es un entero: `fila * 60 + columna`.
+- Terreno: mar, llano, monte, sierra, montaña y cumbre (no se pasa). Las rutas van a mitad de costo.
+- Lugares: 24 capitales, ciudades grandes, bases, puertos, universidades, yacimientos, campo, santuarios y pasos de frontera.
+
+## Unidades
+
+| Unidad | Va por | Pasos | Alcance | Para qué |
+|---|---|---|---|---|
+| Infantería | Tierra | 6 | 1 | Toma y sostiene ciudades |
+| Blindados | Tierra, no montaña | 10 | 1 | Rompe líneas en llano |
+| Artillería | Tierra | 5 | 3 | Bombardea sin recibir respuesta; débil de cerca |
+| Policía | Tierra | 6 | 1 | Protestas y sitios; baja el malestar |
+| Gendarmería | Tierra | 6 | 1 | Fronteras y montaña |
+| Rebeldes | Tierra | 7 | 1 | Fuertes en monte y sierra |
+| Buque | Mar | 14 | 3 | Bombardea la costa y cuida el mar |
+| Submarino | Mar | 12 | 1 | No se ve; hunde buques |
+| Dron | Aire | 16 | 6 | Explora y golpea de lejos |
+| Enjambre | Aire | 12 | 5 | Golpea a todo lo que rodea el blanco; se gasta al usarlo |
+
+- Mover no gasta acciones: cada unidad tiene pasos por turno. Un destino lejano queda como rumbo y sigue sola.
+- Se pelea contra lo que hay en la celda de destino. Una ciudad cae cuando cae su guarnición.
+- Una ciudad con enemigos al lado está **sitiada**: pierde gente y le sube el malestar.
+- Manda quien corresponde: el presidente a todas las del Estado, el gobernador a las de su provincia, el oficial a las de su
+  zona y el rebelde a las suyas.
+
+## Personaje
+
+- Camina por turno según quién es: a pie y en micro si es civil, en avión si es presidente.
+- **Hay que estar en el lugar**: militar, hacer campaña, invertir, espiar o usar el oficio pide estar en esa provincia.
+- Llegar a un lugar puede traer un encuentro. Depende del lugar, del oficio, del cargo y de cómo está la zona.
+- En cada lugar hay cosas para hacer: estudiar en la universidad, embarcarse en el puerto, rezar, hablar con la tropa.
+- **Fuera de la ley:** robar armas en un arsenal, llevarse un blindado de una base, sabotear, tomar una ciudad. Sube el
+  calor policial, y el presidente (vos o la computadora) decide qué manda.
+
+## Tecnologías
+
+Cuatro ramas de seis: Defensa, Economía, Estado y Ciencia. El presidente elige qué se investiga; si no sos vos, elige la
+computadora y el árbol se mira. La ciencia por turno sale del presupuesto, de las universidades y de los acuerdos. Al
+terminar una, sale una carta para elegir la siguiente.
+
+## Congreso
+
+- El presidente de la computadora manda leyes según su partido y cómo está el país.
+- **Diputado o senador:** la ley te llega como carta. Leés qué hace, ves cómo vienen los bloques, negociás y votás. Después
+  se ve la votación banca por banca. Cada bloque y cada legislador indeciso decide con su ideología, su lealtad y lo que le
+  prometieron.
+- **Presidente:** además de las cartas clásicas, mandás tus propias leyes y tratados.
+
+## Diplomacia
+
+- Están todos los países, cada uno con peso, orientación, relación con la Argentina (−100 a 100) y tensión (0 a 7).
+- Escalones: calma, queja, protesta formal, sanciones, embajadores afuera, ultimátum, choques, guerra. Se sube de a uno.
+- Cada país decide por turno según su interés: proponer comercio, pedir apoyo, quejarse, ayudar, amenazar o negociar la paz.
+- El presidente puede: tratado de libre comercio, pacto de defensa, préstamo, ayuda, visita de Estado, protesta, sanciones,
+  expulsar al embajador, ultimátum, ataque, declarar la guerra y negociar la paz.
+- Los tratados pasan por el Congreso. En guerra llegan tropas por la frontera, buques por el mar y ataques a distancia.
+
+## Religión
+
+- Seis grupos por provincia: católicos, evangélicos, musulmanes, judíos, otras creencias y sin religión.
+- Las comunidades crecen, abren templos y piden cosas por carta. Un movimiento puede proponer una religión oficial.
+- El presidente puede declarar una religión oficial o el Estado laico. Imponer agrada a unos, enoja a los demás, mueve
+  relaciones con otros países y puede dividir provincias.
+
+## Atentados y sitios
+
+- Los hace el Frente Ceniza cuando hay mucho malestar, o un país en los escalones altos.
+- Tipos: bomba, toma de rehenes, sabotaje, ciberataque y toma de una ciudad con sitio. Se ven en el mapa donde pasan.
+- El presidente responde en el momento: mandar policía, ejército o drones, negociar, evacuar o cerrar la frontera.
+
+## Órdenes de último momento
+
+Cerrar fronteras, cerrar el espacio aéreo, movilización general, toque de queda, cadena nacional y evacuación. Duran unos
+turnos, cuestan aprobación y cambian lo que pasa esos turnos.
+
+## Código
+
+`packages/game-engine/src/conquest/world/`: `types.ts`, `grid.ts`, `movement.ts`, `units.ts`, `battle.ts`, `hero.ts`, `forces` de la
+computadora en `ai/`, `tech.ts`, `diplomacy/`, `religion.ts`, `congress.ts`, `cards/`, `orders.ts`, `turn.ts`, `validate.ts`.
+Web: `apps/web/src/features/conquest/world/` y las piezas 3D en `components/country-map/map3d/units/`.
