@@ -7,6 +7,7 @@ import type {
   PoliticsAction,
   PoliticsLogEntry,
 } from './politics/types.js';
+import type { ConquestWorld, WorldLogEntry } from './world/types.js';
 
 export type ConquestPartyId = 'libertarios' | 'pj' | 'ucr' | 'pro' | 'izquierda' | 'provinciales' | 'player';
 
@@ -219,6 +220,7 @@ export type ConquestLogEntry =
   | { turn: number; kind: 'ousted'; reason: GameOverReason }
   | LifeLogEntry
   | LawLogEntry
+  | WorldLogEntry
   | PoliticsLogEntry;
 
 /** An answer to the president's classic card: an option, or how to handle a bill in Congress. */
@@ -270,6 +272,8 @@ export interface ConquestOptions {
   startAs?: ConquestStart;
   /** Deals a card before the first turn; a sitting president always has theirs. */
   openingCard?: boolean;
+  /** Plays in the living world, which has no ranking. */
+  world?: boolean;
 }
 
 export type ConquestStart = 'civilian' | 'president' | 'voter';
@@ -317,6 +321,8 @@ export interface ConquestState {
   cells?: number;
   /** No elections before this turn: a government that took the capital by force rules first. */
   electionsFrom?: number;
+  /** The living world: the player's figure, armies on the move, other countries. Missing in classic and online games. */
+  world?: ConquestWorld;
   /** Online wars only: provinces under a player's army, true for this player's own. */
   held?: Record<string, boolean>;
   log: ConquestLogEntry[];

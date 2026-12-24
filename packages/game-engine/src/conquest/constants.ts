@@ -149,6 +149,11 @@ export const EXPOSURE: Record<ConquestOffice, number> = {
   presidente: 3,
 };
 
+/** Actions a turn in the living world, where there is more to do than in the classic game. */
+export const WORLD_ACTION_POINTS = 3;
+/** A longer story and longer mandates than the classic game: wars, treaties and inventions take time. */
+export const WORLD_CLOCK = { turnLimit: 60, electionEvery: 6 } as const;
+
 export const CONQUEST_DEFAULTS = {
   turnLimit: 40,
   electionEvery: 4,

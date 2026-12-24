@@ -1,0 +1,198 @@
+import { applyEffect } from '../effects.js';
+import { holdsPresidency } from '../presidency.js';
+import type { ConquestEventChoice, ConquestState } from '../types.js';
+import { capitalAt, cityAt, nearestProvince, placeAt } from './grid.js';
+import type { PlaceKind } from './grid.js';
+import { dispatchState } from './dispatch.js';
+import { growFaith } from './faith.js';
+import { leadsResistance } from './command.js';
+import { roll } from './hero.js';
+import { addScene, logWorld, placeUnit, unitsWithin, updateWorld } from './state.js';
+import { addScience, hasTech } from './tech.js';
+import type { WorldError } from './errors.js';
+import type { FieldUnitType, ScarKind, WorldNews } from './types.js';
+
+export type ActId =
+  | 'study'
+  | 'pray'
+  | 'harvest'
+  | 'load_ships'
+  | 'visit_troops'
+  | 'inspect_works'
+  | 'help_migrants'
+  | 'meet_people'
+  | 'go_underground'
+  | 'buy_arms'
+  | 'steal_arms'
+  | 'steal_tank'
+  | 'sabotage'
+  | 'raise_band'
+  | 'seek_amnesty';
+
+type Spot = PlaceKind | 'city';
+
+interface Act {
+  /** Where it can be done; everywhere when missing. */
+  at?: readonly Spot[];
+  effect: ConquestEventChoice;
+  /** Chance from 0 to 1 that it goes well, for what is against the law. */
+  risk?: { chance: number; caught: ConquestEventChoice };
+  /** What the government sends after it. */
+  answer?: readonly FieldUnitType[];
+  error?: (state: ConquestState) => WorldError | null;
+  apply?: (state: ConquestState, cell: number) => ConquestState;
+  news?: WorldNews;
+  failure?: WorldNews;
+}
+
+export const spotAt = (cell: number): Spot | null => placeAt(cell)?.kind ?? (cityAt(cell) ? 'city' : null);
+
+const outlawOnly = (state: ConquestState): WorldError | null => (leadsResistance(state) ? null : 'not_here');
+const armedOnly = (state: ConquestState): WorldError | null =>
+  outlawOnly(state) ?? (state.world!.arms > 0 ? null : 'needs_arms');
+/** Whoever governs or lives from the law has too much to lose. */
+const canGoUnder = (state: ConquestState): WorldError | null => {
+  if (leadsResistance(state)) return 'already_known';
+  return state.player.office === 'civilian' && state.player.status === 'active' ? null : 'official_office';
+};
+
+const gainArms = (state: ConquestState, amount: number): ConquestState =>
+  updateWorld(state, { arms: Math.min(6, state.world!.arms + amount) });
+
+export function scarPlace(state: ConquestState, kind: ScarKind, cell: number, turns = 3): ConquestState {
+  const scars = [...state.world!.scars, { kind, cell, until: state.turn + turns }];
+  return addScene(updateWorld(state, { scars }), { kind: 'blast', from: cell, at: cell });
+}
+
+/** What a new outlaw brings from home: enough for a first pair of bands. */
+const STARTING_ARMS = 2;
+
+export const goUnderground = (state: ConquestState): ConquestState =>
+  logWorld(updateWorld(state, { outlaw: true, arms: state.world!.arms + STARTING_ARMS }), 'went_underground');
+
+export function grantAmnesty(state: ConquestState): ConquestState {
+  const units = state.world!.units.filter(({ side }) => side !== 'resistance');
+  return logWorld(updateWorld(state, { outlaw: false, arms: 0, units }), 'amnesty');
+}
+
+/** Everything a person can do on the spot, whoever they are; each one costs an action. */
+export const ACTS: Record<ActId, Act> = {
+  study: {
+    at: ['university'],
+    effect: { funds: -4, renown: 4 },
+    apply: (state) => (holdsPresidency(state) ? addScience(state, 5) : state),
+  },
+  pray: {
+    at: ['shrine'],
+    effect: { unrest: -5, security: 3 },
+    apply: (state, cell) => {
+      const faith = placeAt(cell)!.id === 'mezquita_palermo' ? 'muslim' : 'catholic';
+      return growFaith(state, nearestProvince(cell), faith, 1);
+    },
+  },
+  harvest: { at: ['farm'], effect: { funds: 9, support: 1 } },
+  load_ships: { at: ['port'], effect: { funds: 11, security: -2 } },
+  visit_troops: { at: ['base', 'naval'], effect: { security: 9, renown: 2 } },
+  inspect_works: { at: ['oil', 'mine'], effect: { renown: 4, unrest: -3 } },
+  help_migrants: { at: ['border'], effect: { funds: -3, renown: 5, unrest: -2 } },
+  meet_people: { at: ['city'], effect: { funds: -2, renown: 3, support: 2 } },
+  go_underground: { effect: { heat: 10 }, error: canGoUnder, apply: goUnderground },
+  buy_arms: {
+    at: ['port', 'border'],
+    effect: { funds: -12, heat: 6 },
+    error: outlawOnly,
+    risk: { chance: 0.8, caught: { heat: 15, security: -8 } },
+    apply: (state) => gainArms(state, 2),
+    news: 'arms_stolen',
+    failure: 'theft_failed',
+  },
+  steal_arms: {
+    at: ['base', 'naval'],
+    effect: { heat: 14, renown: 3 },
+    error: outlawOnly,
+    risk: { chance: 0.6, caught: { heat: 20, security: -15 } },
+    apply: (state) => gainArms(state, 2),
+    answer: ['police', 'gendarmerie'],
+    news: 'arms_stolen',
+    failure: 'theft_failed',
+  },
+  steal_tank: {
+    at: ['base'],
+    effect: { heat: 25, renown: 7 },
+    error: outlawOnly,
+    risk: { chance: 0.38, caught: { heat: 25, security: -22 } },
+    apply: (state, cell) => placeUnit(state, cell, { type: 'armor', side: 'resistance' }),
+    answer: ['infantry', 'drone'],
+    news: 'tank_stolen',
+    failure: 'theft_failed',
+  },
+  sabotage: {
+    at: ['oil', 'mine', 'naval', 'port', 'base'],
+    effect: { heat: 18, renown: 2, unrest: 6, nation: { markets: -3, dollar: 1 } },
+    error: outlawOnly,
+    risk: { chance: 0.7, caught: { heat: 20, security: -14 } },
+    apply: (state, cell) => scarPlace(state, 'sabotage', cell),
+    answer: ['gendarmerie'],
+    news: 'sabotaged',
+    failure: 'theft_failed',
+  },
+  raise_band: {
+    effect: { funds: -4, heat: 6 },
+    error: armedOnly,
+    apply: (state, cell) =>
+      placeUnit(gainArms(state, -1), cell, { type: 'rebels', side: 'resistance', strength: 8 }),
+    news: 'trained',
+  },
+  seek_amnesty: {
+    at: ['city'],
+    effect: { heat: -40, renown: -8 },
+    error: (state) => (state.world!.outlaw && state.player.status === 'active' ? null : 'not_here'),
+    apply: grantAmnesty,
+  },
+};
+export const ACT_IDS = Object.keys(ACTS) as ActId[];
+
+/** Soldiers standing guard make stealing from them harder. */
+function chanceOf(state: ConquestState, act: Act, cell: number): number {
+  const guards = unitsWithin(state, cell, 1).filter(({ side }) => side === 'state').length;
+  const skill = ['criminal', 'spy', 'military'].includes(state.player.path) ? state.player.rank * 0.05 : 0;
+  return Math.min(0.95, act.risk!.chance + skill - guards * 0.12 - state.player.heat / 400);
+}
+
+export function actOdds(state: ConquestState, id: ActId): number | null {
+  return ACTS[id].risk ? Math.max(0.05, chanceOf(state, ACTS[id], state.world!.hero.cell)) : null;
+}
+
+export function actError(state: ConquestState, id: ActId): WorldError | null {
+  const { at, effect, error } = ACTS[id];
+  const spot = spotAt(state.world!.hero.cell);
+  if (at && (!spot || !at.includes(spot))) return 'not_here';
+  return error?.(state) ?? (state.player.funds < -(effect.funds ?? 0) ? 'needs_funds' : null);
+}
+
+/** What can be done where the player stands, affordable or not. */
+export const actsHere = (state: ConquestState): ActId[] =>
+  ACT_IDS.filter((id) => {
+    const error = actError(state, id);
+    return error === null || error === 'needs_funds' || error === 'needs_arms';
+  });
+
+/** The computer's president answers with the force it has: drones only when the country makes them. */
+function answerAct(state: ConquestState, answer: readonly FieldUnitType[], cell: number): ConquestState {
+  const [luck, rolled] = roll(state);
+  const ready = answer.filter((type) => type !== 'drone' || hasTech(state, 'drones'));
+  return dispatchState(rolled, ready[Math.floor(luck * ready.length)]!, cell);
+}
+
+export function performAct(state: ConquestState, id: ActId): ConquestState {
+  const act = ACTS[id];
+  const { cell } = state.world!.hero;
+  const province = capitalAt(cell) ?? nearestProvince(cell);
+  const [luck, rolled] = roll(state);
+  const isCaught = !!act.risk && luck > Math.max(0.05, chanceOf(state, act, cell));
+  const paid = applyEffect(rolled, province, isCaught ? act.risk!.caught : act.effect);
+  const done = isCaught ? paid : (act.apply?.(paid, cell) ?? paid);
+  const news = isCaught ? act.failure : act.news;
+  const told = news ? logWorld(done, news, { province }) : done;
+  return act.answer ? answerAct(told, act.answer, cell) : told;
+}

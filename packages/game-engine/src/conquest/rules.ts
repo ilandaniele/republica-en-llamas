@@ -26,6 +26,7 @@ import { cellsError, cellsReady, disbandError } from './uprising.js';
 import { voterError } from './voter.js';
 import type { VoterActionError } from './voter.js';
 import { civilWarStrongholds, commandedProvinces } from './war.js';
+import { nearestProvince } from './world/grid.js';
 import type { AiPartyId } from './constants.js';
 import type { ConquestAction, ConquestState, UnitType } from './types.js';
 
@@ -75,6 +76,7 @@ export type ConquestActionError =
   | 'outside_command'
   | 'no_units'
   | 'war_duty'
+  | 'field_units'
   | TradeError
   | 'cells_ready'
   | 'cells_needed'
@@ -84,8 +86,12 @@ export type ConquestActionError =
 
 export const MAX_PARTY_NAME = 24;
 
-/** Provinces where the player can do local politics: home and its neighbours, or all of them nationally. */
+/**
+ * Provinces where the player can do local politics: home and its neighbours, or all of them nationally.
+ * In the living world, the one they are standing in.
+ */
 export function reachableProvinces(state: ConquestState): string[] {
+  if (state.world) return [nearestProvince(state.world.hero.cell)];
   const { office, candidacy, home } = state.player;
   if (office === 'presidente' || candidacy === 'presidente') return Object.keys(state.provinces);
   return [home, ...state.provinces[home]!.adjacent];
@@ -216,6 +222,7 @@ function moveError(
   state: ConquestState,
   { from, to, amount, unit: named }: Extract<ConquestAction, { type: 'move_troops' }>,
 ): ConquestActionError | null {
+  if (state.world) return 'field_units';
   const unit = named ?? defaultMarch(state, from);
   if (!unit) return 'not_commanded';
   const error = commandError(state, from, unit);
@@ -253,6 +260,9 @@ function careerError(state: ConquestState, action: ConquestAction): ConquestActi
   return voterError(state, action) ?? partyError(state, action) ?? campaignError(state, action);
 }
 
+const hasOpenCard = ({ pendingEvent, world }: ConquestState): boolean =>
+  !!pendingEvent || !!world?.cards.length;
+
 /** Why an action is not allowed right now, or null when it can be applied. */
 export function conquestActionError(
   state: ConquestState,
@@ -261,7 +271,7 @@ export function conquestActionError(
   if (state.isOver) return 'game_over';
   if (action.type === 'resolve_event') return canChooseEventOption(state, action.choice) ? null : 'no_event';
   if (action.type === 'presidential_decision') return presidentialDecisionError(state, action.decision);
-  if (state.pendingEvent) return 'event_pending';
+  if (hasOpenCard(state)) return 'event_pending';
   if (action.type === 'cast_vote') return voteError(state, action.ballot);
   if (state.actionPoints <= 0) return 'no_action_points';
   if (action.type === 'hire_security') return needFunds(state, COSTS.security);

@@ -31,7 +31,7 @@ const crossBorder: ConquestCard['onDraw'] = (state, province, rng) => [
 /** Leaders face the border themselves; everyone else hears of it less often. */
 function incursionWeight(state: ConquestState): number {
   const { status, office } = state.player;
-  if (!state.warMode) return 0;
+  if (!state.warMode || state.world) return 0;
   if (status === 'active' && (office === 'gobernador' || office === 'presidente')) return 0.6;
   return state.economy ? 0.25 : 0;
 }

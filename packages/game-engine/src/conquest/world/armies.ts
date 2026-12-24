@@ -1,0 +1,236 @@
+import { clamp } from '../../utils.js';
+import { CAPITAL, CONQUEST_PROVINCE_IDS } from '../constants.js';
+import { holdsPresidency } from '../presidency.js';
+import { keepStrongest } from '../forces.js';
+import { stepRng, withProvince } from '../support.js';
+import type { ConquestState } from '../types.js';
+import { attackTarget, isInRange } from './battle.js';
+import { canRefit, commandsUnit } from './command.js';
+import { inForce } from './decrees.js';
+import { isStateMovedByAi } from './dispatch.js';
+import {
+  BORDERING_NATIONS,
+  CITIES,
+  adjacentCells,
+  capitalCell,
+  cellDistance,
+  foreignCityCell,
+  isSea,
+  nearestCell,
+} from './grid.js';
+import { marchUnit } from './march.js';
+import { isHidden } from './movement.js';
+import { nationOf } from './nations.js';
+import { findUnit, isBesieged, placeUnit, unitsOf, updateWorld } from './state.js';
+import { MAX_STRENGTH, UNIT_PROFILES } from './units.js';
+import type { FieldUnit, FieldUnitType, War } from './types.js';
+
+const REFIT = 3;
+const SIEGE_LOSS = 1;
+const SIEGE_UNREST = 5;
+const OCCUPIED_TOWN_UNREST = 3;
+const HUNT_REACH = 26;
+/** In peacetime the army leaves its barracks only for trouble close by; a wanted leader draws it from further. */
+const PATROL_REACH = 6;
+const HEAT_PER_CELL = 10;
+const HUNTED_HEAT = 35;
+
+/** Every unit rests: it can move and fight again, and refits where its side is safe. */
+export function restUnits(state: ConquestState): ConquestState {
+  const units = state.world!.units.map((unit) => {
+    const { trail: _trail, ...rested } = unit;
+    const strength = canRefit(state, unit) ? Math.min(MAX_STRENGTH, unit.strength + REFIT) : unit.strength;
+    return { ...rested, strength, moves: UNIT_PROFILES[unit.type].moves, hasFought: false };
+  });
+  return updateWorld(state, { units });
+}
+
+/** Columns the player sent far away keep walking. */
+export function continueMarches(state: ConquestState): ConquestState {
+  return state
+    .world!.units.filter((unit) => unit.target !== undefined && commandsUnit(state, unit))
+    .reduce((next, { id, target }) => (findUnit(next, id) ? marchUnit(next, id, target!) : next), state);
+}
+
+const closest = (from: number, cells: readonly number[]): number | undefined =>
+  [...cells].sort((a, b) => cellDistance(from, a) - cellDistance(from, b) || a - b)[0];
+
+function enemyCells(state: ConquestState, unit: FieldUnit): number[] {
+  return state
+    .world!.units.filter((other) => other.side !== unit.side && !isHidden(state, other, unit.side))
+    .map(({ cell }) => cell);
+}
+
+/** Cities held by others, the thinly guarded ones first in line. */
+function hostileCities(state: ConquestState, unit: FieldUnit): number[] {
+  return CONQUEST_PROVINCE_IDS.filter((id) => state.provinces[id]!.force !== unit.side).map(capitalCell);
+}
+
+/** How far the state looks for enemies: everywhere near once the war is in the open. */
+function stateReach({ player, warMode, world }: ConquestState): number {
+  const isOpenWar = player.status === 'resistance' || warMode || world!.wars.length > 0;
+  return isOpenWar ? HUNT_REACH : PATROL_REACH + player.heat / HEAT_PER_CELL;
+}
+
+/** Where a unit nobody commands wants to be. */
+function objective(state: ConquestState, unit: FieldUnit): number | undefined {
+  const enemies = enemyCells(state, unit).filter((cell) => attackTarget(state, unit, cell));
+  const inRange = closest(
+    unit.cell,
+    enemies.filter((cell) => isInRange(unit, cell)),
+  );
+  if (inRange !== undefined) return inRange;
+  const reach = unit.side === 'state' ? stateReach(state) : HUNT_REACH;
+  const nearEnemy = closest(
+    unit.cell,
+    enemies.filter((cell) => cellDistance(unit.cell, cell) <= reach),
+  );
+  if (unit.side === 'state') {
+    const lost = closest(
+      unit.cell,
+      hostileCities(state, unit).filter((cell) => cellDistance(unit.cell, cell) <= HUNT_REACH),
+    );
+    return unit.target ?? nearEnemy ?? lost;
+  }
+  if (unit.strength <= 3) return undefined;
+  const { domain } = UNIT_PROFILES[unit.type];
+  if (domain === 'sea') return nearEnemy ?? coastalPrey(unit);
+  return closest(unit.cell, hostileCities(state, unit)) ?? nearEnemy;
+}
+
+const COASTS = CITIES.flatMap(({ cell }) => {
+  const water = adjacentCells(cell).find(isSea);
+  return water === undefined ? [] : [water];
+});
+const coastalPrey = (unit: FieldUnit): number | undefined => closest(unit.cell, COASTS);
+
+function orderUnit(state: ConquestState, id: number): ConquestState {
+  const unit = findUnit(state, id);
+  if (!unit) return state;
+  const goal = objective(state, unit);
+  if (goal === undefined || goal === unit.cell) return state;
+  return marchUnit(state, id, goal);
+}
+
+/** The armies nobody at the table commands: rebels, invaders and, under another president, the state's. */
+export function runArmies(state: ConquestState): ConquestState {
+  const ids = state
+    .world!.units.filter(
+      ({ id, side }) => side === 'rebels' || side === 'foreign' || isStateMovedByAi(state, id),
+    )
+    .map(({ id }) => id);
+  return ids.reduce(orderUnit, state);
+}
+
+/** Provinces in rebel hands keep putting bands in the field, in step with how angry they are. */
+function musterRebels(state: ConquestState): ConquestState {
+  const [rng, rolled] = stepRng(state);
+  return CONQUEST_PROVINCE_IDS.filter((id) => state.provinces[id]!.force === 'rebels').reduce((next, id) => {
+    const { unrest } = next.provinces[id]!;
+    if (rng() > 0.12 + unrest / 400 || unitsOf(next, 'rebels').length >= 6) return next;
+    return placeUnit(next, capitalCell(id), { type: 'rebels', side: 'rebels', strength: 7 });
+  }, rolled);
+}
+
+/** Turns between landings: a power can keep them coming every turn. */
+const invasionPace = (power: number): number => (power >= 6 ? 1 : 2);
+
+function invaderOf(power: number, luck: number): FieldUnitType {
+  if (power >= 6 && luck < 0.2) return 'artillery';
+  return luck < 0.25 + power / 25 ? 'armor' : 'infantry';
+}
+
+/** A bordering enemy comes over land; the rest come by sea, with ships and a landing now and then. */
+function invade(state: ConquestState, { nation, since }: War): ConquestState {
+  const { power } = nationOf(nation);
+  if ((state.turn - since) % invasionPace(power)) return state;
+  const [rng, rolled] = stepRng(state);
+  if (unitsOf(rolled, 'foreign').length >= 3 + Math.floor(power / 2)) return rolled;
+  if (BORDERING_NATIONS.includes(nation)) {
+    if (inForce(rolled, 'close_borders') && rng() < 0.35) return rolled;
+    const type = invaderOf(power, rng());
+    return placeUnit(rolled, foreignCityCell(nation)!, { type, side: 'foreign', nation });
+  }
+  const landing = COASTS[Math.floor(rng() * COASTS.length)]!;
+  const offshore = nearestCell(landing, (cell) => isSea(cell) && cellDistance(cell, landing) >= 5)!;
+  if (rng() < 0.55) {
+    const type = rng() < 0.3 ? 'submarine' : 'warship';
+    return placeUnit(rolled, offshore, { type, side: 'foreign', nation });
+  }
+  return placeUnit(rolled, landing, { type: 'infantry', side: 'foreign', nation, strength: 7 });
+}
+
+/** A president of the computer raises what the country needs when it falls behind. */
+function reinforceState(state: ConquestState): ConquestState {
+  if (holdsPresidency(state) || state.provinces[CAPITAL]!.force !== 'state' || state.turn % 2) return state;
+  const enemies = state.world!.units.filter(({ side }) => side !== 'state').length;
+  const lost = CONQUEST_PROVINCE_IDS.filter((id) => state.provinces[id]!.force !== 'state').length;
+  if (enemies + lost < 1 || unitsOf(state, 'state').length >= 7 + enemies) return state;
+  return placeUnit(state, capitalCell(CAPITAL), {
+    type: state.turn % 4 ? 'armor' : 'infantry',
+    side: 'state',
+  });
+}
+
+export function musterArmies(state: ConquestState): ConquestState {
+  const rebels = musterRebels(state);
+  return reinforceState(rebels.world!.wars.reduce(invade, rebels));
+}
+
+/** Besieged cities lose people and patience, and towns under a foreign flag grow angry. */
+export function runSieges(state: ConquestState): ConquestState {
+  const besieged = CONQUEST_PROVINCE_IDS.reduce((next, id) => {
+    const cell = capitalCell(id);
+    const { force } = next.provinces[id]!;
+    if (!isBesieged(next, cell, force)) return next;
+    const scars = [
+      ...next.world!.scars.filter((scar) => scar.kind !== 'siege' || scar.cell !== cell),
+      { kind: 'siege' as const, cell, until: next.turn + 1 },
+    ];
+    return updateWorld(
+      withProvince(next, id, (p) => ({
+        ...keepStrongest(p, Math.max(1, p.troops - SIEGE_LOSS)),
+        unrest: clamp(p.unrest + SIEGE_UNREST, 0, 100),
+      })),
+      { scars },
+    );
+  }, state);
+  return CITIES.filter(({ id, province }) => id !== province).reduce((next, { cell, province }) => {
+    const holder = next.world!.units.find((unit) => unit.cell === cell);
+    const isOccupied = holder && holder.side !== next.provinces[province]!.force;
+    return isOccupied
+      ? withProvince(next, province, (p) => ({ unrest: clamp(p.unrest + OCCUPIED_TOWN_UNREST, 0, 100) }))
+      : next;
+  }, besieged);
+}
+
+/** Whether the state has caught up with a wanted rebel. */
+export function isCornered(state: ConquestState): boolean {
+  const { hero, outlaw, units } = state.world!;
+  if (!outlaw || state.player.status !== 'active' || state.player.heat < HUNTED_HEAT) return false;
+  return units.some((unit) => unit.side === 'state' && cellDistance(unit.cell, hero.cell) <= 1);
+}
+
+/** A change of regime moves every flag: the units follow the provinces they came from. */
+export function alignFlags(state: ConquestState): ConquestState {
+  const world = state.world!;
+  const forces = new Set(Object.values(state.provinces).map(({ force }) => force));
+  const isPresident = holdsPresidency(state);
+  const reflag = (unit: FieldUnit): FieldUnit => {
+    if (unit.side === 'state' && !forces.has('state')) return { ...unit, side: 'rebels' };
+    if (unit.side === 'resistance' && isPresident) return { ...unit, side: 'state' };
+    return unit;
+  };
+  if (!world.units.some((unit) => reflag(unit) !== unit) && !(world.outlaw && isPresident)) return state;
+  return updateWorld(state, { units: world.units.map(reflag), outlaw: world.outlaw && !isPresident });
+}
+
+/** Orders given to the state's forces lapse once they get there. */
+export function clearArrivals(state: ConquestState): ConquestState {
+  return state
+    .world!.units.filter((unit) => unit.target === unit.cell)
+    .reduce((next, { id }) => {
+      const { target: _target, ...idle } = findUnit(next, id)!;
+      return updateWorld(next, { units: next.world!.units.map((unit) => (unit.id === id ? idle : unit)) });
+    }, state);
+}

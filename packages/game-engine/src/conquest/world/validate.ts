@@ -1,0 +1,202 @@
+import { isRecord } from '../../runValidation.js';
+import { CONQUEST_PARTIES, CONQUEST_PROVINCE_IDS } from '../constants.js';
+import { isProvinceId } from '../multiplayer/schema.js';
+import { isCount, isOneOf } from '../saveChecks.js';
+import { isWorldCardId } from './cards/index.js';
+import { isBill } from './congress.js';
+import { DECREES } from './decrees.js';
+import { FAITHS } from './faith.js';
+import { CELL_COUNT, isAbroad, isCell, isSea } from './grid.js';
+import { WAR_RUNG, isNation } from './nations.js';
+import { MAX_UNITS_PER_SIDE } from './state.js';
+import { isTechnology } from './tech.js';
+import { FIELD_UNITS, MAX_STRENGTH } from './units.js';
+import type { WorldNews } from './types.js';
+
+type Json = Record<string, unknown>;
+
+const SIDES = ['state', 'rebels', 'foreign', 'resistance'] as const;
+const TREATIES = ['trade', 'defense', 'loan', 'base'] as const;
+const CHAMBERS = ['diputados', 'senado'] as const;
+const SCAR_KINDS = ['bomb', 'hostages', 'sabotage', 'cyber', 'siege', 'strike'] as const;
+const SCENE_KINDS = ['clash', 'shot', 'blast', 'swarm'] as const;
+const MAX_MOVES = 200;
+const MAX_WARS = 20;
+const MAX_LIST = 200;
+/** Every news the log can hold; a missing one would not compile. */
+const NEWS: Record<WorldNews, true> = {
+  clash_won: true,
+  clash_lost: true,
+  city_taken: true,
+  city_lost: true,
+  dispatched: true,
+  arms_stolen: true,
+  tank_stolen: true,
+  theft_failed: true,
+  sabotaged: true,
+  attack: true,
+  attack_foiled: true,
+  tech_done: true,
+  bill_passed: true,
+  bill_rejected: true,
+  treaty_signed: true,
+  treaty_rejected: true,
+  escalated: true,
+  calmed: true,
+  war_declared: true,
+  peace_signed: true,
+  struck: true,
+  decree: true,
+  faith_official: true,
+  faith_secular: true,
+  went_underground: true,
+  amnesty: true,
+  trained: true,
+  nation_moved: true,
+};
+
+const isMissingOr = (check: (value: unknown) => boolean) => (value: unknown) =>
+  value === undefined || check(value);
+const isWithin = (min: number, max: number) => (value: unknown) =>
+  typeof value === 'number' && Number.isFinite(value) && value >= min && value <= max;
+const isListOf =
+  (check: (value: unknown) => boolean, max = MAX_LIST) =>
+  (value: unknown) =>
+    Array.isArray(value) && value.length <= max && value.every(check);
+const isFaith = (value: unknown) => isOneOf(FAITHS, value);
+const isGround = (value: unknown) => isCell(value) && !isSea(value) && !isAbroad(value);
+const isTrail = isMissingOr(isListOf(isCell, CELL_COUNT));
+const isTurn = isCount;
+
+const isHero = (value: unknown): boolean =>
+  isRecord(value) &&
+  isGround(value.cell) &&
+  isWithin(0, MAX_MOVES)(value.moves) &&
+  isMissingOr(isCell)(value.target) &&
+  isTrail(value.trail);
+
+function isUnit(value: unknown): boolean {
+  if (!isRecord(value)) return false;
+  const { id, type, side, cell, strength, moves, hasFought, target, trail, nation } = value;
+  return (
+    isCount(id) &&
+    isOneOf(FIELD_UNITS, type) &&
+    isOneOf(SIDES, side) &&
+    isCell(cell) &&
+    isWithin(1, MAX_STRENGTH)(strength) &&
+    isWithin(0, MAX_MOVES)(moves) &&
+    typeof hasFought === 'boolean' &&
+    isMissingOr(isCell)(target) &&
+    isTrail(trail) &&
+    isMissingOr(isNation)(nation)
+  );
+}
+
+function areUnits(units: unknown, nextUnit: unknown): boolean {
+  if (!isCount(nextUnit) || !isListOf(isUnit, MAX_UNITS_PER_SIDE * SIDES.length)(units)) return false;
+  const ids = (units as { id: number }[]).map(({ id }) => id);
+  return new Set(ids).size === ids.length && ids.every((id) => id < (nextUnit as number));
+}
+
+const isResearch = (value: unknown): boolean =>
+  isRecord(value) &&
+  isListOf(isTechnology)(value.done) &&
+  (value.current === null || isTechnology(value.current)) &&
+  isWithin(0, 10_000)(value.progress);
+
+const isTies = (value: unknown): boolean =>
+  isRecord(value) &&
+  isWithin(-100, 100)(value.relation) &&
+  isWithin(0, WAR_RUNG)(value.tension) &&
+  isListOf((treaty) => isOneOf(TREATIES, treaty), TREATIES.length)(value.treaties);
+
+const areNations = (value: unknown): boolean =>
+  isRecord(value) && Object.entries(value).every(([id, ties]) => isNation(id) && isTies(ties));
+
+const isWar = (value: unknown): boolean =>
+  isRecord(value) && isNation(value.nation) && isTurn(value.since) && isWithin(-100, 100)(value.score);
+
+const areFaiths = (value: unknown): boolean =>
+  isRecord(value) &&
+  CONQUEST_PROVINCE_IDS.every((id) => {
+    const shares = value[id];
+    return isRecord(shares) && FAITHS.every((faith) => isWithin(0, 100)(shares[faith]));
+  });
+
+const areTurnsBy = (accepts: (key: string) => boolean) => (value: unknown) =>
+  isRecord(value) && Object.entries(value).every(([key, turn]) => accepts(key) && isCount(turn));
+
+const isScar = (value: unknown): boolean =>
+  isRecord(value) && isOneOf(SCAR_KINDS, value.kind) && isCell(value.cell) && isTurn(value.until);
+const isScene = (value: unknown): boolean =>
+  isRecord(value) && isOneOf(SCENE_KINDS, value.kind) && isCell(value.from) && isCell(value.at);
+
+/** Every card carries what its text and options name, or answering it would break the game. */
+function isCard(value: unknown): boolean {
+  if (!isRecord(value) || !isWorldCardId(value.id) || !isCell(value.cell)) return false;
+  const { id, nation, faith, tech, bill, rival } = value;
+  const needsNation = id.startsWith('nation_') || id.startsWith('peace_') || id === 'war_council';
+  return (
+    (needsNation ? isNation(nation) : isMissingOr(isNation)(nation)) &&
+    (id.startsWith('faith_') && id !== 'faith_leaders' ? isFaith(faith) : isMissingOr(isFaith)(faith)) &&
+    (id === 'bill_vote' ? isBill(bill) : isMissingOr(isBill)(bill)) &&
+    isMissingOr(isTechnology)(tech) &&
+    isMissingOr(isNation)(rival)
+  );
+}
+
+const isBloc = (value: unknown): boolean =>
+  isRecord(value) &&
+  isOneOf(CONQUEST_PARTIES, value.party) &&
+  [value.yes, value.no, value.away].every(isCount);
+
+const isVote = (value: unknown): boolean =>
+  isRecord(value) &&
+  isTurn(value.turn) &&
+  isBill(value.bill) &&
+  isMissingOr(isNation)(value.nation) &&
+  isMissingOr(isFaith)(value.faith) &&
+  isOneOf(CHAMBERS, value.chamber) &&
+  isListOf(isBloc, CONQUEST_PARTIES.length)(value.blocs) &&
+  isCount(value.yes) &&
+  isCount(value.no) &&
+  typeof value.passed === 'boolean';
+
+const CHECKS: Record<string, (value: unknown, world: Json) => boolean> = {
+  hero: isHero,
+  outlaw: (value) => typeof value === 'boolean',
+  arms: isCount,
+  chamber: (value) => value === null || isOneOf(CHAMBERS, value),
+  units: (value, { nextUnit }) => areUnits(value, nextUnit),
+  research: isResearch,
+  nations: areNations,
+  wars: isListOf(isWar, MAX_WARS),
+  faiths: areFaiths,
+  official: (value) => value === null || isFaith(value),
+  decrees: areTurnsBy((key) => isOneOf(DECREES, key)),
+  scars: isListOf(isScar),
+  cards: isListOf(isCard, 10),
+  vote: (value) => value === null || isVote(value),
+  scenes: isListOf(isScene, 20),
+  dealt: areTurnsBy(() => true),
+};
+
+/** Whether an untrusted living world is safe to play on. */
+export const isWorld = (value: unknown): boolean =>
+  isRecord(value) && Object.entries(CHECKS).every(([key, check]) => check(value[key], value));
+
+/** A piece of news from the living world, every name in it known. */
+export const isWorldEntry = (entry: Json): boolean =>
+  isCount(entry.turn) &&
+  typeof entry.news === 'string' &&
+  Object.hasOwn(NEWS, entry.news) &&
+  isMissingOr(isProvinceId)(entry.province) &&
+  isMissingOr(isNation)(entry.nation) &&
+  isMissingOr((unit) => isOneOf(FIELD_UNITS, unit))(entry.unit) &&
+  isMissingOr(isTechnology)(entry.tech) &&
+  isMissingOr(isFaith)(entry.faith) &&
+  isMissingOr(isBill)(entry.bill) &&
+  isMissingOr((scar) => isOneOf(SCAR_KINDS, scar))(entry.scar) &&
+  isMissingOr((decree) => isOneOf(DECREES, decree))(entry.decree) &&
+  isMissingOr(isCount)(entry.yes) &&
+  isMissingOr(isCount)(entry.no);

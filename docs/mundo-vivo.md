@@ -33,7 +33,7 @@ Ninguna función existe suelta: cada sistema produce cartas y recibe sus efectos
 ## Mapa
 
 - Grilla de 60 × 115 celdas de 8 unidades de mapa (unos 36 km), generada desde el relieve real por
-  `apps/web/scripts/build-campaign-grid.ts`. Una celda es un entero: `fila * 60 + columna`.
+  `scripts/build-campaign-grid.ts`. Una celda es un entero: `fila * 60 + columna`.
 - Terreno: mar, llano, monte, sierra, montaña y cumbre (no se pasa). Las rutas van a mitad de costo.
 - Lugares: 24 capitales, ciudades grandes, bases, puertos, universidades, yacimientos, campo, santuarios y pasos de frontera.
 
