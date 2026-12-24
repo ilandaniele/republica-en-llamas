@@ -33,12 +33,25 @@ function overlaps(a: CityLabel, b: CityLabel, size: number): boolean {
   );
 }
 
-/** Cities whose names fit without touching a more important one, at zoom factor k (1 is the home view). */
-export function visibleCities(k: number): CityLabel[] {
+/** The labels that fit without touching an earlier one or any in `taken`, at zoom factor k. */
+function fitting(labels: readonly CityLabel[], taken: readonly CityLabel[], k: number): CityLabel[] {
   const size = CITY_LABEL_SIZE * k;
   const shown: CityLabel[] = [];
-  for (const city of CITIES) {
-    if (!shown.some((other) => overlaps(city, other, size))) shown.push(city);
+  for (const label of labels) {
+    if (![...taken, ...shown].some((other) => overlaps(label, other, size))) shown.push(label);
   }
   return shown;
 }
+
+/** Cities whose names fit without touching a more important one, at zoom factor k (1 is the home view). */
+export const visibleCities = (k: number): CityLabel[] => fitting(CITIES, [], k);
+
+/** Names of other places that fit between the cities already named. */
+export const visibleNames = (places: readonly { name: string; at: Point }[], k: number): Set<string> =>
+  new Set(
+    fitting(
+      places.map((place) => ({ ...place, capital: false })),
+      visibleCities(k),
+      k,
+    ).map(({ name }) => name),
+  );

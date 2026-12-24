@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import {
   applyConquestMove,
+  applyWorldAction,
   createConquestGame,
   newConquestRecord,
   parseConquestSave,
@@ -13,6 +14,7 @@ import type {
   ConquestRecord,
   ConquestSave,
   ConquestState,
+  WorldAction,
 } from '@republica/game-engine';
 import { browserStorage } from '../../lib/browserStorage.js';
 import { trackGameStarted } from '../../lib/analytics.js';
@@ -21,6 +23,7 @@ import { isSidePanelLayout } from './layout.js';
 import { changeTroopOrder, startTroopOrder } from './orders/troopOrder.js';
 import type { TroopOrderControls } from './orders/troopOrder.js';
 import type { TroopOrder } from '../../components/country-map/orders/mapOrders.js';
+import { useWorldStore } from './world/worldStore.js';
 import { clearEmblem } from './politics/emblem/emblemStore.js';
 
 export const CONQUEST_SAVE_KEY = 'conquest.save.v1';
@@ -54,6 +57,8 @@ interface ConquestStore extends TroopOrderControls {
   order: TroopOrder | null;
   start: (options: ConquestOptions, ticket?: ConquestTicket | null) => void;
   act: (action: ConquestAction) => void;
+  /** Gives an order of the living world; those games are not recorded for the ranking. */
+  command: (action: WorldAction) => void;
   endTurn: () => void;
   select: (id: string | null) => void;
   abandon: () => void;
@@ -61,6 +66,12 @@ interface ConquestStore extends TroopOrderControls {
   load: (save: ConquestSave) => void;
   /** Drops the game from this browser only. */
   clear: () => void;
+}
+
+/** What belongs to the game being left, and not to the next one. */
+function forgetGame() {
+  clearEmblem();
+  useWorldStore.getState().reset();
 }
 
 export const useConquestStore = create<ConquestStore>((set, get) => {
@@ -87,11 +98,16 @@ export const useConquestStore = create<ConquestStore>((set, get) => {
       });
       const seed = ticket?.seed ?? Math.floor(Date.now() % 2147483647);
       const game = createConquestGame(seed, options);
-      update({ game, record: newConquestRecord(options, ticket?.id) });
-      clearEmblem();
+      update({ game, record: game.world ? null : newConquestRecord(options, ticket?.id) });
+      forgetGame();
       set({ selected: isSidePanelLayout() ? game.player.home : null });
     },
     act: play,
+    command: (action) => {
+      const { game } = get();
+      const next = game && applyWorldAction(game, action);
+      if (next && next !== game) update({ game: next, record: null });
+    },
     endTurn: () => play({ type: 'end_turn' }),
     select: (selected) => set({ selected, order: null }),
     startOrder: (from, unit) => {
@@ -111,17 +127,17 @@ export const useConquestStore = create<ConquestStore>((set, get) => {
     },
     cancelOrder: () => set({ order: null }),
     abandon: () => {
-      clearEmblem();
+      forgetGame();
       update(null);
       set({ selected: null });
     },
     load: (save) => {
-      if (save.game.seed !== get().game?.seed) clearEmblem();
+      if (save.game.seed !== get().game?.seed) forgetGame();
       persist(save);
       set({ ...save, selected: null, order: null });
     },
     clear: () => {
-      clearEmblem();
+      forgetGame();
       persist(null);
       set({ ...NO_SAVE, selected: null, order: null });
     },

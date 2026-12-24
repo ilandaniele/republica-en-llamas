@@ -1,0 +1,62 @@
+.place-list {
+  display: grid;
+  border: 1px solid var(--cq-line);
+  border-radius: var(--radius-panel);
+  overflow: hidden;
+}
+
+.place-list li + li {
+  border-top: 1px solid var(--cq-line);
+}
+
+.place-list button {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 4px 14px;
+  width: 100%;
+  min-height: 60px;
+  padding: 10px 14px;
+  text-align: left;
+  touch-action: manipulation;
+  transition: background-color 150ms ease;
+}
+
+.place-list button:active {
+  background: var(--raised);
+}
+
+.place-list button > span:first-child {
+  display: grid;
+  gap: 2px;
+}
+
+.place-list button > span:first-child > span,
+.place-time {
+  color: var(--ink-muted);
+  font-size: 0.85rem;
+  line-height: 1.35;
+}
+
+.place-time {
+  display: grid;
+  color: var(--ink-soft);
+  text-align: right;
+}
+
+.place-time > span {
+  color: var(--gold);
+  font-variant-numeric: tabular-nums;
+}
+
+.place-list .icon {
+  width: 18px;
+  height: 18px;
+  color: var(--ink-muted);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .place-list button:hover {
+    background: var(--raised);
+  }
+}

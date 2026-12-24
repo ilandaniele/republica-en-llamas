@@ -23,6 +23,8 @@ function mount() {
   );
 }
 
+const chooseClassic = () => fireEvent.click(screen.getByRole('radio', { name: 'Conquista clásica' }));
+
 function loadGame(game: ConquestState) {
   act(() => useConquestStore.setState({ game, selected: null }));
 }
@@ -57,6 +59,7 @@ afterEach(() => {
 describe('Conquest mode screen', () => {
   it('starts a game from the setup form and saves it locally', () => {
     const { container } = mount();
+    chooseClassic();
     fireEvent.change(screen.getByLabelText('Tu nombre'), { target: { value: 'Rocío' } });
     fireEvent.change(screen.getByLabelText('Provincia de origen'), { target: { value: '50' } });
     fireEvent.click(screen.getByRole('button', { name: 'Empezar la carrera' }));
@@ -80,6 +83,7 @@ describe('Conquest mode screen', () => {
   it('starts as the historical president of an owned scenario', () => {
     entitlements.owned = ['mode_historical'];
     mount();
+    chooseClassic();
     fireEvent.click(screen.getByRole('radio', { name: 'Modo leyenda' }));
     fireEvent.change(screen.getByLabelText('Punto de partida'), { target: { value: 'convertibilidad' } });
     expect(screen.queryByRole('option', { name: /Carrera libre/ })).not.toBeInTheDocument();
@@ -116,6 +120,7 @@ describe('Conquest mode screen', () => {
   it('keeps the map visible on narrow screens when a game starts', () => {
     stubScreen({ wide: false });
     mount();
+    chooseClassic();
     fireEvent.change(screen.getByLabelText('Provincia de origen'), { target: { value: '50' } });
     fireEvent.click(screen.getByRole('button', { name: 'Empezar la carrera' }));
 

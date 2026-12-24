@@ -1,0 +1,218 @@
+/* One country: how things stand with it, and what to do. */
+.nations-sheet {
+  display: grid;
+  align-content: start;
+  gap: 18px;
+  overflow-y: auto;
+  padding: 4px 16px calc(20px + env(safe-area-inset-bottom));
+  overscroll-behavior: contain;
+}
+
+.nations-back {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 6px;
+  margin-left: -4px;
+  padding-right: 8px;
+  color: var(--celeste);
+  font-size: 0.95rem;
+  transition: transform 140ms var(--ease-out);
+}
+
+.nations-sheet h3 {
+  color: var(--white);
+  font-size: 1.6rem;
+  line-height: 1.15;
+  outline: none;
+}
+
+.nations-sheet-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 16px;
+}
+
+.nations-sheet-title p {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.95rem;
+}
+
+.nations-note,
+.nations-vote {
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+
+.nations-vote {
+  color: var(--white);
+}
+
+.nations-vote:empty {
+  position: absolute;
+}
+
+/* From -100 to 100, growing from the middle. */
+.nations-bar-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 0.9rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.nations-bar-row strong {
+  color: var(--white);
+  font-size: 1.15rem;
+}
+
+.nations-bar-track {
+  position: relative;
+  height: 10px;
+  margin-top: 8px;
+  overflow: hidden;
+  border-radius: 99px;
+  background: var(--concrete);
+}
+
+.nations-bar-track::after {
+  position: absolute;
+  inset: 0 auto 0 calc(50% - 1px);
+  width: 2px;
+  background: var(--white);
+  content: '';
+}
+
+.nations-bar-fill {
+  position: absolute;
+  inset: 0 0 0 50%;
+  background: var(--celeste);
+  transform-origin: left;
+  transition: transform 280ms var(--ease-out);
+}
+
+.nations-bar[data-side='low'] .nations-bar-fill {
+  inset: 0 50% 0 0;
+  background: #ff8f3d;
+  transform-origin: right;
+}
+
+.nations-bar-ends {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 4px;
+  color: var(--ink-muted);
+  font-size: 0.82rem;
+}
+
+/* Steps that climb from calm to war. */
+.nations-ladder ol {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  align-items: end;
+  gap: 4px;
+  height: 48px;
+  margin: 8px 0 6px;
+}
+
+.nations-ladder li {
+  height: calc(12px + 4.5px * var(--step));
+  border-radius: 4px;
+  background: var(--concrete);
+  transition: background-color 200ms ease;
+}
+
+.nations-ladder li[data-reached='true'] {
+  background: var(--celeste-dark);
+}
+
+.nations-ladder li[data-reached='true'][data-heat='hot'] {
+  background: #c9641f;
+}
+
+.nations-ladder li[data-reached='true'][data-heat='war'] {
+  background: var(--crisis-red);
+}
+
+.nations-ladder li[aria-current='step'] {
+  outline: 2px solid var(--white);
+  outline-offset: 1px;
+}
+
+.nations-ladder p {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 12px;
+  font-size: 0.9rem;
+}
+
+.nations-ladder p strong {
+  color: var(--white);
+}
+
+.nations-facts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.nations-facts dt {
+  color: var(--ink-muted);
+  font-size: 0.85rem;
+}
+
+.nations-facts dd {
+  color: var(--white);
+  font-size: 0.95rem;
+}
+
+.nations-facts dd::first-letter {
+  text-transform: uppercase;
+}
+
+.nations-moves {
+  display: grid;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.nations-moves .conquest-button {
+  padding: 10px 12px;
+  border-color: var(--line-strong);
+}
+
+.nations-moves .conquest-button strong,
+.nations-moves .conquest-button small {
+  display: block;
+}
+
+.nations-moves .conquest-button strong {
+  color: var(--white);
+  font-size: 0.98rem;
+}
+
+.nations-moves .conquest-button small {
+  color: var(--ink-muted);
+  font-size: 0.85rem;
+  line-height: 1.4;
+}
+
+.nations-moves .conquest-button[data-tone='war'] {
+  border-color: #a4552a;
+}
+
+.nations-moves .conquest-button:disabled {
+  border-color: var(--line);
+  background: transparent;
+  opacity: 1;
+}
+
+.nations-moves .conquest-button:disabled strong {
+  color: var(--ink-muted);
+}

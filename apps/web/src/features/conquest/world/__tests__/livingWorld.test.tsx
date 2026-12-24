@@ -1,0 +1,161 @@
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { MemoryRouter } from 'react-router';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { UNIT_PROFILES, capitalCell, createConquestGame, heroReach } from '@republica/game-engine';
+import type { ConquestState, FieldUnit } from '@republica/game-engine';
+import { initI18n } from '../../../../lib/i18n.js';
+import ConquestScreen from '../../ConquestScreen.js';
+import { loadConquestSave, useConquestStore } from '../../conquestStore.js';
+import { useWorldStore } from '../worldStore.js';
+
+vi.mock('@gsap/react', () => ({ useGSAP: vi.fn() }));
+vi.mock('../../../../lib/analytics.js', () => ({ trackGameStarted: vi.fn() }));
+vi.mock('../../../../hooks/useEntitlements.js', () => ({
+  useEntitlements: () => ({ hasEntitlement: () => true }),
+}));
+
+const mount = () =>
+  render(
+    <MemoryRouter>
+      <ConquestScreen />
+    </MemoryRouter>,
+  );
+
+const cleared = (game: ConquestState): ConquestState => ({
+  ...game,
+  pendingEvent: null,
+  ...(game.presidency && { presidency: { ...game.presidency, cardId: null } }),
+  world: { ...game.world!, cards: [] },
+});
+const civilian = () =>
+  cleared(createConquestGame(3, { playerName: 'Ana', home: '14', world: true, startAs: 'civilian' }));
+const president = () =>
+  cleared(
+    createConquestGame(3, {
+      playerName: 'Ana',
+      home: '02',
+      world: true,
+      startAs: 'president',
+      scenarioId: 'libertad_avanza_2023',
+    }),
+  );
+const show = (game: ConquestState) => act(() => useConquestStore.setState({ game, selected: null }));
+const world = () => useConquestStore.getState().game!.world!;
+const button = (name: string | RegExp) => screen.getByRole('button', { name });
+
+beforeEach(async () => {
+  localStorage.clear();
+  localStorage.setItem('language', 'es');
+  document.documentElement.classList.add('reduce-motion');
+  await initI18n();
+  useConquestStore.setState({ game: null, record: null, selected: null });
+  useWorldStore.getState().reset();
+});
+
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+});
+
+const unit: FieldUnit = {
+  id: 90,
+  type: 'armor',
+  side: 'state',
+  cell: capitalCell('14') + 2,
+  strength: 8,
+  moves: UNIT_PROFILES.armor.moves,
+  hasFought: false,
+};
+
+describe('living world', () => {
+  it('is what a new game starts in, unranked and with its card on the table', () => {
+    mount();
+    fireEvent.click(button('Empezar la carrera'));
+    expect(world().hero.cell).toBeGreaterThan(0);
+    expect(loadConquestSave()).toMatchObject({ record: null, game: { turnLimit: 60 } });
+    expect(button(/Terminar turno/)).toBeDisabled();
+  });
+
+  it('walks the player to the chosen cell after a confirmation', () => {
+    show(civilian());
+    mount();
+    const from = world().hero.cell;
+    const to = [...heroReach(useConquestStore.getState().game!).keys()].find((cell) => cell !== from)!;
+    act(() => useWorldStore.getState().aim(to));
+    fireEvent.click(button('Ir'));
+    expect(world().hero.cell).toBe(to);
+    expect(useWorldStore.getState().goal).toBeNull();
+  });
+
+  it('puts the world card first and applies the answer', () => {
+    const game = civilian();
+    show({
+      ...game,
+      world: { ...game.world!, cards: [{ id: 'market_queue', cell: game.world!.hero.cell }] },
+    });
+    mount();
+    const { renown } = game.player;
+    fireEvent.click(document.querySelector('.conquest-event-choice')!);
+    expect(world().cards).toHaveLength(0);
+    expect(useConquestStore.getState().game!.player.renown).toBe(renown + 2);
+  });
+
+  it('marches a unit and shows it in the list of forces', async () => {
+    const game = president();
+    show({ ...game, world: { ...game.world!, units: [unit] } });
+    mount();
+    fireEvent.click(button(/^Unidades/));
+    const panel = await screen.findByRole('dialog', { name: 'Unidades' });
+    fireEvent.click((await within(panel).findAllByRole('button', { name: 'Ver en el mapa' }))[0]!);
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    act(() => useWorldStore.getState().aim(unit.cell + 1));
+    fireEvent.click(button('Ir'));
+    expect(world().units[0]).toMatchObject({ cell: unit.cell + 1 });
+    expect(world().units[0]!.moves).toBeLessThan(unit.moves);
+  });
+
+  it('orders a unit from the list alone, without touching the map', async () => {
+    const game = president();
+    show({ ...game, world: { ...game.world!, units: [unit] } });
+    mount();
+    fireEvent.click(button(/^Unidades/));
+    const panel = await screen.findByRole('dialog', { name: 'Unidades' });
+    fireEvent.click(await within(panel).findByRole('button', { name: 'Mover o atacar' }));
+    fireEvent.click(within(panel).getByRole('button', { name: /^Córdoba/ }));
+    fireEvent.click(button('Ir'));
+    expect(world().units[0]!.cell).toBe(capitalCell('14'));
+  });
+
+  it('takes orders for the player again once the picked unit is gone', () => {
+    show(civilian());
+    act(() => useWorldStore.getState().pick(90));
+    mount();
+    const from = world().hero.cell;
+    const to = [...heroReach(useConquestStore.getState().game!).keys()].find((cell) => cell !== from)!;
+    act(() => useWorldStore.getState().aim(to));
+    fireEvent.click(button('Ir'));
+    expect(world().hero.cell).toBe(to);
+  });
+
+  it('asks twice before disbanding a unit', async () => {
+    const game = president();
+    show(game);
+    mount();
+    const count = game.world!.units.length;
+    fireEvent.click(button(/^Unidades/));
+    fireEvent.click((await screen.findAllByRole('button', { name: 'Disolver' }))[0]!);
+    expect(world().units).toHaveLength(count);
+    fireEvent.click(document.querySelector('.forces-unit [data-tone="war"]')!);
+    expect(world().units).toHaveLength(count - 1);
+  });
+
+  it('forgets what was picked when the game is left', () => {
+    show(civilian());
+    act(() => {
+      useWorldStore.getState().pick(4);
+      useWorldStore.getState().open('science');
+      useConquestStore.getState().abandon();
+    });
+    expect(useWorldStore.getState()).toMatchObject({ piece: 'hero', panel: null, goal: null });
+  });
+});

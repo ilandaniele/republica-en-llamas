@@ -301,6 +301,6 @@ export function settleResistance(state: ConquestState): ConquestState {
 /** A sitting president whose capital falls to rebels loses power to the uprising. */
 export function checkUprising(state: ConquestState): ConquestState {
   const { status, office } = state.player;
-  if (!state.warMode || status !== 'active' || office !== 'presidente') return state;
+  if ((!state.warMode && !state.world) || status !== 'active' || office !== 'presidente') return state;
   return state.provinces[CAPITAL]!.force === 'rebels' ? startResistance(state) : state;
 }

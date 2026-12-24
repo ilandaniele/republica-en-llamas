@@ -66,7 +66,8 @@ function SubmitButton({ record, submitRef }: SubmitButtonProps) {
   );
 }
 
-function unrankedKey(record: ConquestRecord | null): string {
+function unrankedKey(record: ConquestRecord | null, isWorld: boolean): string {
+  if (isWorld) return 'conquest.world.ui.unranked';
   if (!record) return 'conquest.rank.outdated';
   return record.ticketId ? 'conquest.rank.signIn' : 'conquest.rank.unranked';
 }
@@ -76,6 +77,7 @@ export function RankSubmit({ submitRef }: { submitRef: Ref<HTMLButtonElement> })
   const { t } = useTranslation();
   const rankable = useRankableRecord();
   const record = useConquestStore((s) => s.record);
+  const isWorld = useConquestStore((s) => !!s.game?.world);
   if (rankable) return <SubmitButton record={rankable} submitRef={submitRef} />;
-  return <p className="conquest-muted">{t(unrankedKey(record))}</p>;
+  return <p className="conquest-muted">{t(unrankedKey(record, isWorld))}</p>;
 }

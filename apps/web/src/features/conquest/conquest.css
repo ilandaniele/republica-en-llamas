@@ -1002,7 +1002,8 @@
 }
 
 .conquest-event-choice:disabled {
-  background: #5c5c5c;
+  background: #dfe3ea;
+  color: #4b566a;
   cursor: not-allowed;
 }
 
@@ -1209,6 +1210,13 @@
 @media (max-width: 1023px) {
   .conquest-layout[data-dealt] {
     --cq-map-height: 36dvh;
+  }
+}
+
+/* Three answers or more: the picture gives way to them. */
+@media (max-width: 1023px) {
+  .conquest-deal-sheet:has(.conquest-event-choice:nth-of-type(3)) .event-art {
+    aspect-ratio: 3 / 1;
   }
 }
 

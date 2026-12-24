@@ -1,0 +1,154 @@
+import { applyConquestAction } from '../actions.js';
+import { canChooseEventOption } from '../events.js';
+import { presidentialCard, presidentialDecisionError } from '../presidency.js';
+import { conquestActionError } from '../rules.js';
+import { createConquestGame } from '../setup.js';
+import { endConquestTurn } from '../turn.js';
+import { createRng } from '../../utils.js';
+import type { ConquestAction, ConquestOptions, ConquestState, PresidentialDecision } from '../types.js';
+import { applyWorldAction, worldActionError } from './actions.js';
+import type { WorldAction } from './actions.js';
+import { actsHere } from './acts.js';
+import { currentWorldCard, worldOptionError, worldOptions } from './cards/index.js';
+import { commandsUnit, raisableTypes } from './command.js';
+import { BILLS } from './congress.js';
+import { DECREES } from './decrees.js';
+import { DIPLOMACY } from './diplomacy.js';
+import { capitalCell } from './grid.js';
+import { heroReach } from './hero.js';
+import { NATIONS } from './nations.js';
+import { openTechnologies } from './tech.js';
+
+/** A step taken in a simulated game, with the state it left. */
+export type Watcher = (state: ConquestState, step: string) => void;
+
+const pick = <T>(items: readonly T[], luck: number): T => items[Math.floor(luck * items.length)]!;
+
+export function answerCards(
+  state: ConquestState,
+  rng: () => number,
+  watch: Watcher,
+  avoid: readonly string[] = [],
+): ConquestState {
+  let next = state;
+  for (let guard = 0; guard < 12; guard++) {
+    const card = currentWorldCard(next);
+    if (!card) break;
+    const open = worldOptions(next, card)
+      .map((option, choice) => ({ id: option.id, choice }))
+      .filter(({ choice }) => !worldOptionError(next, choice));
+    const wanted = open.filter(({ id }) => !avoid.includes(id));
+    if (!open.length) throw new Error(`No way out of ${card.id}`);
+    const { id, choice } = pick(wanted.length ? wanted : open, rng());
+    next = applyWorldAction(next, { type: 'answer', choice });
+    watch(next, `card:${card.id}:${id}`);
+  }
+  if (next.pendingEvent) {
+    const cardId = next.pendingEvent.cardId;
+    const first = rng() < 0.5 ? 0 : 1;
+    const choice = canChooseEventOption(next, first) ? first : first ? 0 : 1;
+    next = applyConquestAction(next, { type: 'resolve_event', choice });
+    watch(next, `event:${cardId}`);
+  }
+  const national = presidentialCard(next);
+  if (!national) return next;
+  const decisions: PresidentialDecision[] = [
+    { choice: rng() < 0.5 ? 0 : 1 },
+    { choice: 0 },
+    { choice: 1 },
+    { congress: 'vote' },
+    { congress: 'withdraw' },
+  ];
+  const decision = decisions.find((option) => !presidentialDecisionError(next, option));
+  return decision ? applyConquestAction(next, { type: 'presidential_decision', decision }) : next;
+}
+
+/** What a career politician would do with the action at hand. */
+function careerOrders(state: ConquestState): ConquestAction[] {
+  const { party, candidacy, path } = state.player;
+  const province = state.player.home;
+  return [
+    ...(party ? [] : [{ type: 'join_party', party: 'ucr' } as const]),
+    ...(path === 'none' ? [{ type: 'choose_path', path: 'union' } as const] : []),
+    { type: 'run_for_office' },
+    ...(candidacy ? [{ type: 'campaign', province } as const] : []),
+    { type: 'militate', province },
+    { type: 'fundraise' },
+  ];
+}
+
+function worldOrders(state: ConquestState, rng: () => number): WorldAction[] {
+  const nation = rng() < 0.5 ? pick(NATIONS, rng()).id : pick(['cl', 'br', 'uy', 'us', 'cn', 'gb'], rng());
+  const province = pick(Object.keys(state.provinces), rng());
+  const type = pick([...raisableTypes(state, province), 'infantry' as const], rng());
+  return [
+    { type: 'research', tech: pick(openTechnologies(state), rng())?.id ?? '' },
+    { type: 'act', act: pick([...actsHere(state), 'meet_people' as const], rng()) },
+    { type: 'raise_unit', unit: type, province },
+    { type: 'decree', decree: pick(DECREES, rng()) },
+    { type: 'diplomacy', nation, move: pick(DIPLOMACY, rng()) },
+    { type: 'send_bill', bill: pick(BILLS, rng()).id, lobby: rng() < 0.3 },
+  ];
+}
+
+function wander(state: ConquestState, rng: () => number, watch: Watcher): ConquestState {
+  const reach = [...heroReach(state).keys()];
+  if (!reach.length || state.world!.cards.length) return state;
+  const to = rng() < 0.6 ? capitalCell(pick(Object.keys(state.provinces), rng())) : pick(reach, rng());
+  const walked = applyWorldAction(state, { type: 'walk', to });
+  watch(walked, 'walk');
+  return walked;
+}
+
+function moveArmies(state: ConquestState, rng: () => number, watch: Watcher): ConquestState {
+  const mine = state.world!.units.filter((unit) => commandsUnit(state, unit)).map(({ id }) => id);
+  return mine.reduce((next, id) => {
+    const enemies = next.world!.units.filter(
+      ({ side }) => side !== next.world!.units.find((u) => u.id === id)?.side,
+    );
+    const lost = Object.values(next.provinces).filter(
+      ({ force }) => force !== (next.player.status === 'resistance' ? 'resistance' : 'state'),
+    );
+    const goals = [...enemies.map(({ cell }) => cell), ...lost.map((p) => capitalCell(p.id))];
+    if (!goals.length) return next;
+    const moved = applyWorldAction(next, { type: 'march_unit', unit: id, to: pick(goals, rng()) });
+    watch(moved, 'march');
+    return moved;
+  }, state);
+}
+
+function playTurn(state: ConquestState, rng: () => number, watch: Watcher): ConquestState {
+  let next = answerCards(state, rng, watch);
+  next = answerCards(wander(next, rng, watch), rng, watch);
+  next = moveArmies(next, rng, watch);
+  for (let guard = 0; guard < 8 && next.actionPoints > 0 && !next.isOver; guard++) {
+    const career = careerOrders(next).find((order) => !conquestActionError(next, order));
+    const order = worldOrders(next, rng).filter((option) => !worldActionError(next, option));
+    const useWorld = order.length > 0 && (!career || rng() < 0.55);
+    if (useWorld) {
+      const chosen = pick(order, rng());
+      next = applyWorldAction(next, chosen);
+      watch(next, chosen.type);
+    } else if (career) next = applyConquestAction(next, career);
+    next = answerCards(next, rng, watch);
+  }
+  const closed = endConquestTurn(answerCards(next, rng, watch));
+  watch(closed, 'end_turn');
+  return closed;
+}
+
+/** Plays a whole game of the living world with random but legal orders. */
+export function simulateWorld(
+  seed: number,
+  options: Partial<ConquestOptions> = {},
+  watch: Watcher = () => {},
+): ConquestState {
+  const rng = createRng(seed ^ 0x5bd1);
+  let state = createConquestGame(seed, { playerName: 'Bot', home: '14', world: true, ...options });
+  for (let turns = 0; turns < 80 && !state.isOver; turns++) {
+    const before = state.turn;
+    state = playTurn(state, rng, watch);
+    if (state.turn === before && !state.isOver) throw new Error(`Stuck on turn ${before}`);
+  }
+  return state;
+}

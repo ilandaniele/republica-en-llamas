@@ -1,0 +1,169 @@
+.forces-panel,
+.forces-side,
+.forces-columns {
+  display: grid;
+  gap: 28px;
+}
+
+.forces-panel {
+  padding: 20px;
+}
+
+.forces-panel h3 {
+  margin-bottom: 10px;
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.forces-empty {
+  color: var(--ink-muted);
+  font-size: 0.92rem;
+  line-height: 1.5;
+}
+
+.forces-list {
+  display: grid;
+  gap: 8px;
+}
+
+.forces-unit {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px 12px;
+  padding: 12px;
+  border-radius: var(--radius);
+  background: var(--raised);
+}
+
+.forces-icon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--celeste);
+  color: var(--night);
+}
+
+.forces-unit[data-side='rebels'] .forces-icon {
+  background: #ff8a73;
+}
+
+.forces-unit[data-side='foreign'] .forces-icon {
+  background: #d9d6cc;
+}
+
+.forces-unit[data-side='resistance'] .forces-icon {
+  background: #f7a14a;
+}
+
+.forces-unit p {
+  display: grid;
+  gap: 1px;
+}
+
+.forces-unit p > span,
+.forces-strength {
+  color: var(--ink-soft);
+  font-size: 0.85rem;
+  line-height: 1.35;
+}
+
+.forces-strength {
+  font-variant-numeric: tabular-nums;
+}
+
+.forces-unit-orders {
+  display: flex;
+  flex-wrap: wrap;
+  grid-column: 1 / -1;
+  gap: 8px;
+}
+
+.forces-unit-orders .conquest-button {
+  width: auto;
+  background: var(--panel);
+}
+
+.forces-recruit-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 20px;
+  margin-bottom: 12px;
+}
+
+.forces-recruit-bar h3 {
+  margin: 0;
+}
+
+.forces-recruits {
+  display: grid;
+  border-top: 1px solid var(--cq-line);
+}
+
+.forces-recruit {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 10px 14px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--cq-line);
+}
+
+.forces-recruit[data-locked='true'] .forces-icon {
+  background: var(--raised);
+  color: var(--ink-muted);
+}
+
+.forces-recruit h4 {
+  font-weight: 700;
+}
+
+.forces-recruit div > p,
+.forces-recruit-orders > p {
+  color: var(--ink-muted);
+  font-size: 0.88rem;
+  line-height: 1.4;
+}
+
+.forces-recruit dl {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+
+.forces-recruit dt {
+  color: var(--ink-muted);
+  font-size: 0.8rem;
+}
+
+.forces-recruit dd {
+  font-variant-numeric: tabular-nums;
+}
+
+.forces-recruit-orders {
+  display: grid;
+  grid-column: 1 / -1;
+  gap: 8px;
+}
+
+@media (min-width: 1024px) {
+  .forces-panel {
+    padding: 28px;
+  }
+  .forces-columns {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.forces-destinations {
+  grid-column: 1 / -1;
+}
+
+.forces-destinations .place-list {
+  background: var(--panel);
+}

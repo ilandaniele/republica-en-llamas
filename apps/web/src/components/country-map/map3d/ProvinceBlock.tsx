@@ -38,6 +38,8 @@ export interface ProvinceBlockProps {
   striped: boolean;
   height: number;
   selected: boolean;
+  /** Whether it rises over its neighbours while selected. */
+  rises: boolean;
   hovered: boolean;
   /** Set while the current card, or what its answer changed, is about this province. */
   spotlight: EventSpotlight | null;
@@ -108,6 +110,7 @@ export function ProvinceBlock(props: ProvinceBlockProps) {
     province,
     height,
     selected,
+    rises,
     spotlight,
     own,
     size,
@@ -129,7 +132,7 @@ export function ProvinceBlock(props: ProvinceBlockProps) {
   const cities = useMemo(() => argentineCitySpots(id), [id]);
   const sites = useMemo(() => provinceSites(id, size), [id, size]);
   const materials = useProvinceMaterials({ ...props, accent });
-  const group = useLift(id, selected ? SELECTED_LIFT : 0, reducedMotion);
+  const group = useLift(id, selected && rises ? SELECTED_LIFT : 0, reducedMotion);
 
   const hover = onHover && {
     onPointerOver: (event: ThreeEvent<PointerEvent>) => {

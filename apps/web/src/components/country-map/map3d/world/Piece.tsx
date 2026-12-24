@@ -1,0 +1,125 @@
+import { useLayoutEffect, useMemo, useRef } from 'react';
+import { useFrame, useThree } from '@react-three/fiber';
+import { MathUtils, Quaternion, Vector3 } from 'three';
+import type { Group } from 'three';
+import type { MapPiece } from '../../world/mapWorld.js';
+import { Banner } from '../Banner.js';
+import { MapLabel } from '../MapLabel.js';
+import type { MapModels } from '../models.js';
+import { provinceLift } from '../provinceLift.js';
+import { groundAt } from '../ground.js';
+import { useZoomScale } from '../zoomScale.js';
+import { cellSpot, surfaceAt } from './cells.js';
+import { Formation } from './Formation.js';
+import { marchAlong } from './march.js';
+import type { March } from './march.js';
+import { HeroMark, SideRing } from './PieceMarks.js';
+import { PIECE_LOOKS } from './pieceLooks.js';
+
+export const PIECE_SCALE = 2.5;
+const UP = new Vector3(0, 1, 0);
+const TURN_SPEED = 12;
+const SWELL = 0.0012;
+const FLAG = { at: [-0.062, 0, -0.035], scale: 0.6 } as const;
+const BADGE_AT = [0, 0.19, 0] as const;
+const NAME_AT = [0, 0, 0.09] as const;
+
+const lean = new Quaternion();
+const heading = new Quaternion();
+
+/** Walks a group along every new trail and rests it on its cell; `turn` keeps the way it faces. */
+function useMarch({ cell, trail, look }: MapPiece, reducedMotion: boolean) {
+  const { floats } = PIECE_LOOKS[look];
+  const group = useZoomScale(PIECE_SCALE);
+  const invalidate = useThree((state) => state.invalidate);
+  const march = useRef<{ way: March; share: number } | null>(null);
+  const turn = useRef(Math.PI * 0.12);
+  const lastTrail = useRef(trail);
+
+  const rest = (node: Group) => {
+    node.position.copy(cellSpot(cell));
+  };
+
+  useLayoutEffect(() => {
+    const isNew = trail !== lastTrail.current;
+    lastTrail.current = trail;
+    const way = isNew && !reducedMotion && trail ? marchAlong(trail) : null;
+    march.current = way && { way, share: 0 };
+    if (!way && group.current) rest(group.current);
+    invalidate();
+  }, [trail, cell]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  useFrame(({ clock }, delta) => {
+    const node = group.current;
+    if (!node) return;
+    let facing = turn.current;
+    if (march.current) {
+      const { way } = march.current;
+      march.current.share = Math.min(1, march.current.share + Math.min(delta, 1 / 20) / way.seconds);
+      facing = way.at(march.current.share, node.position);
+      if (march.current.share === 1) {
+        march.current = null;
+        rest(node);
+      }
+      invalidate();
+    }
+    const gap = MathUtils.euclideanModulo(facing - turn.current + Math.PI, Math.PI * 2) - Math.PI;
+    turn.current += gap * Math.min(1, delta * TURN_SPEED);
+    const { x, z } = node.position;
+    lean.setFromUnitVectors(UP, surfaceAt(x, z).normal);
+    node.quaternion.copy(lean.multiply(heading.setFromAxisAngle(UP, turn.current)));
+    const ground = groundAt(x, z);
+    const swell = floats && !reducedMotion ? Math.sin(clock.elapsedTime * 1.4 + cell) * SWELL : 0;
+    node.position.setY(Math.max(0, ground.isLand ? ground.y : 0) + provinceLift(ground.province) + swell);
+  });
+
+  return group;
+}
+
+/** A figure, column, ship or aircraft with its flag, its strength and the ring of its side. */
+export function Piece({
+  piece,
+  isPicked,
+  models,
+  reducedMotion,
+}: {
+  piece: MapPiece;
+  isPicked: boolean;
+  models: MapModels;
+  reducedMotion: boolean;
+}) {
+  const { side, strength, look: kind, name, isYours, id } = piece;
+  const group = useMarch(piece, reducedMotion);
+  const look = PIECE_LOOKS[kind];
+  const isHero = id === 'hero';
+  const material = side === 'foreign' ? models.forceMaterials.foreign : models.material;
+  const badge = useMemo(
+    () => ({ side, yours: String(isYours), picked: String(isPicked) }),
+    [side, isYours, isPicked],
+  );
+  return (
+    <group ref={group} scale={PIECE_SCALE}>
+      <SideRing side={isHero ? 'hero' : side} isPicked={isPicked} reducedMotion={reducedMotion} />
+      <Formation look={look} strength={strength} models={models} material={material} />
+      {isHero ? (
+        <HeroMark reducedMotion={reducedMotion} />
+      ) : (
+        <group position={FLAG.at} scale={FLAG.scale}>
+          <Banner force={side} />
+        </group>
+      )}
+      {strength !== undefined && (
+        <MapLabel
+          position={BADGE_AT}
+          text={String(strength)}
+          className="conquest-3d-strength"
+          layer={isPicked ? 4 : 2}
+          data={badge}
+        />
+      )}
+      {(isPicked || isHero) && (
+        <MapLabel position={NAME_AT} text={name} className="conquest-3d-piece-name" layer={3} data={badge} />
+      )}
+    </group>
+  );
+}

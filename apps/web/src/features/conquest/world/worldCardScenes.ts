@@ -1,0 +1,82 @@
+import type { CardScene } from '../cardScenes.js';
+
+const scene = (name: string, category: CardScene['category']): CardScene => ({ scene: name, category });
+
+/** The illustration and colour of every card of the living world. */
+const WORLD_CARD_SCENES: Record<string, CardScene> = {
+  market_queue: scene('event_eco_001', 'economic'),
+  old_friend: scene('event_pol_002', 'social'),
+  street_march: scene('pol_protest', 'social'),
+  street_reporter: scene('event_cri_impeach_002', 'political'),
+  street_thieves: scene('eco_corte_luz', 'crisis'),
+  neighbourhood_meeting: scene('event_cri_hyper_010', 'social'),
+  drought_farmer: scene('eco_drought', 'economic'),
+  land_dispute: scene('event_scn_001', 'social'),
+  guard_at_gate: scene('event_hist_prim_003', 'political'),
+  young_recruit: scene('event_hist_mal_003', 'social'),
+  dock_strike: scene('event_char_sind_002', 'social'),
+  smuggler_offer: scene('eco_dollar_blue', 'crisis'),
+  campus_assembly: scene('event_law_003', 'social'),
+  old_professor: scene('event_hist_kirch_003', 'social'),
+  pilgrims: scene('event_scn_002', 'social'),
+  shared_table: scene('event_life_stab_001', 'social'),
+  stranded_family: scene('event_soc_007', 'international'),
+  picket_line: scene('event_hist_rod_002', 'social'),
+  site_accident: scene('event_hist_cepo_002', 'crisis'),
+  breakdown: scene('scenario_rodrigazo', 'social'),
+  hitchhiker: scene('event_scn_004', 'social'),
+  roadblock: scene('event_new_007', 'social'),
+  roadside_grill: scene('event_hist_campo_001', 'social'),
+  lost_hikers: scene('event_hist_mal_001', 'crisis'),
+  camp_in_the_woods: scene('scenario_crisis_campo_2008', 'crisis'),
+  crowd_welcome: scene('scenario_primavera_1983', 'political'),
+  governor_dinner: scene('event_pol_003', 'political'),
+  troops_parade: scene('guerra_join', 'political'),
+  works_visit: scene('eco_growth', 'economic'),
+  lab_visit: scene('event_eco_007', 'economic'),
+  faith_leaders: scene('event_cri_social_003', 'social'),
+  safe_house: scene('event_geo_001', 'crisis'),
+  secret_interview: scene('event_arg_006', 'political'),
+  farm_shelter: scene('arg_campo', 'crisis'),
+
+  attack_bomb: scene('soc_health', 'crisis'),
+  attack_hostages: scene('event_cri_social_002', 'crisis'),
+  attack_sabotage: scene('int_conflicto_iran', 'crisis'),
+  attack_cyber: scene('eco_cyberattack', 'crisis'),
+  attack_siege: scene('soc_unrest', 'crisis'),
+  attack_strike: scene('guerra_nuke_threat', 'crisis'),
+  arms_raid: scene('event_geo_004', 'crisis'),
+  tank_raid: scene('event_hist_pand_001', 'crisis'),
+  war_council: scene('event_malvinas_002', 'crisis'),
+  caught_in_attack: scene('event_arg_001', 'crisis'),
+  cornered: scene('event_scn_005', 'crisis'),
+
+  nation_trade_offer: scene('int_trade', 'economic'),
+  nation_loan_offer: scene('event_int_002', 'economic'),
+  nation_disaster: scene('soc_flood', 'international'),
+  nation_complaint: scene('event_int_001', 'international'),
+  nation_spy: scene('event_scn_006', 'international'),
+  nation_base: scene('event_cri_debt_005', 'international'),
+  nation_asks_strike: scene('int_war', 'international'),
+  nation_sanctions: scene('event_int_006', 'international'),
+  nation_ultimatum: scene('event_geo_008', 'crisis'),
+  nation_hotline: scene('event_hist_hiper_002', 'international'),
+  nation_clash: scene('event_hist_mal_002', 'crisis'),
+  nation_declares_war: scene('int_guerra_ucrania', 'crisis'),
+  peace_offer: scene('event_int_003', 'international'),
+  peace_dictated: scene('event_malvinas_004', 'crisis'),
+
+  faith_temple: scene('event_eco_002', 'social'),
+  faith_newcomers: scene('event_geo_002', 'social'),
+  faith_festival: scene('event_life_pop_001', 'social'),
+  faith_tension: scene('event_pol_005', 'social'),
+  faith_official_movement: scene('event_law_005', 'political'),
+
+  bill_vote: scene('event_cri_legis_001', 'political'),
+  chamber_choice: scene('arg_congreso_ley', 'political'),
+  tech_choice: scene('eco_automation', 'economic'),
+};
+
+const UNKNOWN_CARD = scene('pol_congress', 'political');
+
+export const worldCardScene = (cardId: string): CardScene => WORLD_CARD_SCENES[cardId] ?? UNKNOWN_CARD;

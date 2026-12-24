@@ -37,10 +37,12 @@ export default function ConquestMap3D(props: ConquestMapProps) {
         onZoomOut={() => rig.current?.zoom(1 / ZOOM_STEP)}
         onReset={() => rig.current?.reset()}
       />
-      <div className="conquest-map-footer">
-        <ProvincePicker selected={selected} onSelect={onSelect} />
-        <p className="conquest-map-hint">{t('conquest.map3d.hint')}</p>
-      </div>
+      {!props.world && (
+        <div className="conquest-map-footer">
+          <ProvincePicker selected={selected} onSelect={onSelect} />
+          <p className="conquest-map-hint">{t('conquest.map3d.hint')}</p>
+        </div>
+      )}
     </section>
   );
 }

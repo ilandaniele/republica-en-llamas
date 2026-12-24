@@ -17,6 +17,7 @@ import { isCount, isName, isOneOf, isParty } from './saveChecks.js';
 import { isScenarioId } from './scenarios.js';
 import { CELLS_TO_RISE } from './uprising.js';
 import { MAX_UNPAID_TURNS } from './voter.js';
+import { isWorld, isWorldEntry } from './world/validate.js';
 import type { ConquestForce, ConquestState, ConquestStatus, CrisisStage } from './types.js';
 
 /** A solo game as stored. Games begun before moves were recorded, or under older rules, cannot rank. */
@@ -183,6 +184,7 @@ function hasValidTurmoil({ crisisTurns, cells, electionsFrom }: Json): boolean {
 const isKnownLaw = (cardId: unknown) => typeof cardId === 'string' && !!CARD_REGISTRY.get(cardId)?.isLaw;
 
 function isLogEntry(entry: unknown): boolean {
+  if (isRecord(entry) && entry.kind === 'world') return isWorldEntry(entry);
   return (
     isRecord(entry) &&
     isCount(entry.turn) &&
@@ -195,9 +197,13 @@ function isLogEntry(entry: unknown): boolean {
   );
 }
 
-function hasValidStory({ pendingEvent, presidency, log }: Json): boolean {
+function hasValidStory({ pendingEvent, presidency, log, world }: Json): boolean {
   return (
-    isPendingEvent(pendingEvent) && isPresidency(presidency) && Array.isArray(log) && log.every(isLogEntry)
+    (world === undefined || isWorld(world)) &&
+    isPendingEvent(pendingEvent) &&
+    isPresidency(presidency) &&
+    Array.isArray(log) &&
+    log.every(isLogEntry)
   );
 }
 

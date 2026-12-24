@@ -4,6 +4,7 @@ import type { Translate } from './labels.js';
 import { isPoliticsEntry, politicsLogText } from './politics/politicsLog.js';
 import { lawNewsText } from './presidency/lawNews.js';
 import { isLifeEntry, lifeLogText } from './trades/lifeLog.js';
+import { worldNewsText } from './world/worldNews.js';
 
 const outcome = ({ won }: { won: boolean }) => (won ? 'Won' : 'Lost');
 
@@ -46,6 +47,8 @@ export function chronicleText(t: Translate, entry: ConquestLogEntry, game: Conqu
       province: provinceName(entry.province),
     });
   switch (entry.kind) {
+    case 'world':
+      return worldNewsText(t, entry);
     case 'election':
     case 'reelection':
       return electionText(t, entry);

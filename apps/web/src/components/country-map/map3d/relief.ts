@@ -4,6 +4,7 @@ import {
   LinearMipmapLinearFilter,
   NoColorSpace,
   RGBAFormat,
+  RedFormat,
   RepeatWrapping,
   SRGBColorSpace,
   TextureLoader,
@@ -15,6 +16,7 @@ import { terrainBiome } from '../map/terrainImages.js';
 import { GROUND_DETAIL_FRAGMENT, GROUND_DETAIL_VERTEX } from './groundDetail.js';
 import { paintProvinceEdges } from './provinceEdges.js';
 import { WORLD_SCALE, toWorld } from './world.js';
+import { REACH_SIZE, reachRect } from './world/reachGrid.js';
 
 const MAX_ELEVATION = 7000;
 /** The camera looks along the ground: without this it blurs a little way off. */
@@ -48,12 +50,24 @@ export interface ReliefUniforms {
   uGrainMix: { value: number };
   /** Distance to the nearest provincial border, over the same area as the detailed ground. */
   uEdges: { value: DataTexture };
+  /** Living world: cells the picked piece gets to today, one texel each. */
+  uReach: { value: DataTexture };
+  uReachRect: { value: Vector4 };
+  uReachMix: { value: number };
 }
 
 function rasterTexture(data: Uint8Array, cols: number, rows: number): DataTexture {
   const texture = new DataTexture(data, cols, rows, RGBAFormat);
   texture.magFilter = texture.minFilter = LinearFilter;
   texture.needsUpdate = true;
+  return texture;
+}
+
+function reachTexture(): DataTexture {
+  const { cols, rows } = REACH_SIZE;
+  const texture = new DataTexture(new Uint8Array(cols * rows), cols, rows, RedFormat);
+  texture.magFilter = texture.minFilter = LinearFilter;
+  texture.unpackAlignment = 1;
   return texture;
 }
 
@@ -97,6 +111,9 @@ export function createRelief(): ReliefUniforms {
     uGrain: { value: texture },
     uGrainMix: { value: 0 },
     uEdges: { value: paintProvinceEdges() },
+    uReach: { value: reachTexture() },
+    uReachRect: { value: new Vector4(...reachRect()) },
+    uReachMix: { value: 0 },
     uDetailRect: {
       value: new Vector4(
         (DETAIL_BOUNDS.x - TERRAIN_BOUNDS.x) / TERRAIN_BOUNDS.width,
@@ -173,6 +190,9 @@ uniform float uMarksMix;
 uniform sampler2D uCover;
 uniform sampler2D uEdges;
 uniform float uParty;
+uniform sampler2D uReach;
+uniform vec4 uReachRect;
+uniform float uReachMix;
 varying vec2 vReliefUv;
 
 /** How much of the party colour lies on the ground: a band along the border and a veil that lifts up close. */
@@ -181,6 +201,16 @@ float partyShare(vec2 detailUv, float distance) {
   float band = 1.0 - smoothstep(0.0, 1.0, fromBorder);
   float veil = mix(0.04, 0.26, smoothstep(4.0, 26.0, distance));
   return (veil + band * band * 0.46) * uParty;
+}
+
+/** A bright line where the day's march ends, and darker land beyond it. */
+vec3 withReach(vec3 ground, vec2 at) {
+  float reach = texture2D(uReach, (at - uReachRect.xy) * uReachRect.zw).r;
+  float inside = smoothstep(0.42, 0.58, reach);
+  float line = 1.0 - smoothstep(0.8, 2.2, abs(reach - 0.5) / max(fwidth(reach), 0.004));
+  vec3 beyond = mix(vec3(dot(ground, vec3(0.3, 0.59, 0.11))), ground, 0.55) * 0.5;
+  vec3 lit = mix(beyond, ground * 1.1, inside);
+  return mix(ground, mix(lit, vec3(0.62, 0.86, 1.0), line * 0.9), uReachMix);
 }
 `;
 
@@ -222,7 +252,7 @@ vec4 worn = wornGround(texture2D(uMarks, vReliefUv).rg * uMarksMix, eyeDistance)
 ground = mix(ground, worn.rgb, worn.a);
 float groundLight = dot(ground, vec3(0.3, 0.59, 0.11));
 vec3 party = diffuseColor.rgb * (0.35 + 2.1 * groundLight);
-diffuseColor.rgb = mix(ground, party, partyShare(detailUv, eyeDistance));`,
+diffuseColor.rgb = withReach(mix(ground, party, partyShare(detailUv, eyeDistance)), vGround);`,
       );
   };
   material.customProgramCacheKey = () => 'relief';

@@ -22,7 +22,9 @@ export function EndTurnButton({ game }: { game: ConquestState }) {
         type="button"
         className="conquest-button conquest-end-turn"
         data-tone="primary"
-        disabled={!!game.pendingEvent || !!game.presidency?.cardId || game.isOver}
+        disabled={
+          !!game.world?.cards.length || !!game.pendingEvent || !!game.presidency?.cardId || game.isOver
+        }
         onClick={votes ? () => setVoting(true) : endTurn}
       >
         {t(votes ? 'conquest.vote.go' : 'conquest.action.endTurn')}

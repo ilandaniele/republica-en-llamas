@@ -1,7 +1,7 @@
 import { BufferGeometry, Float32BufferAttribute } from 'three';
 import { valueNoise } from '../map/elevation.js';
 import type { Point, Ring } from '../map/rings.js';
-import { drawnHeight } from './ground.js';
+import { groundAt } from './ground.js';
 import { toWorld } from './world.js';
 
 export interface Ribbon {
@@ -38,7 +38,12 @@ function wander(line: Ring, meander: number): Point[] {
 }
 
 /** Strips that lie on the drawn ground with soft edges, all in one mesh: rivers and roads. */
-export function ribbonGeometry(ribbons: readonly Ribbon[], lift: number, meander = 0): BufferGeometry {
+export function ribbonGeometry(
+  ribbons: readonly Ribbon[],
+  lift: number,
+  meander = 0,
+  heightAt: (x: number, z: number) => number = (x, z) => groundAt(x, z).y,
+): BufferGeometry {
   const positions: number[] = [];
   const colors: number[] = [];
   const index: number[] = [];
@@ -50,11 +55,11 @@ export function ribbonGeometry(ribbons: readonly Ribbon[], lift: number, meander
       const length = Math.hypot(toX - fromX, toY - fromY) || 1;
       const side: Point = [(fromY - toY) / length, (toX - fromX) / length];
       const first = positions.length / 3;
-      const middle = drawnHeight(x, y);
+      const middle = heightAt(...toWorld(x, y));
       for (const [across, solid] of SECTION) {
         const [px, py] = [x + side[0] * across * reach, y + side[1] * across * reach];
         const [wx, wz] = toWorld(px, py);
-        positions.push(wx, Math.max(middle, drawnHeight(px, py)) + lift, wz);
+        positions.push(wx, Math.max(middle, heightAt(wx, wz)) + lift, wz);
         colors.push(1, 1, 1, solid);
       }
       if (at === points.length - 1) return;

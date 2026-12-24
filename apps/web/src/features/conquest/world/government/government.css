@@ -1,0 +1,294 @@
+/* The government: tabs, emergency orders and religion. */
+.gov-panel {
+  display: grid;
+  gap: 20px;
+  container-type: inline-size;
+  color-scheme: dark;
+  color: var(--ink-soft);
+  font-size: 1rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.gov-panel h3,
+.gov-panel h4 {
+  color: var(--white);
+}
+
+.gov-panel h4 {
+  font-weight: 700;
+}
+
+.gov-panel h3 {
+  font-size: 1.25rem;
+  line-height: 1.25;
+}
+
+.gov-panel h3 + p {
+  margin-top: 4px;
+  max-width: 62ch;
+  font-size: 0.9375rem;
+}
+
+.gov-tabs {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 12px;
+  background: var(--night);
+}
+
+.gov-tabs button {
+  flex: 1 1 auto;
+  min-height: 44px;
+  padding: 6px 12px;
+  border-radius: 9px;
+  color: var(--ink-soft);
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.15;
+  text-wrap: balance;
+  transition:
+    transform 140ms var(--ease-out),
+    background-color 150ms ease;
+}
+
+.gov-tabs button[aria-selected='true'] {
+  background: #2a3854;
+  color: var(--white);
+}
+
+.gov-tabs button:active,
+.gov-option:active {
+  transform: scale(0.97);
+}
+
+/* Emergency orders */
+.gov-decrees ul {
+  margin-top: 8px;
+}
+
+.gov-decree {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr);
+  gap: 10px 14px;
+  padding-block: 16px;
+}
+
+.gov-decree + .gov-decree {
+  border-top: 1px solid var(--line);
+}
+
+.gov-decree > .icon {
+  width: 26px;
+  height: 26px;
+  color: var(--ink-muted);
+}
+
+.gov-decree[data-active='true'] > .icon {
+  color: var(--celeste);
+}
+
+.gov-decree h4 {
+  font-size: 1.0625rem;
+  line-height: 1.3;
+}
+
+.gov-decree p,
+.gov-decree dl {
+  font-size: 0.9375rem;
+}
+
+.gov-decree dl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 20px;
+  margin-top: 4px;
+}
+
+.gov-decree dl > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 6px;
+}
+
+.gov-decree dt {
+  color: var(--ink-muted);
+}
+
+.gov-decree dd {
+  color: var(--white);
+}
+
+.gov-decree-order {
+  display: grid;
+  grid-column: 2;
+  align-content: start;
+  gap: 6px;
+}
+
+.gov-panel .gov-in-force {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--celeste-light);
+  font-weight: 650;
+}
+
+/* A reason several buttons share is seen once; it stays as the description of each one. */
+.gov-decrees[data-spent='true'] .conquest-action-reason,
+.gov-send .conquest-action:has(.conquest-action-reason) + .conquest-action .conquest-action-reason {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+/* Religion */
+.gov-faith {
+  display: grid;
+  gap: 32px;
+}
+
+.gov-faith-name::first-letter {
+  text-transform: uppercase;
+}
+
+.gov-communities ul {
+  display: grid;
+  gap: 14px;
+  margin-top: 18px;
+}
+
+.gov-communities li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 5px 12px;
+}
+
+.gov-communities strong {
+  color: var(--white);
+}
+
+.gov-faith-name {
+  display: inline-block;
+}
+
+.gov-faith-track {
+  grid-column: 1 / -1;
+  height: 10px;
+  overflow: hidden;
+  border-radius: 99px;
+  background: var(--raised);
+}
+
+.gov-faith-track span {
+  display: block;
+  min-width: 3px;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--celeste);
+}
+
+.gov-proposal {
+  display: grid;
+  gap: 14px;
+}
+
+.gov-proposal > p {
+  font-size: 0.9375rem;
+}
+
+.gov-proposal fieldset {
+  min-width: 0;
+  border: 0;
+}
+
+.gov-proposal fieldset > p {
+  margin-top: 4px;
+  margin-bottom: 10px;
+  font-size: 0.9375rem;
+}
+
+.gov-option {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 46px;
+  padding: 6px 12px;
+  border-radius: var(--radius);
+  cursor: pointer;
+  user-select: none;
+  touch-action: manipulation;
+  transition:
+    transform 140ms var(--ease-out),
+    background-color 150ms ease;
+}
+
+.gov-option input {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  accent-color: var(--celeste);
+}
+
+.gov-option:has(input:checked) {
+  background: var(--raised);
+  color: var(--white);
+}
+
+.gov-option:has(input:focus-visible) {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+
+.gov-option small {
+  margin-left: auto;
+  color: var(--celeste-light);
+  font-size: 0.875rem;
+}
+
+.gov-send {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16.5rem), 1fr));
+  gap: 10px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .gov-tabs button:not([aria-selected='true']):hover {
+    background: var(--panel);
+    color: var(--white);
+  }
+
+  .gov-option:not(:has(input:checked)):hover {
+    background: rgb(29 40 62 / 55%);
+  }
+}
+
+@container (min-width: 720px) {
+  .gov-tabs {
+    justify-self: start;
+  }
+
+  .gov-tabs button {
+    padding-inline: 20px;
+  }
+
+  .gov-decree {
+    grid-template-columns: 28px minmax(0, 1fr) 13rem;
+  }
+
+  .gov-decree-order {
+    grid-column: 3;
+    text-align: right;
+  }
+
+  .gov-panel .gov-in-force {
+    justify-content: end;
+  }
+
+  .gov-faith {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 48px;
+  }
+}

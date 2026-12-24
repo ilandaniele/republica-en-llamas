@@ -24,6 +24,10 @@ function internalCard(state: ConquestState): string | null {
   return turn >= politics.internalDue ? INTERNAL_CARD_ID : null;
 }
 
+/** The living world already put enough on the table: a president also has the national card to answer. */
+const hasFullTable = (state: ConquestState): boolean =>
+  (state.world?.cards.length ?? 0) >= (holdsPresidency(state) ? 1 : 2);
+
 /** Deals the turn's card: a political date if one is due, the shuffled deck otherwise. */
 export function drawTurnCard(state: ConquestState): ConquestState {
   const debate = debateCard(state);
@@ -31,5 +35,6 @@ export function drawTurnCard(state: ConquestState): ConquestState {
   const followUp = followUpCard(state);
   if (followUp) return triggerConquestEvent(updatePolitics(state, { followUp: null }), followUp);
   const internal = internalCard(state);
-  return internal ? triggerConquestEvent(state, internal) : drawConquestEvent(state);
+  if (internal) return triggerConquestEvent(state, internal);
+  return hasFullTable(state) ? state : drawConquestEvent(state);
 }

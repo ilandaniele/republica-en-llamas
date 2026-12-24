@@ -1,0 +1,98 @@
+.world-menu {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 20;
+  padding: 4px 4px calc(4px + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid var(--cq-line);
+  background: var(--panel);
+}
+
+.world-menu button {
+  display: grid;
+  position: relative;
+  justify-items: center;
+  gap: 2px;
+  min-height: 52px;
+  padding: 6px 2px;
+  border-radius: var(--radius);
+  color: var(--ink-soft);
+  font: 600 0.78rem/1.2 var(--font-readable);
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  transition:
+    transform 140ms var(--ease-out),
+    background-color 150ms ease;
+}
+
+.world-menu button:active {
+  transform: scale(0.97);
+}
+
+.world-menu button[aria-expanded='true'] {
+  background: var(--raised);
+  color: var(--gold);
+}
+
+.world-menu .icon {
+  width: 22px;
+  height: 22px;
+}
+
+.world-menu-notice {
+  position: absolute;
+  top: 2px;
+  left: calc(50% + 6px);
+  min-width: 18px;
+  padding: 0 5px;
+  border-radius: 99px;
+  background: var(--celeste);
+  color: var(--night);
+  font: 700 0.72rem/18px var(--font-readable);
+  font-variant-numeric: tabular-nums;
+}
+
+.world-menu-notice[data-urgent='true'] {
+  background: var(--crisis-red);
+  color: #fff;
+}
+
+@media (max-width: 1023px) {
+  .conquest-screen[data-world] {
+    --cq-map-height: max(17rem, calc(100svh - 28rem));
+    padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+@media (min-width: 1024px) {
+  .world-menu {
+    position: static;
+    margin-bottom: 8px;
+    padding: 4px;
+    border: 1px solid var(--cq-line);
+    border-radius: var(--radius-panel);
+  }
+  .world-menu button {
+    grid-auto-flow: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 6px 12px;
+    font-size: 0.92rem;
+  }
+  .world-menu-notice {
+    position: static;
+  }
+  .conquest-screen[data-world] {
+    --cq-map-height: clamp(22rem, calc(100dvh - 20.5rem), 64rem);
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .world-menu button:hover {
+    background: var(--raised);
+  }
+}

@@ -1,0 +1,221 @@
+/* The world: the globe on one side, the countries on the other. */
+.nations {
+  display: grid;
+  flex: 1;
+  grid-template-rows: 38% minmax(0, 1fr);
+  height: 100%;
+  min-height: 0;
+  color: var(--ink-soft);
+  font-family: var(--font-readable);
+  scrollbar-color: var(--line-strong) transparent;
+}
+
+.nations[data-globe='false'] {
+  grid-template-rows: minmax(0, 1fr);
+}
+
+.nations h4 {
+  color: var(--white);
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.nations button,
+.nations-search {
+  -webkit-tap-highlight-color: transparent;
+}
+
+.nations button {
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.nations-browser {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  min-width: 0;
+  min-height: 0;
+}
+
+.nations-mark {
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+}
+
+/* List */
+.nations-list {
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr);
+  min-width: 0;
+  min-height: 0;
+}
+
+.nations-list[hidden] {
+  display: none;
+}
+
+.nations-search {
+  position: relative;
+  display: block;
+  padding: 12px 16px 0;
+}
+
+.nations-search .icon {
+  position: absolute;
+  top: 26px;
+  left: 28px;
+  color: var(--ink-muted);
+}
+
+.nations-search input {
+  width: 100%;
+  min-height: 46px;
+  padding: 8px 12px 8px 40px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--night);
+  color: var(--white);
+  font-size: 16px;
+  caret-color: var(--gold);
+}
+
+.nations-search input::placeholder {
+  color: var(--ink-muted);
+  opacity: 1;
+}
+
+.nations-search input::-webkit-search-cancel-button {
+  filter: invert(1) grayscale(1);
+}
+
+.nations-filters {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 10px 16px;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+
+.nations-filters button {
+  flex-shrink: 0;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: 99px;
+  color: var(--ink-soft);
+  font-size: 0.9rem;
+  transition:
+    transform 140ms var(--ease-out),
+    background-color 150ms ease,
+    border-color 150ms ease;
+}
+
+.nations-filters button[aria-pressed='true'] {
+  border-color: var(--celeste);
+  background: var(--celeste);
+  color: var(--night);
+  font-weight: 700;
+}
+
+.nations-rows {
+  overflow-y: auto;
+  padding: 0 8px calc(12px + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--line);
+  overscroll-behavior: contain;
+}
+
+.nations-row {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 53px;
+}
+
+.nations-row + .nations-row {
+  border-top: 1px solid rgb(178 200 232 / 9%);
+}
+
+.nations-row button {
+  display: flex;
+  width: 100%;
+  min-height: 52px;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 8px;
+  text-align: left;
+  transition:
+    transform 140ms var(--ease-out),
+    background-color 150ms ease;
+}
+
+.nations-row button:focus-visible {
+  outline-offset: -2px;
+}
+
+.nations-row-name {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  color: var(--white);
+  font-size: 1rem;
+  line-height: 1.3;
+}
+
+.nations-row-name small {
+  color: var(--ink-muted);
+  font-size: 0.85rem;
+}
+
+.nations-row-relation {
+  color: var(--celeste-light);
+  font-size: 0.95rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.nations-row-relation[data-side='low'] {
+  color: #ffb27d;
+}
+
+.nations-empty {
+  padding: 20px 16px;
+  border-top: 1px solid var(--line);
+}
+
+.nations-empty .conquest-link {
+  color: var(--celeste);
+}
+
+.nations button:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .nations-row button:hover,
+  .nations-controls button:hover {
+    background: var(--raised);
+  }
+
+  .nations-filters button[aria-pressed='false']:hover {
+    border-color: var(--celeste);
+  }
+}
+
+@media (min-width: 860px) {
+  .nations,
+  .nations[data-globe='false'] {
+    grid-template-rows: minmax(0, 1fr);
+  }
+
+  .nations[data-globe='true'] {
+    grid-template-columns: minmax(0, 1fr) 400px;
+  }
+
+  .nations[data-globe='true'] .nations-browser {
+    border-left: 1px solid var(--line);
+  }
+
+  .nations-filters {
+    flex-wrap: wrap;
+  }
+}

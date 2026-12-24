@@ -7,6 +7,7 @@ import {
   OFFICE_POINTS,
   OFFICE_WEAR,
   WAR_UNREST_PRESSURE,
+  WORLD_ACTION_POINTS,
 } from './constants.js';
 import { crisisPressure, runCollapse } from './collapse.js';
 import { driftEconomy, economicPressure, realIncome } from './economy.js';
@@ -24,6 +25,7 @@ import { runCells } from './uprising.js';
 import { rollBetween, shiftSupport, stepRng } from './support.js';
 import { settleHousehold } from './voter.js';
 import { checkUprising, collectLevy, runHostileForces, settleResistance } from './war.js';
+import { openWorldTurn, runWorld } from './world/turn.js';
 import type { ConquestProvince, ConquestState } from './types.js';
 
 /**
@@ -101,19 +103,28 @@ function finishIfDone(state: ConquestState): ConquestState {
   return { ...state, turn: state.turnLimit, isOver: true, player: { ...state.player, status } };
 }
 
+/** Actions a player has every turn. */
+export const turnActions = ({ world }: ConquestState): number =>
+  world ? WORLD_ACTION_POINTS : CONQUEST_DEFAULTS.actionPoints;
+
 /**
  * Closes the turn: a voter's month, the national government while president, the search for secret cells, scoring and pay, provincial drift, the
  * national economy, hostile forces, elections, uprising and resistance checks, then the next event card (and the
- * president's classic card). Requires both pending cards answered.
+ * president's classic card). The living world moves its armies and countries in between. Requires every pending
+ * card answered.
  */
 export function endConquestTurn(state: ConquestState): ConquestState {
-  if (state.isOver || state.pendingEvent || state.presidency?.cardId) return state;
+  if (state.isOver || state.pendingEvent || state.presidency?.cardId || state.world?.cards.length)
+    return state;
   const settled = settleHousehold(state);
   if (settled.isOver) return settled;
   let next = runCollapse(runNation(wearOffice(collectLevy(payOffice(runCells(runNationalTurn(settled)))))));
-  if (next.warMode) next = checkUprising(runHostileForces(next));
-  next = { ...next, turn: next.turn + 1, actionPoints: CONQUEST_DEFAULTS.actionPoints };
+  if (next.world) next = checkUprising(runWorld(next));
+  else if (next.warMode) next = checkUprising(runHostileForces(next));
+  next = { ...next, turn: next.turn + 1, actionPoints: turnActions(next) };
   if (isElectionTurn(next)) next = settleElectionDay(next, holdElections(next));
   next = settleGovernment(syncPresidency(finishIfDone(settleResistance(next))));
-  return next.isOver ? next : drawPresidentialCard(drawTurnCard(next));
+  if (next.isOver) return next;
+  const opened = next.world ? openWorldTurn(next, state) : next;
+  return drawPresidentialCard(drawTurnCard(opened));
 }

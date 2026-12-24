@@ -475,6 +475,20 @@ Reglas en `packages/game-engine/src/conquest/voter.ts`; pantalla en `apps/web/sr
 - **Dificultad por época:** en 200 partidas simuladas por época, quien elige el oficio de trabajador y siempre trabaja llega al final el 100 % de las veces si arranca hoy, el 50 % en 2001, el 45 % en 2023 y el 15 % en 1989. Quien no trabaja se va del país alrededor del turno 7.
 - **No entra al ranking:** el servidor rechaza estas partidas. Sí se guardan en la cuenta.
 
+### 4.14 Mundo vivo
+
+Es la forma en que empieza hoy una Conquista de un jugador, como civil o como presidente. La Conquista clásica, la única que suma al ranking, se elige en la misma pantalla. El diseño completo está en [mundo-vivo.md](mundo-vivo.md).
+
+- **Tu personaje** está parado en el mapa y camina. Hay que llegar a un lugar para actuar ahí (puerto, campo, universidad, santuario, base). Moverse y llegar traen cartas según el lugar y el cargo.
+- **Unidades:** infantería, gendarmería, policía, blindados, artillería, buques, submarinos, drones y enjambres. Se eligen, se les marca un destino, se ve la ruta y el daño esperado, y siguen solas si el viaje lleva varios turnos. Rodear una ciudad la sitia. También se les puede ordenar desde el panel Unidades, con "Mover o atacar", sin tocar el mapa.
+- **Rebelde:** se puede robar armas o un blindado, sabotear instalaciones, reclutar y tomar ciudades. El presidente, que puede ser la computadora, decide qué manda.
+- **Ciencia:** 24 tecnologías en cuatro ramas. Las elige el presidente y abren unidades o mejoran al país.
+- **Congreso:** el presidente manda leyes y tratados; cada bloque decide solo. Con una banca, el voto propio llega en una carta.
+- **Mundo:** relación y tensión con cada país, en un globo. La guerra pide subir siete escalones; en cada uno se puede bajar. Los aliados con pacto de defensa o base suman a tu favor en una guerra, y al entrar en una podés llamar al país más amigo.
+- **Religión:** comunidades por provincia, religión oficial o Estado laico.
+- **Órdenes de emergencia:** fronteras, espacio aéreo, toque de queda, movilización, evacuación y cadena nacional.
+- Dura 60 turnos, con elecciones cada 6. Las cartas se responden antes de terminar el turno.
+
 ## 5. Conquista online
 
 Motor en `packages/game-engine/src/conquest/multiplayer/`. Servidor en `apps/api/src/conquest/`: cada sala es un "Durable Object" de Cloudflare, o sea un mini servidor propio por sala. Pantallas en `apps/web/src/features/conquest/online/`.
@@ -592,7 +606,7 @@ Está en `apps/web/src/components/country-map/map3d/` y usa three.js.
 
 ### 6.4 Modelos 3D hechos en Blender
 
-- `art/blender/map_models.py` (con el paquete `art/blender/mapkit/`) genera **42 modelos**: manzanas de casas y edificios de cada región, casa de gobierno, iglesia, plaza, estadio, los edificios históricos de la Capital, campo, energía, puertos, árboles, tropas, vehículos, barricada y manifestantes. Pesan unos 2 MB en total.
+- `art/blender/map_models.py` (con el paquete `art/blender/mapkit/`) genera **54 modelos**: manzanas de casas y edificios de cada región, casa de gobierno, iglesia, plaza, estadio, los edificios históricos de la Capital, campo, energía, puertos, árboles, tropas, vehículos, barricada, manifestantes, las unidades del mundo vivo (artillería, buque, submarino, dron, enjambre), los personajes y las marcas de sitio y atentado. Pesan unos 2 MB en total.
 - `art/blender/model_sheet.py` arma una lámina con todos los modelos para revisarlos.
 - Los archivos ya generados viven en `apps/web/public/models/`.
 - Si no cargan, el juego usa formas simples dibujadas por código.

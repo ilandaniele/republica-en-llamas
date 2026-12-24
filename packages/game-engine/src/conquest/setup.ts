@@ -11,6 +11,7 @@ import {
   CONQUEST_DEFAULTS,
   SCENARIO_PRESIDENT_START,
   STRONGHOLDS,
+  WORLD_CLOCK,
 } from './constants.js';
 import type { AiPartyId } from './constants.js';
 import { startingEconomy } from './economy.js';
@@ -21,6 +22,7 @@ import { CAREER_DEFAULTS } from './paths.js';
 import { withPoliticsDefaults } from './politics/state.js';
 import { CONQUEST_SCENARIOS } from './scenarios.js';
 import type { ConquestScenario } from './scenarios.js';
+import { withWorld } from './world/setup.js';
 import { rollBetween, shiftSupport, supportLeader } from './support.js';
 import type {
   ConquestOptions,
@@ -145,13 +147,30 @@ function sittingPresident(scenario: ConquestScenario): ConquestPlayer {
 const householdFor = (startAs: ConquestOptions['startAs']): Pick<ConquestState, 'household'> =>
   startAs === 'voter' ? { household: { unpaidTurns: 0, voted: null } } : {};
 
+/** The scenario a game asks for, or an error for one that does not exist. */
+function scenarioOf({ scenarioId }: ConquestOptions): ConquestScenario | undefined {
+  if (scenarioId === undefined) return undefined;
+  if (!Object.hasOwn(CONQUEST_SCENARIOS, scenarioId)) {
+    throw new Error(`Unknown scenario: ${String(scenarioId)}`);
+  }
+  return CONQUEST_SCENARIOS[scenarioId];
+}
+
+const isWorldGame = ({ world, startAs }: ConquestOptions): boolean => !!world && startAs !== 'voter';
+
+/** How long the game lasts and how often the country votes. */
+function clockFor(options: ConquestOptions): Pick<ConquestState, 'turnLimit' | 'electionEvery'> {
+  const clock = isWorldGame(options) ? WORLD_CLOCK : CONQUEST_DEFAULTS;
+  return {
+    turnLimit: options.turnLimit ?? clock.turnLimit,
+    electionEvery: options.electionEvery ?? clock.electionEvery,
+  };
+}
+
 export function createConquestGame(seed: number, options: ConquestOptions): ConquestState {
   if (!isConquestProvince(options.home)) throw new Error(`Unknown province: ${options.home}`);
   const { scenarioId } = options;
-  if (scenarioId !== undefined && !Object.hasOwn(CONQUEST_SCENARIOS, scenarioId)) {
-    throw new Error(`Unknown scenario: ${String(scenarioId)}`);
-  }
-  const scenario = scenarioId ? CONQUEST_SCENARIOS[scenarioId] : undefined;
+  const scenario = scenarioOf(options);
   const rng = createRng(seed);
   const provinces = Object.fromEntries(
     ELECTION_DISTRICTS.map(([id, , weight]) => [id, createProvince(id, weight, rng, scenario)]),
@@ -162,8 +181,7 @@ export function createConquestGame(seed: number, options: ConquestOptions): Conq
     seed,
     rngStep: 0,
     turn: 1,
-    turnLimit: options.turnLimit ?? CONQUEST_DEFAULTS.turnLimit,
-    electionEvery: options.electionEvery ?? CONQUEST_DEFAULTS.electionEvery,
+    ...clockFor(options),
     warMode: options.warMode ?? false,
     actionPoints: CONQUEST_DEFAULTS.actionPoints,
     score: 0,
@@ -178,7 +196,8 @@ export function createConquestGame(seed: number, options: ConquestOptions): Conq
     log: [],
     isOver: false,
   });
-  const living = withLifeDefaults(game);
+  const settled = withLifeDefaults(game);
+  const living = isWorldGame(options) ? withWorld(settled) : settled;
   if (asPresident) return drawPresidentialCard(syncPresidency(living));
   return options.openingCard ? drawConquestEvent(living) : living;
 }
