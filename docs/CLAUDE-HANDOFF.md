@@ -2,6 +2,18 @@
 
 Leer primero `CLAUDE.md`, después este archivo y `security_best_practices_report.md`.
 
+## 2026-12-23 — Mundo vivo (fases 14 a 21)
+
+- **Leer `docs/mundo-vivo.md`** antes de tocarlo. Motor en `packages/game-engine/src/conquest/world/`; todo cuelga de `ConquestState.world`, que las partidas viejas, online y de ranking no tienen. `CONQUEST_RULES` sigue en 4.
+- **Órdenes:** `applyWorldAction` / `worldActionError`. No se graban para el ranking (`record: null`). Con cartas en `world.cards` no se puede ordenar ni terminar el turno.
+- **Web:** `features/conquest/world/` (paneles `self`, `forces`, `science`, `nations`, `government`; barra de la pieza en `map/`; `worldStore.ts` guarda solo lo elegido en pantalla y se limpia al cambiar de partida). El mapa recibe un `MapWorld` ya resuelto (`components/country-map/world/mapWorld.ts`) y no conoce la feature.
+- **Mapa 3D:** `map3d/world/`. La zona alcanzable se pinta en el relieve con `uReach`; los nombres de lugares del 2D salen solo si entran (`visibleNames`).
+- **Guardado:** `world/validate.ts` revisa cada campo. Un tipo de noticia nuevo no compila hasta sumarlo ahí, en los textos y en `texts.test.ts`. Las partidas pesan hasta unos 30 KB (el límite en la nube es 64 KB).
+- **Mapamundi:** `public/textures/earth.webp` sale de Blue Marble (NASA GIBS), la misma fuente que el relieve.
+- **Pruebas:** `src/__tests__/world/`, `features/conquest/world/__tests__/` y `e2e/living-world.spec.ts`.
+- **Sin probar:** en un teléfono real. Los tests clásicos de Conquista eligen "Conquista clásica" antes de empezar.
+- **Pendiente:** ranking propio para el mundo vivo.
+
 ## 2026-12-23 — Ciudadano de a pie, maqueta de la Casa Rosada y tu fila online
 
 - **Maqueta animada: el dueño decidió conservarla.** `PlazaView` muestra la foto o la maqueta (`CasaRosadaScene`, carga aparte) con un botón; la elección queda en `plazaModel`. Las imágenes `cr_*` se siguen usando.

@@ -57,6 +57,14 @@ All of them are rendered in Blender: see `art/README.md`.
 The portraits and the art of the event cards keep their illustrated pixel style on purpose: they are drawings inside
 a photographic world, like the cards of a board game.
 
+## Living world
+
+- The map is the screen: one line of numbers above it, the menu (a tab bar on phones), and the picked piece at its foot. Everything else opens in a drawer.
+- Gold confirms an order. Red is only for attacks and for ending the turn.
+- What a piece can reach is drawn on the ground: a bright edge, and darker land beyond it. Targets carry a red ring.
+- An order always shows its route, how long it takes or the damage it expects, before it is confirmed.
+- Blue badges are the state, dark red the rebels, white a foreign force, and gold garrisons.
+
 ## Phone and desktop
 
 - Every screen works from 360px. On a phone the scene goes on top and the main action stays in reach.
