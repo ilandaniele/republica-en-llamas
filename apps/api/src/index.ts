@@ -38,6 +38,7 @@ import {
   getConquestSave,
   putConquestSave,
 } from './routes/conquestSaves.js';
+import { CONQUEST_STORY_MAX_BYTES, conquestStories, submitConquestStory } from './routes/conquestStories.js';
 import { leaderboard } from './routes/leaderboard.js';
 import { createCheckout, stripeWebhook } from './routes/payments.js';
 import { redeemCode } from './routes/redeem.js';
@@ -107,6 +108,12 @@ const ROUTES: Record<string, Route> = {
     maxBytes: CONQUEST_RUN_MAX_BYTES,
     ipLimited: true,
   },
+  'POST /api/conquest/stories': {
+    handler: submitConquestStory,
+    maxBytes: CONQUEST_STORY_MAX_BYTES,
+    ipLimited: true,
+  },
+  'GET /api/conquest/stories': { handler: conquestStories, ipLimited: true },
   'GET /api/conquest/leaderboard': { handler: conquestLeaderboard, ipLimited: true },
   'GET /api/conquest/online-leaderboard': { handler: conquestOnlineLeaderboard, ipLimited: true },
   'GET /api/conquest/rooms': { handler: publicConquestRooms, ipLimited: true },
@@ -177,6 +184,7 @@ async function serveHashedAsset(request: Request, env: Env): Promise<Response> {
 }
 
 export { ConquestRoom } from './conquest/ConquestRoom.js';
+export { StoryReferee } from './conquest/StoryReferee.js';
 
 export default {
   async fetch(request: Request, env: Env, ctx?: ExecutionContext): Promise<Response> {

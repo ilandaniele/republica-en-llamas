@@ -2,10 +2,11 @@ import { describe, expect, it } from 'vitest';
 import {
   applyConquestMove,
   newConquestRecord,
+  newStoryRecord,
   createConquestGame,
   recordConquestMove,
 } from '@republica/game-engine';
-import type { ConquestMove, ConquestSave } from '@republica/game-engine';
+import type { ConquestMove, ConquestRecord, ConquestSave } from '@republica/game-engine';
 import type { CloudSave } from '../cloudApi.js';
 import { decideSync } from '../conflict.js';
 
@@ -21,7 +22,10 @@ function played(moves: ConquestMove[], seed = 1): ConquestSave {
     record: newConquestRecord(OPTIONS),
   };
   for (const move of moves)
-    save = { game: applyConquestMove(save.game, move), record: recordConquestMove(save.record, move) };
+    save = {
+      game: applyConquestMove(save.game, move),
+      record: recordConquestMove(save.record as ConquestRecord, move),
+    };
   return save;
 }
 
@@ -74,5 +78,16 @@ describe('decideSync', () => {
     expect(decideSync(newer, cloudOf(JSON.parse(JSON.stringify(newer)) as ConquestSave), dirty)).toBe(
       'in_sync',
     );
+  });
+
+  it('goes by the game once its log is full and stops telling its turns apart', () => {
+    const options = { ...OPTIONS, character: 'mayor', world: true };
+    const record = { ...newStoryRecord(options, 'ticket'), full: true as const };
+    const game = createConquestGame(1, options);
+    const now: ConquestSave = { game, record };
+    const next: ConquestSave = { game: { ...game, turn: game.turn + 1 }, record };
+    expect(decideSync(now, cloudOf(now), clean)).toBe('in_sync');
+    expect(decideSync(next, cloudOf(now, SEEN), dirty)).toBe('push');
+    expect(decideSync(now, cloudOf(next), clean)).toBe('pull');
   });
 });

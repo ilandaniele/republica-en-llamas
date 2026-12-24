@@ -1,4 +1,5 @@
 import { expect, type Page } from '@playwright/test';
+import { fillRegisterForm, newAccount } from './support/accounts.js';
 import { test } from './support/test.js';
 
 const endTurn = (page: Page) => page.getByRole('button', { name: /^Terminar turno/ });
@@ -45,4 +46,36 @@ test('a civilian answers cards, travels the map and keeps the game after a reloa
   await clearTable(page);
   await page.reload();
   await expect(page.getByRole('heading', { name: 'Turno 2', exact: true })).toBeVisible();
+});
+
+test('a signed-in mayor retires and finds their story in the ranking', async ({ page }, testInfo) => {
+  const account = newAccount();
+  await page.goto('/register');
+  await fillRegisterForm(page, account);
+  await expect(page).not.toHaveURL(/\/register$/);
+
+  await page.goto('/conquista');
+  await page.getByRole('button', { name: 'Alguien importante' }).click();
+  await page.getByRole('radio', { name: /Intendente/ }).check({ force: true });
+  const ticket = page.waitForResponse((r) => r.url().endsWith('/api/conquest/start'));
+  await page.getByRole('button', { name: 'Empezar', exact: true }).click();
+  expect((await ticket).status()).toBe(200);
+  await clearTable(page);
+  await endTurn(page).click();
+  await clearTable(page);
+
+  await page.getByRole('button', { name: 'Retirarme' }).click();
+  await page.getByRole('button', { name: 'Retirarme' }).click();
+  const verdict = page.waitForResponse((r) => r.url().endsWith('/api/conquest/stories'));
+  await page.getByRole('button', { name: 'Mandar al ranking' }).click();
+  expect((await verdict).status()).toBe(200);
+  await page.getByRole('button', { name: 'Ver ranking' }).click();
+
+  await expect(page.getByRole('button', { name: 'Alguien importante' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  const mine = page.getByRole('listitem').filter({ hasText: 'Vos' });
+  await expect(mine).toContainText('Intendente · 2 turnos');
+  await page.screenshot({ path: testInfo.outputPath('ranking.png') });
 });

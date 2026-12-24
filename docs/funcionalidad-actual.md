@@ -460,7 +460,7 @@ Las que más cambian una partida:
 - **Finales:** "Te fuiste del país" (solo el ciudadano de a pie), "Fin del mandato" (turno 40), "Te asesinaron" y "La resistencia cayó". La pantalla final muestra el puntaje, el último cargo ganado y tu biografía.
 - **Crónica:** registra elecciones, votos, batallas, medidas, protestas, oficios y cartas.
 - **Guardado:** siempre queda en el navegador. **Con sesión iniciada también se guarda en tu cuenta** al terminar cada turno, para seguir en otro dispositivo. Hay una partida por cuenta. Si dos dispositivos tienen partidas distintas, el juego pregunta con cuál seguís y la otra se borra.
-- **Ranking de Conquista:** entran las partidas terminadas que empezaste con la sesión iniciada y conexión, hasta 20 por día y dentro de los 30 días. El servidor **vuelve a jugar todas tus jugadas** y calcula el puntaje. Hay dos tablas de 100: desde civil y desde la presidencia. **Las partidas empezadas con reglas anteriores no entran:** el juego lo avisa en pantalla y ofrece empezar una nueva, con confirmación antes de borrar la vieja.
+- **Ranking de la Conquista de 40 turnos:** entran las partidas terminadas que empezaste con la sesión iniciada y conexión, hasta 20 por día y dentro de los 90 días. El servidor **vuelve a jugar todas tus jugadas** y calcula el puntaje. Hay dos tablas de 100: desde civil y desde la presidencia. **Las partidas empezadas con reglas anteriores no entran:** el juego lo avisa en pantalla y ofrece empezar una nueva, con confirmación antes de borrar la vieja.
 
 ---
 
@@ -477,7 +477,7 @@ Reglas en `packages/game-engine/src/conquest/voter.ts`; pantalla en `apps/web/sr
 
 ### 4.14 Mundo vivo
 
-Es el único modo de un jugador, "Tu historia". Se elige a quién encarnar: un presidente de hoy o de otra época, alguien importante (gobernador, general, empresario) o un civil. No suma al ranking. La Conquista clásica ya no se puede empezar; las partidas en curso se terminan igual. El diseño completo está en [mundo-vivo.md](mundo-vivo.md).
+Es el único modo de un jugador, "Tu historia". Se elige a quién encarnar: un presidente de hoy o de otra época, alguien importante (gobernador, general, empresario) o un civil. Tiene su propio ranking (ver 7.3). La Conquista clásica ya no se puede empezar; las partidas en curso se terminan igual. El diseño completo está en [mundo-vivo.md](mundo-vivo.md).
 
 - **Tu personaje** está parado en el mapa y camina. Hay que llegar a un lugar para actuar ahí (puerto, campo, universidad, santuario, base). Moverse y llegar traen cartas según el lugar y el cargo.
 - **Cartas:** unas 140. Según el lugar, el oficio, el cargo, las guerras, los decretos, los inventos y la clandestinidad. Algunas respuestas abren una historia que vuelve turnos después; los asuntos abiertos se ven en el panel Vos y en el mapa. Cada respuesta dice antes qué trae.
@@ -644,9 +644,10 @@ En el código siguen existiendo productos sueltos (Pack Presidentes, Pack Oposic
 
 ### 7.3 Ranking, partidas e historial
 
-- **Tabla de Líderes**, con tres solapas:
+- **Tabla de Líderes**, con cuatro solapas:
   - **Clásico:** los 100 mejores puntajes, con filtros Todos, Desafío de hoy, Fácil, Normal, Difícil y Crisis.
-  - **Conquista:** los 100 mejores desde civil y los 100 mejores desde la presidencia.
+  - **Conquista:** el modo sin límite de turnos. Los 100 mejores civiles, los 100 mejores entre la gente importante y los 100 mejores presidentes. Dice cómo empezó cada uno, el cargo más alto al que llegó y cuántos turnos duró. Entran las partidas empezadas con la cuenta y conexión.
+  - **Conquista de 40 turnos:** las partidas del modo anterior, desde civil y desde la presidencia.
   - **Online:** hasta 50 jugadores, por victorias y después por mejor puntaje. El resultado lo escribe la sala al terminar. Cuentan las partidas que terminan al menos dos jugadores con cuenta, hasta 3 por día para el mismo grupo. Si al final jugaba el bot en tu lugar, no es victoria.
 - **Guardar una partida** pide cuenta. El servidor **vuelve a jugar todas tus decisiones** y calcula él mismo el puntaje, así que no se puede inventar desde el navegador.
 - Las partidas de carrera no entran al ranking.

@@ -2,7 +2,7 @@ import { act, cleanup, fireEvent, render, screen, within } from '@testing-librar
 import { MemoryRouter } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { newConquestRecord, createConquestGame, replayConquest } from '@republica/game-engine';
-import type { ConquestPlayer, ConquestProvince, ConquestState } from '@republica/game-engine';
+import type { ConquestPlayer, ConquestProvince, ConquestRecord, ConquestState } from '@republica/game-engine';
 import { initI18n } from '../../../lib/i18n.js';
 import ConquestScreen from '../ConquestScreen.js';
 import { CONQUEST_SAVE_KEY, loadConquestSave, useConquestStore } from '../conquestStore.js';
@@ -90,7 +90,7 @@ describe('Conquest orders on the map', () => {
     act(() => useConquestStore.setState({ record }));
     fireEvent.click(container.querySelector('.conquest-troop-badge')!);
     fireEvent.click(province(container, targetOf(container)));
-    const { moves } = useConquestStore.getState().record!;
+    const { moves } = useConquestStore.getState().record as ConquestRecord;
     expect(moves).toEqual([expect.objectContaining({ type: 'move_troops', unit: expect.any(String) })]);
     expect(replayConquest(7, record.setup, moves).game.provinces).toEqual(current().provinces);
   });

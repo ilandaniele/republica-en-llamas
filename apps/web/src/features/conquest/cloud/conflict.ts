@@ -7,8 +7,12 @@ import type { CloudSave } from './cloudApi.js';
 
 const { sameJson, startsWith } = cloudSave;
 
+/** A full log no longer grows with the game, so it cannot tell two of its turns apart. */
+const isLogFull = ({ record }: ConquestSave): boolean => !!record && 'full' in record;
+
 function recordContinues(later: ConquestSave, earlier: ConquestSave): boolean {
   if (!later.record || !earlier.record || later.game.seed !== earlier.game.seed) return false;
+  if (isLogFull(earlier)) return false;
   const { ticketId, setup, moves } = earlier.record;
   return (
     later.record.ticketId === ticketId &&
@@ -18,7 +22,8 @@ function recordContinues(later: ConquestSave, earlier: ConquestSave): boolean {
 }
 
 function isSameSave(a: ConquestSave, b: ConquestSave): boolean {
-  if (a.record && b.record) return recordContinues(a, b) && recordContinues(b, a);
+  if (a.record && b.record && !isLogFull(a) && !isLogFull(b))
+    return recordContinues(a, b) && recordContinues(b, a);
   return sameJson(parseConquestSave(a), parseConquestSave(b));
 }
 

@@ -1,12 +1,10 @@
-import { applyConquestAction } from '../actions.js';
 import { canChooseEventOption } from '../events.js';
 import { presidentialCard, presidentialDecisionError } from '../presidency.js';
 import { conquestActionError } from '../rules.js';
 import { createConquestGame } from '../setup.js';
-import { endConquestTurn } from '../turn.js';
 import { createRng } from '../../utils.js';
 import type { ConquestAction, ConquestOptions, ConquestState, PresidentialDecision } from '../types.js';
-import { applyWorldAction, worldActionError } from './actions.js';
+import { worldActionError } from './actions.js';
 import type { WorldAction } from './actions.js';
 import { actsHere } from './acts.js';
 import { currentWorldCard, worldOptionError, worldOptions } from './cards/index.js';
@@ -17,10 +15,23 @@ import { DIPLOMACY } from './diplomacy.js';
 import { capitalCell } from './grid.js';
 import { heroReach } from './hero.js';
 import { NATIONS } from './nations.js';
+import { applyStoryMove } from './moves.js';
+import type { StoryMove } from './moves.js';
 import { openTechnologies } from './tech.js';
 
-/** A step taken in a simulated game, with the state it left. */
-export type Watcher = (state: ConquestState, step: string) => void;
+/** A step taken in a simulated game, with the state it left and the move that made it. */
+export type Watcher = (state: ConquestState, step: string, move: StoryMove) => void;
+
+function play(
+  state: ConquestState,
+  move: StoryMove,
+  watch: Watcher,
+  step: string = move.type,
+): ConquestState {
+  const next = applyStoryMove(state, move);
+  if (next !== state) watch(next, step, move);
+  return next;
+}
 
 const pick = <T>(items: readonly T[], luck: number): T => items[Math.floor(luck * items.length)]!;
 
@@ -40,15 +51,13 @@ export function answerCards(
     const wanted = open.filter(({ id }) => !avoid.includes(id));
     if (!open.length) throw new Error(`No way out of ${card.id}`);
     const { id, choice } = pick(wanted.length ? wanted : open, rng());
-    next = applyWorldAction(next, { type: 'answer', choice });
-    watch(next, `card:${card.id}:${id}`);
+    next = play(next, { type: 'answer', choice }, watch, `card:${card.id}:${id}`);
   }
   if (next.pendingEvent) {
     const cardId = next.pendingEvent.cardId;
     const first = rng() < 0.5 ? 0 : 1;
     const choice = canChooseEventOption(next, first) ? first : first ? 0 : 1;
-    next = applyConquestAction(next, { type: 'resolve_event', choice });
-    watch(next, `event:${cardId}`);
+    next = play(next, { type: 'resolve_event', choice }, watch, `event:${cardId}`);
   }
   const national = presidentialCard(next);
   if (!national) return next;
@@ -60,7 +69,7 @@ export function answerCards(
     { congress: 'withdraw' },
   ];
   const decision = decisions.find((option) => !presidentialDecisionError(next, option));
-  return decision ? applyConquestAction(next, { type: 'presidential_decision', decision }) : next;
+  return decision ? play(next, { type: 'presidential_decision', decision }, watch) : next;
 }
 
 /** What a career politician would do with the action at hand. */
@@ -95,9 +104,7 @@ function wander(state: ConquestState, rng: () => number, watch: Watcher): Conque
   const reach = [...heroReach(state).keys()];
   if (!reach.length || state.world!.cards.length) return state;
   const to = rng() < 0.6 ? capitalCell(pick(Object.keys(state.provinces), rng())) : pick(reach, rng());
-  const walked = applyWorldAction(state, { type: 'walk', to });
-  watch(walked, 'walk');
-  return walked;
+  return play(state, { type: 'walk', to }, watch);
 }
 
 function moveArmies(state: ConquestState, rng: () => number, watch: Watcher): ConquestState {
@@ -111,9 +118,7 @@ function moveArmies(state: ConquestState, rng: () => number, watch: Watcher): Co
     );
     const goals = [...enemies.map(({ cell }) => cell), ...lost.map((p) => capitalCell(p.id))];
     if (!goals.length) return next;
-    const moved = applyWorldAction(next, { type: 'march_unit', unit: id, to: pick(goals, rng()) });
-    watch(moved, 'march');
-    return moved;
+    return play(next, { type: 'march_unit', unit: id, to: pick(goals, rng()) }, watch, 'march');
   }, state);
 }
 
@@ -125,16 +130,11 @@ function playTurn(state: ConquestState, rng: () => number, watch: Watcher): Conq
     const career = careerOrders(next).find((order) => !conquestActionError(next, order));
     const order = worldOrders(next, rng).filter((option) => !worldActionError(next, option));
     const useWorld = order.length > 0 && (!career || rng() < 0.55);
-    if (useWorld) {
-      const chosen = pick(order, rng());
-      next = applyWorldAction(next, chosen);
-      watch(next, chosen.type);
-    } else if (career) next = applyConquestAction(next, career);
+    if (useWorld) next = play(next, pick(order, rng()), watch);
+    else if (career) next = play(next, career, watch);
     next = answerCards(next, rng, watch);
   }
-  const closed = endConquestTurn(answerCards(next, rng, watch));
-  watch(closed, 'end_turn');
-  return closed;
+  return play(answerCards(next, rng, watch), { type: 'end_turn' }, watch);
 }
 
 /** Plays a whole game of the living world with random but legal orders. */

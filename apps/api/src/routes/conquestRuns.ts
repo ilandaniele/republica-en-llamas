@@ -10,7 +10,7 @@ import { requireAccount, userEntitlements } from '../context.js';
 import type { RouteContext } from '../context.js';
 import { isRecord, isUuid, json, readJsonBody, RequestError, sha256Hex } from '../http.js';
 import { enforceUserRateLimit } from '../rateLimit.js';
-import { conquestTicketCutoff, issueConquestTicket } from '../tickets.js';
+import { conquestTicketSeed, issueConquestTicket } from '../tickets.js';
 
 export const CONQUEST_RUN_MAX_BYTES = 24_576;
 const LEADERBOARD_LIMIT = 100;
@@ -50,15 +50,6 @@ export async function startConquest(ctx: RouteContext): Promise<Response> {
   return json({ ticketId: ticket.id, seed: ticket.seed });
 }
 
-async function ticketSeed(db: D1Database, userId: string, ticketId: string): Promise<number> {
-  const ticket = await db
-    .prepare('select seed from conquest_tickets where id = ?1 and user_id = ?2 and created_at > ?3')
-    .bind(ticketId, userId, conquestTicketCutoff())
-    .first<{ seed: number }>();
-  if (!ticket) throw new RequestError(403, 'Invalid run ticket');
-  return ticket.seed;
-}
-
 async function assertScenarioAccess(
   db: D1Database,
   userId: string,
@@ -95,7 +86,7 @@ export async function submitConquest(ctx: RouteContext): Promise<Response> {
   const submission = parseSubmission(body);
   if (!submission) throw new RequestError(400, 'Malformed run');
   const { ticketId, setup, moves } = submission;
-  const seed = await ticketSeed(db, user.id, ticketId);
+  const seed = await conquestTicketSeed(db, user.id, ticketId);
   await assertScenarioAccess(db, user.id, setup);
 
   const { game, bestOffice } = replayFinished(seed, submission);

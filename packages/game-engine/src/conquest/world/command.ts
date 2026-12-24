@@ -78,7 +78,7 @@ export function raiseUnit(state: ConquestState, type: FieldUnitType, province: s
   return placeUnit(paid, at, { type, side });
 }
 
-const COLUMN_TYPES = ['infantry', 'police', 'gendarmerie', 'rebels'] as const;
+export const COLUMN_TYPES = ['infantry', 'police', 'gendarmerie', 'rebels'] as const;
 export type ColumnType = (typeof COLUMN_TYPES)[number];
 export const isColumnType = (type: FieldUnitType): type is ColumnType =>
   (COLUMN_TYPES as readonly string[]).includes(type);

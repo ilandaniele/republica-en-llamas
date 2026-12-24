@@ -2,11 +2,12 @@ import type { Ref } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
-import type { ConquestRecord } from '@republica/game-engine';
+import { storyGroup } from '@republica/game-engine';
 import { prefetchOnIntent } from '../../../app/routes.js';
 import { ApiError } from '../../../lib/api.js';
 import { useConquestStore } from '../conquestStore.js';
 import { submitConquestRun } from './cloudApi.js';
+import type { RankableRecord } from './cloudApi.js';
 import { useRankableRecord } from './useRankableRecord.js';
 
 function rankErrorKey(error: Error): string {
@@ -18,8 +19,13 @@ function rankErrorKey(error: Error): string {
     : 'conquest.rank.rejected';
 }
 
+const boardPath = (record: RankableRecord): string =>
+  'story' in record
+    ? `/leaderboard?mode=conquest&group=${storyGroup(record.setup)}`
+    : `/leaderboard?mode=forty&start=${record.setup.startAs}`;
+
 interface SubmitButtonProps {
-  record: ConquestRecord;
+  record: RankableRecord;
   submitRef: Ref<HTMLButtonElement>;
 }
 
@@ -38,7 +44,7 @@ function SubmitButton({ record, submitRef }: SubmitButtonProps) {
         <button
           type="button"
           className="conquest-link"
-          onClick={() => navigate(`/leaderboard?mode=conquest&start=${record.setup.startAs}`)}
+          onClick={() => navigate(boardPath(record))}
           {...prefetchOnIntent('leaderboard')}
         >
           {t('conquest.rank.view')}
@@ -47,6 +53,7 @@ function SubmitButton({ record, submitRef }: SubmitButtonProps) {
     );
   return (
     <div className="conquest-rank">
+      {'full' in record && <p className="conquest-muted">{t('conquest.rank.full')}</p>}
       <button
         ref={submitRef}
         type="button"
@@ -66,18 +73,17 @@ function SubmitButton({ record, submitRef }: SubmitButtonProps) {
   );
 }
 
-function unrankedKey(record: ConquestRecord | null): string {
-  if (!record) return 'conquest.rank.outdated';
+function unrankedKey(record: RankableRecord | null, isWorld: boolean): string {
+  if (!record) return isWorld ? 'conquest.rank.unranked' : 'conquest.rank.outdated';
   return record.ticketId ? 'conquest.rank.signIn' : 'conquest.rank.unranked';
 }
 
-/** Sends a finished game to the ranking, or says why it cannot go. Endless games have no ranking to speak of. */
+/** Sends a finished game to the ranking, or says why it cannot go. */
 export function RankSubmit({ submitRef }: { submitRef: Ref<HTMLButtonElement> }) {
   const { t } = useTranslation();
   const rankable = useRankableRecord();
   const record = useConquestStore((s) => s.record);
   const isWorld = useConquestStore((s) => !!s.game?.world);
   if (rankable) return <SubmitButton record={rankable} submitRef={submitRef} />;
-  if (isWorld) return null;
-  return <p className="conquest-muted">{t(unrankedKey(record))}</p>;
+  return <p className="conquest-muted">{t(unrankedKey(record, isWorld))}</p>;
 }

@@ -1,19 +1,19 @@
 import { create } from 'zustand';
 import {
-  applyConquestMove,
-  applyWorldAction,
+  applyStoryMove,
   createConquestGame,
   newConquestRecord,
+  newStoryRecord,
   parseConquestSave,
   recordConquestMove,
+  recordStoryMove,
 } from '@republica/game-engine';
 import type {
   ConquestAction,
-  ConquestMove,
   ConquestOptions,
-  ConquestRecord,
   ConquestSave,
   ConquestState,
+  StoryMove,
   WorldAction,
 } from '@republica/game-engine';
 import { browserStorage } from '../../lib/browserStorage.js';
@@ -49,15 +49,29 @@ export interface ConquestTicket {
   seed: number;
 }
 
+type GameRecord = ConquestSave['record'];
+
+/** Only a game with a ticket can rank, so an endless one without it keeps no log. */
+function newRecord(options: ConquestOptions, ticket: ConquestTicket | null): GameRecord {
+  if (!options.world) return newConquestRecord(options, ticket?.id);
+  return ticket && newStoryRecord(options, ticket.id);
+}
+
+function recordMove(record: GameRecord, move: StoryMove): GameRecord {
+  return record && 'story' in record
+    ? recordStoryMove(record, move)
+    : recordConquestMove(record, move as ConquestAction);
+}
+
 interface ConquestStore extends TroopOrderControls {
   game: ConquestState | null;
-  /** The moves played so far; null in games from before moves were recorded. */
-  record: ConquestRecord | null;
+  /** The moves played so far; null in games that cannot rank. */
+  record: GameRecord;
   selected: string | null;
   order: TroopOrder | null;
   start: (options: ConquestOptions, ticket?: ConquestTicket | null) => void;
   act: (action: ConquestAction) => void;
-  /** Gives an order of the living world; those games are not recorded for the ranking. */
+  /** Gives an order of the living world. */
   command: (action: WorldAction) => void;
   endTurn: () => void;
   select: (id: string | null) => void;
@@ -80,11 +94,11 @@ export const useConquestStore = create<ConquestStore>((set, get) => {
     markLocalChange();
     set({ ...(save ?? NO_SAVE), order: null });
   };
-  const play = (move: ConquestMove) => {
+  const play = (move: StoryMove) => {
     const { game, record } = get();
     if (!game) return;
-    const next = applyConquestMove(game, move);
-    if (next !== game) update({ game: next, record: recordConquestMove(record, move) });
+    const next = applyStoryMove(game, move);
+    if (next !== game) update({ game: next, record: recordMove(record, move) });
   };
   return {
     ...(loadConquestSave() ?? NO_SAVE),
@@ -98,16 +112,12 @@ export const useConquestStore = create<ConquestStore>((set, get) => {
       });
       const seed = ticket?.seed ?? Math.floor(Date.now() % 2147483647);
       const game = createConquestGame(seed, options);
-      update({ game, record: game.world ? null : newConquestRecord(options, ticket?.id) });
+      update({ game, record: newRecord(options, ticket) });
       forgetGame();
       set({ selected: isSidePanelLayout() ? game.player.home : null });
     },
     act: play,
-    command: (action) => {
-      const { game } = get();
-      const next = game && applyWorldAction(game, action);
-      if (next && next !== game) update({ game: next, record: null });
-    },
+    command: play,
     endTurn: () => play({ type: 'end_turn' }),
     select: (selected) => set({ selected, order: null }),
     startOrder: (from, unit) => {

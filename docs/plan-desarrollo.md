@@ -270,12 +270,14 @@ deciden solos. El diseño completo está en [mundo-vivo.md](mundo-vivo.md).
 | Inseguridad por provincia, a la vista arriba del mapa, en cada provincia y en tu ficha | ✅ Publicado |
 | Asaltos que te pueden matar, y cartas del barrio y del gobierno sobre la inseguridad | ✅ Publicado |
 | Las 41 ilustraciones del mundo vivo rehechas con gente con cara, 3 nuevas y 14 retratos | ✅ Publicado |
+| Ranking del modo sin límite: tres tablas (civil, alguien importante, presidente), con el puntaje que calcula el servidor | ✅ Publicado |
+| Ranking para quien solo trabaja y vota: es la "Familia que vota" y entra en la tabla de civiles | ✅ Publicado |
 
 ## Ideas por ubicar
 
-- **Ranking del mundo vivo.** Para que nadie haga trampa, el servidor tiene que repetir la partida entera. Medido el 2026-12-24 en una PC: 100 a 200 ms de procesador por partida (los cierres de turno solos, 30 a 75 ms). El plan gratis de Cloudflare da 10 ms por pedido, así que necesita el plan pago.
-- **Rehacer las 324 ilustraciones de las cartas** con el estilo de las escenas nuevas. Las 41 del mundo vivo ya salen de Blender con el mismo acabado pixelado, así que el camino está armado. Es el trabajo más largo que queda y no cambia cómo se juega.
-- **Ranking para el ciudadano de a pie.** Hoy no tiene, porque suma puntos con otras reglas.
+No queda ninguna.
+
+Las ilustraciones de las cartas clásicas no se rehacen: se compararon con las escenas de Blender y las que están quedan mejor.
 
 ## Lo que depende de vos
 

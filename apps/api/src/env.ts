@@ -2,6 +2,7 @@ export interface Env {
   DB: D1Database;
   ASSETS: Fetcher;
   CONQUEST_ROOMS?: DurableObjectNamespace;
+  STORY_REFEREES?: DurableObjectNamespace;
   BETTER_AUTH_SECRET: string;
   WEB_URL: string;
   ALLOWED_ORIGINS?: string;

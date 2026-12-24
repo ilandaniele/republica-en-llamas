@@ -274,7 +274,7 @@ export interface ConquestOptions {
   openingCard?: boolean;
   /** Who the player is, from CONQUEST_CHARACTERS; they bring their own office, trade and means. */
   character?: string;
-  /** Plays in the living world, which has no ranking. */
+  /** Plays in the living world, which goes on for as long as the player lives. */
   world?: boolean;
 }
 
