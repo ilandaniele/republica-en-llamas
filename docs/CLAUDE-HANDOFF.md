@@ -2,12 +2,23 @@
 
 Leer primero `CLAUDE.md`, después este archivo y `security_best_practices_report.md`.
 
+## 2026-12-24 — Ilustraciones propias del mundo vivo
+
+- 41 escenas `mundo_*` en `apps/web/public/illustrations/`, hechas en Blender y pasadas a pixel art (480×270 celdas, 64 colores). Ninguna carta del mundo vivo comparte imagen con otra de tema distinto; `livingWorld.test.tsx` lista las parejas permitidas.
+- Escenas en `art/blender/keyart/cards/` (una función por imagen, en el `SCENES` de cada módulo). Para rehacerlas, en una carpeta vacía:
+  1. `blender -b --factory-startup --python art/blender/cards_render.py -- <carpeta> 1 128 [nombres]` (unos 5 s por escena con placa de video).
+  2. `python art/blender/cards_finish.py <carpeta>`: escribe el WebP y lo anota en `image-manifest.json`.
+  3. Asignar la escena en `worldCardScenes.ts`.
+- `cards_finish.py` convierte todos los PNG de la carpeta: no mezclar con otras capturas.
+
 ## 2026-12-24 — Mundo vivo: historias y 72 cartas (fase 22)
 
 - **Historias:** una respuesta con `leadsTo: { card, turns }` abre un `OpenStory` en `world.stories` (`world/stories.ts`). `dealTurnCards` la cuenta en su turno (`hearNews`) y `meetSomeone`, si el personaje vuelve al lugar. Las cartas finales están en `cards/stories.ts` y llevan un texto `.story` con el nombre del asunto.
 - **Momentos:** `cards/moments/` tiene un archivo por tema. `arise(state)` dice si la carta tiene sentido, dónde y con qué peso; `dealMoment` sortea una si la mesa está vacía. `isOnce` la limita a una vez por partida (queda en `world.dealt`).
 - **Efectos declarados:** `ties`, `tension`, `science`, `sends` y `chance` se declaran en la opción. `answerWorldCard` los aplica y `WorldCardDialog` los muestra. No volver a esconderlos en `apply`.
 - **Guardado:** `stories` es opcional; las partidas anteriores cargan igual. `CONQUEST_RULES` sigue en 4.
+- **Biografía:** `beganAsPresident(state)` reemplaza la cuenta con `presidency.since`, que se perdía al dejar el cargo.
+- **Ranking del mundo vivo, descartado por ahora:** repetir una partida cuesta 100 a 200 ms de procesador (medido en Node) contra 10 ms nominales de Workers Free. No publicar puntajes sin verificar.
 - **Medido con 75 partidas de bots:** civil de 0,48 a 0,88 cartas por turno, presidente de 0,71 a 1,04 y crisis de 0,76 a 1,07.
 - **Mapa:** `MapWorld.matters`, dibujado en `map3d/world/Matters.tsx` y `FlatWorld.tsx`.
 - **Pruebas:** `src/__tests__/world/stories.test.ts` y `livingWorld.test.tsx` (toda carta tiene escena).

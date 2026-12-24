@@ -254,14 +254,15 @@ deciden solos. El diseño completo está en [mundo-vivo.md](mundo-vivo.md).
 
 | Ítem | Estado |
 |---|---|
-| Historias que vuelven turnos después, con su lista y su marca en el mapa | ✅ Hecho, falta publicar |
-| Cartas por cargo, oficio, guerra, decretos, inventos, columnas y clandestinidad (72 nuevas) | ✅ Hecho, falta publicar |
-| Cada respuesta avisa qué trae: relación, tensión, ciencia, unidades y probabilidad | ✅ Hecho, falta publicar |
+| Historias que vuelven turnos después, con su lista y su marca en el mapa | ✅ Publicado |
+| Cartas por cargo, oficio, guerra, decretos, inventos, columnas y clandestinidad (72 nuevas) | ✅ Publicado |
+| Cada respuesta avisa qué trae: relación, tensión, ciencia, unidades y probabilidad | ✅ Publicado |
+| Ilustraciones propias: 41 escenas nuevas hechas en Blender | ✅ Hecho |
 
 ## Ideas por ubicar
 
-- **Ranking del mundo vivo.** Tiene otras reglas y cientos de movimientos por partida: necesita su propia tabla.
-- **Rehacer las 324 ilustraciones de las cartas** con el estilo de las escenas nuevas. Es el trabajo más largo que queda y no cambia cómo se juega.
+- **Ranking del mundo vivo.** Para que nadie haga trampa, el servidor tiene que repetir la partida entera. Medido el 2026-12-24 en una PC: 100 a 200 ms de procesador por partida (los cierres de turno solos, 30 a 75 ms). El plan gratis de Cloudflare da 10 ms por pedido, así que necesita el plan pago.
+- **Rehacer las 324 ilustraciones de las cartas** con el estilo de las escenas nuevas. Las 41 del mundo vivo ya salen de Blender con el mismo acabado pixelado, así que el camino está armado. Es el trabajo más largo que queda y no cambia cómo se juega.
 - **Ranking para el ciudadano de a pie.** Hoy no tiene, porque suma puntos con otras reglas.
 
 ## Lo que depende de vos

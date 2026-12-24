@@ -12,7 +12,8 @@ import type { ConquestState, FieldUnit } from '@republica/game-engine';
 import { initI18n } from '../../../../lib/i18n.js';
 import ConquestScreen from '../../ConquestScreen.js';
 import { loadConquestSave, useConquestStore } from '../../conquestStore.js';
-import { hasWorldCardScene } from '../worldCardScenes.js';
+import manifest from '../../../../assets/image-manifest.json';
+import { hasWorldCardScene, worldCardScene } from '../worldCardScenes.js';
 import { useWorldStore } from '../worldStore.js';
 
 vi.mock('@gsap/react', () => ({ useGSAP: vi.fn() }));
@@ -109,6 +110,28 @@ describe('living world', () => {
 
   it('has a scene for every card', () => {
     expect(WORLD_CARDS.filter(({ id }) => !hasWorldCardScene(id))).toEqual([]);
+  });
+
+  it('draws every card with a picture that only a card like it shares', () => {
+    const cardsByPicture = new Map<string, string[]>();
+    for (const { id } of WORLD_CARDS) {
+      const { scene } = worldCardScene(id);
+      cardsByPicture.set(scene, [...(cardsByPicture.get(scene) ?? []), id]);
+    }
+    const shared = [...cardsByPicture.values()].filter((cards) => cards.length > 1);
+
+    expect([...cardsByPicture.keys()].filter((picture) => !(picture in manifest))).toEqual([]);
+    expect(shared.map((cards) => cards.join(' ')).sort()).toEqual([
+      'business_warehouse warehouse_news',
+      'case_reopened inquiry_result',
+      'faith_school_act school_grows',
+      'governor_dinner governor_returns',
+      'nation_quiet_offer ransom_weapons',
+      'old_friend comrade_free',
+      'secret_interview someone_talked',
+      'smuggler_offer smuggler_favour',
+      'war_sealed_letter draft_notice',
+    ]);
   });
 
   it('says what each answer brings beyond its effects', () => {
