@@ -1,14 +1,9 @@
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import {
-  ASSASSINATION_THRESHOLD,
-  leadsResistance,
-  turnActions,
-  turnsUntilElection,
-} from '@republica/game-engine';
+import { ASSASSINATION_THRESHOLD, turnActions, turnsUntilElection } from '@republica/game-engine';
 import type { ConquestState } from '@republica/game-engine';
 import { PartyMark } from '../ConquestHud.js';
-import { officeName } from '../labels.js';
+import { roleName } from './worldLabels.js';
 import './worldHud.css';
 
 function Reading({
@@ -35,14 +30,13 @@ export function WorldHud({ game }: { game: ConquestState }) {
   const total = turnActions(game);
   const until = turnsUntilElection(game);
   const isLow = player.security < ASSASSINATION_THRESHOLD;
-  const role = leadsResistance(game) ? t('conquest.world.ui.outlaw') : officeName(t, player.office);
   return (
     <header className="world-hud">
       <h1>{t('conquest.hud.turn', { turn: game.turn, limit: game.turnLimit })}</h1>
       <p className="world-hud-who">
         <PartyMark game={game} />
         <strong>{player.name}</strong>
-        <span>{role}</span>
+        <span>{roleName(t, game)}</span>
       </p>
       <dl>
         <Reading label={t('conquest.hud.actions')}>

@@ -24,7 +24,7 @@ Ninguna función existe suelta: cada sistema produce cartas y recibe sus efectos
 - **Sin ranking por ahora.** Una partida de mundo vivo tiene cientos de movimientos y otras reglas. La Conquista clásica, con ranking,
   queda como opción al empezar.
 - **Guarnición y columna son cosas distintas.** `province.troops` es la gente dentro de la ciudad. Las unidades de campo
-  salen de ahí, o se entrenan, y se mueven solas.
+  salen de ahí, o se entrenan, y se mueven solas. Una unidad recién salida marcha y pelea desde el turno siguiente.
 - **Los países son los reales**, pero todo lo que hacen sale de la simulación. Ninguno trae un ataque escrito de antemano.
 - **Ninguna religión está asociada a la violencia.** Los grupos armados son inventados (Frente Ceniza) o servicios de un
   país con el que ya escalaste un conflicto. Las religiones crecen, piden cosas y se reparten el país.
@@ -88,6 +88,8 @@ terminar una, sale una carta para elegir la siguiente.
 - Cada país decide por turno según su interés: proponer comercio, pedir apoyo, quejarse, ayudar, amenazar o negociar la paz.
 - El presidente puede: tratado de libre comercio, pacto de defensa, préstamo, ayuda, visita de Estado, protesta, sanciones,
   expulsar al embajador, ultimátum, ataque, declarar la guerra y negociar la paz.
+- En guerra la tensión no baja con cartas: solo la paz la corta. Si gobierna la computadora, firma sola cuando el rival
+  está cansado, cuando todo está perdido o a los 12 turnos. Al terminar la última guerra, las ciudades ocupadas vuelven.
 - Los tratados pasan por el Congreso. En guerra llegan tropas por la frontera, buques por el mar y ataques a distancia.
 
 ## Religión

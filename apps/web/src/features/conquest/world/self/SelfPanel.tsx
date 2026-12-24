@@ -2,10 +2,10 @@ import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { heroMoves, leadsResistance } from '@republica/game-engine';
 import type { ConquestState } from '@republica/game-engine';
-import { Icon } from '../../../../components/Icon.js';
-import { officeName, partyName } from '../../labels.js';
+import { partyName } from '../../labels.js';
 import { ActsHere } from '../map/PieceBar.js';
-import { cellName } from '../worldLabels.js';
+import { PlaceList } from '../PlaceList.js';
+import { cellName, roleName } from '../worldLabels.js';
 import { showOnMap } from '../worldStore.js';
 import { destinations } from './destinations.js';
 import './self.css';
@@ -23,7 +23,7 @@ function Trait({ label, value }: { label: string; value: string | number }) {
 export function SelfPanel({ game }: { game: ConquestState }) {
   const { t } = useTranslation();
   const { player } = game;
-  const { hero, arms, outlaw } = game.world!;
+  const { hero, arms } = game.world!;
   const places = useMemo(() => destinations(game), [game]);
   const isRebel = leadsResistance(game);
   return (
@@ -31,9 +31,7 @@ export function SelfPanel({ game }: { game: ConquestState }) {
       <section aria-labelledby="self-name">
         <h3 id="self-name">{player.name}</h3>
         <p className="self-role">
-          {isRebel
-            ? t(outlaw ? 'conquest.world.ui.outlaw' : 'conquest.world.ui.resistance')
-            : `${officeName(t, player.office)}, ${partyName(t, player.party, game)}`}
+          {isRebel ? roleName(t, game) : `${roleName(t, game)}, ${partyName(t, player.party, game)}`}
         </p>
         <dl className="self-traits">
           <Trait label={t('conquest.world.ui.where')} value={cellName(t, hero.cell)} />
@@ -51,23 +49,16 @@ export function SelfPanel({ game }: { game: ConquestState }) {
       </section>
       <section aria-labelledby="self-places">
         <h3 id="self-places">{t('conquest.world.ui.places')}</h3>
-        <ul className="self-places">
-          {places.map(({ kind, cell, turns, acts }) => (
-            <li key={cell}>
-              <button type="button" onClick={() => showOnMap('hero', cell, cell)}>
-                <span>
-                  <strong>{cellName(t, cell)}</strong>
-                  <span>{acts.map((act) => t(`conquest.world.act.${act}`)).join(', ')}</span>
-                </span>
-                <span className="self-place-time">
-                  {t(`conquest.world.placeKind.${kind}`)}
-                  <span>{t('conquest.world.ui.turns', { count: turns })}</span>
-                </span>
-                <Icon name="chevronRight" />
-              </button>
-            </li>
-          ))}
-        </ul>
+        <PlaceList
+          onPick={(cell) => showOnMap('hero', cell, cell)}
+          places={places.map(({ kind, cell, turns, acts }) => ({
+            cell,
+            turns,
+            name: cellName(t, cell),
+            detail: acts.map((act) => t(`conquest.world.act.${act}`)).join(', '),
+            kind: t(`conquest.world.placeKind.${kind}`),
+          }))}
+        />
       </section>
     </div>
   );

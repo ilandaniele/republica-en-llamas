@@ -108,7 +108,7 @@ export function useWorldMap(game: ConquestState): MapWorld | undefined {
     () => PLACES.map(({ id, kind, cell }) => ({ id, kind, cell, name: t(`conquest.world.place.${id}`) })),
     [t],
   );
-  const picked = pieces.find(({ id }) => id === piece) ?? null;
+  const picked = pieces.find(({ id }) => id === piece) ?? pieces[0] ?? null;
   const canOrder = !!world && !!picked?.isYours && !world.cards.length && !game.isOver;
   const unit = typeof picked?.id === 'number' ? world!.units.find(({ id }) => id === picked.id) : undefined;
   const reach = useMemo(() => {
@@ -138,9 +138,9 @@ export function useWorldMap(game: ConquestState): MapWorld | undefined {
     aim(order.error ? cell : null);
   };
   const onPiece = (tapped: PieceId) => {
-    const target = pieceUnder(pieces, tapped, piece);
+    const target = pieceUnder(pieces, tapped, picked?.id ?? null);
     if (!target.isYours && unit && canOrder) return onCell(target.cell, false);
-    if (target.id === piece) lookAt(target.cell);
+    if (target.id === picked?.id) lookAt(target.cell);
     else pick(target.id);
   };
 

@@ -29,7 +29,7 @@ test('a civilian answers cards, travels the map and keeps the game after a reloa
 
   await openDrawer(page, /^Vos/);
   await expect(drawer(page).getByRole('heading', { name: 'Vera' })).toBeVisible();
-  await drawer(page).locator('.self-places button').last().click();
+  await drawer(page).locator('.place-list button').last().click();
   await expect(drawer(page)).toBeHidden();
   await page.getByRole('button', { name: 'Ir', exact: true }).click();
   await clearTable(page);

@@ -12,6 +12,8 @@ Leer primero `CLAUDE.md`, después este archivo y `security_best_practices_repor
 - **Mapamundi:** `public/textures/earth.webp` sale de Blue Marble (NASA GIBS), la misma fuente que el relieve.
 - **Pruebas:** `src/__tests__/world/`, `features/conquest/world/__tests__/` y `e2e/living-world.spec.ts`.
 - **Sin probar:** en un teléfono real. Los tests clásicos de Conquista eligen "Conquista clásica" antes de empezar.
+- **Revisión independiente (15 puntos, todos corregidos):** islas sin salida (`isLanding`), columnas que marchan al turno siguiente, guerras que la computadora termina (`endWars`), ciudades ocupadas que vuelven con la paz, tope de unidades sin cobrar, cartas y votos inválidos en partidas guardadas, religiones que suman 100. Pruebas en `src/__tests__/world/safeguards.test.ts`.
+- **Regla vieja que sigue:** si un ejército extranjero toma la Capital, el presidente sigue en el cargo; solo los rebeldes lo voltean (`checkUprising`).
 - **Pendiente:** ranking propio para el mundo vivo.
 
 ## 2026-12-23 — Ciudadano de a pie, maqueta de la Casa Rosada y tu fila online

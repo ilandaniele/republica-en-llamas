@@ -26,7 +26,6 @@ interface WorldUiStore {
 
 const START = { piece: 'hero', goal: null, panel: null, look: null, nation: null } as const;
 
-/** What is open and picked on screen: nothing here is part of the saved game. */
 /** Closes the drawer and leaves a piece in hand with the map over it, heading somewhere or not. */
 export function showOnMap(piece: Piece, cell: number, goal: number | null = null) {
   const { pick, aim, lookAt, open } = useWorldStore.getState();
@@ -36,6 +35,7 @@ export function showOnMap(piece: Piece, cell: number, goal: number | null = null
   open(null);
 }
 
+/** What is open and picked on screen: nothing here is part of the saved game. */
 export const useWorldStore = create<WorldUiStore>((set) => ({
   ...START,
   pick: (piece) => set({ piece, goal: null }),

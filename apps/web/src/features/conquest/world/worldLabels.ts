@@ -1,7 +1,7 @@
-import { cityAt, placeAt, provinceOf, terrainAt } from '@republica/game-engine';
-import type { WorldCard, WorldError } from '@republica/game-engine';
+import { cityAt, leadsResistance, placeAt, provinceOf, terrainAt } from '@republica/game-engine';
+import type { ConquestState, WorldCard, WorldError } from '@republica/game-engine';
 import { i18n } from '../../../lib/i18n.js';
-import { provinceName } from '../labels.js';
+import { officeName, provinceName } from '../labels.js';
 import type { Translate } from '../labels.js';
 
 /** A country's name in the player's language, from its ISO code. */
@@ -10,6 +10,12 @@ export function nationName(id: string, language = i18n.language || 'es'): string
 }
 
 export const worldErrorText = (t: Translate, error: WorldError) => t(`conquest.world.error.${error}`);
+
+/** What the player is right now: their office, or their side of the fight. */
+export function roleName(t: Translate, game: ConquestState): string {
+  if (!leadsResistance(game)) return officeName(t, game.player.office);
+  return t(game.world!.outlaw ? 'conquest.world.ui.outlaw' : 'conquest.world.ui.resistance');
+}
 
 /** Where a cell is, as a person would say it: a city, a place with a name, or the open country. */
 export function cellName(t: Translate, cell: number): string {

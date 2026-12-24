@@ -57,6 +57,16 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
+const unit: FieldUnit = {
+  id: 90,
+  type: 'armor',
+  side: 'state',
+  cell: capitalCell('14') + 2,
+  strength: 8,
+  moves: UNIT_PROFILES.armor.moves,
+  hasFought: false,
+};
+
 describe('living world', () => {
   it('is what a new game starts in, unranked and with its card on the table', () => {
     mount();
@@ -92,15 +102,6 @@ describe('living world', () => {
 
   it('marches a unit and shows it in the list of forces', async () => {
     const game = president();
-    const unit: FieldUnit = {
-      id: 90,
-      type: 'armor',
-      side: 'state',
-      cell: capitalCell('14') + 2,
-      strength: 8,
-      moves: UNIT_PROFILES.armor.moves,
-      hasFought: false,
-    };
     show({ ...game, world: { ...game.world!, units: [unit] } });
     mount();
     fireEvent.click(button(/^Unidades/));
@@ -111,6 +112,29 @@ describe('living world', () => {
     fireEvent.click(button('Ir'));
     expect(world().units[0]).toMatchObject({ cell: unit.cell + 1 });
     expect(world().units[0]!.moves).toBeLessThan(unit.moves);
+  });
+
+  it('orders a unit from the list alone, without touching the map', async () => {
+    const game = president();
+    show({ ...game, world: { ...game.world!, units: [unit] } });
+    mount();
+    fireEvent.click(button(/^Unidades/));
+    const panel = await screen.findByRole('dialog', { name: 'Unidades' });
+    fireEvent.click(await within(panel).findByRole('button', { name: 'Mover o atacar' }));
+    fireEvent.click(within(panel).getByRole('button', { name: /^Córdoba/ }));
+    fireEvent.click(button('Ir'));
+    expect(world().units[0]!.cell).toBe(capitalCell('14'));
+  });
+
+  it('takes orders for the player again once the picked unit is gone', () => {
+    show(civilian());
+    act(() => useWorldStore.getState().pick(90));
+    mount();
+    const from = world().hero.cell;
+    const to = [...heroReach(useConquestStore.getState().game!).keys()].find((cell) => cell !== from)!;
+    act(() => useWorldStore.getState().aim(to));
+    fireEvent.click(button('Ir'));
+    expect(world().hero.cell).toBe(to);
   });
 
   it('asks twice before disbanding a unit', async () => {

@@ -15,11 +15,13 @@ import { OrderButton } from '../OrderButton.js';
 import { cellName } from '../worldLabels.js';
 import { showOnMap } from '../worldStore.js';
 import { Recruitment } from './Recruitment.js';
+import { UnitDestinations } from './UnitDestinations.js';
 import './forces.css';
 
-function UnitRow({ game, unit }: { game: ConquestState; unit: FieldUnit }) {
+function UnitRow({ game, unit, enemies }: { game: ConquestState; unit: FieldUnit; enemies: FieldUnit[] }) {
   const { t } = useTranslation();
   const [isLeaving, setIsLeaving] = useState(false);
+  const [isMarching, setIsMarching] = useState(false);
   const isYours = commandsUnit(game, unit);
   const place = cellName(t, unit.cell);
   return (
@@ -42,6 +44,16 @@ function UnitRow({ game, unit }: { game: ConquestState; unit: FieldUnit }) {
         <button type="button" className="conquest-button" onClick={() => showOnMap(unit.id, unit.cell)}>
           {t('conquest.world.ui.showOnMap')}
         </button>
+        {isYours && (
+          <button
+            type="button"
+            className="conquest-button"
+            aria-expanded={isMarching}
+            onClick={() => setIsMarching(!isMarching)}
+          >
+            {t('conquest.world.ui.sendTo')}
+          </button>
+        )}
         {isYours && garrisonable(game, unit) && (
           <OrderButton game={game} action={{ type: 'garrison_unit', unit: unit.id }}>
             {t('conquest.world.ui.garrison')}
@@ -58,16 +70,31 @@ function UnitRow({ game, unit }: { game: ConquestState; unit: FieldUnit }) {
             </button>
           ))}
       </div>
+      {isMarching && (
+        <div className="forces-destinations">
+          <UnitDestinations game={game} unit={unit} enemies={enemies} />
+        </div>
+      )}
     </li>
   );
 }
 
-function UnitList({ game, units, empty }: { game: ConquestState; units: FieldUnit[]; empty: string }) {
+function UnitList({
+  game,
+  units,
+  enemies,
+  empty,
+}: {
+  game: ConquestState;
+  units: FieldUnit[];
+  enemies: FieldUnit[];
+  empty: string;
+}) {
   if (!units.length) return <p className="forces-empty">{empty}</p>;
   return (
     <ul className="forces-list">
       {units.map((unit) => (
-        <UnitRow key={unit.id} game={game} unit={unit} />
+        <UnitRow key={unit.id} game={game} unit={unit} enemies={enemies} />
       ))}
     </ul>
   );
@@ -90,6 +117,7 @@ export function ForcesPanel({ game }: { game: ConquestState }) {
           <UnitList
             game={game}
             units={yours}
+            enemies={others}
             empty={t(start ? 'conquest.world.ui.noUnits' : 'conquest.world.ui.noCommand')}
           />
         </section>
@@ -97,7 +125,7 @@ export function ForcesPanel({ game }: { game: ConquestState }) {
           {start && <Recruitment game={game} provinces={provinces} start={start} />}
           <section aria-labelledby="forces-others">
             <h3 id="forces-others">{t('conquest.world.ui.otherUnits')}</h3>
-            <UnitList game={game} units={others} empty={t('conquest.world.ui.noOthers')} />
+            <UnitList game={game} units={others} enemies={others} empty={t('conquest.world.ui.noOthers')} />
           </section>
         </div>
       </div>
