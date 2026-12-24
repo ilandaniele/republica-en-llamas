@@ -3,9 +3,9 @@
 import math
 import random
 
-from .. import buildings, shapes, stage, street
+from .. import buildings, city, shapes, stage, wheels
 from ..shading import flag_cloth, solid
-from . import props
+from . import folk, props
 
 WHIPALA = ("#D8372C", "#E98A2B", "#F2CE3C", "#F4F1E8", "#4C8C4A", "#3E78B5", "#6B4A92")
 
@@ -36,8 +36,11 @@ def dry_river():
         x, y = rng.uniform(-10, 10), rng.uniform(3, 24)
         size = rng.uniform(0.1, 0.42)
         shapes.lathe(solid("#A39885", 0.95, bump=0.5), [(0.01, 0), (size, size * 0.25), (size * 0.7, size * 0.7), (0.01, size * 0.8)], (x, y, -0.02), 9, 80, (0, 0, x * 40), (1.3, 1, 1))
-    props.standing([(-3.8, 7.4, 150), (-3.0, 7.0, 165), (-4.7, 8.4, 170), (5.6, 13, 160)], ("phone", "stand", "phone"))
-    stage.camera((-1.2, -1.6, 1.7), (0.4, 12, 2.0), 28)
+    folk.person(-1.7, 4.2, 26, "crossed", 7, mood="worried", gear=("flat_cap",))
+    folk.person(-2.8, 5.0, 32, "phone", 1, mood="worried")
+    folk.put(-0.8, 4.7, 16, folk.child(2, mood="worried", colour="#74ACDF"), "stand")
+    folk.person(4.6, 9.5, -20, "hips", 4, mood="angry")
+    stage.camera((0.0, -1.5, 1.65), (0.3, 12, 2.1), 28)
     return 0.0
 
 
@@ -75,11 +78,12 @@ def salt_blockade():
     for x, y, turn, seed in ((-4.6, 7.9, 0, 3), (0.2, 8.1, 6, 5), (4.6, 7.9, -5, 8)):
         cloth = flag_cloth(WHIPALA)
         props.flagpole(cloth, x, y, 4.4, 1.9, turn, seed, 0.1)
-    for i, (x, y) in enumerate(((-1.2, 17), (-0.6, 27), (-0.2, 38))):
-        props.map_model("grain_truck", (x + 1.6, y, 0), 8, 95 if i else 84)
-    spots = [(-5.6, 7.0, 160), (-3.5, 6.8, 175), (-2.7, 6.6, 180), (-1.6, 6.9, 170), (1.4, 6.7, 190), (2.3, 6.5, 185), (3.3, 6.9, 200), (5.5, 6.9, 200)]
-    props.standing(spots, ("stand", "stand", "wave"))
-    stage.camera((-1.6, -1.8, 1.8), (0.3, 12, 2.2), 29)
+    for x, y, turn in ((-1.4, 15.5, 10), (-0.2, 27, 4), (0.4, 38, 0)):
+        props.group(lambda: wheels.lorry("#E4E8EA", "#D8452E"), (x, y, 0), turn, 1.15)
+    people = ((-3.6, 5.2, 24, "crossed", 7, ("flat_cap",)), (-2.4, 4.4, 14, "mourn", 1, ("scarf",)), (-1.2, 5.0, 8, "cheer", 3, ()), (0.2, 4.2, 0, "crossed", 4, ("beanie",)), (1.5, 4.9, -10, "hips", 5, ("scarf",)), (2.7, 4.3, -18, "wave", 9, ()), (3.9, 5.3, -26, "crossed", 15, ("flat_cap",)))
+    for i, (x, y, turn, pose, seed, gear) in enumerate(people):
+        folk.person(x, y, turn, pose, seed, mood=("angry", "calm", "shout")[i % 3], gear=gear, skin=("#A86C48", "#B07A54", "#9C6242")[i % 3])
+    stage.camera((0.0, -1.6, 1.65), (0.1, 12, 2.5), 28)
     return -0.15
 
 
@@ -96,14 +100,14 @@ def rural_school():
     for i in range(12):
         shapes.slab(solid(("#D8372C", "#F2CE3C", "#4C8C4A", "#3E78B5")[i % 4], 0.8), 0.34, 0.01, 0.34, -6.6 + i * 1.32, 12.6, 3.0 - 0.12 * (i % 2))
     props.flagpole(flag_cloth(), -3.0, 9.0, 6.4, 2.4, -6, 6, 0.16)
-    for i, (x, y, turn, pose) in enumerate(((-1.6, 7.4, 30, "wave"), (-0.7, 7.9, -20, "cheer"), (0.3, 7.2, 10, "cheer"), (2.4, 8.2, -40, "wave"), (3.2, 7.7, 200, "stand"))):
-        child = props.person(x, y, turn, pose, i * 9 + 2, size=0.68)
-        child.data.materials[0] = solid("#F4F4F0", 0.9)
-    props.person(4.3, 8.3, -60, "stand", 77)
-    props.dog(1.5, 6.4, 60)
-    for x, y in ((-12, 20), (14, 22), (18, 30)):
-        props.map_model("broadleaf", (x, y, 0), 8, x * 20)
-    stage.camera((-0.6, -1.2, 1.55), (0.6, 10, 1.9), 29)
+    pupils = ((-2.5, 4.1, 28, "wave"), (-1.6, 4.9, 16, "cheer"), (-0.8, 3.9, 14, "clap"), (0.1, 4.8, 0, "cheer"), (1.6, 4.2, -14, "wave"), (-3.4, 5.2, 24, "stand"), (3.6, 5.6, -26, "cheer"))
+    for i, (x, y, turn, pose) in enumerate(pupils):
+        folk.put(x, y, turn, folk.child(i, top="coat", colour="#F6F6F2", mood="glad", gear=("backpack",) if i % 3 == 0 else ()), pose)
+    folk.person(2.75, 4.7, -26, "wave", 1, mood="glad", top="coat", colour="#F6F6F2")
+    props.dog(0.75, 3.1, 0, -16)
+    for x, y in ((-12, 24), (13, 24), (18, 30)):
+        city.tree(x, y, 8, int(x) + 20)
+    stage.camera((0.1, -1.2, 1.4), (0.2, 10, 2.0), 28)
     return 0.0
 
 
@@ -126,16 +130,14 @@ def from_above():
     for x, y, turn in ((-3.4, 3.4, 20), (1.4, 4.6, -10), (5.8, 3.0, -50), (6.8, -1.8, -95), (-3.8, -1.4, 80)):
         props.group(lambda: props.tent("#8F8A5C"), (x, y, 0), turn, 1.0)
     props.campfire(1.5, 0.3, 300, 1.5)
-    from .streets import _truck
-
-    _truck(2.4, -4.6, 12)
+    props.group(wheels.lorry, (2.4, -4.6, 0), 102)
     leaves = solid("#4E6B30", 0.9)
     for _ in range(34):
         x, y = 2.4 + rng.uniform(-2.8, 2.8), -4.6 + rng.uniform(-1.2, 1.2)
         shapes.lathe(leaves, [(0.01, 0), (0.55, 0.12), (0.01, 0.3)], (x, y, 2.75), 6, 20, (rng.uniform(-20, 20), 0, x * 70), (0.9, 0.42, 1))
     for i in range(9):
         angle = i * 0.7
-        props.person(1.5 + math.cos(angle) * 2.1, 0.3 + math.sin(angle) * 1.9, math.degrees(angle) - 90, "stand", i + 5)
+        folk.person(1.5 + math.cos(angle) * 2.1, 0.3 + math.sin(angle) * 1.9, math.degrees(angle) - 90, "stand", i + 5)
     stage.camera((1.6, -1.4, 30), (1.6, -0.4, 0), 42)
     return 0.75
 

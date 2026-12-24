@@ -8,13 +8,10 @@ import numpy as np
 
 from .. import buildings, city, shapes, stage, street, wheels
 from ..cast import Look, figure
-from ..cast.clay import Clay, fabric, part
-from ..shading import glow, grey, new, solid, surface, wet_paving
+from ..shading import grey, new, solid, surface, wet_paving
 from . import props
+from .folk import ARMY, POLICE, RESCUE
 
-ARMY = dict(top="shirt", colour="#66743F", lining="#4E5A30", trousers="#59663A", shoes="#1B1612")
-POLICE = dict(top="shirt", colour="#4470B0", lining="#E8ECF2", trousers="#243660", shoes="#12151C")
-RESCUE = dict(top="shirt", colour="#D9481C", lining="#2A2D33", trousers="#D9481C", shoes="#1B1D22", hair="none")
 NEIGHBOURS = (
     Look(hair="long", hair_colour="#5A2A18", brow_colour="#3A1A10", colour="#B8506A", mood="worried", build=0.92, height=0.95, seed=3),
     Look(hair="curly", beard=True, colour="#4E7A4A", mood="scared", seed=4),
@@ -136,7 +133,7 @@ def flooded_street():
     figure(-0.45, 4.55, 14, Look(hair="long", hair_colour="#3A1E14", colour="#7C4E8C", mood="worried", build=0.92, height=0.96, seed=11), "seat", z=0.0, hands={-1: (0.12, -0.33, 0.84), 1: (-0.16, -0.36, 0.92)}, head=(-18, 12, 8))
     figure(-0.52, 4.12, 6, Look(hair="messy", hair_colour="#4A2C1A", colour="#F2C230", trousers="#3A5C86", mood="scared", height=0.6, skull=1.55, seed=12), "ground", z=0.44)
     figure(0.42, 4.75, -10, Look(hair="bald", hair_colour="#E2DED6", brow_colour="#C9C4BA", old=True, colour="#6E7F5A", mood="worried", gear=("blanket",), seed=13), "seat", z=0.0)
-    _dog(0.98, 4.45, 0.2, -16)
+    props.dog(0.98, 4.45, 0.2, -16)
     for x, y, turn, size in ((3.0, 3.2, 20, 0.55), (-3.9, 6.6, 50, 0.6), (3.3, 7.6, 10, 0.5)):
         props.group(lambda: props.carton(0, 0, 0, (size, size * 0.8, size * 0.7)), (x, y, -0.16), turn).rotation_euler.x = 0.3
     chair = solid("#E9E4D6", 0.5)
@@ -153,49 +150,6 @@ def flooded_street():
     stage.light("AREA", (6, -4, 7), "#FFD9A8", 500, (0, 5, 1), 4, visible=False)
     stage.camera((-0.15, -2.3, 2.5), (0.0, 7.2, 1.6), 30)
     return 0.15
-
-
-def _fire_drum(x, y):
-    rust = solid("#8A4A2A", 0.8, 0.3, grime=0.5, bump=0.3)
-    shapes.lathe(rust, [(0.3, 0), (0.31, 0.02), (0.3, 0.28), (0.32, 0.3), (0.3, 0.32), (0.3, 0.56), (0.32, 0.58), (0.3, 0.6), (0.3, 0.86), (0.27, 0.86), (0.27, 0.6)], (x, y, 0), 28, caps=False)
-    for i in range(9):
-        angle = i * 0.7
-        shapes.box(glow("#FF8A1C", 9), (0.05, 0.03, 0.09), (x + math.cos(angle) * 0.3, y + math.sin(angle) * 0.3, 0.2 + 0.25 * (i % 2)), (0, 0, math.degrees(angle) + 90)).pass_index = 1
-    _flames(x, y, 0.78, 0.9)
-    props.lamp((x, y, 1.35), "#FF9A44", 330, 0.3)
-
-
-def _flames(x, y, z, size):
-    """Curling tongues, yellow inside and red at the edge."""
-    rng = random.Random(3)
-    layers = (("#FF3A06", 0.9, 15, 0.25, 0.95, 0.0), ("#FF7A10", 1.1, 13, 0.18, 0.74, 0.16), ("#FFC63A", 1.5, 9, 0.12, 0.5, 0.28))
-    for tone, power, count, reach, tall, front in layers:
-        for _ in range(count):
-            angle, out, high = rng.uniform(0, math.tau), rng.uniform(0.2, 1) * reach * size, tall * rng.uniform(0.55, 1.0) * size
-            bx, by, bend = x + math.cos(angle) * out, y + math.sin(angle) * out, rng.uniform(-0.09, 0.09) * size
-            curl = [(bx + bend * math.sin(t * 4.4), by - front * size, z + high * t) for t in (0, 0.25, 0.5, 0.75, 1.0)]
-            shapes.tube(glow(tone, power), curl, 0.1 * size, 8, 0.04).pass_index = 1
-    for _ in range(18):
-        spot = (x + rng.gauss(0, 0.26), y + rng.gauss(0, 0.2), z + size * rng.uniform(1.0, 2.4))
-        shapes.box(glow("#FFA030", 3), (0.018,) * 3, spot).pass_index = 1
-
-
-def _dog(x, y, z, turn, colour="#D0935A"):
-    """A street dog sitting down."""
-    root = bpy.data.objects.new("dog", None)
-    bpy.context.collection.objects.link(root)
-    coat = Clay(root, fabric(colour, 0.9, 0.35, 9.0), 0.007, 2)
-    coat.path([(0, 0.14, 0.13), (0, 0.06, 0.28), (0, -0.03, 0.4), (0, -0.07, 0.52)], [0.125, 0.115, 0.1, 0.066])
-    coat.ball((0, -0.1, 0.59), (0.074, 0.08, 0.07)).rod((0, -0.15, 0.575), (0, -0.235, 0.555), 0.042, 0.03)
-    for side in (-1, 1):
-        coat.path([(side * 0.06, -0.05, 0.34), (side * 0.065, -0.1, 0.16), (side * 0.065, -0.12, 0.02)], [0.048, 0.034, 0.032])
-        coat.path([(side * 0.1, 0.12, 0.13), (side * 0.13, -0.02, 0.06), (side * 0.12, -0.12, 0.02)], [0.085, 0.045, 0.032])
-        coat.path([(side * 0.055, -0.08, 0.645), (side * 0.092, -0.09, 0.63), (side * 0.1, -0.1, 0.55)], [0.024, 0.028, 0.012])
-    coat.path([(0, 0.24, 0.08), (0.08, 0.32, 0.1), (0.14, 0.3, 0.2)], [0.03, 0.026, 0.012]).done()
-    dark = solid("#17100E", 0.4)
-    for spot, size in (((0, -0.265, 0.565), 0.018), ((-0.035, -0.168, 0.61), 0.011), ((0.035, -0.168, 0.61), 0.011)):
-        part(root, shapes.lathe(dark, [(0.001, -size), (size * 0.8, -size * 0.5), (size, 0), (size * 0.8, size * 0.5), (0.001, size)], spot, 10, 180), ink=False)
-    root.location, root.rotation_euler = (x, y, z), (0, 0, math.radians(turn))
 
 
 def _camp_things():
@@ -253,7 +207,7 @@ def police_camp():
     for x, y, turn in ((-2.4, 14.5, 74), (3.6, 15.2, -76)):
         props.group(lambda: wheels.sedan(police=True, lights=3.0), (x, y, 0), turn)
         props.lamp((x, y - 0.6, 2.3), "#3A6BFF", 380, 0.2)
-    _fire_drum(0.0, 3.1)
+    props.fire_drum(0.0, 3.1)
     officers = (
         (-1.55, 2.55, 62, "warm", dict(hair="messy", mood="worried", beard=True, gear=("blanket",))),
         (-0.98, 4.05, 22, "warm", dict(hair="none", mood="calm", old=True, hair_colour="#C9C4BA", brow_colour="#B8B2A6", gear=("police_cap", "police_kit"))),
@@ -268,26 +222,12 @@ def police_camp():
             away = math.radians(turn)
             props.crate(x - math.sin(away) * 0.08, y + math.cos(away) * 0.08, 0, (0.5, 0.42, 0.4), turn)
     for i, (x, y, turn, pose) in enumerate(((-4.6, 5.6, 30, "crossed"), (2.75, 6.1, -14, "rest"), (3.55, 6.2, -60, "stand"), (-0.4, 6.9, 5, "crossed"))):
-        figure(x, y, turn, Look(**POLICE, hair="none", mood="worried", seed=40 + i, gear=("police_cap", "police_kit")), pose, voxel=0.011)
+        figure(x, y, turn, Look(**POLICE, mood="worried", seed=40 + i, gear=("police_cap", "police_kit")), pose, voxel=0.011)
     _camp_things()
     stage.light("SUN", (-20, -20, 26), "#8C9CFF", 0.9, (0, 5, 0), 8)
     stage.light("AREA", (0, -3, 5), "#C8B0FF", 420, (0, 4, 1), 4, visible=False)
     stage.camera((0.05, -3.0, 1.75), (0.1, 6, 2.0), 29)
     return 0.55
-
-
-def _barricade(x, y, turn):
-    """A striped road barrier with two blinking lamps."""
-    def build():
-        for z in (0.55, 0.95):
-            for i in range(8):
-                shapes.box(solid("#D8362A" if i % 2 else "#F4EFE2", 0.6), (0.27, 0.05, 0.24), (-0.95 + i * 0.27, 0, z))
-        for side in (-1, 1):
-            for lean in (-1, 1):
-                shapes.tube(solid("#2E333C", 0.6), [(side * 0.8, 0.04, 1.08), (side * 0.8, lean * 0.36, 0)], 0.028, 8)
-            shapes.lathe(glow("#FF9A1E", 2.5), [(0.001, 0), (0.075, 0.02), (0.075, 0.12), (0.001, 0.15)], (side * 0.8, 0, 1.08), 14, 60).pass_index = 1
-
-    props.group(build, (x, y, 0), turn)
 
 
 def curfew():
@@ -320,16 +260,16 @@ def curfew():
         stage.light("SPOT", (x, 7.6, 1.4), "#FFEFC8", 700, (x - 1.6, -5, 0.2), 0.15, 50, 0.8)
     props.lamp((2.6, 9.6, 3.6), "#3A62FF", 320, 0.2)
     props.group(lambda: wheels.riot_truck(lights=4.0), (-4.2, 20, 0), 6, 0.98)
-    _barricade(-3.6, 6.2, 12)
-    _barricade(-1.1, 6.6, 4)
+    props.barricade(-3.6, 6.2, 12)
+    props.barricade(-1.1, 6.6, 4)
     student = Look(hair="long", hair_colour="#8A3A20", brow_colour="#5A2414", colour="#E0A82E", trousers="#3A5488", shoes="#E8E4DA", mood="scared", build=0.92, height=0.97, gear=("backpack",), seed=9)
     figure(-1.55, 2.2, 42, student, "surrender", hands={-1: (-0.38, -0.2, 1.8), 1: (0.4, -0.2, 1.84)})
     friend = Look(hair="curly", colour="#B8443A", trousers="#2C3850", mood="worried", skin="#B07A54", beard=True, seed=10)
     figure(-2.75, 3.0, 48, friend, "surrender")
-    figure(1.0, 2.75, -42, Look(**ARMY, hair="none", mood="shout", gear=("army_helmet", "armour", "gloves")), "halt")
-    figure(2.95, 3.9, -36, Look(**ARMY, hair="none", mood="angry", skin="#B07A54", gear=("army_helmet", "armour", "rifle", "gloves"), seed=2), "rifle")
-    figure(0.35, 5.7, -14, Look(**ARMY, hair="none", mood="calm", gear=("army_helmet", "armour", "rifle", "gloves"), seed=3), "rifle")
-    figure(5.35, 5.2, -30, Look(**ARMY, hair="none", mood="angry", gear=("army_helmet", "armour", "rifle", "gloves"), seed=4), "rifle", voxel=0.011)
+    figure(1.0, 2.75, -42, Look(**ARMY, mood="shout", gear=("army_helmet", "armour", "gloves")), "halt")
+    figure(2.95, 3.9, -36, Look(**ARMY, mood="angry", skin="#B07A54", gear=("army_helmet", "armour", "rifle", "gloves"), seed=2), "rifle")
+    figure(0.35, 5.7, -14, Look(**ARMY, mood="calm", gear=("army_helmet", "armour", "rifle", "gloves"), seed=3), "rifle")
+    figure(5.35, 5.2, -30, Look(**ARMY, mood="angry", gear=("army_helmet", "armour", "rifle", "gloves"), seed=4), "rifle", voxel=0.011)
     for i, (side, y, floor) in enumerate(((-1, 10.4, 0), (-1, 13.2, 0), (1, 10.5, 0), (1, 13.1, 1), (-1, 13.1, 1))):
         figure(side * 9.2, y, side * -62, NEIGHBOURS[i], "lookout", z=4.2 + floor * 3.3, voxel=0.013)
     stage.light("SUN", (-14, -22, 26), "#8A98FF", 1.0, (0, 5, 0), 8)

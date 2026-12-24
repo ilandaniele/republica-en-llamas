@@ -5,7 +5,8 @@ import random
 
 import bpy
 
-from .. import desk, people, shapes, stage
+from .. import desk, shapes, stage
+from ..cast.clay import Clay, fabric, part
 from ..shading import glow, new, solid, surface
 
 NIGHT = [(0.45, "#04060C"), (0.5, "#1B2740"), (0.56, "#101A30"), (0.75, "#080E1E"), (1.0, "#04070F")]
@@ -106,51 +107,9 @@ def _snowy(rock, snow, height):
     return material
 
 
-def person(x, y, turn=0.0, pose="stand", seed=1, z=0.0, size=1.0):
-    """One figure that looks exactly at `turn` degrees (0 looks at -Y)."""
-    figure = people.crowd([(x, y)], seed, turn, (pose,))[0]
-    figure.rotation_euler.z = math.radians(turn)
-    figure.location.z = z
-    figure.scale = [side * size for side in figure.scale]
-    return figure
-
-
-UNIFORMS = {"army": ("#4C5836", "#3E4A2E"), "police": ("#24344F", "#1A2233"), "rebel": ("#3A3A34", "#2A2B2E"), "worker": ("#2F5B8C", "#2A3F5C")}
-
-
-def officer(x, y, turn=0.0, kind="police", armed=True, seed=1, pose="stand", z=0.0):
-    """A figure in uniform with a cap or a helmet, and a rifle across the chest."""
-    figure = person(x, y, turn, pose, seed, z)
-    tops, bottoms = (solid(tone, 0.85, sheen=0.3) for tone in UNIFORMS[kind])
-    figure.data.materials[0], figure.data.materials[1] = tops, bottoms
-    size, angle = figure.scale.z, math.radians(turn)
-
-    def gear():
-        if kind in ("army", "worker"):
-            shell = solid("#3F4A2C" if kind == "army" else "#F0B429", 0.5, grime=0.2)
-            shapes.lathe(shell, [(0.135, 1.68), (0.125, 1.76), (0.085, 1.83), (0.01, 1.86)], sides=20, smooth=80)
-        else:
-            shapes.lathe(bottoms, [(0.1, 1.71), (0.135, 1.78), (0.13, 1.81), (0.01, 1.83)], sides=20)
-            shapes.box(solid("#0C0D10", 0.3), (0.15, 0.1, 0.012), (0, -0.12, 1.71), (12, 0, 0))
-        if armed:
-            metal = solid("#17181A", 0.4, 0.5)
-            shapes.box(metal, (0.62, 0.05, 0.06), (0.02, -0.2, 1.18), (0, -32, 0))
-            shapes.box(solid("#4A3020", 0.6), (0.24, 0.045, 0.11), (-0.27, -0.2, 1.0), (0, -32, 0))
-            shapes.box(metal, (0.05, 0.04, 0.17), (0.03, -0.2, 1.08), (0, -14, 0))
-
-    group(gear, (x, y, z), math.degrees(angle), size)
-    return figure
-
-
 def lamp(location, colour, power, size=0.3):
     """Light with no visible bulb."""
     return stage.light("POINT", location, colour, power, size=size, visible=False)
-
-
-def standing(spots, pose_list=("stand", "stand", "phone")):
-    """Several figures from (x, y, turn) spots."""
-    for i, (x, y, turn) in enumerate(spots):
-        person(x, y, turn, pose_list[i % len(pose_list)], seed=i * 7 + 3)
 
 
 def tent(colour, width=2.6, depth=3.6, height=1.9, lit=None):
@@ -176,13 +135,7 @@ def campfire(x, y, power=500, size=1.0):
         angle = i * math.tau / 6
         end = (x + math.cos(angle) * 0.42 * size, y + math.sin(angle) * 0.42 * size, 0.05)
         shapes.tube(bark, [end, (x, y, 0.26 * size)], 0.05 * size, 8)
-    rng = random.Random(3)
-    for i in range(22):
-        reach, tall = rng.uniform(0.02, 0.34) * size, rng.uniform(0.3, 0.85) * size
-        angle = rng.uniform(0, math.tau)
-        hot = glow(("#FF2E00", "#FF5A00", "#FF9A10")[i % 3], (0.9, 1.2, 1.6)[i % 3])
-        spot = (x + math.cos(angle) * reach, y + math.sin(angle) * reach, 0.12)
-        shapes.lathe(hot, [(0.001, 0), (0.12 * size, tall * 0.22), (0.07 * size, tall * 0.55), (0.001, tall)], spot, 8, 80, (rng.uniform(-10, 10), rng.uniform(-10, 10), 0))
+    flames(x, y, 0.1, size * 1.15)
     lamp((x, y, 0.8 * size), "#FF9440", power, 0.35)
 
 
@@ -219,20 +172,62 @@ def wheel(x, y, z, radius, colour="#0F0F10", width=0.28, turn=0.0):
     shapes.lathe(solid("#A7AAAE", 0.35, 0.8), [(0.001, -0.01), (radius * 0.56, 0.02), (radius * 0.56, 0.1)], (x, y, z), 20, rotation=(90, 0, turn))
 
 
-def dog(x, y, turn=0.0, colour="#7A5534"):
-    coat = solid(colour, 0.95, sheen=0.4)
-
-    def build():
-        shapes.lathe(coat, [(0.02, 0), (0.12, 0.05), (0.13, 0.3), (0.1, 0.55), (0.02, 0.62)], (0, 0.3, 0.42), 14, 80, (90, 0, 0))
-        shapes.lathe(coat, [(0.02, 0), (0.09, 0.05), (0.08, 0.16), (0.04, 0.27), (0.01, 0.3)], (0, -0.24, 0.6), 12, 80, (80, 0, 0))
-        for px in (-0.07, 0.07):
-            for py in (-0.22, 0.2):
-                shapes.tube(coat, [(px, py, 0.4), (px, py, 0)], 0.032, 8)
-            shapes.lathe(coat, [(0.035, 0), (0.001, 0.1)], (px * 0.8, -0.3, 0.66), 8)
-        shapes.tube(coat, [(0, 0.3, 0.45), (0, 0.45, 0.62), (0, 0.46, 0.76)], 0.022, 8, 0.4)
-
-    group(build, (x, y, 0), turn)
-
-
 def sun(colour="#FFE2B8", energy=4.0, towards=(0.6, 1.0, -0.7), size=1.2):
     return stage.light("SUN", tuple(-side * 30 for side in towards), colour, energy, (0, 0, 0), size)
+
+
+def fire_drum(x, y):
+    rust = solid("#8A4A2A", 0.8, 0.3, grime=0.5, bump=0.3)
+    shapes.lathe(rust, [(0.3, 0), (0.31, 0.02), (0.3, 0.28), (0.32, 0.3), (0.3, 0.32), (0.3, 0.56), (0.32, 0.58), (0.3, 0.6), (0.3, 0.86), (0.27, 0.86), (0.27, 0.6)], (x, y, 0), 28, caps=False)
+    for i in range(9):
+        angle = i * 0.7
+        shapes.box(glow("#FF8A1C", 9), (0.05, 0.03, 0.09), (x + math.cos(angle) * 0.3, y + math.sin(angle) * 0.3, 0.2 + 0.25 * (i % 2)), (0, 0, math.degrees(angle) + 90)).pass_index = 1
+    flames(x, y, 0.78, 0.9)
+    lamp((x, y, 1.35), "#FF9A44", 330, 0.3)
+
+
+def flames(x, y, z, size):
+    """Curling tongues, yellow inside and red at the edge."""
+    rng = random.Random(3)
+    layers = (("#FF3A06", 0.9, 15, 0.25, 0.95, 0.0), ("#FF7A10", 1.1, 13, 0.18, 0.74, 0.16), ("#FFC63A", 1.5, 9, 0.12, 0.5, 0.28))
+    for tone, power, count, reach, tall, front in layers:
+        for _ in range(count):
+            angle, out, high = rng.uniform(0, math.tau), rng.uniform(0.2, 1) * reach * size, tall * rng.uniform(0.55, 1.0) * size
+            bx, by, bend = x + math.cos(angle) * out, y + math.sin(angle) * out, rng.uniform(-0.09, 0.09) * size
+            curl = [(bx + bend * math.sin(t * 4.4), by - front * size, z + high * t) for t in (0, 0.25, 0.5, 0.75, 1.0)]
+            shapes.tube(glow(tone, power), curl, 0.1 * size, 8, 0.04).pass_index = 1
+    for _ in range(18):
+        spot = (x + rng.gauss(0, 0.26), y + rng.gauss(0, 0.2), z + size * rng.uniform(1.0, 2.4))
+        shapes.box(glow("#FFA030", 3), (0.018,) * 3, spot).pass_index = 1
+
+
+def dog(x, y, z, turn, colour="#D0935A"):
+    """A street dog sitting down."""
+    root = bpy.data.objects.new("dog", None)
+    bpy.context.collection.objects.link(root)
+    coat = Clay(root, fabric(colour, 0.9, 0.35, 9.0), 0.007, 2)
+    coat.path([(0, 0.14, 0.13), (0, 0.06, 0.28), (0, -0.03, 0.4), (0, -0.07, 0.52)], [0.125, 0.115, 0.1, 0.066])
+    coat.ball((0, -0.1, 0.59), (0.074, 0.08, 0.07)).rod((0, -0.15, 0.575), (0, -0.235, 0.555), 0.042, 0.03)
+    for side in (-1, 1):
+        coat.path([(side * 0.06, -0.05, 0.34), (side * 0.065, -0.1, 0.16), (side * 0.065, -0.12, 0.02)], [0.048, 0.034, 0.032])
+        coat.path([(side * 0.1, 0.12, 0.13), (side * 0.13, -0.02, 0.06), (side * 0.12, -0.12, 0.02)], [0.085, 0.045, 0.032])
+        coat.path([(side * 0.055, -0.08, 0.645), (side * 0.092, -0.09, 0.63), (side * 0.1, -0.1, 0.55)], [0.024, 0.028, 0.012])
+    coat.path([(0, 0.24, 0.08), (0.08, 0.32, 0.1), (0.14, 0.3, 0.2)], [0.03, 0.026, 0.012]).done()
+    dark = solid("#17100E", 0.4)
+    for spot, size in (((0, -0.265, 0.565), 0.018), ((-0.035, -0.168, 0.61), 0.011), ((0.035, -0.168, 0.61), 0.011)):
+        part(root, shapes.lathe(dark, [(0.001, -size), (size * 0.8, -size * 0.5), (size, 0), (size * 0.8, size * 0.5), (0.001, size)], spot, 10, 180), ink=False)
+    root.location, root.rotation_euler = (x, y, z), (0, 0, math.radians(turn))
+
+
+def barricade(x, y, turn):
+    """A striped road barrier with two blinking lamps."""
+    def build():
+        for z in (0.55, 0.95):
+            for i in range(8):
+                shapes.box(solid("#D8362A" if i % 2 else "#F4EFE2", 0.6), (0.27, 0.05, 0.24), (-0.95 + i * 0.27, 0, z))
+        for side in (-1, 1):
+            for lean in (-1, 1):
+                shapes.tube(solid("#2E333C", 0.6), [(side * 0.8, 0.04, 1.08), (side * 0.8, lean * 0.36, 0)], 0.028, 8)
+            shapes.lathe(glow("#FF9A1E", 2.5), [(0.001, 0), (0.075, 0.02), (0.075, 0.12), (0.001, 0.15)], (side * 0.8, 0, 1.08), 14, 60).pass_index = 1
+
+    group(build, (x, y, 0), turn)

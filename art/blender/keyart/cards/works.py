@@ -3,9 +3,9 @@
 import math
 import random
 
-from .. import shapes, stage
-from ..shading import flag_cloth, glow, smoke, solid, wet_paving, window_pane
-from . import props
+from .. import shapes, stage, wheels
+from ..shading import flag_cloth, glow, smoke, solid, wet_paving
+from . import folk, props
 
 
 def _hall(width=22.0, depth=26.0, height=8.0, wall="#8C8578", floor="#6E6A64"):
@@ -55,11 +55,14 @@ def warehouse():
     puddle = solid("#1E2A30", 0.03)
     shapes.lathe(puddle, [(0.8, 0.004), (0.01, 0.006)], (0.5, 5.4, 0), 30, caps=False, scale=(1.4, 0.7, 1))
     shapes.lathe(solid("#3E78B5", 0.5), [(0.16, 0), (0.22, 0.34), (0.2, 0.34), (0.14, 0.03)], (0.6, 5.5, 0), 24, caps=False)
-    props.person(-0.9, 7.6, -35, "phone", 6)
-    props.person(0.7, 8.4, 40, "stand", 14)
+    folk.put(-1.3, 3.8, 32, folk.neighbour(1, **folk.SUIT, mood="glad", hair="bun", beard=False, old=False, gear=("tie",)), "point", hands={-1: (-0.55, -0.36, 1.45), 1: (0.24, -0.1, 0.95)})
+    folk.person(1.0, 3.8, -30, "carry", 4, mood="worried", gear=("folder",))
+    folk.officer(2.6, 5.6, -24, "worker", False, 5, "carry", mood="calm", gear=("hard_hat", "hi_vis", "box"))
+    folk.officer(-2.7, 6.2, 24, "worker", False, 6, "gaze", mood="worried")
+    stage.light("AREA", (-2, -1.5, 4), "#FFE4C0", 260, (0, 4, 1.2), 2.5, visible=False)
     haze = smoke("#FFF1D6", 0.018, 0.2, 9)
     shapes.slab(haze, 19, 22, 6.8, 0, 12.5, 0.05)
-    stage.camera((-0.7, -1.8, 1.8), (0.1, 10, 2.3), 26)
+    stage.camera((-0.1, -1.5, 1.65), (0.1, 10, 2.2), 27)
     return 0.75
 
 
@@ -95,8 +98,10 @@ def servers():
     shapes.tube(white, [(-0.32, 6.29, 1.36), (-0.32, 6.29, 1.46), (-0.27, 6.29, 1.53), (-0.13, 6.29, 1.53), (-0.08, 6.29, 1.46)], 0.018, 8)
     shapes.slab(white, 0.34, 0.02, 0.25, -0.2, 6.29, 1.12)
     props.lamp((-0.2, 5.6, 1.4), "#FF4A3A", 45, 0.3)
-    props.person(0.75, 5.0, 150, "phone", 5)
-    stage.camera((0.75, 0.5, 1.65), (-0.1, 8, 1.45), 26)
+    folk.person(1.35, 3.6, -30, "surrender", 5, mood="scared", colour="#4E9AA8", hands={-1: (-0.13, -0.1, 1.83), 1: (0.14, -0.1, 1.83)})
+    folk.person(-1.55, 3.8, 30, "carry", 1, mood="worried", glasses=True, gear=("folder",), colour="#D9A02E")
+    stage.light("AREA", (0, -0.5, 3.2), "#D0E4FF", 150, (0, 4, 1.3), 2, visible=False)
+    stage.camera((0.0, -0.9, 1.6), (-0.1, 8, 1.55), 28)
     return 0.8
 
 
@@ -132,19 +137,21 @@ def robots():
     _robot(10.0, 11.4, -62)
     for x in (-0.1, 5.6):
         spot = (x, 9.3, 1.42)
-        shapes.lathe(glow("#DDF0FF", 160), [(0.001, -0.07), (0.07, 0), (0.001, 0.07)], spot, 10, 80)
+        shapes.lathe(glow("#DDF0FF", 12), [(0.001, -0.07), (0.07, 0), (0.001, 0.07)], spot, 10, 80)
         props.lamp((x, 8.7, 1.7), "#BFE2FF", 420, 0.1)
         rng = random.Random(int(x * 10))
         for _ in range(46):
             a, r = rng.uniform(0, math.tau), rng.uniform(0.15, 1.0)
             tip = (x + math.cos(a) * r, 9.2 + math.sin(a) * r * 0.6, 1.42 + rng.uniform(-0.4, 0.5) * r)
-            shapes.tube(glow("#FFB648", 34), [tip, tuple(t + (t - s) * 0.12 for t, s in zip(tip, spot))], 0.011, 4)
-    for i, (x, y, turn) in enumerate(((-4.4, 6.3, 150), (-3.4, 5.8, 165), (-2.4, 6.2, 175), (1.6, 6.0, 190))):
-        props.officer(x, y, turn, "worker", armed=False, seed=i + 30, pose=("stand", "phone", "stand", "wave")[i])
+            shapes.tube(glow("#FFB648", 5), [tip, tuple(t + (t - s) * 0.12 for t, s in zip(tip, spot))], 0.011, 4)
+    line = ((-2.6, 4.1, 28, "crossed", "angry", ("hard_hat", "hi_vis")), (-1.3, 3.7, 14, "hold", "worried", ("hard_hat", "hi_vis", "mate")), (1.1, 3.8, -18, "hips", "worried", ("hard_hat", "hi_vis")), (2.4, 4.4, -34, "crossed", "angry", ("hard_hat", "hi_vis")))
+    for i, (x, y, turn, pose, mood, gear) in enumerate(line):
+        folk.officer(x, y, turn, "worker", False, i + 30, pose, mood=mood, gear=gear)
     for x in (-7, 0, 7):
         shapes.slab(glow("#EAF4FF", 9), 3.2, 0.3, 0.08, x, 7, 7.0)
         stage.light("AREA", (x, 7, 6.8), "#E4F0FF", 420, (x, 8, 0), 2.6, visible=False)
-    stage.camera((-1.6, -0.9, 1.9), (0.7, 10, 2.1), 27)
+    stage.light("AREA", (0, -2, 4), "#FFE8CC", 420, (0, 4, 1.2), 3, visible=False)
+    stage.camera((0.0, -1.3, 1.65), (0.5, 10, 2.2), 28)
     return 0.1
 
 
@@ -184,20 +191,19 @@ def launch_pad():
     for z in (12, 21):
         shapes.box(steel, (5, 0.7, 0.35), (x + 3.4, y, z))
     for px, tone in ((-7, "#FFE4B8"), (13, "#FFE4B8")):
-        shapes.slab(glow("#FFF3D6", 40), 0.9, 0.2, 0.6, px, 30, 1.2)
+        shapes.slab(glow("#FFF3D6", 6), 0.9, 0.2, 0.6, px, 30, 1.2)
         stage.light("SPOT", (px, 30, 2), tone, 26000, (x, y, 13), 0.3, 42, 0.7)
     mist = smoke("#FFFFFF", 0.22, 0.3, 4.5)
     shapes.slab(mist, 24, 12, 4.6, 3, 38, 1.0)
-    for i, (px, turn) in enumerate(((-2.6, 170), (-1.6, 180), (-0.6, 185), (0.4, 190))):
-        crew = props.person(px, 6.0 + 0.2 * (i % 2), turn, ("stand", "wave", "stand", "stand")[i], i * 5 + 2)
-        for slot in (0, 1):
-            crew.data.materials[slot] = solid("#E8702A", 0.8, sheen=0.3)
-        helmet = (px + 0.33, 6.0, 0.86)
-        shapes.lathe(solid("#F4F4F2", 0.25, coat=0.6), [(0.01, -0.15), (0.13, -0.08), (0.16, 0.03), (0.11, 0.13), (0.01, 0.17)], helmet, 20, 80)
-    props.dog(1.5, 5.4, 150)
-    props.lamp((-1, 1.5, 4), "#FFDDB4", 260, 1.0)
+    crew = ((-2.5, 3.9, 64, "gaze", "glad", "short"), (-1.4, 3.6, 18, "wave", "glad", "bun"), (0.0, 3.8, 2, "hips", "glad", "curly"), (1.4, 3.7, -24, "cheer", "glad", "messy"))
+    for i, (px, py, turn, pose, mood, hair) in enumerate(crew):
+        folk.put(px, py, turn, folk.neighbour(i + 2, **{**folk.CREW, "hair": hair}, mood=mood, beard=i == 2, old=False, glasses=False), pose)
+    for px in (-0.75, 0.75):
+        shapes.lathe(solid("#F4F4F2", 0.25, coat=0.6), [(0.01, -0.15), (0.13, -0.08), (0.16, 0.03), (0.11, 0.13), (0.01, 0.17)], (px, 3.2, 0.15), 20, 80)
+        shapes.lathe(solid("#20283A", 0.1, coat=0.6), [(0.01, -0.1), (0.1, -0.05), (0.1, 0.05), (0.01, 0.1)], (px, 3.11, 0.17), 20, 80)
+    stage.light("AREA", (-3, -2, 4), "#FFDDB8", 520, (0, 4, 1.2), 3, visible=False)
     props.flagpole(flag_cloth(), -6.2, 12, 6.5, 2.6, 0, 3, 0.2)
-    stage.camera((-1.7, 0.6, 1.25), (0.9, 18, 5.6), 25)
+    stage.camera((-0.4, -1.2, 1.2), (0.7, 18, 5.2), 25)
     return 0.5
 
 
@@ -224,9 +230,7 @@ def workshop():
     shapes.slab(solid("#F2C230", 0.6), 7.6, 0.14, 1.0, 0, 8.5, 4.1, bevel=0.02)
     for i, width in enumerate((1.3, 0.8, 1.7, 1.1)):
         shapes.slab(solid("#1B2A4A", 0.6), width, 0.03, 0.34, -2.55 + (0, 1.35, 2.95, 4.65)[i], 8.41, 4.42)
-    from .streets import _car
-
-    _car(1.3, 11.4, "#C8372C")
+    props.group(lambda: wheels.sedan("#D8452E"), (1.5, 11.6, 0.42), -58)
     for px in (-0.4, 3.0):
         shapes.slab(solid("#2E5E9C", 0.5, 0.3), 0.3, 0.5, 0.5, px, 11.4, 0.0)
     bench = solid("#7A4E2C", 0.8, grime=0.3)
@@ -238,10 +242,11 @@ def workshop():
     for x in (-1.6, 2.0):
         shapes.slab(glow("#FFF2D8", 18), 1.6, 0.16, 0.06, x, 11.6, 4.3)
         stage.light("AREA", (x, 11.6, 4.2), "#FFE9C4", 260, (x, 11.6, 0), 1.5, visible=False)
-    for i, (x, y, turn, pose) in enumerate(((-2.4, 7.3, 15, "wave"), (-1.4, 7.0, -5, "stand"), (-0.4, 7.4, -15, "cheer"))):
-        figure = props.person(x, y, turn, pose, i * 11 + 4, z=0.14)
-        figure.data.materials[0] = figure.data.materials[1] = solid("#2F5B8C", 0.85, sheen=0.3)
-    stage.camera((-0.9, -1.2, 1.6), (0.0, 9, 2.15), 28)
+    team = ((-1.7, 3.9, 22, "wave", "messy"), (-0.3, 3.7, 4, "hips", "bun"), (1.1, 3.8, -18, "cheer", "curly"))
+    for i, (x, y, turn, pose, hair) in enumerate(team):
+        folk.officer(x, y, turn, "worker", False, i + 4, pose, mood="glad", hair=hair, gear=("army_belt",))
+    folk.person(3.3, 4.9, -34, "clap", 7, mood="glad")
+    stage.camera((0.0, -1.6, 1.55), (0.0, 9, 2.3), 28)
     return 0.15
 
 
@@ -266,19 +271,20 @@ def ribbon():
     for y in (30, 78):
         shapes.slab(white, 10.2, 1.2, 1.0, 0, y, 14)
     ribbon_cloth = solid("#D8372C", 0.5, sheen=0.5)
-    points = [(-4.4 + i * 0.55, 6.6, 1.02 - 0.16 * math.sin(math.pi * i / 16)) for i in range(17)]
+    points = [(-4.4 + i * 0.55, 4.5, 1.02 - 0.16 * math.sin(math.pi * i / 16)) for i in range(17)]
     for offset in range(5):
         shapes.tube(ribbon_cloth, [(px, py, z + offset * 0.03) for px, py, z in points], 0.024, 6)
     for side in (-1, 1):
-        loop = [(0, 6.5, 0.92), (side * 0.2, 6.48, 1.08), (side * 0.38, 6.5, 1.02), (side * 0.36, 6.5, 0.86), (side * 0.18, 6.5, 0.84), (0, 6.5, 0.92)]
+        loop = [(0, 4.4, 0.92), (side * 0.2, 4.38, 1.08), (side * 0.38, 4.4, 1.02), (side * 0.36, 4.4, 0.86), (side * 0.18, 4.4, 0.84), (0, 4.4, 0.92)]
         shapes.tube(ribbon_cloth, loop, 0.045, 8)
-        shapes.tube(ribbon_cloth, [(0, 6.5, 0.9), (side * 0.12, 6.48, 0.66), (side * 0.2, 6.48, 0.42)], 0.04, 8)
-        shapes.lathe(solid("#C9A24A", 0.3, 0.9), [(0.2, 0), (0.05, 0.06), (0.04, 1.05), (0.08, 1.1)], (side * 4.4, 6.6, 0), 16)
-    for i, (x, turn) in enumerate(((-2.6, 10), (-1.6, 0), (1.5, -5), (2.6, -12))):
-        props.officer(x, 7.3, turn, "worker", armed=False, seed=i + 50, pose=("stand", "wave", "stand", "cheer")[i])
+        shapes.tube(ribbon_cloth, [(0, 4.4, 0.9), (side * 0.12, 4.38, 0.66), (side * 0.2, 4.38, 0.42)], 0.04, 8)
+        shapes.lathe(solid("#C9A24A", 0.3, 0.9), [(0.2, 0), (0.05, 0.06), (0.04, 1.05), (0.08, 1.1)], (side * 4.4, 4.5, 0), 16)
+    folk.put(0.0, 4.95, 0, folk.neighbour(3, **folk.SUIT, hair="short", beard=False, mood="glad", gear=("tie",)), "carry", hands={-1: (-0.1, -0.5, 1.02), 1: (0.12, -0.5, 1.02)})
+    for i, (x, y, turn, pose) in enumerate(((-1.3, 5.1, 12, "clap"), (-2.5, 5.4, 18, "cheer"), (1.3, 5.1, -12, "clap"), (2.5, 5.4, -18, "wave"), (-3.6, 6.3, 20, "clap"), (3.6, 6.3, -20, "cheer"))):
+        folk.officer(x, y, turn, "worker", False, i + 50, pose, mood="glad")
     props.flagpole(flag_cloth(), -4.0, 9.5, 5.6, 2.2, 0, 4, 0.18)
     props.flagpole(flag_cloth(), 4.0, 9.5, 5.6, 2.2, 0, 9, 0.18)
-    stage.camera((-0.9, -0.6, 1.65), (0.2, 12, 3.4), 27)
+    stage.camera((0.0, -1.3, 1.6), (0.1, 12, 3.4), 27)
     return 0.0
 
 

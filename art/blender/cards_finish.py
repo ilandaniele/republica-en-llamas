@@ -17,21 +17,22 @@ sys.path.insert(0, str(ROOT / "scripts"))
 
 from pixel_core import hex_to_rgb, palette_image, upscale  # noqa: E402
 
-GRID, SIZE = (480, 270), (1920, 1080)
+WIDE, WIDE_ZOOM, PORTRAIT_ZOOM = (480, 270), 4, 2
 COMMON_COLOURS, ACCENT_COLOURS = 60, 36
 SATURATION, TONES, LIFT = 1.16, 13, 0.86
 INK = np.array(hex_to_rgb("#120E1C")) / 255
-PREFIX = "mundo_"
+PREFIX, PORTRAIT_PREFIX = "mundo_", "personaje_"
 ILLUSTRATIONS = ROOT / "apps/web/public/illustrations"
 MANIFEST = ROOT / "apps/web/src/assets/image-manifest.json"
 
 
-def cells_of(render: Path) -> np.ndarray:
+def cells_of(render: Path, grid: tuple[int, int]) -> np.ndarray:
     """One colour per cell: the median of what the render shows there, so that edges stay hard."""
+    columns, rows = grid
     picture = Image.open(render).convert("RGB")
-    size = max(1, round(picture.width / GRID[0]))
-    pixels = np.asarray(picture.resize((GRID[0] * size, GRID[1] * size))) / 255
-    blocks = pixels.reshape(GRID[1], size, GRID[0], size, 3).swapaxes(1, 2).reshape(GRID[1], GRID[0], -1, 3)
+    size = max(1, round(picture.width / columns))
+    pixels = np.asarray(picture.resize((columns * size, rows * size))) / 255
+    blocks = pixels.reshape(rows, size, columns, size, 3).swapaxes(1, 2).reshape(rows, columns, -1, 3)
     return np.median(blocks, axis=2)
 
 
@@ -70,11 +71,12 @@ def rain(cells: np.ndarray, amount: int) -> np.ndarray:
     """Slanted streaks, one cell wide."""
     rng = np.random.default_rng(4)
     wet = cells.copy()
+    rows, columns = cells.shape[:2]
     for _ in range(amount):
-        x, y, length = rng.integers(0, GRID[0]), rng.integers(-10, GRID[1]), rng.integers(4, 13)
+        x, y, length = rng.integers(0, columns), rng.integers(-10, rows), rng.integers(4, 13)
         for k in range(length):
             row, column = y + k, x - k // 3
-            if 0 <= row < GRID[1] and 0 <= column < GRID[0]:
+            if 0 <= row < rows and 0 <= column < columns:
                 wet[row, column] = wet[row, column] * 0.55 + np.array([0.8, 0.88, 0.96]) * 0.45
     return wet
 
@@ -90,22 +92,24 @@ def limited(cells: np.ndarray) -> Image.Image:
 
 
 def illustrate(render: Path) -> Image.Image:
-    cells = stepped(cells_of(render))
     lines = render.with_suffix(".npz")
-    if lines.exists():
-        passes = np.load(lines)
+    passes = np.load(lines) if lines.exists() else None
+    grid = WIDE if passes is None else passes["facing"].shape[1::-1]
+    cells = stepped(cells_of(render, grid))
+    if passes is not None:
         strength = outlines(passes)
         cells = cells * (1 - strength) + INK * strength
         if "rain" in passes:
             cells = rain(cells, int(passes["rain"]))
-    return upscale(limited(cells), SIZE)
+    zoom = WIDE_ZOOM if tuple(grid) == WIDE else PORTRAIT_ZOOM
+    return upscale(limited(cells), (grid[0] * zoom, grid[1] * zoom))
 
 
 def main() -> None:
     preview = Path(sys.argv[2]) if len(sys.argv) > 2 else None
     manifest = json.loads(MANIFEST.read_text(encoding="utf8"))
     for render in sorted(Path(sys.argv[1]).glob("*.png")):
-        scene = PREFIX + render.stem
+        scene = render.stem if render.stem.startswith(PORTRAIT_PREFIX) else PREFIX + render.stem
         (preview or ILLUSTRATIONS).mkdir(exist_ok=True)
         illustrate(render).save((preview or ILLUSTRATIONS) / f"{scene}.webp", lossless=True, quality=100, method=6)
         manifest[scene] = f"/illustrations/{scene}.webp"

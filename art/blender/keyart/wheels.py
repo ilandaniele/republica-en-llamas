@@ -97,3 +97,39 @@ def riot_truck(colour="#6B7848", lights=5.0):
     shapes.lathe(dark, [(0.45, 0), (0.42, 0.3), (0.3, 0.36), (0.001, 0.37)], (0, 0.6, 2.85), 20)
     shapes.tube(iron, [(0, 0.2, 3.1), (0, -0.9, 3.16)], 0.05, 10)
     shapes.tube(iron, [(-0.95, 2.6, 2.85), (-0.98, 2.7, 5.2)], 0.014, 5)
+
+
+def lorry(canvas="#6B7848", colour="#59663A", lights=0.0, cargo=None):
+    """A long lorry with a bonnet and a canvas over the load, or whatever `cargo` builds on its bed."""
+    paint, dark, iron = solid(colour, 0.55, grime=0.3), solid("#181B18", 0.7), solid("#2B2F2A", 0.5, 0.4)
+    _shell(paint, [(-3.5, 0.95), (-3.55, 1.25), (-3.4, 1.7), (-2.35, 1.82), (-2.0, 2.6), (-0.95, 2.62), (-0.9, 0.95)], 1.05, 0.07, 0.93)
+    shapes.box(dark, (1.0, 6.6, 0.24), (0, 0.1, 0.85))
+    shapes.box(paint, (2.3, 4.3, 0.16), (0, 1.45, 1.12))
+    for side in (-1, 1):
+        shapes.box(paint, (0.06, 4.3, 0.5), (side * 1.13, 1.45, 1.42))
+        for i in range(5):
+            shapes.box(iron, (0.05, 0.06, 0.52), (side * 1.17, -0.55 + i * 1.0, 1.42))
+        shapes.box(paint, (0.42, 1.35, 0.1), (side * 0.98, -2.6, 1.14), bevel=0.04)
+        for y in (-2.6, 1.7, 2.9):
+            _wheel(side * 1.2, y, 0.52, 0.32, "#8A9080")
+        lamp = glow("#FFF0C8", lights) if lights else solid("#E8EEF2", 0.1)
+        shapes.lathe(lamp, [(0.001, 0), (0.14, 0), (0.14, 0.05), (0.001, 0.05)], (side * 0.78, -3.52, 1.38), 20, rotation=(90, 0, 0)).pass_index = 1
+        shapes.box(solid("#16222E", 0.1, coat=0.5), (0.03, 0.62, 0.48), (side * 0.985, -1.45, 2.2), (0, side * 4, 0))
+        shapes.box(paint, (0.18, 0.1, 0.3), (side * 1.2, -2.15, 2.1), bevel=0.03)
+    shapes.box(solid("#16222E", 0.1, coat=0.5), (1.6, 0.03, 0.6), (0, -2.2, 2.2), (-23, 0, 0))
+    shapes.box(paint, (0.06, 0.05, 0.64), (0, -2.22, 2.2), (-23, 0, 0))
+    for i in range(9):
+        shapes.box(dark, (0.055, 0.05, 0.42), (-0.44 + i * 0.11, -3.54, 1.4), (-6, 0, 0))
+    shapes.box(iron, (2.2, 0.16, 0.22), (0, -3.62, 0.92), bevel=0.04)
+    shapes.box(solid("#F0F0EA", 0.5), (0.44, 0.03, 0.13), (0, -3.72, 0.92))
+    if cargo:
+        cargo()
+        return
+    cloth = solid(canvas, 0.95, grime=0.3, bump=0.25)
+    arch = [(1.15, 0), (1.15, 0.85), (0.9, 1.35), (0.45, 1.6), (0, 1.66), (-0.45, 1.6), (-0.9, 1.35), (-1.15, 0.85), (-1.15, 0)]
+    verts = [(x, y, 1.6 + z) for y in (-0.7, 3.6) for x, z in arch]
+    count = len(arch)
+    faces = [(i, i + 1, i + 1 + count, i + count) for i in range(count - 1)] + [tuple(range(count))]
+    shapes.place(shapes.mesh_from(verts, faces, 40), cloth)
+    for y in (-0.72, 0.4, 1.5, 2.6):
+        shapes.tube(solid("#3E4630", 0.9), [(x * 1.01, y, 1.6 + z * 1.01) for x, z in arch], 0.03, 6)

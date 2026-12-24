@@ -3,10 +3,15 @@
 A function builds its scene, puts the camera and returns the exposure.
 """
 
-from . import camps, desks, fields, rails, stories, streets, vivid, works
+from . import camps, danger, desks, faces, fields, rails, stories, streets, vivid, works
 
 SCENES = {
     name: build
-    for module in (camps, desks, fields, rails, stories, streets, works, vivid)
+    for module in (camps, danger, desks, fields, rails, stories, streets, works, vivid, faces)
     for name, build in module.SCENES.items()
 }
+
+
+def grid_of(name):
+    """How many pixels a picture has: the portraits are tall, the rest are wide."""
+    return faces.GRID if name in faces.SCENES else (480, 270)

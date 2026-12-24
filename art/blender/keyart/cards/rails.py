@@ -2,9 +2,9 @@
 
 import math
 
-from .. import shapes, stage, street
+from .. import city, shapes, stage
 from ..shading import flag_cloth, glow, solid, window_pane
-from . import props
+from . import folk, props
 
 
 def _track(y, length=160):
@@ -26,7 +26,7 @@ def _locomotive(x, y, body="#2E6DA8", band="#F2EEDF"):
     shapes.slab(dark, 1.5, 2.94, 0.8, x + 1.7, y, 2.95)
     for side in (-0.66, 0.66):
         shapes.box(window_pane(1.0, strength=1.2, curtains=False), (0.06, 1.0, 0.75), (x + 0.18, y + side, 3.35))
-        shapes.lathe(glow("#FFF1CC", 60), [(0.001, 0), (0.17, 0), (0.17, 0.05), (0.001, 0.05)], (x + 0.14, y + side * 1.3, 1.7), 20, rotation=(0, 90, 0))
+        shapes.lathe(glow("#FFF1CC", 6), [(0.001, 0), (0.17, 0), (0.17, 0.05), (0.001, 0.05)], (x + 0.14, y + side * 1.3, 1.7), 20, rotation=(0, 90, 0))
     for i in range(6):
         shapes.slab(dark, 0.9, 2.94, 0.75, x + 4.2 + i * 1.35, y, 2.95)
     for px in (1.6, 2.9, 4.2, 8.6, 9.9, 11.2):
@@ -54,15 +54,17 @@ def train_is_back():
     props.map_model("water_tower", (-9.5, 22, 0), 9)
     props.map_model("windmill", (13.5, 34, 0), 9)
     for x, y in ((-16, 30), (-20, 34), (20, 48), (8, 52)):
-        props.map_model("broadleaf", (x, y, 0), 7, x)
-    spots = [(-5.6, 5.6, 150), (-4.8, 5.2, 160), (-3.9, 5.7, 170), (-2.9, 5.0, 165), (1.6, 5.3, 190), (2.5, 5.7, 200), (3.4, 5.2, 195), (4.4, 6.2, 200), (5.4, 6.9, 205)]
-    props.standing(spots, ("wave", "stand", "cheer", "stand", "wave"))
-    for x, y, turn in ((-2.0, 4.5, 170), (0.2, 4.3, 185)):
+        city.tree(x, y, 7, x + 30)
+    crowd = ((-4.6, 5.4, 60, "cheer", 1), (-3.6, 4.6, 48, "wave", 3), (-2.6, 5.6, 70, "clap", 5), (0.3, 5.0, -8, "cheer", 4), (1.4, 5.9, -20, "clap", 10), (2.5, 4.9, -34, "wave", 9), (3.6, 5.7, -40, "cheer", 13), (4.8, 6.4, -40, "clap", 2))
+    for x, y, turn, pose, seed in crowd:
+        folk.person(x, y, turn, pose, seed, mood="glad")
+    for x, y, turn, look in ((-1.75, 3.9, 30, dict(hair="bald", hair_colour="#E2DED6", old=True, gear=("flat_cap", "mate"))), (-0.65, 3.7, 12, dict(hair="bun", hair_colour="#D8D2C8", old=True, beard=False, gear=("scarf",)))):
         _wooden_chair(x, y, turn)
-    props.person(-1.2, 4.6, 175, "wave", 31)
+        folk.put(x, y, turn, folk.neighbour(int(x * 10) + 40, mood="glad", **look), "seat")
+    folk.put(1.0, 3.7, -16, folk.child(0, colour="#F2C230", mood="glad"), "cheer")
     argentina = flag_cloth()
     props.flagpole(argentina, -6.6, 7.6, 5.2, 2.2, 10, 4, 0.2)
-    stage.camera((-1.4, -2.4, 1.75), (0.5, 9, 2.1), 28)
+    stage.camera((-0.6, -1.6, 1.65), (0.5, 9, 2.15), 28)
     return 0.15
 
 
@@ -105,13 +107,18 @@ def station():
     _clock(0.4, 5.0, 3.5)
     shapes.slab(solid("#1F4E8C", 0.5), 2.6, 0.08, 0.7, -1.7, 5.6, 3.35)
     shapes.slab(trim, 2.2, 0.02, 0.14, -1.7, 5.54, 3.63)
-    for x, y, turn in ((0.9, 7.6, 90), (0.3, 9.2, 60), (1.4, 11.5, 90), (-1.2, 8.4, 40), (0.2, 14, 90)):
-        props.person(x, y, turn, "stand", int(y * 10), z=0.95)
+    guard = dict(top="jacket", colour="#2E4A7C", lining="#F4F1E8", trousers="#22345A", mood="glad", hair="none", gear=("police_cap",))
+    folk.put(-1.5, 4.0, 26, folk.neighbour(2, **guard), "wave", 0.95)
+    for x, y, turn, pose, seed, mood in ((1.55, 4.3, -30, "hips", 4, "glad"), (0.35, 6.0, 0, "walk", 1, "glad"), (1.7, 7.4, -20, "walk", 3, "calm"), (-0.7, 8.8, 14, "rest", 5, "calm"), (0.8, 10.5, 0, "walk", 6, "calm")):
+        folk.person(x, y, turn, pose, seed, 0.95, mood=mood)
+    folk.put(0.8, 5.0, -12, folk.child(1, colour="#D9A02E", mood="glad", gear=("backpack",)), "wave", 0.95)
+    for x, y, tone in ((1.0, 4.2, "#8A3E2A"), (0.75, 4.35, "#3E6E5E")):
+        shapes.box(solid(tone, 0.6, grime=0.2), (0.2, 0.5, 0.42), (x, y, 1.17), (0, 0, 60), 0.03)
     for i in range(3):
         props.crate(-1.9, 6.6 + i * 1.0, 0.95, (0.8, 0.8, 0.6), i * 7)
     for i in range(4):
         shapes.box(solid("#D8C39A", 0.95, bump=0.4), (0.75, 0.5, 0.26), (-0.9 + 0.1 * (i % 2), 5.7 + 0.55 * (i // 2), 1.08 + 0.26 * (i % 2)), (0, 0, i * 9), 0.08)
-    stage.camera((-0.2, -0.6, 2.5), (0.9, 9, 2.75), 27)
+    stage.camera((0.1, -0.9, 2.6), (0.6, 9, 2.95), 27)
     return 0.15
 
 

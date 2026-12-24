@@ -170,7 +170,150 @@ def gloves(body):
     """The hands already read this name and paint themselves."""
 
 
+def army_belt(body):
+    _belt(body, "#262A1C")
+
+
+def hard_hat(body):
+    _shell(body, "#F2B82A", 0.35)
+    brim = [(0.112, -0.004), (0.142, -0.012), (0.14, -0.02), (0.11, -0.014)]
+    body.on_head(shapes.lathe(solid("#F2B82A", 0.35, coat=0.3), brim, (0, 0.006, 0.02), 30, 60, (-7, 0, 0), (0.93, 1.12, 1), caps=False))
+    body.on_head(shapes.box(solid("#D99A18", 0.4), (0.026, 0.235, 0.012), (0, 0.018, 0.158), (-7, 0, 0)))
+
+
+def hi_vis(body):
+    """An orange vest with reflective bands."""
+    vest = body.clay("#F0701E", 0.8, 0.2, 1.0, 2)
+    vest.ball((0, 0, 0.3), (0.196 * body.look.build, 0.15, 0.22), body.back).done()
+    for z in (0.16, 0.3):
+        ring = [(0.2 * body.look.build * math.cos(a * math.tau / 20), 0.158 * math.sin(a * math.tau / 20), z) for a in range(21)]
+        body.on_back(shapes.tube(solid("#EDEBC8", 0.4), ring, 0.014, 6))
+
+
+def beret(body):
+    felt = body.clay("#1E2320", 0.95, 0.4, 0.7, 2)
+    felt.ball((0.022, 0.02, 0.098), (0.112, 0.118, 0.03), body.skull).rod((0, 0.018, 0.062), (0, 0.018, 0.09), 0.09, 0.094, body.skull)
+    felt.done()
+    body.on_head(shapes.lathe(solid("#D8362A", 0.5), [(0.001, 0), (0.014, 0.003), (0.001, 0.008)], (-0.03, -0.09, 0.085), 8, rotation=(90, 0, 0)))
+
+
+def bandana(body):
+    """A red neckerchief."""
+    cloth = body.clay("#C8322C", 0.9, 0.4, 0.8, 2)
+    cloth.path([(-0.075, 0.0, 0.57), (0, -0.09, 0.545), (0.075, 0.0, 0.57), (0, 0.085, 0.585), (-0.075, 0.0, 0.57)], [0.026] * 5, body.back)
+    cloth.path([(0, -0.11, 0.53), (0, -0.142, 0.43)], [0.05, 0.012], body.back).done()
+
+
+def mask(body):
+    """A dark cloth over the nose and the mouth."""
+    cloth = body.clay("#23252E", 0.9, 0.3, 0.6, 2)
+    cloth.ball((0, -0.05, -0.05), (0.072, 0.066, 0.05), body.skull)
+    cloth.path([(-0.088, 0.03, -0.01), (0, -0.108, -0.018), (0.088, 0.03, -0.01)], [0.02, 0.018, 0.02], body.skull)
+    cloth.path([(0, -0.09, -0.06), (0, -0.09, -0.12)], [0.05, 0.02], body.skull).done()
+
+
+def hood(body):
+    """The hood of the sweater, up, with the face in its shadow."""
+    cloth = body.clay(body.look.colour, 0.9, 0.35, 0.8, 3)
+    cloth.ball((0, 0.05, 0.04), (0.112, 0.112, 0.122), body.skull).ball((0, 0.09, -0.08), (0.1, 0.08, 0.09), body.skull)
+    cloth.path([(-0.085, -0.03, -0.13), (-0.108, -0.055, 0.03), (0, -0.075, 0.142), (0.108, -0.055, 0.03), (0.085, -0.03, -0.13)], [0.024, 0.026, 0.028, 0.026, 0.024], body.skull)
+    cloth.done()
+
+
+def stethoscope(body):
+    tube = solid("#1E242E", 0.5)
+    body.on_back(shapes.tube(tube, [(-0.075, 0.0, 0.58), (-0.07, -0.13, 0.42), (0, -0.165, 0.28), (0.07, -0.13, 0.42), (0.075, 0.0, 0.58)], 0.009, 8))
+    body.on_back(shapes.tube(tube, [(0, -0.165, 0.28), (0.02, -0.17, 0.2)], 0.009, 8))
+    body.on_back(shapes.lathe(solid("#C9CDD2", 0.3, 0.9), [(0.001, 0), (0.03, 0), (0.03, 0.014), (0.001, 0.014)], (0.02, -0.17, 0.18), 18, rotation=(90, 0, 0)))
+
+
+def medals(body):
+    """Ribbons over the heart and gold on the shoulders."""
+    for i, tone in enumerate(("#C8322C", "#4E9BC8", "#F2CE3C", "#F4F1E8", "#4C8C4A", "#8CBCE6")):
+        body.on_back(shapes.box(solid(tone, 0.6), (0.026, 0.012, 0.014), (0.05 + 0.028 * (i % 3), -0.147, 0.36 - 0.017 * (i // 3)), (0, 0, 14)))
+    gold = solid("#D9A93A", 0.35, 0.8)
+    for side in (-1, 1):
+        body.on_back(shapes.box(gold, (0.1, 0.06, 0.014), (side * 0.145, 0.005, 0.574), (0, side * 14, 0), 0.004))
+
+
+def pistol(body):
+    """A handgun in the right fist, along the forearm."""
+    wrist, elbow = body.arms[1]
+    along = (wrist - elbow).normalized()
+    turn = Vector((0, -1, 0)).rotation_difference(along).to_matrix().to_4x4()
+    frame = Matrix.Translation(wrist + along * 0.09) @ turn
+    steel = solid("#1B1D22", 0.35, 0.7)
+    part(body.root, shapes.box(steel, (0.028, 0.2, 0.036), (0, -0.07, 0.045), bevel=0.005), frame)
+    part(body.root, shapes.box(steel, (0.026, 0.045, 0.1), (0, 0.0, -0.005), (-12, 0, 0), 0.005), frame)
+
+
+def _in_hands(body, obj):
+    """Puts something between both palms, upright."""
+    palms = [body.arms[side][0] + (body.arms[side][0] - body.arms[side][1]).normalized() * 0.075 for side in (-1, 1)]
+    return part(body.root, obj, Matrix.Translation((palms[0] + palms[1]) / 2))
+
+
+def phone(body):
+    _in_hands(body, shapes.box(solid("#15171C", 0.3), (0.16, 0.014, 0.085), (0, -0.03, 0.03), bevel=0.006))
+    _in_hands(body, shapes.box(glow("#BFE0FF", 1.6), (0.146, 0.004, 0.072), (0, -0.02, 0.03)))
+
+
+def box(body):
+    _in_hands(body, shapes.box(solid("#C49560", 0.9, grime=0.15), (0.44, 0.32, 0.3), (0, -0.1, 0.1), bevel=0.006))
+    _in_hands(body, shapes.box(solid("#E0CBA0", 0.6), (0.07, 0.325, 0.305), (0, -0.1, 0.1)))
+
+
+def folder(body):
+    _in_hands(body, shapes.box(solid("#C98A3A", 0.8), (0.25, 0.02, 0.33), (0, -0.03, 0.06), (-14, 0, 0)))
+    _in_hands(body, shapes.box(solid("#F6F2E4", 0.8), (0.22, 0.01, 0.31), (0, -0.018, 0.075), (-14, 0, 0)))
+
+
+def portrait(body):
+    """A framed photograph held against the chest."""
+    for tone, size, gap, z in (("#6B4226", (0.34, 0.02, 0.42), 0, 0.06), ("#EFE9DA", (0.29, 0.01, 0.37), 0.012, 0.06), ("#7A8494", (0.24, 0.01, 0.31), 0.018, 0.06)):
+        _in_hands(body, shapes.box(solid(tone, 0.8), size, (0, -0.05 - gap, z)))
+    for tone, size, z in (("#D09A74", (0.055, 0.004, 0.07), 0.1), ("#2C3444", (0.1, 0.004, 0.06), -0.03), ("#241812", (0.06, 0.005, 0.034), 0.155)):
+        _in_hands(body, shapes.lathe(solid(tone, 0.8), [(0.001, 0), (1.0, 0), (1.0, 1.0), (0.001, 1.0)], (0, -0.075, z), 16, rotation=(90, 0, 0), scale=(size[0], size[2], size[1])))
+
+
+def candle(body):
+    _in_hands(body, shapes.lathe(solid("#F6E8C8", 0.5), [(0.024, 0), (0.022, 0.15)], (0, -0.03, 0), 12))
+    flame = shapes.lathe(glow("#FFB43C", 5), [(0.001, 0), (0.017, 0.022), (0.001, 0.08)], (0, -0.03, 0.155), 10, 80)
+    _in_hands(body, flame).pass_index = 1
+
+
+def tie(body):
+    dark = solid(body.look.lining if body.look.lining != "#F4F1E8" else "#A8282C", 0.6)
+    body.on_back(shapes.tube(dark, [(0, -0.122, 0.485), (0, -0.142, 0.42), (0, -0.152, 0.33)], 0.017, 6, 1.4))
+
+
+def shades(body):
+    lens = solid("#0A0C12", 0.55)
+    for side in (-1, 1):
+        body.on_head(shapes.box(lens, (0.048, 0.01, 0.034), (side * 0.034, -0.108, 0.0), (0, 0, side * 14), 0.006))
+        body.on_head(shapes.tube(lens, [(side * 0.058, -0.1, 0.006), (side * 0.089, 0.0, 0.008)], 0.004, 5))
+    body.on_head(shapes.box(lens, (0.03, 0.008, 0.008), (0, -0.112, 0.006)))
+
+
+def collar(body):
+    """The white tab of a priest."""
+    body.on_back(shapes.box(solid("#FBF9F2", 0.6), (0.045, 0.016, 0.034), (0, -0.108, 0.515), (-24, 0, 0)))
+
+
+def kerchief(body):
+    """A white scarf over the hair, tied under the chin."""
+    cloth = body.clay("#F4F1EA", 0.9, 0.3, 0.7, 2)
+    cloth.ball((0, 0.035, 0.05), (0.098, 0.106, 0.103), body.skull).ball((0, 0.06, -0.04), (0.09, 0.075, 0.095), body.skull)
+    for side in (-1, 1):
+        cloth.path([(side * 0.092, -0.005, 0.03), (side * 0.085, -0.03, -0.06), (0, -0.075, -0.125)], [0.022, 0.024, 0.016], body.skull)
+    cloth.done()
+
+
 GEAR = {
     build.__name__: build
-    for build in (army_helmet, rescue_helmet, police_cap, beanie, flat_cap, life_vest, armour, police_kit, backpack, scarf, blanket, rifle, mate, gloves)
+    for build in (
+        army_helmet, rescue_helmet, police_cap, beanie, flat_cap, life_vest, armour, police_kit, backpack, scarf, blanket, rifle, mate, gloves,
+        army_belt, hard_hat, hi_vis, beret, bandana, phone, box, folder, portrait, candle, tie, shades, collar, kerchief, mask, hood,
+        stethoscope, medals, pistol,
+    )
 }

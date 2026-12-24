@@ -75,7 +75,9 @@ def _torso(root, back, stance, look, voxel):
     cloth.ball((0, 0.0, 0.38), (0.178 * wide + thick, 0.125 + thick, 0.155), back)
     cloth.rod((-0.12, 0.008, 0.49), (0.12, 0.008, 0.49), 0.06, 0.06, back).rod((-0.05, 0.01, 0.53), (0.05, 0.01, 0.53), 0.052, 0.052, back)
     if look.top == "coat":
-        cloth.path([(0, 0, 0.0), (0, 0, -0.26)], [0.17 * wide, 0.2 * wide], back)
+        for i in range(20):
+            across, along = math.cos(math.tau * i / 20) * wide, math.sin(math.tau * i / 20) * wide
+            cloth.rod((across * 0.14, along * 0.1, 0.02), (across * 0.185, along * 0.15, -0.3), 0.045, 0.03, back)
     arms = {}
     for side in (-1, 1):
         shoulder = back @ Vector((side * 0.172 * wide, 0.005, 0.478))
