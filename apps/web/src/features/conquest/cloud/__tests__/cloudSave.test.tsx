@@ -2,8 +2,8 @@ import { act, fireEvent, render, screen, waitFor, within } from '@testing-librar
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter } from 'react-router';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { CONQUEST_RULES } from '@republica/game-engine';
-import type { ConquestSave } from '@republica/game-engine';
+import { CONQUEST_RULES, STORY_RULES } from '@republica/game-engine';
+import type { ConquestRecord, ConquestSave } from '@republica/game-engine';
 import { AuthContext } from '../../../../app/authContext.js';
 import { ApiError } from '../../../../lib/api.js';
 import { initI18n } from '../../../../lib/i18n.js';
@@ -325,6 +325,40 @@ describe('ranked conquest games', () => {
     });
   });
 
+  it('records an endless game, orders of the world included, and sends it to its own ranking', async () => {
+    api.apiSend.mockResolvedValue({ id: 'run', score: 3 });
+    const options = { playerName: 'Ana', home: '14', character: 'mayor', world: true, openingCard: true };
+    play((s) => s.start(options, { id: 'ticket-3', seed: 3 }));
+    act(() =>
+      useConquestStore.setState((s) => ({
+        game: { ...s.game!, pendingEvent: null, world: { ...s.game!.world!, cards: [] } },
+      })),
+    );
+    play((s) => s.command({ type: 'retire' }));
+    const { record, game } = useConquestStore.getState();
+    expect(game?.isOver).toBe(true);
+    expect(loadConquestSave()?.record).toEqual(record);
+    mount();
+    fireEvent.click(screen.getByRole('button', { name: 'Mandar al ranking' }));
+    expect(await screen.findByText('Tu partida ya está en el ranking.')).toBeInTheDocument();
+    expect(api.apiSend).toHaveBeenCalledWith('conquest/stories', {
+      story: true,
+      ticketId: 'ticket-3',
+      rules: STORY_RULES,
+      setup: { home: '14', warMode: false, character: 'mayor', scenarioId: null },
+      moves: [[expect.any(Number)]],
+    });
+  });
+
+  it('keeps no log of an endless game without a ticket and says why it cannot rank', () => {
+    const options = { playerName: 'Ana', home: '14', character: 'mayor', world: true };
+    play((s) => s.start(options));
+    expect(useConquestStore.getState().record).toBeNull();
+    act(() => useConquestStore.setState((s) => ({ game: { ...s.game!, isOver: true } })));
+    mount();
+    expect(screen.getByText(/queda fuera del ranking/)).toBeInTheDocument();
+  });
+
   it('explains a refused game', async () => {
     api.apiSend.mockImplementation(async (path: string) => {
       if (path === 'conquest/submit') throw new ApiError(422, 'Invalid run');
@@ -341,7 +375,7 @@ describe('ranked conquest games', () => {
     mount(null);
     expect(screen.getByText(/Iniciá sesión con la cuenta/)).toBeInTheDocument();
     const { record } = useConquestStore.getState();
-    act(() => useConquestStore.setState({ record: { ...record!, ticketId: null } }));
+    act(() => useConquestStore.setState({ record: { ...(record as ConquestRecord), ticketId: null } }));
     expect(screen.getByText(/queda fuera del ranking/)).toBeInTheDocument();
     act(() => useConquestStore.setState({ record: null }));
     expect(screen.getByText(/empezó con reglas anteriores/)).toBeInTheDocument();

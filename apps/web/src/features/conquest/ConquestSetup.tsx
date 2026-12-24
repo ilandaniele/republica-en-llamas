@@ -3,7 +3,7 @@ import type { FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 import { CONQUEST_PROVINCE_IDS, canPlayPresident, canPlayScenario } from '@republica/game-engine';
-import type { EntitlementId, ScenarioId } from '@republica/game-engine';
+import type { ConquestOptions, EntitlementId, ScenarioId } from '@republica/game-engine';
 import { SceneBackdrop } from '../../components/scene/SceneBackdrop.js';
 import { PaywallModal } from '../../components/PaywallModal.js';
 import { prefetchOnIntent } from '../../app/routes.js';
@@ -13,6 +13,7 @@ import { BackLink } from './BackLink.js';
 import { CAST } from './character/cast.js';
 import type { CastMember } from './character/cast.js';
 import { CharacterPicker } from './character/CharacterPicker.js';
+import { requestConquestTicket } from './cloud/cloudApi.js';
 import { useConquestStore } from './conquestStore.js';
 import { HomeProvinceMap } from './HomeProvinceMap.js';
 import { provinceName } from './labels.js';
@@ -39,6 +40,7 @@ export function ConquestSetup() {
   const [home, setHome] = useState('14');
   const [warMode, setWarMode] = useState(false);
   const [era, setEra] = useState<ScenarioId | null>(null);
+  const [isStarting, setIsStarting] = useState(false);
   const isEraLocked = (id: ScenarioId) => !canPlayScenario(id, owned);
   const isLocked = (member: CastMember) => {
     if (member.era) return isEraLocked(member.era.id);
@@ -46,11 +48,12 @@ export function ConquestSetup() {
   };
   const isPresident = character.group === 'president';
 
-  const submit = (event: FormEvent) => {
+  const submit = async (event: FormEvent) => {
     event.preventDefault();
+    if (isStarting) return;
     if (isLocked(character)) return setWanted(character);
     const scenarioId = character.era?.id ?? (isPresident ? null : era);
-    start({
+    const options: ConquestOptions = {
       playerName: playerName.trim() || (character.name ?? t(`conquest.character.name.${character.id}`)),
       home,
       warMode,
@@ -58,7 +61,12 @@ export function ConquestSetup() {
       openingCard: true,
       ...(character.era ? { startAs: 'president' } : { character: character.id }),
       ...(scenarioId && { scenarioId }),
-    });
+    };
+    if (!user) return start(options);
+    setIsStarting(true);
+    const ticket = await requestConquestTicket();
+    setIsStarting(false);
+    if (!useConquestStore.getState().game) start(options, ticket);
   };
 
   return (
@@ -67,7 +75,7 @@ export function ConquestSetup() {
       <BackLink />
       <h1 className="conquest-setup-title">{t('conquest.title')}</h1>
       <p className="conquest-setup-intro">{t('conquest.intro')}</p>
-      <form onSubmit={submit} className="conquest-setup-form">
+      <form onSubmit={(event) => void submit(event)} className="conquest-setup-form">
         <CharacterPicker
           chosen={character}
           isLocked={isLocked}
@@ -118,8 +126,8 @@ export function ConquestSetup() {
               </p>
             </div>
           </div>
-          <button type="submit" className="play-button">
-            {t('conquest.character.start')}
+          <button type="submit" className="play-button" disabled={isStarting}>
+            {t(isStarting ? 'conquest.setup.starting' : 'conquest.character.start')}
           </button>
           <p className="conquest-muted">{t(user ? 'conquest.cloud.account' : 'conquest.cloud.guest')}</p>
           <button

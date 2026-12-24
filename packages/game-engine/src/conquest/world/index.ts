@@ -2,6 +2,19 @@ export * from './types.js';
 export type { WorldError } from './errors.js';
 export { LOBBY_COST, applyWorldAction, billError, worldActionError } from './actions.js';
 export type { WorldAction } from './actions.js';
+export { applyStoryMove } from './moves.js';
+export type { PackedMove, StoryMove } from './moves.js';
+export {
+  MAX_STORY_LOG,
+  STORY_RULES,
+  newStoryRecord,
+  parseStorySetup,
+  recordStoryMove,
+  replayStory,
+  storyGroup,
+  unpackStoryLog,
+} from './record.js';
+export type { StoryRecord, StorySetup } from './record.js';
 export { ACTS, actError, actOdds, actsHere, spotAt } from './acts.js';
 export type { ActId } from './acts.js';
 export { attackOdds, attackTarget, isAtWarWith, isInRange } from './battle.js';

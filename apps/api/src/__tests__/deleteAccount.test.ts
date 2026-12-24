@@ -23,6 +23,7 @@ const OWNED_TABLES = [
   'conquest_saves',
   'conquest_tickets',
   'conquest_runs',
+  'conquest_stories',
   'conquest_online_results',
 ];
 let db: D1Database;
@@ -95,6 +96,13 @@ async function addUser(id: string, password: string | null): Promise<void> {
     );
   await run(
     `insert into run_saves (user_id, mode, revision, save, updated_at) values (?1, 'classic', 'r', '{}', ?2)`,
+    id,
+    now,
+  );
+  await run(
+    `insert into conquest_stories (id, user_id, ticket_id, seed, cast_group, home, war_mode, score, turns, status,
+       best_office, moves, moves_hash, created_at)
+     values (?1, ?1, ?1, 1, 'civilian', '14', 0, 1, 1, 'dead', 'civilian', '[]', 'h', ?2)`,
     id,
     now,
   );

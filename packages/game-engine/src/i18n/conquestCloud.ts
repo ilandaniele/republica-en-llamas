@@ -24,11 +24,14 @@ export const CONQUEST_CLOUD_ES: Record<string, string> = {
   'conquest.rank.submitting': 'Validando la partida…',
   'conquest.rank.submitted': 'Tu partida ya está en el ranking.',
   'conquest.rank.view': 'Ver ranking',
+  'conquest.rank.full':
+    'La partida fue tan larga que se llenó su registro: al ranking va con los puntos que tenía en ese momento.',
+  'conquest.setup.starting': 'Preparando la partida…',
   'conquest.rank.signIn': 'Iniciá sesión con la cuenta con la que empezaste para mandarla al ranking.',
   'conquest.rank.unranked':
-    'Esta partida queda fuera del ranking: solo entran las que empezás con la sesión iniciada y con conexión, hasta 20 por día.',
+    'Esta partida queda fuera del ranking: solo entran las que empezás con la sesión iniciada y con conexión, hasta 20 por día. Una actualización de las reglas también las saca.',
   'conquest.rank.rejected':
-    'El servidor no pudo validar esta partida. Puede pasar si empezó hace más de 30 días o antes de una actualización del juego.',
+    'El servidor no pudo validar esta partida. Puede pasar si empezó hace más de 90 días o antes de una actualización del juego.',
   'conquest.rank.locked': 'Este escenario necesita una compra activa en tu cuenta para entrar al ranking.',
   'conquest.rank.rateLimited': 'Demasiados intentos. Esperá un minuto y volvé a intentar.',
   'conquest.rank.failed': 'No pudimos conectar con el servidor. Volvé a intentar.',
@@ -36,6 +39,7 @@ export const CONQUEST_CLOUD_ES: Record<string, string> = {
   'leaderboard.mode': 'Modo de juego',
   'leaderboard.mode.classic': 'Clásico',
   'leaderboard.mode.conquest': 'Conquista',
+  'leaderboard.mode.forty': 'Conquista de 40 turnos',
   'leaderboard.mode.online': 'Online',
   'leaderboard.online.rules':
     'Cuentan las partidas de Conquista online terminadas por al menos dos jugadores con cuenta. El mismo grupo suma hasta 3 por día.',
@@ -45,6 +49,9 @@ export const CONQUEST_CLOUD_ES: Record<string, string> = {
   'leaderboard.online.wins_other': 'Ganó {{wins}} de {{count}} partidas',
   'leaderboard.online.best': 'Mejor puntaje: {{score}}',
   'leaderboard.conquest.start': 'Punto de partida',
+  'leaderboard.story.began': 'Empezó como {{name}}',
+  'leaderboard.story.empty':
+    'Todavía no hay historias acá. Empezá una con tu cuenta, llegá al final y mandala al ranking.',
   'leaderboard.conquest.civilian': 'Desde civil',
   'leaderboard.conquest.president': 'Desde la presidencia',
   'leaderboard.conquest.detail': '{{office}} · {{turns}} turnos',
@@ -75,11 +82,14 @@ export const CONQUEST_CLOUD_EN: Record<string, string> = {
   'conquest.rank.submitting': 'Checking the game…',
   'conquest.rank.submitted': 'Your game is in the ranking.',
   'conquest.rank.view': 'See ranking',
+  'conquest.rank.full':
+    'The game was so long that its log filled up: it ranks with the points it had at that moment.',
+  'conquest.setup.starting': 'Setting up the game…',
   'conquest.rank.signIn': 'Sign in with the account you started with to send it to the ranking.',
   'conquest.rank.unranked':
-    'This game stays out of the ranking: only games started signed in and online count, up to 20 a day.',
+    'This game stays out of the ranking: only games started signed in and online count, up to 20 a day. An update of the rules takes them out too.',
   'conquest.rank.rejected':
-    'The server could not verify this game. This can happen if it started over 30 days ago or before a game update.',
+    'The server could not verify this game. This can happen if it started over 90 days ago or before a game update.',
   'conquest.rank.locked': 'This scenario needs an active purchase on your account to enter the ranking.',
   'conquest.rank.rateLimited': 'Too many attempts. Wait a minute and try again.',
   'conquest.rank.failed': 'We could not reach the server. Try again.',
@@ -87,6 +97,7 @@ export const CONQUEST_CLOUD_EN: Record<string, string> = {
   'leaderboard.mode': 'Game mode',
   'leaderboard.mode.classic': 'Classic',
   'leaderboard.mode.conquest': 'Conquest',
+  'leaderboard.mode.forty': '40-turn Conquest',
   'leaderboard.mode.online': 'Online',
   'leaderboard.online.rules':
     'Online Conquest matches finished by at least two signed-in players count. The same group can add up to 3 a day.',
@@ -96,6 +107,9 @@ export const CONQUEST_CLOUD_EN: Record<string, string> = {
   'leaderboard.online.wins_other': 'Won {{wins}} of {{count}} matches',
   'leaderboard.online.best': 'Best score: {{score}}',
   'leaderboard.conquest.start': 'Starting point',
+  'leaderboard.story.began': 'Started as {{name}}',
+  'leaderboard.story.empty':
+    'No stories here yet. Start one with your account, reach the end and send it to the ranking.',
   'leaderboard.conquest.civilian': 'From civilian',
   'leaderboard.conquest.president': 'From the presidency',
   'leaderboard.conquest.detail': '{{office}} · {{turns}} turns',

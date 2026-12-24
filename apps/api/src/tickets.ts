@@ -1,11 +1,12 @@
 import { dailyChallengeSeed } from '@republica/game-engine';
+import { RequestError } from './http.js';
 
 const DAY_MS = 86_400_000;
 const FREE_DAILY_RUNS = 3;
 const FULL_ACCESS_DAILY_RUNS = 30;
 const CONQUEST_DAILY_RUNS = 20;
-/** A conquest game can be played over several days and devices before it is submitted. */
-export const CONQUEST_TICKET_DAYS = 30;
+/** An endless game can be played over weeks and devices before it is submitted. */
+export const CONQUEST_TICKET_DAYS = 90;
 const MAX_CONQUEST_SEED = 2 ** 31;
 
 const DAILY_CAP_SQL = `(case when exists(select 1 from user_entitlements where user_id = ?1 and entitlement = 'full_access')
@@ -33,6 +34,16 @@ export function issueConquestTicket(
     )
     .bind(userId, crypto.randomUUID(), seed, new Date().toISOString(), dayAgo())
     .first<{ id: string; seed: number }>();
+}
+
+/** The seed the server gave with a ticket, for whoever it was issued to and while it lasts. */
+export async function conquestTicketSeed(db: D1Database, userId: string, ticketId: string): Promise<number> {
+  const ticket = await db
+    .prepare('select seed from conquest_tickets where id = ?1 and user_id = ?2 and created_at > ?3')
+    .bind(ticketId, userId, conquestTicketCutoff())
+    .first<{ seed: number }>();
+  if (!ticket) throw new RequestError(403, 'Invalid run ticket');
+  return ticket.seed;
 }
 
 export async function issueRunTicket(

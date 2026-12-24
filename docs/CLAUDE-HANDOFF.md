@@ -2,12 +2,23 @@
 
 Leer primero `CLAUDE.md`, después este archivo y `security_best_practices_report.md`.
 
+## 2026-12-24 — Ranking del modo sin límite de turnos
+
+- **Registro:** `conquest/world/record.ts` (`StoryRecord`, `replayStory`) y `world/moves.ts` (jugadas empaquetadas, unos 7 bytes cada una). Vive en `ConquestSave.record`, junto al `ConquestRecord` clásico; se distinguen por `story: true`. Tope de 30.000 caracteres (`MAX_STORY_LOG`): al llenarse queda `full: true` y la partida sigue.
+- **`STORY_RULES`:** subirlo con cualquier cambio de números, cartas, dados, mapa o del orden de `PACKED_FIELDS`. `world/storyRecord.test.ts` compara una huella de 7 partidas y falla si las reglas cambiaron: subir la versión y pegar la huella nueva.
+- **Servidor:** `POST /api/conquest/stories` y `GET /api/conquest/stories?group=` (`routes/conquestStories.ts`), tabla `conquest_stories` (migración `0015`). La semilla sale de `conquest_tickets`; la vigencia pasó de 30 a 90 días.
+- **`StoryReferee`** (Durable Object sin estado, binding `STORY_REFEREES`, tag `v2-story-referees`) repite la partida: ahí el límite documentado es 30 s de procesador por pedido, contra 10 ms del Worker gratis. Si se corta, responde 503 y se puede reintentar.
+- **No hace falta que la partida haya terminado:** los puntos nunca bajan (hay prueba), así que cortar el registro solo perjudica a quien lo manda.
+- **Medido en Node:** unos 2 ms por turno; 300 turnos, medio segundo y 15 KB.
+- **Web:** `requestConquestTicket` al empezar con cuenta (máximo 5 s; sin ticket se juega fuera del ranking). Solapas nuevas en la tabla: `mode=conquest&group=` y `mode=forty`.
+- **Sin probar en producción:** nadie mandó todavía una partida real; hace falta una cuenta.
+
 ## 2026-12-24 — Un solo modo sin límite de turnos, inseguridad y las 41 ilustraciones rehechas
 
 - **Un solo modo de un jugador** ("Tu historia", `/conquista`), siempre con `world: true`. Se elige personaje en `features/conquest/character/`; la lista está en `conquest/characters.ts` (`ConquestOptions.character`). Los presidentes de época usan `scenarioId` + `startAs: 'president'`.
 - **Sin último turno:** `turnLimit` es opcional y el mundo vivo no lo tiene. Termina con la muerte, el exilio o `{ type: 'retire' }`. `parseConquestSave` le saca el límite a las partidas viejas del mundo vivo sin terminar.
 - **Elecciones cada 6 turnos** en el mundo vivo (`WORLD_ELECTION_EVERY`). La crónica guarda 120 noticias y las elecciones ganadas (`trimChronicle`).
-- **Consecuencia aceptada:** las partidas nuevas no entran al ranking y la Conquista clásica no se puede empezar desde la web. Su código, sus guardados, `submitConquest` y `CONQUEST_RULES = 4` siguen para las partidas en curso.
+- **Consecuencia aceptada:** la Conquista clásica no se puede empezar desde la web. Su código, sus guardados, `submitConquest` y `CONQUEST_RULES = 4` siguen para las partidas en curso.
 - **Inseguridad y asaltos:** `conquest/crime.ts`, `world/robbery.ts`, `world/cards/moments/safety.ts`. Reglas y números en `docs/mundo-vivo.md`.
 - **Celular:** el botón "Empezar" queda pegado abajo mientras se mira el elenco. `Modal` ya no se desplaza al enfocar el primer botón: antes la carta presidencial abría con la ilustración tapada.
 - **Ilustraciones:** las 41 `mundo_*` rehechas con `keyart/cast/`, más `mundo_robbery`, `mundo_crime_alarm`, `mundo_crime_wave` y 14 retratos `personaje_*` (`cards/faces.py`, 400×480). `cards_render.py` y `cards_finish.py` toman el tamaño de `grid_of(nombre)`.
@@ -32,7 +43,6 @@ Leer primero `CLAUDE.md`, después este archivo y `security_best_practices_repor
 - **Efectos declarados:** `ties`, `tension`, `science`, `sends` y `chance` se declaran en la opción. `answerWorldCard` los aplica y `WorldCardDialog` los muestra. No volver a esconderlos en `apply`.
 - **Guardado:** `stories` es opcional; las partidas anteriores cargan igual. `CONQUEST_RULES` sigue en 4.
 - **Biografía:** `beganAsPresident(state)` reemplaza la cuenta con `presidency.since`, que se perdía al dejar el cargo.
-- **Ranking del mundo vivo, descartado por ahora:** repetir una partida cuesta 100 a 200 ms de procesador (medido en Node) contra 10 ms nominales de Workers Free. No publicar puntajes sin verificar.
 - **Medido con 75 partidas de bots:** civil de 0,48 a 0,88 cartas por turno, presidente de 0,71 a 1,04 y crisis de 0,76 a 1,07.
 - **Mapa:** `MapWorld.matters`, dibujado en `map3d/world/Matters.tsx` y `FlatWorld.tsx`.
 - **Pruebas:** `src/__tests__/world/stories.test.ts` y `livingWorld.test.tsx` (toda carta tiene escena).
@@ -40,7 +50,7 @@ Leer primero `CLAUDE.md`, después este archivo y `security_best_practices_repor
 ## 2026-12-23 — Mundo vivo (fases 14 a 21)
 
 - **Leer `docs/mundo-vivo.md`** antes de tocarlo. Motor en `packages/game-engine/src/conquest/world/`; todo cuelga de `ConquestState.world`, que las partidas viejas, online y de ranking no tienen. `CONQUEST_RULES` sigue en 4.
-- **Órdenes:** `applyWorldAction` / `worldActionError`. No se graban para el ranking (`record: null`). Con cartas en `world.cards` no se puede ordenar ni terminar el turno.
+- **Órdenes:** `applyWorldAction` / `worldActionError`. Se graban con `recordStoryMove`. Con cartas en `world.cards` no se puede ordenar ni terminar el turno.
 - **Web:** `features/conquest/world/` (paneles `self`, `forces`, `science`, `nations`, `government`; barra de la pieza en `map/`; `worldStore.ts` guarda solo lo elegido en pantalla y se limpia al cambiar de partida). El mapa recibe un `MapWorld` ya resuelto (`components/country-map/world/mapWorld.ts`) y no conoce la feature.
 - **Mapa 3D:** `map3d/world/`. La zona alcanzable se pinta en el relieve con `uReach`; los nombres de lugares del 2D salen solo si entran (`visibleNames`).
 - **Guardado:** `world/validate.ts` revisa cada campo. Un tipo de noticia nuevo no compila hasta sumarlo ahí, en los textos y en `texts.test.ts`. Las partidas pesan hasta unos 30 KB (el límite en la nube es 64 KB).
@@ -49,7 +59,6 @@ Leer primero `CLAUDE.md`, después este archivo y `security_best_practices_repor
 - **Sin probar:** en un teléfono real.
 - **Revisión independiente (15 puntos, todos corregidos):** islas sin salida (`isLanding`), columnas que marchan al turno siguiente, guerras que la computadora termina (`endWars`), ciudades ocupadas que vuelven con la paz, tope de unidades sin cobrar, cartas y votos inválidos en partidas guardadas, religiones que suman 100. Pruebas en `src/__tests__/world/safeguards.test.ts`.
 - **Regla vieja que sigue:** si un ejército extranjero toma la Capital, el presidente sigue en el cargo; solo los rebeldes lo voltean (`checkUprising`).
-- **Pendiente:** ranking propio para el mundo vivo.
 
 ## 2026-12-23 — Ciudadano de a pie, maqueta de la Casa Rosada y tu fila online
 

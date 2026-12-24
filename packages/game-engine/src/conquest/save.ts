@@ -18,13 +18,15 @@ import { isCount, isName, isOneOf, isParty } from './saveChecks.js';
 import { isScenarioId } from './scenarios.js';
 import { CELLS_TO_RISE } from './uprising.js';
 import { MAX_UNPAID_TURNS } from './voter.js';
+import { parseStoryRecord } from './world/record.js';
+import type { StoryRecord } from './world/record.js';
 import { isWorld, isWorldEntry } from './world/validate.js';
 import type { ConquestForce, ConquestState, ConquestStatus, CrisisStage } from './types.js';
 
 /** A solo game as stored. Games begun before moves were recorded, or under older rules, cannot rank. */
 export interface ConquestSave {
   game: ConquestState;
-  record: ConquestRecord | null;
+  record: ConquestRecord | StoryRecord | null;
 }
 
 type Json = Record<string, unknown>;
@@ -246,5 +248,6 @@ export function parseConquestSave(value: unknown): ConquestSave | null {
   const saved = isBareState ? value : value.game;
   const game = parseGame(saved);
   if (!game) return null;
-  return { game, record: isBareState ? null : parseConquestRecord(value.record) };
+  if (isBareState) return { game, record: null };
+  return { game, record: game.world ? parseStoryRecord(value.record) : parseConquestRecord(value.record) };
 }

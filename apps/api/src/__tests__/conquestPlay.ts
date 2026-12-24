@@ -41,7 +41,7 @@ export function playConquest(
     ticketId?: string | null;
     turns?: number;
   } = {},
-): ConquestSave & { record: ConquestRecord } {
+): Omit<ConquestSave, 'record'> & { record: ConquestRecord } {
   let game = createConquestGame(seed, options);
   let record = newConquestRecord(options, ticketId);
   while (!game.isOver && game.turn <= turns) {

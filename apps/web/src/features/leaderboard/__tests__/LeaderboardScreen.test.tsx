@@ -48,12 +48,24 @@ describe('LeaderboardScreen', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Conquista' }));
     expect(screen.queryByRole('button', { name: 'Desafío de hoy' })).not.toBeInTheDocument();
-    expect(await screen.findByText(/Aún no hay puntajes/)).toBeInTheDocument();
-    expect(apiGet).toHaveBeenLastCalledWith('conquest/leaderboard?start=civilian', { cache: 'no-cache' });
+    expect(await screen.findByText(/Todavía no hay historias/)).toBeInTheDocument();
+    expect(apiGet).toHaveBeenLastCalledWith('conquest/stories?group=civilian', { cache: 'no-cache' });
   });
 
-  it('keeps games started as president in their own table', async () => {
+  it('gives each cast of the endless game its own table', async () => {
+    apiGet.mockImplementation(async (path: string) =>
+      path.endsWith('figure') ? [{ ...CONQUEST_ENTRY, character: 'mayor' }] : [],
+    );
     mount('/leaderboard?mode=conquest');
+    fireEvent.click(await screen.findByRole('button', { name: 'Alguien importante' }));
+    expect(await screen.findByText('jugador_ana')).toBeInTheDocument();
+    expect(
+      screen.getByText('Empezó como Intendente · La Convertibilidad · empezó en guerra'),
+    ).toBeInTheDocument();
+  });
+
+  it('keeps the games of forty turns, those started as president apart', async () => {
+    mount('/leaderboard?mode=forty');
     fireEvent.click(screen.getByRole('button', { name: 'Desde la presidencia' }));
     expect(await screen.findByText('jugador_ana')).toBeInTheDocument();
     expect(screen.getByText('Presidente · 12 turnos')).toBeInTheDocument();

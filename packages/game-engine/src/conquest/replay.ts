@@ -100,14 +100,31 @@ export function recordConquestMove(record: ConquestRecord | null, move: Conquest
 const higherOffice = (a: ConquestOffice, b: ConquestOffice) =>
   OFFICE_LADDER.indexOf(b) > OFFICE_LADDER.indexOf(a) ? b : a;
 
-/** Plays a recorded game again from its seed; throws on any move the rules would refuse. */
+/** Plays the moves in order; throws on any the rules would refuse. */
+export function replayMoves<Move extends { type: string }>(
+  start: ConquestState,
+  moves: readonly Move[],
+  apply: (state: ConquestState, move: Move) => ConquestState,
+): ConquestReplay {
+  let game = start;
+  let bestOffice = game.player.office;
+  moves.forEach((move, index) => {
+    const next = apply(game, move);
+    if (next === game) throw new Error(`Illegal conquest move ${index}: ${move.type}`);
+    game = next;
+    bestOffice = higherOffice(bestOffice, game.player.office);
+  });
+  return { game, bestOffice };
+}
+
+/** Plays a recorded game again from its seed. */
 export function replayConquest(
   seed: number,
   setup: ConquestSetupRecord,
   moves: readonly ConquestMove[],
 ): ConquestReplay {
   const { home, warMode, scenarioId, startAs, openingCard = false } = setup;
-  let game = createConquestGame(seed, {
+  const start = createConquestGame(seed, {
     playerName: '',
     home,
     warMode,
@@ -115,12 +132,5 @@ export function replayConquest(
     openingCard,
     ...(scenarioId && { scenarioId }),
   });
-  let bestOffice = game.player.office;
-  moves.forEach((move, index) => {
-    const next = applyConquestMove(game, move);
-    if (next === game) throw new Error(`Illegal conquest move ${index}: ${move.type}`);
-    game = next;
-    bestOffice = higherOffice(bestOffice, game.player.office);
-  });
-  return { game, bestOffice };
+  return replayMoves(start, moves, applyConquestMove);
 }

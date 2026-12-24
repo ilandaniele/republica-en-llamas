@@ -1,6 +1,7 @@
 import { env } from 'cloudflare:test';
 import { describe, expect, it } from 'vitest';
 import { playConquest } from '../__tests__/conquestPlay.js';
+import { playStory } from '../__tests__/storyPlay.js';
 import { ApiClient, signInAsGuest, signUp } from './client.js';
 
 interface CloudReply {
@@ -47,6 +48,26 @@ describe('conquest cloud on real D1', () => {
       .bind(entry.user_id)
       .first<{ n: number }>();
     expect(left?.n).toBe(0);
+  });
+
+  it('replays an endless game in its own Durable Object and ranks it', async () => {
+    const client = await signUp();
+    const ticket = await client.json<{ ticketId: string; seed: number }>('/api/conquest/start', { body: {} });
+    const { ticketId, seed } = ticket.body;
+    const { game, record } = playStory(seed, ticketId, { turns: 40 });
+    const submit = (moves: unknown) =>
+      client.json<{ id: string; score: number }>('/api/conquest/stories', { body: { ...record, moves } });
+    expect((await submit([[1, 0], ...record.moves])).status).toBe(422);
+    const first = await submit(record.moves);
+    expect(first).toMatchObject({ status: 200, body: { score: game.score } });
+
+    const board = await new ApiClient().json<{ id: string }[]>('/api/conquest/stories?group=figure');
+    expect(board.body).toContainEqual(expect.objectContaining({ id: first.body.id, turns: game.turn }));
+
+    const save = { game, record };
+    const put = { method: 'PUT', body: { save, baseRevision: null } };
+    expect((await client.request('/api/conquest/save', put)).status).toBe(200);
+    expect((await client.json<CloudReply>('/api/conquest/save')).body.cloud).toMatchObject({ save });
   });
 
   it('keeps guests out and other origins away', async () => {

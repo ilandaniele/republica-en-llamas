@@ -21,9 +21,13 @@ Ninguna función existe suelta: cada sistema produce cartas y recibe sus efectos
 
 - **Es una capa sobre Conquista** (`ConquestState.world`). Economía, partidos, elecciones, oficios, votante y presidencia siguen
   igual y se suman. Las partidas viejas y las online no tienen `world` y se juegan como siempre.
-- **Es el único modo de un jugador.** La Conquista clásica (40 turnos, con ranking) ya no se puede empezar; las partidas guardadas
+- **Es el único modo de un jugador.** La Conquista clásica (40 turnos) ya no se puede empezar; las partidas guardadas
   de ese modo se siguen jugando y mandando al ranking.
-- **Sin ranking.** Una partida tiene cientos de movimientos y no tiene un final fijo.
+- **Con ranking.** El servidor vuelve a jugar la partida entera y calcula el puntaje; el navegador nunca lo manda. Hay una
+  tabla para civiles, otra para alguien importante y otra para presidentes, porque quien ya tiene un cargo suma desde el
+  primer turno. Entran las partidas empezadas con la cuenta y con conexión, hasta 90 días después de empezarlas.
+- **Si la partida es larguísima** (unos 500 turnos) se llena el registro de jugadas. Se sigue jugando igual y al ranking va
+  con los puntos que tenía en ese momento.
 - **Sin último turno.** La partida termina si te matan, si te retirás o si te echan del país. Una partida vieja del mundo vivo
   pierde su límite al cargarla.
 - **Guarnición y columna son cosas distintas.** `province.troops` es la gente dentro de la ciudad. Las unidades de campo
