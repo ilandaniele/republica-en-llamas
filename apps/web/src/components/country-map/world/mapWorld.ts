@@ -1,0 +1,66 @@
+import type { ConquestForce, FieldUnitType, PlannedRoute, Scar, WorldScene } from '@republica/game-engine';
+
+export type HeroLook = 'hero' | 'hero_president' | 'hero_rebel';
+/** The player's own figure, or the number of a unit. */
+export type PieceId = 'hero' | number;
+
+/** A person, column, ship or aircraft standing on one cell. */
+export interface MapPiece {
+  id: PieceId;
+  look: HeroLook | FieldUnitType;
+  side: ConquestForce;
+  cell: number;
+  /** What is left of a unit, from 1 to 10. */
+  strength?: number;
+  /** The cells it crossed the last time it moved. */
+  trail?: readonly number[] | undefined;
+  /** It takes the player's orders. */
+  isYours: boolean;
+  /** Read out and shown under it when picked. */
+  name: string;
+}
+
+export interface MapGarrison {
+  province: string;
+  cell: number;
+  troops: number;
+  force: ConquestForce;
+}
+
+/** A base, port, university or any other place where something can be done. */
+export interface MapSite {
+  id: string;
+  kind: string;
+  cell: number;
+  name: string;
+}
+
+export interface MapGoal {
+  cell: number;
+  route: PlannedRoute | null;
+  isAttack: boolean;
+  /** "2 turnos", or what the attack would cost. */
+  label: string;
+}
+
+/** Everything the living world puts on the map, the same for its 3D and its flat version. */
+export interface MapWorld {
+  pieces: readonly MapPiece[];
+  garrisons: readonly MapGarrison[];
+  sites: readonly MapSite[];
+  scars: readonly Scar[];
+  scenes: readonly WorldScene[];
+  picked: PieceId | null;
+  /** Cells the picked piece can get to this turn. */
+  reach: ReadonlySet<number>;
+  /** Enemies the picked unit can hit this turn. */
+  prey: readonly number[];
+  goal: MapGoal | null;
+  /** What the camera should look at; it flies there when the key changes. */
+  look: { cell: number; key: string };
+  /** The place the card on the table is about. */
+  cardCell: number | null;
+  onPiece: (id: PieceId) => void;
+  /** `isOrder` when the player asked to go there at once. */
+  onCell: (cell: number, isOrder: boolean) => void;
+}

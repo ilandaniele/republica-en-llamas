@@ -1,7 +1,7 @@
 import { memo, useCallback, useEffect } from 'react';
 import type { KeyboardEvent } from 'react';
 import { useTranslation } from 'react-i18next';
-import { CAPITAL, commandedProvinces } from '@republica/game-engine';
+import { CAPITAL, cellPoint, commandedProvinces } from '@republica/game-engine';
 import type { ConquestProvince, ConquestState } from '@republica/game-engine';
 import { CAPITAL_INSET, CONQUEST_MAP, MAP_PROVINCES, partyFill } from '../palette.js';
 import { partyName, provinceName } from '../labels.js';
@@ -12,6 +12,9 @@ import { MapDefs } from './MapDefs.js';
 import { selectionOnly } from '../orders/selectionOnly.js';
 import { TargetOutlines } from '../orders/TargetOutlines.js';
 import type { MapOrders } from '../orders/mapOrders.js';
+import { FlatWorld } from '../world/FlatWorld.js';
+import type { MapWorld } from '../world/mapWorld.js';
+import { useFlatTaps } from '../world/useFlatTaps.js';
 import { MapCities } from './MapCities.js';
 import { MapBasemap, MapRelief } from './MapTerrain.js';
 import { FOREIGN_PATTERN_ID, REBELS_PATTERN_ID } from './mapIds.js';
@@ -32,6 +35,8 @@ export interface ConquestMapProps {
   armyColors?: Readonly<Record<string, string>> | undefined;
   /** Picking troops and their destination on the map; without it, picking only selects provinces. */
   orders?: MapOrders | undefined;
+  /** The living world, with its own people, armies and orders. */
+  world?: MapWorld | undefined;
   /** How a province is read out while nobody is at war. */
   provinceLabelKey?: string | undefined;
 }
@@ -40,6 +45,9 @@ const FORCE_PATTERN: Partial<Record<ConquestProvince['force'], string>> = {
   rebels: REBELS_PATTERN_ID,
   foreign: FOREIGN_PATTERN_ID,
 };
+
+/** Map units shown on each side of what the living world looks at. */
+const LOOK_ROOM = 60;
 
 /** Box around the origin of an order and everywhere it can go. */
 function orderBox(from: string, targets: MapOrders['targets']): [number, number, number, number] {
@@ -83,6 +91,7 @@ const ProvinceShapes = memo(function ProvinceShapes({
   targets,
   labelKey,
   onActivate,
+  takesClicks,
 }: {
   game: ConquestState;
   selected: string | null;
@@ -90,6 +99,8 @@ const ProvinceShapes = memo(function ProvinceShapes({
   order: MapOrders['order'];
   targets: MapOrders['targets'];
   onActivate: (id: string) => void;
+  /** Clicks are only for provinces when nothing else on the map takes them. */
+  takesClicks: boolean;
 }) {
   const label = useProvinceLabel(game, order, targets, labelKey);
   const onKeyDown = (id: string) => (event: KeyboardEvent) => {
@@ -121,7 +132,7 @@ const ProvinceShapes = memo(function ProvinceShapes({
               data-province={id}
               data-party={province.governor}
               data-force={province.force}
-              onClick={() => onActivate(id)}
+              onClick={takesClicks ? () => onActivate(id) : undefined}
               onKeyDown={onKeyDown(id)}
               vectorEffect="non-scaling-stroke"
             />
@@ -143,7 +154,7 @@ const ProvinceShapes = memo(function ProvinceShapes({
           cy={CAPITAL_INSET.cy}
           r={CAPITAL_INSET.r}
           fill={partyFill(capital.governor, game)}
-          onClick={() => onActivate(CAPITAL)}
+          onClick={takesClicks ? () => onActivate(CAPITAL) : undefined}
           aria-hidden="true"
           data-capital-inset
           vectorEffect="non-scaling-stroke"
@@ -178,6 +189,7 @@ export function ConquestMap({
   commanded = commandedProvinces(game),
   armyColors,
   orders = selectionOnly(onSelect),
+  world,
   provinceLabelKey = 'conquest.map.province',
 }: ConquestMapProps) {
   const { t } = useTranslation();
@@ -206,6 +218,15 @@ export function ConquestMap({
     else leave();
   }, [origin]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  const look = world?.look;
+  const seen = world?.cardCell ?? look?.cell;
+  useEffect(() => {
+    if (seen === undefined) return;
+    const [x, y] = cellPoint(seen);
+    zoomTo([x - LOOK_ROOM, y - LOOK_ROOM, LOOK_ROOM * 2, LOOK_ROOM * 2]);
+  }, [seen, look?.key]); // eslint-disable-line react-hooks/exhaustive-deps
+  const worldTaps = useFlatTaps(world, svgRef, wasGesture);
+
   const activate = useCallback(
     (id: string) => {
       if (!wasGesture()) onProvince(id);
@@ -224,6 +245,7 @@ export function ConquestMap({
         preserveAspectRatio="xMidYMid meet"
         className="conquest-map-svg"
         {...handlers}
+        {...worldTaps}
       >
         <MapDefs />
         <MapBasemap images={terrain} />
@@ -234,27 +256,33 @@ export function ConquestMap({
           targets={targets}
           labelKey={provinceLabelKey}
           onActivate={activate}
+          takesClicks={!world}
         />
         <MapRelief images={terrain} k={k} />
         <ProvinceHighlights home={game.player.home} selected={selected} />
         <TargetOutlines targets={targets} />
         <MapCities k={k} />
-        <WarOverlay
-          game={game}
-          orderable={orders.orderable}
-          onTroops={activateTroops}
-          selected={order ? null : selected}
-          commanded={commanded}
-          k={k}
-          {...(armyColors && { armyColors })}
-        />
+        {world && <FlatWorld world={world} k={k} />}
+        {!world && (
+          <WarOverlay
+            game={game}
+            orderable={orders.orderable}
+            onTroops={activateTroops}
+            selected={order ? null : selected}
+            commanded={commanded}
+            k={k}
+            {...(armyColors && { armyColors })}
+          />
+        )}
         {spotlight && <EventHighlight spotlight={spotlight} k={k} />}
       </svg>
       <MapControls onZoomIn={zoomIn} onZoomOut={zoomOut} onReset={reset} />
-      <div className="conquest-map-footer">
-        <ProvincePicker selected={selected} onSelect={onSelect} />
-        <p className="conquest-map-hint">{t('conquest.map.hint')}</p>
-      </div>
+      {!world && (
+        <div className="conquest-map-footer">
+          <ProvincePicker selected={selected} onSelect={onSelect} />
+          <p className="conquest-map-hint">{t('conquest.map.hint')}</p>
+        </div>
+      )}
     </section>
   );
 }

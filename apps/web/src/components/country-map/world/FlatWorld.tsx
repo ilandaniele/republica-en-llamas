@@ -1,0 +1,117 @@
+import { useMemo } from 'react';
+import { cellPoint } from '@republica/game-engine';
+import { visibleNames } from '../map/cityLabels.js';
+import { FORCE_BADGE } from '../map/warMarks.js';
+import type { MapGoal, MapPiece, MapWorld } from './mapWorld.js';
+import { UNIT_GLYPHS } from './unitGlyphs.js';
+import './flatWorld.css';
+
+const CELL = 8;
+/** Zoom factor under which the places show up. */
+const SITES_FROM = 0.6;
+const at = (cell: number) => `translate(${cellPoint(cell).join(' ')})`;
+const squares = (cells: Iterable<number>) =>
+  [...cells]
+    .map((cell) => {
+      const [x, y] = cellPoint(cell);
+      return `M${x - CELL / 2} ${y - CELL / 2}h${CELL}v${CELL}h-${CELL}z`;
+    })
+    .join('');
+const line = (cells: readonly number[]) => cells.map((cell) => cellPoint(cell).join(',')).join(' ');
+
+function FlatPiece({ piece, isPicked, k }: { piece: MapPiece; isPicked: boolean; k: number }) {
+  const { side, look, strength, id, cell, name } = piece;
+  const isHero = id === 'hero';
+  const { fill, text } = FORCE_BADGE[side];
+  return (
+    <g className="flat-piece" style={{ transform: at(cell).replace(/([\d.-]+) ([\d.-]+)/, '$1px, $2px') }}>
+      <g
+        transform={`scale(${k})`}
+        data-picked={isPicked}
+        data-piece={id}
+        role="img"
+        aria-label={strength ? `${name}, ${strength}` : name}
+      >
+        <circle r={isHero ? 14 : 12} fill={isHero ? '#f7b733' : fill} stroke={isHero ? '#0a101d' : text} />
+        <path
+          d={UNIT_GLYPHS[look]}
+          transform="translate(-8.4 -8.4) scale(0.7)"
+          fill="none"
+          stroke={isHero ? '#0a101d' : text}
+        />
+        {strength !== undefined && (
+          <text y="21" fill={text}>
+            {strength}
+          </text>
+        )}
+      </g>
+    </g>
+  );
+}
+
+function FlatGoal({ goal: { cell, route, isAttack, label }, k }: { goal: MapGoal; k: number }) {
+  return (
+    <g className="flat-goal" data-attack={isAttack}>
+      {route && (
+        <>
+          <polyline points={line(route.path.slice(route.today))} data-later />
+          <polyline points={line(route.path.slice(0, route.today + 1))} />
+        </>
+      )}
+      <g transform={`${at(cell)} scale(${k})`}>
+        <circle r="13" />
+        <text y="28">{label}</text>
+      </g>
+    </g>
+  );
+}
+
+/** The living world over the flat map, drawn at the same size at any zoom. */
+export function FlatWorld({ world, k }: { world: MapWorld; k: number }) {
+  const { reach, prey, goal, picked, scars, sites, garrisons, cardCell } = world;
+  const area = useMemo(() => squares(reach), [reach]);
+  const showsSites = k < SITES_FROM;
+  const named = useMemo(
+    () =>
+      visibleNames(
+        sites.map(({ name, cell }) => ({ name, at: cellPoint(cell) })),
+        k,
+      ),
+    [sites, k],
+  );
+  return (
+    <g className="flat-world">
+      <path d={area} className="flat-reach" />
+      {showsSites &&
+        sites.map(({ id, cell, name }) => (
+          <g key={id} transform={`${at(cell)} scale(${k})`} className="flat-site">
+            <rect x="-4" y="-4" width="8" height="8" rx="2" />
+            {named.has(name) && <text y="15">{name}</text>}
+          </g>
+        ))}
+      {garrisons.map(({ province, cell, troops, force }) => (
+        <g key={province} transform={`${at(cell)} scale(${k})`} className="flat-garrison">
+          <rect x="-10" y="-26" width="20" height="14" rx="4" fill={FORCE_BADGE[force].fill} />
+          <text y="-15.5" fill={FORCE_BADGE[force].text}>
+            {troops}
+          </text>
+        </g>
+      ))}
+      {scars.map(({ kind, cell }) => (
+        <g key={`${kind}-${cell}`} transform={`${at(cell)} scale(${k})`} className="flat-scar">
+          <path d="M0 -13 3 -5 11 -8 6 0 12 6 4 5 1 13 -3 5 -11 8 -6 1 -12 -5 -4 -5z" />
+        </g>
+      ))}
+      {goal && <FlatGoal goal={goal} k={k} />}
+      {prey.map((cell) => (
+        <circle key={cell} r={15 * k} transform={at(cell)} className="flat-prey" />
+      ))}
+      {world.pieces.map((piece) => (
+        <FlatPiece key={piece.id} piece={piece} isPicked={picked === piece.id} k={k} />
+      ))}
+      {cardCell !== null && (
+        <circle r={20 * k} transform={at(cardCell)} className="flat-card" vectorEffect="non-scaling-stroke" />
+      )}
+    </g>
+  );
+}

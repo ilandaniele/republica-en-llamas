@@ -7,6 +7,7 @@ import type { ConquestMapProps } from '../map/ConquestMap.js';
 import { warArrows } from '../map/warMarks.js';
 import { selectionOnly } from '../orders/selectionOnly.js';
 import { useEventSpotlight } from '../map/eventSpotlight.js';
+import type { EventSpotlight } from '../map/eventSpotlight.js';
 import { prefersReducedMotion } from '../../../lib/reducedMotion.js';
 import { HOME_TARGET, MAX_DISTANCE, MAX_TILT, MIN_DISTANCE, MIN_TILT } from './camera.js';
 import { CameraRig } from './CameraRig.js';
@@ -34,8 +35,16 @@ import { useTroopLabels } from './useTroopLabels.js';
 import { WarArcs } from './WarArcs.js';
 import { Battlefield } from './Battlefield.js';
 import { hasFinePointer } from './pointer.js';
+import { EventBeacon } from './EventBeacon.js';
+import { cellSpot } from './world/cells.js';
+import { useWorldTaps } from './world/useWorldTaps.js';
+import { WorldLayer } from './world/WorldLayer.js';
 
 const HOME_TARGET_TUPLE = HOME_TARGET.toArray();
+const NO_TROOPS: ReadonlySet<string> = new Set();
+/** Close enough to tell one unit from another. */
+const WORLD_DISTANCE = 3.4;
+const CARD_BEACON: EventSpotlight = { province: '', tone: 'pending', changes: {} };
 
 interface MapSceneProps extends ConquestMapProps {
   rig: Ref<CameraRigHandle>;
@@ -48,6 +57,7 @@ export function MapScene({
   commanded,
   armyColors,
   orders = selectionOnly(onSelect),
+  world,
   rig,
 }: MapSceneProps) {
   const [heights] = useState(() => provinceHeights(game));
@@ -65,23 +75,29 @@ export function MapScene({
   }, [resources, marks, invalidate]);
   const { orderable, targets, order } = orders;
   const yours = useMemo(() => (commanded ? new Set(commanded) : orderable), [commanded, orderable]);
-  const withTroops = useMemo(
-    () => (game.warMode ? new Set(Object.keys(game.provinces)) : orderable),
-    [game, orderable],
-  );
+  const withTroops = useMemo(() => {
+    if (world) return NO_TROOPS;
+    return game.warMode ? new Set(Object.keys(game.provinces)) : orderable;
+  }, [game, orderable, world]);
   const labels = useTroopLabels(game, withTroops, yours, heights, selected, hovered);
-  const onTap = useMapTaps({ game, shown: withTroops, counted: labels, heights, selected, orders });
+  const onWorldTap = useWorldTaps(world);
+  const onProvinceTap = useMapTaps({ game, shown: withTroops, counted: labels, heights, selected, orders });
   useCursor(hovered !== null);
 
   const focus = useMemo(
     () => (selected ? anchor3d(selected, heights[selected]! + SELECTED_LIFT) : null),
     [selected, heights],
   );
+  const look = world?.look;
+  const cardCell = world?.cardCell ?? null;
   const spotlight = useEventSpotlight(game);
   const eventProvince = spotlight?.leaving ? undefined : spotlight?.province;
   const visited = order?.from ?? eventProvince;
-  const visit = useMemo(() => (visited ? anchor3d(visited, heights[visited]!) : null), [visited, heights]);
-  const arrows = game.warMode ? warArrows(game, order ? null : selected, [...yours]) : [];
+  const visit = useMemo(() => {
+    if (cardCell !== null) return cellSpot(cardCell);
+    return visited ? anchor3d(visited, heights[visited]!) : null;
+  }, [cardCell, visited, heights]);
+  const arrows = game.warMode && !world ? warArrows(game, order ? null : selected, [...yours]) : [];
 
   return (
     <PlaceLabels>
@@ -110,8 +126,17 @@ export function MapScene({
         maxPolarAngle={MAX_TILT}
         screenSpacePanning={false}
       />
-      <CameraRig focus={focus} visit={visit} reducedMotion={reducedMotion} handle={rig} />
-      <group onClick={onTap}>
+      <CameraRig
+        focus={look ? cellSpot(look.cell) : focus}
+        visit={visit}
+        {...(look && { focusKey: look.key, focusDistance: WORLD_DISTANCE, visitDistance: WORLD_DISTANCE })}
+        reducedMotion={reducedMotion}
+        handle={rig}
+      />
+      <group
+        onClick={onWorldTap ?? onProvinceTap}
+        {...(onWorldTap && { onContextMenu: (event) => onWorldTap(event, true) })}
+      >
         <Sea relief={resources.relief} reducedMotion={reducedMotion} />
         {Object.values(game.provinces).map((province) => (
           <ProvinceBlock
@@ -121,6 +146,7 @@ export function MapScene({
             striped={isStriped(province.governor, game)}
             height={heights[province.id]!}
             selected={selected === province.id}
+            rises={!world}
             hovered={hovered === province.id}
             spotlight={spotlight?.province === province.id ? spotlight : null}
             own={game.player.home === province.id || province.governor === 'player'}
@@ -134,6 +160,10 @@ export function MapScene({
           />
         ))}
       </group>
+      {world && <WorldLayer world={world} relief={resources.relief} reducedMotion={reducedMotion} />}
+      {cardCell !== null && (
+        <EventBeacon spotlight={CARD_BEACON} position={cellSpot(cardCell)} reducedMotion={reducedMotion} />
+      )}
       <OrderTargets targets={targets} heights={heights} />
       {arrows.length > 0 && (
         <>

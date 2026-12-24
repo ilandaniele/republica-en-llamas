@@ -1,0 +1,110 @@
+.flat-world {
+  pointer-events: none;
+}
+
+.flat-world text {
+  font: 700 10px var(--font-readable);
+  text-anchor: middle;
+  font-variant-numeric: tabular-nums;
+  paint-order: stroke;
+  stroke: #0a101d;
+  stroke-width: 3px;
+  stroke-linejoin: round;
+}
+
+.flat-reach {
+  fill: rgb(169 220 255 / 0.3);
+}
+
+.flat-piece {
+  transition: transform 700ms cubic-bezier(0.77, 0, 0.175, 1);
+}
+
+.flat-piece circle {
+  stroke-width: 1.5;
+}
+
+.flat-piece path {
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.flat-piece [data-picked='true'] circle {
+  stroke: #ffd15c;
+  stroke-width: 4;
+}
+
+.flat-goal polyline {
+  fill: none;
+  stroke: var(--gold);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.flat-goal polyline[data-later] {
+  stroke: #dfe8f4;
+  stroke-dasharray: 5 5;
+}
+
+.flat-goal circle {
+  fill: none;
+  stroke: var(--gold);
+  stroke-width: 3;
+}
+
+.flat-goal text {
+  fill: #ffffff;
+}
+
+.flat-goal[data-attack='true'] :is(polyline:not([data-later]), circle),
+.flat-prey {
+  fill: none;
+  stroke: #ff6247;
+}
+
+.flat-prey {
+  stroke-width: 2px;
+  vector-effect: non-scaling-stroke;
+}
+
+.flat-site rect {
+  fill: #0a101d;
+  stroke: #d5dcd6;
+}
+
+.flat-site text {
+  fill: #d5dcd6;
+}
+
+.flat-garrison text {
+  stroke: none;
+}
+
+.flat-scar path {
+  fill: #ff8a3d;
+  stroke: #3a0f08;
+}
+
+.flat-card {
+  fill: none;
+  stroke: #ff9a3d;
+  stroke-width: 3px;
+  animation: flat-card-pulse 1.6s ease-out infinite;
+}
+
+@keyframes flat-card-pulse {
+  to {
+    opacity: 0.25;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flat-piece {
+    transition: none;
+  }
+  .flat-card {
+    animation: none;
+  }
+}

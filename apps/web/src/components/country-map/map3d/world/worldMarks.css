@@ -1,0 +1,59 @@
+/* Labels pinned to the living world over the 3D map. */
+.conquest-3d-garrison,
+.conquest-3d-strength {
+  display: block;
+  min-width: 20px;
+  padding: 1px 5px;
+  border-radius: 6px;
+  font: 700 0.75rem/1.35 var(--font-readable);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.conquest-3d-garrison {
+  border: 1px solid;
+}
+
+.conquest-3d-strength {
+  background: #1d4f86;
+  color: #ffffff;
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.45);
+}
+
+.conquest-3d-strength[data-side='rebels'] {
+  background: #a32a1c;
+}
+
+.conquest-3d-strength[data-side='foreign'] {
+  background: #e4e0d4;
+  color: #16202e;
+}
+
+.conquest-3d-strength[data-side='resistance'] {
+  background: #a85a0c;
+}
+
+.conquest-3d-strength[data-picked='true'] {
+  outline: 2px solid var(--gold);
+}
+
+.conquest-3d-piece-name,
+.conquest-3d-goal {
+  display: block;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: rgb(10 16 29 / 0.82);
+  color: #ffffff;
+  font: 700 0.8rem/1.4 var(--font-readable);
+  white-space: nowrap;
+}
+
+.conquest-3d-goal {
+  background: var(--gold);
+  color: var(--night);
+}
+
+.conquest-3d-goal[data-attack='true'] {
+  background: var(--crisis-red);
+  color: #ffffff;
+}

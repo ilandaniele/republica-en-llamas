@@ -89,11 +89,18 @@ function fitDepth(camera: PerspectiveCamera, fog: Fog | null, distance: number) 
 
 export function CameraRig({
   focus,
+  focusKey = focus?.toArray().join(','),
+  focusDistance = FOCUS_DISTANCE,
   visit,
+  visitDistance = VISIT_DISTANCE,
   reducedMotion,
   handle,
 }: {
   focus: Vector3 | null;
+  /** The camera flies to `focus` whenever this changes; by default, when the place does. */
+  focusKey?: string | undefined;
+  focusDistance?: number;
+  visitDistance?: number;
   /** Looked at while set; then the camera returns, unless the player has moved it. */
   visit: Vector3 | null;
   reducedMotion: boolean;
@@ -163,16 +170,15 @@ export function CameraRig({
     };
   }, [controls]);
 
-  const focusKey = focus?.toArray().join(',');
   useEffect(() => {
-    if (focus && controls) flyTo(focus, orbitAt(focus, FOCUS_DISTANCE));
+    if (focus && controls) flyTo(focus, orbitAt(focus, focusDistance));
   }, [focusKey, controls]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     if (!controls) return;
     if (visit) {
       visitedFrom.current ??= flight.current?.to ?? pose();
-      fly({ target: visit, position: orbitAt(visit, VISIT_DISTANCE) });
+      fly({ target: visit, position: orbitAt(visit, visitDistance) });
     } else if (visitedFrom.current) {
       fly(visitedFrom.current);
       visitedFrom.current = null;
