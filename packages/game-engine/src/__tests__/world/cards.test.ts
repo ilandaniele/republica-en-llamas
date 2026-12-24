@@ -13,7 +13,7 @@ import {
   worldOptions,
 } from '../../conquest/index.js';
 import type { ConquestState, WorldCard } from '../../conquest/index.js';
-import { ENCOUNTERS } from '../../conquest/world/cards/encounters.js';
+import { ENCOUNTERS } from '../../conquest/world/cards/index.js';
 import { sufferAttack } from '../../conquest/world/attacks.js';
 import { simulateWorld } from '../../conquest/world/simulation.js';
 import { answered, civilianGame, presidentGame, rich, withWorldPart } from './helpers.js';

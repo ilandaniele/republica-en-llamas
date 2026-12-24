@@ -11,6 +11,7 @@ import {
   holdsPresidency,
   isHidden,
   leadsResistance,
+  openStories,
   provinceOf,
   reachableCells,
 } from '@republica/game-engine';
@@ -23,7 +24,7 @@ import type {
 } from '../../../../components/country-map/world/mapWorld.js';
 import { useConquestStore } from '../../conquestStore.js';
 import type { Translate } from '../../labels.js';
-import { nationName } from '../worldLabels.js';
+import { nationName, storyName } from '../worldLabels.js';
 import { useWorldStore } from '../worldStore.js';
 import { goalOf, moveOrder, preyOf } from './orders.js';
 
@@ -103,6 +104,10 @@ export function useWorldMap(game: ConquestState): MapWorld | undefined {
   const { world } = game;
 
   const pieces = useMemo(() => (world ? piecesOf(t, game) : []), [t, game, world]);
+  const matters = useMemo(
+    () => (world ? openStories(game).map((story) => ({ cell: story.cell, name: storyName(t, story) })) : []),
+    [t, game, world],
+  );
   const garrisons = useMemo(() => garrisonsOf(game), [game]);
   const sites = useMemo(
     () => PLACES.map(({ id, kind, cell }) => ({ id, kind, cell, name: t(`conquest.world.place.${id}`) })),
@@ -148,6 +153,7 @@ export function useWorldMap(game: ConquestState): MapWorld | undefined {
     pieces,
     garrisons,
     sites,
+    matters,
     scars: world.scars,
     scenes: world.scenes,
     picked: picked?.id ?? null,

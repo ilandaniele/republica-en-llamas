@@ -82,6 +82,17 @@
   stroke: none;
 }
 
+.flat-matter circle {
+  fill: #ffd15c;
+  stroke: #0a101d;
+}
+
+.flat-matter text {
+  fill: #0a101d;
+  stroke: none;
+  font-size: 12px;
+}
+
 .flat-scar path {
   fill: #ff8a3d;
   stroke: #3a0f08;

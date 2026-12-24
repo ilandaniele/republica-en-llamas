@@ -9,6 +9,7 @@ import {
   FIELD_UNITS,
   PLACES,
   RUNGS,
+  STORY_IDS,
   TECHNOLOGIES,
   TECH_CARD,
   TREATY_BILLS,
@@ -165,6 +166,7 @@ const CARD_KEYS = CARDS.flatMap(({ id, options }) => [
   `conquest.world.card.${id}.title`,
   `conquest.world.card.${id}.body`,
   ...options.map((option) => `conquest.world.card.${id}.option.${option.id}`),
+  ...(STORY_IDS.includes(id) ? [`conquest.world.card.${id}.story`] : []),
 ]);
 const NAME_KEYS = [
   'conquest.error.field_units',
@@ -174,7 +176,7 @@ const NAME_KEYS = [
 /** The names a card may use, by what the engine puts on it. */
 function allowedNames(cardId: string): string[] {
   if (cardId === 'nation_asks_strike') return ['{{nation}}', '{{rival}}', '{{place}}'];
-  if (/^(nation_|peace_)/.test(cardId) || cardId === 'war_council') return ['{{nation}}', '{{place}}'];
+  if (/^(nation|peace|war)_/.test(cardId)) return ['{{nation}}', '{{place}}'];
   if (cardId.startsWith('faith_') && cardId !== 'faith_leaders') return ['{{faith}}', '{{place}}'];
   return cardId === 'bill_vote' ? ['{{bill}}'] : ['{{place}}'];
 }
@@ -197,7 +199,7 @@ describe.each([
 
   it('fits titles, bodies and options on a card', () => {
     const limitOf = (key: string) =>
-      key.endsWith('.title') ? MAX_TITLE : key.endsWith('.body') ? MAX_BODY : MAX_OPTION;
+      /\.(title|story)$/.test(key) ? MAX_TITLE : key.endsWith('.body') ? MAX_BODY : MAX_OPTION;
     expect(Object.entries(cards).filter(([key, text]) => text.length > limitOf(key))).toEqual([]);
   });
 

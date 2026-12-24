@@ -1,11 +1,18 @@
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { UNIT_PROFILES, capitalCell, createConquestGame, heroReach } from '@republica/game-engine';
+import {
+  UNIT_PROFILES,
+  WORLD_CARDS,
+  capitalCell,
+  createConquestGame,
+  heroReach,
+} from '@republica/game-engine';
 import type { ConquestState, FieldUnit } from '@republica/game-engine';
 import { initI18n } from '../../../../lib/i18n.js';
 import ConquestScreen from '../../ConquestScreen.js';
 import { loadConquestSave, useConquestStore } from '../../conquestStore.js';
+import { hasWorldCardScene } from '../worldCardScenes.js';
 import { useWorldStore } from '../worldStore.js';
 
 vi.mock('@gsap/react', () => ({ useGSAP: vi.fn() }));
@@ -98,6 +105,46 @@ describe('living world', () => {
     fireEvent.click(document.querySelector('.conquest-event-choice')!);
     expect(world().cards).toHaveLength(0);
     expect(useConquestStore.getState().game!.player.renown).toBe(renown + 2);
+  });
+
+  it('has a scene for every card', () => {
+    expect(WORLD_CARDS.filter(({ id }) => !hasWorldCardScene(id))).toEqual([]);
+  });
+
+  it('says what each answer brings beyond its effects', () => {
+    mount();
+    const game = president();
+    const putCard = (id: string, nation?: string) =>
+      show({
+        ...game,
+        world: { ...game.world!, cards: [{ id, cell: capitalCell('14'), ...(nation && { nation }) }] },
+      });
+    putCard('nation_disaster', 'cl');
+    expect(button(/relación con Chile.*novedades/)).toHaveTextContent('+22 relación con Chile');
+    expect(button(/relación con Chile.*novedades/)).toHaveTextContent('traerá novedades');
+    putCard('photo_from_above');
+    expect(button(/Mandar infantería/)).toHaveTextContent('manda una unidad: Infantería');
+    putCard('nation_complaint', 'cl');
+    expect(screen.getByText(/sube la tensión con Chile/)).toBeInTheDocument();
+  });
+
+  it('keeps a list of what the player started, with when and where the news comes', async () => {
+    mount();
+    const game = civilian();
+    const cell = capitalCell('82');
+    show({
+      ...game,
+      world: {
+        ...game.world!,
+        stories: [{ card: 'friend_workshop', cell, since: game.turn, due: game.turn + 4 }],
+      },
+    });
+    fireEvent.click(button('Vos'));
+    const list = await screen.findByRole('region', { name: 'Asuntos abiertos' });
+    const matter = within(list).getByRole('button', { name: /El préstamo a tu amistad/ });
+    expect(matter).toHaveTextContent('Novedades en 4 turnos');
+    fireEvent.click(matter);
+    expect(useWorldStore.getState().look?.cell).toBe(cell);
   });
 
   it('marches a unit and shows it in the list of forces', async () => {

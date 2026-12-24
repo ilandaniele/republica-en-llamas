@@ -2,6 +2,16 @@
 
 Leer primero `CLAUDE.md`, después este archivo y `security_best_practices_report.md`.
 
+## 2026-12-24 — Mundo vivo: historias y 72 cartas (fase 22)
+
+- **Historias:** una respuesta con `leadsTo: { card, turns }` abre un `OpenStory` en `world.stories` (`world/stories.ts`). `dealTurnCards` la cuenta en su turno (`hearNews`) y `meetSomeone`, si el personaje vuelve al lugar. Las cartas finales están en `cards/stories.ts` y llevan un texto `.story` con el nombre del asunto.
+- **Momentos:** `cards/moments/` tiene un archivo por tema. `arise(state)` dice si la carta tiene sentido, dónde y con qué peso; `dealMoment` sortea una si la mesa está vacía. `isOnce` la limita a una vez por partida (queda en `world.dealt`).
+- **Efectos declarados:** `ties`, `tension`, `science`, `sends` y `chance` se declaran en la opción. `answerWorldCard` los aplica y `WorldCardDialog` los muestra. No volver a esconderlos en `apply`.
+- **Guardado:** `stories` es opcional; las partidas anteriores cargan igual. `CONQUEST_RULES` sigue en 4.
+- **Medido con 75 partidas de bots:** civil de 0,48 a 0,88 cartas por turno, presidente de 0,71 a 1,04 y crisis de 0,76 a 1,07.
+- **Mapa:** `MapWorld.matters`, dibujado en `map3d/world/Matters.tsx` y `FlatWorld.tsx`.
+- **Pruebas:** `src/__tests__/world/stories.test.ts` y `livingWorld.test.tsx` (toda carta tiene escena).
+
 ## 2026-12-23 — Mundo vivo (fases 14 a 21)
 
 - **Leer `docs/mundo-vivo.md`** antes de tocarlo. Motor en `packages/game-engine/src/conquest/world/`; todo cuelga de `ConquestState.world`, que las partidas viejas, online y de ranking no tienen. `CONQUEST_RULES` sigue en 4.

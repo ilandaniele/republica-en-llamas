@@ -1,25 +1,15 @@
 import type { ConquestState } from '../../types.js';
 import { voteBill } from '../congress.js';
-import { calmDown, escalate, rallyAlly, signPeace, strikeAbroad } from '../diplomacy.js';
+import { rallyAlly, signPeace, strikeAbroad } from '../diplomacy.js';
 import { growFaith, setOfficialFaith } from '../faith.js';
 import { nearestProvince } from '../grid.js';
 import { changeTies, tiesWith, warmTo } from '../nations.js';
 import { updateWorld } from '../state.js';
-import { addScience } from '../tech.js';
 import type { Chamber, Faith, WorldCard } from '../types.js';
 import type { WorldCardDefinition, WorldOption } from './types.js';
 
 type Apply = NonNullable<WorldOption['apply']>;
 
-const warm =
-  (delta: number): Apply =>
-  (state, { nation }) =>
-    warmTo(state, nation!, delta);
-const cool =
-  (rungs: number): Apply =>
-  (state, { nation }) =>
-    calmDown(state, nation!, rungs);
-const climb: Apply = (state, { nation }) => escalate(state, nation!);
 const treaty =
   (bill: string, everyone = 0): Apply =>
   (state, { nation }) =>
@@ -36,8 +26,8 @@ const NATION_CARDS: readonly WorldCardDefinition[] = [
           tiesWith(state, nation!).treaties.includes('trade') ? 'has_treaty' : null,
         apply: treaty('free_trade', 0.3),
       },
-      { id: 'ask_more', effect: { nation: { markets: 1 } }, apply: warm(-3) },
-      { id: 'decline', apply: warm(-7) },
+      { id: 'ask_more', effect: { nation: { markets: 1 } }, ties: -3 },
+      { id: 'decline', ties: -7 },
     ],
   },
   {
@@ -49,36 +39,42 @@ const NATION_CARDS: readonly WorldCardDefinition[] = [
           tiesWith(state, nation!).treaties.includes('loan') ? 'has_treaty' : null,
         apply: treaty('foreign_loan', 0.3),
       },
-      { id: 'only_part', effect: { nation: { reserves: 2, deficit: 0.5 } }, apply: warm(2) },
-      { id: 'decline', effect: { nation: { approval: 1 } }, apply: warm(-4) },
+      { id: 'only_part', effect: { nation: { reserves: 2, deficit: 0.5 } }, ties: 2 },
+      { id: 'decline', effect: { nation: { approval: 1 } }, ties: -4 },
     ],
   },
   {
     id: 'nation_disaster',
     options: [
-      { id: 'send_help', effect: { funds: -8, renown: 3 }, apply: warm(22) },
-      { id: 'send_words', apply: warm(4) },
-      { id: 'look_away', apply: warm(-8) },
+      {
+        id: 'send_help',
+        effect: { funds: -8, renown: 3 },
+        ties: 22,
+        leadsTo: { card: 'nation_thanks', turns: 4 },
+      },
+      { id: 'send_words', ties: 4 },
+      { id: 'look_away', ties: -8 },
     ],
   },
   {
     id: 'nation_complaint',
     options: [
-      { id: 'apologize', effect: { nation: { approval: -2 } }, apply: cool(1) },
-      { id: 'talk', effect: { funds: -3 }, apply: warm(3) },
-      { id: 'answer_back', effect: { nation: { approval: 2 } }, apply: climb },
+      { id: 'apologize', effect: { nation: { approval: -2 } }, tension: -1 },
+      { id: 'talk', effect: { funds: -3 }, ties: 3 },
+      { id: 'answer_back', effect: { nation: { approval: 2 } }, tension: 1 },
     ],
   },
   {
     id: 'nation_spy',
     options: [
-      { id: 'expel', effect: { nation: { approval: 2 } }, apply: climb },
+      { id: 'expel', effect: { nation: { approval: 2 } }, tension: 1 },
       {
         id: 'trade_spy',
         effect: { security: 6 },
-        apply: (state, card) => addScience(warm(5)(state, card), 4),
+        ties: 5,
+        science: 4,
       },
-      { id: 'hush', effect: { security: -5 }, apply: warm(8) },
+      { id: 'hush', effect: { security: -5 }, ties: 8 },
     ],
   },
   {
@@ -87,14 +83,14 @@ const NATION_CARDS: readonly WorldCardDefinition[] = [
       {
         id: 'allow',
         effect: { nation: { reserves: 3, approval: -4, unrest: 1 } },
+        ties: 18,
         apply: (state, { nation }) =>
-          changeTies(state, nation!, ({ relation, treaties }) => ({
-            relation: relation + 18,
+          changeTies(state, nation!, ({ treaties }) => ({
             treaties: [...new Set([...treaties, 'base' as const])],
           })),
       },
-      { id: 'only_training', effect: { security: 5 }, apply: warm(5) },
-      { id: 'refuse', effect: { nation: { approval: 3 } }, apply: warm(-14) },
+      { id: 'only_training', effect: { security: 5 }, ties: 5 },
+      { id: 'refuse', effect: { nation: { approval: 3 } }, ties: -14 },
     ],
   },
   {
@@ -104,66 +100,68 @@ const NATION_CARDS: readonly WorldCardDefinition[] = [
         id: 'accept',
         effect: { nation: { approval: -5, unrest: 2 } },
         error: (_state, { rival }) => (rival ? null : 'unwilling'),
-        apply: (state, { nation, rival }) => warmTo(strikeAbroad(state, rival!), nation!, 25),
+        ties: 25,
+        apply: (state, { rival }) => strikeAbroad(state, rival!),
       },
       {
         id: 'mediate',
         effect: { renown: 5, funds: -4 },
-        apply: (state, { nation, rival }) =>
-          rival ? warmTo(warmTo(state, nation!, -3), rival, 8) : warmTo(state, nation!, -3),
+        ties: -3,
+        apply: (state, { rival }) => (rival ? warmTo(state, rival, 8) : state),
       },
-      { id: 'refuse', effect: { nation: { approval: 2 } }, apply: warm(-16) },
+      { id: 'refuse', effect: { nation: { approval: 2 } }, ties: -16 },
     ],
   },
   {
     id: 'nation_sanctions',
     options: [
-      { id: 'give_ground', effect: { nation: { approval: -3 } }, apply: cool(2) },
-      { id: 'find_partners', effect: { funds: -5, nation: { markets: 1 } }, apply: warm(-2) },
-      { id: 'sanction_back', effect: { nation: { approval: 3, dollar: 1 } }, apply: climb },
+      { id: 'give_ground', effect: { nation: { approval: -3 } }, tension: -2 },
+      { id: 'find_partners', effect: { funds: -5, nation: { markets: 1 } }, ties: -2 },
+      { id: 'sanction_back', effect: { nation: { approval: 3, dollar: 1 } }, tension: 1 },
     ],
   },
   {
     id: 'nation_ultimatum',
     options: [
-      { id: 'accept_terms', effect: { nation: { approval: -8 } }, apply: cool(3) },
-      { id: 'buy_time', effect: { funds: -6 }, apply: cool(1) },
-      { id: 'reject', effect: { nation: { approval: 5 } }, apply: climb },
+      { id: 'accept_terms', effect: { nation: { approval: -8 } }, tension: -3 },
+      { id: 'buy_time', effect: { funds: -6 }, tension: -1 },
+      { id: 'reject', effect: { nation: { approval: 5 } }, tension: 1 },
     ],
   },
   {
     id: 'nation_hotline',
     options: [
-      { id: 'pick_up', effect: { nation: { approval: -1 } }, apply: cool(2) },
-      { id: 'send_envoy', effect: { funds: -5, renown: 2 }, apply: cool(1) },
-      { id: 'hang_up', effect: { nation: { approval: 2 } }, apply: warm(-10) },
+      { id: 'pick_up', effect: { nation: { approval: -1 } }, tension: -2 },
+      { id: 'send_envoy', effect: { funds: -5, renown: 2 }, tension: -1 },
+      { id: 'hang_up', effect: { nation: { approval: 2 } }, ties: -10 },
     ],
   },
   {
     id: 'nation_clash',
     options: [
-      { id: 'pull_back', effect: { nation: { approval: -5 } }, apply: cool(2) },
-      { id: 'hold_line', effect: { security: -3, nation: { approval: 1 } }, apply: warm(-6) },
-      { id: 'fire_back', effect: { nation: { approval: 4 } }, apply: climb },
+      { id: 'pull_back', effect: { nation: { approval: -5 } }, tension: -2 },
+      { id: 'hold_line', effect: { security: -3, nation: { approval: 1 } }, ties: -6 },
+      { id: 'fire_back', effect: { nation: { approval: 4 } }, tension: 1 },
     ],
   },
   {
     id: 'nation_declares_war',
     options: [
-      { id: 'last_call', effect: { funds: -8, nation: { approval: -6 } }, apply: cool(2) },
+      { id: 'last_call', effect: { funds: -8, nation: { approval: -6 } }, tension: -2 },
       {
         id: 'ask_allies',
         effect: { renown: 3 },
-        apply: (state, { nation }) => rallyAlly(escalate(state, nation!), nation!),
+        tension: 1,
+        apply: (state, { nation }) => rallyAlly(state, nation!),
       },
-      { id: 'accept_war', effect: { nation: { approval: 4 } }, apply: climb },
+      { id: 'accept_war', effect: { nation: { approval: 4 } }, tension: 1 },
     ],
   },
   {
     id: 'peace_offer',
     options: [
       { id: 'sign_peace', apply: (state, { nation }) => signPeace(state, nation!) },
-      { id: 'demand_more', effect: { nation: { approval: 2 } }, apply: warm(-5) },
+      { id: 'demand_more', effect: { nation: { approval: 2 } }, ties: -5 },
     ],
   },
   {

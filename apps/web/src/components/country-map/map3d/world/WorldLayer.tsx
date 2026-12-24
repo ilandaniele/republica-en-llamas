@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import type { MapPiece, MapWorld } from '../../world/mapWorld.js';
 import { useMapModels } from '../models.js';
 import type { ReliefUniforms } from '../relief.js';
+import { Matters } from './Matters.js';
 import { Orders } from './Orders.js';
 import { Piece } from './Piece.js';
 import { Scars } from './Scars.js';
@@ -49,6 +50,7 @@ export function WorldLayer({
   return (
     <>
       <Garrisons garrisons={world.garrisons} />
+      <Matters matters={world.matters} />
       <Orders world={world} reducedMotion={reducedMotion} />
       {models && (
         <>

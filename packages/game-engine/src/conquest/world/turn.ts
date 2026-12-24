@@ -11,7 +11,7 @@ import {
   runSieges,
 } from './armies.js';
 import { runAttacks } from './attacks.js';
-import { dealTurnCards, meetSomeone } from './cards/index.js';
+import { MAX_TURN_CARDS, dealTurnCards, isFirstTime, meetSomeone } from './cards/index.js';
 import { runDecrees } from './decrees.js';
 import { runNations, runRelations } from './diplomacy.js';
 import { runFaiths } from './faith.js';
@@ -20,7 +20,6 @@ import { placeHero, resumeJourney } from './hero.js';
 import { chooseTechnology, openTechnologies, runResearch } from './tech.js';
 import { updateWorld } from './state.js';
 
-const MAX_TURN_CARDS = 2;
 const MEMORY_TURNS = 10;
 
 /** The computer's president picks a project when the laboratories are idle. */
@@ -45,7 +44,9 @@ function forgetPast(state: ConquestState): ConquestState {
   const { scars, dealt } = state.world!;
   return updateWorld(state, {
     scars: scars.filter(({ until }) => until > state.turn),
-    dealt: Object.fromEntries(Object.entries(dealt).filter(([, turn]) => state.turn - turn < MEMORY_TURNS)),
+    dealt: Object.fromEntries(
+      Object.entries(dealt).filter(([id, turn]) => state.turn - turn < MEMORY_TURNS || isFirstTime(id)),
+    ),
   });
 }
 

@@ -250,6 +250,14 @@ deciden solos. El diseño completo está en [mundo-vivo.md](mundo-vivo.md).
 | Paneles de tecnologías, mundo y Congreso, en compu y celular | ✅ PR 219 |
 | Equilibrio medido con partidas simuladas | ✅ PR 219 |
 
+## Fase 22: Cartas con memoria
+
+| Ítem | Estado |
+|---|---|
+| Historias que vuelven turnos después, con su lista y su marca en el mapa | ✅ Hecho, falta publicar |
+| Cartas por cargo, oficio, guerra, decretos, inventos, columnas y clandestinidad (72 nuevas) | ✅ Hecho, falta publicar |
+| Cada respuesta avisa qué trae: relación, tensión, ciencia, unidades y probabilidad | ✅ Hecho, falta publicar |
+
 ## Ideas por ubicar
 
 - **Ranking del mundo vivo.** Tiene otras reglas y cientos de movimientos por partida: necesita su propia tabla.

@@ -35,6 +35,12 @@ export interface MapSite {
   name: string;
 }
 
+/** Something the player started there and is waiting to hear about. */
+export interface MapMatter {
+  cell: number;
+  name: string;
+}
+
 export interface MapGoal {
   cell: number;
   route: PlannedRoute | null;
@@ -48,6 +54,7 @@ export interface MapWorld {
   pieces: readonly MapPiece[];
   garrisons: readonly MapGarrison[];
   sites: readonly MapSite[];
+  matters: readonly MapMatter[];
   scars: readonly Scar[];
   scenes: readonly WorldScene[];
   picked: PieceId | null;

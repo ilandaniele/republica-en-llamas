@@ -480,6 +480,7 @@ Reglas en `packages/game-engine/src/conquest/voter.ts`; pantalla en `apps/web/sr
 Es la forma en que empieza hoy una Conquista de un jugador, como civil o como presidente. La Conquista clásica, la única que suma al ranking, se elige en la misma pantalla. El diseño completo está en [mundo-vivo.md](mundo-vivo.md).
 
 - **Tu personaje** está parado en el mapa y camina. Hay que llegar a un lugar para actuar ahí (puerto, campo, universidad, santuario, base). Moverse y llegar traen cartas según el lugar y el cargo.
+- **Cartas:** unas 140. Según el lugar, el oficio, el cargo, las guerras, los decretos, los inventos y la clandestinidad. Algunas respuestas abren una historia que vuelve turnos después; los asuntos abiertos se ven en el panel Vos y en el mapa. Cada respuesta dice antes qué trae.
 - **Unidades:** infantería, gendarmería, policía, blindados, artillería, buques, submarinos, drones y enjambres. Se eligen, se les marca un destino, se ve la ruta y el daño esperado, y siguen solas si el viaje lleva varios turnos. Rodear una ciudad la sitia. También se les puede ordenar desde el panel Unidades, con "Mover o atacar", sin tocar el mapa.
 - **Rebelde:** se puede robar armas o un blindado, sabotear instalaciones, reclutar y tomar ciudades. El presidente, que puede ser la computadora, decide qué manda.
 - **Ciencia:** 24 tecnologías en cuatro ramas. Las elige el presidente y abren unidades o mejoran al país.

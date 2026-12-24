@@ -7,23 +7,39 @@ import { spotAt } from '../acts.js';
 import { isCornered } from '../armies.js';
 import { nextBill, voteBill } from '../congress.js';
 import { dispatchState } from '../dispatch.js';
-import { isLosing, isWearyEnemy } from '../diplomacy.js';
+import { calmDown, escalate, isLosing, isWearyEnemy } from '../diplomacy.js';
 import { CREEDS } from '../faith.js';
 import { CITIES, PLACES, capitalCell, nearestProvince, terrainAt } from '../grid.js';
-import { chooseTechnology, openTechnologies } from '../tech.js';
+import { warmTo } from '../nations.js';
+import { closeStory, openStories, openStory } from '../stories.js';
+import { addScience, chooseTechnology, openTechnologies } from '../tech.js';
 import { dealWorldCard, logWorld, placeUnit, unitsOf, updateWorld } from '../state.js';
 import type { WorldError } from '../errors.js';
-import type { WorldCard } from '../types.js';
+import type { OpenStory, WorldCard } from '../types.js';
 import { AFFAIR_CARDS } from './affairs.js';
 import { CRISIS_CARDS } from './crises.js';
-import { ENCOUNTERS } from './encounters.js';
+import { ENCOUNTERS as PEOPLE } from './encounters.js';
+import { MOMENTS } from './moments/index.js';
+import { STORY_CARDS } from './stories.js';
+import { TRADE_ENCOUNTERS } from './trades.js';
 import type { WorldCardDefinition, WorldOption } from './types.js';
+
+/** Everyone the player may run into by going somewhere. */
+export const ENCOUNTERS: readonly WorldCardDefinition[] = [...PEOPLE, ...TRADE_ENCOUNTERS];
 
 /** Picking the next project is a card with whatever the tree allows. */
 export const TECH_CARD = 'tech_choice';
 const TECH_OPTIONS = 3;
 
-export const WORLD_CARDS: readonly WorldCardDefinition[] = [...ENCOUNTERS, ...CRISIS_CARDS, ...AFFAIR_CARDS];
+export const WORLD_CARDS: readonly WorldCardDefinition[] = [
+  ...ENCOUNTERS,
+  ...CRISIS_CARDS,
+  ...AFFAIR_CARDS,
+  ...MOMENTS,
+  ...STORY_CARDS,
+];
+/** The cards that only come up as the consequence of an answer. */
+export const STORY_IDS: readonly string[] = STORY_CARDS.map(({ id }) => id);
 const BY_ID = new Map(WORLD_CARDS.map((card) => [card.id, card]));
 export const isWorldCardId = (id: unknown): id is string =>
   typeof id === 'string' && (id === TECH_CARD || BY_ID.has(id));
@@ -58,11 +74,27 @@ export function answerWorldCard(state: ConquestState, choice: number): ConquestS
   const cleared = updateWorld(state, { cards: state.world!.cards.slice(1) });
   const province = chosen.isAtHome ? state.player.home : nearestProvince(card.cell);
   const felt = chosen.effect ? applyEffect(cleared, province, chosen.effect) : cleared;
-  return chosen.apply?.(felt, card) ?? felt;
+  const settled = settleTies(felt, card, chosen);
+  const learned = chosen.science ? addScience(settled, chosen.science) : settled;
+  const done = chosen.apply?.(learned, card) ?? learned;
+  const sent = chosen.sends ? dispatchState(done, chosen.sends, card.cell) : done;
+  return chosen.leadsTo ? openStory(sent, card, chosen.leadsTo) : sent;
+}
+
+/** What the answer does to the country the card names. */
+function settleTies(
+  state: ConquestState,
+  { nation }: WorldCard,
+  { ties, tension }: WorldOption,
+): ConquestState {
+  if (!nation) return state;
+  const warmed = ties ? warmTo(state, nation, ties) : state;
+  if (!tension) return warmed;
+  return tension > 0 ? escalate(warmed, nation) : calmDown(warmed, nation, -tension);
 }
 
 const SPOT_REST = 5;
-const CARD_REST = 7;
+const CARD_REST = 9;
 const ROAD_CHANCE = 0.45;
 const MAX_ENCOUNTERS = 2;
 const ENCOUNTER_COUNT = 'encounters';
@@ -70,9 +102,33 @@ const ENCOUNTER_COUNT = 'encounters';
 const wasDealtSince = (state: ConquestState, key: string, turns: number) =>
   state.turn - (state.world!.dealt[key] ?? -turns) < turns;
 
+function pickWeighted<T extends { weight: number }>(items: readonly T[], luck: number): T {
+  let left = luck * items.reduce((sum, { weight }) => sum + weight, 0);
+  return items.find(({ weight }) => (left -= weight) <= 0) ?? items[0]!;
+}
+
+/** Puts the end of a story on the table; one that no longer concerns the player is forgotten. */
+function tellStory(state: ConquestState, story: OpenStory): ConquestState {
+  const { card, since: _since, due: _due, ...about } = story;
+  const closed = closeStory(state, story);
+  return (BY_ID.get(card)!.fits?.(state) ?? true) ? dealWorldCard(closed, { id: card, ...about }) : closed;
+}
+
+/** Cards a turn can open with. */
+export const MAX_TURN_CARDS = 2;
+
+/** News of the oldest thing the player started, once its time comes; it waits for a turn with room. */
+function hearNews(state: ConquestState): ConquestState {
+  const ripe = openStories(state).find(({ due }) => due <= state.turn);
+  const hasRoom = state.world!.cards.length < MAX_TURN_CARDS;
+  return ripe && hasRoom ? tellStory(state, ripe) : state;
+}
+
 /** Someone or something waits where the player arrives: always in a place with a name, sometimes on the road. */
 export function meetSomeone(state: ConquestState): ConquestState {
   const { cell } = state.world!.hero;
+  const waiting = openStories(state).find((story) => story.cell === cell && story.since < state.turn);
+  if (waiting) return tellStory(state, waiting);
   const kind = spotAt(cell);
   const spot = { cell, kind, terrain: terrainAt(cell) };
   const [rng, rolled] = stepRng(state);
@@ -85,8 +141,7 @@ export function meetSomeone(state: ConquestState): ConquestState {
     .map((card) => ({ id: card.id, weight: card.when!(rolled, spot) }))
     .filter(({ weight }) => weight > 0);
   if (!deck.length) return rolled;
-  let left = rng() * deck.reduce((sum, { weight }) => sum + weight, 0);
-  const { id } = deck.find(({ weight }) => (left -= weight) <= 0) ?? deck[0]!;
+  const { id } = pickWeighted(deck, rng());
   const dealt = dealWorldCard(rolled, { id, cell });
   return updateWorld(dealt, { dealt: { ...dealt.world!.dealt, [key]: state.turn, [counter]: met + 1 } });
 }
@@ -157,7 +212,30 @@ function dealWar(state: ConquestState): ConquestState {
   }, state);
 }
 
-/** What the turn opens with, the most urgent first; three cards at most. */
+const FIRST_TIMES = new Set(MOMENTS.filter(({ isOnce }) => isOnce).map(({ id }) => id));
+/** Whether the game remembers for good that a card came up. */
+export const isFirstTime = (id: string): boolean => FIRST_TIMES.has(id);
+
+const canComeUp = (state: ConquestState, id: string) =>
+  isFirstTime(id) ? state.world!.dealt[id] === undefined : !wasDealtSince(state, id, CARD_REST);
+
+const MOMENT_CHANCE = { president: 0.35, everyone: 0.45 } as const;
+
+/** With nothing else on the table, the state of the country, the office or the column has something to say. */
+function dealMoment(state: ConquestState): ConquestState {
+  const [rng, rolled] = stepRng(state);
+  const chance = holdsPresidency(rolled) ? MOMENT_CHANCE.president : MOMENT_CHANCE.everyone;
+  if (rolled.world!.cards.length || rng() > chance) return rolled;
+  const deck = MOMENTS.filter(({ id }) => canComeUp(rolled, id)).flatMap(({ id, arise }) => {
+    const occasion = arise(rolled);
+    return occasion ? [{ id, ...occasion }] : [];
+  });
+  if (!deck.length) return rolled;
+  const { weight: _weight, ...card } = pickWeighted(deck, rng());
+  return dealWorldCard(rolled, card);
+}
+
+/** What the turn opens with, the most urgent first. */
 export function dealTurnCards(state: ConquestState): ConquestState {
   const { player, world } = state;
   const here = world!.hero.cell;
@@ -168,5 +246,5 @@ export function dealTurnCards(state: ConquestState): ConquestState {
   next = dealBill(dealRaid(next));
   if (holdsPresidency(next) && !next.world!.research.current && openTechnologies(next).length)
     next = dealWorldCard(next, { id: TECH_CARD, cell: here });
-  return dealFaith(next);
+  return dealMoment(dealFaith(hearNews(next)));
 }

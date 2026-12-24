@@ -3,43 +3,37 @@ import { convict } from '../../life.js';
 import type { ConquestEventChoice, ConquestState } from '../../types.js';
 import { grantAmnesty } from '../acts.js';
 import { inForce, signDecree } from '../decrees.js';
-import { dispatchState } from '../dispatch.js';
-import { escalate, strikeAbroad } from '../diplomacy.js';
+import { strikeAbroad } from '../diplomacy.js';
 import { nearestProvince } from '../grid.js';
 import { roll } from '../hero.js';
 import { hasTech } from '../tech.js';
 import { unitsWithin, updateWorld, hurtUnit, logWorld } from '../state.js';
-import type { Decree, FieldUnitType, WorldCard, WorldNews } from '../types.js';
+import type { Decree, WorldCard, WorldNews } from '../types.js';
 import type { WorldCardDefinition, WorldOption } from './types.js';
 
 type Apply = NonNullable<WorldOption['apply']>;
-
-const send =
-  (type: FieldUnitType): Apply =>
-  (state, { cell }) =>
-    dispatchState(state, type, cell);
 
 /** The place is cleared: what was happening there no longer shows. */
 export const clearScar: Apply = (state, { cell }) =>
   updateWorld(state, { scars: state.world!.scars.filter((scar) => scar.cell !== cell) });
 
 /** An operation that can go well or badly. */
-const gamble =
-  (
-    chance: number,
-    good: ConquestEventChoice,
-    bad: ConquestEventChoice,
-    always: Apply = (state) => state,
-    news: WorldNews | null = 'attack_foiled',
-  ): Apply =>
-  (state, card) => {
+export const gamble = (
+  chance: number,
+  good: ConquestEventChoice,
+  bad: ConquestEventChoice,
+  news?: WorldNews,
+): Pick<WorldOption, 'chance' | 'apply'> => ({
+  chance,
+  apply: (state, card) => {
     const [luck, rolled] = roll(state);
     const went = luck < chance;
     const province = nearestProvince(card.cell);
     const felt = applyEffect(rolled, province, went ? good : bad);
-    const cleared = went ? clearScar(felt, card) : felt;
-    return always(went && news ? logWorld(cleared, news, { province }) : cleared, card);
-  };
+    if (!went) return felt;
+    return news ? logWorld(clearScar(felt, card), news, { province }) : clearScar(felt, card);
+  },
+});
 
 const decree =
   (id: Decree): Apply =>
@@ -51,7 +45,7 @@ const needsDrones: NonNullable<WorldOption['error']> = (state) =>
 const needsCulprit: NonNullable<WorldOption['error']> = (_state, { nation }) => (nation ? null : 'unwilling');
 
 /** Hits everything armed around a place from the air. */
-const strikeFrom = (state: ConquestState, { cell }: WorldCard): ConquestState =>
+export const strikeFrom = (state: ConquestState, { cell }: WorldCard): ConquestState =>
   unitsWithin(state, cell, 2)
     .filter(({ side }) => side !== 'state')
     .reduce((next, { id }) => hurtUnit(next, id, 5), state);
@@ -59,8 +53,9 @@ const strikeFrom = (state: ConquestState, { cell }: WorldCard): ConquestState =>
 const DRONES: WorldOption = {
   id: 'send_drones',
   effect: { unrest: 3 },
+  sends: 'drone',
   error: needsDrones,
-  apply: (state, card) => strikeFrom(dispatchState(clearScar(state, card), 'drone', card.cell), card),
+  apply: (state, card) => strikeFrom(clearScar(state, card), card),
 };
 
 /** Attacks and raids: the president decides on the spot what to send. */
@@ -71,15 +66,15 @@ export const CRISIS_CARDS: readonly WorldCardDefinition[] = [
       {
         id: 'send_rescue',
         effect: { unrest: -7, nation: { deficit: 1, approval: 2 } },
-        apply: send('police'),
+        sends: 'police',
       },
-      { id: 'send_army', effect: { unrest: -2, nation: { approval: 1 } }, apply: send('infantry') },
+      { id: 'send_army', effect: { unrest: -2, nation: { approval: 1 } }, sends: 'infantry' },
       { id: 'speak_calm', effect: { unrest: -4, renown: 2 } },
       {
         id: 'blame_abroad',
         effect: { nation: { approval: 3 } },
         error: needsCulprit,
-        apply: (state, { nation }) => escalate(state, nation!),
+        tension: 1,
       },
     ],
   },
@@ -88,21 +83,28 @@ export const CRISIS_CARDS: readonly WorldCardDefinition[] = [
     options: [
       {
         id: 'raid',
-        apply: gamble(
+        sends: 'police',
+        ...gamble(
           0.6,
           { unrest: -8, nation: { approval: 5 } },
           { unrest: 9, nation: { approval: -6 } },
-          send('police'),
+          'attack_foiled',
         ),
       },
-      { id: 'negotiate', effect: { funds: -10, unrest: -5 }, apply: clearScar },
+      {
+        id: 'negotiate',
+        effect: { funds: -10, unrest: -5 },
+        apply: clearScar,
+        leadsTo: { card: 'ransom_weapons', turns: 3 },
+      },
       {
         id: 'surround',
-        apply: gamble(
+        sends: 'gendarmerie',
+        ...gamble(
           0.78,
           { unrest: -4, nation: { approval: 2 } },
           { unrest: 5, nation: { approval: -3 } },
-          send('gendarmerie'),
+          'attack_foiled',
         ),
       },
     ],
@@ -111,7 +113,7 @@ export const CRISIS_CARDS: readonly WorldCardDefinition[] = [
     id: 'attack_sabotage',
     options: [
       { id: 'repair', effect: { nation: { deficit: 1, markets: 2 } }, apply: clearScar },
-      { id: 'guard_sites', effect: { unrest: -2 }, apply: send('gendarmerie') },
+      { id: 'guard_sites', effect: { unrest: -2 }, sends: 'gendarmerie' },
       { id: 'ration', effect: { unrest: 4, nation: { dollar: -0.5 } } },
     ],
   },
@@ -124,15 +126,15 @@ export const CRISIS_CARDS: readonly WorldCardDefinition[] = [
         id: 'strike_back',
         effect: { nation: { approval: 2 } },
         error: needsCulprit,
-        apply: (state, { nation }) => escalate(state, nation!),
+        tension: 1,
       },
     ],
   },
   {
     id: 'attack_siege',
     options: [
-      { id: 'send_army', effect: { nation: { approval: 2 } }, apply: send('infantry') },
-      { id: 'send_tanks', effect: { unrest: 2 }, apply: send('armor') },
+      { id: 'send_army', effect: { nation: { approval: 2 } }, sends: 'infantry' },
+      { id: 'send_tanks', effect: { unrest: 2 }, sends: 'armor' },
       DRONES,
       {
         id: 'evacuate',
@@ -157,8 +159,8 @@ export const CRISIS_CARDS: readonly WorldCardDefinition[] = [
   {
     id: 'arms_raid',
     options: [
-      { id: 'send_police', effect: { unrest: -1 }, apply: send('police') },
-      { id: 'send_gendarmes', effect: { nation: { approval: 1 } }, apply: send('gendarmerie') },
+      { id: 'send_police', effect: { unrest: -1 }, sends: 'police' },
+      { id: 'send_gendarmes', effect: { nation: { approval: 1 } }, sends: 'gendarmerie' },
       {
         id: 'offer_amnesty',
         effect: { unrest: -5, nation: { approval: -2 } },
@@ -172,8 +174,8 @@ export const CRISIS_CARDS: readonly WorldCardDefinition[] = [
   {
     id: 'tank_raid',
     options: [
-      { id: 'send_tanks', effect: { nation: { approval: 1 } }, apply: send('armor') },
-      { id: 'send_army', effect: {}, apply: send('infantry') },
+      { id: 'send_tanks', effect: { nation: { approval: 1 } }, sends: 'armor' },
+      { id: 'send_army', effect: {}, sends: 'infantry' },
       DRONES,
     ],
   },
@@ -198,13 +200,7 @@ export const CRISIS_CARDS: readonly WorldCardDefinition[] = [
     options: [
       {
         id: 'slip_away',
-        apply: gamble(
-          0.62,
-          { heat: -10, renown: 3 },
-          { security: -25, funds: -10, heat: 5 },
-          undefined,
-          'slipped_away',
-        ),
+        ...gamble(0.62, { heat: -10, renown: 3 }, { security: -25, funds: -10, heat: 5 }, 'slipped_away'),
       },
       {
         id: 'open_fire',
