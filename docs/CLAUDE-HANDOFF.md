@@ -8,6 +8,8 @@ Leer primero `CLAUDE.md`, después este archivo y `security_best_practices_repor
 - **Momentos:** `cards/moments/` tiene un archivo por tema. `arise(state)` dice si la carta tiene sentido, dónde y con qué peso; `dealMoment` sortea una si la mesa está vacía. `isOnce` la limita a una vez por partida (queda en `world.dealt`).
 - **Efectos declarados:** `ties`, `tension`, `science`, `sends` y `chance` se declaran en la opción. `answerWorldCard` los aplica y `WorldCardDialog` los muestra. No volver a esconderlos en `apply`.
 - **Guardado:** `stories` es opcional; las partidas anteriores cargan igual. `CONQUEST_RULES` sigue en 4.
+- **Biografía:** `beganAsPresident(state)` reemplaza la cuenta con `presidency.since`, que se perdía al dejar el cargo.
+- **Ranking del mundo vivo, descartado por ahora:** repetir una partida cuesta 100 a 200 ms de procesador (medido en Node) contra 10 ms nominales de Workers Free. No publicar puntajes sin verificar.
 - **Medido con 75 partidas de bots:** civil de 0,48 a 0,88 cartas por turno, presidente de 0,71 a 1,04 y crisis de 0,76 a 1,07.
 - **Mapa:** `MapWorld.matters`, dibujado en `map3d/world/Matters.tsx` y `FlatWorld.tsx`.
 - **Pruebas:** `src/__tests__/world/stories.test.ts` y `livingWorld.test.tsx` (toda carta tiene escena).
