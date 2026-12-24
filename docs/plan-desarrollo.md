@@ -188,67 +188,67 @@ deciden solos. El diseño completo está en [mundo-vivo.md](mundo-vivo.md).
 
 | Ítem | Estado |
 |---|---|
-| Grilla de terreno real, con rutas, sierras, montañas y mar | 🔄 Hecho, falta publicar |
-| Infantería, blindados, artillería, buques, submarinos, drones y enjambres | 🔄 Hecho, falta publicar |
-| Las columnas caminan, siguen un rumbo y pelean donde se encuentran | 🔄 Hecho, falta publicar |
-| Sitios: rodear una ciudad la desgasta | 🔄 Hecho, falta publicar |
-| La computadora mueve rebeldes, invasores y al Estado | 🔄 Hecho, falta publicar |
+| Grilla de terreno real, con rutas, sierras, montañas y mar | ✅ PR 219 |
+| Infantería, blindados, artillería, buques, submarinos, drones y enjambres | ✅ PR 219 |
+| Las columnas caminan, siguen un rumbo y pelean donde se encuentran | ✅ PR 219 |
+| Sitios: rodear una ciudad la desgasta | ✅ PR 219 |
+| La computadora mueve rebeldes, invasores y al Estado | ✅ PR 219 |
 
 ## Fase 15: Tu personaje
 
 | Ítem | Estado |
 |---|---|
-| Un muñeco en el mapa, en una ciudad o en medio del campo | 🔄 Hecho, falta publicar |
-| Cartas según el lugar al que llegás, tu oficio y tu cargo | 🔄 Hecho, falta publicar |
-| Hay que estar en el lugar para actuar ahí | 🔄 Hecho, falta publicar |
-| Rebelde: robar armas, llevarse un blindado, sabotear y tomar ciudades | 🔄 Hecho, falta publicar |
+| Un muñeco en el mapa, en una ciudad o en medio del campo | ✅ PR 219 |
+| Cartas según el lugar al que llegás, tu oficio y tu cargo | ✅ PR 219 |
+| Hay que estar en el lugar para actuar ahí | ✅ PR 219 |
+| Rebelde: robar armas, llevarse un blindado, sabotear y tomar ciudades | ✅ PR 219 |
 
 ## Fase 16: Árbol de tecnologías
 
 | Ítem | Estado |
 |---|---|
-| 24 tecnologías en cuatro ramas, que elige el presidente | 🔄 Hecho, falta publicar |
-| Las tecnologías abren unidades y mejoran al país | 🔄 Hecho, falta publicar |
+| 24 tecnologías en cuatro ramas, que elige el presidente | ✅ PR 219 |
+| Las tecnologías abren unidades y mejoran al país | ✅ PR 219 |
 
 ## Fase 17: Congreso con vida propia
 
 | Ítem | Estado |
 |---|---|
-| El presidente de la computadora manda leyes y tratados | 🔄 Hecho, falta publicar |
-| Como diputado o senador votás cada ley, y se ve la votación | 🔄 Hecho, falta publicar |
-| Bloques y legisladores que deciden por su cuenta | 🔄 Hecho, falta publicar |
+| El presidente de la computadora manda leyes y tratados | ✅ PR 219 |
+| Como diputado o senador votás cada ley, y se ve la votación | ✅ PR 219 |
+| Bloques y legisladores que deciden por su cuenta | ✅ PR 219 |
 
 ## Fase 18: Todos los países
 
 | Ítem | Estado |
 |---|---|
-| Relación y tensión con cada país del mundo, con un mapa mundial | 🔄 Hecho, falta publicar |
-| Países que proponen, piden, sancionan, amenazan y negocian | 🔄 Hecho, falta publicar |
-| Guerra solo después de escalar, con invasión, buques y bombardeos | 🔄 Hecho, falta publicar |
-| Paz, tratados, préstamos y visitas | 🔄 Hecho, falta publicar |
+| Relación y tensión con cada país del mundo, con un mapa mundial | ✅ PR 219 |
+| Países que proponen, piden, sancionan, amenazan y negocian | ✅ PR 219 |
+| Guerra solo después de escalar, con invasión, buques y bombardeos | ✅ PR 219 |
+| Paz, tratados, préstamos y visitas | ✅ PR 219 |
 
 ## Fase 19: Religión
 
 | Ítem | Estado |
 |---|---|
-| Comunidades por provincia que crecen y piden cosas | 🔄 Hecho, falta publicar |
-| Religión oficial o Estado laico, con consecuencias | 🔄 Hecho, falta publicar |
+| Comunidades por provincia que crecen y piden cosas | ✅ PR 219 |
+| Religión oficial o Estado laico, con consecuencias | ✅ PR 219 |
 
 ## Fase 20: Atentados y órdenes de último momento
 
 | Ítem | Estado |
 |---|---|
-| Bombas, rehenes, sabotajes y sitios que se ven en la ciudad | 🔄 Hecho, falta publicar |
-| El presidente decide qué manda | 🔄 Hecho, falta publicar |
-| Fronteras, espacio aéreo, movilización, toque de queda y cadena nacional | 🔄 Hecho, falta publicar |
+| Bombas, rehenes, sabotajes y sitios que se ven en la ciudad | ✅ PR 219 |
+| El presidente decide qué manda | ✅ PR 219 |
+| Fronteras, espacio aéreo, movilización, toque de queda y cadena nacional | ✅ PR 219 |
 
 ## Fase 21: Que se vea y se sienta bien
 
 | Ítem | Estado |
 |---|---|
-| Modelos nuevos en Blender para cada unidad y el personaje | 🔄 Hecho, falta publicar |
-| Paneles de tecnologías, mundo y Congreso, en compu y celular | 🔄 Hecho, falta publicar |
-| Equilibrio medido con partidas simuladas | 🔄 Hecho, falta publicar |
+| Modelos nuevos en Blender para cada unidad y el personaje | ✅ PR 219 |
+| Paneles de tecnologías, mundo y Congreso, en compu y celular | ✅ PR 219 |
+| Equilibrio medido con partidas simuladas | ✅ PR 219 |
 
 ## Ideas por ubicar
 
