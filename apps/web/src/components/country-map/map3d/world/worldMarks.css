@@ -37,6 +37,18 @@
   outline: 2px solid var(--gold);
 }
 
+.conquest-3d-matter {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border: 2px solid var(--night);
+  border-radius: 50%;
+  background: var(--gold);
+  color: var(--night);
+  font: 800 0.8rem/1 var(--font-readable);
+}
+
 .conquest-3d-piece-name,
 .conquest-3d-goal {
   display: block;

@@ -67,6 +67,26 @@ Ninguna función existe suelta: cada sistema produce cartas y recibe sus efectos
 - **Fuera de la ley:** robar armas en un arsenal, llevarse un blindado de una base, sabotear, tomar una ciudad. Sube el
   calor policial, y el presidente (vos o la computadora) decide qué manda.
 
+## Cartas
+
+Hay unas 140. Llegan por cinco caminos:
+
+- **Encuentros:** al llegar a un lugar. Cada oficio tiene además uno propio, tres veces más probable en los lugares donde se trabaja.
+- **Crisis y países:** atentados, robos de armas, propuestas, quejas y guerras. Son lo primero que se ve al abrir el turno.
+- **Momentos:** si la mesa quedó vacía al abrir el turno, puede salir una carta por cómo están las cosas: el cargo, una guerra, un
+  toque de queda, tropas cerca, un invento terminado, una columna a tu mando o la clandestinidad. En un país tranquilo, sin nada de
+  eso, no sale ninguna. Las que cuentan una primera vez (vuelve el tren, el pueblo del reactor) salen una vez por partida.
+- **Leyes y tecnologías:** el voto en tu cámara y la próxima investigación.
+- **Historias:** algunas respuestas dejan un asunto abierto. A los pocos turnos llega cómo terminó, y si volvés al lugar te enterás
+  antes. Se ven en el panel Vos y con un signo de pregunta en el mapa. Hay hasta ocho a la vez, y se olvidan si ya no te tocan
+  (por ejemplo, si dejaste la presidencia).
+
+**Cada respuesta avisa lo que trae:** fondos, apoyo, relación o tensión con un país, ciencia, qué unidad sale, la probabilidad si
+es una apuesta y si va a traer novedades. Una carta no se repite antes de nueve turnos.
+
+Para sumar una carta: definirla en `cards/` (con al menos una respuesta que cualquiera pueda dar), escribir sus textos en los dos
+idiomas y elegirle una escena en `worldCardScenes.ts`. Los tests avisan si falta algo.
+
 ## Tecnologías
 
 Cuatro ramas de seis: Defensa, Economía, Estado y Ciencia. El presidente elige qué se investiga; si no sos vos, elige la

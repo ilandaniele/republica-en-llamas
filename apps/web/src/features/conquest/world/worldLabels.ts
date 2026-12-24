@@ -1,5 +1,5 @@
 import { cityAt, leadsResistance, placeAt, provinceOf, terrainAt } from '@republica/game-engine';
-import type { ConquestState, WorldCard, WorldError } from '@republica/game-engine';
+import type { ConquestState, OpenStory, WorldCard, WorldError } from '@republica/game-engine';
 import { i18n } from '../../../lib/i18n.js';
 import { officeName, provinceName } from '../labels.js';
 import type { Translate } from '../labels.js';
@@ -27,6 +27,9 @@ export function cellName(t: Translate, cell: number): string {
   const terrain = t(`conquest.world.terrain.${terrainAt(cell)}`);
   return province ? t('conquest.world.ui.terrainIn', { terrain, province: provinceName(province) }) : terrain;
 }
+
+/** What the player is waiting to hear about, without giving its end away. */
+export const storyName = (t: Translate, { card }: OpenStory) => t(`conquest.world.card.${card}.story`);
 
 /** What the texts of a card may name. */
 export function cardNames(t: Translate, { cell, nation, rival, faith, bill }: WorldCard) {

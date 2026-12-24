@@ -6,7 +6,14 @@ export { ACTS, actError, actOdds, actsHere, spotAt } from './acts.js';
 export type { ActId } from './acts.js';
 export { attackOdds, attackTarget, isAtWarWith, isInRange } from './battle.js';
 export type { AttackTarget, Odds } from './battle.js';
-export { TECH_CARD, WORLD_CARDS, currentWorldCard, worldOptionError, worldOptions } from './cards/index.js';
+export {
+  STORY_IDS,
+  TECH_CARD,
+  WORLD_CARDS,
+  currentWorldCard,
+  worldOptionError,
+  worldOptions,
+} from './cards/index.js';
 export type { WorldCardDefinition, WorldOption } from './cards/types.js';
 export {
   COLUMN_TROOPS,
@@ -54,6 +61,7 @@ export { NATIONS, RUNGS, WAR_RUNG, nationOf, tiesWith } from './nations.js';
 export type { Lean, Nation, Rung } from './nations.js';
 export { heroRoute, unitRoute } from './routes.js';
 export type { PlannedRoute } from './routes.js';
+export { openStories } from './stories.js';
 export { findUnit, isBesieged, unitsOf } from './state.js';
 export {
   TECHNOLOGIES,

@@ -2,13 +2,14 @@ import { isRecord } from '../../runValidation.js';
 import { CONQUEST_PARTIES, CONQUEST_PROVINCE_IDS } from '../constants.js';
 import { isProvinceId } from '../multiplayer/schema.js';
 import { isCount, isOneOf } from '../saveChecks.js';
-import { TECH_CARD, isWorldCardId } from './cards/index.js';
+import { STORY_IDS, TECH_CARD, isWorldCardId } from './cards/index.js';
 import { CHAMBER_SEATS, FAITH_BILL, TREATY_BILLS, isBill } from './congress.js';
 import { DECREES } from './decrees.js';
 import { FAITHS } from './faith.js';
 import { CELL_COUNT, isAbroad, isCell, isSea } from './grid.js';
 import { WAR_RUNG, isNation } from './nations.js';
 import { MAX_UNITS_PER_SIDE } from './state.js';
+import { MAX_STORIES } from './stories.js';
 import { isTechnology, openTechnologies } from './tech.js';
 import { FIELD_UNITS, MAX_STRENGTH } from './units.js';
 import type { ConquestState } from '../types.js';
@@ -143,7 +144,7 @@ function isMotion({ bill, nation, faith }: Json): boolean {
 function isCard(value: unknown): boolean {
   if (!isRecord(value) || !isWorldCardId(value.id) || !isCell(value.cell)) return false;
   const { id, nation, faith, tech, bill, rival } = value;
-  const needsNation = id.startsWith('nation_') || id.startsWith('peace_') || id === 'war_council';
+  const needsNation = /^(nation|peace|war)_/.test(id);
   return (
     (needsNation ? isNation(nation) : isMissingOr(isNation)(nation)) &&
     (id.startsWith('faith_') && id !== 'faith_leaders' ? isFaith(faith) : isMissingOr(isFaith)(faith)) &&
@@ -158,6 +159,14 @@ const areCards = (value: unknown, world: Json): boolean =>
   isListOf(isCard, 10)(value) &&
   (!(value as { id: string }[]).some(({ id }) => id === TECH_CARD) ||
     openTechnologies({ world } as unknown as ConquestState).length > 0);
+
+/** A story becomes a card on its day, so it has to carry what that card will name. */
+const isStory = (value: unknown): boolean =>
+  isRecord(value) &&
+  isOneOf(STORY_IDS, value.card) &&
+  isCard({ ...value, id: value.card }) &&
+  isTurn(value.since) &&
+  isTurn(value.due);
 
 const isBloc = (value: unknown): boolean =>
   isRecord(value) &&
@@ -195,6 +204,7 @@ const CHECKS: Record<string, (value: unknown, world: Json) => boolean> = {
   decrees: areTurnsBy((key) => isOneOf(DECREES, key)),
   scars: isListOf(isScar),
   cards: areCards,
+  stories: isMissingOr(isListOf(isStory, MAX_STORIES)),
   vote: (value) => value === null || isVote(value),
   scenes: isListOf(isScene, 20),
   dealt: areTurnsBy(() => true),

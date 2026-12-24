@@ -68,7 +68,7 @@ function FlatGoal({ goal: { cell, route, isAttack, label }, k }: { goal: MapGoal
 
 /** The living world over the flat map, drawn at the same size at any zoom. */
 export function FlatWorld({ world, k }: { world: MapWorld; k: number }) {
-  const { reach, prey, goal, picked, scars, sites, garrisons, cardCell } = world;
+  const { reach, prey, goal, picked, scars, sites, matters, garrisons, cardCell } = world;
   const area = useMemo(() => squares(reach), [reach]);
   const showsSites = k < SITES_FROM;
   const named = useMemo(
@@ -100,6 +100,20 @@ export function FlatWorld({ world, k }: { world: MapWorld; k: number }) {
       {scars.map(({ kind, cell }) => (
         <g key={`${kind}-${cell}`} transform={`${at(cell)} scale(${k})`} className="flat-scar">
           <path d="M0 -13 3 -5 11 -8 6 0 12 6 4 5 1 13 -3 5 -11 8 -6 1 -12 -5 -4 -5z" />
+        </g>
+      ))}
+      {matters.map(({ cell, name }) => (
+        <g
+          key={name}
+          transform={`${at(cell)} scale(${k})`}
+          className="flat-matter"
+          role="img"
+          aria-label={name}
+        >
+          <circle cx="16" cy="-16" r="8" />
+          <text x="16" y="-12">
+            ?
+          </text>
         </g>
       ))}
       {goal && <FlatGoal goal={goal} k={k} />}

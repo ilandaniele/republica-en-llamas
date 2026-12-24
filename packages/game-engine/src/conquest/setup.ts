@@ -143,6 +143,10 @@ function sittingPresident(scenario: ConquestScenario): ConquestPlayer {
   };
 }
 
+/** Whether the player is the era's own president, even after leaving office. */
+export const beganAsPresident = ({ scenarioId, player }: ConquestState): boolean =>
+  !!scenarioId && CONQUEST_SCENARIOS[scenarioId].president.name === player.name;
+
 /** Only a voter's game keeps track of the household. */
 const householdFor = (startAs: ConquestOptions['startAs']): Pick<ConquestState, 'household'> =>
   startAs === 'voter' ? { household: { unpaidTurns: 0, voted: null } } : {};

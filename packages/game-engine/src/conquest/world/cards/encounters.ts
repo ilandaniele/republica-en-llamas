@@ -1,26 +1,19 @@
 import { holdsPresidency } from '../../presidency.js';
-import type { ConquestEventChoice, ConquestState } from '../../types.js';
+import type { ConquestState } from '../../types.js';
 import { ACTS, goUnderground, shrineFaith } from '../acts.js';
 import { leadsResistance } from '../sides.js';
-import { dispatchState } from '../dispatch.js';
 import { growFaith } from '../faith.js';
 import { nearestProvince } from '../grid.js';
-import { addScience } from '../tech.js';
 import { placeUnit, roomError, updateWorld } from '../state.js';
-import type { Spot, WorldCardDefinition, WorldOption } from './types.js';
+import { leads, option } from './option.js';
+import type { Spot, WorldCardDefinition } from './types.js';
 
 type When = NonNullable<WorldCardDefinition['when']>;
 type Place = NonNullable<Spot['kind']>;
 
-const option = (id: string, effect?: ConquestEventChoice, apply?: WorldOption['apply']): WorldOption => ({
-  id,
-  ...(effect && { effect }),
-  ...(apply && { apply }),
-});
-
 const isCommoner = (state: ConquestState) => !holdsPresidency(state) && !leadsResistance(state);
 /** For anyone but the president and the outlaws, whose cards are others. */
-const at =
+export const at =
   (...kinds: Place[]): When =>
   (state, { kind }) =>
     isCommoner(state) && kind !== null && kinds.includes(kind) ? 1 : 0;
@@ -54,7 +47,7 @@ export const ENCOUNTERS: readonly WorldCardDefinition[] = [
     options: [
       option('take_job', { funds: 9 }),
       option('ask_contacts', { renown: 4 }),
-      option('lend', { funds: -6, renown: 5, security: 3 }),
+      leads(option('lend', { funds: -6, renown: 5, security: 3 }), 'friend_workshop', 4),
     ],
   },
   {
@@ -71,7 +64,7 @@ export const ENCOUNTERS: readonly WorldCardDefinition[] = [
     id: 'street_reporter',
     when: at('city'),
     options: [
-      option('honest', { renown: 5, support: -1 }),
+      leads(option('honest', { renown: 5, support: -1 }), 'famous_phrase', 3),
       option('spin', { support: 3 }),
       option('silent', { security: 2 }),
     ],
@@ -89,7 +82,7 @@ export const ENCOUNTERS: readonly WorldCardDefinition[] = [
     id: 'neighbourhood_meeting',
     when: at('city'),
     options: [
-      option('promise', { support: 4, renown: 2, funds: -4 }),
+      leads(option('promise', { support: 4, renown: 2, funds: -4 }), 'promise_due', 5),
       option('organize_watch', { unrest: -4, security: 4 }),
       option('listen_only', { renown: 2 }),
     ],
@@ -107,8 +100,8 @@ export const ENCOUNTERS: readonly WorldCardDefinition[] = [
     id: 'land_dispute',
     when: at('farm'),
     options: [
-      option('back_owner', { funds: 8, unrest: 4 }),
-      option('back_families', { renown: 5, support: 2, unrest: 2 }),
+      leads(option('back_owner', { funds: 8, unrest: 4 }), 'land_ruling', 5),
+      leads(option('back_families', { renown: 5, support: 2, unrest: 2 }), 'land_ruling', 5),
       option('mediate', { renown: 3, unrest: -4, funds: -3 }),
     ],
   },
@@ -121,7 +114,7 @@ export const ENCOUNTERS: readonly WorldCardDefinition[] = [
     id: 'young_recruit',
     when: at('base', 'naval'),
     options: [
-      option('carry_letter', { renown: 3, support: 1 }),
+      leads(option('carry_letter', { renown: 3, support: 1 }), 'recruit_family', 3),
       option('publish_letter', { renown: 6, security: -5 }),
       option('advise', { security: 3 }),
     ],
@@ -139,7 +132,7 @@ export const ENCOUNTERS: readonly WorldCardDefinition[] = [
     id: 'smuggler_offer',
     when: at('port', 'border'),
     options: [
-      option('accept', { funds: 16, heat: 14 }),
+      leads(option('accept', { funds: 16, heat: 14 }), 'smuggler_favour', 4),
       option('report', { renown: 4, security: -5 }),
       option('refuse', {}),
     ],
@@ -150,7 +143,7 @@ export const ENCOUNTERS: readonly WorldCardDefinition[] = [
     options: [
       option('speak', { renown: 5, unrest: 2 }),
       option('listen_students', { support: 3 }),
-      option('donate_books', { funds: -5, renown: 4 }, (state) => addScience(state, 1)),
+      { ...option('donate_books', { funds: -5, renown: 4 }), science: 1 },
     ],
   },
   {
@@ -186,7 +179,7 @@ export const ENCOUNTERS: readonly WorldCardDefinition[] = [
     id: 'stranded_family',
     when: at('border'),
     options: [
-      option('host', { funds: -5, renown: 5, security: 2 }),
+      leads(option('host', { funds: -5, renown: 5, security: 2 }), 'family_settled', 5),
       option('guide', { renown: 2, unrest: -1 }),
       option('call_guards', { security: 3, renown: -2 }),
     ],
@@ -263,13 +256,12 @@ export const ENCOUNTERS: readonly WorldCardDefinition[] = [
     options: [
       { ...option('join_them', { heat: 12 }, goUnderground), error: ACTS.go_underground.error! },
       option('talk', { renown: 3, security: -5 }),
-      option('report_camp', { renown: 5, security: -8 }, (state, { cell }) =>
-        dispatchState(
+      {
+        ...option('report_camp', { renown: 5, security: -8 }, (state, { cell }) =>
           placeUnit(state, cell, { type: 'rebels', side: 'rebels', strength: 7 }),
-          'gendarmerie',
-          cell,
         ),
-      ),
+        sends: 'gendarmerie',
+      },
     ],
   },
   {
@@ -278,14 +270,18 @@ export const ENCOUNTERS: readonly WorldCardDefinition[] = [
     options: [
       option('speech', { unrest: -4, nation: { approval: 1 } }),
       option('hug_people', { security: -8, nation: { approval: 3 } }),
-      option('announce_works', { unrest: -7, nation: { deficit: 1, approval: 2 } }),
+      leads(
+        option('announce_works', { unrest: -7, nation: { deficit: 1, approval: 2 } }),
+        'works_opening',
+        5,
+      ),
     ],
   },
   {
     id: 'governor_dinner',
     when: presidentAt('city'),
     options: [
-      option('give_funds', { support: 3, unrest: -5, nation: { deficit: 1 } }),
+      leads(option('give_funds', { support: 3, unrest: -5, nation: { deficit: 1 } }), 'governor_returns', 4),
       option('demand_cuts', { unrest: 4, nation: { deficit: -2 } }),
       option('ask_votes', { momentum: 1, funds: -4 }),
     ],
@@ -305,14 +301,18 @@ export const ENCOUNTERS: readonly WorldCardDefinition[] = [
     options: [
       option('open_market', { nation: { markets: 4, dollar: -1 } }),
       option('raise_royalties', { nation: { deficit: -2, markets: -3 } }),
-      option('promise_jobs', { unrest: -5, nation: { unemployment: -0.2, deficit: 1 } }),
+      leads(
+        option('promise_jobs', { unrest: -5, nation: { unemployment: -0.2, deficit: 1 } }),
+        'jobs_promised',
+        5,
+      ),
     ],
   },
   {
     id: 'lab_visit',
     when: presidentAt('university'),
     options: [
-      option('fund_labs', { nation: { deficit: 1 } }, (state) => addScience(state, 7)),
+      { ...option('fund_labs', { nation: { deficit: 1 } }), science: 7 },
       option('meet_students', { unrest: -4, nation: { approval: 1 } }),
       option('cut_budget', { unrest: 7, nation: { deficit: -2 } }),
     ],

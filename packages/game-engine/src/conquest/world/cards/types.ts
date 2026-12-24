@@ -1,7 +1,7 @@
 import type { ConquestEventChoice, ConquestState } from '../../types.js';
 import type { WorldError } from '../errors.js';
 import type { PlaceKind, Terrain } from '../grid.js';
-import type { WorldCard } from '../types.js';
+import type { FieldUnitType, WorldCard } from '../types.js';
 
 export interface WorldOption {
   id: string;
@@ -9,6 +9,17 @@ export interface WorldOption {
   effect?: ConquestEventChoice;
   /** Felt in the player's own province instead. */
   isAtHome?: boolean;
+  /** A force the state sends to the place. */
+  sends?: FieldUnitType;
+  /** How it changes the relation with the country on the card. */
+  ties?: number;
+  /** Rungs up or down the quarrel with the country on the card. */
+  tension?: number;
+  science?: number;
+  /** Chance from 0 to 1 that it goes well, when it can also go badly. */
+  chance?: number;
+  /** The card this answer brings back some turns later. */
+  leadsTo?: { card: string; turns: number };
   error?: (state: ConquestState, card: WorldCard) => WorldError | null;
   /** What it does beyond the listed effect. */
   apply?: (state: ConquestState, card: WorldCard) => ConquestState;
@@ -26,4 +37,18 @@ export interface WorldCardDefinition {
   options: readonly WorldOption[];
   /** For encounters: how likely it is on a spot, 0 when it makes no sense there. */
   when?: (state: ConquestState, spot: Spot) => number;
+  /** For the end of a story: whether it still makes sense for who the player is now. */
+  fits?: (state: ConquestState) => boolean;
+}
+
+/** Why something can come up this turn, where it happens and what it names. */
+export interface Occasion extends Pick<WorldCard, 'cell' | 'nation' | 'faith'> {
+  weight: number;
+}
+
+/** A card that comes up on its own because of how things are. */
+export interface Moment extends WorldCardDefinition {
+  arise: (state: ConquestState) => Occasion | null;
+  /** It tells of a first time, so it comes up once a game. */
+  isOnce?: boolean;
 }

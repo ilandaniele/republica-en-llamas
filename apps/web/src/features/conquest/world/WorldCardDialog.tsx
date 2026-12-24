@@ -6,15 +6,31 @@ import { EventIllustration } from '../../../components/illustrations/EventIllust
 import { CardFrame } from '../CardFrame.js';
 import { useConquestStore } from '../conquestStore.js';
 import { IllustratedCard } from '../IllustratedCard.js';
-import { effectChips } from '../labels.js';
+import { effectChips, signed } from '../labels.js';
 import type { Translate } from '../labels.js';
 import { worldCardScene } from './worldCardScenes.js';
 import { cardNames, worldErrorText } from './worldLabels.js';
 
 const CHOICE_COLORS = ['choice-orange', 'choice-blue'] as const;
 
+/** Everything an answer is known to bring, before giving it. */
+function outcomes(t: Translate, card: WorldCard, option: WorldOption): string[] {
+  const { effect, ties, tension, science, sends, chance, leadsTo } = option;
+  const { nation } = cardNames(t, card);
+  return [
+    ...(effect ? effectChips(t, effect) : []),
+    ...(ties ? [t('conquest.world.ui.outcome.ties', { nation, change: signed(ties) })] : []),
+    ...(tension ? [t(`conquest.world.ui.outcome.${tension > 0 ? 'escalates' : 'calms'}`, { nation })] : []),
+    ...(science ? [t('conquest.world.ui.outcome.science', { change: signed(science) })] : []),
+    ...(sends ? [t('conquest.world.ui.outcome.sends', { unit: t(`conquest.world.unit.${sends}`) })] : []),
+    ...(chance ? [t('conquest.world.ui.chance', { chance: Math.round(chance * 100) })] : []),
+    ...(leadsTo ? [t('conquest.world.ui.outcome.news')] : []),
+  ];
+}
+
 /** What one answer says and what it brings. */
-function optionText(t: Translate, card: WorldCard, { id, effect }: WorldOption) {
+function optionText(t: Translate, card: WorldCard, option: WorldOption) {
+  const { id } = option;
   if (card.id === TECH_CARD) {
     return {
       label: t(`conquest.world.tech.${id}`),
@@ -23,7 +39,7 @@ function optionText(t: Translate, card: WorldCard, { id, effect }: WorldOption) 
   }
   return {
     label: t(`conquest.world.card.${card.id}.option.${id}`, cardNames(t, card)),
-    outcome: effect ? effectChips(t, effect).join(', ') : '',
+    outcome: outcomes(t, card, option).join(', '),
   };
 }
 

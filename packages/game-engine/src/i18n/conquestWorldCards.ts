@@ -1,11 +1,9 @@
 import { flattenTexts } from './conquestWorldNames.js';
 import type { TextTree } from './conquestWorldNames.js';
-
-const card = (title: string, body: string, option: Record<string, string> = {}): TextTree => ({
-  title,
-  body,
-  option,
-});
+import { MOMENTS_EN, MOMENTS_ES } from './conquestWorldMoments.js';
+import { STORIES_EN, STORIES_ES } from './conquestWorldStories.js';
+import { TRADE_ENCOUNTERS_EN, TRADE_ENCOUNTERS_ES } from './conquestWorldTrades.js';
+import { card } from './worldCardText.js';
 
 const PREFIX = 'conquest.world.card';
 
@@ -1237,6 +1235,9 @@ export const CONQUEST_WORLD_CARDS_ES: Record<string, string> = flattenTexts(PREF
   ...CRISES_ES,
   ...NATIONS_ES,
   ...AFFAIRS_ES,
+  ...TRADE_ENCOUNTERS_ES,
+  ...MOMENTS_ES,
+  ...STORIES_ES,
 });
 
 export const CONQUEST_WORLD_CARDS_EN: Record<string, string> = flattenTexts(PREFIX, {
@@ -1244,4 +1245,7 @@ export const CONQUEST_WORLD_CARDS_EN: Record<string, string> = flattenTexts(PREF
   ...CRISES_EN,
   ...NATIONS_EN,
   ...AFFAIRS_EN,
+  ...TRADE_ENCOUNTERS_EN,
+  ...MOMENTS_EN,
+  ...STORIES_EN,
 });

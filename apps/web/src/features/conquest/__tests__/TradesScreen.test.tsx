@@ -138,4 +138,17 @@ describe('trades on the Conquest screen', () => {
     expect(life).toHaveTextContent('InfluencerTurnos 12 a 40 · rango máximo 2');
     expect(life).toHaveTextContent('Turno 14: Intendente.');
   });
+
+  it('remembers who began in the Casa Rosada, even after losing office', () => {
+    const { presidency: _lost, ...game } = createConquestGame(3, {
+      playerName: 'Ana',
+      home: HOME,
+      scenarioId: 'libertad_avanza_2023',
+      startAs: 'president',
+    });
+    open({ ...game, isOver: true, player: { ...game.player, office: 'civilian' } });
+    const life = screen.getByRole('region', { name: /^Biografía de/ });
+    expect(life).toHaveTextContent('Llegó a la historia ya como presidente.');
+    expect(life).not.toHaveTextContent('Empezó de cero');
+  });
 });

@@ -1,11 +1,11 @@
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { heroMoves, leadsResistance } from '@republica/game-engine';
+import { heroMoves, leadsResistance, openStories } from '@republica/game-engine';
 import type { ConquestState } from '@republica/game-engine';
 import { partyName } from '../../labels.js';
 import { ActsHere } from '../map/PieceBar.js';
 import { PlaceList } from '../PlaceList.js';
-import { cellName, roleName } from '../worldLabels.js';
+import { cellName, roleName, storyName } from '../worldLabels.js';
 import { showOnMap } from '../worldStore.js';
 import { destinations } from './destinations.js';
 import './self.css';
@@ -25,6 +25,7 @@ export function SelfPanel({ game }: { game: ConquestState }) {
   const { player } = game;
   const { hero, arms } = game.world!;
   const places = useMemo(() => destinations(game), [game]);
+  const stories = openStories(game);
   const isRebel = leadsResistance(game);
   return (
     <div className="self-panel">
@@ -47,6 +48,21 @@ export function SelfPanel({ game }: { game: ConquestState }) {
         <h3 id="self-here">{t('conquest.world.ui.here')}</h3>
         <ActsHere game={game} />
       </section>
+      {stories.length > 0 && (
+        <section aria-labelledby="self-stories">
+          <h3 id="self-stories">{t('conquest.world.ui.stories')}</h3>
+          <p className="self-hint">{t('conquest.world.ui.storiesHint')}</p>
+          <PlaceList
+            onPick={(cell) => showOnMap('hero', cell, cell)}
+            places={stories.map((story) => ({
+              cell: story.cell,
+              name: storyName(t, story),
+              detail: cellName(t, story.cell),
+              kind: t('conquest.world.ui.newsIn', { count: Math.max(1, story.due - game.turn) }),
+            }))}
+          />
+        </section>
+      )}
       <section aria-labelledby="self-places">
         <h3 id="self-places">{t('conquest.world.ui.places')}</h3>
         <PlaceList

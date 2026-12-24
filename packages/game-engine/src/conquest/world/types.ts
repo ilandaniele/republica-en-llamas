@@ -94,6 +94,14 @@ export interface WorldCard {
   rival?: string;
 }
 
+/** Something the player started that has not been heard of again yet. */
+export interface OpenStory extends Pick<WorldCard, 'cell' | 'nation' | 'faith'> {
+  /** The card that tells how it went on. */
+  card: string;
+  since: number;
+  due: number;
+}
+
 /** What the map shows once, right after it happens. */
 export interface WorldScene {
   kind: 'clash' | 'shot' | 'blast' | 'swarm';
@@ -137,6 +145,8 @@ export interface ConquestWorld {
   decrees: Partial<Record<Decree, number>>;
   scars: Scar[];
   cards: WorldCard[];
+  /** Missing in games saved before answers had consequences. */
+  stories?: OpenStory[];
   vote: VoteCount | null;
   scenes: WorldScene[];
   /** Turn each card was last dealt, so that they do not repeat. */
