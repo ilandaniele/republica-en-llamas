@@ -21,8 +21,11 @@ Ninguna función existe suelta: cada sistema produce cartas y recibe sus efectos
 
 - **Es una capa sobre Conquista** (`ConquestState.world`). Economía, partidos, elecciones, oficios, votante y presidencia siguen
   igual y se suman. Las partidas viejas y las online no tienen `world` y se juegan como siempre.
-- **Sin ranking por ahora.** Una partida de mundo vivo tiene cientos de movimientos y otras reglas. La Conquista clásica, con ranking,
-  queda como opción al empezar.
+- **Es el único modo de un jugador.** La Conquista clásica (40 turnos, con ranking) ya no se puede empezar; las partidas guardadas
+  de ese modo se siguen jugando y mandando al ranking.
+- **Sin ranking.** Una partida tiene cientos de movimientos y no tiene un final fijo.
+- **Sin último turno.** La partida termina si te matan, si te retirás o si te echan del país. Una partida vieja del mundo vivo
+  pierde su límite al cargarla.
 - **Guarnición y columna son cosas distintas.** `province.troops` es la gente dentro de la ciudad. Las unidades de campo
   salen de ahí, o se entrenan, y se mueven solas. Una unidad recién salida marcha y pelea desde el turno siguiente.
 - **Los países son los reales**, pero todo lo que hacen sale de la simulación. Ninguno trae un ataque escrito de antemano.
@@ -57,6 +60,28 @@ Ninguna función existe suelta: cada sistema produce cartas y recibe sus efectos
 - Una ciudad con enemigos al lado está **sitiada**: pierde gente y le sube el malestar.
 - Manda quien corresponde: el presidente a todas las del Estado, el gobernador a las de su provincia, el oficial a las de su
   zona y el rebelde a las suyas.
+
+## Quién sos
+
+`conquest/characters.ts` define a quién se puede elegir. Todos juegan el mismo modo; cambia con qué arrancan.
+
+- **Un presidente:** los 12 de hoy, o el de una época histórica (compra).
+- **Alguien importante:** gobernador, diputado, intendente, general, comisario, líder sindical, empresario o jefe de espías.
+- **Un civil:** vecino, trabajador, docente, médico, fuera de la ley o la familia que vota.
+
+## Inseguridad
+
+`conquest/crime.ts` la calcula por provincia, de 0 a 100. Sube con el malestar, la crisis, la desocupación, la guerra y las
+provincias sin Estado. Baja con policía o gendarmería en la zona, toque de queda y policía comunitaria. Se ve arriba del mapa
+(donde estás parado), en el panel de cada provincia y en el del personaje.
+
+- **Asalto** (`world/robbery.ts`): la chance depende de la inseguridad del lugar, tu custodia y tu cargo. Al presidente no lo
+  asaltan. Pasan al menos 6 turnos entre uno y otro.
+- Entregar todo sale bien el 94 % de las veces, correr el 75 % y resistirse el 50 %. Si sale mal hay un disparo, que mata el
+  55 % de las veces, o el 30 % con seguridad de 60 o más.
+- **Cartas:** `crime_alarm` (el barrio se organiza) y `crime_wave` (el gobierno tiene que responder).
+- **Medido con bots que eligen al azar:** la inseguridad típica va de 27 a 44. Las partidas duraron de 36 a 243 turnos, unas 120 en
+  promedio, y todas terminaron con la muerte del personaje. El guardado no pasó de 30 KB.
 
 ## Personaje
 

@@ -12,6 +12,7 @@ import {
 } from '@republica/game-engine';
 import type { ConquestState, FieldUnit } from '@republica/game-engine';
 import { UnitIcon } from '../../../../components/country-map/world/UnitIcon.js';
+import { HeroFace } from '../../character/HeroFace.js';
 import type { MapPiece, MapWorld } from '../../../../components/country-map/world/mapWorld.js';
 import { useConquestStore } from '../../conquestStore.js';
 import { effectChips } from '../../labels.js';
@@ -148,11 +149,12 @@ export function PieceBar({
   const { moves } = unit ?? hero;
   const isYours = unit ? commandsUnit(game, unit) : true;
   const isWaiting = cards.length > 0;
+  const icon = <UnitIcon kind={piece.look} size={28} />;
   return (
     <section className="piece-bar" aria-label={t('conquest.world.ui.pieceBar')}>
       <div className="piece-head">
         <span className="piece-icon" data-side={unit ? unit.side : 'hero'}>
-          <UnitIcon kind={piece.look} size={28} />
+          {unit ? icon : <HeroFace id={game.character} fallback={icon} />}
         </span>
         <div className="piece-name">
           <h2>{piece.name}</h2>

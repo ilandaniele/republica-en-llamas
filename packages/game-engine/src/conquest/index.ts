@@ -1,6 +1,10 @@
 export { beganAsPresident, createConquestGame, isConquestProvince } from './setup.js';
 export { CONQUEST_SCENARIOS, conquestYear, isScenarioId, scenarioEventBias } from './scenarios.js';
 export type { ConquestScenario } from './scenarios.js';
+export { CONQUEST_CHARACTERS, characterOf } from './characters.js';
+export type { CharacterGroup, ConquestCharacter } from './characters.js';
+export { crimeAround, crimeLevel, nationalCrime, provinceCrime, robberyChance } from './crime.js';
+export type { CrimeLevel } from './crime.js';
 export { applyConquestAction } from './actions.js';
 export { endConquestTurn, turnActions, turnPoints } from './turn.js';
 export { UNREST_LADDER, inCrisis, isTroubled, unrestLevel } from './crisis.js';

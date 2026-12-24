@@ -80,13 +80,6 @@ export const CONQUEST_WORLD_UI_ES: Record<string, string> = flattenTexts('conque
   lockedBy: 'Falta investigar {{tech}}.',
   defense: 'Defensa',
   range: 'Alcance',
-  modeTitle: 'Qué juego querés',
-  mode: 'Mundo vivo',
-  modeHint:
-    'Un personaje que viaja por el mapa, unidades que se desplazan, tecnologías, países con voluntad propia y cartas donde estés.',
-  classic: 'Conquista clásica',
-  classicHint: 'Provincia por provincia, como en un juego de mesa. Suma al ranking.',
-  unranked: 'El mundo vivo no suma al ranking.',
 });
 
 export const CONQUEST_WORLD_UI_EN: Record<string, string> = flattenTexts('conquest.world.ui', {
@@ -168,11 +161,4 @@ export const CONQUEST_WORLD_UI_EN: Record<string, string> = flattenTexts('conque
   lockedBy: 'Research {{tech}} first.',
   defense: 'Defence',
   range: 'Range',
-  modeTitle: 'Which game do you want',
-  mode: 'Living world',
-  modeHint:
-    'A character who travels the map, units that march, technologies, countries with a will of their own and cards wherever you are.',
-  classic: 'Classic Conquest',
-  classicHint: 'Province by province, like a board game. Counts for the ranking.',
-  unranked: 'The living world does not count for the ranking.',
 });

@@ -10,7 +10,7 @@ import {
   turnsUntilElection,
 } from '@republica/game-engine';
 import type { ConquestState } from '@republica/game-engine';
-import { officeName, partyName } from './labels.js';
+import { officeName, partyName, turnText } from './labels.js';
 import { partyColor } from '../../components/country-map/palette.js';
 import { PartyEmblem } from './politics/emblem/PartyEmblem.js';
 import { useEmblemStore } from './politics/emblem/emblemStore.js';
@@ -70,9 +70,7 @@ export function ConquestHud({ game, hasProgram = true }: ComponentProps<typeof G
   return (
     <header className="conquest-hud">
       <div className="conquest-hud-top">
-        <h1 className="conquest-hud-title">
-          {t('conquest.hud.turn', { turn: game.turn, limit: game.turnLimit })}
-        </h1>
+        <h1 className="conquest-hud-title">{turnText(t, game)}</h1>
         {game.scenarioId && year !== null && (
           <p className="conquest-hud-era">
             {t('conquest.hud.era', { year, label: t(HISTORICAL_SCENARIOS[game.scenarioId].labelKey) })}

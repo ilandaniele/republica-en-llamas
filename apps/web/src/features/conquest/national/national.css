@@ -45,6 +45,17 @@
   .conquest-strips dd {
     font-size: 1rem;
   }
+
+  /* Beside the map there is room for one under the other. */
+  .conquest-side .conquest-strips {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .conquest-side .conquest-strips > * {
+    width: 100%;
+    margin: 0;
+  }
 }
 
 .conquest-economy-top {

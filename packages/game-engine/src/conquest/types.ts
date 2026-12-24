@@ -272,6 +272,8 @@ export interface ConquestOptions {
   startAs?: ConquestStart;
   /** Deals a card before the first turn; a sitting president always has theirs. */
   openingCard?: boolean;
+  /** Who the player is, from CONQUEST_CHARACTERS; they bring their own office, trade and means. */
+  character?: string;
   /** Plays in the living world, which has no ranking. */
   world?: boolean;
 }
@@ -290,7 +292,8 @@ export interface ConquestState {
   seed: number;
   rngStep: number;
   turn: number;
-  turnLimit: number;
+  /** The last turn; missing in the living world, which goes on for as long as the player lives. */
+  turnLimit?: number;
   electionEvery: number;
   warMode: boolean;
   actionPoints: number;
@@ -300,6 +303,8 @@ export interface ConquestState {
   playerParty: PlayerParty | null;
   /** Online only: parties founded in the lobby, each drawn over the established party slot it replaced. */
   customParties?: Partial<Record<Exclude<ConquestPartyId, 'player'>, PlayerParty>>;
+  /** Who the player chose to be; missing in games from before there was a cast. */
+  character?: string;
   /** Set when the game started from a historical scenario. */
   scenarioId?: ScenarioId;
   pendingEvent: PendingConquestEvent | null;

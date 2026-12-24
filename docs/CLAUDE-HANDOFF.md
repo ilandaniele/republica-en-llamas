@@ -2,14 +2,19 @@
 
 Leer primero `CLAUDE.md`, después este archivo y `security_best_practices_report.md`.
 
-## 2026-12-24 — Personajes con cara para las ilustraciones (3 de muestra)
+## 2026-12-24 — Un solo modo sin límite de turnos, inseguridad y las 41 ilustraciones rehechas
 
-- Se compararon las ilustraciones clásicas con las 41 `mundo_*`: las clásicas son mejores y **no se tocan**. Las que hay que subir de nivel son las 41.
-- Rehechas como muestra: `mundo_flooded_street`, `mundo_curfew` y `mundo_police_camp` (`art/blender/keyart/cards/vivid.py`). Las otras 38 esperan la decisión del usuario.
+- **Un solo modo de un jugador** ("Tu historia", `/conquista`), siempre con `world: true`. Se elige personaje en `features/conquest/character/`; la lista está en `conquest/characters.ts` (`ConquestOptions.character`). Los presidentes de época usan `scenarioId` + `startAs: 'president'`.
+- **Sin último turno:** `turnLimit` es opcional y el mundo vivo no lo tiene. Termina con la muerte, el exilio o `{ type: 'retire' }`. `parseConquestSave` le saca el límite a las partidas viejas del mundo vivo sin terminar.
+- **Elecciones cada 6 turnos** en el mundo vivo (`WORLD_ELECTION_EVERY`). La crónica guarda 120 noticias y las elecciones ganadas (`trimChronicle`).
+- **Consecuencia aceptada:** las partidas nuevas no entran al ranking y la Conquista clásica no se puede empezar desde la web. Su código, sus guardados, `submitConquest` y `CONQUEST_RULES = 4` siguen para las partidas en curso.
+- **Inseguridad y asaltos:** `conquest/crime.ts`, `world/robbery.ts`, `world/cards/moments/safety.ts`. Reglas y números en `docs/mundo-vivo.md`.
+- **Celular:** el botón "Empezar" queda pegado abajo mientras se mira el elenco. `Modal` ya no se desplaza al enfocar el primer botón: antes la carta presidencial abría con la ilustración tapada.
+- **Ilustraciones:** las 41 `mundo_*` rehechas con `keyart/cast/`, más `mundo_robbery`, `mundo_crime_alarm`, `mundo_crime_wave` y 14 retratos `personaje_*` (`cards/faces.py`, 400×480). `cards_render.py` y `cards_finish.py` toman el tamaño de `grid_of(nombre)`.
 - `keyart/cast/`: personas con cara, gesto, pelo, manos, ropa y equipo. `figure(x, y, giro, Look(...), "pose")`; poses en `poses.py`, equipo en `gear.py`. Lámina de prueba: `blender -b --factory-startup --python art/blender/cast_sheet.py -- <png>`.
-- `keyart/city.py` (edificios con balcones, árboles, Obelisco, casa de gobierno) y `keyart/wheels.py` (auto, patrullero, camión blindado).
 - `keyart/ink.py` guarda `<nombre>.npz` junto al PNG; `cards_finish.py` lo usa para la línea oscura y la lluvia. Con una segunda carpeta (`cards_finish.py <renders> <vista previa>`) no escribe en el juego.
-- `cards_render.py` y `cards_finish.py` cambiaron de color y tono: si se rehace una de las 38 sin pasarla a `cast`, va a verse distinta de la publicada.
+- **Pruebas:** `src/__tests__/world/characters.test.ts` y `crime.test.ts`; `ConquestScreen.test.tsx`.
+- **Sin probar:** en un teléfono real.
 
 ## 2026-12-24 — Ilustraciones propias del mundo vivo
 
@@ -41,7 +46,7 @@ Leer primero `CLAUDE.md`, después este archivo y `security_best_practices_repor
 - **Guardado:** `world/validate.ts` revisa cada campo. Un tipo de noticia nuevo no compila hasta sumarlo ahí, en los textos y en `texts.test.ts`. Las partidas pesan hasta unos 30 KB (el límite en la nube es 64 KB).
 - **Mapamundi:** `public/textures/earth.webp` sale de Blue Marble (NASA GIBS), la misma fuente que el relieve.
 - **Pruebas:** `src/__tests__/world/`, `features/conquest/world/__tests__/` y `e2e/living-world.spec.ts`.
-- **Sin probar:** en un teléfono real. Los tests clásicos de Conquista eligen "Conquista clásica" antes de empezar.
+- **Sin probar:** en un teléfono real.
 - **Revisión independiente (15 puntos, todos corregidos):** islas sin salida (`isLanding`), columnas que marchan al turno siguiente, guerras que la computadora termina (`endWars`), ciudades ocupadas que vuelven con la paz, tope de unidades sin cobrar, cartas y votos inválidos en partidas guardadas, religiones que suman 100. Pruebas en `src/__tests__/world/safeguards.test.ts`.
 - **Regla vieja que sigue:** si un ejército extranjero toma la Capital, el presidente sigue en el cargo; solo los rebeldes lo voltean (`checkUprising`).
 - **Pendiente:** ranking propio para el mundo vivo.

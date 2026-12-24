@@ -1,5 +1,5 @@
 import { holdsPresidency } from '../presidency.js';
-import type { ConquestState } from '../types.js';
+import type { ConquestLogEntry, ConquestState } from '../types.js';
 import { rebelBase } from '../war.js';
 import {
   alignFlags,
@@ -17,10 +17,15 @@ import { runNations, runRelations } from './diplomacy.js';
 import { runFaiths } from './faith.js';
 import { capitalCell } from './grid.js';
 import { placeHero, resumeJourney } from './hero.js';
+import { dealRobbery } from './robbery.js';
 import { chooseTechnology, openTechnologies, runResearch } from './tech.js';
 import { updateWorld } from './state.js';
 
 const MEMORY_TURNS = 10;
+/** News the game keeps, so that an endless one still fits in its save. */
+const CHRONICLE_LENGTH = 120;
+/** Ballots won stay for good: the end of the story tells them. */
+const isMilestone = (entry: ConquestLogEntry) => entry.kind === 'election' && entry.won;
 
 /** The computer's president picks a project when the laboratories are idle. */
 function directResearch(state: ConquestState): ConquestState {
@@ -50,6 +55,12 @@ function forgetPast(state: ConquestState): ConquestState {
   });
 }
 
+function trimChronicle(state: ConquestState): ConquestState {
+  const old = state.log.length - CHRONICLE_LENGTH;
+  if (old <= 0) return state;
+  return { ...state, log: state.log.filter((entry, index) => index >= old || isMilestone(entry)) };
+}
+
 /** Taking office, or losing it to an uprising, moves the player: to the Casa Rosada, or to wherever the resistance gathers. */
 function relocate(state: ConquestState, before: ConquestState): ConquestState {
   if (holdsPresidency(state) && !holdsPresidency(before)) return placeHero(state, capitalCell('02'));
@@ -59,10 +70,10 @@ function relocate(state: ConquestState, before: ConquestState): ConquestState {
 
 /** The new turn: whoever was on the way keeps going, and the world puts its cards on the table. */
 export function openWorldTurn(state: ConquestState, before: ConquestState): ConquestState {
-  const settled = relocate(alignFlags(forgetPast(state)), before);
+  const settled = relocate(alignFlags(forgetPast(trimChronicle(state))), before);
   const travelled = resumeJourney(continueMarches(settled));
   const hasArrived = before.world!.hero.target !== undefined && travelled.world!.hero.target === undefined;
-  const dealt = runNations(dealTurnCards(runAttacks(travelled)));
+  const dealt = runNations(dealTurnCards(dealRobbery(runAttacks(travelled))));
   const table = updateWorld(dealt, { cards: dealt.world!.cards.slice(0, MAX_TURN_CARDS) });
   return hasArrived ? meetSomeone(table) : table;
 }

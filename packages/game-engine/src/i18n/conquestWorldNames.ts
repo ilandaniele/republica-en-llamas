@@ -47,6 +47,10 @@ export const CONQUEST_WORLD_NAMES_ES: Record<string, string> = {
       trained: 'Turno {{turn}}: una nueva banda se armó en {{province}}.',
       slipped_away: 'Turno {{turn}}: te escabulliste del cerco en {{province}}.',
       ally_joined: 'Turno {{turn}}: {{nation}} entró en la guerra de nuestro lado.',
+      robbed: 'Turno {{turn}}: te asaltaron en {{province}} y se llevaron tu plata.',
+      escaped_thieves: 'Turno {{turn}}: quisieron asaltarte en {{province}} y zafaste.',
+      wounded: 'Turno {{turn}}: te balearon en un asalto en {{province}}. Sobreviviste.',
+      murdered: 'Turno {{turn}}: te mataron en un asalto en {{province}}.',
     },
     unit: {
       infantry: 'Infantería',
@@ -397,6 +401,10 @@ export const CONQUEST_WORLD_NAMES_EN: Record<string, string> = {
       trained: 'Turn {{turn}}: a new band took up arms in {{province}}.',
       slipped_away: 'Turn {{turn}}: you slipped through the cordon in {{province}}.',
       ally_joined: 'Turn {{turn}}: {{nation}} joined the war on our side.',
+      robbed: 'Turn {{turn}}: you were robbed in {{province}} and lost your money.',
+      escaped_thieves: 'Turn {{turn}}: they tried to rob you in {{province}} and you got away.',
+      wounded: 'Turn {{turn}}: you were shot in a robbery in {{province}}. You survived.',
+      murdered: 'Turn {{turn}}: you were killed in a robbery in {{province}}.',
     },
     unit: {
       infantry: 'Infantry',

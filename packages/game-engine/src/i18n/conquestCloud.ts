@@ -1,9 +1,8 @@
 /** Conquest's cloud save, the choice between two saves, and the ranking. */
 export const CONQUEST_CLOUD_ES: Record<string, string> = {
-  'conquest.cloud.guest':
-    'Se guarda en este navegador. Iniciá sesión antes de empezar para seguir en otro dispositivo y entrar al ranking.',
+  'conquest.cloud.guest': 'Se guarda en este navegador. Iniciá sesión para seguir en otro dispositivo.',
   'conquest.cloud.account':
-    'Se guarda en tu cuenta al terminar cada turno, para que sigas en otro dispositivo. Si la terminás, podés mandarla al ranking.',
+    'Se guarda en tu cuenta al terminar cada turno, para que sigas en otro dispositivo.',
   'conquest.cloud.local': 'Guardada en este navegador',
   'conquest.cloud.syncing': 'Guardando en tu cuenta…',
   'conquest.cloud.synced': 'Guardada en tu cuenta',
@@ -21,11 +20,6 @@ export const CONQUEST_CLOUD_ES: Record<string, string> = {
   'conquest.rank.out': 'Fuera del ranking',
   'conquest.rank.outdated':
     'Esta partida empezó con reglas anteriores del juego. Podés seguir jugándola, pero no entra al ranking.',
-  'conquest.rank.startRanked': 'Empezar una para el ranking',
-  'conquest.rank.startNew': 'Empezar una nueva',
-  'conquest.rank.startConfirm':
-    'Hay una sola partida guardada: si empezás otra, esta (turno {{turn}}, {{score}} puntos) se borra, también de tu cuenta.',
-  'conquest.rank.startConfirmed': 'Borrarla y empezar otra',
   'conquest.rank.submit': 'Mandar al ranking',
   'conquest.rank.submitting': 'Validando la partida…',
   'conquest.rank.submitted': 'Tu partida ya está en el ranking.',
@@ -58,10 +52,9 @@ export const CONQUEST_CLOUD_ES: Record<string, string> = {
 };
 
 export const CONQUEST_CLOUD_EN: Record<string, string> = {
-  'conquest.cloud.guest':
-    'Saved in this browser. Sign in before you start to continue on another device and enter the ranking.',
+  'conquest.cloud.guest': 'Saved in this browser. Sign in to continue on another device.',
   'conquest.cloud.account':
-    'Saved to your account at the end of each turn, so you can continue on another device. Once finished, you can send it to the ranking.',
+    'Saved to your account at the end of each turn, so you can continue on another device.',
   'conquest.cloud.local': 'Saved in this browser',
   'conquest.cloud.syncing': 'Saving to your account…',
   'conquest.cloud.synced': 'Saved to your account',
@@ -78,11 +71,6 @@ export const CONQUEST_CLOUD_EN: Record<string, string> = {
   'conquest.rank.out': 'Outside the ranking',
   'conquest.rank.outdated':
     'This game began under earlier rules. You can keep playing it, but it cannot enter the ranking.',
-  'conquest.rank.startRanked': 'Start one for the ranking',
-  'conquest.rank.startNew': 'Start a new one',
-  'conquest.rank.startConfirm':
-    'There is only one saved game: if you start another, this one (turn {{turn}}, {{score}} points) is deleted, also from your account.',
-  'conquest.rank.startConfirmed': 'Delete it and start another',
   'conquest.rank.submit': 'Send to the ranking',
   'conquest.rank.submitting': 'Checking the game…',
   'conquest.rank.submitted': 'Your game is in the ranking.',

@@ -12,22 +12,21 @@ interface Props {
 
 export function ModeMenu({ mode, onChange, runs }: Props) {
   const { t } = useTranslation();
+  const [main, ...quick] = HOME_MODES.map(({ id }) => id);
+  const entry = (id: HomeMode) => (
+    <button type="button" className="home-mode" aria-pressed={mode === id} onClick={() => onChange(id)}>
+      {t(`home.mode.${id}.name`)}
+    </button>
+  );
   return (
     <div className="home-menu">
       <ContinueRuns runs={runs} />
-      <nav aria-label={t('home.modes')}>
+      <nav aria-label={t('home.modes')} className="home-games">
+        <div className="home-main-mode">{entry(main!)}</div>
+        <h2>{t('home.quick')}</h2>
         <ul className="home-modes">
-          {HOME_MODES.map(({ id }) => (
-            <li key={id}>
-              <button
-                type="button"
-                className="home-mode"
-                aria-pressed={mode === id}
-                onClick={() => onChange(id)}
-              >
-                {t(`home.mode.${id}.name`)}
-              </button>
-            </li>
+          {quick.map((id) => (
+            <li key={id}>{entry(id)}</li>
           ))}
         </ul>
       </nav>

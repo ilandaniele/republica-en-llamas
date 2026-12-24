@@ -30,6 +30,16 @@
   background: var(--gold);
 }
 
+.piece-face {
+  width: 44px;
+  height: 44px;
+  border: 2px solid var(--gold);
+  border-radius: 50%;
+  background: #0e1626;
+  object-fit: cover;
+  object-position: top;
+}
+
 .piece-icon[data-side='rebels'] {
   background: #ff8a73;
 }

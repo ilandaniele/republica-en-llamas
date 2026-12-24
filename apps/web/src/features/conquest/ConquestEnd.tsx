@@ -1,16 +1,34 @@
 import { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
+import { provinceCrime } from '@republica/game-engine';
 import type { ConquestState, ConquestStatus } from '@republica/game-engine';
 import { Modal } from '../../components/Modal.js';
 import { RankSubmit } from './cloud/RankSubmit.js';
 import { useRankableRecord } from './cloud/useRankableRecord.js';
 import { useConquestStore } from './conquestStore.js';
-import { officeName } from './labels.js';
+import { officeName, provinceName } from './labels.js';
 import { Biography } from './trades/LifeStory.js';
+import { crimeText, murderIn } from './world/crime.js';
 
 /** Endings before the last turn; any other status means the game ran its course. */
 const ENDINGS: ReadonlySet<ConquestStatus> = new Set(['dead', 'eliminated', 'emigrated']);
+
+function endingKey(game: ConquestState): string {
+  const { status } = game.player;
+  if (murderIn(game)) return 'conquest.crime.murdered';
+  if (ENDINGS.has(status)) return `conquest.end.${status}`;
+  return game.turnLimit === undefined ? 'conquest.crime.retired' : 'conquest.end.finished';
+}
+
+/** Where a robbery ended the story, and how dangerous the place was. */
+function MurderLine({ game }: { game: ConquestState }) {
+  const { t } = useTranslation();
+  const province = murderIn(game)?.province;
+  if (!province) return null;
+  const value = crimeText(t, provinceCrime(game, province));
+  return <p>{t('conquest.crime.murderedHint', { province: provinceName(province), value })}</p>;
+}
 
 /** Closing screen for the end of the term, an assassination or a fallen resistance. */
 export function ConquestEnd({ game }: { game: ConquestState }) {
@@ -30,9 +48,13 @@ export function ConquestEnd({ game }: { game: ConquestState }) {
         initialFocusRef={canRank ? submitRef : restartRef}
       >
         <h2 id="conquest-end-title" className="conquest-dialog-title" data-status={status}>
-          {t(`conquest.end.${ENDINGS.has(status) ? status : 'finished'}`)}
+          {t(endingKey(game))}
         </h2>
+        <MurderLine game={game} />
         <p className="conquest-end-score tabular-nums">{t('conquest.end.score', { score: game.score })}</p>
+        {game.turnLimit === undefined && (
+          <p className="conquest-muted">{t('conquest.crime.lasted', { count: game.turn })}</p>
+        )}
         <p className="conquest-muted">
           {game.household
             ? t(status === 'emigrated' ? 'conquest.voter.endLeft' : 'conquest.voter.endStayed')

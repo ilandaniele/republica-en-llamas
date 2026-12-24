@@ -1,12 +1,6 @@
 /** Conquest as an ordinary citizen: no party and no office, only the bills, the street and the ballot box. */
 export const CONQUEST_VOTER_ES: Record<string, string> = {
   'conquest.mode.voter': 'Ciudadano de a pie',
-  'conquest.mode.voterHint':
-    'Sin partido ni cargos: trabajás, pagás las cuentas, votás y vivís lo que deciden otros. Sumás puntos por vivir bien.',
-  'conquest.mode.startVoter': 'Empezar mi vida',
-  'conquest.voter.intro':
-    'La Argentina entera es el tablero, pero lo mueven otros. Trabajá, votá y tratá de llegar a fin de mes sin irte del país.',
-  'conquest.voter.unranked': 'Este modo no entra al ranking.',
   'conquest.voter.title': 'Tu casa',
   'conquest.voter.cost': 'Este mes: {{cost}} fondos',
   'conquest.voter.points': '+{{points}} al cerrar el turno',
@@ -37,12 +31,6 @@ export const CONQUEST_VOTER_ES: Record<string, string> = {
 
 export const CONQUEST_VOTER_EN: Record<string, string> = {
   'conquest.mode.voter': 'Ordinary citizen',
-  'conquest.mode.voterHint':
-    'No party and no office: you work, pay the bills, vote and live with what others decide. Living well scores points.',
-  'conquest.mode.startVoter': 'Start my life',
-  'conquest.voter.intro':
-    'All of Argentina is the board, but others move the pieces. Work, vote and try to pay the bills without leaving the country.',
-  'conquest.voter.unranked': 'This mode does not enter the ranking.',
   'conquest.voter.title': 'Your home',
   'conquest.voter.cost': 'This month: {{cost}} funds',
   'conquest.voter.points': '+{{points}} when the turn ends',

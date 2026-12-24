@@ -39,6 +39,7 @@ export type WorldAction =
   | { type: 'research'; tech: string }
   | { type: 'decree'; decree: Decree }
   | { type: 'diplomacy'; nation: string; move: Diplomacy }
+  | { type: 'retire' }
   | { type: 'send_bill'; bill: string; faith?: Faith; lobby?: boolean };
 type ActionOf<T extends WorldAction['type']> = Extract<WorldAction, { type: T }>;
 
@@ -96,6 +97,8 @@ function orderError(state: ConquestState, action: WorldAction): WorldError | nul
       return isNation(action.nation) ? diplomacyError(state, action.nation, action.move) : 'bad_choice';
     case 'send_bill':
       return billError(state, action);
+    case 'retire':
+      return null;
     case 'answer':
       return worldOptionError(state, action.choice);
     default:
@@ -125,10 +128,19 @@ function walk(state: ConquestState, to: number): ConquestState {
   return walked.world!.hero.target === undefined ? meetSomeone(walked) : walked;
 }
 
+/** Leaving public life closes the game with what was achieved. */
+const retire = (state: ConquestState): ConquestState => ({
+  ...state,
+  player: { ...state.player, status: 'finished' },
+  isOver: true,
+});
+
 function carryOut(state: ConquestState, action: WorldAction): ConquestState {
   switch (action.type) {
     case 'answer':
       return answerWorldCard(state, action.choice);
+    case 'retire':
+      return retire(state);
     case 'walk':
       return walk(state, action.to);
     case 'act':

@@ -31,6 +31,12 @@ export function errorText(t: Translate, error: ConquestMatchError, game: Conques
   });
 }
 
+/** The turn being played, out of how many when the game has a last one. */
+export const turnText = (t: Translate, { turn, turnLimit }: ConquestState) =>
+  turnLimit === undefined
+    ? t('conquest.hud.turnOnly', { turn })
+    : t('conquest.hud.turn', { turn, limit: turnLimit });
+
 /** Names an event card's texts may mention: its province and the country across the border. */
 export function cardPlaces(t: Translate, province: string) {
   const country = neighbourCountry(province);

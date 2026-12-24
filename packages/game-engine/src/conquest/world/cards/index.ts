@@ -21,6 +21,7 @@ import { CRISIS_CARDS } from './crises.js';
 import { ENCOUNTERS as PEOPLE } from './encounters.js';
 import { MOMENTS } from './moments/index.js';
 import { STORY_CARDS } from './stories.js';
+import { ROBBERY_CARD, ROBBERY_OPTIONS } from '../robbery.js';
 import { TRADE_ENCOUNTERS } from './trades.js';
 import type { WorldCardDefinition, WorldOption } from './types.js';
 
@@ -37,6 +38,7 @@ export const WORLD_CARDS: readonly WorldCardDefinition[] = [
   ...AFFAIR_CARDS,
   ...MOMENTS,
   ...STORY_CARDS,
+  { id: ROBBERY_CARD, options: ROBBERY_OPTIONS },
 ];
 /** The cards that only come up as the consequence of an answer. */
 export const STORY_IDS: readonly string[] = STORY_CARDS.map(({ id }) => id);

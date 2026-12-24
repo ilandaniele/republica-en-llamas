@@ -11,7 +11,6 @@ import { MapLegend } from '../../components/country-map/MapLegend.js';
 import { ProvincePanel } from './ProvincePanel.js';
 import { BackLink } from './BackLink.js';
 import { CloudStatus } from './cloud/CloudStatus.js';
-import { OutdatedNotice } from './cloud/OutdatedNotice.js';
 import { SaveConflictDialog } from './cloud/SaveConflictDialog.js';
 import { useCloudSave } from './cloud/useCloudSave.js';
 import { useConquestStore } from './conquestStore.js';
@@ -25,11 +24,13 @@ import { EndTurnButton } from './politics/EndTurnButton.js';
 import { GovernmentLine } from './politics/GovernmentLine.js';
 import { HouseholdStrip } from './voter/HouseholdStrip.js';
 import { PresidencyStrip } from './presidency/PresidencyStrip.js';
+import { RetireButton } from './RetireButton.js';
 import { SettledCards } from './SettledCards.js';
 import { useSidePanelLayout } from './layout.js';
 import { TurnBanner } from './TurnBanner.js';
 import { TurnCard } from './TurnCard.js';
 import { currentDeal, useDealInView } from './turnDeal.js';
+import { CrimeReport } from './world/CrimeReport.js';
 import { PieceBar } from './world/map/PieceBar.js';
 import { useWorldMap } from './world/map/useWorldMap.js';
 import { WorldHud } from './world/WorldHud.js';
@@ -58,6 +59,7 @@ function ConquestGame() {
     <div className="conquest-strips">
       <HouseholdStrip game={game} />
       <EconomyStrip game={game} />
+      <CrimeReport game={game} />
       {game.presidency && (
         <PresidencyStrip
           game={game.presidency.game}
@@ -73,7 +75,6 @@ function ConquestGame() {
         <BackLink />
         {!map && <CloudStatus />}
       </div>
-      {!map && <OutdatedNotice game={game} />}
       {map ? <WorldHud game={game} /> : <ConquestHud game={game} />}
       <CrisisBanner game={game} />
       {!map && strips}
@@ -113,6 +114,7 @@ function ConquestGame() {
             </>
           )}
           {map && <CloudStatus />}
+          <RetireButton game={game} />
           <AbandonButton />
         </div>
       </div>

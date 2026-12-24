@@ -126,7 +126,8 @@ const timeToWin = (view: ConquestState) => ROUNDS_TO_ARM + distancesToCapital(vi
 
 /** True while a rising is worth more to a seat than a career: out of office, in time and with these odds. */
 export function isPlotting(view: ConquestState, odds: number): boolean {
-  if (!isCivilian(view) || view.turnLimit - view.turn < timeToWin(view) + timeToRise(view)) return false;
+  if (!isCivilian(view) || (view.turnLimit ?? Infinity) - view.turn < timeToWin(view) + timeToRise(view))
+    return false;
   return risingChance(prepared(view, HOME_WORK)) >= odds;
 }
 

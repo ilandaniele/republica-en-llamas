@@ -56,6 +56,10 @@ const NEWS: Record<WorldNews, true> = {
   trained: true,
   slipped_away: true,
   ally_joined: true,
+  robbed: true,
+  escaped_thieves: true,
+  wounded: true,
+  murdered: true,
 };
 
 const isMissingOr = (check: (value: unknown) => boolean) => (value: unknown) =>

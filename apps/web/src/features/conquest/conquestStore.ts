@@ -93,7 +93,7 @@ export const useConquestStore = create<ConquestStore>((set, get) => {
     start: (options, ticket = null) => {
       trackGameStarted({
         difficulty: options.warMode ? 'war' : 'peace',
-        president: 'none',
+        president: options.character ?? options.scenarioId ?? 'none',
         mode: 'conquest',
       });
       const seed = ticket?.seed ?? Math.floor(Date.now() % 2147483647);

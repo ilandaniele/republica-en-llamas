@@ -1,6 +1,7 @@
 import { CARD_REGISTRY } from '../events/index.js';
 import { isRecord } from '../runValidation.js';
 import { CONQUEST_PARTIES, CONQUEST_PROVINCE_IDS, CONQUEST_TRADES, OFFICE_LADDER } from './constants.js';
+import { isCharacterId } from './characters.js';
 import { withEconomyDefaults } from './economy.js';
 import { CONQUEST_CARDS } from './events.js';
 import { UNIT_TYPES, withForceDefaults } from './forces.js';
@@ -140,9 +141,9 @@ function isEconomy(value: Json): boolean {
 function hasValidClock(game: Json): boolean {
   const { seed, rngStep, turn, turnLimit, electionEvery, actionPoints, score } = game;
   return (
-    [seed, rngStep, turn, turnLimit, electionEvery, actionPoints, score].every(isCount) &&
+    [seed, rngStep, turn, electionEvery, actionPoints, score].every(isCount) &&
     (turn as number) >= 1 &&
-    (turn as number) <= (turnLimit as number) &&
+    (turnLimit === undefined || (isCount(turnLimit) && (turn as number) <= (turnLimit as number))) &&
     (electionEvery as number) >= 1 &&
     typeof game.warMode === 'boolean' &&
     typeof game.isOver === 'boolean'
@@ -160,12 +161,13 @@ function isHousehold(value: unknown): boolean {
 }
 
 function hasValidExtras(game: Json): boolean {
-  const { playerParty, customParties, scenarioId, siege, politics, life, household } = game;
+  const { playerParty, customParties, scenarioId, siege, politics, life, household, character } = game;
   return (
     (playerParty === null || isFoundedParty(playerParty)) &&
     (customParties === undefined ||
       (isRecord(customParties) && Object.values(customParties).every(isFoundedParty))) &&
     (scenarioId === undefined || isScenarioId(scenarioId)) &&
+    (character === undefined || isCharacterId(character)) &&
     (siege === undefined || typeof siege === 'boolean') &&
     (household === undefined || isHousehold(household)) &&
     (politics === undefined || isRecord(politics)) &&
@@ -207,6 +209,13 @@ function hasValidStory({ pendingEvent, presidency, log, world }: Json): boolean 
   );
 }
 
+/** The living world used to end by the calendar; a game under way goes on without that last turn. */
+function withoutLastTurn(state: ConquestState): ConquestState {
+  if (!state.world || state.isOver) return state;
+  const { turnLimit: _turnLimit, ...endless } = state;
+  return endless;
+}
+
 function parseGame(value: unknown): ConquestState | null {
   if (!isRecord(value) || value.version !== 1 || !isRecord(value.player)) return null;
   const { provinces } = value;
@@ -224,7 +233,7 @@ function parseGame(value: unknown): ConquestState | null {
     isEconomy(game.economy as unknown as Json) &&
     isPolitics(game.politics) &&
     isLife(game.life, game.player.path);
-  return isValid ? renewPresidentialCard(game) : null;
+  return isValid ? renewPresidentialCard(withoutLastTurn(game)) : null;
 }
 
 /**

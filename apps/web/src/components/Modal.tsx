@@ -26,7 +26,9 @@ function useDialogFocus(
     const dialog = dialogRef.current;
     if (!dialog) return;
     const returnTarget = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    (initialFocusRef?.current ?? focusableIn(dialog)[0] ?? dialog).focus();
+    (initialFocusRef?.current ?? focusableIn(dialog)[0] ?? dialog).focus({
+      preventScroll: !initialFocusRef,
+    });
     return () => {
       const active = document.activeElement;
       const focusLeftDialog = !active || active === document.body || dialog.contains(active);

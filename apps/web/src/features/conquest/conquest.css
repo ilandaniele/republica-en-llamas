@@ -33,6 +33,26 @@
   gap: 16px;
 }
 
+.conquest-setup-details {
+  display: grid;
+  align-content: start;
+  gap: 16px;
+  min-width: 0;
+}
+
+/* On a phone the cast is long: the way in stays at hand while the player looks through it. */
+@media (max-width: 1023px) {
+  .conquest-setup-details {
+    display: contents;
+  }
+
+  .conquest-setup-form .play-button {
+    position: sticky;
+    z-index: 2;
+    bottom: calc(12px + env(safe-area-inset-bottom));
+  }
+}
+
 .conquest-setup-scene {
   display: grid;
   place-items: center;
@@ -48,7 +68,7 @@
 }
 
 .conquest-home-map {
-  height: min(56svh, 420px);
+  height: min(46svh, 340px);
   max-width: 100%;
   padding: 8px;
 }
@@ -85,26 +105,22 @@
 
 @media (min-width: 1024px) {
   .conquest-setup {
-    padding-inline: max(24px, calc((100% - 1100px) / 2));
+    padding-inline: max(24px, calc((100% - 1240px) / 2));
   }
 
   .conquest-setup-form {
-    grid-template-columns: minmax(0, 1fr) 440px;
-    column-gap: 40px;
+    grid-template-columns: minmax(0, 1fr) 400px;
+    gap: 40px;
+    align-items: start;
   }
 
-  .conquest-setup-form > * {
-    grid-column: 1;
-  }
-
-  .conquest-setup-form > .conquest-setup-scene {
-    grid-column: 2;
-    grid-row: 1 / span 8;
-    align-self: start;
+  .conquest-setup-details {
+    position: sticky;
+    top: 24px;
   }
 
   .conquest-home-map {
-    height: min(72svh, 640px);
+    height: min(38svh, 340px);
   }
 }
 
@@ -173,37 +189,6 @@
   gap: 4px;
 }
 
-.conquest-start-as {
-  display: grid;
-  gap: 8px;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  min-width: 0;
-}
-
-.conquest-start-as legend {
-  margin-bottom: 6px;
-  padding: 0;
-  color: var(--cq-muted);
-  font-size: 0.9rem;
-}
-
-.conquest-start-as .conquest-toggle {
-  -webkit-tap-highlight-color: transparent;
-  touch-action: manipulation;
-  transition: border-color 150ms ease;
-}
-
-.conquest-start-as .conquest-toggle:has(input:checked) {
-  border-color: var(--gold);
-}
-
-.conquest-start-as .conquest-toggle:has(input:focus-visible) {
-  outline: 2px solid var(--gold);
-  outline-offset: 2px;
-}
-
 .conquest-hud-era {
   color: var(--cq-ink);
   font-size: 0.85rem;
@@ -236,30 +221,6 @@
 
 .conquest-link-danger {
   color: #ff8a73;
-}
-
-.conquest-outdated {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0 16px;
-  max-width: var(--cq-width);
-  margin: 4px auto 0;
-  padding: 4px 12px;
-  border: 1px solid var(--gold);
-  background: var(--cq-surface);
-  font-size: 0.85rem;
-  line-height: 1.5;
-}
-
-.conquest-outdated > p {
-  flex: 1 1 18rem;
-  padding-block: 6px;
-}
-
-.conquest-outdated .conquest-link:not(.conquest-link-danger) {
-  color: var(--gold);
 }
 
 /* Buttons: instant press feedback, hover only where a real pointer exists. */
@@ -461,6 +422,7 @@
 
 .conquest-side {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 12px;
   align-content: start;
 }
@@ -1207,6 +1169,15 @@
   z-index: 3;
 }
 
+.conquest-deal-sheet > .conquest-presidential {
+  gap: 0;
+  background: var(--panel);
+}
+
+.conquest-deal-sheet .conquest-presidential-label {
+  margin: 0 14px 10px;
+}
+
 @media (max-width: 1023px) {
   .conquest-layout[data-dealt] {
     --cq-map-height: 36dvh;
@@ -1241,6 +1212,7 @@
 
 .conquest-presidential {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 8px;
   width: min(46rem, 100%);
   margin: auto;

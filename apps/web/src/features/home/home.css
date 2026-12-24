@@ -56,6 +56,18 @@
   gap: 6px;
 }
 
+.home-games {
+  display: grid;
+  gap: 10px;
+}
+
+.home-games h2 {
+  margin-top: 6px;
+  color: var(--ink-soft);
+  font-size: 16px;
+  font-weight: 500;
+}
+
 .home-modes {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -322,6 +334,10 @@
     padding-inline: 18px;
     background: transparent;
     box-shadow: none;
-    font-size: 21px;
+    font-size: 18px;
+  }
+
+  .home-main-mode .home-mode {
+    font-size: 24px;
   }
 }

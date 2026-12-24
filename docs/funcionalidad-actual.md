@@ -241,7 +241,7 @@ Además hay una casilla **"Empezar en guerra"**. Si no la marcás, el país arra
 
 ### 4.2 Turnos
 
-- La partida dura **40 turnos**, con **elecciones cada 4** y **2 acciones por turno**.
+- Una partida clásica dura **40 turnos** (el modo de hoy no tiene límite, ver 4.14), con **elecciones cada 4** y **2 acciones por turno**.
 - Cada turno, desde el primero, sale **una carta de conquista** que hay que responder. Un cartel sobre el mapa anuncia el turno y el lugar, la cámara va hacia ahí y la carta se reparte: al costado del mapa en pantallas grandes, desde abajo en el teléfono, siempre con el mapa a la vista. Si el turno trae dos cartas, dice cuál es cada una. No gasta acción. Si sos presidente, además te llega una carta del modo clásico (ver 4.8).
 - Al cerrar el turno se cobran sueldos y ganancias, se mueve la economía, cambian el malestar y los apoyos, actúan las fuerzas hostiles si hay guerra, se vota si toca y sale la carta siguiente.
 
@@ -477,7 +477,7 @@ Reglas en `packages/game-engine/src/conquest/voter.ts`; pantalla en `apps/web/sr
 
 ### 4.14 Mundo vivo
 
-Es la forma en que empieza hoy una Conquista de un jugador, como civil o como presidente. La Conquista clásica, la única que suma al ranking, se elige en la misma pantalla. El diseño completo está en [mundo-vivo.md](mundo-vivo.md).
+Es el único modo de un jugador, "Tu historia". Se elige a quién encarnar: un presidente de hoy o de otra época, alguien importante (gobernador, general, empresario) o un civil. No suma al ranking. La Conquista clásica ya no se puede empezar; las partidas en curso se terminan igual. El diseño completo está en [mundo-vivo.md](mundo-vivo.md).
 
 - **Tu personaje** está parado en el mapa y camina. Hay que llegar a un lugar para actuar ahí (puerto, campo, universidad, santuario, base). Moverse y llegar traen cartas según el lugar y el cargo.
 - **Cartas:** unas 140. Según el lugar, el oficio, el cargo, las guerras, los decretos, los inventos y la clandestinidad. Algunas respuestas abren una historia que vuelve turnos después; los asuntos abiertos se ven en el panel Vos y en el mapa. Cada respuesta dice antes qué trae.
@@ -488,7 +488,8 @@ Es la forma en que empieza hoy una Conquista de un jugador, como civil o como pr
 - **Mundo:** relación y tensión con cada país, en un globo. La guerra pide subir siete escalones; en cada uno se puede bajar. Los aliados con pacto de defensa o base suman a tu favor en una guerra, y al entrar en una podés llamar al país más amigo.
 - **Religión:** comunidades por provincia, religión oficial o Estado laico.
 - **Órdenes de emergencia:** fronteras, espacio aéreo, toque de queda, movilización, evacuación y cadena nacional.
-- Dura 60 turnos, con elecciones cada 6. Las cartas se responden antes de terminar el turno.
+- **Sin límite de turnos:** dura mientras el personaje siga con vida y no se retire. Elecciones cada 6 turnos. Las cartas se responden antes de terminar el turno.
+- **Inseguridad:** cada provincia tiene la suya, de 0 a 100. Se ve arriba del mapa, en la provincia y en el panel Vos. Donde es alta te pueden asaltar, y un asalto te puede matar.
 
 ## 5. Conquista online
 

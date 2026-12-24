@@ -1,15 +1,6 @@
 /** Conquest's trades, the life story, the cards of each trade and era, and the two ways to start. */
 export const CONQUEST_TRADES_ES: Record<string, string> = {
-  'conquest.mode.title': '¿Cómo querés empezar?',
-  'conquest.mode.civilian': 'Modo historia',
-  'conquest.mode.civilianHint':
-    'Sos un civil sin cargo ni fama. Elegís un oficio, te hacés un nombre y subís desde el barrio hasta la Rosada.',
-  'conquest.mode.president': 'Modo leyenda',
-  'conquest.mode.presidentHint':
-    'Sos un presidente histórico, con su país y sus problemas. Ya tenés el poder: ahora hay que conservarlo.',
-  'conquest.mode.presidentLocked': 'Se abre con los escenarios históricos, igual que en el modo clásico.',
   'conquest.mode.governAs': 'Gobernás como {{name}}, desde la Capital y con su partido.',
-  'conquest.mode.startPresident': 'Asumir la presidencia',
 
   'conquest.path.doctor': 'Médico',
   'conquest.path.teacher': 'Docente',
@@ -271,16 +262,7 @@ export const CONQUEST_TRADES_ES: Record<string, string> = {
 };
 
 export const CONQUEST_TRADES_EN: Record<string, string> = {
-  'conquest.mode.title': 'How do you want to start?',
-  'conquest.mode.civilian': 'Story mode',
-  'conquest.mode.civilianHint':
-    'You are a civilian with no office and no fame. Pick a trade, make a name and climb from the barrio to the Casa Rosada.',
-  'conquest.mode.president': 'Legend mode',
-  'conquest.mode.presidentHint':
-    'You are a historical president, with their country and their problems. You already have power: now keep it.',
-  'conquest.mode.presidentLocked': 'Opens with the historical scenarios, the same way as in classic mode.',
   'conquest.mode.governAs': 'You govern as {{name}}, from the capital and with their party.',
-  'conquest.mode.startPresident': 'Take office',
 
   'conquest.path.doctor': 'Doctor',
   'conquest.path.teacher': 'Teacher',
