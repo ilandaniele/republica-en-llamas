@@ -13,7 +13,7 @@ const COVER = 1.25;
 const FADE = [13, 8] as const;
 
 /** The sun, with shadows that follow the camera and get sharper as it comes close. */
-export function Sun({ shadows }: { shadows: boolean }) {
+export function Sun({ shadows, intensity, color }: { shadows: boolean; intensity: number; color: string }) {
   const light = useRef<DirectionalLight>(null);
   const controls = useThree((state) => state.controls) as OrbitControls | null;
   const target = useMemo(() => new Vector3(), []);
@@ -51,8 +51,8 @@ export function Sun({ shadows }: { shadows: boolean }) {
     <directionalLight
       ref={light}
       position={DIRECTION.clone().multiplyScalar(14)}
-      intensity={2.6}
-      color="#ffedd2"
+      intensity={intensity}
+      color={color}
       castShadow={shadows}
       shadow-mapSize={[SHADOW_MAP, SHADOW_MAP]}
       shadow-autoUpdate={false}

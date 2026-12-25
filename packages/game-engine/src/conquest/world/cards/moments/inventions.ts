@@ -1,6 +1,7 @@
 import { holdsPresidency } from '../../../presidency.js';
 import type { ConquestState } from '../../../types.js';
-import { BORDERING_NATIONS, CITIES, capitalCell } from '../../grid.js';
+import { standingCities } from '../../atom/state.js';
+import { BORDERING_NATIONS, capitalCell } from '../../grid.js';
 import { NATIONS, tiesWith } from '../../nations.js';
 import { unitsOf } from '../../state.js';
 import { hasTech } from '../../tech.js';
@@ -19,7 +20,10 @@ const invented =
     return place && { weight, ...place };
   };
 
-const someCity = ({ turn }: ConquestState): Setting => ({ cell: CITIES[(turn * 7) % CITIES.length]!.cell });
+const someCity = (state: ConquestState): Setting => {
+  const cities = standingCities(state);
+  return { cell: cities[(state.turn * 7) % cities.length]!.cell };
+};
 const inProvince = (province: string) => (): Setting => ({ cell: capitalCell(province) });
 /** A country with money for it and no quarrel with Argentina. */
 function buyer(state: ConquestState): Setting | null {

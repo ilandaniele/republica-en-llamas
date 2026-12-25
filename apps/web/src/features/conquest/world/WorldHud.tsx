@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   ASSASSINATION_THRESHOLD,
+  atomOf,
   crimeAround,
   robberyChance,
   turnActions,
@@ -10,6 +11,8 @@ import {
 import type { ConquestState } from '@republica/game-engine';
 import { PartyMark } from '../ConquestHud.js';
 import { turnText } from '../labels.js';
+import { IncomingNotice } from './atom/IncomingNotice.js';
+import { alarmLevel, alarmText, isAlarming } from './atom/readings.js';
 import { crimeText, isDangerous } from './crime.js';
 import { roleName } from './worldLabels.js';
 import './worldHud.css';
@@ -38,6 +41,7 @@ export function WorldHud({ game }: { game: ConquestState }) {
   const total = turnActions(game);
   const until = turnsUntilElection(game);
   const crime = crimeAround(game);
+  const { alarm, dose } = atomOf(game);
   const isLow = player.security < ASSASSINATION_THRESHOLD;
   return (
     <header className="world-hud">
@@ -63,10 +67,21 @@ export function WorldHud({ game }: { game: ConquestState }) {
         <Reading label={t('conquest.crime.title')} isAlert={isDangerous(crime)}>
           {crimeText(t, crime)}
         </Reading>
+        {isAlarming(alarm) && (
+          <Reading label={t('conquest.atom.alarm')} isAlert={alarmLevel(alarm) === 'edge'}>
+            {alarmText(t, alarm)}
+          </Reading>
+        )}
+        {dose > 0 && (
+          <Reading label={t('conquest.atom.dose')} isAlert>
+            {t('conquest.atom.doseValue', { value: Math.round(dose) })}
+          </Reading>
+        )}
         <Reading label={t('conquest.world.ui.elections')}>
           {until === 0 ? t('conquest.world.ui.now') : t('conquest.world.ui.inTurns', { count: until })}
         </Reading>
       </dl>
+      <IncomingNotice game={game} className="world-hud-warning" />
       {isLow && !game.isOver && (
         <p className="world-hud-warning" role="status">
           {t('conquest.hud.securityLow')}

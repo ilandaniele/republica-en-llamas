@@ -53,8 +53,11 @@ def _tile_roof(x, y, width, depth, z):
     shapes.box(solid("#7A3322", 0.8), (width + 0.2, 0.12, 0.14), (x + width / 2, y - 0.5, z - 0.03))
 
 
-def _flood_water(size=90.0, cells=420):
-    """Fast brown water with broken foam on its crests."""
+FLOOD = ("#4E3420", "#7A5230", "#9C7044", "#BC915E", "#EAD2A6", "#F6E8CC")
+
+
+def choppy_water(size=90.0, cells=420, tones=FLOOD):
+    """Fast water with broken foam on its crests; the tones go from the troughs to the foam."""
     rng = np.random.default_rng(6)
     side = np.linspace(0, 1, cells)
     xs, ys = (side - 0.5) * size, -4 + side**1.7 * size
@@ -76,13 +79,13 @@ def _flood_water(size=90.0, cells=420):
     torn = graph.add("ShaderNodeMath", {0: graph.noise(3.5, 6.0, where), 1: 0.16}, operation="MULTIPLY").outputs[0]
     crest = graph.add("ShaderNodeMath", {0: level, 1: torn}, operation="ADD").outputs[0]
     spread = graph.add("ShaderNodeMapRange", {"Value": crest, "From Min": -0.08, "From Max": 0.25}).outputs[0]
-    colour = graph.ramp(spread, [(0.0, "#4E3420"), (0.3, "#7A5230"), (0.52, "#9C7044"), (0.72, "#BC915E"), (0.8, "#EAD2A6"), (1.0, "#F6E8CC")])
+    colour = graph.ramp(spread, list(zip((0.0, 0.3, 0.52, 0.72, 0.8, 1.0), tones)))
     gloss = graph.ramp(spread, [(0.5, grey(0.16)), (0.8, grey(0.8))])
     surface(graph, graph.add("ShaderNodeBsdfPrincipled", {"Base Color": colour, "Roughness": gloss}))
     shapes.place(shapes.mesh_from(verts.tolist(), faces.tolist(), 180), material).pass_index = 1
 
 
-def _rescue_boat():
+def rescue_boat():
     """An inflatable boat along X with its bow at -X, floating on the origin."""
     rubber, rope = solid("#F0581C", 0.35, coat=0.4, grime=0.1), solid("#F2EAD6", 0.7)
     left, right = [(-1.75, -0.72, 0.32), (0.0, -0.8, 0.26), (1.95, -0.74, 0.28)], [(1.95, 0.74, 0.28), (0.0, 0.8, 0.26), (-1.75, 0.72, 0.32)]
@@ -113,7 +116,7 @@ def flooded_street():
     """The water came in where they had warned; the boat takes a family and others wait on the roofs."""
     stage.sky([(0.45, "#4E5A66"), (0.5, "#B4BECC"), (0.55, "#76869E"), (0.64, "#4E5E78"), (1.0, "#3A4A66")], 1.25, clouds=0.95, cloud_colour="#2C384E", cloud_scale=2.6)
     bpy.context.scene["rain"] = 420
-    _flood_water()
+    choppy_water()
     left = 0
     for x, width, colour, height, y in ((-15.5, 7.6, "#E0B45A", 3.5, 12.5), (-7.6, 6.6, "#E7DCC4", 3.7, 11.0), (3.4, 7.0, "#C9604A", 3.9, 12.2), (11.0, 8.0, "#6FA3B8", 3.4, 14.0)):
         props.group(lambda: buildings.house(0, 0, width, colour, height, 7 + left), (x, y, -1.5))
@@ -127,7 +130,7 @@ def flooded_street():
         city.tree(-12 + i * 5, 52 + 6 * (i % 2), 9, 40 + i, ("#3A5E58", "#4E7A66", "#6A9478"))
     _roofs_and_poles((-10.5, 2.4, 14.5), 9.2, 7.4)
     props.group(lambda: wheels.sedan("#DCE2E6"), (5.6, 8.2, -0.72), 62).rotation_euler.x = math.radians(-9)
-    props.group(_rescue_boat, (0.1, 4.6, 0.0), -9)
+    props.group(rescue_boat, (0.1, 4.6, 0.0), -9)
     figure(-1.55, 4.75, 38, Look(**RESCUE, mood="shout", gear=("rescue_helmet", "life_vest", "gloves")), "seat", z=-0.02, head=(-60, -10, 0), hands={-1: (-0.62, 0.12, 1.42), 1: (0.12, -0.42, 0.74)}, elbows={-1: (-0.6, -0.4, -0.6), 1: (1, 0.3, -0.3)}, grip={-1: "open", 1: "fist"})
     figure(1.55, 4.35, -32, Look(**RESCUE, skin="#B07A54", beard=True, hair_colour="#1A120E", gear=("rescue_helmet", "life_vest", "gloves")), "seat", z=0.02, hands={-1: (-0.16, -0.42, 0.72), 1: (0.5, 0.02, 0.92)}, head=(26, -4, 0))
     figure(-0.45, 4.55, 14, Look(hair="long", hair_colour="#3A1E14", colour="#7C4E8C", mood="worried", build=0.92, height=0.96, seed=11), "seat", z=0.0, hands={-1: (0.12, -0.33, 0.84), 1: (-0.16, -0.36, 0.92)}, head=(-18, 12, 8))

@@ -10,6 +10,9 @@ import {
   runArmies,
   runSieges,
 } from './armies.js';
+import { dealAtomCards } from './atom/cards.js';
+import { seatCell } from './atom/state.js';
+import { runAtom } from './atom/turn.js';
 import { runAttacks } from './attacks.js';
 import { MAX_TURN_CARDS, dealTurnCards, isFirstTime, meetSomeone } from './cards/index.js';
 import { runDecrees } from './decrees.js';
@@ -29,7 +32,7 @@ const isMilestone = (entry: ConquestLogEntry) => entry.kind === 'election' && en
 
 /** The computer's president picks a project when the laboratories are idle. */
 function directResearch(state: ConquestState): ConquestState {
-  const open = openTechnologies(state);
+  const open = openTechnologies(state).filter(({ branch }) => branch !== 'atomic');
   if (holdsPresidency(state) || state.world!.research.current || !open.length) return state;
   const next = [...open].sort((a, b) => a.cost - b.cost || a.id.localeCompare(b.id))[
     state.turn % open.length
@@ -63,7 +66,7 @@ function trimChronicle(state: ConquestState): ConquestState {
 
 /** Taking office, or losing it to an uprising, moves the player: to the Casa Rosada, or to wherever the resistance gathers. */
 function relocate(state: ConquestState, before: ConquestState): ConquestState {
-  if (holdsPresidency(state) && !holdsPresidency(before)) return placeHero(state, capitalCell('02'));
+  if (holdsPresidency(state) && !holdsPresidency(before)) return placeHero(state, seatCell(state));
   const wasToppled = holdsPresidency(before) && state.player.status === 'resistance';
   return wasToppled ? placeHero(state, capitalCell(rebelBase(state))) : state;
 }
@@ -71,9 +74,11 @@ function relocate(state: ConquestState, before: ConquestState): ConquestState {
 /** The new turn: whoever was on the way keeps going, and the world puts its cards on the table. */
 export function openWorldTurn(state: ConquestState, before: ConquestState): ConquestState {
   const settled = relocate(alignFlags(forgetPast(trimChronicle(state))), before);
-  const travelled = resumeJourney(continueMarches(settled));
+  const lived = runAtom(settled);
+  if (lived.isOver) return lived;
+  const travelled = resumeJourney(continueMarches(lived));
   const hasArrived = before.world!.hero.target !== undefined && travelled.world!.hero.target === undefined;
-  const dealt = runNations(dealTurnCards(dealRobbery(runAttacks(travelled))));
+  const dealt = runNations(dealTurnCards(dealRobbery(runAttacks(dealAtomCards(travelled)))));
   const table = updateWorld(dealt, { cards: dealt.world!.cards.slice(0, MAX_TURN_CARDS) });
   return hasArrived ? meetSomeone(table) : table;
 }

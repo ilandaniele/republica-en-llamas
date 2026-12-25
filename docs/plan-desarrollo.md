@@ -273,6 +273,18 @@ deciden solos. El diseño completo está en [mundo-vivo.md](mundo-vivo.md).
 | Ranking del modo sin límite: tres tablas (civil, alguien importante, presidente), con el puntaje que calcula el servidor | ✅ Publicado |
 | Ranking para quien solo trabaja y vota: es la "Familia que vota" y entra en la tabla de civiles | ✅ Publicado |
 
+## Fase 24: Era nuclear
+
+| Ítem | Estado |
+|---|---|
+| Programa nuclear argentino: tecnologías, plata, reservas, sospecha, sanciones, prueba y ojivas | ✅ Hecho |
+| Nueve países ya la tienen y otros pueden conseguirla | ✅ Hecho |
+| Crisis entre potencias que solo terminan en bombas si se juntan muchas condiciones | ✅ Hecho |
+| Ciudades que dejan de existir, ruinas, ceniza, dosis y muerte del personaje | ✅ Hecho |
+| Invierno nuclear en tres etapas, con hambre y muertos en el mundo | ✅ Hecho |
+| 8 tecnologías, 28 cartas ilustradas en Blender y 4 acciones del personaje | ✅ Hecho |
+| Hongo, cráter, blanco del misil, luz y nieve gris en el mapa 3D, y su versión en 2D | ✅ Hecho |
+
 ## Ideas por ubicar
 
 No queda ninguna.

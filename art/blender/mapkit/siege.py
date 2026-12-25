@@ -236,4 +236,32 @@ def burnt_car(length=0.0145):
             box(CHARRED, (0.38, 0.2, 0.02), (0, -0.4, 0.33), (-0.5, 0, 0))
 
 
-MODELS = (siege_camp, bomb_site)
+def crater():
+    """Where a whole city stood: a glassy bowl, a torn rim, rings of flattened blocks and a few stumps."""
+    patch(SCORCHED, 0.125, 0.12, 0.0003, 0.07, 30, 0.0004)
+    patch(CHARRED, 0.082, 0.079, 0.0009, 0.08, 26)
+    bowl = []
+    for radius, height in ((0.056, 0.0008), (0.044, 0.0085), (0.038, 0.0092), (0.026, 0.0035), (0.012, 0.0016), (0.001, 0.0014)):
+        bowl.append([(math.cos(a) * radius * (1 + 0.06 * math.sin(a * 5 + radius * 60)), math.sin(a) * radius * (1 + 0.06 * math.sin(a * 5 + radius * 60)),
+                      height * (1 + 0.24 * math.sin(a * 7 + 1.3) * (radius > 0.03))) for a in (i * math.tau / 30 for i in range(30))])
+    loft((0.24, 0.21, 0.19), bowl, caps=(False, True), jitter=0.1)
+    patch((0.36, 0.17, 0.09), 0.013, 0.012, 0.0024, 0.1)
+    for i in range(34):
+        angle, reach = i * 2.399963, 0.066 + (i % 6) * 0.0095
+        width, tall = 0.008 + (i % 4) * 0.0022, 0.0022 + (i * 5 % 7) * 0.0011
+        x, y = math.cos(angle) * reach, math.sin(angle) * reach
+        box((STONE_DARK, CONCRETE, BRICK, CHARRED)[i % 4], (width, width * 0.7, tall), (x, y, tall * 0.45), (0.1 * math.sin(i), 0.12 * math.cos(i), angle), jitter=0.12)
+    for i in range(7):
+        angle, reach = 0.5 + i * 0.93, 0.094 + (i % 3) * 0.007
+        with at(math.cos(angle) * reach, math.sin(angle) * reach, 0.0006, angle, 0.62 + (i % 3) * 0.16):
+            gutted_house() if i % 2 else torn_building()
+    scatter(60, 0.115, 0.11, (CONCRETE, STONE, BRICK, STONE_DARK, CHARRED), 0.0028)
+    with detail():
+        scatter(70, 0.118, 0.114, (STONE, BRICK, CHARRED, CONCRETE), 0.0016, 0.002)
+        for i in range(9):
+            angle, reach = i * 0.71, 0.08 + (i % 4) * 0.009
+            x, y = math.cos(angle) * reach, math.sin(angle) * reach
+            rod(RUST, (x, y, 0), (x + 0.004 * math.sin(i), y + 0.003, 0.013), 0.0005, 5)
+
+
+MODELS = (siege_camp, bomb_site, crater)

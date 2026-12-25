@@ -2,6 +2,17 @@
 
 Leer primero `CLAUDE.md`, después este archivo y `security_best_practices_report.md`.
 
+## 2026-12-25 — Era nuclear
+
+- **Motor:** `conquest/world/atom/` (`state`, `powers`, `brink`, `programme`, `orders`, `strike`, `fallout`, `acts`, `turn`, `validate`). El estado vive en `world.atom`; los guardados anteriores lo reciben vacío. Cartas en `world/cards/atom/` y `cards/moments/atomic.ts`; textos en `i18n/conquestAtom*.ts`. Reglas y números en `docs/mundo-vivo.md`.
+- **`STORY_RULES = 2`:** cambiaron las reglas, así que una partida empezada antes del deploy no entra en el ranking.
+- **Equilibrio:** Enriquecimiento pide solo Minería de uranio, y Diseño de ojivas pide además Electrónica. Con el árbol anterior la bomba llegaba después del turno 70 y nadie la conseguía. Perder la presidencia ya no borra el programa: `neglect` le saca 10 puntos por turno.
+- **Web:** panel en `features/conquest/world/atom/`, cuarta pestaña de Gobierno. `useWorldMap.ts` arma `ruins`, `incoming`, `fallout` y `winter`. En 3D: `map3d/aftermath.ts`, `Daylight.tsx` y `world/{Ruins,Mushroom,Incoming}.tsx`; el modelo `crater.glb` sale de `mapkit/siege.py`.
+- **Ilustraciones:** 28 escenas nuevas en `keyart/cards/{sirens,laboratory,ashes}.py`.
+- **Celular:** las cuatro pestañas de Gobierno pasan a dos filas en pantallas angostas. `.world-panel` usa `overflow: clip` para que enfocar un botón no desplace el panel.
+- **Pruebas:** `src/__tests__/world/atom.test.ts` y `world/__tests__/nuclearAge.test.tsx`.
+- **Sin probar:** en un teléfono real.
+
 ## 2026-12-24 — Ranking del modo sin límite de turnos
 
 - **Registro:** `conquest/world/record.ts` (`StoryRecord`, `replayStory`) y `world/moves.ts` (jugadas empaquetadas, unos 7 bytes cada una). Vive en `ConquestSave.record`, junto al `ConquestRecord` clásico; se distinguen por `story: true`. Tope de 30.000 caracteres (`MAX_STORY_LOG`): al llenarse queda `full: true` y la partida sigue.

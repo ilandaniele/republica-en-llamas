@@ -41,6 +41,8 @@ export interface ProvinceBlockProps {
   /** Whether it rises over its neighbours while selected. */
   rises: boolean;
   hovered: boolean;
+  /** Cities a bomb has erased, by their name or, for the capitals, their province. */
+  razed: ReadonlySet<string>;
   /** Set while the current card, or what its answer changed, is about this province. */
   spotlight: EventSpotlight | null;
   own: boolean;
@@ -115,6 +117,7 @@ export function ProvinceBlock(props: ProvinceBlockProps) {
     own,
     size,
     color,
+    razed,
     armyColor,
     showTroops,
     showCount,
@@ -129,8 +132,8 @@ export function ProvinceBlock(props: ProvinceBlockProps) {
   const outlines = useMemo(() => (outlined ? provinceOutlines(id) : []), [id, outlined]);
   const anchor = useMemo(() => anchor3d(id, height), [id, height]);
   const troopBase = useMemo(() => troopAnchor(id, height), [id, height]);
-  const cities = useMemo(() => argentineCitySpots(id), [id]);
-  const sites = useMemo(() => provinceSites(id, size), [id, size]);
+  const cities = useMemo(() => argentineCitySpots(id).filter(({ name }) => !razed.has(name)), [id, razed]);
+  const sites = useMemo(() => provinceSites(id, size, razed), [id, size, razed]);
   const materials = useProvinceMaterials({ ...props, accent });
   const group = useLift(id, selected && rises ? SELECTED_LIFT : 0, reducedMotion);
 
@@ -153,16 +156,20 @@ export function ProvinceBlock(props: ProvinceBlockProps) {
           lineWidth={spotlight ? 4 : selected ? 3 : 2}
         />
       ))}
-      {id === CAPITAL ? (
-        <CapitalMarker base={anchor} callout={showTroops ? troopBase : null} />
-      ) : (
-        <Town id={id} size={size} color={color} />
+      {!razed.has(id) && (
+        <>
+          {id === CAPITAL ? (
+            <CapitalMarker base={anchor} callout={showTroops ? troopBase : null} />
+          ) : (
+            <Town id={id} size={size} color={color} />
+          )}
+          <StreetScenes
+            province={province}
+            townRadius={provinceTownRadius(id, size)}
+            reducedMotion={reducedMotion}
+          />
+        </>
       )}
-      <StreetScenes
-        province={province}
-        townRadius={provinceTownRadius(id, size)}
-        reducedMotion={reducedMotion}
-      />
       {spotlight && <EventBeacon spotlight={spotlight} position={anchor} reducedMotion={reducedMotion} />}
       <Crowd sites={sites} nearDistance={townNear()} />
       <CityNames spots={cities} />

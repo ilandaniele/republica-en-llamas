@@ -18,6 +18,9 @@ export function roleName(t: Translate, game: ConquestState): string {
 }
 
 /** Where a cell is, as a person would say it: a city, a place with a name, or the open country. */
+export const ruinName = (t: Translate, cell: number): string =>
+  t('conquest.atom.ruinName', { city: cityAt(cell)!.name });
+
 export function cellName(t: Translate, cell: number): string {
   const place = placeAt(cell);
   if (place) return t(`conquest.world.place.${place.id}`);

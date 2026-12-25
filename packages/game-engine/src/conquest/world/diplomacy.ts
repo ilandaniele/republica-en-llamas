@@ -4,6 +4,7 @@ import { holdsPresidency } from '../presidency.js';
 import { muster } from '../forces.js';
 import { stepRng, withProvince } from '../support.js';
 import type { ConquestState } from '../types.js';
+import { atomOf } from './atom/state.js';
 import { voteBill } from './congress.js';
 import { BORDERING_NATIONS } from './grid.js';
 import { NATIONS, WAR_RUNG, changeTies, nationOf, tiesWith, warmTo } from './nations.js';
@@ -301,7 +302,10 @@ function speaker(state: ConquestState, luck: number): string {
     const near = BORDERING_NATIONS.includes(id) ? 8 : 0;
     return {
       id,
-      weight: isAtWarWith(state, id) ? 0 : power ** 1.6 + near + tension * 12 + Math.abs(relation) / 5,
+      weight:
+        isAtWarWith(state, id) || atomOf(state).lost.includes(id)
+          ? 0
+          : power ** 1.6 + near + tension * 12 + Math.abs(relation) / 5,
     };
   });
   let left = luck * weights.reduce((sum, { weight }) => sum + weight, 0);

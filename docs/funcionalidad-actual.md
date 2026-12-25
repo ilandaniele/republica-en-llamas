@@ -480,12 +480,13 @@ Reglas en `packages/game-engine/src/conquest/voter.ts`; pantalla en `apps/web/sr
 Es el único modo de un jugador, "Tu historia". Se elige a quién encarnar: un presidente de hoy o de otra época, alguien importante (gobernador, general, empresario) o un civil. Tiene su propio ranking (ver 7.3). La Conquista clásica ya no se puede empezar; las partidas en curso se terminan igual. El diseño completo está en [mundo-vivo.md](mundo-vivo.md).
 
 - **Tu personaje** está parado en el mapa y camina. Hay que llegar a un lugar para actuar ahí (puerto, campo, universidad, santuario, base). Moverse y llegar traen cartas según el lugar y el cargo.
-- **Cartas:** unas 140. Según el lugar, el oficio, el cargo, las guerras, los decretos, los inventos y la clandestinidad. Algunas respuestas abren una historia que vuelve turnos después; los asuntos abiertos se ven en el panel Vos y en el mapa. Cada respuesta dice antes qué trae.
+- **Cartas:** unas 170. Según el lugar, el oficio, el cargo, las guerras, los decretos, los inventos y la clandestinidad. Algunas respuestas abren una historia que vuelve turnos después; los asuntos abiertos se ven en el panel Vos y en el mapa. Cada respuesta dice antes qué trae.
 - **Unidades:** infantería, gendarmería, policía, blindados, artillería, buques, submarinos, drones y enjambres. Se eligen, se les marca un destino, se ve la ruta y el daño esperado, y siguen solas si el viaje lleva varios turnos. Rodear una ciudad la sitia. También se les puede ordenar desde el panel Unidades, con "Mover o atacar", sin tocar el mapa.
 - **Rebelde:** se puede robar armas o un blindado, sabotear instalaciones, reclutar y tomar ciudades. El presidente, que puede ser la computadora, decide qué manda.
-- **Ciencia:** 24 tecnologías en cuatro ramas. Las elige el presidente y abren unidades o mejoran al país.
+- **Ciencia:** 32 tecnologías en cinco ramas. Las elige el presidente y abren unidades o mejoran al país.
 - **Congreso:** el presidente manda leyes y tratados; cada bloque decide solo. Con una banca, el voto propio llega en una carta.
 - **Mundo:** relación y tensión con cada país, en un globo. La guerra pide subir siete escalones; en cada uno se puede bajar. Los aliados con pacto de defensa o base suman a tu favor en una guerra, y al entrar en una podés llamar al país más amigo.
+- **Era nuclear:** nueve países tienen la bomba y otros pueden conseguirla. Un presidente la puede desarrollar con ciencia, plata y reservas, con riesgo de sanciones o de que bombardeen el laboratorio. Usarla pide siete condiciones juntas. Un misil que viene avisa un turno antes; la ciudad deja de existir y, si estás ahí, podés morir. Muchas bombas traen el invierno nuclear. Reglas y números en `docs/mundo-vivo.md`.
 - **Religión:** comunidades por provincia, religión oficial o Estado laico.
 - **Órdenes de emergencia:** fronteras, espacio aéreo, toque de queda, movilización, evacuación y cadena nacional.
 - **Sin límite de turnos:** dura mientras el personaje siga con vida y no se retire. Elecciones cada 6 turnos. Las cartas se responden antes de terminar el turno.

@@ -185,7 +185,7 @@
 
 .science-node[data-state='locked'] {
   border-style: dashed;
-  background: transparent;
+  background: var(--panel);
   color: var(--ink-muted);
 }
 

@@ -2,7 +2,7 @@ import { TECHNOLOGIES, hasTech, scienceIncome, technologyOf } from '@republica/g
 import type { ConquestState, TechBranch, Technology } from '@republica/game-engine';
 
 /** Science sits between the two branches that borrow from it, so the lines stay short. */
-export const BRANCHES: readonly TechBranch[] = ['defense', 'science', 'economy', 'state'];
+export const BRANCHES: readonly TechBranch[] = ['defense', 'science', 'economy', 'atomic', 'state'];
 /** Drawn upside down, to keep what it borrows from science close to science. */
 const FLIPPED: TechBranch = 'economy';
 

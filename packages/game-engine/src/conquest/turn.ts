@@ -127,5 +127,5 @@ export function endConquestTurn(state: ConquestState): ConquestState {
   next = settleGovernment(syncPresidency(finishIfDone(settleResistance(next))));
   if (next.isOver) return next;
   const opened = next.world ? openWorldTurn(next, state) : next;
-  return drawPresidentialCard(drawTurnCard(opened));
+  return opened.isOver ? opened : drawPresidentialCard(drawTurnCard(opened));
 }

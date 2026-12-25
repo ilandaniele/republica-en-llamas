@@ -1,12 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import {
   ACTS,
+  ATOM_MOVES,
   BILLS,
   DECREES,
   DIPLOMACY,
   FAITHS,
   FAITH_BILL,
   FIELD_UNITS,
+  LAUNCH_NEEDS,
   PLACES,
   RUNGS,
   STORY_IDS,
@@ -71,6 +73,27 @@ const NEWS_FIELDS: Record<WorldNews, readonly string[]> = {
   escaped_thieves: ['province'],
   wounded: ['province'],
   murdered: ['province'],
+  treaty_left: [],
+  treaty_joined: [],
+  atom_started: [],
+  atom_exposed: [],
+  atom_raided: ['nation'],
+  atom_accident: ['province'],
+  atom_tested: ['province'],
+  atom_fizzled: ['province'],
+  atom_dismantled: [],
+  nation_armed: ['nation'],
+  brink: ['nation', 'rival'],
+  brink_over: ['nation', 'rival'],
+  capital_lost: ['nation'],
+  missile_launched: ['nation', 'province'],
+  missile_stopped: ['province'],
+  city_erased: ['province', 'nation'],
+  winter_began: [],
+  winter_over: [],
+  vaporized: ['province'],
+  irradiated: ['province'],
+  starved: ['province'],
 };
 
 const ERRORS: Record<WorldError, true> = {
@@ -104,6 +127,12 @@ const ERRORS: Record<WorldError, true> = {
   unwilling: true,
   bad_bill: true,
   official_office: true,
+  no_programme: true,
+  no_warhead: true,
+  not_justified: true,
+  calm_world: true,
+  healthy: true,
+  ruined: true,
 };
 
 const TERRAINS: Record<Terrain, true> = {
@@ -162,6 +191,9 @@ const GROUPS: Record<string, readonly string[]> = {
   scar: Object.keys(SCARS),
   side: Object.keys(SIDES),
   chamber: ['diputados', 'senado'],
+  atom: ATOM_MOVES,
+  atomHint: ATOM_MOVES,
+  launchNeed: LAUNCH_NEEDS,
   error: Object.keys(ERRORS),
 };
 
@@ -180,7 +212,8 @@ const NAME_KEYS = [
 /** The names a card may use, by what the engine puts on it. */
 function allowedNames(cardId: string): string[] {
   if (cardId === 'nation_asks_strike') return ['{{nation}}', '{{rival}}', '{{place}}'];
-  if (/^(nation|peace|war)_/.test(cardId)) return ['{{nation}}', '{{place}}'];
+  if (cardId === 'bomb_brink') return ['{{nation}}', '{{rival}}'];
+  if (/^(nation|peace|war|bomb)_/.test(cardId)) return ['{{nation}}', '{{place}}'];
   if (cardId.startsWith('faith_') && cardId !== 'faith_leaders') return ['{{faith}}', '{{place}}'];
   return cardId === 'bill_vote' ? ['{{bill}}'] : ['{{place}}'];
 }

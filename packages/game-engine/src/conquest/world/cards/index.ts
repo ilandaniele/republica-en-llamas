@@ -4,19 +4,22 @@ import { holdsPresidency } from '../../presidency.js';
 import { stepRng } from '../../support.js';
 import type { ConquestState } from '../../types.js';
 import { spotAt } from '../acts.js';
+import { isRuin, shiftAtom, standingCities } from '../atom/state.js';
 import { isCornered } from '../armies.js';
 import { nextBill, voteBill } from '../congress.js';
 import { dispatchState } from '../dispatch.js';
 import { calmDown, escalate, isLosing, isWearyEnemy } from '../diplomacy.js';
 import { CREEDS } from '../faith.js';
-import { CITIES, PLACES, capitalCell, nearestProvince, terrainAt } from '../grid.js';
+import { PLACES, capitalCell, nearestProvince, terrainAt } from '../grid.js';
 import { warmTo } from '../nations.js';
 import { closeStory, openStories, openStory } from '../stories.js';
 import { addScience, chooseTechnology, openTechnologies } from '../tech.js';
 import { dealWorldCard, logWorld, placeUnit, unitsOf, updateWorld } from '../state.js';
+import type { Technology } from '../tech.js';
 import type { WorldError } from '../errors.js';
 import type { OpenStory, WorldCard } from '../types.js';
 import { AFFAIR_CARDS } from './affairs.js';
+import { ATOM_CARDS } from './atom/index.js';
 import { CRISIS_CARDS } from './crises.js';
 import { ENCOUNTERS as PEOPLE } from './encounters.js';
 import { MOMENTS } from './moments/index.js';
@@ -38,6 +41,7 @@ export const WORLD_CARDS: readonly WorldCardDefinition[] = [
   ...AFFAIR_CARDS,
   ...MOMENTS,
   ...STORY_CARDS,
+  ...ATOM_CARDS,
   { id: ROBBERY_CARD, options: ROBBERY_OPTIONS },
 ];
 /** The cards that only come up as the consequence of an answer. */
@@ -46,9 +50,12 @@ const BY_ID = new Map(WORLD_CARDS.map((card) => [card.id, card]));
 export const isWorldCardId = (id: unknown): id is string =>
   typeof id === 'string' && (id === TECH_CARD || BY_ID.has(id));
 
-/** The cheapest inventions within reach, one per branch first. */
+/** The cheapest inventions within reach, one per branch first and those of the bomb last. */
 function techOptions(state: ConquestState): WorldOption[] {
-  const open = [...openTechnologies(state)].sort((a, b) => a.cost - b.cost || a.id.localeCompare(b.id));
+  const isAtomic = ({ branch }: Technology) => Number(branch === 'atomic');
+  const open = openTechnologies(state).sort(
+    (a, b) => isAtomic(a) - isAtomic(b) || a.cost - b.cost || a.id.localeCompare(b.id),
+  );
   const firsts = open.filter(({ branch }, i) => open.findIndex((other) => other.branch === branch) === i);
   return [...new Set([...firsts, ...open])]
     .slice(0, TECH_OPTIONS)
@@ -78,7 +85,8 @@ export function answerWorldCard(state: ConquestState, choice: number): ConquestS
   const felt = chosen.effect ? applyEffect(cleared, province, chosen.effect) : cleared;
   const settled = settleTies(felt, card, chosen);
   const learned = chosen.science ? addScience(settled, chosen.science) : settled;
-  const done = chosen.apply?.(learned, card) ?? learned;
+  const moved = chosen.atom ? shiftAtom(learned, chosen.atom) : learned;
+  const done = chosen.apply?.(moved, card) ?? moved;
   const sent = chosen.sends ? dispatchState(done, chosen.sends, card.cell) : done;
   return chosen.leadsTo ? openStory(sent, card, chosen.leadsTo) : sent;
 }
@@ -131,7 +139,7 @@ export function meetSomeone(state: ConquestState): ConquestState {
   const { cell } = state.world!.hero;
   const waiting = openStories(state).find((story) => story.cell === cell && story.since < state.turn);
   if (waiting) return tellStory(state, waiting);
-  const kind = spotAt(cell);
+  const kind = isRuin(state, cell) ? null : spotAt(cell);
   const spot = { cell, kind, terrain: terrainAt(cell) };
   const [rng, rolled] = stepRng(state);
   const counter = `${ENCOUNTER_COUNT}:${state.turn}`;
@@ -185,7 +193,8 @@ function dealFaith(state: ConquestState): ConquestState {
   if (!holdsPresidency(rolled) || rng() > FAITH_CHANCE) return rolled;
   const id = FAITH_DECK[Math.floor(rng() * FAITH_DECK.length)]!;
   const faith = CREEDS[Math.floor(rng() * CREEDS.length)]!;
-  const { cell } = CITIES[Math.floor(rng() * CITIES.length)]!;
+  const cities = standingCities(rolled);
+  const { cell } = cities[Math.floor(rng() * cities.length)]!;
   if (wasDealtSince(rolled, id, CARD_REST) || rolled.world!.official === faith) return rolled;
   return dealWorldCard(rolled, { id, cell, faith });
 }

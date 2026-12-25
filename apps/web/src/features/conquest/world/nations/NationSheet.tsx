@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { holdsPresidency, nationOf } from '@republica/game-engine';
 import type { ConquestState } from '@republica/game-engine';
 import { Icon } from '../../../../components/Icon.js';
+import { LaunchOrder } from '../atom/LaunchOrder.js';
 import { CentredBar } from './CentredBar.js';
 import { DiplomacyMoves } from './DiplomacyMoves.js';
 import { EscalationLadder } from './EscalationLadder.js';
@@ -36,7 +37,7 @@ export function NationSheet({
   onBack: () => void;
 }) {
   const { t } = useTranslation();
-  const { id, name, mark, relation, tension, treaties } = standing;
+  const { id, name, mark, relation, tension, treaties, isArmed, isLost } = standing;
   const heading = useRef<HTMLHeadingElement>(null);
   const sheet = useRef<HTMLElement>(null);
   const war = game.world!.wars.find(({ nation }) => nation === id);
@@ -95,12 +96,23 @@ export function NationSheet({
           <dt>{t('conquest.world.nations.faith')}</dt>
           <dd>{t(`conquest.world.faith.${nationOf(id).faith}`)}</dd>
         </div>
+        <div>
+          <dt>{t('conquest.atom.bombFact')}</dt>
+          <dd>{t(`conquest.atom.${isArmed ? 'hasBomb' : 'noBomb'}`)}</dd>
+        </div>
+        {isLost && (
+          <div>
+            <dt>{t('conquest.atom.capital')}</dt>
+            <dd>{t('conquest.atom.capitalGone')}</dd>
+          </div>
+        )}
       </dl>
       <TreatyVote game={game} nation={id} />
       {holdsPresidency(game) ? (
         <section>
           <h4>{t('conquest.world.nations.moves')}</h4>
           <DiplomacyMoves game={game} nation={id} name={name} tension={tension} />
+          <LaunchOrder game={game} nation={id} name={name} />
         </section>
       ) : (
         <p className="nations-note">{t('conquest.world.nations.onlyPresident')}</p>

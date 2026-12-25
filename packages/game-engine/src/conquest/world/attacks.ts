@@ -4,17 +4,9 @@ import { holdsPresidency } from '../presidency.js';
 import { nationalShare, stepRng, withProvince } from '../support.js';
 import type { ConquestState, NationalEffect } from '../types.js';
 import { scarPlace } from './acts.js';
+import { standingCities } from './atom/state.js';
 import { inForce } from './decrees.js';
-import {
-  CITIES,
-  PLACES,
-  adjacentCells,
-  cellDistance,
-  isAbroad,
-  isSea,
-  nearestProvince,
-  terrainAt,
-} from './grid.js';
+import { PLACES, adjacentCells, cellDistance, isAbroad, isSea, nearestProvince, terrainAt } from './grid.js';
 import { tenseNations } from './nations.js';
 import { dealWorldCard, logWorld, placeUnit, unitsOf } from './state.js';
 import { hasTech } from './tech.js';
@@ -61,9 +53,11 @@ function chooseAssault(luck: number, isForeign: boolean): ScarKind {
 }
 
 /** Sabotage goes for wells, mines and quays; everything else for a city. */
-function chooseTarget(kind: ScarKind, luck: number): number {
+function chooseTarget(state: ConquestState, kind: ScarKind, luck: number): number {
   const spots =
-    kind === 'sabotage' ? PLACES.filter((place) => ['oil', 'mine', 'port'].includes(place.kind)) : CITIES;
+    kind === 'sabotage'
+      ? PLACES.filter((place) => ['oil', 'mine', 'port'].includes(place.kind))
+      : standingCities(state);
   return spots[Math.floor(luck * spots.length)]!.cell;
 }
 
@@ -116,7 +110,7 @@ export function runAttacks(state: ConquestState): ConquestState {
   if (rng() > attackChance(rolled, hostile)) return rolled;
   const isForeign = !!hostile && rng() < 0.6;
   const kind = chooseAssault(rng(), isForeign);
-  const cell = chooseTarget(kind, rng());
+  const cell = chooseTarget(rolled, kind, rng());
   const nation = isForeign ? hostile : undefined;
   if (isStopped(rolled, kind, rng()))
     return logWorld(rolled, 'attack_foiled', { province: nearestProvince(cell), scar: kind });

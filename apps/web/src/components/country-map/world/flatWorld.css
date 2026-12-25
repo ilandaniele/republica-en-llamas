@@ -98,6 +98,42 @@
   stroke: #3a0f08;
 }
 
+.flat-ash {
+  fill: #b9a94a;
+  fill-opacity: 0.5;
+  stroke: #e8d668;
+  stroke-width: 1.5px;
+  stroke-dasharray: 4 5;
+  vector-effect: non-scaling-stroke;
+}
+
+.flat-ruin circle {
+  fill: #211c1a;
+  stroke: #ff8a3d;
+  stroke-width: 2;
+}
+
+.flat-ruin path {
+  stroke: #ff8a3d;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+}
+
+.flat-ruin text {
+  fill: #ffcfae;
+}
+
+.flat-incoming circle {
+  fill: none;
+  stroke: #ff6247;
+  stroke-width: 3;
+}
+
+.flat-incoming text {
+  fill: #ffffff;
+  font-size: 12px;
+}
+
 .flat-card {
   fill: none;
   stroke: #ff9a3d;

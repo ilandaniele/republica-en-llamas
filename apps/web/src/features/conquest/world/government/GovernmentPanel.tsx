@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { ConquestState } from '@republica/game-engine';
+import { AtomTab } from '../atom/AtomTab.js';
 import { CongressTab } from './CongressTab.js';
 import { DecreesTab } from './DecreesTab.js';
 import { FaithTab } from './FaithTab.js';
@@ -10,10 +11,10 @@ import '../orders.css';
 import './government.css';
 import './congress.css';
 
-const TABS = ['congress', 'decrees', 'faith'] as const;
+const TABS = ['congress', 'decrees', 'faith', 'atom'] as const;
 type Tab = (typeof TABS)[number];
 
-/** Congress, emergency orders and religion: the president decides, everyone else follows. */
+/** Congress, emergency orders, religion and the bomb: the president decides, everyone else follows. */
 export function GovernmentPanel({ game }: { game: ConquestState }) {
   const { t } = useTranslation();
   const [tab, setTab] = useState<Tab>('congress');
@@ -38,6 +39,7 @@ export function GovernmentPanel({ game }: { game: ConquestState }) {
         {tab === 'congress' && <CongressTab game={game} isNewVote={isNewVote} onSent={showVote} />}
         {tab === 'decrees' && <DecreesTab game={game} />}
         {tab === 'faith' && <FaithTab game={game} onSent={showVote} />}
+        {tab === 'atom' && <AtomTab game={game} />}
       </div>
     </div>
   );

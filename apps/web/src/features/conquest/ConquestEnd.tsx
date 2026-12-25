@@ -9,6 +9,7 @@ import { useRankableRecord } from './cloud/useRankableRecord.js';
 import { useConquestStore } from './conquestStore.js';
 import { officeName, provinceName } from './labels.js';
 import { Biography } from './trades/LifeStory.js';
+import { fateIn } from './world/atom/readings.js';
 import { crimeText, murderIn } from './world/crime.js';
 
 /** Endings before the last turn; any other status means the game ran its course. */
@@ -16,6 +17,8 @@ const ENDINGS: ReadonlySet<ConquestStatus> = new Set(['dead', 'eliminated', 'emi
 
 function endingKey(game: ConquestState): string {
   const { status } = game.player;
+  const fate = fateIn(game);
+  if (fate) return `conquest.atom.end.${fate.news}`;
   if (murderIn(game)) return 'conquest.crime.murdered';
   if (ENDINGS.has(status)) return `conquest.end.${status}`;
   return game.turnLimit === undefined ? 'conquest.crime.retired' : 'conquest.end.finished';
@@ -28,6 +31,14 @@ function MurderLine({ game }: { game: ConquestState }) {
   if (!province) return null;
   const value = crimeText(t, provinceCrime(game, province));
   return <p>{t('conquest.crime.murderedHint', { province: provinceName(province), value })}</p>;
+}
+
+/** Where the bomb, the ash or the winter ended the story. */
+function FateLine({ game }: { game: ConquestState }) {
+  const { t } = useTranslation();
+  const fate = fateIn(game);
+  if (!fate?.province) return null;
+  return <p>{t(`conquest.atom.endHint.${fate.news}`, { province: provinceName(fate.province) })}</p>;
 }
 
 /** Closing screen for the end of the term, an assassination or a fallen resistance. */
@@ -51,6 +62,7 @@ export function ConquestEnd({ game }: { game: ConquestState }) {
           {t(endingKey(game))}
         </h2>
         <MurderLine game={game} />
+        <FateLine game={game} />
         <p className="conquest-end-score tabular-nums">{t('conquest.end.score', { score: game.score })}</p>
         {game.turnLimit === undefined && (
           <p className="conquest-muted">{t('conquest.crime.lasted', { count: game.turn })}</p>

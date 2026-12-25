@@ -1,3 +1,5 @@
+import { ATOM_NAMES_EN, ATOM_NAMES_ES } from './conquestAtomNames.js';
+
 export interface TextTree {
   [key: string]: string | TextTree;
 }
@@ -51,6 +53,7 @@ export const CONQUEST_WORLD_NAMES_ES: Record<string, string> = {
       escaped_thieves: 'Turno {{turn}}: quisieron asaltarte en {{province}} y zafaste.',
       wounded: 'Turno {{turn}}: te balearon en un asalto en {{province}}. Sobreviviste.',
       murdered: 'Turno {{turn}}: te mataron en un asalto en {{province}}.',
+      ...ATOM_NAMES_ES.news,
     },
     unit: {
       infantry: 'Infantería',
@@ -101,6 +104,7 @@ export const CONQUEST_WORLD_NAMES_ES: Record<string, string> = {
       satellites: 'Satélites',
       artificial_intelligence: 'Inteligencia artificial',
       space_program: 'Programa espacial',
+      ...ATOM_NAMES_ES.tech,
     },
     techHint: {
       logistics:
@@ -128,8 +132,18 @@ export const CONQUEST_WORLD_NAMES_ES: Record<string, string> = {
       satellites: 'Muestra a los enemigos ocultos, frena algunos misiles y afina los ataques al exterior.',
       artificial_intelligence: 'Suma ciencia cada turno y abre los enjambres y la exportación de tecnología.',
       space_program: 'Al terminarla, suben mucho la aprobación y los mercados.',
+      ...ATOM_NAMES_ES.techHint,
     },
-    branch: { defense: 'Defensa', economy: 'Economía', state: 'Estado', science: 'Ciencia' },
+    branch: {
+      defense: 'Defensa',
+      economy: 'Economía',
+      state: 'Estado',
+      science: 'Ciencia',
+      ...ATOM_NAMES_ES.branch,
+    },
+    atom: ATOM_NAMES_ES.atom!,
+    atomHint: ATOM_NAMES_ES.atomHint!,
+    launchNeed: ATOM_NAMES_ES.launchNeed!,
     bill: {
       privatizations: 'Privatización de empresas públicas',
       labor_reform: 'Reforma laboral',
@@ -241,6 +255,7 @@ export const CONQUEST_WORLD_NAMES_ES: Record<string, string> = {
       sabotage: 'Sabotear las instalaciones',
       raise_band: 'Armar una banda',
       seek_amnesty: 'Pedir la amnistía',
+      ...ATOM_NAMES_ES.act,
     },
     actHint: {
       study: 'Cuesta fondos y da renombre. Si gobernás el país, también suma ciencia.',
@@ -258,6 +273,7 @@ export const CONQUEST_WORLD_NAMES_ES: Record<string, string> = {
       sabotage: 'Golpea los mercados y sube el dólar y el malestar. Llega la Gendarmería.',
       raise_band: 'Gasta fondos y una carga de armas. Suma una unidad rebelde acá mismo.',
       seek_amnesty: 'Entregás armas y bandas, perdés renombre y volvés a la vida legal.',
+      ...ATOM_NAMES_ES.actHint,
     },
     place: {
       campo_de_mayo: 'Campo de Mayo',
@@ -363,6 +379,7 @@ export const CONQUEST_WORLD_NAMES_ES: Record<string, string> = {
       unwilling: 'No hay un país identificado o dispuesto.',
       bad_bill: 'Ese proyecto no se puede enviar así.',
       official_office: 'Solo sin cargo público y en libertad.',
+      ...ATOM_NAMES_ES.error,
     },
   }),
 };
@@ -405,6 +422,7 @@ export const CONQUEST_WORLD_NAMES_EN: Record<string, string> = {
       escaped_thieves: 'Turn {{turn}}: they tried to rob you in {{province}} and you got away.',
       wounded: 'Turn {{turn}}: you were shot in a robbery in {{province}}. You survived.',
       murdered: 'Turn {{turn}}: you were killed in a robbery in {{province}}.',
+      ...ATOM_NAMES_EN.news,
     },
     unit: {
       infantry: 'Infantry',
@@ -455,6 +473,7 @@ export const CONQUEST_WORLD_NAMES_EN: Record<string, string> = {
       satellites: 'Satellites',
       artificial_intelligence: 'Artificial intelligence',
       space_program: 'Space programme',
+      ...ATOM_NAMES_EN.tech,
     },
     techHint: {
       logistics: 'Your units recover faster when they rest. Opens the professional army and the naval yards.',
@@ -481,8 +500,18 @@ export const CONQUEST_WORLD_NAMES_EN: Record<string, string> = {
       satellites: 'Reveals hidden enemies, stops some missiles and sharpens strikes abroad.',
       artificial_intelligence: 'Adds science every turn and opens swarms and high-tech exports.',
       space_program: 'When finished, approval and markets rise a lot.',
+      ...ATOM_NAMES_EN.techHint,
     },
-    branch: { defense: 'Defence', economy: 'Economy', state: 'State', science: 'Science' },
+    branch: {
+      defense: 'Defence',
+      economy: 'Economy',
+      state: 'State',
+      science: 'Science',
+      ...ATOM_NAMES_EN.branch,
+    },
+    atom: ATOM_NAMES_EN.atom!,
+    atomHint: ATOM_NAMES_EN.atomHint!,
+    launchNeed: ATOM_NAMES_EN.launchNeed!,
     bill: {
       privatizations: 'Privatisation of public companies',
       labor_reform: 'Labour reform',
@@ -594,6 +623,7 @@ export const CONQUEST_WORLD_NAMES_EN: Record<string, string> = {
       sabotage: 'Sabotage the facilities',
       raise_band: 'Raise a band',
       seek_amnesty: 'Ask for amnesty',
+      ...ATOM_NAMES_EN.act,
     },
     actHint: {
       study: 'Costs funds and brings renown. If you govern the country, it adds science too.',
@@ -611,6 +641,7 @@ export const CONQUEST_WORLD_NAMES_EN: Record<string, string> = {
       sabotage: 'Hits the markets and raises the dollar and unrest. The Gendarmerie comes.',
       raise_band: 'Spends funds and one load of weapons. Adds a rebel unit right here.',
       seek_amnesty: 'You hand over weapons and bands, lose renown and return to a legal life.',
+      ...ATOM_NAMES_EN.actHint,
     },
     place: {
       campo_de_mayo: 'Campo de Mayo',
@@ -716,6 +747,7 @@ export const CONQUEST_WORLD_NAMES_EN: Record<string, string> = {
       unwilling: 'No country has been identified or is willing.',
       bad_bill: 'That bill cannot be sent like this.',
       official_office: 'Only if you hold no public office and are free.',
+      ...ATOM_NAMES_EN.error,
     },
   }),
 };

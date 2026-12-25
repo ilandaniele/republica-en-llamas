@@ -115,7 +115,7 @@ describe('Tabs', () => {
     expect(screen.getByRole('tab', { name: 'Órdenes de emergencia' })).toHaveFocus();
     expect(within(screen.getByRole('tabpanel')).getAllByRole('listitem')).toHaveLength(6);
     press('End');
-    expect(screen.getByRole('tabpanel', { name: 'Religión' })).toBeInTheDocument();
+    expect(screen.getByRole('tabpanel', { name: 'Nuclear' })).toBeInTheDocument();
     press('ArrowRight');
     expect(screen.getByRole('tab', { name: 'Congreso' })).toHaveAttribute('aria-selected', 'true');
     press('ArrowLeft');

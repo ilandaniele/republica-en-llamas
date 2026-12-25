@@ -1,5 +1,6 @@
 import { flattenTexts } from './conquestWorldNames.js';
 import type { TextTree } from './conquestWorldNames.js';
+import { ATOM_CARDS_EN, ATOM_CARDS_ES } from './conquestAtomCards.js';
 import { CRIME_CARDS_EN, CRIME_CARDS_ES } from './conquestCrime.js';
 import { MOMENTS_EN, MOMENTS_ES } from './conquestWorldMoments.js';
 import { STORIES_EN, STORIES_ES } from './conquestWorldStories.js';
@@ -1239,6 +1240,7 @@ export const CONQUEST_WORLD_CARDS_ES: Record<string, string> = flattenTexts(PREF
   ...TRADE_ENCOUNTERS_ES,
   ...MOMENTS_ES,
   ...CRIME_CARDS_ES,
+  ...ATOM_CARDS_ES,
   ...STORIES_ES,
 });
 
@@ -1250,5 +1252,6 @@ export const CONQUEST_WORLD_CARDS_EN: Record<string, string> = flattenTexts(PREF
   ...TRADE_ENCOUNTERS_EN,
   ...MOMENTS_EN,
   ...CRIME_CARDS_EN,
+  ...ATOM_CARDS_EN,
   ...STORIES_EN,
 });

@@ -5,7 +5,10 @@ import { signed } from '../../labels.js';
 import { NationMark } from './NationMark.js';
 import type { Standing } from './standings.js';
 
-type NationRowProps = Pick<Standing, 'id' | 'name' | 'mark' | 'relation' | 'tension'> & {
+type NationRowProps = Pick<
+  Standing,
+  'id' | 'name' | 'mark' | 'relation' | 'tension' | 'isArmed' | 'isLost'
+> & {
   /** Joined, so that a row with nothing new is not drawn again. */
   treaties: string;
   onPick: (id: string) => void;
@@ -19,10 +22,14 @@ export const NationRow = memo(function NationRow({
   relation,
   tension,
   treaties,
+  isArmed,
+  isLost,
   onPick,
 }: NationRowProps) {
   const { t } = useTranslation();
   const news = [
+    ...(isLost ? [t('conquest.atom.rowLost')] : []),
+    ...(isArmed ? [t('conquest.atom.rowArmed')] : []),
     ...(tension > 0 ? [t(`conquest.world.rung.${RUNGS[tension]}`)] : []),
     ...(treaties ? treaties.split(' ').map((treaty) => t(`conquest.world.treaty.${treaty}`)) : []),
   ];

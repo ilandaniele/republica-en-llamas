@@ -1,4 +1,11 @@
-import type { ConquestForce, FieldUnitType, PlannedRoute, Scar, WorldScene } from '@republica/game-engine';
+import type {
+  ConquestForce,
+  FieldUnitType,
+  PlannedRoute,
+  Scar,
+  WinterStage,
+  WorldScene,
+} from '@republica/game-engine';
 
 export type HeroLook = 'hero' | 'hero_president' | 'hero_rebel';
 /** The player's own figure, or the number of a unit. */
@@ -41,6 +48,18 @@ export interface MapMatter {
   name: string;
 }
 
+/** A city that a bomb has erased. */
+export interface MapRuin {
+  cell: number;
+  name: string;
+}
+
+/** The city a missile is flying to. */
+export interface MapTarget {
+  cell: number;
+  label: string;
+}
+
 export interface MapGoal {
   cell: number;
   route: PlannedRoute | null;
@@ -57,6 +76,12 @@ export interface MapWorld {
   matters: readonly MapMatter[];
   scars: readonly Scar[];
   scenes: readonly WorldScene[];
+  ruins: readonly MapRuin[];
+  incoming: MapTarget | null;
+  /** Radioactive ash by province, from 0 to 100. */
+  fallout: Readonly<Record<string, number>>;
+  /** Stage of the nuclear winter: 0 while the sky is clear. */
+  winter: WinterStage;
   picked: PieceId | null;
   /** Cells the picked piece can get to this turn. */
   reach: ReadonlySet<number>;
