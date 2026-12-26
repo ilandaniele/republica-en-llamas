@@ -48,7 +48,7 @@ export function chronicleText(t: Translate, entry: ConquestLogEntry, game: Conqu
     });
   switch (entry.kind) {
     case 'world':
-      return worldNewsText(t, entry);
+      return worldNewsText(t, entry, game);
     case 'election':
     case 'reelection':
       return electionText(t, entry);

@@ -49,6 +49,17 @@
   font: 800 0.8rem/1 var(--font-readable);
 }
 
+.conquest-3d-zone {
+  display: block;
+  padding: 2px 7px;
+  border: 1.5px solid #e08a3c;
+  border-radius: 99px;
+  background: rgb(10 16 29 / 82%);
+  color: #fff;
+  font: 600 0.7rem/1.3 var(--font-readable);
+  white-space: nowrap;
+}
+
 .conquest-3d-piece-name,
 .conquest-3d-goal {
   display: block;

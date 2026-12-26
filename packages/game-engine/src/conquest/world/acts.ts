@@ -1,13 +1,15 @@
 import { applyEffect } from '../effects.js';
 import { holdsPresidency } from '../presidency.js';
 import type { ConquestEventChoice, ConquestState } from '../types.js';
-import { capitalAt, cityAt, nearestProvince, placeAt } from './grid.js';
-import type { PlaceKind } from './grid.js';
+import { capitalAt, nearestProvince, placeAt } from './grid.js';
 import { ATOM_ACTS } from './atom/acts.js';
 import { isRuin } from './atom/state.js';
 import { dispatchState } from './dispatch.js';
 import { growFaith } from './faith.js';
+import { disbandGroup, takeZone, zoneError } from './group.js';
 import { leadsResistance } from './sides.js';
+import { spotAt } from './spots.js';
+import type { Spot } from './spots.js';
 import { roll } from './hero.js';
 import { addScene, logWorld, placeUnit, roomError, unitsWithin, updateWorld } from './state.js';
 import { addScience, hasTech } from './tech.js';
@@ -29,13 +31,13 @@ export type ActId =
   | 'steal_tank'
   | 'sabotage'
   | 'raise_band'
+  | 'claim_zone'
+  | 'lie_low'
   | 'seek_amnesty'
   | 'march_for_peace'
   | 'dig_shelter'
   | 'take_iodine'
   | 'search_ruins';
-
-type Spot = PlaceKind | 'city';
 
 export interface Act {
   /** Where it can be done; everywhere when missing. */
@@ -50,8 +52,6 @@ export interface Act {
   news?: WorldNews;
   failure?: WorldNews;
 }
-
-export const spotAt = (cell: number): Spot | null => placeAt(cell)?.kind ?? (cityAt(cell) ? 'city' : null);
 
 /** The faith of whoever prays at a shrine. */
 export const shrineFaith = (cell: number): Faith =>
@@ -103,7 +103,7 @@ export function goUnderground(state: ConquestState): ConquestState {
 
 export function grantAmnesty(state: ConquestState): ConquestState {
   const units = state.world!.units.filter(({ side }) => side !== 'resistance');
-  return logWorld(updateWorld(state, { outlaw: false, arms: 0, units }), 'amnesty');
+  return logWorld(disbandGroup(updateWorld(state, { outlaw: false, arms: 0, units })), 'amnesty');
 }
 
 /** Everything a person can do on the spot, whoever they are; each one costs an action. */
@@ -171,6 +171,15 @@ export const ACTS: Record<ActId, Act> = {
       placeUnit(gainArms(state, -1), cell, { type: 'rebels', side: 'resistance', strength: 8 }),
     news: 'trained',
   },
+  claim_zone: {
+    at: ['port', 'border', 'oil', 'mine', 'farm', 'city'],
+    effect: { funds: -4, heat: 6 },
+    error: zoneError,
+    risk: { chance: 0.78, caught: { heat: 12, security: -10 } },
+    apply: (state, cell) => takeZone(state, 'resistance', cell),
+    failure: 'zone_refused',
+  },
+  lie_low: { effect: { funds: -7, heat: -16 }, error: outlawOnly },
   seek_amnesty: {
     at: ['city'],
     effect: { heat: -40, renown: -8 },

@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { capitalCell, cellPoint } from '@republica/game-engine';
 import { visibleNames } from '../map/cityLabels.js';
-import { FORCE_BADGE } from '../map/warMarks.js';
+import { FORCE_BADGE, ZONE_RING } from '../map/warMarks.js';
 import type { MapGoal, MapPiece, MapWorld } from './mapWorld.js';
 import { UNIT_GLYPHS } from './unitGlyphs.js';
 import './flatWorld.css';
@@ -110,7 +110,7 @@ function FlatGoal({ goal: { cell, route, isAttack, label }, k }: { goal: MapGoal
 
 /** The living world over the flat map, drawn at the same size at any zoom. */
 export function FlatWorld({ world, k }: { world: MapWorld; k: number }) {
-  const { reach, prey, goal, picked, scars, sites, matters, garrisons, cardCell } = world;
+  const { reach, prey, goal, picked, scars, sites, matters, zones, garrisons, cardCell } = world;
   const area = useMemo(() => squares(reach), [reach]);
   const showsSites = k < SITES_FROM;
   const named = useMemo(
@@ -132,6 +132,18 @@ export function FlatWorld({ world, k }: { world: MapWorld; k: number }) {
             {named.has(name) && <text y="15">{name}</text>}
           </g>
         ))}
+      {zones.map(({ cell, side, owner, isNamed }) => (
+        <g
+          key={cell}
+          transform={`${at(cell)} scale(${k})`}
+          className="flat-zone"
+          role="img"
+          aria-label={owner}
+        >
+          <circle r="15" stroke={ZONE_RING[side]} />
+          {isNamed && <text y="28">{owner}</text>}
+        </g>
+      ))}
       {garrisons.map(({ province, cell, troops, force }) => (
         <g key={province} transform={`${at(cell)} scale(${k})`} className="flat-garrison">
           <rect x="-10" y="-26" width="20" height="14" rx="4" fill={FORCE_BADGE[force].fill} />

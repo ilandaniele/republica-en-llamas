@@ -82,6 +82,15 @@
   stroke: none;
 }
 
+.flat-zone circle {
+  fill: none;
+  stroke-width: 3;
+}
+
+.flat-zone text {
+  fill: #fff;
+}
+
 .flat-matter circle {
   fill: #ffd15c;
   stroke: #0a101d;

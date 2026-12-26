@@ -96,6 +96,18 @@ export const roomError = (state: ConquestState, side: FieldUnit['side']): WorldE
 type NewUnit = Pick<FieldUnit, 'type' | 'side'> &
   Partial<Pick<FieldUnit, 'strength' | 'moves' | 'nation' | 'target' | 'hasFought'>>;
 
+/** The first number no unit of the same kind and flag is using. */
+function freeBadge(units: readonly FieldUnit[], { type, side, nation }: NewUnit): number {
+  const taken = new Set(
+    units
+      .filter((unit) => unit.type === type && unit.side === side && unit.nation === nation)
+      .map(({ badge }) => badge),
+  );
+  let badge = 0;
+  while (taken.has(badge)) badge++;
+  return badge;
+}
+
 /** Puts a new unit on the map, next to a point when that cell is taken. */
 export function placeUnit(state: ConquestState, near: number, unit: NewUnit): ConquestState {
   const { units, nextUnit } = state.world!;
@@ -106,6 +118,7 @@ export function placeUnit(state: ConquestState, near: number, unit: NewUnit): Co
     strength: MAX_STRENGTH,
     moves: 0,
     hasFought: false,
+    badge: freeBadge(units, unit),
     ...unit,
     id: nextUnit,
     cell,

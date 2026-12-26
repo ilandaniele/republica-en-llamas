@@ -3,7 +3,11 @@ import { detectCrises, isCrisisResolved } from '../crises.js';
 import { initGame } from '../gameLoop.js';
 import type { GameState } from '../types.js';
 
-function makeState(overrides: Partial<GameState['political']> = {}, economicOverrides: Partial<GameState['economic']> = {}, congressOverrides: Partial<GameState['congress']> = {}): GameState {
+function makeState(
+  overrides: Partial<GameState['political']> = {},
+  economicOverrides: Partial<GameState['economic']> = {},
+  congressOverrides: Partial<GameState['congress']> = {},
+): GameState {
   const base = initGame('normal', 42);
   return {
     ...base,
@@ -52,13 +56,15 @@ describe('detectCrises', () => {
   it('does not detect crisis if already active', () => {
     const state = {
       ...makeState({}, { publicDeficit: 75, marketConfidence: 25 }),
-      activeCrises: [{
-        type: 'debtCrisis' as const,
-        startTurn: 1,
-        turnsActive: 1,
-        turnsToResolve: 4,
-        resolved: false,
-      }],
+      activeCrises: [
+        {
+          type: 'debtCrisis' as const,
+          startTurn: 1,
+          turnsActive: 1,
+          turnsToResolve: 4,
+          resolved: false,
+        },
+      ],
     };
     const crises = detectCrises(state);
     expect(crises.some((c) => c.type === 'debtCrisis')).toBe(false);

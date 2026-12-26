@@ -2,6 +2,15 @@
 
 Leer primero `CLAUDE.md`, después este archivo y `security_best_practices_report.md`.
 
+## 2026-12-26 — Cartel, ejércitos y diario (rama `feat/cartel-and-armies`)
+
+- **Qué es:** organizaciones armadas con zonas (`world/group.ts`), nombres y armas reales (`world/arsenal*.ts`), focos internacionales
+  (`world/flashpoints.ts`) y diario (`features/conquest/world/paper/`). Todo explicado en `docs/mundo-vivo.md`.
+- **`STORY_RULES` sigue en 4:** todavía no se publicó; solo cambió el resumen de `storyRecord.test.ts`.
+- **Zonas en el mapa:** `isNamed` hace que las vecinas compartan un solo cartel; colores en `ZONE_RING` (`map/warMarks.ts`).
+- **Datos del arsenal:** revisar los de países chicos antes de darlos por ciertos.
+- **Sin hacer:** noticias reales de internet. Hace falta una fuente externa y una tarea en el servidor; pedir permiso antes.
+
 ## 2026-12-26 — Decisiones que pesan (rama `feat/meaningful-choices`)
 
 - **`STORY_RULES = 4`:** una partida sin límite de turnos empezada antes del deploy no entra en el ranking.

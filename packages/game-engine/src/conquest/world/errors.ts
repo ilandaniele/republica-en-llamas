@@ -36,4 +36,6 @@ export type WorldError =
   | 'no_reserves'
   | 'calm_world'
   | 'healthy'
-  | 'ruined';
+  | 'ruined'
+  | 'guarded'
+  | 'bad_name';

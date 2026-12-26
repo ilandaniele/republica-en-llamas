@@ -15,6 +15,7 @@ import { DECREES } from './decrees.js';
 import { DIPLOMACY } from './diplomacy.js';
 import { capitalCell } from './grid.js';
 import { heroReach } from './hero.js';
+import { GROUP_KINDS, ZONES, zonesOf } from './group.js';
 import { NATIONS } from './nations.js';
 import { applyStoryMove } from './moves.js';
 import type { StoryMove } from './moves.js';
@@ -98,6 +99,7 @@ function worldOrders(state: ConquestState, rng: () => number): WorldAction[] {
     { type: 'decree', decree: pick(DECREES, rng()) },
     { type: 'diplomacy', nation, move: pick(DIPLOMACY, rng()) },
     { type: 'send_bill', bill: pick(BILLS, rng()).id, lobby: rng() < 0.3 },
+    { type: 'found_group', kind: pick(GROUP_KINDS, rng()), name: 'La Prueba' },
     { type: 'atom', move: pick(ATOM_MOVES, rng()), nation: pick(state.world!.wars, rng())?.nation ?? nation },
   ];
 }
@@ -118,7 +120,9 @@ function moveArmies(state: ConquestState, rng: () => number, watch: Watcher): Co
     const lost = Object.values(next.provinces).filter(
       ({ force }) => force !== (next.player.status === 'resistance' ? 'resistance' : 'state'),
     );
-    const goals = [...enemies.map(({ cell }) => cell), ...lost.map((p) => capitalCell(p.id))];
+    const held = zonesOf(next, 'resistance');
+    const free = next.world!.group ? ZONES.filter((cell) => !held.includes(cell)) : [];
+    const goals = [...free, ...enemies.map(({ cell }) => cell), ...lost.map((p) => capitalCell(p.id))];
     if (!goals.length) return next;
     return play(next, { type: 'march_unit', unit: id, to: pick(goals, rng()) }, watch, 'march');
   }, state);

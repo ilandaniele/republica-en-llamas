@@ -65,12 +65,41 @@ Ninguna función existe suelta: cada sistema produce cartas y recibe sus efectos
 - Manda quien corresponde: el presidente a todas las del Estado, el gobernador a las de su provincia, el oficial a las de su
   zona y el rebelde a las suyas.
 
+### Nombres y armas de verdad
+
+- Cada unidad argentina lleva el nombre de una real y el arma que usa (`world/arsenalData.ts`): por ejemplo, un regimiento de
+  tanques con el TAM o un buque clase MEKO. El nombre queda fijo en `FieldUnit.badge`.
+- Los otros 193 países tienen fusil, tanque, artillería, buque, submarino y dron. Se ven en su ficha y en las unidades que mandan.
+- **Dato sin confirmar del todo:** una parte se cotejó con Wikipedia y otra es conocimiento general. Fusiles, drones y clases de
+  buque de países chicos son lo menos seguro. El submarino ARA San Juan no se usa, por respeto.
+
+## Organizaciones armadas
+
+`world/group.ts`: un cartel o una guerrilla con nombre propio, que se funda desde el panel Vos o al elegir a la persona que lo dirige.
+Todas son inventadas; el juego no explica cómo se hace ninguna droga.
+
+- **Zonas:** ciudades, puertos, pasos y pozos (`spots.ts`). Se toman estando ahí, si no hay una unidad del Estado. Cada una deja
+  fondos por turno (`ZONE_RENT`).
+- **Se pierden** cuando entra una unidad del Estado y no queda gente propia.
+- **El Estado reacciona:** refuerza la capital al fundarse el grupo y suma unidades según cuántos enemigos ve.
+- **Rival:** la computadora puede levantar otra organización que compite por las mismas zonas.
+- En el mapa cada zona tiene un anillo: dorado las tuyas, rojo las del rival, con el nombre escrito una sola vez por grupo de zonas.
+- **Medido con bots:** el cartel que se expande sostiene de 7 a 10 zonas y toma la capital en unas 4 de 24 partidas.
+
+## Política internacional y diario
+
+- **Focos** (`world/flashpoints.ts`): guerras, virus, crisis y bloqueos entre países que nacen solos, suben de 1 a 3 y se apagan. Cambian
+  el dólar, la salud, la seguridad o el malestar, y traen sus cartas (`cards/globe.ts`), distintas para presidente y para el resto.
+- **Diario:** el botón Diario muestra la tapa del turno, con el foco más grave, lo que pasó en el país y en el mundo.
+- Las noticias salen de la partida, no de internet.
+
 ## Quién sos
 
 `conquest/characters.ts` define a quién se puede elegir. Todos juegan el mismo modo; cambia con qué arrancan.
 
 - **Un presidente:** los 12 de hoy, o el de una época histórica (compra).
 - **Alguien importante:** gobernador, diputado, intendente, general, comisario, líder sindical, empresario o jefe de espías.
+- **Quien manda una organización armada:** jefe de cartel o comandante.
 - **Un civil:** vecino, trabajador, docente, médico, fuera de la ley o la familia que vota.
 
 ## Inseguridad

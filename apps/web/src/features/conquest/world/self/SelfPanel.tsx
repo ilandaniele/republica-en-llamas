@@ -7,6 +7,7 @@ import { ActsHere } from '../map/PieceBar.js';
 import { PlaceList } from '../PlaceList.js';
 import { cellName, roleName, storyName } from '../worldLabels.js';
 import { showOnMap } from '../worldStore.js';
+import { GroupSection } from './GroupSection.js';
 import { destinations } from './destinations.js';
 import './self.css';
 
@@ -50,6 +51,7 @@ export function SelfPanel({ game }: { game: ConquestState }) {
         <h3 id="self-here">{t('conquest.world.ui.here')}</h3>
         <ActsHere game={game} />
       </section>
+      <GroupSection game={game} />
       {stories.length > 0 && (
         <section aria-labelledby="self-stories">
           <h3 id="self-stories">{t('conquest.world.ui.stories')}</h3>

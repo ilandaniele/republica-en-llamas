@@ -1,8 +1,10 @@
 import { WORLD_ACTION_POINTS } from '../constants.js';
 import { holdsPresidency } from '../presidency.js';
+import { characterOf } from '../characters.js';
 import { stepRng } from '../support.js';
 import type { ConquestState } from '../types.js';
 import { PEACE_OF_MIND } from './atom/state.js';
+import { guardCapital, nearestZone } from './group.js';
 import { startingFaiths } from './faith.js';
 import { PLACES, capitalCell } from './grid.js';
 import { heroMoves, startingCell } from './hero.js';
@@ -30,6 +32,23 @@ const HISTORY = {
   py: { relation: 28, tension: 0, treaties: ['trade'] },
   gb: { relation: -25, tension: 1, treaties: [] },
 } as const;
+
+const GROUP_NAMES = { cartel: 'El Quebracho', guerrilla: 'Frente Amanecer' } as const;
+const FIRST_BANDS = 2;
+const FIRST_ARMS = 3;
+
+/** Whoever already leads an organisation starts outside the law, with their people around them. */
+function withGroup(state: ConquestState): ConquestState {
+  const kind = characterOf(state.character)?.leads;
+  if (!kind) return state;
+  const { cell } = state.world!.hero;
+  const group = { kind, name: GROUP_NAMES[kind], zones: [nearestZone(cell)] };
+  return Array.from({ length: FIRST_BANDS }).reduce<ConquestState>(
+    (next) =>
+      placeUnit(next, cell, { type: 'rebels', side: 'resistance', moves: UNIT_PROFILES.rebels.moves }),
+    guardCapital(updateWorld(state, { outlaw: true, arms: FIRST_ARMS, group })),
+  );
+}
 
 /** Opens the living world over a new game. */
 export function withWorld(state: ConquestState): ConquestState {
@@ -68,5 +87,5 @@ export function withWorld(state: ConquestState): ConquestState {
     (next, [type, at]) => placeUnit(next, at, { type, side: 'state', moves: UNIT_PROFILES[type].moves }),
     world,
   );
-  return updateWorld(manned, { hero: { cell, moves: heroMoves(manned) } });
+  return withGroup(updateWorld(manned, { hero: { cell, moves: heroMoves(manned) } }));
 }

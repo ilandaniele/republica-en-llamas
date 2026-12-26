@@ -4,6 +4,7 @@ import { flattenTexts } from './conquestWorldNames.js';
 export const CONQUEST_WORLD_UI_ES: Record<string, string> = flattenTexts('conquest.world.ui', {
   panel: {
     self: 'Vos',
+    paper: 'Diario',
     forces: 'Unidades',
     science: 'Ciencia',
     nations: 'Mundo',
@@ -19,6 +20,8 @@ export const CONQUEST_WORLD_UI_ES: Record<string, string> = flattenTexts('conque
   loading: 'Cargando…',
   terrainIn: '{{terrain}} en {{province}}',
   unitOf: '{{unit}} de {{nation}}',
+  unitOfGroup: '{{unit}} de {{group}}',
+  kit: 'Equipo: {{gear}}.',
   pieceBar: 'Pieza elegida',
   strength: 'Fuerza',
   strengthOf: 'Fuerza {{strength}} de {{max}}',
@@ -87,6 +90,7 @@ export const CONQUEST_WORLD_UI_ES: Record<string, string> = flattenTexts('conque
 export const CONQUEST_WORLD_UI_EN: Record<string, string> = flattenTexts('conquest.world.ui', {
   panel: {
     self: 'You',
+    paper: 'Paper',
     forces: 'Units',
     science: 'Science',
     nations: 'World',
@@ -102,6 +106,8 @@ export const CONQUEST_WORLD_UI_EN: Record<string, string> = flattenTexts('conque
   loading: 'Loading…',
   terrainIn: '{{terrain}} in {{province}}',
   unitOf: '{{unit}} from {{nation}}',
+  unitOfGroup: '{{unit}} of {{group}}',
+  kit: 'Equipment: {{gear}}.',
   pieceBar: 'Picked piece',
   strength: 'Strength',
   strengthOf: 'Strength {{strength}} of {{max}}',

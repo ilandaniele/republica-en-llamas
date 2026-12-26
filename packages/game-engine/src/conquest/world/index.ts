@@ -15,7 +15,22 @@ export {
   unpackStoryLog,
 } from './record.js';
 export type { StoryRecord, StorySetup } from './record.js';
-export { ACTS, actError, actOdds, actsHere, spotAt } from './acts.js';
+export { ACTS, actError, actOdds, actsHere } from './acts.js';
+export { spotAt } from './spots.js';
+export { GEAR, argentineUnit, argentineUnits, arsenalOf, foreignGear } from './arsenal.js';
+export type { Arsenal, Gear, NamedUnit } from './arsenal.js';
+export {
+  GROUP_COST,
+  GROUP_KINDS,
+  MAX_GROUP_NAME,
+  ZONE_RENT,
+  foundError,
+  groupForces,
+  isZone,
+  zoneIncome,
+  zonesOf,
+} from './group.js';
+export { FLASHPOINTS, FLASHPOINT_KINDS, MAX_STAGE, flashpointCard, flashpointsOf } from './flashpoints.js';
 export type { ActId } from './acts.js';
 export {
   ATOM_COST,
@@ -58,6 +73,7 @@ export {
   commandsUnit,
   garrisonable,
   isColumnType,
+  lacksTech,
   raisableTypes,
   raiseCost,
   raiseError,

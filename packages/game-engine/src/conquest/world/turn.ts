@@ -18,6 +18,8 @@ import { MAX_TURN_CARDS, dealTurnCards, isFirstTime, meetSomeone } from './cards
 import { runDecrees } from './decrees.js';
 import { runNations, runRelations } from './diplomacy.js';
 import { runFaiths } from './faith.js';
+import { runFlashpoints } from './flashpoints.js';
+import { runZones } from './group.js';
 import { capitalCell } from './grid.js';
 import { placeHero, resumeJourney } from './hero.js';
 import { dealRobbery } from './robbery.js';
@@ -43,7 +45,7 @@ function directResearch(state: ConquestState): ConquestState {
 /** What everyone else does when the turn closes: armies, laboratories, embassies and communities. */
 export function runWorld(state: ConquestState): ConquestState {
   const quiet = updateWorld(state, { scenes: [] });
-  const fought = runSieges(clearArrivals(runArmies(musterArmies(restUnits(alignFlags(quiet))))));
+  const fought = runZones(runSieges(clearArrivals(runArmies(musterArmies(restUnits(alignFlags(quiet)))))));
   return runRelations(runFaiths(runDecrees(runResearch(directResearch(fought)))));
 }
 
@@ -89,7 +91,7 @@ export function openWorldTurn(state: ConquestState, before: ConquestState): Conq
   if (lived.isOver) return lived;
   const travelled = resumeJourney(continueMarches(lived));
   const hasArrived = before.world!.hero.target !== undefined && travelled.world!.hero.target === undefined;
-  const dealt = runNations(dealTurnCards(dealRobbery(runAttacks(dealAtomCards(travelled)))));
+  const dealt = runNations(runFlashpoints(dealTurnCards(dealRobbery(runAttacks(dealAtomCards(travelled))))));
   const table = setTable(dealt);
   return hasArrived ? meetSomeone(table) : table;
 }

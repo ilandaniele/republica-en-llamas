@@ -32,6 +32,8 @@ export interface FieldUnit {
   trail?: number[];
   /** The country a foreign unit came from. */
   nation?: string;
+  /** Its place among the units like it, from which it takes its name; missing in older games. */
+  badge?: number;
 }
 
 /** The player's figure on the map. */
@@ -159,6 +161,36 @@ export interface Atom {
   isExposed?: boolean;
 }
 
+export type GroupKind = 'cartel' | 'guerrilla';
+
+/** An armed organisation with a name and the ground it lives from. */
+export interface ArmedGroup {
+  kind: GroupKind;
+  name: string;
+  /** Cells of the places it holds; provinces change hands with their capital. */
+  zones: number[];
+}
+
+export type FlashpointKind =
+  | 'oil_shock'
+  | 'trade_war'
+  | 'border_clash'
+  | 'coup'
+  | 'debt_crisis'
+  | 'epidemic'
+  | 'bad_harvest'
+  | 'canal_block';
+
+/** Trouble somewhere else in the world, which reaches Argentina through the newspaper and the prices. */
+export interface Flashpoint {
+  kind: FlashpointKind;
+  nation: string;
+  rival?: string;
+  /** 1 to MAX_STAGE: how bad it got. */
+  stage: number;
+  since: number;
+}
+
 export type Chamber = 'diputados' | 'senado';
 
 /** How each bloc voted the last bill, for the chamber to be drawn seat by seat. */
@@ -199,6 +231,12 @@ export interface ConquestWorld {
   stories?: OpenStory[];
   /** Missing in games saved before the bomb existed in the game. */
   atom?: Atom;
+  /** The organisation the player leads, if any. */
+  group?: ArmedGroup;
+  /** The one the computer raises against the state. */
+  rival?: ArmedGroup;
+  /** Missing in games saved before the rest of the world had its own troubles. */
+  flashpoints?: Flashpoint[];
   vote: VoteCount | null;
   scenes: WorldScene[];
   /** Turn each card was last dealt, so that they do not repeat. */
@@ -266,7 +304,18 @@ export type WorldNews =
   | 'winter_over'
   | 'vaporized'
   | 'irradiated'
-  | 'starved';
+  | 'starved'
+  | 'group_founded'
+  | 'zone_taken'
+  | 'zone_lost'
+  | 'zone_refused'
+  | 'zone_freed'
+  | 'rival_zone'
+  | 'rival_rises'
+  | 'rival_over'
+  | 'flash_began'
+  | 'flash_worse'
+  | 'flash_over';
 
 export interface WorldLogEntry {
   turn: number;
@@ -276,11 +325,16 @@ export interface WorldLogEntry {
   nation?: string;
   rival?: string;
   unit?: FieldUnitType;
+  /** Side and number of that unit, which give it a name. */
+  flag?: FieldUnit['side'];
+  badge?: number;
   tech?: string;
   faith?: Faith;
   bill?: string;
   scar?: ScarKind;
   decree?: Decree;
+  flash?: FlashpointKind;
+  stage?: number;
   yes?: number;
   no?: number;
 }
