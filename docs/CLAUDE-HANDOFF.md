@@ -2,6 +2,42 @@
 
 Leer primero `CLAUDE.md`, después este archivo y `security_best_practices_report.md`.
 
+## 2026-12-26 — Gráficos realistas ([PR 227](https://github.com/ilandaniele/republica-en-llamas/pull/227))
+
+- **Qué es:** todas las técnicas pedidas para el mapa 3D, explicadas una por una en `docs/graficos.md`. Sin dependencias nuevas.
+- **Dos calidades:** `graphics/quality.ts`. La alta se baja sola si el equipo no llega (`QualityGuard`).
+- **Un reloj:** todo lo que se mueve con el aire o el agua lee `SKY.uTime` (`graphics/sky.ts`); lo avanza `SkyClock`.
+- **Sombras:** se redibujan 5 veces por segundo o al mover la cámara un tramo, no en cada cuadro (`Sun.tsx`).
+- **Árboles:** `grove`, `firs` y `tuft` salen de `foliage_models.py` y llevan textura. Los viejos `pine` y `broadleaf` están en
+  `art/blender/keyart/models/` porque las ilustraciones los usan.
+- **Medido** en Intel integrada, ventana de 1440×900: 50 a 60 cuadros por segundo. Armar el terreno: 0,46 s (antes de `RingBands`, 1 s).
+- **Android:** un canvas usado como textura llegaba negro (banderas); se pinta en memoria con `textureContext` (`map3d/resources.ts`).
+- **Probado:** web 1565, engine 1485, API 287, navegador 50 y Chrome de Android en emulador. Falta un teléfono físico.
+- **Ilustraciones:** las 30 cartas del cartel y del mundo ya tienen la suya.
+- **Publicación:** sin migraciones. CI no corre Playwright ni integración: correrlos a mano antes de mergear.
+
+## 2026-12-26 — Cartel, ejércitos y diario ([PR 227](https://github.com/ilandaniele/republica-en-llamas/pull/227))
+
+- **Qué es:** organizaciones armadas con zonas (`world/group.ts`), nombres y armas reales (`world/arsenal*.ts`), focos internacionales
+  (`world/flashpoints.ts`) y diario (`features/conquest/world/paper/`). Todo explicado en `docs/mundo-vivo.md`.
+- **`STORY_RULES` sigue en 4:** todavía no se publicó; solo cambió el resumen de `storyRecord.test.ts`.
+- **Zonas en el mapa:** `isNamed` hace que las vecinas compartan un solo cartel; colores en `ZONE_RING` (`map/warMarks.ts`).
+- **Datos del arsenal:** revisar los de países chicos antes de darlos por ciertos.
+- **Sin hacer:** noticias reales de internet. Hace falta una fuente externa y una tarea en el servidor; pedir permiso antes.
+
+## 2026-12-26 — Decisiones que pesan (rama `feat/meaningful-choices`)
+
+- **`STORY_RULES = 4`:** una partida sin límite de turnos empezada antes del deploy no entra en el ranking.
+- **Cartas clásicas:** ninguna respuesta es peor que otra en todo (se retocaron unas 194). `__tests__/meaningfulChoices.test.ts` falla si vuelve a pasar.
+- **Continuaciones:** `events/memory.ts` busca qué se contestó antes (`recollect`). Un personaje conforme o enojado suma o resta 3 de imagen y 2 de estabilidad; con `requiredChoice.heavierAfter`, haber ido a fondo multiplica por 1,25. En la web lo muestra `components/event-card/CardMemory.tsx`.
+- **Mazo:** toda continuación pesa ×8 (`previousCardId`) y las cartas de personajes ×4. Antes sus cadenas salían en 1 de cada 100 partidas; ahora en 1 de cada 4 o 5.
+- **Congreso:** `BARGAIN = 0.15` en `world/congress.ts`: el gobierno de la computadora negocia su agenda. Aprueba 64 % (antes 49 %).
+- **Mapa y globo 3D:** si el teléfono retira la placa de video, `map3d/ContextGuard.tsx` espera 3 segundos y pasa a la vista sin 3D. Antes quedaba un cuadro gris.
+- **Un solo juego:** la portada pregunta "¿Quién querés ser?" (`features/home/homeModes.ts`) y entra a `/conquista` con ese grupo elegido. Las partidas de solo cartas quedan plegadas abajo. Los textos ya no dicen "Conquista" ni "modo"; el código y la ruta conservan el nombre.
+- **Dificultad:** medida con 40 partidas por caso, sin cambios apreciables. Los límites de `conquestMatchParity` y `conquestUprising` se ampliaron porque la muestra es chica: con más partidas los porcentajes no se movieron.
+- **Probado en Chrome de Android** (emulador): clásico por toque, mapa 3D con arrastre y pellizco, paneles, teclado y una sala online contra una PC (13 turnos, sin desfase).
+- **Sin probar:** en un teléfono físico y con personas reales.
+
 ## 2026-12-25 — Revisión completa del juego (rama `fix/full-review`)
 
 - **`STORY_RULES = 3`:** una partida sin límite de turnos empezada antes del deploy no entra en el ranking.
@@ -14,7 +50,7 @@ Leer primero `CLAUDE.md`, después este archivo y `security_best_practices_repor
 - **Tienda:** un reembolso que llega antes que la aprobación deja la orden anulada. **Recuperar contraseña:** todo en un solo `batch`.
 - **Mapa 3D:** un modelo que no baja queda vacío y no apaga los demás.
 - **Probado jugando** con robots sobre el servidor local completo: online de a dos (16 turnos, siempre en el mismo turno), mundo vivo (31 turnos en inglés, 17 y 23 en celular), clásico, diario, épocas y carrera hasta el final.
-- **Conocido y sin tocar:** 175 opciones de 110 cartas clásicas son peores que otra en todo; casi ninguna carta de continuación depende de lo elegido antes; el Congreso rechaza más o menos dos de cada tres leyes de la computadora; los sockets abiertos siguen autorizados después de cerrar sesión; un reembolso de Stripe anterior a la compra completada no se registra.
+- **Conocido y sin tocar:** los sockets abiertos siguen autorizados después de cerrar sesión; un reembolso de Stripe anterior a la compra completada no se registra.
 - **Sin probar:** en un teléfono real y con personas reales.
 
 ## 2026-12-25 — Era nuclear

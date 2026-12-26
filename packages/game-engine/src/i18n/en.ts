@@ -29,6 +29,7 @@ import { CONQUEST_WORLD_NAMES_EN } from './conquestWorldNames.js';
 import { CONQUEST_CHARACTERS_EN } from './conquestCharacters.js';
 import { CONQUEST_ATOM_EN } from './conquestAtomUi.js';
 import { CONQUEST_CRIME_EN } from './conquestCrime.js';
+import { CONQUEST_GROUP_UI_EN } from './conquestGroupUi.js';
 import { CONQUEST_WORLD_UI_EN } from './conquestWorldUi.js';
 import { CONQUEST_WORLD_STATE_EN } from './conquestWorldState.js';
 import { CONQUEST_WORLD_NATIONS_EN } from './conquestWorldNations.js';
@@ -52,6 +53,7 @@ export const en: Record<string, string> = withNewsEn({
   ...CONQUEST_VOTER_EN,
   ...CONQUEST_WORLD_CARDS_EN,
   ...CONQUEST_WORLD_NAMES_EN,
+  ...CONQUEST_GROUP_UI_EN,
   ...CONQUEST_WORLD_UI_EN,
   ...CONQUEST_CHARACTERS_EN,
   ...CONQUEST_ATOM_EN,

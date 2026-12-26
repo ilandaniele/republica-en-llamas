@@ -1,0 +1,65 @@
+# Gráficos del mapa 3D
+
+Qué técnica se usa, dónde está y qué ve cada equipo. Todo corre en el navegador con Three.js; no se agregó
+ninguna dependencia. El código nuevo está en `apps/web/src/components/country-map/map3d/graphics/`.
+
+## Dos calidades
+
+| | Alta (computadora) | Liviana (celular) |
+|---|---|---|
+| Montañas, nieve, roca, musgo, playas | sí | sí |
+| Árboles con hojas recortadas, viento, luz a través | sí | sí |
+| Agua con olas, espuma, cáusticas y Fresnel; ríos que corren | sí | sí |
+| Tono de película (ACES) | sí | sí |
+| Sombras suaves del sol | sí | sombra pintada en el suelo |
+| Reflejo del paisaje en el agua y corriente junto a la costa | sí | cielo reflejado |
+| Oclusión ambiental, niebla y rayos de sol, brillo del fuego | sí | no |
+| Pasto, relieve fino del suelo, cielo reflejado en vidrios | sí | no |
+
+`quality.ts` elige al abrir: liviana en pantallas táctiles, con menos de cuatro núcleos o sin placa de video. Si al mover el mapa los cuadros tardan más de 45 ms durante 40 seguidos,
+`QualityGuard` pasa a la liviana y lo recuerda hasta cerrar el navegador. Con movimiento reducido el reloj
+(`SkyClock`) no corre: agua, nubes, hojas y humo quedan quietos.
+
+## Pedido por pedido
+
+| Pedido | Cómo quedó | Archivo |
+|---|---|---|
+| Displacement mapping | Crestas y quebradas sumadas a la altura real, con malla más densa en la montaña | `crags.ts`, `terrainMesh.ts` |
+| Costas | La playa baja hasta quedar bajo el agua; al lado de una ciudad hay un muelle | `terrainMesh.ts`, `townGround.ts` |
+| Ruido procedural: piedra, nieve, musgo | Estratos de roca, línea de nieve según latitud, musgo en laderas húmedas | `groundDetail.ts` |
+| Normal, textura y rugosidad | Grano proyectado desde tres lados, relieve por derivadas y rugosidad por material | `relief.ts`, `surface.ts` |
+| Árboles fractales | Cada rama se divide en tres, hechos en Blender | `art/blender/mapkit/foliage.py` |
+| Alpha cut: hojas, helechos, enredaderas | Una lámina de ocho recortes pintada por código | `art/blender/foliage_atlas.py`, `foliage.ts` |
+| Instancing de pasto | Hasta 46.000 matas alrededor de donde se mira, con el color del suelo | `grassField.ts`, `Grass.tsx` |
+| Sombras suaves y direccionales | Mapa de sombras del sol con borde ancho, más sombra de nubes | `Sun.tsx`, `sky.ts` |
+| Oclusión ambiental | Pase de media resolución sobre la profundidad | `atmosphereShaders.ts` |
+| Subsurface scattering | Aproximación: las hojas brillan a contraluz | `foliage.ts` |
+| Luz y niebla volumétricas | El mismo pase recorre el aire y mira la sombra del sol en cada paso | `atmosphereShaders.ts` |
+| Reflejo plano, Fresnel, cáusticas, flow map | Espejo a 768 px sólo con la cámara baja; corriente a lo largo de la costa y del río | `mirror.ts`, `seaShader.ts`, `riverMaterial.ts` |
+| Partículas: bruma y rocío | Cataratas del Iguazú, Yacyretá y El Chocón | `Rivers.tsx`, `fireMaterial.ts` |
+| Brillo emisivo | Fuego, explosiones y hongo nuclear más claros que el sol, con halo | `ablaze.ts`, `ScreenEffects.tsx` |
+| ACES | En la salida del compositor, o en cada material sin él | `ScreenEffects.tsx` |
+
+La dispersión bajo la superficie es una aproximación barata, no una simulación.
+
+## Repositorios sugeridos
+
+Ninguno se incorporó. La mayoría no corre en un navegador y lo que aportan ya está resuelto acá.
+
+| Repositorio | Por qué no |
+|---|---|
+| Terrain3D, Voxel Tools | Son extensiones de Godot |
+| The-Forge | Motor nativo en C++: habría que rehacer el juego |
+| FastNoise2, Ozz-animation | C++ nativo. El ruido que hace falta son 30 líneas; las figuras no tienen esqueleto |
+| Material Maker | Programa de escritorio. Las texturas se pintan por código, sin archivos pesados |
+| JoltPhysics | Tiene versión web, pero nada choca en el mapa: las reglas deciden, no la física |
+| Recast Navigation | Ídem: el camino por casilleros lo decide el motor del juego y debe dar siempre igual |
+| Effekseer | Tiene versión web; suma peso para efectos que ya hace un shader propio |
+| meshoptimizer | El único con posible uso futuro: hoy los modelos ya van en 16 a 20 bytes por vértice y dos niveles de detalle |
+
+## Rehacer los modelos
+
+```bash
+python art/blender/foliage_atlas.py apps/web/public/textures/foliage.webp
+blender -b --factory-startup --python art/blender/foliage_models.py -- apps/web/public/models
+```

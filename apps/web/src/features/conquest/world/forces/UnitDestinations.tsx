@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { attackOdds } from '@republica/game-engine';
 import type { ConquestState, FieldUnit } from '@republica/game-engine';
-import { unitName } from '../map/useWorldMap.js';
+import { unitName } from '../unitNames.js';
 import { PlaceList } from '../PlaceList.js';
 import { cellName } from '../worldLabels.js';
 import { showOnMap } from '../worldStore.js';
@@ -29,7 +29,7 @@ export function UnitDestinations({
       return {
         cell,
         turns,
-        name: t('conquest.world.ui.attackAt', { place: enemy ? unitName(t, enemy) : place }),
+        name: t('conquest.world.ui.attackAt', { place: enemy ? unitName(t, game, enemy) : place }),
         detail: [enemy && place, fight].filter(Boolean).join('. '),
       };
     }),

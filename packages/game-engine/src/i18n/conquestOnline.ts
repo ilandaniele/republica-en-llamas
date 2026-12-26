@@ -1,6 +1,6 @@
 export const CONQUEST_ONLINE_ES: Record<string, string> = {
   'conquest.online.menu': 'Jugar online, de 1 a 6',
-  'conquest.online.title': 'Conquista online',
+  'conquest.online.title': 'Jugar con amigos',
   'conquest.online.intro':
     'Un mapa, hasta seis jugadores. Todos juegan el turno a la vez y gana quien sume más puntos al final.',
   'conquest.online.name': 'Tu nombre',
@@ -20,7 +20,7 @@ export const CONQUEST_ONLINE_ES: Record<string, string> = {
   'conquest.online.copy': 'Copiar invitación',
   'conquest.online.copied': 'Invitación copiada',
   'conquest.online.share': 'Compartir',
-  'conquest.online.shareText': 'Sumate a mi partida de Conquista en República en Llamas. Código: {{code}}',
+  'conquest.online.shareText': 'Sumate a mi partida de República en Llamas. Código: {{code}}',
   'conquest.online.players': 'Jugadores {{count}}/{{max}}',
   'conquest.online.host': 'Anfitrión',
   'conquest.online.you': '(vos)',
@@ -57,7 +57,7 @@ export const CONQUEST_ONLINE_ES: Record<string, string> = {
   'conquest.online.status.bot': 'Bot',
   'conquest.online.status.dead': 'Asesinado',
   'conquest.online.finished': 'Partida terminada',
-  'conquest.online.youWon': 'Ganaste la Conquista',
+  'conquest.online.youWon': 'Ganaste la partida',
   'conquest.online.winners': 'Ganó {{names}}',
   'conquest.online.noWinner': 'Nadie sumó puntos.',
   'conquest.online.standings': 'Posiciones finales',
@@ -171,7 +171,7 @@ export const CONQUEST_ONLINE_ES: Record<string, string> = {
   'conquest.error.not_seated': 'No estás en esta partida.',
   'conquest.error.seat_inactive': 'Ya no estás en carrera.',
   'conquest.error.too_many_actions': 'Ya usaste tus acciones del turno.',
-  'conquest.error.bad_action': 'Esa acción no existe en el modo online.',
+  'conquest.error.bad_action': 'Esa acción no existe en las partidas online.',
   'conquest.online.scenario': 'Época de inicio',
   'conquest.online.scenarioHint':
     'Se arranca como civil. Ganar la presidencia trae las cartas presidenciales clásicas.',
@@ -235,7 +235,7 @@ export const CONQUEST_ONLINE_ES: Record<string, string> = {
 
 export const CONQUEST_ONLINE_EN: Record<string, string> = {
   'conquest.online.menu': 'Play online, 1 to 6',
-  'conquest.online.title': 'Online Conquest',
+  'conquest.online.title': 'Play with friends',
   'conquest.online.intro':
     'One map, up to six players. Everyone plays the turn at once, and whoever has the most points at the end wins.',
   'conquest.online.name': 'Your name',
@@ -255,7 +255,7 @@ export const CONQUEST_ONLINE_EN: Record<string, string> = {
   'conquest.online.copy': 'Copy invite',
   'conquest.online.copied': 'Invite copied',
   'conquest.online.share': 'Share',
-  'conquest.online.shareText': 'Join my Conquest match in República en Llamas. Code: {{code}}',
+  'conquest.online.shareText': 'Join my match in República en Llamas. Code: {{code}}',
   'conquest.online.players': 'Players {{count}}/{{max}}',
   'conquest.online.host': 'Host',
   'conquest.online.you': '(you)',
@@ -292,7 +292,7 @@ export const CONQUEST_ONLINE_EN: Record<string, string> = {
   'conquest.online.status.bot': 'Bot',
   'conquest.online.status.dead': 'Assassinated',
   'conquest.online.finished': 'Match over',
-  'conquest.online.youWon': 'You won the Conquest',
+  'conquest.online.youWon': 'You won the match',
   'conquest.online.winners': '{{names}} won',
   'conquest.online.noWinner': 'Nobody scored.',
   'conquest.online.standings': 'Final standings',

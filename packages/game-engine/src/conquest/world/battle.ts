@@ -129,7 +129,14 @@ export function shiftWar(state: ConquestState, nation: string | undefined, delta
 
 /** A unit falls: whoever leads one of the two sides hears about it. */
 function tellFall(state: ConquestState, winner: FieldUnit['side'], fallen: FieldUnit): ConquestState {
-  const place = { province: nearestProvince(fallen.cell), unit: fallen.type };
+  const { type, side, badge, nation } = fallen;
+  const place = {
+    province: nearestProvince(fallen.cell),
+    unit: type,
+    flag: side,
+    ...(badge !== undefined && { badge }),
+    ...(nation && { nation }),
+  };
   if (leadsPlayerSide(state, winner)) return logWorld(state, 'clash_won', place);
   return leadsPlayerSide(state, fallen.side) ? logWorld(state, 'clash_lost', place) : state;
 }

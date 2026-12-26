@@ -14,6 +14,7 @@ import {
 } from 'three';
 import type { Group, Mesh, Sprite } from 'three';
 import { useDisposable } from '../resources.js';
+import { ablaze } from '../graphics/ablaze.js';
 import { cellSpot } from './cells.js';
 
 const FALL_SECONDS = 0.9;
@@ -66,7 +67,7 @@ function useParts() {
     useMemo(
       () =>
         new MeshBasicMaterial({
-          color: '#fff1cf',
+          color: ablaze('#fff1cf'),
           transparent: true,
           depthWrite: false,
           toneMapped: false,
@@ -129,7 +130,7 @@ export function Mushroom({ cell, delay }: { cell: number; delay: number }) {
       flash.current!.scale.setScalar(1 + grow(t * 9) * 3.4);
       shock.current!.scale.setScalar(0.05 + grow(t * 3.4) * SHOCK_REACH);
       cloud.color.copy(COLD).lerp(HOT, heat * 0.7);
-      cloud.emissiveIntensity = heat * 0.4;
+      cloud.emissiveIntensity = heat * 1.1;
       cloud.opacity = 0.96 * (1 - MathUtils.smoothstep(t, 0.72, 1));
       cap.current!.position.y = 0.08 + risen * HEIGHT;
       cap.current!.scale.setScalar(0.25 + risen * 0.95 + t * 0.25);

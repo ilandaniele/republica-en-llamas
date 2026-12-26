@@ -6,6 +6,7 @@ import {
   PLACES,
   atomOf,
   capitalCell,
+  cellDistance,
   commandsUnit,
   currentWorldCard,
   heroReach,
@@ -16,17 +17,20 @@ import {
   provinceOf,
   reachableCells,
   winterOf,
+  zonesOf,
 } from '@republica/game-engine';
 import type { ConquestState, FieldUnit } from '@republica/game-engine';
 import type {
   HeroLook,
   MapPiece,
   MapWorld,
+  MapZone,
   PieceId,
 } from '../../../../components/country-map/world/mapWorld.js';
 import { useConquestStore } from '../../conquestStore.js';
 import type { Translate } from '../../labels.js';
-import { nationName, ruinName, storyName } from '../worldLabels.js';
+import { unitName } from '../unitNames.js';
+import { ruinName, storyName } from '../worldLabels.js';
 import { useWorldStore } from '../worldStore.js';
 import { goalOf, moveOrder, preyOf } from './orders.js';
 
@@ -36,11 +40,6 @@ const NO_PREY: readonly number[] = [];
 function heroLook(game: ConquestState): HeroLook {
   if (holdsPresidency(game)) return 'hero_president';
   return leadsResistance(game) ? 'hero_rebel' : 'hero';
-}
-
-export function unitName(t: Translate, { type, nation }: FieldUnit): string {
-  const name = t(`conquest.world.unit.${type}`);
-  return nation ? t('conquest.world.ui.unitOf', { unit: name, nation: nationName(nation) }) : name;
 }
 
 /** The units the player can see: their own, and every other that is not hiding from them. */
@@ -68,7 +67,7 @@ function piecesOf(t: Translate, game: ConquestState): MapPiece[] {
     strength: unit.strength,
     trail: unit.trail,
     isYours: commandsUnit(game, unit),
-    name: unitName(t, unit),
+    name: unitName(t, game, unit),
   }));
   return [you, ...units];
 }
@@ -86,6 +85,20 @@ function aftermathOf(
     winter: winterOf(atom),
   };
 }
+
+/** Cells between two zones of the same owner for both to carry its name. */
+const NAME_EVERY = 16;
+
+const zonesHeldBy = (game: ConquestState, side: MapZone['side'], owner = ''): MapZone[] =>
+  zonesOf(game, side).reduce<MapZone[]>((zones, cell) => {
+    const isNamed = !zones.some((zone) => zone.isNamed && cellDistance(zone.cell, cell) < NAME_EVERY);
+    return [...zones, { cell, side, owner, isNamed }];
+  }, []);
+
+const allZones = (game: ConquestState): MapZone[] => [
+  ...zonesHeldBy(game, 'resistance', game.world!.group?.name),
+  ...zonesHeldBy(game, 'rebels', game.world!.rival?.name),
+];
 
 const garrisonsOf = ({ provinces }: ConquestState) =>
   CONQUEST_PROVINCE_IDS.map((province) => ({
@@ -130,6 +143,7 @@ export function useWorldMap(game: ConquestState): MapWorld | undefined {
     () => PLACES.map(({ id, kind, cell }) => ({ id, kind, cell, name: t(`conquest.world.place.${id}`) })),
     [t],
   );
+  const zones = useMemo(() => (world ? allZones(game) : []), [game, world]);
   const picked = pieces.find(({ id }) => id === piece) ?? pieces[0] ?? null;
   const canOrder = !!world && !!picked?.isYours && !world.cards.length && !game.isOver;
   const unit = typeof picked?.id === 'number' ? world!.units.find(({ id }) => id === picked.id) : undefined;
@@ -171,6 +185,7 @@ export function useWorldMap(game: ConquestState): MapWorld | undefined {
     garrisons,
     sites,
     matters,
+    zones,
     scars: world.scars,
     scenes: world.scenes,
     ...aftermath,

@@ -5,7 +5,7 @@ import { toWorld } from './world.js';
 /** Tilted strategy view from the south, framing the whole of Argentina. */
 export const HOME_POSITION = new Vector3(0, 18.5, 12.5);
 export const HOME_TARGET = new Vector3(0, 0, 1.2);
-export const MIN_DISTANCE = 0.9;
+export const MIN_DISTANCE = 0.4;
 /** Limits of the camera's tilt, in radians from straight above. */
 export const MIN_TILT = 0.15;
 export const MAX_TILT = 1.22;

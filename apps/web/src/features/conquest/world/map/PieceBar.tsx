@@ -17,6 +17,7 @@ import type { MapPiece, MapWorld } from '../../../../components/country-map/worl
 import { useConquestStore } from '../../conquestStore.js';
 import { effectChips } from '../../labels.js';
 import { OrderButton } from '../OrderButton.js';
+import { unitKit } from '../unitNames.js';
 import { cellName, worldErrorText } from '../worldLabels.js';
 import { useWorldStore } from '../worldStore.js';
 import { goalOf, moveOrder } from './orders.js';
@@ -159,7 +160,7 @@ export function PieceBar({
         </span>
         <div className="piece-name">
           <h2>{piece.name}</h2>
-          <p>{cellName(t, piece.cell)}</p>
+          <p>{[unit && unitKit(t, unit), cellName(t, piece.cell)].filter(Boolean).join('. ')}</p>
         </div>
         <div className="piece-gauges">
           {unit && <Gauge label={t('conquest.world.ui.strength')} value={unit.strength} max={MAX_STRENGTH} />}

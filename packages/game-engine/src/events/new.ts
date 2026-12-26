@@ -32,7 +32,7 @@ export const NEW_CARDS: EventCard[] = [
       {
         id: 'new_001_d',
         textKey: 'event.new_001.choice_d',
-        effects: { foreignReservesDelta: -12, popularityDelta: -10, stabilityDelta: -8 },
+        effects: { deficitDelta: -5, popularityDelta: -9, foreignReservesDelta: -6 },
       },
     ],
   },
@@ -64,7 +64,12 @@ export const NEW_CARDS: EventCard[] = [
       {
         id: 'new_002_d',
         textKey: 'event.new_002.choice_d',
-        effects: { popularityDelta: -8, stabilityDelta: -10, mediaCredibilityDelta: -6 },
+        effects: {
+          governmentSeatsDelta: 4,
+          popularityDelta: 3,
+          stabilityDelta: -5,
+          mediaCredibilityDelta: -6,
+        },
       },
     ],
   },
@@ -118,7 +123,12 @@ export const NEW_CARDS: EventCard[] = [
       {
         id: 'new_004_b',
         textKey: 'event.new_004.choice_b',
-        effects: { popularityDelta: -12, mediaCredibilityDelta: -15, stabilityDelta: -6 },
+        effects: {
+          securityDelta: 5,
+          governmentSeatsDelta: 4,
+          popularityDelta: -9,
+          mediaCredibilityDelta: -12,
+        },
       },
       {
         id: 'new_004_c',
@@ -133,7 +143,7 @@ export const NEW_CARDS: EventCard[] = [
       {
         id: 'new_004_d',
         textKey: 'event.new_004.choice_d',
-        effects: { popularityDelta: -6, mediaCredibilityDelta: -8 },
+        effects: { stabilityDelta: 6, popularityDelta: -5, mediaCredibilityDelta: -6 },
       },
     ],
   },
@@ -165,7 +175,7 @@ export const NEW_CARDS: EventCard[] = [
       {
         id: 'new_005_d',
         textKey: 'event.new_005.choice_d',
-        effects: { popularityDelta: -4, marketConfidenceDelta: -6 },
+        effects: { stabilityDelta: 7, marketConfidenceDelta: -5 },
       },
     ],
   },
@@ -192,7 +202,7 @@ export const NEW_CARDS: EventCard[] = [
       {
         id: 'new_006_b',
         textKey: 'event.new_006.choice_b',
-        effects: { popularityDelta: -5, stabilityDelta: -6, marketConfidenceDelta: 3 },
+        effects: { stabilityDelta: 9, marketConfidenceDelta: 5, securityDelta: 3, popularityDelta: -4 },
       },
       {
         id: 'new_006_c',
@@ -294,10 +304,10 @@ export const NEW_CARDS: EventCard[] = [
         id: 'new_009_b',
         textKey: 'event.new_009.choice_b',
         effects: {
+          mediaCredibilityDelta: 5,
           popularityDelta: 4,
           stabilityDelta: 4,
-          marketConfidenceDelta: -6,
-          foreignReservesDelta: -2,
+          marketConfidenceDelta: -3,
         },
       },
       {
@@ -346,7 +356,7 @@ export const NEW_CARDS: EventCard[] = [
       {
         id: 'new_010_d',
         textKey: 'event.new_010.choice_d',
-        effects: { popularityDelta: -14, stabilityDelta: -12, mediaCredibilityDelta: -8 },
+        effects: { deficitDelta: -7, popularityDelta: -12, stabilityDelta: -8, mediaCredibilityDelta: -6 },
       },
     ],
   },

@@ -19,6 +19,7 @@ import {
 import type { ColumnType } from './command.js';
 import { BILLS, FAITH_BILL, voteBill } from './congress.js';
 import { decreeError, signDecree } from './decrees.js';
+import { MAX_GROUP_NAME, foundError, foundGroup } from './group.js';
 import { conductDiplomacy, diplomacyError } from './diplomacy.js';
 import type { Diplomacy } from './diplomacy.js';
 import { isCell } from './grid.js';
@@ -28,7 +29,7 @@ import { isNation } from './nations.js';
 import { clearTarget, findUnit, removeUnit, updateWorld } from './state.js';
 import { chooseTechnology, openTechnologies } from './tech.js';
 import type { WorldError } from './errors.js';
-import type { Decree, Faith, FieldUnitType } from './types.js';
+import type { Decree, Faith, FieldUnitType, GroupKind } from './types.js';
 
 export type WorldAction =
   | { type: 'answer'; choice: number }
@@ -43,7 +44,8 @@ export type WorldAction =
   | { type: 'diplomacy'; nation: string; move: Diplomacy }
   | { type: 'retire' }
   | { type: 'send_bill'; bill: string; faith?: Faith; lobby?: boolean }
-  | { type: 'atom'; move: AtomMove; nation?: string };
+  | { type: 'atom'; move: AtomMove; nation?: string }
+  | { type: 'found_group'; kind: GroupKind; name: string };
 type ActionOf<T extends WorldAction['type']> = Extract<WorldAction, { type: T }>;
 
 /** Orders that take one of the turn's actions; moving, deploying and answering are free. */
@@ -54,6 +56,7 @@ const COSTLY: readonly WorldAction['type'][] = [
   'diplomacy',
   'send_bill',
   'atom',
+  'found_group',
 ];
 export const LOBBY_COST = 12;
 const LOBBY_PULL = 0.55;
@@ -87,6 +90,9 @@ export function billError(
   return BILLS.some(({ id }) => id === bill) ? null : 'bad_bill';
 }
 
+export const isGroupName = (name: unknown): name is string =>
+  typeof name === 'string' && name.length <= MAX_GROUP_NAME && !!name && name === name.trim();
+
 function orderError(state: ConquestState, action: WorldAction): WorldError | null {
   switch (action.type) {
     case 'walk':
@@ -111,6 +117,8 @@ function orderError(state: ConquestState, action: WorldAction): WorldError | nul
       return null;
     case 'atom':
       return atomError(state, action.move, action.nation);
+    case 'found_group':
+      return isGroupName(action.name) ? foundError(state) : 'bad_name';
     case 'answer':
       return worldOptionError(state, action.choice);
     default:
@@ -179,6 +187,8 @@ function carryOut(state: ConquestState, action: WorldAction): ConquestState {
       return sendBill(state, action);
     case 'atom':
       return conductAtom(state, action.move, action.nation);
+    case 'found_group':
+      return foundGroup(state, action.kind, action.name);
   }
 }
 

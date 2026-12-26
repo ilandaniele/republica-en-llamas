@@ -43,11 +43,7 @@ export const MALVINAS_CARDS: EventCard[] = [
         id: 'malvinas_001_c',
         textKey: 'event.malvinas_001.choice_c',
         // Ignore — small popularity hit
-        effects: {
-          popularityDelta: -8,
-          stabilityDelta: 2,
-          mediaCredibilityDelta: -5,
-        },
+        effects: { marketConfidenceDelta: 7, foreignReservesDelta: 3, popularityDelta: -8 },
       },
       {
         id: 'malvinas_001_d',

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { Suspense, lazy, useEffect, useMemo, useState } from 'react';
 import type { Ref } from 'react';
 import { OrbitControls, useCursor } from '@react-three/drei';
 import { useThree } from '@react-three/fiber';
@@ -36,10 +36,17 @@ import { useTroopLabels } from './useTroopLabels.js';
 import { WarArcs } from './WarArcs.js';
 import { Battlefield } from './Battlefield.js';
 import { hasFinePointer } from './pointer.js';
+import { initialQuality, rememberQuality } from './graphics/quality.js';
+import { QualityGuard } from './graphics/QualityGuard.js';
+import { SkyDome } from './graphics/SkyDome.js';
+import { Grass } from './graphics/Grass.js';
+import { SkyClock } from './graphics/SkyClock.js';
 import { EventBeacon } from './EventBeacon.js';
 import { cellSpot } from './world/cells.js';
 import { useWorldTaps } from './world/useWorldTaps.js';
 import { WorldLayer } from './world/WorldLayer.js';
+
+const ScreenEffects = lazy(() => import('./graphics/ScreenEffects.js'));
 
 const HOME_TARGET_TUPLE = HOME_TARGET.toArray();
 const NO_TROOPS: ReadonlySet<string> = new Set();
@@ -63,7 +70,13 @@ export function MapScene({
 }: MapSceneProps) {
   const [heights] = useState(() => provinceHeights(game));
   const [reducedMotion] = useState(prefersReducedMotion);
+  const gl = useThree((state) => state.gl);
   const [finePointer] = useState(hasFinePointer);
+  const [quality, setQuality] = useState(() => initialQuality(gl));
+  const lightenUp = () => {
+    rememberQuality('light');
+    setQuality('light');
+  };
   const [hovered, setHovered] = useState<string | null>(null);
   const resources = useMapResources();
   const invalidate = useThree((state) => state.invalidate);
@@ -108,10 +121,19 @@ export function MapScene({
 
   return (
     <PlaceLabels>
-      <Daylight winter={winter} shadows={finePointer} />
+      <Daylight winter={winter} shadows={quality === 'high'} />
+      {quality === 'high' && (
+        <Suspense fallback={null}>
+          <ScreenEffects />
+          <SkyDome />
+          <QualityGuard onSlow={lightenUp} />
+        </Suspense>
+      )}
+      {!reducedMotion && <SkyClock />}
       <Landscape relief={resources.relief} />
       <Cities />
       <Forests marks={marks} />
+      {quality === 'high' && <Grass relief={resources.relief} marks={marks} />}
       <Roads />
       <Traffic />
       <Harbors reducedMotion={reducedMotion} />
@@ -139,7 +161,7 @@ export function MapScene({
         onClick={onWorldTap ?? onProvinceTap}
         {...(onWorldTap && { onContextMenu: (event) => onWorldTap(event, true) })}
       >
-        <Sea relief={resources.relief} reducedMotion={reducedMotion} />
+        <Sea relief={resources.relief} quality={quality} />
         {Object.values(game.provinces).map((province) => (
           <ProvinceBlock
             key={province.id}

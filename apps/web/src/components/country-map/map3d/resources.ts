@@ -15,13 +15,18 @@ export function useDisposable<T extends Disposable>(value: T): T {
   return value;
 }
 
+/** Draws a texture in main memory: Chrome on Android can hand a canvas of the graphics card over still blank. */
+export function textureContext(canvas: HTMLCanvasElement): CanvasRenderingContext2D {
+  return canvas.getContext('2d', { willReadFrequently: true }) as CanvasRenderingContext2D;
+}
+
 const STRIPE_TILE = 128;
 
 /** UCR keeps the red-and-white stripes of the 2D map and legend. */
 function createStripes(): CanvasTexture {
   const canvas = document.createElement('canvas');
   canvas.width = canvas.height = STRIPE_TILE;
-  const context = canvas.getContext('2d')!;
+  const context = textureContext(canvas);
   context.scale(STRIPE_TILE / 12, STRIPE_TILE / 12);
   context.fillStyle = '#f0b9b2';
   context.fillRect(0, 0, 12, 12);

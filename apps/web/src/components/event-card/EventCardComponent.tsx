@@ -10,6 +10,7 @@ import { getSafestChoiceIndex } from '@republica/game-engine';
 import { CharacterPortrait } from '../illustrations/characters/CharacterPortrait.js';
 import { EventCharacterBadge } from '../illustrations/characters/EventCharacterBadge.js';
 import { EventIllustration } from '../illustrations/EventIllustration.js';
+import { CardMemory } from './CardMemory.js';
 import { CardParticles } from './CardParticles.js';
 import { CategoryBadge } from './CategoryBadge.js';
 import { PixelPortrait } from '../illustrations/PixelPortrait.js';
@@ -216,6 +217,7 @@ export function EventCardComponent({
       {/* Body + choices + confirm */}
       <div className="event-content">
         <p className="event-description">{t(card.bodyKey)}</p>
+        {gameState && <CardMemory card={card} game={gameState} />}
 
         {advice}
 

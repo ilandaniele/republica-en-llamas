@@ -141,6 +141,8 @@ export interface Lobby {
 }
 
 const ABSENT_SHARE = 0.04;
+/** What an AI government gives away to the other benches for its own agenda. */
+const BARGAIN = 0.15;
 const MOOD = 0.7;
 
 /** Counts a chamber: every bench decides by its ideas, its loyalty, the lobbying and the mood of the day. */
@@ -151,9 +153,11 @@ export function countVotes(
 ): [ConquestState, VoteCount] {
   const [rng, next] = stepRng(state);
   const chamber = state.world!.chamber ?? 'diputados';
+  const isAgenda = !holdsPresidency(state) && BILLS.some(({ id }) => id === motion.bill);
+  const bargain = isAgenda ? BARGAIN : 0;
   const blocs = Object.entries(chamberSeats(state, chamber)).map(([id, seats]) => {
     const party = id as ConquestPartyId;
-    const pull = everyone + (party === state.player.party ? own : 0) + (rng() - 0.5) * 2 * MOOD;
+    const pull = everyone + bargain + (party === state.player.party ? own : 0) + (rng() - 0.5) * 2 * MOOD;
     const away = Math.round(seats * ABSENT_SHARE * rng() * 2);
     const yes = Math.round((seats - away) * benchWill(state, motion, party, pull));
     return { party, yes, no: seats - away - yes, away };

@@ -3,7 +3,7 @@ import { currentGovernment } from '../../politics/government.js';
 import { holdsPresidency } from '../../presidency.js';
 import { stepRng } from '../../support.js';
 import type { ConquestState } from '../../types.js';
-import { spotAt } from '../acts.js';
+import { spotAt } from '../spots.js';
 import { isRuin, shiftAtom, standingCities } from '../atom/state.js';
 import { isCornered } from '../armies.js';
 import { nextBill, voteBill } from '../congress.js';
@@ -22,6 +22,7 @@ import { AFFAIR_CARDS } from './affairs.js';
 import { ATOM_CARDS } from './atom/index.js';
 import { CRISIS_CARDS } from './crises.js';
 import { ENCOUNTERS as PEOPLE } from './encounters.js';
+import { FLASHPOINT_CARDS } from './globe.js';
 import { MOMENTS } from './moments/index.js';
 import { STORY_CARDS } from './stories.js';
 import { ROBBERY_CARD, ROBBERY_OPTIONS } from '../robbery.js';
@@ -39,6 +40,7 @@ export const WORLD_CARDS: readonly WorldCardDefinition[] = [
   ...ENCOUNTERS,
   ...CRISIS_CARDS,
   ...AFFAIR_CARDS,
+  ...FLASHPOINT_CARDS,
   ...MOMENTS,
   ...STORY_CARDS,
   ...ATOM_CARDS,

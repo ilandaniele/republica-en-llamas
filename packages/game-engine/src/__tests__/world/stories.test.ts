@@ -14,6 +14,7 @@ import {
 import type { ConquestState, ConquestTrade, OpenStory, WorldCard } from '../../conquest/index.js';
 import { dealTurnCards } from '../../conquest/world/cards/index.js';
 import { MOMENTS } from '../../conquest/world/cards/moments/index.js';
+import { ZONES, raiseRival } from '../../conquest/world/group.js';
 import { TRADE_ENCOUNTERS } from '../../conquest/world/cards/trades.js';
 import { answered, civilianGame, presidentGame, rich, withAtom, withWorldPart } from './helpers.js';
 
@@ -184,6 +185,16 @@ describe('cards that come up on their own', () => {
     { ...withWorldPart(president, { units: [stranded] }), log: [...president.log, won] },
     withWorldPart(president, { units: [unit('rebels', 'rebels')] }),
     outlaw,
+    ...(['cartel', 'guerrilla'] as const).map((kind) =>
+      withWorldPart(outlaw, { group: { kind, name: 'La Prueba', zones: [ZONES[0]!] } }),
+    ),
+    ...[commoner, president].map((state) => raiseRival(state, ZONES[0]!, 1)),
+    { ...commoner, player: { ...commoner.player, renown: 60, funds: 300 } },
+    {
+      ...commoner,
+      turn: 20,
+      provinces: { ...commoner.provinces, '14': { ...commoner.provinces['14']!, unrest: 100 } },
+    },
     withAtom(withWorldPart(commoner, { hero: { cell: LAB_CELL, moves: 9 } }), {
       alarm: 60,
       progress: 20,

@@ -2,6 +2,7 @@ import { Color, MathUtils, Matrix4, Sphere, Vector3 } from 'three';
 import type { BufferGeometry, Frustum, InstancedMesh, Material } from 'three';
 import { FAR_GEOMETRY, FAR_MATERIAL, MARK, farModel } from './farModels.js';
 import type { CrowdModel, FarModel } from './farModels.js';
+import { materialOf } from './models.js';
 import type { MapModelName, MapModels } from './models.js';
 import { provinceLift } from './provinceLift.js';
 import { SHADOW_GEOMETRY, SHADOW_MATERIAL, shadowUnder } from './shadow.js';
@@ -113,7 +114,7 @@ export function planCrowd(sites: readonly CrowdSite[], models: MapModels | null)
       if (model === MARK) return far(prop);
       const geometry = loaded[detail][model];
       return {
-        layer: stand(geometry.uuid, geometry, loaded.material, true),
+        layer: stand(geometry.uuid, geometry, materialOf(loaded, model), true),
         matrix,
         color: tint,
         seen,

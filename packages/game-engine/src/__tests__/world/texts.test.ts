@@ -15,9 +15,20 @@ import {
   TECHNOLOGIES,
   TECH_CARD,
   TREATY_BILLS,
+  FLASHPOINTS,
+  FLASHPOINT_KINDS,
+  MAX_STAGE,
   WORLD_CARDS,
 } from '../../conquest/index.js';
-import type { ConquestForce, PlaceKind, ScarKind, Terrain, WorldError, WorldNews } from '../../index.js';
+import type {
+  ConquestForce,
+  FlashpointKind,
+  PlaceKind,
+  ScarKind,
+  Terrain,
+  WorldError,
+  WorldNews,
+} from '../../index.js';
 import { en } from '../../i18n/en.js';
 import { es } from '../../i18n/es.js';
 import {
@@ -40,6 +51,17 @@ const placeholders = (text = '') => [...new Set(text.match(/\{\{\w+\}\}/g))].sor
 
 /** What logWorld passes for each piece of news; the type makes a new one show up here. */
 const NEWS_FIELDS: Record<WorldNews, readonly string[]> = {
+  group_founded: [],
+  zone_taken: ['province'],
+  zone_lost: ['province'],
+  zone_refused: ['province'],
+  zone_freed: ['province'],
+  rival_zone: ['province'],
+  rival_rises: ['province'],
+  rival_over: [],
+  flash_began: ['headline'],
+  flash_worse: ['headline'],
+  flash_over: ['nation', 'flash'],
   clash_won: ['province', 'unit'],
   clash_lost: ['province', 'unit'],
   city_taken: ['province'],
@@ -134,6 +156,8 @@ const ERRORS: Record<WorldError, true> = {
   calm_world: true,
   healthy: true,
   ruined: true,
+  guarded: true,
+  bad_name: true,
 };
 
 const TERRAINS: Record<Terrain, true> = {
@@ -196,6 +220,9 @@ const GROUPS: Record<string, readonly string[]> = {
   atomHint: ATOM_MOVES,
   launchNeed: LAUNCH_NEEDS,
   error: Object.keys(ERRORS),
+  flash: FLASHPOINT_KINDS,
+  flashEffect: FLASHPOINT_KINDS,
+  headline: FLASHPOINT_KINDS.flatMap((kind) => [1, 2, MAX_STAGE].map((stage) => `${kind}_${stage}`)),
 };
 
 const CARDS = [...WORLD_CARDS, { id: TECH_CARD, options: [] }];
@@ -210,11 +237,18 @@ const NAME_KEYS = [
   ...Object.entries(GROUPS).flatMap(([group, ids]) => ids.map((id) => `conquest.world.${group}.${id}`)),
 ];
 
+const NATION_CARDS = ['cartel_extradition', 'guerrilla_foreign_friend'];
+
 /** The names a card may use, by what the engine puts on it. */
 function allowedNames(cardId: string): string[] {
   if (cardId === 'nation_asks_strike') return ['{{nation}}', '{{rival}}', '{{place}}'];
   if (cardId === 'bomb_brink') return ['{{nation}}', '{{rival}}'];
-  if (/^(nation|peace|war|bomb)_/.test(cardId)) return ['{{nation}}', '{{place}}'];
+  if (/^(globe|street_flash)_/.test(cardId)) {
+    const { against } = FLASHPOINTS[cardId.replace(/^(globe|street_flash)_/, '') as FlashpointKind];
+    return ['{{nation}}', '{{place}}', ...(against ? ['{{rival}}'] : [])];
+  }
+  if (/^(nation|peace|war|bomb)_/.test(cardId) || NATION_CARDS.includes(cardId))
+    return ['{{nation}}', '{{place}}'];
   if (cardId.startsWith('faith_') && cardId !== 'faith_leaders') return ['{{faith}}', '{{place}}'];
   return cardId === 'bill_vote' ? ['{{bill}}'] : ['{{place}}'];
 }

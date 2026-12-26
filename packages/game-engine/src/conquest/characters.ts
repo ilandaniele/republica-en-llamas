@@ -3,6 +3,7 @@ import { partyForPresident } from '../parties.js';
 import type { PartyId } from '../parties.js';
 import { CAPITAL, SCENARIO_PRESIDENT_START } from './constants.js';
 import type { AiPartyId } from './constants.js';
+import type { GroupKind } from './world/types.js';
 import type { ConquestOffice, ConquestPath, ConquestPlayer } from './types.js';
 
 export type CharacterGroup = 'president' | 'figure' | 'civilian';
@@ -21,6 +22,8 @@ export interface ConquestCharacter {
   president?: { name: string; party: AiPartyId };
   /** Lives from pay to pay and never runs for office. */
   isVoter?: boolean;
+  /** Starts outside the law, at the head of an armed organisation. */
+  leads?: GroupKind;
 }
 
 const MAP_PARTY: Record<PartyId, AiPartyId> = {
@@ -54,6 +57,20 @@ const FIGURES: readonly ConquestCharacter[] = [
     means: { funds: 130, renown: 26, security: 55 },
   },
   { id: 'spymaster', group: 'figure', path: 'spy', rank: 3, means: { funds: 60, renown: 6, security: 66 } },
+  {
+    id: 'kingpin',
+    group: 'figure',
+    path: 'criminal',
+    rank: 3,
+    leads: 'cartel',
+    means: { funds: 75, renown: 14, security: 62, heat: 18 },
+  },
+  {
+    id: 'commander',
+    group: 'figure',
+    leads: 'guerrilla',
+    means: { funds: 60, renown: 30, security: 58, heat: 12 },
+  },
 ];
 
 const CIVILIANS: readonly ConquestCharacter[] = [

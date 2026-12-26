@@ -13,7 +13,8 @@ import { usePrefetchLeaderboard } from '../../hooks/useLeaderboard.js';
 import { useResumableRuns } from '../../hooks/useResumableRuns.js';
 import { isOfflineMode } from '../../lib/api.js';
 import { useGameStore } from '../../stores/gameStore.js';
-import { HOME_MODES } from './homeModes.js';
+import { savedStoryTurn } from '../../lib/savedStory.js';
+import { sceneOf } from './homeModes.js';
 import type { HomeMode } from './homeModes.js';
 import { ModeMenu } from './ModeMenu.js';
 import { ModePanel } from './ModePanel.js';
@@ -25,15 +26,15 @@ export default function HomeScreen() {
   const prefetchLeaderboard = usePrefetchLeaderboard();
   const saveRecoveryKey = useGameStore((s) => s.saveRecoveryKey);
   const [mode, setMode] = useState<HomeMode>(() =>
-    useGameStore.getState().careerStart ? 'career' : 'conquest',
+    useGameStore.getState().careerStart ? 'career' : 'story.president',
   );
   const { user } = useAuth();
   const runs = useResumableRuns();
-  const scene = HOME_MODES.find(({ id }) => id === mode)!.scene;
+  const [storyTurn] = useState(savedStoryTurn);
 
   return (
     <div className="home">
-      <SceneBackdrop scene={scene} />
+      <SceneBackdrop scene={sceneOf(mode)} />
       <OfflineBanner />
       <header className="home-header">
         <div className="home-account">
@@ -50,8 +51,8 @@ export default function HomeScreen() {
         </p>
       )}
       <div className="home-board" data-mode={mode}>
-        <ModeMenu mode={mode} onChange={setMode} runs={runs} />
-        <ModePanel mode={mode} runs={runs} />
+        <ModeMenu mode={mode} onChange={setMode} runs={runs} storyTurn={storyTurn} />
+        <ModePanel mode={mode} runs={runs} hasStory={storyTurn !== null} />
       </div>
       {!user && !isOfflineMode && (
         <p className="home-note home-guest">

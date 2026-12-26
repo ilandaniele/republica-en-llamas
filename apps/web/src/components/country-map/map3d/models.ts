@@ -3,6 +3,8 @@ import { BufferAttribute, BufferGeometry, MeshStandardMaterial } from 'three';
 import type { ConquestForce } from '@republica/game-engine';
 import { FORCE_BADGE } from '../map/warMarks.js';
 import type { Mesh } from 'three';
+import { foliageMaterial } from './graphics/foliage.js';
+import { weathered } from './graphics/surface.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 
 /** Props built in Blender by `art/blender/map_models.py`; each is one vertex-coloured mesh. */
@@ -36,8 +38,9 @@ export const MODEL_NAMES = [
   'water_tower',
   'vineyard',
   'dam',
-  'pine',
-  'broadleaf',
+  'grove',
+  'firs',
+  'tuft',
   'soldier',
   'rebel',
   'gendarme',
@@ -74,9 +77,16 @@ export interface MapModels {
   light: Geometries;
   /** One material for every model: colours come from the vertices, tinted per instance. */
   material: MeshStandardMaterial;
+  /** Leaves and grass, which take their outline from a texture. */
+  foliage: MeshStandardMaterial;
   /** The infantry pawn's greys tinted with each force's badge colour. */
   forceMaterials: Record<ConquestForce, MeshStandardMaterial>;
 }
+
+const PLANTS: ReadonlySet<MapModelName> = new Set(['grove', 'firs', 'tuft']);
+
+export const materialOf = (models: MapModels, name: MapModelName): MeshStandardMaterial =>
+  PLANTS.has(name) ? models.foliage : models.material;
 
 let pending: Promise<MapModels | null> | null = null;
 
@@ -123,11 +133,12 @@ async function loadModels(): Promise<MapModels | null> {
     return {
       geometry: byName(geometries),
       light: byName(geometries.map(lightGeometry)),
-      material: new MeshStandardMaterial({ vertexColors: true, roughness: 0.85 }),
+      material: weathered(new MeshStandardMaterial({ vertexColors: true, roughness: 0.85 })),
+      foliage: foliageMaterial(),
       forceMaterials: Object.fromEntries(
         Object.entries(FORCE_BADGE).map(([force, { text }]) => [
           force,
-          new MeshStandardMaterial({ vertexColors: true, color: text, roughness: 0.7 }),
+          weathered(new MeshStandardMaterial({ vertexColors: true, color: text, roughness: 0.7 })),
         ]),
       ) as Record<ConquestForce, MeshStandardMaterial>,
     };

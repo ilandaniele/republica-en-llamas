@@ -3,12 +3,14 @@ import { commandsUnit, holdsPresidency, openTechnologies } from '@republica/game
 import type { ConquestState } from '@republica/game-engine';
 import { Icon } from '../../../components/Icon.js';
 import type { IconName } from '../../../components/Icon.js';
+import { hasFreshNews } from './paper/frontPage.js';
 import { WORLD_PANELS, useWorldStore } from './worldStore.js';
 import type { WorldPanelId } from './worldStore.js';
 import './worldMenu.css';
 
 const ICONS: Record<WorldPanelId, IconName> = {
   self: 'person',
+  paper: 'newspaper',
   forces: 'shield',
   science: 'flask',
   nations: 'globe',
@@ -19,12 +21,13 @@ const ICONS: Record<WorldPanelId, IconName> = {
 function noticeOf(game: ConquestState, panel: WorldPanelId): number | '!' | null {
   const { wars, research, units } = game.world!;
   if (panel === 'forces') return units.filter((unit) => commandsUnit(game, unit)).length || null;
+  if (panel === 'paper') return hasFreshNews(game) ? '!' : null;
   if (panel === 'nations') return wars.length || null;
   const isIdle = holdsPresidency(game) && !research.current && openTechnologies(game).length > 0;
   return panel === 'science' && isIdle ? '!' : null;
 }
 
-/** The five drawers of the living world: over the map on a desk, at the thumb's reach on a phone. */
+/** The six drawers of the living world: over the map on a desk, at the thumb's reach on a phone. */
 export function WorldMenu({ game }: { game: ConquestState }) {
   const { t } = useTranslation();
   const panel = useWorldStore((s) => s.panel);
@@ -44,7 +47,10 @@ export function WorldMenu({ game }: { game: ConquestState }) {
             <Icon name={ICONS[id]} />
             <span>{t(`conquest.world.ui.panel.${id}`)}</span>
             {notice !== null && (
-              <span className="world-menu-notice" data-urgent={id === 'nations' || notice === '!'}>
+              <span
+                className="world-menu-notice"
+                data-urgent={id === 'nations' || (id === 'science' && notice === '!')}
+              >
                 {notice}
               </span>
             )}

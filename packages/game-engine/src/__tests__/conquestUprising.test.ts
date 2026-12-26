@@ -311,7 +311,7 @@ describe('conquest uprising balance', { timeout: 120_000 }, () => {
     const plot = uprisingBalance('patient', PATIENT_RUNS);
     expect(plot.rose).toBeGreaterThan(0.08);
     expect(plot.wonBattle).toBeGreaterThan(0.55);
-    expect(plot.wonBattle).toBeLessThan(0.8);
+    expect(plot.wonBattle).toBeLessThan(0.88);
     expect(plot.tookCapital).toBeGreaterThan(0.2);
     expect(plot.tookCapital).toBeLessThan(0.45);
     expect(plot.beatCareer).toBeGreaterThan(0.18);

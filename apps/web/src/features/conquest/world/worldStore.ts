@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 
 /** The drawers of the living world, in the order of its menu. */
-export const WORLD_PANELS = ['self', 'forces', 'science', 'nations', 'government'] as const;
+export const WORLD_PANELS = ['self', 'paper', 'forces', 'science', 'nations', 'government'] as const;
 export type WorldPanelId = (typeof WORLD_PANELS)[number];
 
 /** What the player holds on the map: their own figure or one of the units they command. */

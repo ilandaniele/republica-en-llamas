@@ -18,12 +18,17 @@ export const SCANDAL_CARDS: EventCard[] = [
       {
         id: 'scn_001_b',
         textKey: 'event.scn_001.choice_b',
-        effects: { popularityDelta: -12, mediaCredibilityDelta: -15, stabilityDelta: -10 },
+        effects: {
+          governmentSeatsDelta: 5,
+          deficitDelta: -2,
+          popularityDelta: -8,
+          mediaCredibilityDelta: -8,
+        },
       },
       {
         id: 'scn_001_c',
         textKey: 'event.scn_001.choice_c',
-        effects: { popularityDelta: -5, mediaCredibilityDelta: 5, stabilityDelta: 5 },
+        effects: { stabilityDelta: 9, mediaCredibilityDelta: 5, popularityDelta: -1, deficitDelta: 2 },
       },
       {
         id: 'scn_001_d',
@@ -43,22 +48,22 @@ export const SCANDAL_CARDS: EventCard[] = [
       {
         id: 'scn_002_a',
         textKey: 'event.scn_002.choice_a',
-        effects: { popularityDelta: 10, stabilityDelta: 5, mediaCredibilityDelta: 8 },
+        effects: { popularityDelta: 12, stabilityDelta: 3, mediaCredibilityDelta: -4 },
       },
       {
         id: 'scn_002_b',
         textKey: 'event.scn_002.choice_b',
-        effects: { popularityDelta: -8, stabilityDelta: -12, mediaCredibilityDelta: -10 },
+        effects: { mediaCredibilityDelta: 9, popularityDelta: -6 },
       },
       {
         id: 'scn_002_c',
         textKey: 'event.scn_002.choice_c',
-        effects: { popularityDelta: 3, stabilityDelta: -2, mediaCredibilityDelta: 5 },
+        effects: { lawsPassedDelta: 1, popularityDelta: 3, mediaCredibilityDelta: 3 },
       },
       {
         id: 'scn_002_d',
         textKey: 'event.scn_002.choice_d',
-        effects: { popularityDelta: -3, mediaCredibilityDelta: -5 },
+        effects: { stabilityDelta: 5, popularityDelta: -3 },
       },
     ],
   },
@@ -74,7 +79,12 @@ export const SCANDAL_CARDS: EventCard[] = [
       {
         id: 'scn_003_a',
         textKey: 'event.scn_003.choice_a',
-        effects: { marketConfidenceDelta: -20, popularityDelta: -15, mediaCredibilityDelta: -12 },
+        effects: {
+          stabilityDelta: 5,
+          marketConfidenceDelta: -8,
+          popularityDelta: -6,
+          mediaCredibilityDelta: -8,
+        },
       },
       {
         id: 'scn_003_b',
@@ -104,17 +114,17 @@ export const SCANDAL_CARDS: EventCard[] = [
       {
         id: 'scn_004_a',
         textKey: 'event.scn_004.choice_a',
-        effects: { popularityDelta: 12, stabilityDelta: 11 },
+        effects: { popularityDelta: 12, stabilityDelta: 11, deficitDelta: 7 },
       },
       {
         id: 'scn_004_b',
         textKey: 'event.scn_004.choice_b',
-        effects: { popularityDelta: -15, stabilityDelta: -10 },
+        effects: { marketConfidenceDelta: 7, deficitDelta: -8, popularityDelta: -12, stabilityDelta: -6 },
       },
       {
         id: 'scn_004_c',
         textKey: 'event.scn_004.choice_c',
-        effects: { popularityDelta: -5, stabilityDelta: 6 },
+        effects: { stabilityDelta: 6, popularityDelta: 4, marketConfidenceDelta: -3, deficitDelta: 1 },
       },
       {
         id: 'scn_004_d',
@@ -134,17 +144,17 @@ export const SCANDAL_CARDS: EventCard[] = [
       {
         id: 'scn_005_a',
         textKey: 'event.scn_005.choice_a',
-        effects: { popularityDelta: -8, mediaCredibilityDelta: 5 },
+        effects: { mediaCredibilityDelta: 5, popularityDelta: -4 },
       },
       {
         id: 'scn_005_b',
         textKey: 'event.scn_005.choice_b',
-        effects: { popularityDelta: -18, mediaCredibilityDelta: -20, stabilityDelta: -8 },
+        effects: { governmentSeatsDelta: 5, popularityDelta: -12, mediaCredibilityDelta: -18 },
       },
       {
         id: 'scn_005_c',
         textKey: 'event.scn_005.choice_c',
-        effects: { popularityDelta: -12, mediaCredibilityDelta: -5, stabilityDelta: -5 },
+        effects: { stabilityDelta: 7, popularityDelta: -6, mediaCredibilityDelta: -2 },
       },
       {
         id: 'scn_005_d',
@@ -170,7 +180,7 @@ export const SCANDAL_CARDS: EventCard[] = [
       {
         id: 'scn_006_b',
         textKey: 'event.scn_006.choice_b',
-        effects: { popularityDelta: -15, mediaCredibilityDelta: -18, stabilityDelta: -12 },
+        effects: { stabilityDelta: 4, popularityDelta: -6, mediaCredibilityDelta: -3 },
       },
       {
         id: 'scn_006_c',
@@ -201,12 +211,22 @@ export const SCANDAL_CARDS: EventCard[] = [
       {
         id: 'scn_007_b',
         textKey: 'event.scn_007.choice_b',
-        effects: { popularityDelta: -20, mediaCredibilityDelta: -25, stabilityDelta: -15 },
+        effects: {
+          governmentSeatsDelta: 8,
+          marketConfidenceDelta: 5,
+          popularityDelta: -14,
+          mediaCredibilityDelta: -18,
+        },
       },
       {
         id: 'scn_007_c',
         textKey: 'event.scn_007.choice_c',
-        effects: { popularityDelta: -8, mediaCredibilityDelta: 5, stabilityDelta: -5 },
+        effects: {
+          marketConfidenceDelta: 10,
+          stabilityDelta: 2,
+          popularityDelta: -4,
+          mediaCredibilityDelta: -12,
+        },
       },
       {
         id: 'scn_007_d',
@@ -227,22 +247,32 @@ export const SCANDAL_CARDS: EventCard[] = [
       {
         id: 'scn_008_a',
         textKey: 'event.scn_008.choice_a',
-        effects: { popularityDelta: -10, mediaCredibilityDelta: -15, stabilityDelta: -8 },
+        effects: { governmentSeatsDelta: 10, popularityDelta: -10, mediaCredibilityDelta: -15 },
       },
       {
         id: 'scn_008_b',
         textKey: 'event.scn_008.choice_b',
-        effects: { popularityDelta: 8, mediaCredibilityDelta: 12, stabilityDelta: 5 },
+        effects: {
+          popularityDelta: 8,
+          mediaCredibilityDelta: 12,
+          stabilityDelta: 5,
+          governmentSeatsDelta: -8,
+        },
       },
       {
         id: 'scn_008_c',
         textKey: 'event.scn_008.choice_c',
-        effects: { popularityDelta: -5, mediaCredibilityDelta: 8, stabilityDelta: 5 },
+        effects: {
+          mediaCredibilityDelta: 9,
+          stabilityDelta: 5,
+          popularityDelta: -1,
+          governmentSeatsDelta: -3,
+        },
       },
       {
         id: 'scn_008_d',
         textKey: 'event.scn_008.choice_d',
-        effects: { popularityDelta: 5, mediaCredibilityDelta: -3, stabilityDelta: 2 },
+        effects: { lawsPassedDelta: 1, popularityDelta: 5, mediaCredibilityDelta: 4 },
       },
     ],
   },
@@ -293,7 +323,12 @@ export const SCANDAL_CARDS: EventCard[] = [
       {
         id: 'scn_010_b',
         textKey: 'event.scn_010.choice_b',
-        effects: { popularityDelta: -20, mediaCredibilityDelta: -18, stabilityDelta: -10 },
+        effects: {
+          stabilityDelta: 8,
+          governmentSeatsDelta: 3,
+          popularityDelta: -14,
+          mediaCredibilityDelta: -14,
+        },
       },
       {
         id: 'scn_010_c',
@@ -303,7 +338,7 @@ export const SCANDAL_CARDS: EventCard[] = [
       {
         id: 'scn_010_d',
         textKey: 'event.scn_010.choice_d',
-        effects: { popularityDelta: -12, mediaCredibilityDelta: -8, stabilityDelta: -5 },
+        effects: { popularityDelta: -2, mediaCredibilityDelta: -8, stabilityDelta: -3 },
       },
     ],
   },
@@ -318,17 +353,17 @@ export const SCANDAL_CARDS: EventCard[] = [
       {
         id: 'scn_011_a',
         textKey: 'event.scn_011.choice_a',
-        effects: { popularityDelta: 15, stabilityDelta: 14 },
+        effects: { popularityDelta: 12, stabilityDelta: 10, deficitDelta: 9 },
       },
       {
         id: 'scn_011_b',
         textKey: 'event.scn_011.choice_b',
-        effects: { popularityDelta: -20, stabilityDelta: -22 },
+        effects: { deficitDelta: -12, marketConfidenceDelta: 10, popularityDelta: -16, stabilityDelta: -14 },
       },
       {
         id: 'scn_011_c',
         textKey: 'event.scn_011.choice_c',
-        effects: { popularityDelta: -5, stabilityDelta: -3 },
+        effects: { stabilityDelta: 2, deficitDelta: -2, popularityDelta: -2 },
       },
       {
         id: 'scn_011_d',
@@ -412,7 +447,7 @@ export const SCANDAL_CARDS: EventCard[] = [
         id: 'scn_014_a',
         textKey: 'event.scn_014.choice_a',
         requiresVote: true,
-        effects: { stabilityDelta: -3, popularityDelta: -6 },
+        effects: { marketConfidenceDelta: 12, deficitDelta: -6, stabilityDelta: -5, popularityDelta: -6 },
       },
       {
         id: 'scn_014_b',
@@ -422,12 +457,12 @@ export const SCANDAL_CARDS: EventCard[] = [
       {
         id: 'scn_014_c',
         textKey: 'event.scn_014.choice_c',
-        effects: { stabilityDelta: 2, popularityDelta: -5 },
+        effects: { lawsPassedDelta: 1, marketConfidenceDelta: 5, stabilityDelta: 2 },
       },
       {
         id: 'scn_014_d',
         textKey: 'event.scn_014.choice_d',
-        effects: { stabilityDelta: 1, popularityDelta: -2 },
+        effects: { marketConfidenceDelta: 7, popularityDelta: -2 },
       },
     ],
   },
@@ -443,7 +478,7 @@ export const SCANDAL_CARDS: EventCard[] = [
       {
         id: 'scn_015_a',
         textKey: 'event.scn_015.choice_a',
-        effects: { popularityDelta: -12, stabilityDelta: -13 },
+        effects: { marketConfidenceDelta: 12, deficitDelta: -5, popularityDelta: -8, stabilityDelta: -10 },
       },
       {
         id: 'scn_015_b',
@@ -453,12 +488,12 @@ export const SCANDAL_CARDS: EventCard[] = [
       {
         id: 'scn_015_c',
         textKey: 'event.scn_015.choice_c',
-        effects: { popularityDelta: -5, stabilityDelta: 3 },
+        effects: { marketConfidenceDelta: 5, stabilityDelta: 3 },
       },
       {
         id: 'scn_015_d',
         textKey: 'event.scn_015.choice_d',
-        effects: { popularityDelta: 2, stabilityDelta: 5, deficitDelta: 2 },
+        effects: { mediaCredibilityDelta: 8, stabilityDelta: 4, deficitDelta: 2 },
       },
     ],
   },
@@ -505,17 +540,17 @@ export const SCANDAL_CARDS: EventCard[] = [
       {
         id: 'scn_017_a',
         textKey: 'event.scn_017.choice_a',
-        effects: { foreignReservesDelta: 10, popularityDelta: 5, marketConfidenceDelta: 8 },
+        effects: { foreignReservesDelta: 10, marketConfidenceDelta: 8, popularityDelta: -4 },
       },
       {
         id: 'scn_017_b',
         textKey: 'event.scn_017.choice_b',
-        effects: { foreignReservesDelta: -8, popularityDelta: -5, marketConfidenceDelta: -10 },
+        effects: { popularityDelta: 4, stabilityDelta: 3, marketConfidenceDelta: -3 },
       },
       {
         id: 'scn_017_c',
         textKey: 'event.scn_017.choice_c',
-        effects: { foreignReservesDelta: 5, popularityDelta: -3, marketConfidenceDelta: 3 },
+        effects: { mediaCredibilityDelta: 8, foreignReservesDelta: 2, popularityDelta: 1 },
       },
       {
         id: 'scn_017_d',
@@ -572,17 +607,17 @@ export const SCANDAL_CARDS: EventCard[] = [
         id: 'scn_019_a',
         textKey: 'event.scn_019.choice_a',
         requiresVote: true,
-        effects: { popularityDelta: 15, stabilityDelta: 15 },
+        effects: { popularityDelta: 13, stabilityDelta: 10, deficitDelta: 10 },
       },
       {
         id: 'scn_019_b',
         textKey: 'event.scn_019.choice_b',
-        effects: { popularityDelta: -18, stabilityDelta: -18 },
+        effects: { marketConfidenceDelta: 8, deficitDelta: -10, popularityDelta: -14, stabilityDelta: -12 },
       },
       {
         id: 'scn_019_c',
         textKey: 'event.scn_019.choice_c',
-        effects: { popularityDelta: -5, stabilityDelta: -2 },
+        effects: { stabilityDelta: 2, popularityDelta: -1 },
       },
       {
         id: 'scn_019_d',

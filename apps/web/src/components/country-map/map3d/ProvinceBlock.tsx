@@ -163,11 +163,7 @@ export function ProvinceBlock(props: ProvinceBlockProps) {
           ) : (
             <Town id={id} size={size} color={color} />
           )}
-          <StreetScenes
-            province={province}
-            townRadius={provinceTownRadius(id, size)}
-            reducedMotion={reducedMotion}
-          />
+          <StreetScenes province={province} townRadius={provinceTownRadius(id, size)} />
         </>
       )}
       {spotlight && <EventBeacon spotlight={spotlight} position={anchor} reducedMotion={reducedMotion} />}

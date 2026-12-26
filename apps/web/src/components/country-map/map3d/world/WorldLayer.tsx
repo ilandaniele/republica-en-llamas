@@ -3,6 +3,7 @@ import type { MapPiece, MapWorld } from '../../world/mapWorld.js';
 import { useMapModels } from '../models.js';
 import type { ReliefUniforms } from '../relief.js';
 import { Incoming } from './Incoming.js';
+import { Zones } from './Zones.js';
 import { Matters } from './Matters.js';
 import { Orders } from './Orders.js';
 import { Piece } from './Piece.js';
@@ -53,13 +54,14 @@ export function WorldLayer({
     <>
       <Garrisons garrisons={world.garrisons} />
       <Matters matters={world.matters} />
+      <Zones zones={world.zones} />
       <Orders world={world} reducedMotion={reducedMotion} />
       {world.incoming && <Incoming target={world.incoming} reducedMotion={reducedMotion} />}
       {models && (
         <>
           <Sites sites={world.sites} models={models} />
-          <Ruins ruins={world.ruins} models={models} reducedMotion={reducedMotion} />
-          <Scars scars={world.scars} models={models} reducedMotion={reducedMotion} />
+          <Ruins ruins={world.ruins} models={models} />
+          <Scars scars={world.scars} models={models} />
           {[
             ...world.pieces,
             ...fallen.filter(({ id }) => !world.pieces.some((piece) => piece.id === id)),

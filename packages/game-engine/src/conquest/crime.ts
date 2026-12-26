@@ -3,6 +3,7 @@ import { countryStress, nationalEconomy } from './economy.js';
 import type { ConquestOffice, ConquestProvince, ConquestState } from './types.js';
 import { inForce } from './world/decrees.js';
 import { nearestProvince } from './world/grid.js';
+import { zonesOf } from './world/group.js';
 import { unitsOf } from './world/state.js';
 import { hasTech } from './world/tech.js';
 
@@ -20,14 +21,20 @@ const BASE_CRIME = 22;
 const CALM_JOBLESS = 7;
 const LAWLESS = 18;
 const WARTIME = 6;
+const GANGLAND = 9;
 const PATROL_RELIEF = 7;
 const MAX_PATROL_RELIEF = 21;
 const MAX_STATION_RELIEF = 8;
 const CURFEW_RELIEF = 14;
 const COMMUNITY_RELIEF = 7;
 
+/** Whether an armed organisation lives off some place of the province. */
+const isGangland = (state: ConquestState, id: string): boolean =>
+  !!state.world &&
+  [...zonesOf(state, 'resistance'), ...zonesOf(state, 'rebels')].some((cell) => nearestProvince(cell) === id);
+
 /** Hungry, angry and jobless places are the dangerous ones; a big city a bit more. */
-function crimePressure(state: ConquestState, { unrest, weight, force }: ConquestProvince): number {
+function crimePressure(state: ConquestState, { id, unrest, weight, force }: ConquestProvince): number {
   const jobless = nationalEconomy(state)?.unemployment ?? CALM_JOBLESS;
   return (
     BASE_CRIME +
@@ -36,6 +43,7 @@ function crimePressure(state: ConquestState, { unrest, weight, force }: Conquest
     Math.max(0, jobless - CALM_JOBLESS) * 1.6 +
     Math.min(8, weight / 12) +
     (force === 'state' ? 0 : LAWLESS) +
+    (isGangland(state, id) ? GANGLAND : 0) +
     (state.warMode ? WARTIME : 0)
   );
 }

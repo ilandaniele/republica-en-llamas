@@ -23,6 +23,8 @@ def _people():
         "union_leader": ("figure", Look(top="jacket", colour="#7A4A2C", lining="#4E9BC8", trousers="#34507E", hair="messy", beard=True, hair_colour="#2A1A12", skin="#B07A54", build=1.12, mood="calm"), "hips"),
         "tycoon": ("figure", Look(**OFFICE, colour="#23262E", lining="#E8D9A8", hair="short", skin="#E2B08A", mood="glad", gear=("tie",), **grey), "phone"),
         "spymaster": ("figure", Look(top="coat", colour="#4A4650", lining="#1E2028", hair="long", hair_colour="#1A120E", skin="#E2B08A", build=0.92, gear=("shades",)), "crossed"),
+        "kingpin": ("figure", Look(top="jacket", colour="#7A2A34", lining="#1C1A22", trousers="#26242E", shoes="#14110F", hair="short", hair_colour="#1A120E", beard=True, skin="#C98A62", mood="calm", gear=("shades",)), "crossed"),
+        "commander": ("figure", Look(top="coat", colour="#5A6040", lining="#8C2F2C", trousers="#3E4430", hair="long", hair_colour="#2A1A12", brow_colour="#1A120E", skin="#B07A54", build=0.92, mood="calm", gear=("beret",)), "hips"),
         "neighbour": ("civilian", Look(top="hoodie", colour="#C8703A", hair="curly", hair_colour="#2A1A12", skin="#C98A62", mood="glad"), "rest"),
         "worker": ("civilian", Look(**{**folk.WORKER, "colour": "#3E70AE"}, skin="#B07A54", beard=True, gear=("hard_hat",)), "hips"),
         "teacher": ("civilian", Look(top="coat", colour="#F2F1EA", lining="#4E9AA8", hair="long", hair_colour="#6A3A20", brow_colour="#4A2614", glasses=True, skin="#E2B08A", build=0.92, mood="glad", gear=("folder",)), "carry"),

@@ -30,6 +30,7 @@ import { rollInternationalShock, tickShocks } from './shocks.js';
 import { SCENARIO_OPENING_SHOCKS } from './scenarioShocks.js';
 import { tickMediaEffects } from './media.js';
 import { drawCard, getCard, CARD_REGISTRY } from './events/index.js';
+import { rapportOf, rememberedEffects } from './events/memory.js';
 import { createRng, clamp, generateId } from './utils.js';
 import { applyWorldEffect, createWorld, tickWorld } from './world/index.js';
 import { presidentStartingEffects } from './presidents.js';
@@ -347,7 +348,8 @@ export function applyChoice(state: GameState, cardId: string, choiceIndex: numbe
     };
   }
 
-  let s = applyEffects(state, choice.effects);
+  const effects = rememberedEffects(state, card, choice.effects);
+  let s = applyEffects(state, effects);
 
   // Track card as drawn + record cooldown
   s = {
@@ -358,7 +360,7 @@ export function applyChoice(state: GameState, cardId: string, choiceIndex: numbe
 
   // Apply character memory if this is a character card
   if (card.characterId) {
-    s = applyCharacterMemory(s, card.characterId, card.memoryFlagAdded, choice.effects);
+    s = applyCharacterMemory(s, card.characterId, card.memoryFlagAdded, rapportOf(cardId, choiceIndex));
   } else if (card.memoryFlagAdded && s.characters.length > 0) {
     // Non-character chained card: store global flag on first character so requiredFlags checks find it
     s = {
@@ -374,7 +376,7 @@ export function applyChoice(state: GameState, cardId: string, choiceIndex: numbe
     turn: s.turn,
     cardId,
     choiceIndex,
-    effectsApplied: choice.effects,
+    effectsApplied: effects,
   };
 
   s = {
@@ -400,15 +402,14 @@ function applyCharacterMemory(
   state: GameState,
   characterId: string,
   flagToAdd: string | undefined,
-  effects: ChoiceEffect,
+  rapport: number,
 ): GameState {
   const characters = state.characters.map((char) => {
     if (char.id !== characterId) return char;
-    const relDelta = (effects.popularityDelta ?? 0) > 0 ? 10 : -10;
     const newFlags = flagToAdd ? [...char.memoryFlags, flagToAdd] : char.memoryFlags;
     return {
       ...char,
-      relationship: clamp(char.relationship + relDelta, -100, 100),
+      relationship: clamp(char.relationship + rapport, -100, 100),
       memoryFlags: newFlags,
     };
   });

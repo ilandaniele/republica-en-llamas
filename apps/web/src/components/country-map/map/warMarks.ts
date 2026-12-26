@@ -8,6 +8,9 @@ export const FORCE_BADGE: Record<ConquestForce, { fill: string; text: string }> 
   resistance: { fill: '#3a2a05', text: '#fbe98e' },
 };
 
+/** Rings round the ground of an armed organisation: the player's, and the one that competes with them. */
+export const ZONE_RING = { resistance: '#ffc24a', rebels: '#ff6247' } as const;
+
 export interface WarArrow {
   key: string;
   from: string;

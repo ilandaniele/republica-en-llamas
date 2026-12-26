@@ -61,6 +61,19 @@
   gap: 10px;
 }
 
+.home-roles {
+  display: grid;
+  gap: 8px;
+}
+
+.home-short summary {
+  min-height: 44px;
+  padding-block: 10px;
+  color: var(--ink-soft);
+  font-size: 16px;
+  cursor: pointer;
+}
+
 .home-games h2 {
   margin-top: 6px;
   color: var(--ink-soft);
@@ -337,7 +350,7 @@
     font-size: 18px;
   }
 
-  .home-main-mode .home-mode {
+  .home-roles .home-mode {
     font-size: 24px;
   }
 }

@@ -10,8 +10,9 @@ import {
 } from '@republica/game-engine';
 import type { ConquestState, FieldUnit } from '@republica/game-engine';
 import { UnitIcon } from '../../../../components/country-map/world/UnitIcon.js';
-import { unitName, visibleUnits } from '../map/useWorldMap.js';
+import { visibleUnits } from '../map/useWorldMap.js';
 import { OrderButton } from '../OrderButton.js';
+import { unitKit, unitName } from '../unitNames.js';
 import { cellName } from '../worldLabels.js';
 import { showOnMap } from '../worldStore.js';
 import { Recruitment } from './Recruitment.js';
@@ -24,13 +25,15 @@ function UnitRow({ game, unit, enemies }: { game: ConquestState; unit: FieldUnit
   const [isMarching, setIsMarching] = useState(false);
   const isYours = commandsUnit(game, unit);
   const place = cellName(t, unit.cell);
+  const kit = unitKit(t, unit);
   return (
     <li className="forces-unit" data-side={unit.side}>
       <span className="forces-icon">
         <UnitIcon kind={unit.type} size={26} />
       </span>
       <p>
-        <strong>{unitName(t, unit)}</strong>
+        <strong>{unitName(t, game, unit)}</strong>
+        {kit && <span>{kit}</span>}
         <span>
           {unit.target === undefined
             ? place

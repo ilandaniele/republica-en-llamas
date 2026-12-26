@@ -79,7 +79,7 @@ export function treeSites(isCleared: (x: number, y: number) => boolean = () => f
       province,
       props: [
         {
-          model: unproject(x, y)[1] < CONIFER_LATITUDE ? ('pine' as const) : ('broadleaf' as const),
+          model: unproject(x, y)[1] < CONIFER_LATITUDE ? ('firs' as const) : ('grove' as const),
           matrix: placed([0, 0, 0], index * 1.3, scale),
           hasShadow: true,
           tint: SHADES[index % SHADES.length]!,

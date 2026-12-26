@@ -11,7 +11,9 @@ import { CareerSetup } from './CareerSetup.js';
 import { DailyCapBanner } from './DailyCapBanner.js';
 import { DifficultyPicker } from './DifficultyPicker.js';
 import { EraPicker } from './EraPicker.js';
-import type { HomeMode } from './homeModes.js';
+import { modeTexts, roleGroup } from './homeModes.js';
+import type { HomeMode, ShortGame } from './homeModes.js';
+import { StoryStart } from './StoryStart.js';
 import { useRunLauncher } from './useRunLauncher.js';
 
 /** Which run in progress each menu entry starts over. */
@@ -22,7 +24,13 @@ const REPLACED_RUN: Partial<Record<HomeMode, RunMode>> = {
   career: 'career',
 };
 
-export function ModePanel({ mode, runs }: { mode: HomeMode; runs: ResumableRun[] }) {
+interface Props {
+  mode: HomeMode;
+  runs: ResumableRun[];
+  hasStory: boolean;
+}
+
+export function ModePanel({ mode, runs, hasStory }: Props) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const [difficulty, setDifficulty] = useState<Difficulty>('normal');
@@ -38,33 +46,12 @@ export function ModePanel({ mode, runs }: { mode: HomeMode; runs: ResumableRun[]
   );
   const difficultyPicker = <DifficultyPicker value={difficulty} onChange={setDifficulty} />;
 
-  const setup: Record<HomeMode, ReactNode> = {
+  const setup: Record<ShortGame, ReactNode> = {
     president: (
       <>
         {difficultyPicker}
         {play('home.play', () => void startNormal(difficulty))}
       </>
-    ),
-    conquest: (
-      <div className="home-play-row">
-        <button
-          type="button"
-          className="play-button"
-          onClick={() => navigate('/conquista')}
-          {...prefetchOnIntent('conquest')}
-        >
-          {t('home.play')}
-        </button>
-        <button
-          type="button"
-          className="play-button"
-          data-tone="secondary"
-          onClick={() => navigate('/conquista/online')}
-          {...prefetchOnIntent('conquestOnline')}
-        >
-          {t('home.playOnline')}
-        </button>
-      </div>
     ),
     career: (
       <>
@@ -86,16 +73,18 @@ export function ModePanel({ mode, runs }: { mode: HomeMode; runs: ResumableRun[]
       </button>
     ),
   };
+  const group = roleGroup(mode);
+  const texts = modeTexts(mode);
   const replacedMode = REPLACED_RUN[mode];
   const replacesRun = runs.some((run) => run.mode === replacedMode);
 
   return (
     <section className="home-panel" aria-labelledby="home-mode-title">
-      <h2 id="home-mode-title">{t(`home.mode.${mode}.name`)}</h2>
-      <p className="home-panel-intro">{t(`home.mode.${mode}.intro`)}</p>
+      <h2 id="home-mode-title">{t(texts.name)}</h2>
+      <p className="home-panel-intro">{t(texts.intro)}</p>
       {replacedMode && <DailyCapBanner />}
       {replacesRun && <p className="home-note">{t(`home.replacesRun.${replacedMode}`)}</p>}
-      {setup[mode]}
+      {group ? <StoryStart group={group} hasStory={hasStory} /> : setup[mode as ShortGame]}
       {lockedEra && (
         <PaywallModal entitlement="mode_historical" triggerPoint="scenario_select" onClose={closePaywall} />
       )}

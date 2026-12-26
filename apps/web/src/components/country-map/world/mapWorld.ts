@@ -48,6 +48,15 @@ export interface MapMatter {
   name: string;
 }
 
+/** Ground an armed organisation lives from. */
+export interface MapZone {
+  cell: number;
+  side: 'resistance' | 'rebels';
+  owner: string;
+  /** Whether the owner is written on it: neighbouring zones share one name. */
+  isNamed: boolean;
+}
+
 /** A city that a bomb has erased. */
 export interface MapRuin {
   cell: number;
@@ -74,6 +83,7 @@ export interface MapWorld {
   garrisons: readonly MapGarrison[];
   sites: readonly MapSite[];
   matters: readonly MapMatter[];
+  zones: readonly MapZone[];
   scars: readonly Scar[];
   scenes: readonly WorldScene[];
   ruins: readonly MapRuin[];

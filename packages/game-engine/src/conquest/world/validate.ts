@@ -8,13 +8,16 @@ import { CHAMBER_SEATS, FAITH_BILL, TREATY_BILLS, isBill } from './congress.js';
 import { DECREES } from './decrees.js';
 import { FAITHS } from './faith.js';
 import { CELL_COUNT, isAbroad, isCell, isSea } from './grid.js';
+import { isGroupName } from './actions.js';
+import { FLASHPOINTS, FLASHPOINT_KINDS, MAX_STAGE } from './flashpoints.js';
+import { GROUP_KINDS, isZone } from './group.js';
 import { WAR_RUNG, isNation } from './nations.js';
 import { MAX_UNITS_PER_SIDE } from './state.js';
 import { MAX_STORIES } from './stories.js';
 import { isTechnology, openTechnologies } from './tech.js';
 import { FIELD_UNITS, MAX_STRENGTH } from './units.js';
 import type { ConquestState } from '../types.js';
-import type { Chamber, VoteCount, WorldNews } from './types.js';
+import type { Chamber, FlashpointKind, VoteCount, WorldNews } from './types.js';
 
 type Json = Record<string, unknown>;
 
@@ -28,6 +31,7 @@ const MAX_WARS = 20;
 const MAX_LIST = 200;
 /** The one card that cannot be told without its second country. */
 const RIVAL_CARD = 'bomb_brink';
+const EXTRADITION = 'cartel_extradition';
 /** Every news the log can hold; a missing one would not compile. */
 const NEWS: Record<WorldNews, true> = {
   clash_won: true,
@@ -84,6 +88,17 @@ const NEWS: Record<WorldNews, true> = {
   vaporized: true,
   irradiated: true,
   starved: true,
+  group_founded: true,
+  zone_taken: true,
+  zone_lost: true,
+  zone_refused: true,
+  zone_freed: true,
+  rival_zone: true,
+  rival_rises: true,
+  rival_over: true,
+  flash_began: true,
+  flash_worse: true,
+  flash_over: true,
 };
 
 const isMissingOr = (check: (value: unknown) => boolean) => (value: unknown) =>
@@ -108,7 +123,7 @@ const isHero = (value: unknown): boolean =>
 
 function isUnit(value: unknown): boolean {
   if (!isRecord(value)) return false;
-  const { id, type, side, cell, strength, moves, hasFought, target, trail, nation } = value;
+  const { id, type, side, cell, strength, moves, hasFought, target, trail, nation, badge } = value;
   return (
     isCount(id) &&
     isOneOf(FIELD_UNITS, type) &&
@@ -119,9 +134,26 @@ function isUnit(value: unknown): boolean {
     typeof hasFought === 'boolean' &&
     isMissingOr(isCell)(target) &&
     isTrail(trail) &&
-    isMissingOr(isNation)(nation)
+    isMissingOr(isNation)(nation) &&
+    isMissingOr(isCount)(badge)
   );
 }
+
+const isGroup = (value: unknown): boolean =>
+  isRecord(value) &&
+  isOneOf(GROUP_KINDS, value.kind) &&
+  isGroupName(value.name) &&
+  isListOf((cell) => isCell(cell) && isZone(cell as number))(value.zones);
+
+const isPair = (kind: unknown): boolean => !!FLASHPOINTS[kind as FlashpointKind]?.against;
+
+const isFlashpoint = (value: unknown): boolean =>
+  isRecord(value) &&
+  isOneOf(FLASHPOINT_KINDS, value.kind) &&
+  isNation(value.nation) &&
+  (isPair(value.kind) ? isNation(value.rival) : value.rival === undefined) &&
+  isOneOf([1, 2, MAX_STAGE], value.stage) &&
+  isTurn(value.since);
 
 function areUnits(units: unknown, nextUnit: unknown): boolean {
   if (!isCount(nextUnit) || !isListOf(isUnit, MAX_UNITS_PER_SIDE * SIDES.length)(units)) return false;
@@ -172,13 +204,14 @@ function isMotion({ bill, nation, faith }: Json): boolean {
 function isCard(value: unknown): boolean {
   if (!isRecord(value) || !isWorldCardId(value.id) || !isCell(value.cell)) return false;
   const { id, nation, faith, tech, bill, rival } = value;
-  const needsNation = /^(nation|peace|war|bomb)_/.test(id);
+  const needsNation = /^(nation|peace|war|bomb|globe|street_flash)_/.test(id) || id === EXTRADITION;
+  const needsRival = id === RIVAL_CARD || isPair(id.replace(/^(globe|street_flash)_/, ''));
   return (
     (needsNation ? isNation(nation) : isMissingOr(isNation)(nation)) &&
     (id.startsWith('faith_') && id !== 'faith_leaders' ? isFaith(faith) : isMissingOr(isFaith)(faith)) &&
     (id === 'bill_vote' ? isMotion(value) : isMissingOr(isBill)(bill)) &&
     isMissingOr(isTechnology)(tech) &&
-    (id === RIVAL_CARD ? isNation(rival) : isMissingOr(isNation)(rival))
+    (needsRival ? isNation(rival) : isMissingOr(isNation)(rival))
   );
 }
 
@@ -234,6 +267,9 @@ const CHECKS: Record<string, (value: unknown, world: Json) => boolean> = {
   cards: areCards,
   stories: isMissingOr(isListOf(isStory, MAX_STORIES)),
   atom: isMissingOr(isAtom),
+  group: isMissingOr(isGroup),
+  rival: isMissingOr(isGroup),
+  flashpoints: isMissingOr(isListOf(isFlashpoint, FLASHPOINT_KINDS.length)),
   vote: (value) => value === null || isVote(value),
   scenes: isListOf(isScene, 20),
   dealt: areTurnsBy(() => true),
@@ -252,10 +288,14 @@ export const isWorldEntry = (entry: Json): boolean =>
   isMissingOr(isNation)(entry.nation) &&
   isMissingOr(isNation)(entry.rival) &&
   isMissingOr((unit) => isOneOf(FIELD_UNITS, unit))(entry.unit) &&
+  isMissingOr((flag) => isOneOf(SIDES, flag))(entry.flag) &&
+  isMissingOr(isCount)(entry.badge) &&
   isMissingOr(isTechnology)(entry.tech) &&
   isMissingOr(isFaith)(entry.faith) &&
   isMissingOr(isBill)(entry.bill) &&
   isMissingOr((scar) => isOneOf(SCAR_KINDS, scar))(entry.scar) &&
   isMissingOr((decree) => isOneOf(DECREES, decree))(entry.decree) &&
+  isMissingOr((kind) => isOneOf(FLASHPOINT_KINDS, kind))(entry.flash) &&
+  isMissingOr(isWithin(1, MAX_STAGE))(entry.stage) &&
   isMissingOr(isCount)(entry.yes) &&
   isMissingOr(isCount)(entry.no);

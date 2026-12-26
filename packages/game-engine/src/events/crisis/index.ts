@@ -84,7 +84,12 @@ export const CRISIS_CARDS: EventCard[] = [
       {
         id: 'cri_debt_003_a',
         textKey: 'event.cri_debt_003.choice_a',
-        effects: { marketConfidenceDelta: 25, deficitDelta: -12, currencyStrengthDelta: 10 },
+        effects: {
+          marketConfidenceDelta: 14,
+          deficitDelta: -10,
+          currencyStrengthDelta: 6,
+          stabilityDelta: -6,
+        },
       },
       {
         id: 'cri_debt_003_b',
@@ -94,7 +99,12 @@ export const CRISIS_CARDS: EventCard[] = [
       {
         id: 'cri_debt_003_c',
         textKey: 'event.cri_debt_003.choice_c',
-        effects: { marketConfidenceDelta: 12, deficitDelta: -8, popularityDelta: -12 },
+        effects: {
+          marketConfidenceDelta: 12,
+          deficitDelta: -14,
+          foreignReservesDelta: 4,
+          popularityDelta: -12,
+        },
       },
       {
         id: 'cri_debt_003_d',
@@ -226,12 +236,12 @@ export const CRISIS_CARDS: EventCard[] = [
       {
         id: 'cri_social_001_a',
         textKey: 'event.cri_social_001.choice_a',
-        effects: { stabilityDelta: 20, popularityDelta: 10, deficitDelta: 10 },
+        effects: { stabilityDelta: 20, deficitDelta: 8, popularityDelta: -6, mediaCredibilityDelta: -8 },
       },
       {
         id: 'cri_social_001_b',
         textKey: 'event.cri_social_001.choice_b',
-        effects: { stabilityDelta: -10, popularityDelta: -8, mediaCredibilityDelta: -8 },
+        effects: { stabilityDelta: 11, mediaCredibilityDelta: 4, popularityDelta: -2 },
       },
       {
         id: 'cri_social_001_c',
@@ -327,7 +337,7 @@ export const CRISIS_CARDS: EventCard[] = [
       {
         id: 'cri_legis_001_c',
         textKey: 'event.cri_legis_001.choice_c',
-        effects: { governmentSeatsDelta: -5, popularityDelta: 5, stabilityDelta: -8 },
+        effects: { governmentSeatsDelta: 18, popularityDelta: 4, stabilityDelta: -8 },
       },
       {
         id: 'cri_legis_001_d',
@@ -347,7 +357,7 @@ export const CRISIS_CARDS: EventCard[] = [
       {
         id: 'cri_legis_002_a',
         textKey: 'event.cri_legis_002.choice_a',
-        effects: { governmentSeatsDelta: 20, popularityDelta: 5, stabilityDelta: 5 },
+        effects: { governmentSeatsDelta: 20, popularityDelta: 5, stabilityDelta: -12 },
       },
       {
         id: 'cri_legis_002_b',
@@ -363,10 +373,11 @@ export const CRISIS_CARDS: EventCard[] = [
         id: 'cri_legis_002_d',
         textKey: 'event.cri_legis_002.choice_d',
         effects: {
-          governmentSeatsDelta: -5,
+          marketConfidenceDelta: 10,
+          deficitDelta: -9,
           emergencyDecreeDelta: 2,
+          governmentSeatsDelta: -5,
           popularityDelta: -8,
-          stabilityDelta: -3,
         },
       },
     ],
@@ -382,12 +393,17 @@ export const CRISIS_CARDS: EventCard[] = [
       {
         id: 'cri_legis_003_a',
         textKey: 'event.cri_legis_003.choice_a',
-        effects: { popularityDelta: 12, stabilityDelta: 15, governmentSeatsDelta: 15 },
+        effects: { popularityDelta: 8, stabilityDelta: 4, governmentSeatsDelta: 8, mediaCredibilityDelta: 8 },
       },
       {
         id: 'cri_legis_003_b',
         textKey: 'event.cri_legis_003.choice_b',
-        effects: { emergencyDecreeDelta: 1, governmentSeatsDelta: 5, popularityDelta: -5 },
+        effects: {
+          marketConfidenceDelta: 6,
+          governmentSeatsDelta: 4,
+          popularityDelta: -5,
+          emergencyDecreeDelta: 1,
+        },
       },
       {
         id: 'cri_legis_003_c',
@@ -413,12 +429,12 @@ export const CRISIS_CARDS: EventCard[] = [
       {
         id: 'cri_impeach_001_a',
         textKey: 'event.cri_impeach_001.choice_a',
-        effects: { popularityDelta: 20, mediaCredibilityDelta: 15, stabilityDelta: 10 },
+        effects: { popularityDelta: 20, mediaCredibilityDelta: 5, stabilityDelta: -5 },
       },
       {
         id: 'cri_impeach_001_b',
         textKey: 'event.cri_impeach_001.choice_b',
-        effects: { popularityDelta: -10, stabilityDelta: -8, mediaCredibilityDelta: -10 },
+        effects: { governmentSeatsDelta: 15, popularityDelta: -10, mediaCredibilityDelta: -10 },
       },
       {
         id: 'cri_impeach_001_c',
@@ -428,7 +444,7 @@ export const CRISIS_CARDS: EventCard[] = [
       {
         id: 'cri_impeach_001_d',
         textKey: 'event.cri_impeach_001.choice_d',
-        effects: { popularityDelta: 12, mediaCredibilityDelta: 5, stabilityDelta: 3 },
+        effects: { popularityDelta: 10, governmentSeatsDelta: 8, stabilityDelta: 2 },
       },
     ],
   },
@@ -473,12 +489,12 @@ export const CRISIS_CARDS: EventCard[] = [
       {
         id: 'cri_impeach_003_a',
         textKey: 'event.cri_impeach_003.choice_a',
-        effects: { popularityDelta: 25, stabilityDelta: 12, mediaCredibilityDelta: 18 },
+        effects: { popularityDelta: 25, mediaCredibilityDelta: 4, stabilityDelta: -6 },
       },
       {
         id: 'cri_impeach_003_b',
         textKey: 'event.cri_impeach_003.choice_b',
-        effects: { popularityDelta: -15, stabilityDelta: -10, mediaCredibilityDelta: -15 },
+        effects: { stabilityDelta: 18, mediaCredibilityDelta: 10, popularityDelta: -15 },
       },
       {
         id: 'cri_impeach_003_c',

@@ -10,6 +10,7 @@ import './worldPanel.css';
 
 const PANELS: Record<WorldPanelId, ComponentType<{ game: ConquestState }>> = {
   self: lazy(() => import('./self/SelfPanel.js')),
+  paper: lazy(() => import('./paper/PaperPanel.js')),
   forces: lazy(() => import('./forces/ForcesPanel.js')),
   science: lazy(() => import('./science/SciencePanel.js')),
   nations: lazy(() => import('./nations/NationsPanel.js')),

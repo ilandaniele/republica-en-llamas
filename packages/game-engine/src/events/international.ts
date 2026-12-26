@@ -70,7 +70,7 @@ export const INTERNATIONAL_CARDS: EventCard[] = [
       {
         id: 'int_003_a',
         textKey: 'event.int_003.choice_a',
-        effects: { popularityDelta: -5, marketConfidenceDelta: -8, deficitDelta: 6 },
+        effects: { popularityDelta: 9, securityDelta: 4, deficitDelta: 6, marketConfidenceDelta: -8 },
       },
       {
         id: 'int_003_b',
@@ -100,7 +100,12 @@ export const INTERNATIONAL_CARDS: EventCard[] = [
       {
         id: 'int_004_a',
         textKey: 'event.int_004.choice_a',
-        effects: { currencyStrengthDelta: 12, inflationDelta: -5, marketConfidenceDelta: 10 },
+        effects: {
+          currencyStrengthDelta: 12,
+          inflationDelta: -5,
+          marketConfidenceDelta: 10,
+          foreignReservesDelta: -8,
+        },
       },
       {
         id: 'int_004_b',
@@ -115,7 +120,12 @@ export const INTERNATIONAL_CARDS: EventCard[] = [
       {
         id: 'int_004_d',
         textKey: 'event.int_004.choice_d',
-        effects: { currencyStrengthDelta: 5, marketConfidenceDelta: 5, popularityDelta: 3 },
+        effects: {
+          currencyStrengthDelta: 5,
+          marketConfidenceDelta: 5,
+          popularityDelta: 3,
+          foreignReservesDelta: -3,
+        },
       },
     ],
   },
@@ -139,7 +149,7 @@ export const INTERNATIONAL_CARDS: EventCard[] = [
       {
         id: 'int_005_c',
         textKey: 'event.int_005.choice_c',
-        effects: { popularityDelta: 5, mediaCredibilityDelta: 5, deficitDelta: 2 },
+        effects: { marketConfidenceDelta: 5, mediaCredibilityDelta: 5, popularityDelta: 3 },
       },
       {
         id: 'int_005_d',
@@ -159,12 +169,12 @@ export const INTERNATIONAL_CARDS: EventCard[] = [
       {
         id: 'int_006_a',
         textKey: 'event.int_006.choice_a',
-        effects: { marketConfidenceDelta: -15, popularityDelta: -5 },
+        effects: { popularityDelta: 7, gdpGrowthDelta: 0.5, marketConfidenceDelta: -8 },
       },
       {
         id: 'int_006_b',
         textKey: 'event.int_006.choice_b',
-        effects: { foreignReservesDelta: 15, deficitDelta: 5, popularityDelta: 3 },
+        effects: { foreignReservesDelta: 15, marketConfidenceDelta: 6, popularityDelta: -7 },
       },
       {
         id: 'int_006_c',
@@ -248,7 +258,12 @@ export const INTERNATIONAL_CARDS: EventCard[] = [
       {
         id: 'int_009_a',
         textKey: 'event.int_009.choice_a',
-        effects: { currencyStrengthDelta: -15, inflationDelta: 10, foreignReservesDelta: -10 },
+        effects: {
+          foreignReservesDelta: 10,
+          marketConfidenceDelta: 4,
+          inflationDelta: 8,
+          currencyStrengthDelta: -15,
+        },
       },
       {
         id: 'int_009_b',
@@ -292,7 +307,7 @@ export const INTERNATIONAL_CARDS: EventCard[] = [
       {
         id: 'int_010_d',
         textKey: 'event.int_010.choice_d',
-        effects: { popularityDelta: 5, mediaCredibilityDelta: 8, stabilityDelta: 3 },
+        effects: { mediaCredibilityDelta: 12, marketConfidenceDelta: 5, popularityDelta: 3 },
       },
     ],
   },
@@ -381,7 +396,7 @@ export const INTERNATIONAL_CARDS: EventCard[] = [
       {
         id: 'int_013_d',
         textKey: 'event.int_013.choice_d',
-        effects: { popularityDelta: 5, stabilityDelta: 3, mediaCredibilityDelta: 3 },
+        effects: { stabilityDelta: 6, securityDelta: 4, popularityDelta: 5, deficitDelta: 3 },
       },
     ],
   },
@@ -395,12 +410,12 @@ export const INTERNATIONAL_CARDS: EventCard[] = [
       {
         id: 'int_014_a',
         textKey: 'event.int_014.choice_a',
-        effects: { marketConfidenceDelta: -10, popularityDelta: -4 },
+        effects: { mediaCredibilityDelta: 7, popularityDelta: 6, marketConfidenceDelta: -8 },
       },
       {
         id: 'int_014_b',
         textKey: 'event.int_014.choice_b',
-        effects: { deficitDelta: 6, popularityDelta: 5, stabilityDelta: 3 },
+        effects: { marketConfidenceDelta: 12, foreignReservesDelta: 6, popularityDelta: -8 },
       },
       {
         id: 'int_014_c',

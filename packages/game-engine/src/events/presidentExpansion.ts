@@ -82,7 +82,7 @@ export const PRESIDENT_EXPANSION_CARDS: EventCard[] = EXPANSION_AGENDAS.flatMap(
         bodyKey: `event.${sequel}.body`,
         weight: 3,
         minTurn: minTurn + 2,
-        requiredChoice: { cardId: id, choiceIndexes: [0, 1], minTurnsAfter: 2 },
+        requiredChoice: { cardId: id, choiceIndexes: [0, 1], minTurnsAfter: 2, heavierAfter: 0 },
         choices: makeChoices(
           sequel,
           profile.followEffects.map((effect) => ({ ...effect })),

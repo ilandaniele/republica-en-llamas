@@ -1,34 +1,54 @@
+import { useState } from 'react';
+import { useNavigate } from 'react-router';
 import { useTranslation } from 'react-i18next';
+import { prefetchOnIntent } from '../../app/routes.js';
 import type { ResumableRun } from '../../hooks/useResumableRuns.js';
 import { ContinueRuns } from './ContinueRuns.js';
-import { HOME_MODES } from './homeModes.js';
+import { SHORT_GAMES, STORY_ROLES, modeTexts, roleGroup } from './homeModes.js';
 import type { HomeMode } from './homeModes.js';
 
 interface Props {
   mode: HomeMode;
   onChange: (mode: HomeMode) => void;
   runs: ResumableRun[];
+  storyTurn: number | null;
 }
 
-export function ModeMenu({ mode, onChange, runs }: Props) {
+export function ModeMenu({ mode, onChange, runs, storyTurn }: Props) {
   const { t } = useTranslation();
-  const [main, ...quick] = HOME_MODES.map(({ id }) => id);
-  const entry = (id: HomeMode) => (
-    <button type="button" className="home-mode" aria-pressed={mode === id} onClick={() => onChange(id)}>
-      {t(`home.mode.${id}.name`)}
-    </button>
+  const navigate = useNavigate();
+  const [startsOpen] = useState(() => roleGroup(mode) === null);
+  const entries = (modes: object, className: string) => (
+    <ul className={className}>
+      {(Object.keys(modes) as HomeMode[]).map((id) => (
+        <li key={id}>
+          <button type="button" className="home-mode" aria-pressed={mode === id} onClick={() => onChange(id)}>
+            {t(modeTexts(id).name)}
+          </button>
+        </li>
+      ))}
+    </ul>
   );
   return (
     <div className="home-menu">
+      {storyTurn !== null && (
+        <button
+          type="button"
+          className="play-button"
+          onClick={() => navigate('/conquista')}
+          {...prefetchOnIntent('conquest')}
+        >
+          {t('home.continue.story', { turn: storyTurn })}
+        </button>
+      )}
       <ContinueRuns runs={runs} />
       <nav aria-label={t('home.modes')} className="home-games">
-        <div className="home-main-mode">{entry(main!)}</div>
-        <h2>{t('home.quick')}</h2>
-        <ul className="home-modes">
-          {quick.map((id) => (
-            <li key={id}>{entry(id)}</li>
-          ))}
-        </ul>
+        <h2>{t('conquest.character.title')}</h2>
+        {entries(STORY_ROLES, 'home-roles')}
+        <details className="home-short" open={startsOpen}>
+          <summary>{t('home.quick')}</summary>
+          {entries(SHORT_GAMES, 'home-modes')}
+        </details>
       </nav>
     </div>
   );

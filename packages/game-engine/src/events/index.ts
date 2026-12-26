@@ -27,6 +27,7 @@ import { PARTY_CARDS } from './parties.js';
 import { PRESIDENT_STORY_CARDS } from './presidentStories.js';
 import { PRESIDENT_EXPANSION_CARDS } from './presidentExpansion.js';
 import { createStoryMatcher } from './storyRequirements.js';
+
 import { partyForPresident } from '../parties.js';
 import { DEBATE_CARDS } from '../debate.js';
 import { CAREER_CARDS } from './career.js';
@@ -79,6 +80,15 @@ export function getCard(id: string): EventCard {
   const card = CARD_REGISTRY.get(id);
   if (!card) throw new Error(`Card not found: ${id}`);
   return card;
+}
+
+const CARD_OF_FLAG = new Map(
+  ALL_CARDS.flatMap(({ id, memoryFlagAdded }) => (memoryFlagAdded ? [[memoryFlagAdded, id] as const] : [])),
+);
+
+/** The card that leads to this one, when it is a continuation. */
+export function previousCardId({ requiredChoice, requiredFlags }: EventCard): string | undefined {
+  return requiredChoice?.cardId ?? requiredFlags?.map((flag) => CARD_OF_FLAG.get(flag)).find(Boolean);
 }
 
 const HIGH_INFLATION = 50;
@@ -272,9 +282,9 @@ export function drawCard(state: GameState, rng: () => number, forceLifeline = fa
   const effectiveWeight = (card: EventCard): number => {
     const lastFiredTurn = cooldowns[card.id];
     let w = card.weight;
-    // Personal agendas compete with the shared deck without forcing a fixed draw.
-    if (card.requiredPresident) w *= 4;
-    if (card.requiredChoice) w *= CONSEQUENCE_WEIGHT;
+    // Personal agendas and the people around the president compete with the shared deck.
+    if (card.requiredPresident || card.characterId) w *= 4;
+    if (previousCardId(card)) w *= CONSEQUENCE_WEIGHT;
     if (lastFiredTurn !== undefined && state.turn - lastFiredTurn < CARD_WEIGHT_DECAY_WINDOW) {
       w *= 0.3;
     }

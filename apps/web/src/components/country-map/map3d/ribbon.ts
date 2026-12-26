@@ -37,7 +37,10 @@ function wander(line: Ring, meander: number): Point[] {
   });
 }
 
-/** Strips that lie on the drawn ground with soft edges, all in one mesh: rivers and roads. */
+/**
+ * Strips that lie on the drawn ground with soft edges, all in one mesh: rivers and roads. `along` tells how far
+ * across the strip and how far down it each vertex is, in halves of its width.
+ */
 export function ribbonGeometry(
   ribbons: readonly Ribbon[],
   lift: number,
@@ -46,13 +49,16 @@ export function ribbonGeometry(
 ): BufferGeometry {
   const positions: number[] = [];
   const colors: number[] = [];
+  const alongs: number[] = [];
   const index: number[] = [];
   for (const { line, reach } of ribbons) {
     const points = wander(line, meander);
+    let travelled = 0;
     points.forEach(([x, y], at) => {
       const [fromX, fromY] = points[Math.max(0, at - 1)]!;
       const [toX, toY] = points[Math.min(points.length - 1, at + 1)]!;
       const length = Math.hypot(toX - fromX, toY - fromY) || 1;
+      if (at > 0) travelled += Math.hypot(x - fromX, y - fromY) / reach;
       const side: Point = [(fromY - toY) / length, (toX - fromX) / length];
       const first = positions.length / 3;
       const middle = heightAt(...toWorld(x, y));
@@ -61,6 +67,7 @@ export function ribbonGeometry(
         const [wx, wz] = toWorld(px, py);
         positions.push(wx, Math.max(middle, heightAt(wx, wz)) + lift, wz);
         colors.push(1, 1, 1, solid);
+        alongs.push(across, travelled);
       }
       if (at === points.length - 1) return;
       for (let strip = 0; strip < SECTION.length - 1; strip++) {
@@ -73,6 +80,7 @@ export function ribbonGeometry(
   const geometry = new BufferGeometry();
   geometry.setAttribute('position', new Float32BufferAttribute(positions, 3));
   geometry.setAttribute('color', new Float32BufferAttribute(colors, 4));
+  geometry.setAttribute('along', new Float32BufferAttribute(alongs, 2));
   geometry.setAttribute(
     'normal',
     new Float32BufferAttribute(

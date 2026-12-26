@@ -328,7 +328,7 @@ export const WORLD_PANDEMIC_CARDS: EventCard[] = [
       {
         id: 'pandemia_vacunatorio_vip_b',
         textKey: 'event.pandemia_vacunatorio_vip.choice_b',
-        effects: { popularityDelta: -8, mediaCredibilityDelta: -8, stabilityDelta: -4 },
+        effects: { stabilityDelta: 5, popularityDelta: -8, mediaCredibilityDelta: -7 },
       },
       {
         id: 'pandemia_vacunatorio_vip_c',

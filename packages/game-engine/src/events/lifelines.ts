@@ -18,12 +18,12 @@ export const LIFELINE_CARDS: EventCard[] = [
       {
         id: 'life_pop_001_b',
         textKey: 'event.life_pop_001.choice_b',
-        effects: { popularityDelta: 8, mediaCredibilityDelta: 5 },
+        effects: { marketConfidenceDelta: 6, popularityDelta: 6, mediaCredibilityDelta: 5 },
       },
       {
         id: 'life_pop_001_c',
         textKey: 'event.life_pop_001.choice_c',
-        effects: { popularityDelta: 12, deficitDelta: 6, stabilityDelta: 5 },
+        effects: { popularityDelta: 14, stabilityDelta: 6, deficitDelta: 2 },
       },
       {
         id: 'life_pop_001_d',
@@ -147,12 +147,12 @@ export const LIFELINE_CARDS: EventCard[] = [
       {
         id: 'life_cur_001_c',
         textKey: 'event.life_cur_001.choice_c',
-        effects: { currencyStrengthDelta: 15, marketConfidenceDelta: 5, deficitDelta: 2 },
+        effects: { currencyStrengthDelta: 15, marketConfidenceDelta: 5, foreignReservesDelta: -5 },
       },
       {
         id: 'life_cur_001_d',
         textKey: 'event.life_cur_001.choice_d',
-        effects: { currencyStrengthDelta: 12, foreignReservesDelta: -10, marketConfidenceDelta: 5 },
+        effects: { currencyStrengthDelta: 12, marketConfidenceDelta: 5, foreignReservesDelta: 2 },
       },
     ],
   },
@@ -168,7 +168,12 @@ export const LIFELINE_CARDS: EventCard[] = [
       {
         id: 'life_res_001_a',
         textKey: 'event.life_res_001.choice_a',
-        effects: { foreignReservesDelta: 20, currencyStrengthDelta: 8, marketConfidenceDelta: 5 },
+        effects: {
+          foreignReservesDelta: 20,
+          currencyStrengthDelta: 8,
+          marketConfidenceDelta: 5,
+          popularityDelta: -5,
+        },
       },
       {
         id: 'life_res_001_b',
@@ -178,12 +183,17 @@ export const LIFELINE_CARDS: EventCard[] = [
       {
         id: 'life_res_001_c',
         textKey: 'event.life_res_001.choice_c',
-        effects: { foreignReservesDelta: 15, currencyStrengthDelta: 5, deficitDelta: 3 },
+        effects: { foreignReservesDelta: 15, currencyStrengthDelta: 5 },
       },
       {
         id: 'life_res_001_d',
         textKey: 'event.life_res_001.choice_d',
-        effects: { foreignReservesDelta: 12, marketConfidenceDelta: 3, popularityDelta: -3 },
+        effects: {
+          foreignReservesDelta: 12,
+          marketConfidenceDelta: 3,
+          deficitDelta: -6,
+          popularityDelta: -3,
+        },
       },
     ],
   },

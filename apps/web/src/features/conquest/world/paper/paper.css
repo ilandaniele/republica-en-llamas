@@ -1,0 +1,139 @@
+.paper-panel {
+  display: grid;
+  gap: 24px;
+  padding: 20px;
+  color: var(--ink-soft);
+}
+
+.paper-mast {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 16px;
+  padding-bottom: 12px;
+  border-bottom: 3px solid var(--white);
+}
+
+.paper-mast strong {
+  color: var(--white);
+  font: 800 2.1rem/1 var(--font-readable);
+  letter-spacing: -0.03em;
+}
+
+.paper-world {
+  display: grid;
+  gap: 20px;
+}
+
+.paper-panel h3,
+.paper-panel h4 {
+  color: var(--white);
+  font-weight: 700;
+  text-wrap: balance;
+}
+
+.paper-panel h3 {
+  font-size: 1.15rem;
+}
+
+.paper-panel h4 {
+  font-size: 1.05rem;
+  line-height: 1.3;
+}
+
+.paper-story h3::first-letter,
+.paper-story h4::first-letter {
+  text-transform: uppercase;
+}
+
+.paper-story > div:last-child {
+  display: grid;
+  gap: 6px;
+  align-content: start;
+  max-width: 62ch;
+}
+
+.paper-story[data-lead] {
+  display: grid;
+  gap: 14px;
+}
+
+.paper-story[data-lead] h3 {
+  font-size: 1.55rem;
+  line-height: 1.15;
+}
+
+.paper-story:not([data-lead]) {
+  padding-top: 20px;
+  border-top: 1px solid var(--cq-line);
+}
+
+.paper-picture {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 16 / 9;
+  border-radius: var(--radius);
+}
+
+.paper-stage {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--ink-soft);
+  font-weight: 600;
+}
+
+.paper-stage span {
+  display: flex;
+  gap: 4px;
+}
+
+.paper-stage i {
+  width: 18px;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--raised);
+}
+
+.paper-stage i[data-on='true'] {
+  background: var(--celeste);
+}
+
+.paper-stage[data-stage='3'] i[data-on='true'] {
+  background: var(--crisis-red);
+}
+
+.paper-since {
+  color: var(--ink-muted);
+  font-size: 0.9rem;
+}
+
+.paper-list {
+  display: grid;
+  margin: 8px 0 20px;
+}
+
+.paper-list li {
+  padding: 10px 0;
+  border-bottom: 1px solid var(--cq-line);
+  line-height: 1.45;
+}
+
+.paper-quiet {
+  max-width: 62ch;
+  line-height: 1.5;
+}
+
+@media (min-width: 1024px) {
+  .paper-panel {
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+    align-items: start;
+    column-gap: 40px;
+    padding: 28px;
+  }
+
+  .paper-mast {
+    grid-column: 1 / -1;
+  }
+}

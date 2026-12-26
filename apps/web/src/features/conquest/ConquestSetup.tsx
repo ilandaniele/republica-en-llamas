@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useNavigate } from 'react-router';
+import { useLocation, useNavigate } from 'react-router';
 import { CONQUEST_PROVINCE_IDS, canPlayPresident, canPlayScenario } from '@republica/game-engine';
 import type { ConquestOptions, EntitlementId, ScenarioId } from '@republica/game-engine';
 import { SceneBackdrop } from '../../components/scene/SceneBackdrop.js';
@@ -26,15 +26,19 @@ const PAYWALL_ENTITLEMENTS = [
   'full_access',
 ] as const satisfies EntitlementId[];
 
+/** The first character of the kind picked on the home screen. */
+const firstOf = (group: unknown) => CAST.find((member) => member.group === group) ?? CAST[0]!;
+
 /** New game: who you are, where and when you start, and whether the country is already at war. */
 export function ConquestSetup() {
   const { t } = useTranslation();
   const start = useConquestStore((s) => s.start);
   const navigate = useNavigate();
+  const { state } = useLocation() as { state: { group?: string } | null };
   const { user } = useAuth();
   const { hasEntitlement } = useEntitlements();
   const owned = PAYWALL_ENTITLEMENTS.filter(hasEntitlement);
-  const [character, setCharacter] = useState<CastMember>(CAST[0]!);
+  const [character, setCharacter] = useState<CastMember>(() => firstOf(state?.group));
   const [wanted, setWanted] = useState<CastMember | null>(null);
   const [playerName, setPlayerName] = useState('');
   const [home, setHome] = useState('14');

@@ -294,7 +294,8 @@ export function settleResistance(state: ConquestState): ConquestState {
     );
     return seizePower(restored);
   }
-  if (!Object.values(state.provinces).some((p) => p.force === 'resistance')) {
+  const hasGround = !!state.world?.group?.zones.length;
+  if (!hasGround && !Object.values(state.provinces).some((p) => p.force === 'resistance')) {
     return { ...state, player: { ...state.player, status: 'eliminated' }, isOver: true };
   }
   return state;

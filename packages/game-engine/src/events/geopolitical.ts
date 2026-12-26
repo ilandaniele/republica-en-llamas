@@ -108,7 +108,7 @@ export const GEOPOLITICAL_CARDS: EventCard[] = [
       {
         id: 'geo_002_a',
         textKey: 'event.geo_002.choice_a',
-        effects: { popularityDelta: -4, deficitDelta: 5 },
+        effects: { mediaCredibilityDelta: 10, popularityDelta: -4, deficitDelta: 5 },
       },
       {
         id: 'geo_002_b',
@@ -118,7 +118,7 @@ export const GEOPOLITICAL_CARDS: EventCard[] = [
       {
         id: 'geo_002_c',
         textKey: 'event.geo_002.choice_c',
-        effects: { deficitDelta: 3 },
+        effects: { stabilityDelta: 5, mediaCredibilityDelta: 4, deficitDelta: 3 },
       },
       {
         id: 'geo_002_d',
@@ -196,7 +196,7 @@ export const GEOPOLITICAL_CARDS: EventCard[] = [
       {
         id: 'geo_005_a',
         textKey: 'event.geo_005.choice_a',
-        effects: { inflationDelta: 3, currencyStrengthDelta: -8, foreignReservesDelta: -10, deficitDelta: 6 },
+        effects: { gdpGrowthDelta: 1.5, foreignReservesDelta: -6, deficitDelta: 6 },
       },
       {
         id: 'geo_005_b',

@@ -51,7 +51,7 @@ export interface FarModel {
   color: Color;
 }
 
-const TREES: Partial<Record<MapModelName, 'blob' | 'cone'>> = { pine: 'cone', broadleaf: 'blob' };
+const TREES: Partial<Record<MapModelName, 'blob' | 'cone'>> = { firs: 'cone', grove: 'blob' };
 /** Width, height and colour of each shape while the models load, or if they never do. */
 const PLAIN: Record<Exclude<FarShape, typeof MARK>, readonly [number, number, string]> = {
   box: [0.075, 0.09, '#c08a6c'],

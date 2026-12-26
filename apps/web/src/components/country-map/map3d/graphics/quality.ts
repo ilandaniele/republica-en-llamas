@@ -1,0 +1,60 @@
+import type { WebGLRenderer } from 'three';
+import { hasFinePointer } from '../pointer.js';
+
+/** `high` adds screen effects, reflections and grass; `light` keeps the same scene within reach of a phone. */
+export type Quality = 'high' | 'light';
+
+const STORAGE = 'conquest.graphics.v1';
+/** Fewer than these processor cores and the graphics card is not up to it either. */
+const MIN_CORES = 4;
+
+const isKnown = (value: string | null): value is Quality => value === 'high' || value === 'light';
+
+/** Browsers without a graphics card draw with the processor, one of these. */
+const SOFTWARE = /swiftshader|llvmpipe|software|basic render/i;
+
+function isSoftware(gl: WebGLRenderer): boolean {
+  const context = gl.getContext();
+  const info = context.getExtension('WEBGL_debug_renderer_info');
+  return info !== null && SOFTWARE.test(String(context.getParameter(info.UNMASKED_RENDERER_WEBGL)));
+}
+
+export function initialQuality(gl: WebGLRenderer): Quality {
+  const saved = sessionStorage.getItem(STORAGE);
+  if (isKnown(saved)) return saved;
+  if (isSoftware(gl)) return 'light';
+  return hasFinePointer() && (navigator.hardwareConcurrency ?? MIN_CORES) >= MIN_CORES ? 'high' : 'light';
+}
+
+/** What the machine could not keep up with is not tried again until the browser is closed. */
+export function rememberQuality(quality: Quality) {
+  sessionStorage.setItem(STORAGE, quality);
+}
+
+/** Under some 22 frames a second for this many frames in a row of movement is too slow to enjoy. */
+const SLOW_FRAME = 0.045;
+const SLOW_RUN = 40;
+/** A pause this long means the player held still, not that the frame took that long. */
+const PAUSE = 0.4;
+
+/** Tells when frames have been slow for long enough that it is no passing hiccup. */
+export class SlowFrames {
+  private count = 0;
+  private seconds = 0;
+
+  /** Starts over: the player let go of the map. */
+  rest() {
+    this.count = 0;
+    this.seconds = 0;
+  }
+
+  add(delta: number): boolean {
+    if (delta > PAUSE) return false;
+    this.count++;
+    this.seconds += delta;
+    if (this.count < SLOW_RUN) return false;
+    const isSlow = this.seconds / this.count > SLOW_FRAME;
+    this.rest();
+    return isSlow;
+  }
+}

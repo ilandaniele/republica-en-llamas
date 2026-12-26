@@ -2,6 +2,7 @@ import { useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { BoxGeometry, IcosahedronGeometry, MeshBasicMaterial, MeshStandardMaterial, Vector3 } from 'three';
 import type { Group, Mesh } from 'three';
+import { ablaze } from './graphics/ablaze.js';
 import { cityAnchor } from './campaign.js';
 import { groundAt } from './ground.js';
 import { Instances } from './Instances.js';
@@ -54,7 +55,7 @@ export function Battlefield({
     useMemo(
       () =>
         new MeshBasicMaterial({
-          color: won ? '#ff7b3a' : '#ffe08a',
+          color: ablaze(won ? '#ff7b3a' : '#ffe08a'),
           transparent: true,
           opacity: 0.85,
           depthWrite: false,

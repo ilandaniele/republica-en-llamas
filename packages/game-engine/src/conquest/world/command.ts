@@ -5,6 +5,7 @@ import { withProvince } from '../support.js';
 import type { ConquestPath, ConquestState } from '../types.js';
 import { inForce } from './decrees.js';
 import { PLACES, capitalAt, capitalCell, provinceOf } from './grid.js';
+import { groupForces, musterCell, zonesOf } from './group.js';
 import { isBesieged, placeUnit, removeUnit, roomError } from './state.js';
 import { leadsResistance } from './sides.js';
 import { hasTech } from './tech.js';
@@ -47,7 +48,7 @@ const quayOf = (province: string): number | undefined =>
 /** Types the player could raise in a province, able to pay or not. */
 export function raisableTypes(state: ConquestState, province: string): FieldUnitType[] {
   const { force } = state.provinces[province]!;
-  if (leadsResistance(state)) return force === 'resistance' ? ['rebels'] : [];
+  if (leadsResistance(state)) return musterCell(state, province) === undefined ? [] : [...groupForces(state)];
   if (force !== 'state') return [];
   return stateForcesUnder(state, province).filter(
     (type) => UNIT_PROFILES[type].domain !== 'sea' || quayOf(province) !== undefined,
@@ -59,10 +60,15 @@ export function raiseCost(state: ConquestState, type: FieldUnitType): number {
   return Math.round(UNIT_PROFILES[type].cost * discount);
 }
 
+/** The state has to invent what whoever is outside the law buys. */
+export function lacksTech(state: ConquestState, type: FieldUnitType): boolean {
+  const { tech } = UNIT_PROFILES[type];
+  return !!tech && !leadsResistance(state) && !hasTech(state, tech);
+}
+
 export function raiseError(state: ConquestState, type: FieldUnitType, province: string): WorldError | null {
   if (!raisableTypes(state, province).includes(type)) return 'no_command';
-  const { tech } = UNIT_PROFILES[type];
-  if (tech && !hasTech(state, tech)) return 'needs_tech';
+  if (lacksTech(state, type)) return 'needs_tech';
   const side = leadsResistance(state) ? 'resistance' : 'state';
   return roomError(state, side) ?? (state.player.funds < raiseCost(state, type) ? 'needs_funds' : null);
 }
@@ -70,7 +76,8 @@ export function raiseError(state: ConquestState, type: FieldUnitType, province: 
 /** A new unit musters beside the provincial capital, or off its quay, and marches from the next turn on. */
 export function raiseUnit(state: ConquestState, type: FieldUnitType, province: string): ConquestState {
   const side = leadsResistance(state) ? 'resistance' : 'state';
-  const at = UNIT_PROFILES[type].domain === 'sea' ? quayOf(province)! : capitalCell(province);
+  const quarters = side === 'resistance' ? musterCell(state, province)! : capitalCell(province);
+  const at = UNIT_PROFILES[type].domain === 'sea' ? quayOf(province)! : quarters;
   const paid = {
     ...state,
     player: { ...state.player, funds: state.player.funds - raiseCost(state, type) },
@@ -121,9 +128,13 @@ export function joinGarrison(state: ConquestState, unit: FieldUnit): ConquestSta
   );
 }
 
+const isGroupUnit = (unit: FieldUnit): unit is FieldUnit & { side: 'resistance' | 'rebels' } =>
+  unit.side === 'resistance' || unit.side === 'rebels';
+
 /** Resting in a friendly city nobody besieges, a unit fills its ranks again. */
 export function canRefit(state: ConquestState, unit: FieldUnit): boolean {
   const province = provinceOf(unit.cell);
+  if (isGroupUnit(unit) && zonesOf(state, unit.side).includes(unit.cell)) return true;
   if (UNIT_PROFILES[unit.type].domain === 'land' && province === null) return false;
   if (province && state.provinces[province]!.force !== unit.side) return false;
   return !isBesieged(state, unit.cell, unit.side);

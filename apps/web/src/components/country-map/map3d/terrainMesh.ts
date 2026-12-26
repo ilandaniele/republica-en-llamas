@@ -1,17 +1,31 @@
 import { BufferGeometry, Float32BufferAttribute, Vector3 } from 'three';
-import { pointInRing, signedArea } from '../map/rings.js';
+import { smoothstep } from '../map/elevation.js';
+import { signedArea } from '../map/rings.js';
 import type { Point, Ring } from '../map/rings.js';
+import { getTerrain, sampleShore } from '../map/terrain.js';
 import { levelled } from './townGround.js';
 import { delaunay } from './delaunay.js';
+import { ruggedness } from './crags.js';
+import { RingBands } from './ringBands.js';
 import { WORLD_SCALE, toWorld } from './world.js';
 
 /** Metres to world units: about 20x vertical exaggeration so the Andes read from the strategy camera. */
 const VERTICAL_SCALE = 0.1 / 1000;
 export const LAND_BASE = 0.03;
+/** The edge of the land lies under the sea, so the waterline draws the coast and not the straight sides of its outline. */
+const BEACH = -0.003;
+/** Distances from the sea, in map units, between which the beach climbs to the height of the land. */
+const BEACH_WIDTH = [0, 4.5] as const;
 const NORMAL_STEP = 1.5;
+/** Walls whose top is higher than this, in world units, look like the ground above. */
+const CLIFF = 0.1;
 
 export function terrainY(x: number, y: number): number {
-  return LAND_BASE + levelled(x, y) * VERTICAL_SCALE;
+  const { elevation, quay } = levelled(x, y);
+  const height = LAND_BASE + elevation * VERTICAL_SCALE;
+  // A town by the sea stands on its quays instead of sliding down a beach.
+  const inland = Math.max(quay, smoothstep(...BEACH_WIDTH, sampleShore(getTerrain(), x, y)));
+  return BEACH + (height - BEACH) * inland;
 }
 
 /** Lattice spacing (map units) of the province surfaces: fine enough for the Andes, cheap on phones. */
@@ -24,30 +38,25 @@ function terrainNormal(x: number, y: number): Vector3 {
   return new Vector3(-dx, 1, -dz).normalize();
 }
 
-function distanceToRing([px, py]: Point, ring: Ring): number {
-  let best = Infinity;
-  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
-    const [ax, ay] = ring[j]!;
-    const [bx, by] = ring[i]!;
-    const dx = bx - ax;
-    const dy = by - ay;
-    const lengthSquared = dx * dx + dy * dy || 1;
-    const t = Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / lengthSquared));
-    best = Math.min(best, Math.hypot(px - ax - t * dx, py - ay - t * dy));
-  }
-  return best;
-}
+/** From this ruggedness on, a surface gets points in between those of its lattice. */
+const RUGGED = 0.25;
 
-/** Interior points on a lattice shared by every ring, so neighbouring surfaces bend the same way. */
-function steinerPoints(ring: Ring, spacing: number): Point[] {
+/** Interior points on a lattice shared by every ring, so neighbouring surfaces bend the same way: denser on mountains. */
+function steinerPoints(ring: Ring, outline: RingBands, spacing: number): Point[] {
   const xs = ring.map(([x]) => x);
   const ys = ring.map(([, y]) => y);
   const points: Point[] = [];
-  for (let x = Math.ceil(Math.min(...xs) / spacing) * spacing; x < Math.max(...xs); x += spacing) {
-    for (let y = Math.ceil(Math.min(...ys) / spacing) * spacing; y < Math.max(...ys); y += spacing) {
+  const step = spacing / 2;
+  const [left, top] = [Math.min(...xs), Math.min(...ys)].map((from) => Math.ceil(from / step));
+  for (let column = left!; column * step < Math.max(...xs); column++) {
+    for (let row = top!; row * step < Math.max(...ys); row++) {
+      const [x, y] = [column * step, row * step];
+      const isExtra = column % 2 !== 0 || row % 2 !== 0;
+      if (isExtra && ruggedness(x, y) < RUGGED) continue;
       const jitter = Math.sin(x * 12.9898 + y * 78.233) * spacing * 0.08;
       const point: Point = [x + jitter, y - jitter];
-      if (pointInRing(point, ring) && distanceToRing(point, ring) > spacing * 0.35) points.push(point);
+      const room = spacing * (isExtra ? 0.2 : 0.35);
+      if (outline.contains(point) && !outline.isNear(point, room)) points.push(point);
     }
   }
   return points;
@@ -71,6 +80,8 @@ interface Builder {
   uvs: number[];
   top: number[];
   walls: number[];
+  /** Walls high enough to look like more mountain. */
+  slopes: number[];
 }
 
 function pushVertex(builder: Builder, [x, y]: Point, height: number, normal: Vector3): number {
@@ -83,13 +94,14 @@ function pushVertex(builder: Builder, [x, y]: Point, height: number, normal: Vec
 
 function addSurface(builder: Builder, ring: Ring, { spacing, lift = 0, hidden }: SurfaceOptions) {
   const outline = densify(ring, spacing * 0.6);
-  const points = [...outline, ...steinerPoints(ring, spacing)];
+  const bands = new RingBands(ring, spacing);
+  const points = [...outline, ...steinerPoints(ring, bands, spacing)];
   const triangles = delaunay(points, spacing).filter(([a, b, c]) => {
     const [ax, ay] = points[a]!;
     const [bx, by] = points[b]!;
     const [cx, cy] = points[c]!;
     if (hidden?.(points[a]!) && hidden(points[b]!) && hidden(points[c]!)) return false;
-    return pointInRing([(ax + bx + cx) / 3, (ay + by + cy) / 3], ring);
+    return bands.contains([(ax + bx + cx) / 3, (ay + by + cy) / 3]);
   });
   const first = builder.positions.length / 3;
   for (const point of points) {
@@ -105,7 +117,8 @@ function addSurface(builder: Builder, ring: Ring, { spacing, lift = 0, hidden }:
 }
 
 /** Cliffs from the surface down to `bottom`: hide seams between shapes and show when a province lifts. */
-function addWalls(builder: Builder, ring: Ring, { lift = 0, bottom, hidden }: SurfaceOptions) {
+function addWalls(builder: Builder, outline: Ring, { spacing, lift = 0, bottom, hidden }: SurfaceOptions) {
+  const ring = densify(outline, spacing * 0.6);
   const outward = signedArea(ring) > 0 ? 1 : -1;
   for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
     const a = ring[j]!;
@@ -116,8 +129,9 @@ function addWalls(builder: Builder, ring: Ring, { lift = 0, bottom, hidden }: Su
     const bTop = pushVertex(builder, b, terrainY(...b) + lift, normal);
     const aBottom = pushVertex(builder, a, bottom, normal);
     const bBottom = pushVertex(builder, b, bottom, normal);
-    if (outward > 0) builder.walls.push(aTop, bBottom, aBottom, aTop, bTop, bBottom);
-    else builder.walls.push(aTop, aBottom, bBottom, aTop, bBottom, bTop);
+    const side = Math.min(terrainY(...a), terrainY(...b)) > CLIFF ? builder.slopes : builder.walls;
+    if (outward > 0) side.push(aTop, bBottom, aBottom, aTop, bTop, bBottom);
+    else side.push(aTop, aBottom, bBottom, aTop, bBottom, bTop);
   }
 }
 
@@ -129,18 +143,20 @@ interface SurfaceOptions {
   hidden?: (point: Point) => boolean;
 }
 
-/** Terrain-draped surface for map rings (group 0) with cliffs below it (group 1). */
+/** Terrain-draped surface for map rings (group 0) with cliffs below it (group 1), the inland ones as ground. */
 export function terrainGeometry(rings: Ring[], options: SurfaceOptions): BufferGeometry {
-  const builder: Builder = { positions: [], normals: [], uvs: [], top: [], walls: [] };
+  const builder: Builder = { positions: [], normals: [], uvs: [], top: [], walls: [], slopes: [] };
   for (const ring of rings) addSurface(builder, ring, options);
   for (const ring of rings) addWalls(builder, ring, options);
   const geometry = new BufferGeometry();
   geometry.setAttribute('position', new Float32BufferAttribute(builder.positions, 3));
   geometry.setAttribute('normal', new Float32BufferAttribute(builder.normals, 3));
   geometry.setAttribute('uv', new Float32BufferAttribute(builder.uvs, 2));
-  geometry.setIndex([...builder.top, ...builder.walls]);
-  geometry.addGroup(0, builder.top.length, 0);
-  geometry.addGroup(builder.top.length, builder.walls.length, 1);
+  const { top, walls, slopes } = builder;
+  geometry.setIndex([...top, ...walls, ...slopes]);
+  geometry.addGroup(0, top.length, 0);
+  geometry.addGroup(top.length, walls.length, 1);
+  if (slopes.length > 0) geometry.addGroup(top.length + walls.length, slopes.length, 0);
   return geometry;
 }
 

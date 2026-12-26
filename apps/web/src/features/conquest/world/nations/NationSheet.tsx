@@ -4,6 +4,7 @@ import { holdsPresidency, nationOf } from '@republica/game-engine';
 import type { ConquestState } from '@republica/game-engine';
 import { Icon } from '../../../../components/Icon.js';
 import { LaunchOrder } from '../atom/LaunchOrder.js';
+import { ArmyFacts } from './ArmyFacts.js';
 import { CentredBar } from './CentredBar.js';
 import { DiplomacyMoves } from './DiplomacyMoves.js';
 import { EscalationLadder } from './EscalationLadder.js';
@@ -107,6 +108,7 @@ export function NationSheet({
           </div>
         )}
       </dl>
+      <ArmyFacts nation={id} />
       <TreatyVote game={game} nation={id} />
       {holdsPresidency(game) ? (
         <section>

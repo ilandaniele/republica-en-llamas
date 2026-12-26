@@ -46,7 +46,7 @@ describe('LeaderboardScreen', () => {
     expect(screen.getByRole('button', { name: 'Desafío de hoy' })).toBeInTheDocument();
     expect(apiGet).toHaveBeenLastCalledWith('leaderboard', { cache: 'no-cache' });
 
-    fireEvent.click(screen.getByRole('button', { name: 'Conquista' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Tu historia' }));
     expect(screen.queryByRole('button', { name: 'Desafío de hoy' })).not.toBeInTheDocument();
     expect(await screen.findByText(/Todavía no hay historias/)).toBeInTheDocument();
     expect(apiGet).toHaveBeenLastCalledWith('conquest/stories?group=civilian', { cache: 'no-cache' });

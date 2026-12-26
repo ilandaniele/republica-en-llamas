@@ -484,6 +484,16 @@ html.reduce-motion *::after {
     background: #dfe4ec;
   }
 
+  .event-memory {
+    margin-block: 12px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    background: #dfe4ec;
+    color: #1f2937;
+    font-size: 16px;
+    line-height: 1.45;
+  }
+
   .event-context {
     color: #4a5568;
     font-size: 16px;

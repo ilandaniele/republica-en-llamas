@@ -1,53 +1,76 @@
+import { NOISE } from './graphics/noise.js';
+import { SKY_LIGHT } from './graphics/sky.js';
+
 /** Varyings the ground detail needs from the vertex shader. */
 export const GROUND_DETAIL_VERTEX = /* glsl */ `
-varying vec2 vGround;
+varying vec3 vGround;
+/** The real slope: the one the light uses is flattened. */
+varying vec3 vSlope;
 `;
 
-/** What the baked ground is too coarse to show: grass, rock and tree crowns up close, and the ground people wear. */
+/** What the baked ground is too coarse to show: grass, rock and tree crowns up close, snow, moss and the ground people wear. */
 export const GROUND_DETAIL_FRAGMENT = /* glsl */ `
 #define NEAR_GRAIN 1.9
 #define FAR_GRAIN 0.43
 uniform sampler2D uGrain;
 uniform float uGrainMix;
-varying vec2 vGround;
+varying vec3 vGround;
+varying vec3 vSlope;
+${NOISE}
+${SKY_LIGHT}
 
-float groundHash(vec2 p) {
-  vec3 q = fract(vec3(p.xyx) * 0.1031);
-  q += dot(q, q.yzx + 33.33);
-  return fract((q.x + q.y) * q.z);
-}
-
-float groundNoise(vec2 p) {
-  vec2 cell = floor(p);
-  vec2 f = fract(p);
-  f = f * f * (3.0 - 2.0 * f);
-  return mix(
-    mix(groundHash(cell), groundHash(cell + vec2(1.0, 0.0)), f.x),
-    mix(groundHash(cell + vec2(0.0, 1.0)), groundHash(cell + vec2(1.0, 1.0)), f.x),
-    f.y
-  );
-}
-
-/** Light of the grain around 1: the kind of ground decides its texture, and two sizes of it hide the tiling. */
-float groundGrain(vec3 cover, float distance) {
-  vec3 near = texture2D(uGrain, vGround * NEAR_GRAIN).rgb;
-  vec3 far = texture2D(uGrain, vGround.yx * FAR_GRAIN + 0.37).rgb;
-  float close = 1.0 - smoothstep(1.5, 7.0, distance);
-  float middle = 1.0 - smoothstep(7.0, 22.0, distance);
-  float rock = clamp(cover.r * 1.3, 0.0, 1.0);
+/** How much of the ground is open, rock and woods. */
+vec3 groundKind(vec3 cover, float steep) {
+  float rock = clamp(cover.r * 1.3 + smoothstep(0.34, 0.62, steep), 0.0, 1.0);
   float woods = clamp(cover.g * 1.4, 0.0, 1.0) * (1.0 - rock);
-  vec3 kind = vec3(1.0 - rock - woods, rock, woods);
-  vec3 strength = kind * vec3(0.75, 1.5, 1.3);
-  return 1.0 + (dot(near - 0.5, strength) * close + dot(far - 0.5, strength) * middle * 0.6) * uGrainMix;
+  return vec3(1.0 - rock - woods, rock, woods);
+}
+
+/** The grain seen from above and, on walls of rock, from the two sides, so it never stretches down a cliff. */
+vec3 grainAt(vec3 at, float scale) {
+  vec3 facing = pow(abs(vSlope), vec3(4.0));
+  facing /= facing.x + facing.y + facing.z;
+  vec3 above = texture2D(uGrain, at.xz * scale).rgb;
+  if (facing.y > 0.97) return above;
+  float side = texture2D(uGrain, at.xy * scale).g * facing.z + texture2D(uGrain, at.zy * scale).g * facing.x;
+  return vec3(above.r, above.g * facing.y + side, above.b);
+}
+
+/** Light of the grain around 0: the kind of ground decides its texture, and two sizes of it hide the tiling. */
+float groundGrain(vec3 at, vec3 kind, float distance) {
+  float close = 1.0 - smoothstep(1.5, 7.0, distance);
+  float middle = 1.0 - smoothstep(9.0, 26.0, distance);
+  if (middle == 0.0) return 0.0;
+  vec3 strength = kind * vec3(1.15, 2.1, 1.7);
+  float grain = dot(grainAt(at.zyx + 0.37, FAR_GRAIN) - 0.5, strength) * middle * 0.6;
+  if (close > 0.0) grain += dot(grainAt(at, NEAR_GRAIN) - 0.5, strength) * close;
+  return grain * uGrainMix;
+}
+
+/** Layers of stone that follow the height, bent and broken, from reddish in the north to grey in the south. */
+vec3 bedrock(vec3 at) {
+  float bend = noise(at.xz * 2.6) * 0.07 + noise(at.xz * 11.0) * 0.012;
+  float layer = noise(vec2((at.y + bend) * 46.0, at.x * 0.4 + at.z * 0.3));
+  float south = smoothstep(-3.0, 2.5, at.z);
+  vec3 pale = mix(vec3(0.44, 0.31, 0.21), vec3(0.33, 0.33, 0.33), south);
+  vec3 dark = mix(vec3(0.21, 0.12, 0.08), vec3(0.12, 0.12, 0.13), south);
+  return mix(dark, pale, smoothstep(0.2, 0.8, layer));
+}
+
+/** Snow settles above a line that comes down toward the south, thicker where the ground is flat. */
+float snowAt(vec3 at, float steep) {
+  float line = mix(0.56, 0.115, smoothstep(-7.0, 7.5, at.z));
+  float drift = (fbm(at.xz * 7.0) - 0.5) * 0.13 + (noise(at.xz * 40.0) - 0.5) * 0.03;
+  return smoothstep(line - 0.015, line + 0.05, at.y + drift) * (1.0 - smoothstep(0.42, 0.7, steep + drift));
 }
 
 /** Colour and strength of the ground around people: packed earth on roads and yards; lots, paving and gardens in town. */
 vec4 wornGround(vec2 marks, float distance) {
   float broken = 1.0 - smoothstep(9.0, 20.0, distance);
-  float ragged = (groundNoise(vGround * 34.0) * 0.6 + groundNoise(vGround * 90.0) * 0.4 - 0.5) * broken;
+  float ragged = (noise(vGround.xz * 34.0) * 0.6 + noise(vGround.xz * 90.0) * 0.4 - 0.5) * broken;
   float town = smoothstep(0.2, 0.7, marks.r + ragged * 0.55 * step(0.01, marks.r));
   float earth = smoothstep(0.15, 0.7, marks.g + ragged * 0.4 * step(0.01, marks.g));
-  float garden = smoothstep(0.45, 0.62, groundNoise(vGround * 48.0)) * broken * 0.75;
+  float garden = smoothstep(0.45, 0.62, noise(vGround.xz * 48.0)) * broken * 0.75;
   vec3 lots = mix(vec3(0.2, 0.18, 0.12), vec3(0.11, 0.16, 0.06), garden) * (1.0 + ragged * 0.4);
   vec3 soil = vec3(0.33, 0.25, 0.15) * (1.0 + ragged * 0.4);
   return vec4(mix(soil, lots, town), max(town * 0.6, earth * 0.45));

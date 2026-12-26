@@ -131,12 +131,22 @@ export const ARGENTINA_CARDS: EventCard[] = [
       {
         id: 'arg_004_a',
         textKey: 'event.arg_004.choice_a',
-        effects: { popularityDelta: -5, stabilityDelta: -10, mediaCredibilityDelta: 5 },
+        effects: {
+          marketConfidenceDelta: 5,
+          mediaCredibilityDelta: 5,
+          governmentSeatsDelta: 4,
+          popularityDelta: -4,
+        },
       },
       {
         id: 'arg_004_b',
         textKey: 'event.arg_004.choice_b',
-        effects: { popularityDelta: -8, stabilityDelta: -8, mediaCredibilityDelta: -5 },
+        effects: {
+          popularityDelta: 8,
+          governmentSeatsDelta: 4,
+          stabilityDelta: -10,
+          mediaCredibilityDelta: -5,
+        },
       },
       {
         id: 'arg_004_c',
@@ -281,7 +291,13 @@ export const ARGENTINA_CARDS: EventCard[] = [
       {
         id: 'arg_008_b',
         textKey: 'event.arg_008.choice_b',
-        effects: { popularityDelta: -15, stabilityDelta: -10, mediaCredibilityDelta: -8 },
+        effects: {
+          marketConfidenceDelta: 8,
+          deficitDelta: -5,
+          popularityDelta: -3,
+          stabilityDelta: -6,
+          mediaCredibilityDelta: -8,
+        },
       },
       {
         id: 'arg_008_c',
@@ -313,12 +329,22 @@ export const ARGENTINA_CARDS: EventCard[] = [
       {
         id: 'arg_009_b',
         textKey: 'event.arg_009.choice_b',
-        effects: { popularityDelta: -20, stabilityDelta: -15, governmentSeatsDelta: -30 },
+        effects: {
+          popularityDelta: 8,
+          stabilityDelta: -15,
+          governmentSeatsDelta: -15,
+          mediaCredibilityDelta: -8,
+        },
       },
       {
         id: 'arg_009_c',
         textKey: 'event.arg_009.choice_c',
-        effects: { popularityDelta: -8, mediaCredibilityDelta: 5, stabilityDelta: 3 },
+        effects: {
+          governmentSeatsDelta: 10,
+          stabilityDelta: 3,
+          popularityDelta: -8,
+          mediaCredibilityDelta: -4,
+        },
       },
       {
         id: 'arg_009_d',
@@ -340,12 +366,17 @@ export const ARGENTINA_CARDS: EventCard[] = [
       {
         id: 'arg_010_a',
         textKey: 'event.arg_010.choice_a',
-        effects: { governmentSeatsDelta: -20, popularityDelta: 3, deficitDelta: 8 },
+        effects: {
+          mediaCredibilityDelta: 8,
+          marketConfidenceDelta: 6,
+          deficitDelta: -3,
+          governmentSeatsDelta: -15,
+        },
       },
       {
         id: 'arg_010_b',
         textKey: 'event.arg_010.choice_b',
-        effects: { governmentSeatsDelta: -25, popularityDelta: -10, deficitDelta: -3 },
+        effects: { governmentSeatsDelta: -8, popularityDelta: -10 },
       },
       {
         id: 'arg_010_c',
@@ -401,12 +432,12 @@ export const ARGENTINA_CARDS: EventCard[] = [
       {
         id: 'arg_012_a',
         textKey: 'event.arg_012.choice_a',
-        effects: { popularityDelta: 15, stabilityDelta: 8, mediaCredibilityDelta: 10 },
+        effects: { popularityDelta: 15, stabilityDelta: 8, mediaCredibilityDelta: 10, deficitDelta: 5 },
       },
       {
         id: 'arg_012_b',
         textKey: 'event.arg_012.choice_b',
-        effects: { popularityDelta: 5, mediaCredibilityDelta: -5 },
+        effects: { stabilityDelta: 10, popularityDelta: 4 },
       },
       {
         id: 'arg_012_c',
@@ -479,17 +510,22 @@ export const ARGENTINA_CARDS: EventCard[] = [
       {
         id: 'arg_014_a',
         textKey: 'event.arg_014.choice_a',
-        effects: { popularityDelta: -25, stabilityDelta: -20, mediaCredibilityDelta: -20 },
+        effects: {
+          mediaCredibilityDelta: 15,
+          popularityDelta: -5,
+          stabilityDelta: -12,
+          governmentSeatsDelta: -10,
+        },
       },
       {
         id: 'arg_014_b',
         textKey: 'event.arg_014.choice_b',
-        effects: { popularityDelta: -10, stabilityDelta: -8, mediaCredibilityDelta: 5 },
+        effects: { marketConfidenceDelta: 4, stabilityDelta: -2, popularityDelta: -10 },
       },
       {
         id: 'arg_014_c',
         textKey: 'event.arg_014.choice_c',
-        effects: { popularityDelta: -15, stabilityDelta: -10, mediaCredibilityDelta: -8 },
+        effects: { mediaCredibilityDelta: 2, popularityDelta: -4, stabilityDelta: -9 },
       },
       {
         id: 'arg_014_d',
@@ -509,12 +545,12 @@ export const ARGENTINA_CARDS: EventCard[] = [
       {
         id: 'arg_015_a',
         textKey: 'event.arg_015.choice_a',
-        effects: { popularityDelta: 20, stabilityDelta: 15, mediaCredibilityDelta: 10 },
+        effects: { popularityDelta: 20, stabilityDelta: 15, mediaCredibilityDelta: 10, deficitDelta: 5 },
       },
       {
         id: 'arg_015_b',
         textKey: 'event.arg_015.choice_b',
-        effects: { popularityDelta: 12, stabilityDelta: 8, deficitDelta: 5 },
+        effects: { mediaCredibilityDelta: 12, popularityDelta: 10, stabilityDelta: 8 },
       },
       {
         id: 'arg_015_c',
@@ -547,12 +583,12 @@ export const ARGENTINA_CARDS: EventCard[] = [
       {
         id: 'hist_hiper_001_a',
         textKey: 'event.hist_hiper_001.choice_a',
-        effects: { popularityDelta: -30, inflationDelta: -3, stabilityDelta: -20 },
+        effects: { inflationDelta: -3, popularityDelta: -8, stabilityDelta: -5, marketConfidenceDelta: -10 },
       },
       {
         id: 'hist_hiper_001_b',
         textKey: 'event.hist_hiper_001.choice_b',
-        effects: { popularityDelta: -10, marketConfidenceDelta: -20 },
+        effects: { marketConfidenceDelta: 6, deficitDelta: -5, popularityDelta: -10, stabilityDelta: -8 },
       },
       {
         id: 'hist_hiper_001_c',
@@ -666,12 +702,12 @@ export const ARGENTINA_CARDS: EventCard[] = [
       {
         id: 'hist_corral_002_a',
         textKey: 'event.hist_corral_002.choice_a',
-        effects: { popularityDelta: -40, stabilityDelta: -30 },
+        effects: { mediaCredibilityDelta: 20, popularityDelta: -10, stabilityDelta: -25 },
       },
       {
         id: 'hist_corral_002_b',
         textKey: 'event.hist_corral_002.choice_b',
-        effects: { popularityDelta: -15, deficitDelta: 20, marketConfidenceDelta: -15 },
+        effects: { marketConfidenceDelta: 4, popularityDelta: -18, stabilityDelta: -10 },
       },
       {
         id: 'hist_corral_002_c',
@@ -692,12 +728,17 @@ export const ARGENTINA_CARDS: EventCard[] = [
       {
         id: 'hist_corral_003_a',
         textKey: 'event.hist_corral_003.choice_a',
-        effects: { popularityDelta: -35, marketConfidenceDelta: -20, foreignReservesDelta: -20 },
+        effects: { deficitDelta: -25, popularityDelta: -12, marketConfidenceDelta: -20 },
       },
       {
         id: 'hist_corral_003_b',
         textKey: 'event.hist_corral_003.choice_b',
-        effects: { popularityDelta: -20, deficitDelta: 25, foreignReservesDelta: 10 },
+        effects: {
+          marketConfidenceDelta: 15,
+          deficitDelta: -5,
+          foreignReservesDelta: -6,
+          popularityDelta: -28,
+        },
       },
       {
         id: 'hist_corral_003_c',
@@ -726,12 +767,12 @@ export const ARGENTINA_CARDS: EventCard[] = [
       {
         id: 'hist_conv_001_b',
         textKey: 'event.hist_conv_001.choice_b',
-        effects: { popularityDelta: -5, marketConfidenceDelta: -20 },
+        effects: { deficitDelta: -4, popularityDelta: -4, marketConfidenceDelta: -14 },
       },
       {
         id: 'hist_conv_001_c',
         textKey: 'event.hist_conv_001.choice_c',
-        effects: { popularityDelta: 5, deficitDelta: 10, foreignReservesDelta: -8 },
+        effects: { marketConfidenceDelta: 6, inflationDelta: -5, popularityDelta: 2 },
       },
     ],
   },
@@ -859,12 +900,12 @@ export const ARGENTINA_CARDS: EventCard[] = [
       {
         id: 'hist_rod_003_a',
         textKey: 'event.hist_rod_003.choice_a',
-        effects: { popularityDelta: -30, stabilityDelta: -25 },
+        effects: { popularityDelta: -12, stabilityDelta: -28 },
       },
       {
         id: 'hist_rod_003_b',
         textKey: 'event.hist_rod_003.choice_b',
-        effects: { popularityDelta: -45, stabilityDelta: -35 },
+        effects: { mediaCredibilityDelta: 5, stabilityDelta: -12, popularityDelta: -25 },
       },
       {
         id: 'hist_rod_003_c',
@@ -940,12 +981,12 @@ export const ARGENTINA_CARDS: EventCard[] = [
       {
         id: 'hist_mal_003_a',
         textKey: 'event.hist_mal_003.choice_a',
-        effects: { popularityDelta: -40, stabilityDelta: -30, marketConfidenceDelta: -20 },
+        effects: { mediaCredibilityDelta: 20, popularityDelta: -12, stabilityDelta: -12 },
       },
       {
         id: 'hist_mal_003_b',
         textKey: 'event.hist_mal_003.choice_b',
-        effects: { popularityDelta: -25, stabilityDelta: -20, mediaCredibilityDelta: 10 },
+        effects: { stabilityDelta: 5, popularityDelta: -35, mediaCredibilityDelta: -20 },
       },
       { id: 'hist_mal_003_c', textKey: 'event.hist_mal_003.choice_c', effects: { popularityDelta: -20 } },
     ],
@@ -1061,7 +1102,7 @@ export const ARGENTINA_CARDS: EventCard[] = [
       {
         id: 'hist_prim_001_c',
         textKey: 'event.hist_prim_001.choice_c',
-        effects: { popularityDelta: -20, stabilityDelta: 5, mediaCredibilityDelta: -15 },
+        effects: { stabilityDelta: 14, popularityDelta: -16, mediaCredibilityDelta: -15 },
       },
     ],
   },
@@ -1077,12 +1118,18 @@ export const ARGENTINA_CARDS: EventCard[] = [
       {
         id: 'hist_prim_002_a',
         textKey: 'event.hist_prim_002.choice_a',
-        effects: { inflationDelta: -25, popularityDelta: 10, deficitDelta: -5, marketConfidenceDelta: 10 },
+        effects: {
+          inflationDelta: -25,
+          popularityDelta: 10,
+          deficitDelta: -5,
+          marketConfidenceDelta: 10,
+          stabilityDelta: -5,
+        },
       },
       {
         id: 'hist_prim_002_b',
         textKey: 'event.hist_prim_002.choice_b',
-        effects: { inflationDelta: -5, marketConfidenceDelta: -5 },
+        effects: { stabilityDelta: 6, inflationDelta: -6 },
       },
       {
         id: 'hist_prim_002_c',
@@ -1361,12 +1408,17 @@ export const ARGENTINA_CARDS: EventCard[] = [
       {
         id: 'hist_pand_003_b',
         textKey: 'event.hist_pand_003.choice_b',
-        effects: { popularityDelta: -20, mediaCredibilityDelta: -20 },
+        effects: {
+          stabilityDelta: 9,
+          governmentSeatsDelta: 4,
+          popularityDelta: -12,
+          mediaCredibilityDelta: -15,
+        },
       },
       {
         id: 'hist_pand_003_c',
         textKey: 'event.hist_pand_003.choice_c',
-        effects: { popularityDelta: -10, mediaCredibilityDelta: 5, deficitDelta: 2 },
+        effects: { mediaCredibilityDelta: 13, popularityDelta: -7 },
       },
     ],
   },

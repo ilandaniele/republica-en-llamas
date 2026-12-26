@@ -18,14 +18,14 @@ const EMBERS = [
   [0.03, 0.02, -0.17],
 ] as const;
 
-function Ruin({ ruin, models, reducedMotion }: { ruin: MapRuin; models: MapModels; reducedMotion: boolean }) {
+function Ruin({ ruin, models }: { ruin: MapRuin; models: MapModels }) {
   const spot = useMemo(() => cellSpot(ruin.cell), [ruin.cell]);
   return (
     <ZoomGroup position={spot} base={1} max={BUILDING_FACTOR}>
       <group scale={SCALE}>
         <Model name="crater" models={models} rotation={[0, ruin.cell % 6, 0]} />
       </group>
-      <Fire flames={EMBERS} flameSize={0.2} puffs={12} rise={0.5} reducedMotion={reducedMotion} />
+      <Fire flames={EMBERS} flameSize={0.2} puffs={12} rise={0.5} />
       <PlaceLabel
         position={LABEL_OFFSET}
         name={ruin.name}
@@ -38,16 +38,6 @@ function Ruin({ ruin, models, reducedMotion }: { ruin: MapRuin; models: MapModel
 }
 
 /** The craters where whole cities stood. */
-export function Ruins({
-  ruins,
-  models,
-  reducedMotion,
-}: {
-  ruins: readonly MapRuin[];
-  models: MapModels;
-  reducedMotion: boolean;
-}) {
-  return ruins.map((ruin) => (
-    <Ruin key={ruin.cell} ruin={ruin} models={models} reducedMotion={reducedMotion} />
-  ));
+export function Ruins({ ruins, models }: { ruins: readonly MapRuin[]; models: MapModels }) {
+  return ruins.map((ruin) => <Ruin key={ruin.cell} ruin={ruin} models={models} />);
 }

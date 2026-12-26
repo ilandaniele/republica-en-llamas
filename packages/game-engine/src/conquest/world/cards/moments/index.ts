@@ -3,6 +3,8 @@ import { ATOMIC_MOMENTS } from './atomic.js';
 import { FIELD_MOMENTS } from './field.js';
 import { INVENTION_MOMENTS } from './inventions.js';
 import { OFFICE_MOMENTS } from './offices.js';
+import { ORGANISATION_MOMENTS } from './organisation.js';
+import { PRESS_MOMENTS } from './press.js';
 import { SAFETY_MOMENTS } from './safety.js';
 import { STREET_MOMENTS } from './streets.js';
 import { UNDERGROUND_MOMENTS } from './underground.js';
@@ -15,5 +17,7 @@ export const MOMENTS: readonly Moment[] = [
   ...INVENTION_MOMENTS,
   ...FIELD_MOMENTS,
   ...UNDERGROUND_MOMENTS,
+  ...ORGANISATION_MOMENTS,
+  ...PRESS_MOMENTS,
   ...ATOMIC_MOMENTS,
 ];

@@ -2,9 +2,11 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   UNIT_PROFILES,
+  argentineUnits,
   columnError,
-  hasTech,
   isColumnType,
+  lacksTech,
+  leadsResistance,
   raisableTypes,
   raiseCost,
 } from '@republica/game-engine';
@@ -18,7 +20,8 @@ const TRAITS = ['attack', 'defense', 'moves', 'range'] as const;
 function Recruit({ game, type, province }: { game: ConquestState; type: FieldUnitType; province: string }) {
   const { t } = useTranslation();
   const profile = UNIT_PROFILES[type];
-  const isLocked = !!profile.tech && !hasTech(game, profile.tech);
+  const isLocked = lacksTech(game, type);
+  const gear = leadsResistance(game) ? undefined : argentineUnits(type)[0]?.gear;
   const canForm = isColumnType(type) && columnError(game, type, province) !== 'no_command';
   return (
     <li className="forces-recruit" data-locked={isLocked}>
@@ -28,6 +31,7 @@ function Recruit({ game, type, province }: { game: ConquestState; type: FieldUni
       <div>
         <h4>{t(`conquest.world.unit.${type}`)}</h4>
         <p>{t(`conquest.world.unitHint.${type}`)}</p>
+        {gear && <p>{t('conquest.world.ui.kit', { gear })}</p>}
       </div>
       <dl>
         {TRAITS.map((trait) => (
