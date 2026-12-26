@@ -1,6 +1,6 @@
 # Plan de desarrollo: República en Llamas
 
-Documento vivo. Junta todo lo que pediste para el juego, ordenado en fases. Cada ítem tiene un estado:
+Documento vivo, al día al 26 de diciembre de 2026. Junta todo lo que pediste para el juego, ordenado en fases. Cada ítem tiene un estado:
 
 - ✅ hecho y en producción
 - 🔄 en curso (PR abierto o en desarrollo)
@@ -14,13 +14,14 @@ La descripción de lo que el juego hace hoy está en [funcionalidad-actual.md](f
 
 Un juego de rol de estrategia sobre la vida política argentina, como un rol de mundo abierto pero por turnos y en un mapa.
 
-Hay un solo modo, "Tu historia", y cambia según a quién elegís (ver [mundo vivo](mundo-vivo.md)):
+El juego es uno solo, "Tu historia", y cambia según a quién elegís (ver [mundo vivo](mundo-vivo.md)):
 
 - **Un presidente:** uno de hoy o el de una época histórica.
-- **Alguien importante:** un gobernador, un general, un empresario, alguien que ya tiene poder.
+- **Alguien importante:** un gobernador, un general, un empresario o quien dirige un cartel o una guerrilla (inventados).
 - **Un civil:** arrancás de cero y armás tu vida, o solo trabajás, votás y vivís lo que deciden otros.
 
-La partida no tiene un último turno: dura mientras sigas con vida.
+La partida no tiene un último turno: dura mientras sigas con vida. Aparte quedan las partidas online, de 1 a 6 personas, y las
+partidas cortas solo con cartas: presidente, carrera política, épocas históricas, desafío del día y debate.
 
 Cada turno te toca una carta, que puede ser una desgracia o una oportunidad. Lo que decidís cambia tu popularidad, tu plata, el país y el mapa. Si el país se desmadra hay protestas, represión, golpes y hasta guerra civil. Si el país aguanta, la partida sigue tranquila.
 
@@ -183,7 +184,7 @@ Salen de [funcionalidad-actual.md](funcionalidad-actual.md), sección 9.
 
 ## Mundo vivo (fases 14 a 21)
 
-La Conquista de un jugador pasa a ser un mundo donde sos un personaje en el mapa, las unidades se desplazan y los demás
+El juego pasa a ser un mundo donde sos un personaje en el mapa, las unidades se desplazan y los demás
 deciden solos. El diseño completo está en [mundo-vivo.md](mundo-vivo.md).
 
 ## Fase 14: Unidades que se mueven
@@ -256,42 +257,77 @@ deciden solos. El diseño completo está en [mundo-vivo.md](mundo-vivo.md).
 
 | Ítem | Estado |
 |---|---|
-| Historias que vuelven turnos después, con su lista y su marca en el mapa | ✅ Publicado |
-| Cartas por cargo, oficio, guerra, decretos, inventos, columnas y clandestinidad (72 nuevas) | ✅ Publicado |
-| Cada respuesta avisa qué trae: relación, tensión, ciencia, unidades y probabilidad | ✅ Publicado |
-| Ilustraciones propias: 41 escenas nuevas hechas en Blender | ✅ Hecho |
+| Historias que vuelven turnos después, con su lista y su marca en el mapa | ✅ PR 220 |
+| Cartas por cargo, oficio, guerra, decretos, inventos, columnas y clandestinidad (72 nuevas) | ✅ PR 220 |
+| Cada respuesta avisa qué trae: relación, tensión, ciencia, unidades y probabilidad | ✅ PR 220 |
+| Ilustraciones propias: 41 escenas nuevas hechas en Blender | ✅ PR 221 |
 
-## Fase 23: Un solo modo, sin límite de turnos
+## Fase 23: Un solo juego, sin límite de turnos
 
 | Ítem | Estado |
 |---|---|
-| Elegir personaje: presidente, alguien importante o un civil (26 de hoy y 14 de otras épocas) | ✅ Publicado |
-| Partida sin último turno: termina si te matan, te echan o te retirás | ✅ Publicado |
-| Inseguridad por provincia, a la vista arriba del mapa, en cada provincia y en tu ficha | ✅ Publicado |
-| Asaltos que te pueden matar, y cartas del barrio y del gobierno sobre la inseguridad | ✅ Publicado |
-| Las 41 ilustraciones del mundo vivo rehechas con gente con cara, 3 nuevas y 14 retratos | ✅ Publicado |
-| Ranking del modo sin límite: tres tablas (civil, alguien importante, presidente), con el puntaje que calcula el servidor | ✅ Publicado |
-| Ranking para quien solo trabaja y vota: es la "Familia que vota" y entra en la tabla de civiles | ✅ Publicado |
+| Elegir personaje: presidente, alguien importante o un civil (28 de hoy y 14 de otras épocas) | ✅ PR 222 |
+| Partida sin último turno: termina si te matan, te echan o te retirás | ✅ PR 222 |
+| Inseguridad por provincia, a la vista arriba del mapa, en cada provincia y en tu ficha | ✅ PR 222 |
+| Asaltos que te pueden matar, y cartas del barrio y del gobierno sobre la inseguridad | ✅ PR 222 |
+| Las 41 ilustraciones del mundo vivo rehechas con gente con cara, 3 nuevas y 14 retratos | ✅ PR 222 |
+| Ranking: tres tablas (civil, alguien importante, presidente), con el puntaje que calcula el servidor | ✅ PR 223 |
+| Ranking para quien solo trabaja y vota: es la "Familia que vota" y entra en la tabla de civiles | ✅ PR 223 |
 
 ## Fase 24: Era nuclear
 
 | Ítem | Estado |
 |---|---|
-| Programa nuclear argentino: tecnologías, plata, reservas, sospecha, sanciones, prueba y ojivas | ✅ Hecho |
-| Nueve países ya la tienen y otros pueden conseguirla | ✅ Hecho |
-| Crisis entre potencias que solo terminan en bombas si se juntan muchas condiciones | ✅ Hecho |
-| Ciudades que dejan de existir, ruinas, ceniza, dosis y muerte del personaje | ✅ Hecho |
-| Invierno nuclear en tres etapas, con hambre y muertos en el mundo | ✅ Hecho |
-| 8 tecnologías, 28 cartas ilustradas en Blender y 4 acciones del personaje | ✅ Hecho |
-| Hongo, cráter, blanco del misil, luz y nieve gris en el mapa 3D, y su versión en 2D | ✅ Hecho |
+| Programa nuclear argentino: tecnologías, plata, reservas, sospecha, sanciones, prueba y ojivas | ✅ PR 225 |
+| Nueve países ya la tienen y otros pueden conseguirla | ✅ PR 225 |
+| Crisis entre potencias que solo terminan en bombas si se juntan muchas condiciones | ✅ PR 225 |
+| Ciudades que dejan de existir, ruinas, ceniza, dosis y muerte del personaje | ✅ PR 225 |
+| Invierno nuclear en tres etapas, con hambre y muertos en el mundo | ✅ PR 225 |
+| 8 tecnologías, 28 cartas ilustradas en Blender y 4 acciones del personaje | ✅ PR 225 |
+| Hongo, cráter, blanco del misil, luz y nieve gris en el mapa 3D, y su versión en 2D | ✅ PR 225 |
 
-## Fase 25: Noticias reales
+## Fase 25: Organizaciones armadas, ejércitos reales y diario
 
 | Ítem | Estado |
 |---|---|
-| Una tarea diaria lee de qué hablan los medios del mundo (GDELT, gratis) y saca los temas y países | ✅ Hecho, sin publicar |
-| Cada partida nueva empieza con esos temas; el diario los marca, con fecha y fuente | ✅ Hecho, sin publicar |
-| El ranking juzga cada partida con las noticias con las que empezó | ✅ Hecho, sin publicar |
+| Fundar un cartel o una guerrilla inventados y tomar ciudades, puertos, pasos y pozos | ✅ PR 227 |
+| Un Estado que reacciona y otra organización que compite por las mismas zonas | ✅ PR 227 |
+| Unidades argentinas con nombres y armas reales, y armas reales para los otros 193 países | ✅ PR 227 |
+| Guerras, epidemias, crisis y bloqueos entre países, con cartas y un diario por turno | ✅ PR 227 |
+
+## Fase 26: Gráficos realistas del mapa 3D
+
+El detalle, técnica por técnica, está en [graficos.md](graficos.md).
+
+| Ítem | Estado |
+|---|---|
+| Montañas con roca y nieve, costas, ríos que corren y agua con olas | ✅ PR 227 |
+| Árboles con hojas y viento, sombras, niebla y luz de sol | ✅ PR 227 |
+| Dos calidades: alta en la compu y liviana en el celular | ✅ PR 227 |
+
+## Fase 27: Revisión completa
+
+| Ítem | Estado |
+|---|---|
+| Errores de reglas, sincronización y online encontrados jugando | ✅ PR 226 |
+| Portada que pregunta quién querés ser, sin menú de modos | ✅ PR 227 |
+| Decisiones sin una respuesta que gane en todo, y personajes que recuerdan lo que les contestaste | ✅ PR 227 |
+
+## Fase 28: Noticias reales
+
+| Ítem | Estado |
+|---|---|
+| Una tarea diaria lee de qué hablan los medios del mundo (GDELT, gratis) y saca los temas y países | ✅ PR 228 |
+| Cada partida nueva empieza con esos temas; el diario los marca, con fecha y fuente | ✅ PR 228 |
+| El ranking juzga cada partida con las noticias con las que empezó | ✅ PR 228 |
+
+## Límites conocidos
+
+- **Noticias:** el tema y los países son reales; los titulares y lo que sigue son ficción. Los golpes de Estado son siempre
+  inventados, porque un título no alcanza para saber si es de hoy. Las épocas históricas no usan noticias.
+- **Armas de cada país:** una parte se cotejó con Wikipedia y otra no. Lo menos seguro son fusiles, drones y buques de países chicos.
+- **Online:** una conexión ya abierta sigue autorizada después de cerrar sesión, hasta que se corta.
+- **Pagos:** un reembolso de Stripe que llega antes que la compra terminada no queda registrado. Falta la primera venta real.
 
 ## Ideas por ubicar
 
@@ -303,7 +339,7 @@ Las ilustraciones de las cartas clásicas no se rehacen: se compararon con las e
 
 | Qué | Para qué |
 |---|---|
-| Probarlo en tu celular y jugar una partida online con gente | Es lo único que no se probó: se miró con tamaños de celular simulados y con jugadores de prueba |
+| Probarlo en tu celular y jugar una partida online con gente | Es lo principal que falta probar: se miró con un Android emulado y con jugadores de prueba |
 | Un dominio propio | Recuperar la contraseña por mail |
 | Cuentas de desarrollador de Google y Apple (son pagas) | Publicar la app en las tiendas |
 | Que alguien de derecho lea los términos | Hoy están escritos, sin revisión legal |
