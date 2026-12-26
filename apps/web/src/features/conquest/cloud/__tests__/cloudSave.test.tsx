@@ -11,6 +11,7 @@ import ConquestScreen from '../../ConquestScreen.js';
 import { CONQUEST_SAVE_KEY, loadConquestSave, useConquestStore } from '../../conquestStore.js';
 import { EMBLEM_STORAGE } from '../../politics/emblem/emblem.js';
 import { clearEmblem, useEmblemStore } from '../../politics/emblem/emblemStore.js';
+import { flushConquestCloud, leaveConquestCloud } from '../cloudSync.js';
 import { SYNC_MARK_KEY } from '../syncMark.js';
 
 vi.mock('@gsap/react', () => ({ useGSAP: vi.fn() }));
@@ -269,6 +270,43 @@ describe('conquest cloud save', () => {
     mount({ id: 'beto', email: 'beto@example.test', name: 'Beto' });
     await synced();
     expect(server.slot).toMatchObject({ save: { game: { seed: 6 } } });
+  });
+
+  it('never takes an endless game started without an account for the one of the last account', async () => {
+    const first = mount();
+    start(5);
+    await synced();
+    first.unmount();
+    mount(null);
+    play((s) => s.start({ playerName: 'Ana', home: '14', world: true }));
+    expect(useConquestStore.getState().record).toBeNull();
+    expect(localStorage.getItem(SYNC_MARK_KEY)).toBeNull();
+  });
+
+  it('saves the last moves and leaves nothing behind when signing out', async () => {
+    const screenOfAna = mount();
+    start(5);
+    await synced();
+    play((s) => s.act({ type: 'fundraise' }));
+    screenOfAna.unmount();
+    await flushConquestCloud();
+    leaveConquestCloud();
+    expect(server.slot!.save.record!.moves).toEqual([{ type: 'fundraise' }]);
+    expect(useConquestStore.getState().game).toBeNull();
+    expect(loadConquestSave()).toBeNull();
+    expect(localStorage.getItem(SYNC_MARK_KEY)).toBeNull();
+  });
+
+  it('keeps the game in the browser when the last moves could not be saved', async () => {
+    const screenOfAna = mount();
+    start(5);
+    await synced();
+    play((s) => s.act({ type: 'fundraise' }));
+    screenOfAna.unmount();
+    api.apiSend.mockRejectedValue(new ApiError(0, 'offline'));
+    await flushConquestCloud();
+    leaveConquestCloud();
+    expect(useConquestStore.getState().game).not.toBeNull();
   });
 
   it('deletes the cloud save when the game is abandoned', async () => {

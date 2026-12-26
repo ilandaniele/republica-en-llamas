@@ -1,6 +1,7 @@
 export const ACCOUNT_ES: Record<string, string> = {
   'auth.login': 'Iniciar sesión',
   'auth.logout': 'Cerrar sesión',
+  'auth.logoutFailed': 'No pudimos cerrar la sesión. Revisá la conexión y probá de nuevo.',
   'auth.createAccount': 'Crear cuenta',
   'auth.google': 'Continuar con Google',
   'auth.or': 'o',
@@ -122,6 +123,7 @@ export const ACCOUNT_ES: Record<string, string> = {
 export const ACCOUNT_EN: Record<string, string> = {
   'auth.login': 'Log in',
   'auth.logout': 'Log out',
+  'auth.logoutFailed': 'We could not sign you out. Check your connection and try again.',
   'auth.createAccount': 'Create account',
   'auth.google': 'Continue with Google',
   'auth.or': 'or',

@@ -52,7 +52,12 @@ async function play(match: ConquestMatch, overrides: Partial<ConquestRoomView> =
   return latestSocket();
 }
 
-const sent = (socket: FakeSocket) => socket.sent.map((message) => JSON.parse(message));
+/** The orders sent, without the turn each one is for. */
+const sent = (socket: FakeSocket) =>
+  socket.sent.map((message) => {
+    const { turn: _turn, ...order } = JSON.parse(message);
+    return order;
+  });
 const button = (name: string | RegExp) => screen.getByRole('button', { name });
 
 beforeEach(async () => {
@@ -70,6 +75,16 @@ beforeEach(async () => {
 afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
+});
+
+describe('taking an order back', () => {
+  it('takes with it the orders that needed it', async () => {
+    const socket = await play(newMatch(), {
+      plan: [{ type: 'choose_path', path: 'teacher' }, { type: 'work' }, { type: 'fundraise' }],
+    });
+    fireEvent.click(screen.getByRole('button', { name: /^Quitar .*Docente/ }));
+    expect(sent(socket).at(-1)).toEqual({ type: 'plan', actions: [{ type: 'fundraise' }] });
+  });
 });
 
 describe('online trades', () => {

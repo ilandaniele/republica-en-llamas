@@ -170,6 +170,12 @@ function assassinate(state: ConquestState): ConquestState {
   });
 }
 
+/** The classic game ends with its calendar; here only the ballot, a revolt or a crisis takes the office away. */
+function withoutLastTurn(game: GameState): GameState {
+  if (game.gameOverReason !== 'term_complete') return game;
+  return { ...game, isGameOver: false, gameOverReason: null };
+}
+
 /**
  * Closes the national turn: the classic game advances, approval moves the player's party in every
  * province, and a classic game over forces the player out of office
@@ -178,10 +184,9 @@ function assassinate(state: ConquestState): ConquestState {
 export function runNationalTurn(state: ConquestState): ConquestState {
   if (!state.presidency) return state;
   if (!holdsPresidency(state)) return dropPresidency(state);
-  const game = endTurn(state.presidency.game);
+  const game = withoutLastTurn(endTurn(state.presidency.game));
   const advanced = { ...state, presidency: { ...state.presidency, game, cardId: null } };
   if (game.isGameOver) {
-    if (game.gameOverReason === 'term_complete') return dropPresidency(advanced);
     return game.gameOverReason === 'assassinated' ? assassinate(advanced) : oust(advanced);
   }
   return shiftEverywhere(advanced, { support: presidencyFeedback(game).supportDelta });

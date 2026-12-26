@@ -55,6 +55,7 @@ const CHECKS: Record<string, Check> = {
   dose: isShare,
   refuge: orNull(isCell),
   isBelow: isFlag,
+  isExposed: (value) => value === undefined || isFlag(value),
 };
 
 /** Whether the nuclear side of an untrusted save is safe to play on. */

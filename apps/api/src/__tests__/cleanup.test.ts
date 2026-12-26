@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { CLEANUP_BATCH_SIZE, cleanupStaleRows } from '../cleanup.js';
+import { CLEANUP_BATCH_SIZE, CLEANUP_MAX_BATCHES, cleanupStaleRows } from '../cleanup.js';
 import type { Env } from '../env.js';
 import worker from '../index.js';
 import { RATE_LIMIT_WINDOW_MS } from '../rateLimit.js';
@@ -152,9 +152,9 @@ describe('cleanupStaleRows', () => {
     expect(await ids('select id from "verification"')).toEqual(['valid']);
   });
 
-  it('deletes at most one batch per table and run', async () => {
+  it('deletes several batches per table and run, up to a limit', async () => {
     await addUser('member', false);
-    const total = CLEANUP_BATCH_SIZE + 5;
+    const total = CLEANUP_BATCH_SIZE * CLEANUP_MAX_BATCHES + 5;
     await db
       .prepare(
         `with recursive n(i) as (select 1 union all select i + 1 from n where i < ?1)

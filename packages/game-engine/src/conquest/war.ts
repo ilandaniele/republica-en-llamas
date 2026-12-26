@@ -28,6 +28,7 @@ import type {
   ConquestState,
   UnitType,
 } from './types.js';
+import { seatProvince } from './world/atom/state.js';
 
 const HOSTILE: readonly ConquestForce[] = ['rebels', 'foreign'];
 
@@ -254,9 +255,10 @@ function remapForces(
 }
 
 /** Where the player's rebels gather: home, or Buenos Aires when home is the capital or occupied. */
-export function rebelBase({ player, provinces }: ConquestState): string {
+export function rebelBase(state: ConquestState): string {
+  const { player, provinces } = state;
   const home = provinces[player.home]!;
-  return home.id !== CAPITAL && home.force !== 'foreign' ? home.id : '06';
+  return home.id !== seatProvince(state) && home.force !== 'foreign' ? home.id : '06';
 }
 
 /** An uprising topples the president: the state apparatus joins the new regime and the player resists. */
@@ -285,7 +287,7 @@ export function collectLevy(state: ConquestState): ConquestState {
 /** Checks the resistance win (capital retaken) and loss (no province left) conditions. */
 export function settleResistance(state: ConquestState): ConquestState {
   if (state.player.status !== 'resistance') return state;
-  if (state.provinces[CAPITAL]!.force === 'resistance') {
+  if (state.provinces[seatProvince(state)]!.force === 'resistance') {
     const restored = Object.keys(state.provinces).reduce(
       (next, id) => withProvince(next, id, (p) => (p.force === 'state' ? enlistRebels(p) : {})),
       remapForces(state, { rebels: 'state', resistance: 'state' }),
@@ -302,5 +304,5 @@ export function settleResistance(state: ConquestState): ConquestState {
 export function checkUprising(state: ConquestState): ConquestState {
   const { status, office } = state.player;
   if ((!state.warMode && !state.world) || status !== 'active' || office !== 'presidente') return state;
-  return state.provinces[CAPITAL]!.force === 'rebels' ? startResistance(state) : state;
+  return state.provinces[seatProvince(state)]!.force === 'rebels' ? startResistance(state) : state;
 }

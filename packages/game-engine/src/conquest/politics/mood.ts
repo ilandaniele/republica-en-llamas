@@ -9,6 +9,8 @@ import { updatePolitics } from './state.js';
 const MOOD_SWING = 6;
 /** Points each term in government costs a party from then on, whoever its president was. */
 const TERM_WEAR = 4;
+/** Nobody can be more worn out than this, however long the story. */
+const MAX_WEAR = 100;
 /** Points each point of economic stress is worth to the government that adds or removes it. */
 const WALLET_WEIGHT = 0.4;
 const WALLET_SWING = 6;
@@ -51,5 +53,6 @@ export function nationalMood(state: ConquestState, party: ConquestPartyId): numb
 export function settleWear(before: ConquestState, after: ConquestState): ConquestState {
   const party = currentGovernment(before)?.party;
   if (!party) return after;
-  return updatePolitics(after, { wear: { ...before.politics!.wear, [party]: governingWear(before, party) } });
+  const wear = Math.min(MAX_WEAR, governingWear(before, party));
+  return updatePolitics(after, { wear: { ...before.politics!.wear, [party]: wear } });
 }

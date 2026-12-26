@@ -26,6 +26,7 @@ import { rollBetween, shiftSupport, stepRng } from './support.js';
 import { settleHousehold } from './voter.js';
 import { checkUprising, collectLevy, runHostileForces, settleResistance } from './war.js';
 import { openWorldTurn, runWorld } from './world/turn.js';
+import { fortuneUpkeep } from './world/wealth.js';
 import type { ConquestProvince, ConquestState } from './types.js';
 
 /**
@@ -48,7 +49,7 @@ export function payOffice(state: ConquestState): ConquestState {
     score: state.score + turnPoints(state),
     player: {
       ...player,
-      funds: player.funds + (inOffice ? realIncome(state, rank * 2) : 0),
+      funds: player.funds + (inOffice ? realIncome(state, rank * 2) : 0) - fortuneUpkeep(state),
       renown: clamp(player.renown + (inOffice ? 1 : 0), 0, 100),
       security: Math.max(0, player.security - EXPOSURE[player.office]),
     },

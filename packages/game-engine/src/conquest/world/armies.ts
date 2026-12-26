@@ -1,9 +1,10 @@
 import { clamp } from '../../utils.js';
-import { CAPITAL, CONQUEST_PROVINCE_IDS } from '../constants.js';
+import { CONQUEST_PROVINCE_IDS } from '../constants.js';
 import { holdsPresidency } from '../presidency.js';
 import { keepStrongest } from '../forces.js';
 import { stepRng, withProvince } from '../support.js';
 import type { ConquestState } from '../types.js';
+import { seatProvince } from './atom/state.js';
 import { attackTarget, isInRange, shiftWar } from './battle.js';
 import { canRefit, commandsUnit } from './command.js';
 import { inForce } from './decrees.js';
@@ -169,11 +170,12 @@ function invade(state: ConquestState, { nation, since }: War): ConquestState {
 
 /** A president of the computer raises what the country needs when it falls behind. */
 function reinforceState(state: ConquestState): ConquestState {
-  if (holdsPresidency(state) || state.provinces[CAPITAL]!.force !== 'state' || state.turn % 2) return state;
+  const seat = seatProvince(state);
+  if (holdsPresidency(state) || state.provinces[seat]!.force !== 'state' || state.turn % 2) return state;
   const enemies = state.world!.units.filter(({ side }) => side !== 'state').length;
   const lost = CONQUEST_PROVINCE_IDS.filter((id) => state.provinces[id]!.force !== 'state').length;
   if (enemies + lost < 1 || unitsOf(state, 'state').length >= 7 + enemies) return state;
-  return placeUnit(state, capitalCell(CAPITAL), {
+  return placeUnit(state, capitalCell(seat), {
     type: state.turn % 4 ? 'armor' : 'infantry',
     side: 'state',
   });

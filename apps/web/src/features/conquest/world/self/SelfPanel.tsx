@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { heroMoves, leadsResistance, openStories } from '@republica/game-engine';
+import { fortuneUpkeep, heroMoves, leadsResistance, openStories } from '@republica/game-engine';
 import type { ConquestState } from '@republica/game-engine';
 import { partyName } from '../../labels.js';
 import { ActsHere } from '../map/PieceBar.js';
@@ -27,6 +27,7 @@ export function SelfPanel({ game }: { game: ConquestState }) {
   const places = useMemo(() => destinations(game), [game]);
   const stories = openStories(game);
   const isRebel = leadsResistance(game);
+  const upkeep = fortuneUpkeep(game);
   return (
     <div className="self-panel">
       <section aria-labelledby="self-name">
@@ -43,6 +44,7 @@ export function SelfPanel({ game }: { game: ConquestState }) {
           {player.heat > 0 && <Trait label={t('conquest.world.ui.heat')} value={player.heat} />}
           {isRebel && <Trait label={t('conquest.world.ui.arms')} value={arms} />}
         </dl>
+        {upkeep > 0 && <p className="self-hint">{t('conquest.world.ui.fortune', { funds: upkeep })}</p>}
       </section>
       <section aria-labelledby="self-here">
         <h3 id="self-here">{t('conquest.world.ui.here')}</h3>

@@ -42,8 +42,9 @@ export function runFallout(state: ConquestState): ConquestState {
       .filter(([, level]) => level >= CLEAN),
   );
   const healing = hasTech(state, 'radiation_medicine') ? HEALING.medicine : HEALING.plain;
-  const felt = shiftAtom(updateAtom(angry, { fallout: settled }), { dose: taken || healing });
-  return atomOf(felt).dose >= LETHAL_DOSE ? perish(felt, 'irradiated') : felt;
+  const felt = shiftAtom(updateAtom(angry, { fallout: settled }), { dose: taken });
+  if (atomOf(felt).dose >= LETHAL_DOSE) return perish(felt, 'irradiated');
+  return taken ? felt : shiftAtom(felt, { dose: healing });
 }
 
 /** What each stage of the winter does to the country every turn. */

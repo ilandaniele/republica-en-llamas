@@ -610,6 +610,59 @@ describe('scenario starts online', () => {
   });
 });
 
+describe('turns that close on time', () => {
+  it('give the next turn its whole time', () => {
+    const room = startedRoom();
+    const late = room.deadline! + 5_000;
+    const next = advanceOnDeadline(room, late);
+    expect(next.match!.turn).toBe(room.match!.turn + 1);
+    expect(next.deadline).toBe(late + room.turnSeconds * 1000);
+  });
+
+  it('refuse an order written for the turn that just closed', () => {
+    const room = startedRoom();
+    const { turn } = room.match!;
+    const next = advanceOnDeadline(room, room.deadline!);
+    const lateOrders: RoomCommand[] = [
+      { type: 'end_turn', turn },
+      { type: 'plan', actions: [], turn },
+    ];
+    for (const command of lateOrders) expectRoomError(() => run(next, 'alice', command), 'turn_passed');
+    expect(run(next, 'alice', { type: 'end_turn', turn: turn + 1 }).submitted).toEqual(['s1']);
+    expect(run(next, 'alice', { type: 'end_turn' }).submitted).toEqual(['s1']);
+  });
+
+  it('read the turn from the order, if it has one', () => {
+    expect(parseRoomCommand('plan', { actions: [], turn: 3 })).toEqual({
+      type: 'plan',
+      actions: [],
+      turn: 3,
+    });
+    expect(parseRoomCommand('end_turn', {})).toEqual({ type: 'end_turn' });
+    expect(parseRoomCommand('end_turn', { turn: '3' })).toBeNull();
+  });
+});
+
+describe('an era with fewer parties than people', () => {
+  it('is refused in the lobby instead of failing at the start', () => {
+    const users = ['alice', 'bob', 'carla', 'dario', 'elena', 'fede'];
+    let room = run(null, 'alice', {
+      type: 'create',
+      code: CODE,
+      name: 'Host',
+      maxPlayers: 6,
+      turnSeconds: 60,
+      turnLimit: 8,
+    });
+    for (const user of users.slice(1)) room = run(room, user, { type: 'join', name: user });
+    expect(room.members.every(({ party }) => party)).toBe(true);
+    expectRoomError(
+      () => run(room, 'alice', { type: 'lobby', scenarioId: 'malvinas_1982' }),
+      'party_unavailable',
+    );
+  });
+});
+
 describe('the historical president in a room', () => {
   const era = (scenarioId: 'convertibilidad' | 'malvinas_1982' = 'convertibilidad') =>
     run(lobbyOf('alice', 'bob'), 'alice', { type: 'lobby', scenarioId });

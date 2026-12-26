@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
@@ -41,6 +41,13 @@ export function ConquestSetup() {
   const [warMode, setWarMode] = useState(false);
   const [era, setEra] = useState<ScenarioId | null>(null);
   const [isStarting, setIsStarting] = useState(false);
+  const isHere = useRef(true);
+  useEffect(() => {
+    isHere.current = true;
+    return () => {
+      isHere.current = false;
+    };
+  }, []);
   const isEraLocked = (id: ScenarioId) => !canPlayScenario(id, owned);
   const isLocked = (member: CastMember) => {
     if (member.era) return isEraLocked(member.era.id);
@@ -65,6 +72,7 @@ export function ConquestSetup() {
     if (!user) return start(options);
     setIsStarting(true);
     const ticket = await requestConquestTicket();
+    if (!isHere.current) return;
     setIsStarting(false);
     if (!useConquestStore.getState().game) start(options, ticket);
   };

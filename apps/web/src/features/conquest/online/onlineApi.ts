@@ -97,9 +97,10 @@ export type RoomOperation =
   | { op: 'actions'; body: { actions: ConquestMatchAction[] } }
   | { op: 'end-turn'; body: { actions: ConquestMatchAction[] } };
 
-export function sendRoomOperation(code: string, operation: RoomOperation): Promise<RoomReply> {
+/** `turn` is the one the player was looking at: the server refuses an order for a turn that already closed. */
+export function sendRoomOperation(code: string, operation: RoomOperation, turn?: number): Promise<RoomReply> {
   const body = 'body' in operation ? operation.body : {};
-  return apiSend<RoomReply>(`${ROOMS}/${code}/${operation.op}`, body);
+  return apiSend<RoomReply>(`${ROOMS}/${code}/${operation.op}`, { ...body, turn });
 }
 
 export function roomSocketUrl(code: string): string {

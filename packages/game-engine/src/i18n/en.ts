@@ -1325,31 +1325,31 @@ export const en: Record<string, string> = withNewsEn({
   // ─── Chained consequence cards ────────────────────────────────────────────────
   'event.pol_chain_001.title': 'The unions strike back',
   'event.pol_chain_001.body':
-    'After the confrontation, the CTA and CGT unified. Ramírez calls a 48-hour general strike. The government must decide whether to negotiate, resist, legislate, or dialogue.',
+    'After the confrontation, the CTA and CGT unified. Moyano calls a 48-hour general strike. The government must decide whether to negotiate, resist, legislate, or dialogue.',
   'event.pol_chain_001.choice_a': 'Declare the strike illegal by decree — zero tolerance',
   'event.pol_chain_001.choice_b': 'Open urgent negotiating table with phased wage increases',
   'event.pol_chain_001.choice_c': 'Present a labor reform bill to Congress',
-  'event.pol_chain_001.choice_d': 'Call Ramírez to the Casa Rosada and negotiate in private',
+  'event.pol_chain_001.choice_d': 'Call Moyano to the Casa Rosada and negotiate in private',
 
   'event.pol_chain_002.title': 'The investigation goes public',
   'event.pol_chain_002.body':
-    'Sofía Guerrero published the report. Opposition media amplify the scandal. The ruling coalition demands a rebuttal. The President must choose how to respond publicly.',
-  'event.pol_chain_002.choice_a': 'Publicly attack Guerrero — launch a smear campaign',
+    'Cristina Pérez published the report. Opposition media amplify the scandal. The ruling coalition demands a rebuttal. The President must choose how to respond publicly.',
+  'event.pol_chain_002.choice_a': 'Publicly attack the journalist — launch a smear campaign',
   'event.pol_chain_002.choice_b': 'Call a press conference and admit minor errors',
   'event.pol_chain_002.choice_c': 'Say nothing — "The government does not debate activist journalism"',
   'event.pol_chain_002.choice_d': 'Leak information that contradicts the report (off the record)',
 
-  'event.pol_chain_003.title': "The ambassador's deal is ready",
+  'event.pol_chain_003.title': 'The deal with the IMF is ready',
   'event.pol_chain_003.body':
-    'Harrison presents the bilateral agreement draft. It includes USD 2B in credit lines but demands foreign policy concessions. Congress must ratify it.',
+    'Georgieva presents the draft agreement. It includes USD 2B in credit lines but demands structural reforms. Congress must ratify it.',
   'event.pol_chain_003.choice_a': 'Sign the agreement as-is — economic priority',
-  'event.pol_chain_003.choice_b': 'Renegotiate the foreign policy clauses — sovereignty first',
-  'event.pol_chain_003.choice_c': 'Accept the credit lines but reject the political clauses',
+  'event.pol_chain_003.choice_b': 'Renegotiate the reforms it demands: sovereignty first',
+  'event.pol_chain_003.choice_c': 'Accept the credit lines but reject the reforms',
   'event.pol_chain_003.choice_d': 'Submit the agreement for congressional ratification',
 
   'event.eco_chain_001.title': "The minister's plan is executed",
   'event.eco_chain_001.body':
-    'Carrizo presents the first results of the fiscal plan: primary surplus, but the social cost is visible. Unions and the opposition pressure for softer measures.',
+    'Caputo presents the first results of the fiscal plan: primary surplus, but the social cost is visible. Unions and the opposition pressure for softer measures.',
   'event.eco_chain_001.choice_a': 'Hold the adjustment unchanged — the plan is working',
   'event.eco_chain_001.choice_b': 'Moderate the adjustment with targeted transfers',
   'event.eco_chain_001.choice_c': 'Accelerate the adjustment while the political window is open',
@@ -1357,9 +1357,9 @@ export const en: Record<string, string> = withNewsEn({
 
   'event.eco_chain_002.title': 'Fiscal war with the province',
   'event.eco_chain_002.body':
-    'Governor Vidal withholds federal revenue-sharing funds in retaliation. Three allied provinces follow. The national government faces an income crisis and cross-cutting political pressure.',
+    'Governor Kicillof withholds federal revenue-sharing funds in retaliation. Three allied provinces follow. The national government faces an income crisis and cross-cutting political pressure.',
   'event.eco_chain_002.choice_a': 'Activate national fund retention as a countermeasure',
-  'event.eco_chain_002.choice_b': 'Negotiate privately with Vidal and concede on some points',
+  'event.eco_chain_002.choice_b': 'Negotiate privately with Kicillof and concede on some points',
   'event.eco_chain_002.choice_c': 'Bring the conflict before the Supreme Court',
   'event.eco_chain_002.choice_d': 'Propose a revenue-sharing reform bill to Congress',
 
@@ -1372,28 +1372,28 @@ export const en: Record<string, string> = withNewsEn({
   'event.eco_chain_003.choice_d':
     'Announce a comprehensive stabilization plan with fiscal and currency anchors',
 
-  'event.soc_chain_001.title': 'Ramírez calls a general strike',
+  'event.soc_chain_001.title': 'Moyano calls a general strike',
   'event.soc_chain_001.body':
-    'After the first meeting, Ramírez reads the government as weak and calls a general strike. Essential services are paralyzed. The government has 48 hours.',
-  'event.soc_chain_001.choice_a': 'Yield: call Ramírez and sign an emergency agreement',
+    'After the first meeting, Moyano reads the government as weak and calls a general strike. Essential services are paralyzed. The government has 48 hours.',
+  'event.soc_chain_001.choice_a': 'Yield: call Moyano and sign an emergency agreement',
   'event.soc_chain_001.choice_b': 'Hold: declare essential services and ignore the strike',
   'event.soc_chain_001.choice_c': 'Mediate: propose a neutral arbitrator and a 5-day truce',
   'event.soc_chain_001.choice_d': 'Deflect: announce a media-friendly bonus payout — no negotiation',
 
-  'event.soc_chain_002.title': 'Ramírez pushes for more',
+  'event.soc_chain_002.title': 'Moyano pushes for more',
   'event.soc_chain_002.body':
-    'After the concession, Ramírez rallies every union: "The government has shown it yields under pressure." A new list of demands arrives at the Casa Rosada.',
+    'After the concession, Moyano rallies every union: "The government has shown it yields under pressure." A new list of demands arrives at the Casa Rosada.',
   'event.soc_chain_002.choice_a': 'Concede partially again to avoid another strike',
   'event.soc_chain_002.choice_b': 'Refuse and harden the stance — no more concessions',
   'event.soc_chain_002.choice_c': 'Try to split the unions with sector-specific deals',
   'event.soc_chain_002.choice_d': 'Propose a tripartite government-unions-business table to Congress',
 
-  'event.soc_chain_003.title': 'Vidal proposes a social program',
+  'event.soc_chain_003.title': 'Kicillof proposes a social program',
   'event.soc_chain_003.body':
-    "After the first contact, Governor Vidal presents a provincial employment program requiring national co-funding. It's an alliance opportunity — or a political trap.",
+    "After the first contact, Governor Kicillof presents a provincial employment program requiring national co-funding. It's an alliance opportunity — or a political trap.",
   'event.soc_chain_003.choice_a': 'Co-fund the program: federal cooperation gesture',
   'event.soc_chain_003.choice_b': 'Reject it: "The national government has its own programs"',
-  'event.soc_chain_003.choice_c': 'Negotiate: support it if Vidal backs structural reforms',
+  'event.soc_chain_003.choice_c': 'Negotiate: support it if Kicillof backs structural reforms',
   'event.soc_chain_003.choice_d': 'Federalize it: extend the program to all provinces',
 
   'event.soc_chain_004.title': 'Media crisis spills into the streets',

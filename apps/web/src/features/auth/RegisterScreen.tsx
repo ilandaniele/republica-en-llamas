@@ -131,7 +131,7 @@ export default function RegisterScreen() {
 
       <p className="mt-6 text-center text-base text-smoke-500">
         {t('auth.haveAccount')}{' '}
-        <button onClick={goToLogin} className="text-gold-400 underline hover:text-gold-300">
+        <button onClick={goToLogin} className="min-h-[44px] text-gold-400 underline hover:text-gold-300">
           {t('auth.goToLogin')}
         </button>
       </p>

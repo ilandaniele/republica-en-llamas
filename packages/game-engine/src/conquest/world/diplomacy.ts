@@ -28,12 +28,19 @@ export const DIPLOMACY: readonly Diplomacy[] = [
   'peace',
 ];
 
-export const DIPLOMACY_COST: Partial<Record<Diplomacy, number>> = { visit: 6, aid: 10, calm_down: 4 };
+export const DIPLOMACY_COST: Partial<Record<Diplomacy, number>> = {
+  visit: 6,
+  aid: 10,
+  calm_down: 4,
+  strike: 6,
+};
 const MIN_RELATION = { free_trade: 15, loan: 10, defense_pact: 45 } as const;
 const CLASH_RUNG = 6;
-/** Score from which a side in trouble signs whatever is on the table. */
-export const PEACE_SCORE = 15;
+/** Balance of a war from which a country in trouble signs whatever is on the table, and the turns it holds. */
+const PEACE_SCORE = 15;
 const WEARY_TURNS = 5;
+/** What every point of a country's power adds to both: the great ones do not sit down so soon. */
+const STUBBORNNESS = { score: 3, turns: 0.6 } as const;
 
 const TREATY_BILL = { free_trade: 'free_trade', defense_pact: 'defense_pact', loan: 'foreign_loan' } as const;
 const TREATY_KIND = { free_trade: 'trade', defense_pact: 'defense', loan: 'loan' } as const;
@@ -53,8 +60,11 @@ function treatyError(
 const canReachAbroad = (state: ConquestState): boolean =>
   unitsOf(state, 'state').some(({ type }) => ['drone', 'swarm', 'warship', 'submarine'].includes(type));
 
-export const isWearyEnemy = ({ score, since }: War, turn: number): boolean =>
-  score >= PEACE_SCORE || (turn - since >= WEARY_TURNS && score > -PEACE_SCORE);
+export function isWearyEnemy({ nation, score, since }: War, turn: number): boolean {
+  const { power } = nationOf(nation);
+  const isBeaten = score >= PEACE_SCORE + power * STUBBORNNESS.score;
+  return isBeaten || (turn - since >= WEARY_TURNS + power * STUBBORNNESS.turns && score > -PEACE_SCORE);
+}
 
 const warWith = (state: ConquestState, nation: string): War | undefined =>
   state.world!.wars.find((war) => war.nation === nation);
@@ -64,6 +74,10 @@ function peaceError(war: War | undefined, turn: number): WorldError | null {
   return isWearyEnemy(war, turn) ? null : 'unwilling';
 }
 
+/** Threats and attacks on the same country, once a turn. */
+const HARSH: readonly Diplomacy[] = ['escalate', 'strike'];
+const harshKey = (nation: string): string => `harsh:${nation}`;
+
 function strikeError(state: ConquestState, tension: number): WorldError | null {
   if (tension < CLASH_RUNG) return 'wrong_rung';
   return canReachAbroad(state) ? null : 'no_reach';
@@ -72,6 +86,7 @@ function strikeError(state: ConquestState, tension: number): WorldError | null {
 export function diplomacyError(state: ConquestState, nation: string, move: Diplomacy): WorldError | null {
   if (!holdsPresidency(state)) return 'not_president';
   if (state.player.funds < (DIPLOMACY_COST[move] ?? 0)) return 'needs_funds';
+  if (HARSH.includes(move) && state.world!.dealt[harshKey(nation)] === state.turn) return 'not_ready';
   const war = warWith(state, nation);
   const { tension } = tiesWith(state, nation);
   if (move === 'peace') return peaceError(war, state.turn);
@@ -170,6 +185,10 @@ function freeCities(state: ConquestState): ConquestState {
   );
 }
 
+/** Beating a great power is worth more than bullying a small one; losing hurts the same against any. */
+const spoilsOf = (score: number, nation: string): number =>
+  Math.round(score > 0 ? (score * nationOf(nation).power) / 100 : score / 10);
+
 /** The guns stop: foreign troops go home and the country breathes, or swallows the terms it was given. */
 export function signPeace(state: ConquestState, nation: string): ConquestState {
   const score = warWith(state, nation)?.score ?? 0;
@@ -179,7 +198,7 @@ export function signPeace(state: ConquestState, nation: string): ConquestState {
     units: world.units.filter((unit) => unit.nation !== nation),
   });
   const settled = changeTies(freeCities(quiet), nation, () => ({ tension: 2, relation: -25 }));
-  const spoils = Math.round(score / 10);
+  const spoils = spoilsOf(score, nation);
   const felt = shiftNation(settled, {
     approval: spoils,
     reserves: spoils,
@@ -189,9 +208,13 @@ export function signPeace(state: ConquestState, nation: string): ConquestState {
   return logWorld(felt, 'peace_signed', { nation });
 }
 
-export function conductDiplomacy(state: ConquestState, nation: string, move: Diplomacy): ConquestState {
+export function conductDiplomacy(before: ConquestState, nation: string, move: Diplomacy): ConquestState {
+  const { player, world, turn } = before;
+  const state = HARSH.includes(move)
+    ? updateWorld(before, { dealt: { ...world!.dealt, [harshKey(nation)]: turn } })
+    : before;
   const cost = DIPLOMACY_COST[move] ?? 0;
-  const paid = cost ? { ...state, player: { ...state.player, funds: state.player.funds - cost } } : state;
+  const paid = cost ? { ...state, player: { ...player, funds: player.funds - cost } } : state;
   switch (move) {
     case 'visit':
       return warmTo(paid, nation, hasTech(state, 'diplomatic_corps') ? 18 : 12);
@@ -212,13 +235,21 @@ export function conductDiplomacy(state: ConquestState, nation: string, move: Dip
   }
 }
 
-/** Relations slip back to indifference, and an argument nobody feeds dies down. */
+/** A quarrel from this rung on does not forget by itself. */
+const GRUDGE_RUNG = 3;
+const FORGET_EVERY = 12;
+
+/** Relations slip back to indifference, and a small argument nobody feeds dies down. */
 export function runRelations(state: ConquestState): ConquestState {
   const nations = Object.fromEntries(
     Object.entries(state.world!.nations).map(([id, ties]) => {
       const anchor = ties.treaties.length * 15;
       const relation = ties.relation + Math.sign(anchor - ties.relation);
-      const cools = !isAtWarWith(state, id) && ties.tension > 0 && state.turn % 4 === 0;
+      const cools =
+        !isAtWarWith(state, id) &&
+        ties.tension > 0 &&
+        ties.tension < GRUDGE_RUNG &&
+        state.turn % FORGET_EVERY === 0;
       return [id, { ...ties, relation, tension: cools ? ties.tension - 1 : ties.tension }];
     }),
   );
@@ -295,6 +326,9 @@ function approachCard(relation: number, tension: number, luck: number): string {
   return cards.find(([upTo]) => luck < upTo)![1];
 }
 
+/** How much more each rung makes a country speak up. */
+const TENSE_WEIGHT = 200;
+
 /** Powerful countries, neighbours and whoever already has a story with Argentina speak up the most. */
 function speaker(state: ConquestState, luck: number): string {
   const weights = NATIONS.map(({ id, power }) => {
@@ -305,7 +339,7 @@ function speaker(state: ConquestState, luck: number): string {
       weight:
         isAtWarWith(state, id) || atomOf(state).lost.includes(id)
           ? 0
-          : power ** 1.6 + near + tension * 12 + Math.abs(relation) / 5,
+          : power ** 1.6 + near + tension * TENSE_WEIGHT + Math.abs(relation) / 5,
     };
   });
   let left = luck * weights.reduce((sum, { weight }) => sum + weight, 0);
@@ -347,8 +381,15 @@ export function runNations(state: ConquestState): ConquestState {
   return settleAlone(rolled, nation, id, rng());
 }
 
+/** Chance that the president of the computer and a country trade threats: the strong bow less, and old grudges feed it. */
+function temper(state: ConquestState, nation: string): number {
+  const { relation, tension } = tiesWith(state, nation);
+  return 0.34 + nationOf(nation).power * 0.035 + Math.max(0, -relation) / 300 + tension * 0.03;
+}
+
 /** What the president of the computer does with a card the player never sees. */
 function settleAlone(state: ConquestState, nation: string, card: string, luck: number): ConquestState {
+  const isHeated = luck < temper(state, nation);
   switch (card) {
     case 'nation_trade_offer':
       return tiesWith(state, nation).treaties.includes('trade') || luck < 0.5
@@ -356,13 +397,13 @@ function settleAlone(state: ConquestState, nation: string, card: string, luck: n
         : voteBill(state, { bill: 'free_trade', nation });
     case 'nation_complaint':
     case 'nation_spy':
-      return luck < 0.35 ? escalate(state, nation) : calmDown(state, nation);
+      return isHeated ? escalate(state, nation) : calmDown(state, nation, 1, 4);
     case 'nation_sanctions':
     case 'nation_ultimatum':
-      return luck < 0.3 ? escalate(state, nation) : calmDown(state, nation, 2);
+      return isHeated ? escalate(state, nation) : calmDown(state, nation, 1, 6);
     case 'nation_clash':
     case 'nation_declares_war':
-      return luck < 0.25 ? escalate(state, nation) : calmDown(state, nation, 3);
+      return isHeated ? escalate(state, nation) : calmDown(state, nation, 2);
     default:
       return warmTo(state, nation, luck < 0.5 ? 6 : -4);
   }

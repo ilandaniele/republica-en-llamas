@@ -96,6 +96,7 @@ export const CONQUEST_ONLINE_ES: Record<string, string> = {
   'conquest.online.error.too_few_players': 'Hacen falta al menos 2 jugadores.',
   'conquest.online.error.party_taken': 'Ese partido ya lo eligió otro jugador.',
   'conquest.online.error.already_submitted': 'Ya enviaste este turno.',
+  'conquest.online.error.turn_passed': 'Ese turno ya se cerró. Revisá el nuevo antes de mandar tus órdenes.',
   'conquest.online.error.not_playing': 'La partida no está en curso.',
   'conquest.online.error.rate_limited': 'Demasiados pedidos. Esperá unos segundos.',
   'conquest.online.error.bad_code': 'El código tiene 10 letras y números.',
@@ -329,6 +330,8 @@ export const CONQUEST_ONLINE_EN: Record<string, string> = {
   'conquest.online.error.too_few_players': 'You need at least 2 players.',
   'conquest.online.error.party_taken': 'Another player already picked that party.',
   'conquest.online.error.already_submitted': 'You already sent this turn.',
+  'conquest.online.error.turn_passed':
+    'That turn already closed. Check the new one before sending your orders.',
   'conquest.online.error.not_playing': 'The match is not running.',
   'conquest.online.error.rate_limited': 'Too many requests. Wait a few seconds.',
   'conquest.online.error.bad_code': 'The code has 10 letters and digits.',

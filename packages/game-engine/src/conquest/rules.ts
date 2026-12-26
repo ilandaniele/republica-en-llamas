@@ -147,7 +147,7 @@ function campaignError(state: ConquestState, action: ConquestAction): ConquestAc
       if (!reachableProvinces(state).includes(action.province)) return 'out_of_reach';
       return needFunds(state, COSTS.campaign);
     case 'run_for_office': {
-      if (status !== 'active') return 'not_active';
+      if (status !== 'active' || state.world?.outlaw) return 'not_active';
       if (!party) return 'needs_party';
       if (candidacy) return 'already_candidate';
       const target = nextOffice(office);

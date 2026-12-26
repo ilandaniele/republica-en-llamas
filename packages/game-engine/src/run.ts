@@ -1,4 +1,4 @@
-import { applyCongressOutcome, resolveCongressSession } from './congressSession.js';
+import { applyCongressOutcome, LAW_CHOICE, resolveCongressSession } from './congressSession.js';
 import type { CongressDecisions } from './congressSession.js';
 import { applyCrisisExpressMultiplier } from './crisisExpress.js';
 import { advanceTurn, applyChoice, applyChoiceEffects, drawNextCard, initGame } from './gameLoop.js';
@@ -51,10 +51,15 @@ export function lastTurnOfRun(state: GameState, crisisExpress = false): number {
 export const TIMEOUT_POPULARITY_PENALTY = 10;
 const CRISIS_EXPRESS_SCORE_MULTIPLIER = 2;
 
+/** A law of the government's own that nobody attends is a law lost, never one signed by decree. */
+const isLeftToTheClock = (card: EventCard, index: number): boolean =>
+  !card.isLaw || card.law?.initiative === 'opposition' || index === LAW_CHOICE.rejected;
+
 export function findWorstChoiceIndex(card: EventCard): number {
   let worstIdx = 0;
   let worstScore = Infinity;
   card.choices.forEach((choice, i) => {
+    if (!isLeftToTheClock(card, i)) return;
     const e = choice.effects;
     const score =
       (e.popularityDelta ?? 0) +

@@ -72,8 +72,13 @@ export function coolStandoff(state: ConquestState, rungs = 1): ConquestState {
   });
 }
 
-const heatStandoff = (state: ConquestState, standoff: Standoff): ConquestState =>
-  updateAtom(state, { standoff: { ...standoff, rung: Math.min(MAX_BRINK, standoff.rung + 1) } });
+/** The clock of the last rung starts when the quarrel gets there. */
+function heatStandoff(state: ConquestState, standoff: Standoff): ConquestState {
+  if (standoff.rung === MAX_BRINK) return state;
+  const rung = standoff.rung + 1;
+  const since = rung === MAX_BRINK ? state.turn : standoff.since;
+  return updateAtom(state, { standoff: { ...standoff, rung, since } });
+}
 
 export const isAtTheButton = (state: ConquestState): boolean => {
   const { standoff, alarm } = atomOf(state);

@@ -5,6 +5,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { SceneBackdrop } from '../../components/scene/SceneBackdrop.js';
 import { useAuth } from '../../hooks/useAuth.js';
+import { useLogout } from '../../hooks/useLogout.js';
 import { useGameStore } from '../../stores/gameStore.js';
 import { profileUsernameQuery, useProfileUsername } from '../../hooks/useProfileUsername.js';
 import { useRecentRuns } from './useProfile.js';
@@ -47,9 +48,9 @@ export default function ProfileScreen() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
-  const { user, signOut, updateUsername } = useAuth();
+  const { user, updateUsername } = useAuth();
+  const { logout, hasFailed } = useLogout();
   const personalBest = useGameStore((s) => s.personalBest);
-  const setUserId = useGameStore((s) => s.setUserId);
 
   const { data: profileUsername } = useProfileUsername(user?.id);
   const { data: runsPage, isLoading: loadingRuns } = useRecentRuns(user?.id);
@@ -80,8 +81,11 @@ export default function ProfileScreen() {
   };
 
   const handleLogout = async () => {
-    await signOut();
-    setUserId(null);
+    if (await logout()) navigate('/');
+  };
+
+  const handleDeleted = async () => {
+    await logout();
     navigate('/');
   };
 
@@ -110,12 +114,18 @@ export default function ProfileScreen() {
         <RedeemCodeForm onRedeem={redeemCode} />
         <RecoveryCodePanel userId={user.id} />
         <RecentRunsList runs={recentRuns} loading={loadingRuns} />
-        <DeleteAccountPanel userId={user.id} email={user.email} onDeleted={handleLogout} />
+        {hasFailed && (
+          <p role="alert" className="mb-4 text-sm text-crimson-300">
+            {t('auth.logoutFailed')}
+          </p>
+        )}
+        <DeleteAccountPanel userId={user.id} email={user.email} onDeleted={handleDeleted} />
         <SiteFooter />
       </div>
       <LogoutModal
         open={showLogoutModal}
         onConfirm={() => {
+          setShowLogoutModal(false);
           void handleLogout();
         }}
         onCancel={() => setShowLogoutModal(false)}

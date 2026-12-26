@@ -84,7 +84,9 @@ function join(room: RoomRecord, userId: string, name: string): RoomRecord {
   if (absenceReason(room, userId) === 'removed') throw new RoomError(403, 'removed');
   if (humans(room).length >= room.maxPlayers) throw new RoomError(409, 'room_full');
   const people = withBots(room, 0);
-  const joined = { ...people, members: [...people.members, newMember(people, userId, name)] };
+  const member = newMember(people, userId, name);
+  if (!member.party) throw new RoomError(409, 'room_full');
+  const joined = { ...people, members: [...people.members, member] };
   return withBots(joined, botCount(room));
 }
 
@@ -158,6 +160,7 @@ function lobby(room: RoomRecord, userId: string, command: Command<'lobby'>): Roo
   if (isRecast && withOptions.president === member.seat) throw new RoomError(409, 'president_seat');
   if (update.party && scenarioDrawnParties(withOptions.scenarioId).includes(update.party))
     throw new RoomError(409, 'party_unavailable');
+  if (humans(withOptions).some(({ party }) => !party)) throw new RoomError(409, 'party_unavailable');
   if (update.founded !== undefined) assertFoundedFree(room, member, update.founded);
   return withBots(updateMember(withOptions, member.seat, update), botCount(withOptions));
 }
@@ -316,7 +319,7 @@ function leave(room: RoomRecord, userId: string, now: number): RoomRecord | null
   }
   const left = withoutMember(room, seat);
   const people = humans(left);
-  if (!people.length) return null;
+  if (!people.length) return room.ranking?.status === 'pending' ? left : null;
   const host = people.some((member) => member.seat === room.host) ? room.host : people[0]!.seat;
   return room.status === 'lobby' ? withBots({ ...left, host }, botCount(room)) : { ...left, host };
 }
@@ -324,7 +327,7 @@ function leave(room: RoomRecord, userId: string, now: number): RoomRecord | null
 /** Closes the round when its timer ran out: whoever did not end the turn passes. */
 export function advanceOnDeadline(room: RoomRecord, now: number): RoomRecord {
   if (room.status !== 'playing' || room.deadline === null || now < room.deadline) return room;
-  return { ...resolveRound(room, now), updatedAt: now };
+  return { ...resolveRound({ ...room, deadline: null }, now), updatedAt: now };
 }
 
 function mutate(room: RoomRecord, userId: string, command: RoomCommand, clock: RoomClock): RoomRecord | null {
@@ -355,6 +358,12 @@ function mutate(room: RoomRecord, userId: string, command: RoomCommand, clock: R
   }
 }
 
+/** An order written for a turn that closed on the way here must not count for the next one. */
+function assertSameTurn({ match }: RoomRecord, command: RoomCommand): void {
+  if ('turn' in command && command.turn !== undefined && match && command.turn !== match.turn)
+    throw new RoomError(409, 'turn_passed');
+}
+
 /**
  * Applies one member command to the room. The user id always comes from the verified session,
  * never from the request body. Returns null when the last person leaves the lobby.
@@ -370,6 +379,7 @@ export function applyRoomCommand(
     return createRoom(command, userId, clock.now);
   }
   if (!room) throw new RoomError(404, 'room_not_found');
+  assertSameTurn(room, command);
   const next = mutate(room, userId, command, clock);
   return next && next !== room ? { ...next, updatedAt: clock.now } : next;
 }

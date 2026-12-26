@@ -49,7 +49,24 @@ export const {
 } = sync;
 
 // A game started while signed out belongs to nobody, whoever used the browser before.
-useConquestStore.subscribe(({ game, record }, { game: previous }) => {
-  const isNewGame = game !== null && game.seed !== previous?.seed && record?.moves.length === 0;
+useConquestStore.subscribe(({ game }, { game: previous }) => {
+  const isNewGame = game !== null && game.seed !== previous?.seed;
   if (isNewGame && !sync.isConnected()) conquestMark.forget();
 });
+
+/** Sends the last moves of the account's game, wherever in the app the player is. */
+export async function flushConquestCloud(): Promise<void> {
+  const owner = conquestMark.owner();
+  if (!owner) return;
+  connectCloudSave(owner);
+  await sync.flush();
+}
+
+/** Clears the account's game from this browser, unless the cloud does not have its last moves. */
+export function leaveConquestCloud(): void {
+  const owner = conquestMark.owner();
+  sync.disconnect();
+  if (!owner || conquestMark.read(owner).dirty) return;
+  useConquestStore.getState().clear();
+  conquestMark.forget();
+}

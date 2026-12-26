@@ -71,6 +71,17 @@ function relocate(state: ConquestState, before: ConquestState): ConquestState {
   return wasToppled ? placeHero(state, capitalCell(rebelBase(state))) : state;
 }
 
+/** Only so many cards fit on the table; the rest go back to the deck as if nobody had seen them. */
+function setTable(state: ConquestState): ConquestState {
+  const { cards, dealt } = state.world!;
+  const left = new Set(cards.slice(MAX_TURN_CARDS).map(({ id }) => id));
+  if (!left.size) return state;
+  return updateWorld(state, {
+    cards: cards.slice(0, MAX_TURN_CARDS),
+    dealt: Object.fromEntries(Object.entries(dealt).filter(([id]) => !left.has(id))),
+  });
+}
+
 /** The new turn: whoever was on the way keeps going, and the world puts its cards on the table. */
 export function openWorldTurn(state: ConquestState, before: ConquestState): ConquestState {
   const settled = relocate(alignFlags(forgetPast(trimChronicle(state))), before);
@@ -79,6 +90,6 @@ export function openWorldTurn(state: ConquestState, before: ConquestState): Conq
   const travelled = resumeJourney(continueMarches(lived));
   const hasArrived = before.world!.hero.target !== undefined && travelled.world!.hero.target === undefined;
   const dealt = runNations(dealTurnCards(dealRobbery(runAttacks(dealAtomCards(travelled)))));
-  const table = updateWorld(dealt, { cards: dealt.world!.cards.slice(0, MAX_TURN_CARDS) });
+  const table = setTable(dealt);
   return hasArrived ? meetSomeone(table) : table;
 }

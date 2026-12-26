@@ -204,12 +204,22 @@ export function voteBill(state: ConquestState, motion: Motion, lobby?: Lobby): C
   return passed ? enact(told, motion) : told;
 }
 
-/** The bill an AI government cares about the most, leaving out the last one voted. */
+/** How much a government cares about winning the vote next to its own ideas. */
+const VOTES_MATTER = 12;
+
+/** The bill an AI government cares about the most and could pass, leaving out the last one voted. */
 export function nextBill(state: ConquestState, luck: number): string {
   const party = currentGovernment(state)?.party;
   const last = state.world!.vote?.bill;
+  const seats = Object.entries(chamberSeats(state, 'diputados')) as [ConquestPartyId, number][];
+  const support = (bill: string) =>
+    seats.reduce((sum, [bench, count]) => sum + count * benchWill(state, { bill }, bench), 0) /
+    CHAMBER_SEATS.diputados;
   const wanted = BILLS.filter(({ id }) => id !== last)
-    .map(({ id, lean: by }) => ({ id, will: party && party !== 'player' ? by[party] : 0 }))
+    .map(({ id, lean: by }) => ({
+      id,
+      will: (party && party !== 'player' ? by[party] : 0) + support(id) * VOTES_MATTER,
+    }))
     .sort((a, b) => b.will - a.will)
     .slice(0, 4);
   return wanted[Math.floor(luck * wanted.length)]!.id;

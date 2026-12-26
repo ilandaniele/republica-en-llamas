@@ -11,7 +11,7 @@ const GAME_OVER_TO_VARIABLE: Record<GameOverReason, keyof import('./types.js').C
   hyperinflation: 'inflationDelta',
   popularityCollapse: 'popularityDelta',
   socialCollapse: 'stabilityDelta',
-  bankrupt: 'deficitDelta',
+  bankrupt: 'foreignReservesDelta',
   impeachment: 'popularityDelta',
   term_complete: null,
   election_loss: 'popularityDelta',

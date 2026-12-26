@@ -246,11 +246,19 @@ describe('online match', () => {
     expect(screen.getAllByText('Beto').length).toBeGreaterThan(0);
 
     fireEvent.click(screen.getByRole('button', { name: 'Recaudar fondos' }));
-    expect(JSON.parse(socket.sent.at(-1)!)).toEqual({ type: 'plan', actions: [{ type: 'fundraise' }] });
+    expect(JSON.parse(socket.sent.at(-1)!)).toEqual({
+      type: 'plan',
+      actions: [{ type: 'fundraise' }],
+      turn: 1,
+    });
     expect(screen.getByRole('button', { name: 'Quitar Recaudar fondos' })).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: 'Terminar turno' }));
-    expect(JSON.parse(socket.sent.at(-1)!)).toEqual({ type: 'end_turn', actions: [{ type: 'fundraise' }] });
+    expect(JSON.parse(socket.sent.at(-1)!)).toEqual({
+      type: 'end_turn',
+      actions: [{ type: 'fundraise' }],
+      turn: 1,
+    });
 
     const submitted = playingView({ plan: [{ type: 'fundraise' }] });
     submitted.members[0]!.submitted = true;
@@ -277,6 +285,19 @@ describe('online match', () => {
     act(() => latestSocket().open());
     act(() => latestSocket().drop(1000, 'room_closed'));
     expect(useOnlineStore.getState().room).toBeNull();
+    expect(localStorage.getItem(ONLINE_ROOM_KEY)).toBeNull();
+  });
+
+  it('keeps the seat when the server cannot be reached and drops it when the room is gone', async () => {
+    localStorage.setItem(ONLINE_ROOM_KEY, CODE);
+    fetchMock.mockRejectedValueOnce(new TypeError('Failed to fetch'));
+    mount();
+    await act(async () => {});
+    expect(screen.getByRole('alert')).toHaveTextContent('Sin conexión con el servidor');
+    expect(localStorage.getItem(ONLINE_ROOM_KEY)).toBe(CODE);
+
+    reply({ error: 'room_not_found' }, 404);
+    await act(() => useOnlineStore.getState().resume());
     expect(localStorage.getItem(ONLINE_ROOM_KEY)).toBeNull();
   });
 
@@ -486,6 +507,7 @@ describe('online war and events', () => {
     expect(JSON.parse(socket.sent.at(-1)!)).toEqual({
       type: 'plan',
       actions: [{ type: 'train_troops', province: '50', unit: 'army' }],
+      turn: 1,
     });
     expect(screen.getByRole('button', { name: 'Quitar Entrenar en Mendoza: Ejército' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Desarrollar medicamentos/ })).toBeEnabled();
@@ -502,7 +524,7 @@ describe('online war and events', () => {
     const dialog = screen.getByRole('dialog', { name: 'Un empresario quiere "colaborar"' });
     expect(within(dialog).getByText(/Cierra en/)).toBeInTheDocument();
     fireEvent.click(within(dialog).getByRole('button', { name: /Aceptar el sobre/ }));
-    expect(JSON.parse(socket.sent.at(-1)!)).toEqual({ type: 'event', choice: 0 });
+    expect(JSON.parse(socket.sent.at(-1)!)).toEqual({ type: 'event', choice: 0, turn: 1 });
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     expect(screen.getByText('Respondiste: Aceptar el sobre')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Cambiar respuesta' }));
@@ -523,7 +545,7 @@ describe('online war and events', () => {
     expect(within(card).getByText(`Turno ${view.match!.turn}`)).toBeInTheDocument();
     expect(within(card).getByText(/Cierra en/)).toBeInTheDocument();
     fireEvent.click(within(card).getByRole('button', { name: /Aceptar el sobre/ }));
-    expect(JSON.parse(socket.sent.at(-1)!)).toEqual({ type: 'event', choice: 0 });
+    expect(JSON.parse(socket.sent.at(-1)!)).toEqual({ type: 'event', choice: 0, turn: 1 });
     expect(screen.getByText('Respondiste: Aceptar el sobre')).toBeInTheDocument();
   });
 
@@ -631,6 +653,7 @@ describe('online scenarios and presidency', () => {
       expect(JSON.parse(socket.sent.at(-1)!)).toEqual({
         type: 'presidential',
         decision: { congress: 'vote' },
+        turn: view.match!.turn,
       });
     } else {
       fireEvent.click(within(dialog).getAllByRole('button')[0]!);

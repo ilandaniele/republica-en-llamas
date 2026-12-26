@@ -91,7 +91,7 @@ describe('calculateInflation', () => {
   });
 
   it('lets card effects push inflation below zero', () => {
-    const state = withEconomy(initGame('easy', 42), { inflation: 2 });
+    const state = withEconomy(initGame('normal', 42), { inflation: 2 });
     expect(applyChoiceEffects(state, { inflationDelta: -5 }).economic.inflation).toBe(-3);
   });
 });

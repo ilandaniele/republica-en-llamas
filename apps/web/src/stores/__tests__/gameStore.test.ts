@@ -87,6 +87,14 @@ describe('gameStore.confirmChoice', () => {
     expect(useGameStore.getState().isCrisisExpress).toBe(true);
   });
 
+  it('keeps Crisis Express out of the daily challenge', async () => {
+    vi.mocked(requestRunTicket).mockResolvedValueOnce({ ticket: null, error: 'network' });
+    await useGameStore.getState().startNewGame('normal', { daily: true });
+    useGameStore.getState().setCrisisExpress(true);
+    expect(useGameStore.getState().isCrisisExpress).toBe(false);
+    expect(useGameStore.getState().runConfig?.crisisExpress).toBe(false);
+  });
+
   it('advances only once and records each accepted decision once', async () => {
     await useGameStore.getState().startNewGame('normal');
     const card = useGameStore.getState().currentCard!;

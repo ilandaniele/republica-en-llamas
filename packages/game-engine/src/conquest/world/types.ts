@@ -155,6 +155,8 @@ export interface Atom {
   refuge: number | null;
   /** The player went below ground this turn. */
   isBelow: boolean;
+  /** The world already found out about this programme. */
+  isExposed?: boolean;
 }
 
 export type Chamber = 'diputados' | 'senado';

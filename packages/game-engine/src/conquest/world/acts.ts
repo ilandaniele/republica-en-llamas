@@ -69,22 +69,37 @@ const workerOnly = (state: ConquestState): WorldError | null =>
 /** Whoever governs or lives from the law has too much to lose. */
 const canGoUnder = (state: ConquestState): WorldError | null => {
   if (leadsResistance(state)) return 'already_known';
+  if (hidLately(state)) return 'not_ready';
   return state.player.office === 'civilian' && state.player.status === 'active' ? null : 'official_office';
 };
 
+const MAX_ARMS = 6;
 const gainArms = (state: ConquestState, amount: number): ConquestState =>
-  updateWorld(state, { arms: Math.min(6, state.world!.arms + amount) });
+  updateWorld(state, { arms: Math.min(MAX_ARMS, state.world!.arms + amount) });
 
 export function scarPlace(state: ConquestState, kind: ScarKind, cell: number, turns = 3): ConquestState {
   const scars = [...state.world!.scars, { kind, cell, until: state.turn + turns }];
   return addScene(updateWorld(state, { scars }), { kind: 'blast', from: cell, at: cell });
 }
 
+const HIDING = 'hiding';
+const HIDING_REST = 8;
+const hidLately = ({ turn, world }: ConquestState): boolean =>
+  turn - (world!.dealt[HIDING] ?? -HIDING_REST) < HIDING_REST;
+
 /** What a new outlaw brings from home: enough for a first pair of bands. */
 const STARTING_ARMS = 2;
 
-export const goUnderground = (state: ConquestState): ConquestState =>
-  logWorld(updateWorld(state, { outlaw: true, arms: state.world!.arms + STARTING_ARMS }), 'went_underground');
+/** Whoever goes into hiding leaves the ballot, and cannot come and go every other day. */
+export function goUnderground(state: ConquestState): ConquestState {
+  const { arms, dealt } = state.world!;
+  const hidden = updateWorld(state, {
+    outlaw: true,
+    arms: Math.min(MAX_ARMS, arms + STARTING_ARMS),
+    dealt: { ...dealt, [HIDING]: state.turn },
+  });
+  return logWorld({ ...hidden, player: { ...hidden.player, candidacy: null } }, 'went_underground');
+}
 
 export function grantAmnesty(state: ConquestState): ConquestState {
   const units = state.world!.units.filter(({ side }) => side !== 'resistance');

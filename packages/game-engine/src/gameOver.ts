@@ -8,16 +8,6 @@ export function checkGameOver(state: GameState): GameOverResult | null {
   // In lame duck mode the countdown in advanceTurn handles the game over
   if (state.lameDuckMode) return null;
 
-  // Win condition: survived all 50 turns
-  if (turn >= GAME_OVER.MAX_TURNS) {
-    return {
-      reason: 'term_complete',
-      score: calculateScore(state),
-      turn,
-      isWin: true,
-    };
-  }
-
   // Hyperinflation
   if (economic.inflation > GAME_OVER.MAX_INFLATION) {
     return {
@@ -82,6 +72,16 @@ export function checkGameOver(state: GameState): GameOverResult | null {
       score: calculateScore(state),
       turn,
       isWin: false,
+    };
+  }
+
+  // Win condition: survived all 50 turns with none of the above
+  if (turn >= GAME_OVER.MAX_TURNS) {
+    return {
+      reason: 'term_complete',
+      score: calculateScore(state),
+      turn,
+      isWin: true,
     };
   }
 

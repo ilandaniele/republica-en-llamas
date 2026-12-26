@@ -43,6 +43,8 @@ export const CONQUEST_WORLD_UI_ES: Record<string, string> = flattenTexts('conque
     news: 'traerá novedades',
   },
   stories: 'Asuntos abiertos',
+  fortune:
+    'Cuidar tu fortuna te cuesta {{funds}} fondos por turno, y a los que ya tienen mucho les donan menos.',
   storiesHint: 'Las novedades llegan solas. Si volvés al lugar, te enterás antes.',
   newsIn_one: 'Novedades en un turno',
   newsIn_other: 'Novedades en {{count}} turnos',
@@ -124,6 +126,8 @@ export const CONQUEST_WORLD_UI_EN: Record<string, string> = flattenTexts('conque
     news: 'will bring news',
   },
   stories: 'Open matters',
+  fortune:
+    'Looking after your fortune costs you {{funds}} funds a turn, and people give less to those who have plenty.',
   storiesHint: 'News comes on its own. Go back to the place to hear it sooner.',
   newsIn_one: 'News in one turn',
   newsIn_other: 'News in {{count}} turns',

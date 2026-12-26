@@ -96,6 +96,7 @@ export function ActsHere({ game }: { game: ConquestState }) {
                   .filter(Boolean)
                   .join(', ')}
               </small>
+              <small>{t(`conquest.world.actHint.${act}`)}</small>
             </OrderButton>
           </li>
         );
