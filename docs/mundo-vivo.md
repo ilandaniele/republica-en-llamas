@@ -4,7 +4,7 @@ Contrato de las fases 14 a 21 del [plan](plan-desarrollo.md). Quien programe una
 
 ## Idea
 
-La Conquista de un jugador deja de ser un tablero de provincias. Sos **un personaje parado en un punto del mapa**. Caminás,
+No hay modos: el juego es uno solo y lo que se elige es el personaje. Sos **un personaje parado en un punto del mapa**. Caminás,
 te cruzás con gente y lugares, y eso te trae cartas. Las unidades son piezas que se desplazan por el terreno, como en Rome:
 Total War o Civilization. Los demás políticos, los grupos armados y los países deciden por su cuenta.
 
@@ -21,7 +21,7 @@ Ninguna función existe suelta: cada sistema produce cartas y recibe sus efectos
 
 - **Es una capa sobre Conquista** (`ConquestState.world`). Economía, partidos, elecciones, oficios, votante y presidencia siguen
   igual y se suman. Las partidas viejas y las online no tienen `world` y se juegan como siempre.
-- **Es el único modo de un jugador.** La Conquista clásica (40 turnos) ya no se puede empezar; las partidas guardadas
+- **Es el único juego de un jugador.** La portada pregunta quién querés ser; no volver a poner un menú de modos. La versión de 40 turnos ya no se puede empezar; las partidas guardadas
   de ese modo se siguen jugando y mandando al ranking.
 - **Con ranking.** El servidor vuelve a jugar la partida entera y calcula el puntaje; el navegador nunca lo manda. Hay una
   tabla para civiles, otra para alguien importante y otra para presidentes, porque quien ya tiene un cargo suma desde el

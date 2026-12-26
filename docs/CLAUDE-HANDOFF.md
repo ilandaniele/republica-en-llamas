@@ -10,6 +10,7 @@ Leer primero `CLAUDE.md`, después este archivo y `security_best_practices_repor
 - **Mazo:** toda continuación pesa ×8 (`previousCardId`) y las cartas de personajes ×4. Antes sus cadenas salían en 1 de cada 100 partidas; ahora en 1 de cada 4 o 5.
 - **Congreso:** `BARGAIN = 0.15` en `world/congress.ts`: el gobierno de la computadora negocia su agenda. Aprueba 64 % (antes 49 %).
 - **Mapa y globo 3D:** si el teléfono retira la placa de video, `map3d/ContextGuard.tsx` espera 3 segundos y pasa a la vista sin 3D. Antes quedaba un cuadro gris.
+- **Un solo juego:** la portada pregunta "¿Quién querés ser?" (`features/home/homeModes.ts`) y entra a `/conquista` con ese grupo elegido. Las partidas de solo cartas quedan plegadas abajo. Los textos ya no dicen "Conquista" ni "modo"; el código y la ruta conservan el nombre.
 - **Dificultad:** medida con 40 partidas por caso, sin cambios apreciables. Los límites de `conquestMatchParity` y `conquestUprising` se ampliaron porque la muestra es chica: con más partidas los porcentajes no se movieron.
 - **Probado en Chrome de Android** (emulador): clásico por toque, mapa 3D con arrastre y pellizco, paneles, teclado y una sala online contra una PC (13 turnos, sin desfase).
 - **Sin probar:** en un teléfono físico y con personas reales.

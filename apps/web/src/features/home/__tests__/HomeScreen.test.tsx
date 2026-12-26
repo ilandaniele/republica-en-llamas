@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, screen, waitFor } from '@testing-library/react';
 import { renderScreen } from '../../../app/__tests__/support/classicRun.js';
 import { initI18n } from '../../../lib/i18n.js';
+import { STORY_SAVE } from '../../../lib/savedStory.js';
 import { useGameStore } from '../../../stores/gameStore.js';
 import HomeScreen from '../HomeScreen.js';
 
@@ -26,20 +27,36 @@ describe('home menu', () => {
   });
   afterEach(cleanup);
 
-  it('opens the president select for a quick card game', async () => {
-    pick('Presidente');
-    expect(screen.getByRole('button', { name: 'Presidente' })).toHaveAttribute('aria-pressed', 'true');
+  it('opens the president select for a short card game', async () => {
+    pick('Un mandato');
+    expect(screen.getByRole('button', { name: 'Un mandato' })).toHaveAttribute('aria-pressed', 'true');
     pick('Jugar');
     await waitFor(() => expect(navigate).toHaveBeenCalledWith('/president'));
     expect(useGameStore.getState().careerStart).toBeNull();
   });
 
-  it('opens the conquest alone or with friends', () => {
-    pick('Tu historia');
-    pick('Jugar');
-    expect(navigate).toHaveBeenLastCalledWith('/conquista');
+  it('is one game where the player only picks who to be', () => {
+    expect(screen.getByRole('heading', { name: '¿Quién querés ser?' })).toBeInTheDocument();
+    for (const [name, group] of [
+      ['Un presidente', 'president'],
+      ['Alguien importante', 'figure'],
+      ['Un civil', 'civilian'],
+    ] as const) {
+      pick(name);
+      pick('Jugar');
+      expect(navigate).toHaveBeenLastCalledWith('/conquista', { state: { group } });
+    }
     pick('Jugar con amigos');
     expect(navigate).toHaveBeenLastCalledWith('/conquista/online');
+  });
+
+  it('goes on with the story in progress instead of starting another', () => {
+    cleanup();
+    localStorage.setItem(STORY_SAVE, JSON.stringify({ game: { turn: 12, isOver: false } }));
+    renderScreen(<HomeScreen />);
+    expect(screen.queryByRole('button', { name: 'Jugar' })).toBeNull();
+    pick('Seguir tu historia, turno 12');
+    expect(navigate).toHaveBeenLastCalledWith('/conquista');
   });
 
   it('starts a career from the chosen office', async () => {
@@ -57,11 +74,11 @@ describe('home menu', () => {
       store.setCareerStart('mayor');
       await store.startNewGame('normal');
     });
-    pick('Presidente');
+    pick('Un mandato');
     expect(screen.getByText(/reemplaza la presidencia/)).toBeTruthy();
     pick('Carrera política');
     expect(screen.getByText(/reemplaza la carrera/)).toBeTruthy();
-    pick('Tu historia');
+    pick('Un civil');
     expect(screen.queryByText(/reemplaza/)).toBeNull();
 
     pick('Seguir la presidencia, turno 1');

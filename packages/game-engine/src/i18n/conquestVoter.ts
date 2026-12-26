@@ -25,8 +25,8 @@ export const CONQUEST_VOTER_ES: Record<string, string> = {
   'conquest.voter.endLeft': 'La plata no alcanzó más y sacaste pasaje en Ezeiza.',
   'conquest.log.marched': 'Turno {{turn}}: fuiste a la marcha contra el gobierno.',
   'conquest.log.emigrated': 'Turno {{turn}}: no llegaste a fin de mes y te fuiste del país.',
-  'conquest.error.voter_life': 'En este modo no hay partidos ni cargos.',
-  'conquest.error.voters_only': 'Solo para el modo ciudadano de a pie.',
+  'conquest.error.voter_life': 'Una familia que vota no tiene partido ni cargo.',
+  'conquest.error.voters_only': 'Solo para la familia que vota.',
 };
 
 export const CONQUEST_VOTER_EN: Record<string, string> = {
@@ -55,6 +55,6 @@ export const CONQUEST_VOTER_EN: Record<string, string> = {
   'conquest.voter.endLeft': 'The money ran out and you bought a ticket at Ezeiza.',
   'conquest.log.marched': 'Turn {{turn}}: you marched against the government.',
   'conquest.log.emigrated': 'Turn {{turn}}: you could not pay the bills and left the country.',
-  'conquest.error.voter_life': 'There are no parties or offices in this mode.',
-  'conquest.error.voters_only': 'Only for the ordinary citizen mode.',
+  'conquest.error.voter_life': 'A voting family has no party or office.',
+  'conquest.error.voters_only': 'Only for the voting family.',
 };

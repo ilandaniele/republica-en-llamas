@@ -34,19 +34,17 @@ export const SHELL_ES: Record<string, string> = {
 
   'home.tagline': 'Simulador de Decisiones Políticas',
   'home.newGame': 'Nueva Partida',
-  'home.modes': 'Modos de juego',
+  'home.modes': 'Qué jugar',
   'home.play': 'Jugar',
   'home.playOnline': 'Jugar con amigos',
   'home.replacesRun.classic': 'Si empezás otra, reemplaza la presidencia que tenés en curso.',
   'home.replacesRun.career': 'Si empezás otra, reemplaza la carrera que tenés en curso.',
   'home.guestNote': 'Jugás sin cuenta: tu partida queda guardada solo en este navegador.',
-  'home.mode.president.name': 'Presidente',
+  'home.mode.president.name': 'Un mandato',
   'home.mode.president.intro':
     'Elegí quién gobierna y aguantá el mandato. Cada carta mueve la calle, la caja y el Congreso.',
-  'home.quick': 'Partidas rápidas de cartas',
-  'home.mode.conquest.name': 'Tu historia',
-  'home.mode.conquest.intro':
-    'Sé un presidente, alguien con poder o un vecino cualquiera. El país se mueve con vos, y la partida dura mientras sigas con vida.',
+  'home.quick': 'Partidas cortas, solo con cartas',
+  'home.storyWaiting': 'Tenés una historia en curso. Para empezar otra, primero abandonala desde la partida.',
   'home.mode.career.name': 'Carrera política',
   'home.mode.career.intro':
     'Arrancá con un cargo chico, cumplí el mandato y ganá elecciones hasta llegar a la presidencia.',
@@ -57,6 +55,7 @@ export const SHELL_ES: Record<string, string> = {
     'Hoy todos juegan la misma partida, con las mismas cartas. Después compará tu puntaje en la tabla.',
   'home.mode.debate.name': 'Practicar el debate',
   'home.mode.debate.intro': 'Subite al atril contra otros candidatos sin arriesgar una partida.',
+  'home.continue.story': 'Seguir tu historia, turno {{turn}}',
   'home.continue.classic': 'Seguir la presidencia, turno {{turn}}',
   'home.continue.career': 'Seguir la carrera, turno {{turn}}',
 
@@ -92,7 +91,7 @@ export const SHELL_ES: Record<string, string> = {
   'store.locked.mode_historical': 'Este escenario viene con Acceso Total',
   'store.locked.full_access': 'Desbloqueá todo el juego',
   'store.includes.presidents': 'Los {{total}} presidentes adicionales',
-  'store.includes.scenarios': 'Los {{total}} escenarios históricos, también en Conquista',
+  'store.includes.scenarios': 'Los {{total}} escenarios históricos, también en Tu historia',
   'store.includes.crisisExpress': 'El modo Crisis Express',
   'store.includes.runs': 'Hasta 30 partidas guardadas por día',
   'store.dailyCap.title': 'Límite diario alcanzado',
@@ -169,19 +168,17 @@ export const SHELL_EN: Record<string, string> = {
 
   'home.tagline': 'Political Decision Simulator',
   'home.newGame': 'New Game',
-  'home.modes': 'Game modes',
+  'home.modes': 'What to play',
   'home.play': 'Play',
   'home.playOnline': 'Play with friends',
   'home.replacesRun.classic': 'Starting another one replaces the presidency you have in progress.',
   'home.replacesRun.career': 'Starting another one replaces the career you have in progress.',
   'home.guestNote': 'You are playing without an account: your run is saved only in this browser.',
-  'home.mode.president.name': 'President',
+  'home.mode.president.name': 'One term',
   'home.mode.president.intro':
     'Choose who governs and survive the term. Every card moves the streets, the treasury and Congress.',
-  'home.quick': 'Quick card games',
-  'home.mode.conquest.name': 'Your story',
-  'home.mode.conquest.intro':
-    'Be a president, somebody powerful or just a neighbour. The country moves with you, and the game lasts as long as you stay alive.',
+  'home.quick': 'Short games, cards only',
+  'home.storyWaiting': 'You have a story in progress. To begin another one, abandon it from the game first.',
   'home.mode.career.name': 'Political career',
   'home.mode.career.intro':
     'Start in a small office, serve your term and win elections until you reach the presidency.',
@@ -193,6 +190,7 @@ export const SHELL_EN: Record<string, string> = {
     'Everyone plays the same run today, with the same cards. Then compare your score on the leaderboard.',
   'home.mode.debate.name': 'Debate practice',
   'home.mode.debate.intro': 'Take the podium against other candidates without risking a run.',
+  'home.continue.story': 'Continue your story, turn {{turn}}',
   'home.continue.classic': 'Continue the presidency, turn {{turn}}',
   'home.continue.career': 'Continue the career, turn {{turn}}',
 
@@ -228,7 +226,7 @@ export const SHELL_EN: Record<string, string> = {
   'store.locked.mode_historical': 'This scenario comes with Full Access',
   'store.locked.full_access': 'Unlock the whole game',
   'store.includes.presidents': 'All {{total}} additional presidents',
-  'store.includes.scenarios': 'All {{total}} historical scenarios, in Conquest too',
+  'store.includes.scenarios': 'All {{total}} historical scenarios, in Your story too',
   'store.includes.crisisExpress': 'Crisis Express mode',
   'store.includes.runs': 'Up to 30 saved runs per day',
   'store.dailyCap.title': 'Daily limit reached',

@@ -178,7 +178,7 @@ describe('local playable review', { timeout: 30000 }, () => {
   });
   it('offers three free presidents and shows a paid candidate before asking for Full Access', async () => {
     mountGame();
-    fireEvent.click(await screen.findByRole('button', { name: 'Presidente' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Un mandato' }));
     fireEvent.click(screen.getByRole('button', { name: 'Jugar' }));
     await screen.findByRole('button', { name: 'Axel Kicillof' });
     expect(screen.getAllByRole('button', { name: /, Acceso Total$/ })).toHaveLength(9);
@@ -198,7 +198,7 @@ describe('local playable review', { timeout: 30000 }, () => {
   it('starts from home, chooses a new president, confirms a decision, and resumes the same run', async () => {
     const apiFetch = vi.spyOn(globalThis, 'fetch');
     const view = mountGame();
-    fireEvent.click(await screen.findByRole('button', { name: 'Presidente' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Un mandato' }));
     const start = screen.getByRole('button', { name: 'Jugar' });
     fireEvent.click(start);
     const kicillof = await screen.findByRole('button', { name: 'Axel Kicillof' });

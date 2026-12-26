@@ -17,6 +17,7 @@ import type {
   WorldAction,
 } from '@republica/game-engine';
 import { browserStorage } from '../../lib/browserStorage.js';
+import { STORY_SAVE } from '../../lib/savedStory.js';
 import { trackGameStarted } from '../../lib/analytics.js';
 import { markLocalChange } from './cloud/syncMark.js';
 import { isSidePanelLayout } from './layout.js';
@@ -26,7 +27,7 @@ import type { TroopOrder } from '../../components/country-map/orders/mapOrders.j
 import { useWorldStore } from './world/worldStore.js';
 import { clearEmblem } from './politics/emblem/emblemStore.js';
 
-export const CONQUEST_SAVE_KEY = 'conquest.save.v1';
+export const CONQUEST_SAVE_KEY = STORY_SAVE;
 
 export function loadConquestSave(): ConquestSave | null {
   try {

@@ -36,10 +36,10 @@ export const CONQUEST_CLOUD_ES: Record<string, string> = {
   'conquest.rank.rateLimited': 'Demasiados intentos. Esperá un minuto y volvé a intentar.',
   'conquest.rank.failed': 'No pudimos conectar con el servidor. Volvé a intentar.',
 
-  'leaderboard.mode': 'Modo de juego',
-  'leaderboard.mode.classic': 'Clásico',
-  'leaderboard.mode.conquest': 'Conquista',
-  'leaderboard.mode.forty': 'Conquista de 40 turnos',
+  'leaderboard.mode': 'Tipo de partida',
+  'leaderboard.mode.classic': 'Partidas cortas',
+  'leaderboard.mode.conquest': 'Tu historia',
+  'leaderboard.mode.forty': 'Tu historia, 40 turnos',
   'leaderboard.mode.online': 'Online',
   'leaderboard.online.rules':
     'Cuentan las partidas de Conquista online terminadas por al menos dos jugadores con cuenta. El mismo grupo suma hasta 3 por día.',
@@ -94,10 +94,10 @@ export const CONQUEST_CLOUD_EN: Record<string, string> = {
   'conquest.rank.rateLimited': 'Too many attempts. Wait a minute and try again.',
   'conquest.rank.failed': 'We could not reach the server. Try again.',
 
-  'leaderboard.mode': 'Game mode',
-  'leaderboard.mode.classic': 'Classic',
-  'leaderboard.mode.conquest': 'Conquest',
-  'leaderboard.mode.forty': '40-turn Conquest',
+  'leaderboard.mode': 'Kind of game',
+  'leaderboard.mode.classic': 'Short games',
+  'leaderboard.mode.conquest': 'Your story',
+  'leaderboard.mode.forty': 'Your story, 40 turns',
   'leaderboard.mode.online': 'Online',
   'leaderboard.online.rules':
     'Online Conquest matches finished by at least two signed-in players count. The same group can add up to 3 a day.',

@@ -206,7 +206,7 @@ describe('removing a player', () => {
     await enterRoom(lobbyView({ you: 's2' }));
     act(() => latestSocket().drop(1000, 'removed'));
     expect(screen.getByRole('alert')).toHaveTextContent('El anfitrión te sacó de la sala');
-    expect(screen.getByRole('heading', { name: 'Conquista online' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Jugar con amigos' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Salas abiertas' })).toBeInTheDocument();
     expect(localStorage.getItem(ONLINE_ROOM_KEY)).toBeNull();
   });
