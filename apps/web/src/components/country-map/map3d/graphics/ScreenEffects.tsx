@@ -1,0 +1,55 @@
+import { useEffect, useMemo } from 'react';
+import { useFrame, useThree } from '@react-three/fiber';
+import { DepthTexture, HalfFloatType, Vector2, WebGLRenderTarget } from 'three';
+import type { PerspectiveCamera } from 'three';
+import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
+import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
+import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
+import { AtmospherePass } from './AtmospherePass.js';
+
+const SMOOTH_EDGES = 4;
+/** Dense screens draw no finer than this: the effects cost by the pixel. */
+const MAX_PIXEL_RATIO = 1.5;
+/** Only what is brighter than sunlit ground glows: fire, blasts and the sun on the water. */
+const BLOOM = { strength: 0.32, radius: 0.55, threshold: 1 } as const;
+/** After every other frame callback, which is also what tells the canvas not to draw by itself. */
+const LAST = 1;
+
+/** Draws the scene through the screen effects: folds, fog, light shafts, glow and film tones. */
+export default function ScreenEffects() {
+  const gl = useThree((state) => state.gl);
+  const scene = useThree((state) => state.scene);
+  const camera = useThree((state) => state.camera) as PerspectiveCamera;
+  const size = useThree((state) => state.size);
+  const dpr = useThree((state) => state.viewport.dpr);
+
+  const composer = useMemo(() => {
+    const target = new WebGLRenderTarget(1, 1, {
+      type: HalfFloatType,
+      samples: SMOOTH_EDGES,
+      depthTexture: new DepthTexture(1, 1),
+    });
+    const made = new EffectComposer(gl, target);
+    made.addPass(new RenderPass(scene, camera));
+    made.addPass(new AtmospherePass(scene, camera));
+    made.addPass(new UnrealBloomPass(new Vector2(1, 1), BLOOM.strength, BLOOM.radius, BLOOM.threshold));
+    made.addPass(new OutputPass());
+    return made;
+  }, [gl, scene, camera]);
+
+  useEffect(
+    () => () => {
+      composer.passes.forEach((pass) => pass.dispose());
+      composer.dispose();
+    },
+    [composer],
+  );
+  useEffect(() => {
+    composer.setPixelRatio(Math.min(dpr, MAX_PIXEL_RATIO));
+    composer.setSize(size.width, size.height);
+  }, [composer, dpr, size]);
+
+  useFrame((_, delta) => composer.render(delta), LAST);
+  return null;
+}

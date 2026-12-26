@@ -62,8 +62,8 @@ const FOUNDED = {
   crane: 0.0126,
   islet: 0.0126,
   suburb: 0.0126,
-  broadleaf: 0.0201,
-  pine: 0.0045,
+  grove: 0.0104,
+  firs: 0.0104,
   dam: 0.0051,
 } as Record<string, number>;
 const HUB_CENTRED = ['windmill_rotor', 'wind_rotor'];

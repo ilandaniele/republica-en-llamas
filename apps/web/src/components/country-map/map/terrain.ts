@@ -31,6 +31,8 @@ export interface Terrain {
   shade: Float32Array;
   /** Distance from the sea to the nearest coast, in map units (0 on land). */
   coast: Float32Array;
+  /** Distance from the land to the nearest sea, in map units (0 at sea). */
+  shore: Float32Array;
 }
 
 interface Edge {
@@ -118,10 +120,10 @@ function chamferPass(distance: Float32Array, backward: boolean) {
   }
 }
 
-/** Distance from every sea cell to the nearest land cell, in map units. */
-function coastDistance(land: Uint8Array): Float32Array {
+/** Distance from every cell to the nearest one of land, or of sea, in map units. */
+function distanceTo(isLand: boolean, land: Uint8Array): Float32Array {
   const distance = new Float32Array(COLS * ROWS);
-  for (let i = 0; i < land.length; i++) distance[i] = land[i] ? 0 : 1e6;
+  for (let i = 0; i < land.length; i++) distance[i] = (land[i] !== 0) === isLand ? 0 : 1e6;
   chamferPass(distance, false);
   chamferPass(distance, true);
   for (let i = 0; i < distance.length; i++) distance[i]! *= STEP;
@@ -160,7 +162,15 @@ function buildTerrain(): Terrain {
   );
   closePinholes(land);
   const elevation = readHeights(land);
-  return { cols: COLS, rows: ROWS, land, elevation, shade: hillshade(elevation), coast: coastDistance(land) };
+  return {
+    cols: COLS,
+    rows: ROWS,
+    land,
+    elevation,
+    shade: hillshade(elevation),
+    coast: distanceTo(true, land),
+    shore: distanceTo(false, land),
+  };
 }
 
 let cached: Terrain | null = null;
@@ -179,8 +189,8 @@ export function landAt(terrain: Terrain, x: number, y: number): number {
   return terrain.land[row * COLS + col]!;
 }
 
-/** Bilinear elevation in metres at a map point; sea and points off the raster read 0. */
-export function sampleElevation(terrain: Terrain, x: number, y: number): number {
+/** Bilinear value of a raster of the terrain at a map point. */
+function sample(raster: Float32Array, x: number, y: number): number {
   const gx = Math.min(COLS - 1.001, Math.max(0, (x - TERRAIN_BOUNDS.x) / STEP - 0.5));
   const gy = Math.min(ROWS - 1.001, Math.max(0, (y - TERRAIN_BOUNDS.y) / STEP - 0.5));
   const col = Math.floor(gx);
@@ -188,8 +198,14 @@ export function sampleElevation(terrain: Terrain, x: number, y: number): number 
   const tx = gx - col;
   const ty = gy - row;
   const i = row * COLS + col;
-  const { elevation: e } = terrain;
-  const top = e[i]! + (e[i + 1]! - e[i]!) * tx;
-  const bottom = e[i + COLS]! + (e[i + COLS + 1]! - e[i + COLS]!) * tx;
+  const top = raster[i]! + (raster[i + 1]! - raster[i]!) * tx;
+  const bottom = raster[i + COLS]! + (raster[i + COLS + 1]! - raster[i + COLS]!) * tx;
   return top + (bottom - top) * ty;
 }
+
+/** Elevation in metres at a map point; sea and points off the raster read 0. */
+export const sampleElevation = (terrain: Terrain, x: number, y: number): number =>
+  sample(terrain.elevation, x, y);
+
+/** Map units from a point on land to the sea. */
+export const sampleShore = (terrain: Terrain, x: number, y: number): number => sample(terrain.shore, x, y);

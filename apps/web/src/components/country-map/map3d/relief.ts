@@ -10,15 +10,19 @@ import {
   TextureLoader,
   Vector4,
 } from 'three';
-import type { Material, Texture, WebGLProgramParametersWithUniforms } from 'three';
+import type { Material, Texture, WebGLProgramParametersWithUniforms, WebGLRenderer } from 'three';
 import { DETAIL_BOUNDS, TERRAIN_BOUNDS, getTerrain } from '../map/terrain.js';
 import { terrainBiome } from '../map/terrainImages.js';
+import { SKY } from './graphics/sky.js';
 import { GROUND_DETAIL_FRAGMENT, GROUND_DETAIL_VERTEX } from './groundDetail.js';
+import { initialQuality } from './graphics/quality.js';
 import { paintProvinceEdges } from './provinceEdges.js';
 import { WORLD_SCALE, toWorld } from './world.js';
 import { REACH_SIZE, reachRect } from './world/reachGrid.js';
 
 const MAX_ELEVATION = 7000;
+/** Texture steps per map unit of the distance to the sea. */
+const SHORE_STEPS = 16;
 /** The camera looks along the ground: without this it blurs a little way off. */
 const GROUND_ANISOTROPY = 8;
 /** Satellite colours lit in Blender by art/blender/terrain_bake.py over the same raster. */
@@ -75,18 +79,18 @@ function reachTexture(): DataTexture {
 
 /**
  * The terrain raster as a texture: R hillshade, G elevation, B distance to the coast (map units),
- * A land mask. Province, neighbour and sea shaders all read it.
+ * A distance from the land to the sea. Province, neighbour and sea shaders all read it.
  */
 export function createRelief(): ReliefUniforms {
   const terrain = getTerrain();
-  const { cols, rows, land, shade, elevation, coast } = terrain;
+  const { cols, rows, land, shade, elevation, coast, shore } = terrain;
   const data = new Uint8Array(cols * rows * 4);
   const biome = new Uint8Array(cols * rows * 4);
   for (let i = 0; i < land.length; i++) {
     data[i * 4] = (shade[i]! + 1) * 127.5;
     data[i * 4 + 1] = (Math.min(elevation[i]!, MAX_ELEVATION) / MAX_ELEVATION) * 255;
     data[i * 4 + 2] = Math.min(coast[i]!, 255);
-    data[i * 4 + 3] = land[i] ? 255 : 0;
+    data[i * 4 + 3] = land[i] ? Math.min(SHORE_STEPS * shore[i]!, 255) : 0;
     if (land[i]) biome.set([...terrainBiome(terrain, i), 255], i * 4);
   }
   const texture = rasterTexture(data, cols, rows);
@@ -210,7 +214,7 @@ varying vec2 vReliefUv;
 float partyShare(vec2 detailUv, float distance) {
   float fromBorder = texture2D(uEdges, detailUv).r;
   float band = 1.0 - smoothstep(0.0, 1.0, fromBorder);
-  float veil = mix(0.04, 0.26, smoothstep(4.0, 26.0, distance));
+  float veil = mix(0.02, 0.24, smoothstep(6.0, 30.0, distance));
   return (veil + band * band * 0.46) * uParty;
 }
 
@@ -219,7 +223,7 @@ vec3 withReach(vec3 ground, vec2 at) {
   float reach = texture2D(uReach, (at - uReachRect.xy) * uReachRect.zw).r;
   float inside = smoothstep(0.42, 0.58, reach);
   float line = 1.0 - smoothstep(0.8, 2.2, abs(reach - 0.5) / max(fwidth(reach), 0.004));
-  vec3 beyond = mix(vec3(dot(ground, vec3(0.3, 0.59, 0.11))), ground, 0.55) * 0.5;
+  vec3 beyond = mix(vec3(dot(ground, vec3(0.3, 0.59, 0.11))), ground, 0.7) * 0.72;
   vec3 lit = mix(beyond, ground * 1.1, inside);
   return mix(ground, mix(lit, vec3(0.62, 0.86, 1.0), line * 0.9), uReachMix);
 }
@@ -228,7 +232,32 @@ vec3 withReach(vec3 ground, vec2 at) {
 /** The baked ground already has its light: the sun of the scene only has to add the shape of the great ranges. */
 const FLATTENED_NORMAL = /* glsl */ `
 #include <beginnormal_vertex>
+vSlope = objectNormal;
 objectNormal = normalize(mix(objectNormal, vec3(0.0, 1.0, 0.0), 0.72));
+`;
+
+/** Bends the light with the grain of the ground, so rock and grass have relief of their own. */
+const GRAIN_NORMAL = /* glsl */ `
+#include <normal_fragment_maps>
+#ifdef FINE_GROUND
+if (eyeDistance < 9.0) {
+  float fine = 0.004 + eyeDistance * 0.0012;
+  float here = groundGrain(vGround, kind, eyeDistance);
+  vec2 lean = vec2(
+    groundGrain(vGround + vec3(fine, 0.0, 0.0), kind, eyeDistance),
+    groundGrain(vGround + vec3(0.0, 0.0, fine), kind, eyeDistance)
+  ) - here;
+  float relief = (0.45 + kind.y * 0.75) * (1.0 - snow * 0.7) * (1.0 - smoothstep(5.0, 9.0, eyeDistance));
+  normal = normalize(normal - (viewMatrix * vec4(lean.x, 0.0, lean.y, 0.0)).xyz * relief);
+}
+#endif
+`;
+
+const CLOUDED_SUN = /* glsl */ `
+#include <lights_fragment_end>
+float clouded = cloudLight(vGround);
+reflectedLight.directDiffuse *= clouded;
+reflectedLight.directSpecular *= clouded;
 `;
 
 /**
@@ -236,17 +265,21 @@ objectNormal = normalize(mix(objectNormal, vec3(0.0, 1.0, 0.0), 0.72));
  * the borders above all: 1 for the provinces and 0 abroad. One shader program is shared by every province.
  */
 export function withRelief<T extends Material>(material: T, relief: ReliefUniforms, party = 1): T {
-  material.onBeforeCompile = (shader: WebGLProgramParametersWithUniforms) => {
-    Object.assign(shader.uniforms, relief, { uParty: { value: party } });
+  material.onBeforeCompile = (shader: WebGLProgramParametersWithUniforms, gl: WebGLRenderer) => {
+    const fineness = initialQuality(gl) === 'high' ? '#define FINE_GROUND\n' : '';
+    Object.assign(shader.uniforms, relief, SKY, { uParty: { value: party } });
     shader.vertexShader = shader.vertexShader
       .replace('#include <common>', `#include <common>\n${RELIEF_VERTEX}${GROUND_DETAIL_VERTEX}`)
       .replace('#include <beginnormal_vertex>', FLATTENED_NORMAL)
       .replace(
         '#include <project_vertex>',
-        '#include <project_vertex>\nvGround = (modelMatrix * vec4(transformed, 1.0)).xz;\nvReliefUv = reliefUv(vec4(vGround.x, 0.0, vGround.y, 1.0));',
+        '#include <project_vertex>\nvGround = (modelMatrix * vec4(transformed, 1.0)).xyz;\nvReliefUv = reliefUv(vec4(vGround, 1.0));',
       );
     shader.fragmentShader = shader.fragmentShader
-      .replace('#include <common>', `#include <common>\n${GROUND_FRAGMENT}${GROUND_DETAIL_FRAGMENT}`)
+      .replace(
+        '#include <common>',
+        `#include <common>\n${fineness}${GROUND_FRAGMENT}${GROUND_DETAIL_FRAGMENT}`,
+      )
       .replace(
         '#include <map_fragment>',
         `#include <map_fragment>
@@ -258,15 +291,34 @@ float eyeDistance = length(vViewPosition);
 vec3 drawn = texture2D(uBiome, vReliefUv).rgb * clamp(1.0 + (relief.r * 2.0 - 1.0) * 1.3, 0.22, 1.7);
 vec3 ground = mix(drawn, texture2D(uSatellite, vReliefUv).rgb, uSatelliteMix);
 ground = mix(ground, texture2D(uDetail, detailUv).rgb, detail);
-ground *= groundGrain(mix(vec3(0.0), texture2D(uCover, detailUv).rgb, detail), eyeDistance);
+float steep = 1.0 - vSlope.y;
+vec3 cover = mix(vec3(0.0), texture2D(uCover, detailUv).rgb, detail);
+vec3 kind = groundKind(cover, steep);
+float shine = dot(ground, vec3(0.3, 0.59, 0.11));
+float paleness = 1.0 - (max(ground.r, max(ground.g, ground.b)) - min(ground.r, min(ground.g, ground.b))) * 6.0;
+ground = mix(ground, bedrock(vGround) * (0.45 + shine * 2.6), kind.y * smoothstep(0.3, 0.6, steep) * 0.75);
+float moss = (kind.y * 0.6 + kind.z) * smoothstep(0.45, 0.7, fbm(vGround.xz * 9.0)) * smoothstep(-0.2, 0.5, vSlope.z + 0.1);
+ground = mix(ground, vec3(0.1, 0.15, 0.035) * (0.5 + shine * 3.0), moss * 0.5 * smoothstep(0.42, 0.2, vGround.y));
+ground *= 1.0 + groundGrain(vGround, kind, eyeDistance);
+float settled = smoothstep(0.16, 0.34, shine + (fbm(vGround.xz * 16.0) - 0.5) * 0.3) * smoothstep(0.2, 0.7, paleness) * smoothstep(0.1, 0.16, vGround.y);
+float beach = (1.0 - smoothstep(0.08, 0.3, relief.a + (noise(vGround.xz * 30.0) - 0.5) * 0.12)) * (1.0 - smoothstep(0.02, 0.05, vGround.y));
+ground = mix(ground, mix(vec3(0.34, 0.27, 0.17), vec3(0.5, 0.42, 0.28), smoothstep(0.0, 0.14, relief.a)) * (0.8 + noise(vGround.xz * 160.0) * 0.3), beach * 0.85);
+float snow = max(snowAt(vGround, steep), settled);
+ground = mix(ground, vec3(0.78, 0.84, 0.92) * (0.62 + shine * 0.8), snow);
 vec4 worn = wornGround(texture2D(uMarks, vReliefUv).rg * uMarksMix, eyeDistance);
 ground = mix(ground, worn.rgb, worn.a);
 float bare = dot(ground, vec3(0.3, 0.59, 0.11));
 ground = mix(ground, vec3(0.66, 0.72, 0.78) * (0.5 + bare * 1.9), uFrost);
 float groundLight = dot(ground, vec3(0.3, 0.59, 0.11));
 vec3 party = diffuseColor.rgb * (0.35 + 2.1 * groundLight);
-diffuseColor.rgb = withReach(mix(ground, party, partyShare(detailUv, eyeDistance)), vGround);`,
-      );
+diffuseColor.rgb = withReach(mix(ground, party, partyShare(detailUv, eyeDistance) * (1.0 - snow * 0.5) * (1.0 - beach * 0.8)), vGround.xz);`,
+      )
+      .replace('#include <normal_fragment_maps>', GRAIN_NORMAL)
+      .replace(
+        '#include <roughnessmap_fragment>',
+        'float roughnessFactor = mix(mix(mix(0.96, 0.8, kind.y), 0.5, snow), 0.35, beach * (1.0 - smoothstep(0.03, 0.12, relief.a)));',
+      )
+      .replace('#include <lights_fragment_end>', CLOUDED_SUN);
   };
   material.customProgramCacheKey = () => 'relief';
   return material;

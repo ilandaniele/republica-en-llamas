@@ -60,8 +60,8 @@ export function WorldLayer({
       {models && (
         <>
           <Sites sites={world.sites} models={models} />
-          <Ruins ruins={world.ruins} models={models} reducedMotion={reducedMotion} />
-          <Scars scars={world.scars} models={models} reducedMotion={reducedMotion} />
+          <Ruins ruins={world.ruins} models={models} />
+          <Scars scars={world.scars} models={models} />
           {[
             ...world.pieces,
             ...fallen.filter(({ id }) => !world.pieces.some((piece) => piece.id === id)),

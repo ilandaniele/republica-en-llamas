@@ -3,11 +3,14 @@ import { smoothstep } from '../map/elevation.js';
 import { project } from '../map/geography.js';
 import type { Point } from '../map/rings.js';
 import { getTerrain, sampleElevation } from '../map/terrain.js';
+import { crags } from './crags.js';
 import { ARGENTINE_CITIES, NEIGHBOUR_CITIES } from './cityData.js';
 
 /** Around a town the ground is level this far, and back to its natural height this far, in map units. */
 const LEVEL = 13;
 const NATURAL = 26;
+/** The shore of a town is a quay up to the first of these distances, and a beach from the second on. */
+const QUAY = [8, 12] as const;
 /** Between two towns at different heights, each keeps its own level around it. */
 const NEAREST_WINS = 6;
 
@@ -37,18 +40,28 @@ function townSites(): Map<string, Site[]> {
   return sites;
 }
 
-/** Elevation of the ground, levelled where a town stands so its streets need no terraces. */
-export function levelled(x: number, y: number): number {
-  const natural = sampleElevation(getTerrain(), x, y);
+export interface LevelledGround {
+  elevation: number;
+  /** How much of a quay its shore would be, from 0 to 1. */
+  quay: number;
+}
+
+/** Elevation of the drawn ground, with the crags of its mountains and levelled where a town stands so its streets need no terraces. */
+export function levelled(x: number, y: number): LevelledGround {
+  const natural = sampleElevation(getTerrain(), x, y) + crags(x, y);
   let strongest = 0;
+  let quay = 0;
   let weights = 0;
   let levels = 0;
   for (const { centre, elevation: level } of townSites().get(`${bucketOf(x)},${bucketOf(y)}`) ?? []) {
-    const levelling = smoothstep(NATURAL, LEVEL, Math.hypot(x - centre[0], y - centre[1]));
+    const distance = Math.hypot(x - centre[0], y - centre[1]);
+    const levelling = smoothstep(NATURAL, LEVEL, distance);
+    quay = Math.max(quay, 1 - smoothstep(...QUAY, distance));
     const weight = levelling ** NEAREST_WINS;
     strongest = Math.max(strongest, levelling);
     weights += weight;
     levels += level * weight;
   }
-  return weights === 0 ? natural : natural + (levels / weights - natural) * strongest;
+  const elevation = weights === 0 ? natural : natural + (levels / weights - natural) * strongest;
+  return { elevation, quay };
 }

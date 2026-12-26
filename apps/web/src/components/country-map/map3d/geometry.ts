@@ -19,7 +19,7 @@ const OUTLINE_OFFSET = 0.014;
 
 const NEIGHBOUR_SPACING = 8;
 /** Neighbours sit a hair below the provinces where their traced edges overlap Argentina. */
-const NEIGHBOUR_LIFT = -0.015;
+const NEIGHBOUR_LIFT = -0.004;
 const NEIGHBOUR_BOTTOM = -0.03;
 
 const provinces = new Map<string, BufferGeometry>();

@@ -15,10 +15,13 @@ from mapkit.finish import finish, reset  # noqa: E402
 ARGS = sys.argv[sys.argv.index("--") + 1 :]
 OUT, ONLY = ARGS[0], set(ARGS[1:])
 
+#: Only for the pictures (keyart/models): the plants of the map come from foliage_models.py.
+STUDIO = {"broadleaf", "pine"}
+
 reset()
 for build in MODELS:
     name = build.__name__
-    if ONLY and name not in ONLY:
+    if name not in ONLY if ONLY else name in STUDIO:
         continue
     build()
     core, full, vertices, size = finish(os.path.join(OUT, f"{name}.glb"), **options(name))

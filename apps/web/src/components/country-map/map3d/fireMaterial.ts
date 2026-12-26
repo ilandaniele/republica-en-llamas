@@ -1,7 +1,9 @@
 import { CustomBlending, OneFactor, OneMinusSrcAlphaFactor, ShaderMaterial } from 'three';
+import { NOISE } from './graphics/noise.js';
+import { SKY } from './graphics/sky.js';
 
-/** What each quad of a fire is, as the shaders read it. */
-export const QUAD_KIND = { smoke: 0, flame: 1, glow: 2 } as const;
+/** What each quad of a fire, or of the spray of a waterfall, is, as the shaders read it. */
+export const QUAD_KIND = { smoke: 0, flame: 1, glow: 2, mist: 3 } as const;
 
 const VERTEX = /* glsl */ `
 #define SMOKE_CYCLE 0.085
@@ -29,7 +31,7 @@ void main() {
   vec3 up = vec3(0.0, 1.0, 0.0);
   vec3 cameraUp = vec3(viewMatrix[0][1], viewMatrix[1][1], viewMatrix[2][1]);
   vec3 cameraRight = vec3(viewMatrix[0][0], viewMatrix[1][0], viewMatrix[2][0]);
-  if (kind < 0.5) {
+  if (kind < 0.5 || kind > 2.5) {
     float sway = sin(seed * 40.0 + uTime * 0.5 + vAge * 5.0) * 0.05 * vAge;
     at += (up * (0.1 + vAge * 0.9) + WIND * pow(vAge, 1.5) + vec3(sway, 0.0, sway)) * rise;
     size *= 0.4 + vAge * 1.5;
@@ -53,30 +55,15 @@ void main() {
 `;
 
 const FRAGMENT = /* glsl */ `
+/** Flames are brighter than anything the sun lights, so they glow through the bloom of the camera. */
+#define FLAME_LIGHT 3.2
 uniform float uTime;
 varying vec2 vUv;
 varying float vKind;
 varying float vSeed;
 varying float vAge;
 
-float hash(vec2 p) {
-  vec3 q = fract(vec3(p.xyx) * 0.1031);
-  q += dot(q, q.yzx + 33.33);
-  return fract((q.x + q.y) * q.z);
-}
-float noise(vec2 p) {
-  vec2 i = floor(p);
-  vec2 f = fract(p);
-  f = f * f * f * (f * (f * 6.0 - 15.0) + 10.0);
-  return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x),
-             mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x), f.y);
-}
-/** Turned between octaves, so their grids never line up into visible creases. */
-const mat2 TURN = mat2(1.6, 1.2, -1.2, 1.6);
-float fbm(vec2 p) {
-  vec2 q = TURN * p + 7.3;
-  return noise(p) * 0.5 + noise(q) * 0.3 + noise(TURN * q + 2.9) * 0.2;
-}
+${NOISE}
 
 /** Colour, how much of it there is, and how much it hides what is behind (0 adds light instead). */
 vec3 smoke(vec2 p, out float amount, out float cover) {
@@ -100,7 +87,16 @@ vec3 flame(vec2 uv, out float amount, out float cover) {
   amount = smoothstep(0.0, 0.35, heat) * smoothstep(0.0, 0.08, uv.y);
   cover = 0.35;
   vec3 color = mix(vec3(0.75, 0.06, 0.0), vec3(1.0, 0.3, 0.02), smoothstep(0.05, 0.4, heat));
-  return mix(color, vec3(1.0, 0.8, 0.32), smoothstep(0.4, 0.95, heat - uv.y * 0.25));
+  color = mix(color, vec3(1.0, 0.8, 0.32), smoothstep(0.4, 0.95, heat - uv.y * 0.25));
+  return color * FLAME_LIGHT;
+}
+/** Spray that hangs over falling water and thins out as it climbs. */
+vec3 mist(vec2 p, out float amount, out float cover) {
+  float billow = fbm(p * 1.4 + vSeed * 31.0 + vec2(0.0, -uTime * 0.2));
+  float density = 1.0 - smoothstep(0.05, 0.95, length(p) + (billow - 0.5) * 0.9);
+  amount = density * smoothstep(0.0, 0.15, vAge) * pow(1.0 - vAge, 1.4) * 0.3;
+  cover = 1.0;
+  return vec3(0.78, 0.86, 0.9);
 }
 void main() {
   vec2 p = vUv * 2.0 - 1.0;
@@ -109,26 +105,25 @@ void main() {
   vec3 color;
   if (vKind < 0.5) color = smoke(p, amount, cover);
   else if (vKind < 1.5) color = flame(vUv, amount, cover);
+  else if (vKind > 2.5) color = mist(p, amount, cover);
   else {
-    color = vec3(1.0, 0.26, 0.04);
+    color = vec3(1.0, 0.26, 0.04) * FLAME_LIGHT * 0.6;
     amount = pow(max(1.0 - length(p), 0.0), 2.0) * 0.5;
     cover = 0.0;
   }
   if (amount < 0.004) discard;
   gl_FragColor = vec4(color, 1.0);
+  #include <tonemapping_fragment>
   #include <colorspace_fragment>
   gl_FragColor = vec4(gl_FragColor.rgb * amount, amount * cover);
 }
 `;
 
-/** A still frame with every puff at a different height, for reduced motion. */
-const STILL_TIME = 4;
-
 /** Shared by every fire on the map: one program, one clock. */
 export const FIRE_MATERIAL = new ShaderMaterial({
   vertexShader: VERTEX,
   fragmentShader: FRAGMENT,
-  uniforms: { uTime: { value: STILL_TIME } },
+  uniforms: { uTime: SKY.uTime },
   transparent: true,
   depthWrite: false,
   blending: CustomBlending,

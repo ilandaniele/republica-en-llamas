@@ -14,6 +14,7 @@ import type { MapWorld } from '../../world/mapWorld.js';
 import { Model } from '../Model.js';
 import type { MapModels } from '../models.js';
 import { useDisposable } from '../resources.js';
+import { ablaze } from '../graphics/ablaze.js';
 import { cellSpot } from './cells.js';
 import { marchSeconds } from './march.js';
 import { Mushroom } from './Mushroom.js';
@@ -55,7 +56,7 @@ function useBurstParts() {
     useMemo(
       () =>
         new MeshBasicMaterial({
-          color: '#ffb347',
+          color: ablaze('#ffb347'),
           transparent: true,
           depthWrite: false,
           blending: AdditiveBlending,

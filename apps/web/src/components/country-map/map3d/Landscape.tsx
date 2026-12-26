@@ -3,12 +3,12 @@ import { useTranslation } from 'react-i18next';
 import { Line } from '@react-three/drei';
 import { BufferGeometry, LineBasicMaterial, MeshStandardMaterial } from 'three';
 import { CONQUEST_MAP } from '../palette.js';
-import { COUNTRY_BORDERS, GEO_LABELS, RIVERS } from '../map/geography.js';
+import { COUNTRY_BORDERS, GEO_LABELS } from '../map/geography.js';
 import { parseRings } from '../map/rings.js';
 import { neighbourGeometry } from './geometry.js';
 import { PlaceLabel } from './PlaceLabel.js';
 import { COUNTRY_RANK, ISLANDS_RANK, SEA_RANK } from './placeRanks.js';
-import { Ribbons } from './Ribbons.js';
+import { Rivers } from './Rivers.js';
 import { useDisposable } from './resources.js';
 import { withRelief } from './relief.js';
 import type { ReliefUniforms } from './relief.js';
@@ -16,8 +16,6 @@ import { drapedSegments, terrainY } from './terrainMesh.js';
 import { BANK_COLOR, toWorld } from './world.js';
 
 const LINE_OFFSET = 0.01;
-const RIVER_COLOR = '#46696a';
-const WATERWAYS = RIVERS.map(({ points, major }) => ({ line: points, reach: major ? 0.85 : 0.36 }));
 const COUNTRY_BORDER = '#0a1520';
 /** Background lines bend less often than the provinces': their relief is far from the camera. */
 const BACKGROUND_STEP = 5;
@@ -100,7 +98,7 @@ export function Landscape({ relief }: { relief: ReliefUniforms }) {
         transparent
         opacity={0.7}
       />
-      <Ribbons ribbons={WATERWAYS} color={RIVER_COLOR} roughness={0.3} lift={0.005} meander={0.9} />
+      <Rivers />
       <GeoLabels />
     </>
   );

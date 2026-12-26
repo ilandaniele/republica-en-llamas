@@ -10,6 +10,8 @@ from . import shapes
 from .shading import new, solid, surface
 
 MODELS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "apps", "web", "public", "models")
+#: Models the pictures still use and the map does not.
+STUDIO_MODELS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "models")
 
 
 def wood(dark="#2A1710", light="#6B3F26", roughness=0.28, scale=1.0, coat=0.35):
@@ -100,7 +102,8 @@ def lamp_shade(x, y, z, radius=0.3, height=0.2, colour="#1E3B2C", strength=60):
 def game_model(name, location, length, turn=0.0, colour=None, metallic=0.9, roughness=0.32):
     """A model of the game map cast as a metal figure; `length` is its longest side."""
     before = set(bpy.context.scene.objects)
-    bpy.ops.import_scene.gltf(filepath=os.path.join(MODELS, f"{name}.glb"))
+    folder = STUDIO_MODELS if os.path.exists(os.path.join(STUDIO_MODELS, f"{name}.glb")) else MODELS
+    bpy.ops.import_scene.gltf(filepath=os.path.join(folder, f"{name}.glb"))
     parts = [obj for obj in bpy.context.scene.objects if obj not in before]
     meshes = [obj for obj in parts if obj.type == "MESH"]
     corners = [obj.matrix_world @ v.co for obj in meshes for v in obj.data.vertices]

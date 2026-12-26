@@ -37,7 +37,8 @@ describe('3D map geometry', () => {
     geometry.computeBoundingBox();
     expect(geometry.boundingBox!.min.y).toBeCloseTo(-0.08);
     expect(geometry.boundingBox!.max.y).toBeGreaterThan(0.05);
-    expect(geometry.groups).toHaveLength(2);
+    // The ground, the cliffs by the sea and the mountainsides it shares with its neighbours.
+    expect(geometry.groups.map(({ materialIndex }) => materialIndex)).toEqual([0, 1, 0]);
     geometry.dispose();
   });
 

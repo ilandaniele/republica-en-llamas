@@ -50,15 +50,7 @@ const LOOKS: Record<ScarKind, ScarLook> = {
 };
 const SCALE = 1.5;
 
-function ScarMark({
-  scar,
-  models,
-  reducedMotion,
-}: {
-  scar: Scar;
-  models: MapModels;
-  reducedMotion: boolean;
-}) {
+function ScarMark({ scar, models }: { scar: Scar; models: MapModels }) {
   const { props, flames, smoke } = LOOKS[scar.kind];
   const spot = useMemo(() => cellSpot(scar.cell), [scar.cell]);
   return (
@@ -73,24 +65,12 @@ function ScarMark({
           scale={scale}
         />
       ))}
-      {flames && (
-        <Fire flames={flames} flameSize={0.22} puffs={smoke} rise={0.42} reducedMotion={reducedMotion} />
-      )}
+      {flames && <Fire flames={flames} flameSize={0.22} puffs={smoke} rise={0.42} />}
     </ZoomGroup>
   );
 }
 
 /** What attacks leave behind: rubble and smoke, police lines, the camp of a siege. */
-export function Scars({
-  scars,
-  models,
-  reducedMotion,
-}: {
-  scars: readonly Scar[];
-  models: MapModels;
-  reducedMotion: boolean;
-}) {
-  return scars.map((scar) => (
-    <ScarMark key={`${scar.kind}-${scar.cell}`} scar={scar} models={models} reducedMotion={reducedMotion} />
-  ));
+export function Scars({ scars, models }: { scars: readonly Scar[]; models: MapModels }) {
+  return scars.map((scar) => <ScarMark key={`${scar.kind}-${scar.cell}`} scar={scar} models={models} />);
 }

@@ -73,13 +73,11 @@ function Scene({
   models,
   origin,
   offset,
-  reducedMotion,
 }: {
   scene: UnrestScene;
   models: MapModels;
   origin: Vector3;
   offset: Offset;
-  reducedMotion: boolean;
 }) {
   const { model, copies } = PROPS[scene];
   const fire = FIRES[scene];
@@ -92,7 +90,7 @@ function Scene({
       <Instances name={model} models={models} origin={origin} copies={standing} />
       {fire && (
         <GroundedGroup origin={origin} at={offset}>
-          <Fire {...fire} reducedMotion={reducedMotion} />
+          <Fire {...fire} />
         </GroundedGroup>
       )}
     </>
@@ -100,15 +98,7 @@ function Scene({
 }
 
 /** What unrest looks like around a provincial capital: patrols, then a march, then pickets, then fire. */
-export function StreetScenes({
-  province,
-  townRadius,
-  reducedMotion,
-}: {
-  province: ConquestProvince;
-  townRadius: number;
-  reducedMotion: boolean;
-}) {
+export function StreetScenes({ province, townRadius }: { province: ConquestProvince; townRadius: number }) {
   const models = useMapModels();
   const { id } = province;
   const base = useMemo(() => townBase(id), [id]);
@@ -121,14 +111,7 @@ export function StreetScenes({
   return (
     <ZoomGroup position={base} base={1} max={SCENE_FACTOR}>
       {scenes.map((scene) => (
-        <Scene
-          key={scene}
-          scene={scene}
-          models={models}
-          origin={base}
-          offset={offsets[scene]}
-          reducedMotion={reducedMotion}
-        />
+        <Scene key={scene} scene={scene} models={models} origin={base} offset={offsets[scene]} />
       ))}
     </ZoomGroup>
   );

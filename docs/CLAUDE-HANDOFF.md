@@ -2,6 +2,17 @@
 
 Leer primero `CLAUDE.md`, después este archivo y `security_best_practices_report.md`.
 
+## 2026-12-26 — Gráficos realistas (rama `feat/realistic-graphics`)
+
+- **Qué es:** todas las técnicas pedidas para el mapa 3D, explicadas una por una en `docs/graficos.md`. Sin dependencias nuevas.
+- **Dos calidades:** `graphics/quality.ts`. La alta se baja sola si el equipo no llega (`QualityGuard`).
+- **Un reloj:** todo lo que se mueve con el aire o el agua lee `SKY.uTime` (`graphics/sky.ts`); lo avanza `SkyClock`.
+- **Sombras:** se redibujan 5 veces por segundo o al mover la cámara un tramo, no en cada cuadro (`Sun.tsx`).
+- **Árboles:** `grove`, `firs` y `tuft` salen de `foliage_models.py` y llevan textura. Los viejos `pine` y `broadleaf` están en
+  `art/blender/keyart/models/` porque las ilustraciones los usan.
+- **Medido** en Intel integrada, ventana de 1440×900: 50 a 60 cuadros por segundo. Armar el terreno: 0,46 s (antes de `RingBands`, 1 s).
+- **Ilustraciones:** las 30 cartas del cartel y del mundo ya tienen la suya.
+
 ## 2026-12-26 — Cartel, ejércitos y diario (rama `feat/cartel-and-armies`)
 
 - **Qué es:** organizaciones armadas con zonas (`world/group.ts`), nombres y armas reales (`world/arsenal*.ts`), focos internacionales

@@ -1,4 +1,4 @@
-"""Writes a model as a compact GLB: 16 bytes a vertex, with the parts that only show up close at the end.
+"""Writes a model as a compact GLB: 16 bytes a vertex (20 when it has a texture), with the parts that only show up close at the end.
 
 `extras.core` of the primitive is how many indices draw the model without them.
 """
@@ -9,7 +9,7 @@ STRIDE = 16
 SHORT, BYTE, UNSIGNED_BYTE, UNSIGNED_SHORT, UNSIGNED_INT = 5122, 5120, 5121, 5123, 5125
 
 
-def pack_vertex(position, normal, colour):
+def pack_vertex(position, normal, colour, uv=None):
     x, y, z = position
     nx, ny, nz = normal
     if max(abs(x), abs(y), abs(z)) > 1:
@@ -20,11 +20,12 @@ def pack_vertex(position, normal, colour):
         *(round(v * 32767) for v in (x, z, -y)), 0,
         *(round(v * 127) for v in (nx, nz, -ny)), 0,
         *(round(min(1.0, c) * 255) for c in colour), 255,
-    )
+    ) + (struct.pack("<2H", *(round(v * 65535) for v in uv)) if uv else b"")
 
 
 def write_glb(path, core, extra):
-    """Each triangle is three (position, normal, linear colour) corners."""
+    """Each triangle is three (position, normal, linear colour) corners, with a place on the texture if it has one."""
+    stride = STRIDE + 4 * (len((core or extra)[0][0]) == 4)
     table, indices = {}, []
     for triangle in core + extra:
         for corner in triangle:
@@ -33,7 +34,7 @@ def write_glb(path, core, extra):
     wide = len(table) > 65535
     index_bytes = struct.pack(f"<{len(indices)}{'I' if wide else 'H'}", *indices)
     index_bytes += b"\0" * (-len(index_bytes) % 4)
-    positions = [struct.unpack_from("<3h", vertices, i * STRIDE) for i in range(len(table))]
+    positions = [struct.unpack_from("<3h", vertices, i * stride) for i in range(len(table))]
     count = len(table)
     attribute = {"bufferView": 0, "count": count, "normalized": True}
     document = {
@@ -44,7 +45,7 @@ def write_glb(path, core, extra):
         "scenes": [{"nodes": [0]}],
         "nodes": [{"mesh": 0}],
         "meshes": [{"primitives": [{
-            "attributes": {"POSITION": 0, "NORMAL": 1, "COLOR_0": 2},
+            "attributes": {"POSITION": 0, "NORMAL": 1, "COLOR_0": 2, **({"TEXCOORD_0": 4} if stride > STRIDE else {})},
             "indices": 3,
             "extras": {"core": len(core) * 3},
         }]}],
@@ -56,9 +57,10 @@ def write_glb(path, core, extra):
             {**attribute, "byteOffset": 12, "componentType": UNSIGNED_BYTE, "type": "VEC4"},
             {"bufferView": 1, "count": len(indices), "type": "SCALAR",
              "componentType": UNSIGNED_INT if wide else UNSIGNED_SHORT},
+            *([{**attribute, "byteOffset": STRIDE, "componentType": UNSIGNED_SHORT, "type": "VEC2"}] if stride > STRIDE else []),
         ],
         "bufferViews": [
-            {"buffer": 0, "byteOffset": 0, "byteLength": len(vertices), "byteStride": STRIDE, "target": 34962},
+            {"buffer": 0, "byteOffset": 0, "byteLength": len(vertices), "byteStride": stride, "target": 34962},
             {"buffer": 0, "byteOffset": len(vertices), "byteLength": len(index_bytes), "target": 34963},
         ],
         "buffers": [{"byteLength": len(vertices) + len(index_bytes)}],

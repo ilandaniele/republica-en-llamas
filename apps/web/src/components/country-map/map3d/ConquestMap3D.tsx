@@ -11,6 +11,8 @@ import { MapScene } from './MapScene.js';
 import '../map/eventHighlight.css';
 
 const ZOOM_STEP = 0.72;
+/** The film curve darkens the middle tones; this opens the lens to make up for it. */
+const EXPOSURE = 1.12;
 
 /** Tilted 3D table of the 24 jurisdictions; renders only on demand and frees the GPU on unmount. */
 export default function ConquestMap3D(props: ConquestMapProps) {
@@ -25,9 +27,9 @@ export default function ConquestMap3D(props: ConquestMapProps) {
         <Canvas
           frameloop="demand"
           dpr={[1, 2]}
-          flat
           shadows="percentage"
           camera={{ position: HOME_POSITION.toArray(), fov: 38, near: 0.8, far: 260 }}
+          gl={{ toneMappingExposure: EXPOSURE }}
           onCreated={() => setReady(true)}
         >
           <ContextGuard />
