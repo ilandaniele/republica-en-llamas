@@ -16,6 +16,7 @@ vi.mock('../../../lib/analytics.js', () => ({
 }));
 
 const entitlements = vi.hoisted(() => ({ owned: [] as string[] }));
+vi.mock('../cloud/useTodaysNews.js', () => ({ useTodaysNews: () => null }));
 vi.mock('../../../hooks/useEntitlements.js', () => ({
   useEntitlements: () => ({ hasEntitlement: (id: string) => entitlements.owned.includes(id) }),
 }));

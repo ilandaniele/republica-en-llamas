@@ -11,7 +11,8 @@ import type { RouteContext } from '../context.js';
 import type { StoryCase, StoryVerdict } from '../conquest/StoryReferee.js';
 import { isRecord, isUuid, json, readJsonBody, RequestError, sha256Hex } from '../http.js';
 import { enforceUserRateLimit } from '../rateLimit.js';
-import { conquestTicketSeed } from '../tickets.js';
+import { latestNews, readNews } from '../news/worldNews.js';
+import { conquestTicket } from '../tickets.js';
 
 /** The longest log and what goes around it. */
 export const CONQUEST_STORY_MAX_BYTES = 32_768;
@@ -78,14 +79,19 @@ export async function submitConquestStory(ctx: RouteContext): Promise<Response> 
   const { ticketId, setup, moves } = parseSubmission(
     await readJsonBody(ctx.request, CONQUEST_STORY_MAX_BYTES),
   );
-  const seed = await conquestTicketSeed(db, user.id, ticketId);
+  const { seed, today } = await conquestTicket(db, user.id, ticketId);
   await assertCastAccess(db, user.id, setup);
   const movesHash = await sha256Hex(JSON.stringify([setup, moves]));
 
   const existing = await db.prepare(EXISTING_STORY_SQL).bind(ticketId, user.id).first<StoredStory>();
   if (existing) return repeated(existing, movesHash);
 
-  const { score, turns, status, bestOffice } = await askReferee(ctx, user.id, { seed, setup, moves });
+  const { score, turns, status, bestOffice } = await askReferee(ctx, user.id, {
+    seed,
+    setup,
+    moves,
+    today: readNews(today),
+  });
   const story = await db
     .prepare(INSERT_STORY_SQL)
     .bind(
@@ -144,4 +150,9 @@ export async function conquestStories(ctx: RouteContext): Promise<Response> {
     .all<StoryRow>();
   const entries = results.map((row) => ({ ...row, war_mode: row.war_mode === 1 }));
   return json(entries, 200, { 'Cache-Control': 'no-cache' });
+}
+
+/** What the real news talks about, for the games of those who play without an account. */
+export async function conquestNews({ env }: RouteContext): Promise<Response> {
+  return json(await latestNews(env.DB), 200, { 'Cache-Control': 'public, max-age=3600' });
 }

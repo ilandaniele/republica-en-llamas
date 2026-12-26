@@ -2,6 +2,22 @@
 
 Leer primero `CLAUDE.md`, después este archivo y `security_best_practices_report.md`.
 
+## 2026-12-26 — Noticias reales en el diario (rama `feat/real-world-news`)
+
+- **Qué es:** la partida empieza con los temas de las noticias del día. Los dos más nombrados ya están en marcha; el resto brota antes que
+  los inventados. Explicado en `docs/mundo-vivo.md`.
+- **Fuente:** archivos crudos de GDELT (`data.gdeltproject.org/gdeltv2/*.gkg.csv.zip`), gratis, sin clave. Uso comercial permitido con cita y
+  enlace: están al pie del diario, no sacarlos. La API DOC de GDELT no sirve: responde 429.
+- **Servidor:** `apps/api/src/news/`. El cron de las 04:00 UTC lee un archivo por hora de las últimas 24, de a uno, y guarda en `world_news`
+  (migración `0017`) solo tipo de tema y países: ni titulares ni textos. Con cero temas queda el día anterior; pasados 3 días no se usa.
+- **Clasificador** (`news/topics.ts`): título, temas de GDELT y países, con al menos 4 medios. Un tema solo de Estados Unidos necesita 12
+  (dos de cada tres medios leídos son de ahí). Los golpes de Estado quedan afuera: un título no distingue uno de hoy del juicio por uno viejo.
+- **Ranking:** la copia que vale es la del ticket (`conquest_tickets.today`), nunca la que manda el cliente. `POST /api/conquest/start` la da solo si
+  el cuerpo trae `news: true`, para no romper a quien tenga la web anterior en caché. **`STORY_RULES` sigue en 4:** sin noticias se juega igual.
+- **Invitados:** `GET /api/conquest/news`. Empezar no espera a las noticias. Las épocas históricas no las usan.
+- **Medido:** 24 archivos, entre 11.000 y 27.000 artículos, 1 a 3 s de procesador en la PC y 23 s de reloj desde un Worker de prueba en Cloudflare.
+- **Después de publicar:** el diario tiene noticias reales recién tras el primer cron. Mirar los registros `news_read`, `news_file_failed` y `news_failed`.
+
 ## 2026-12-26 — Gráficos realistas ([PR 227](https://github.com/ilandaniele/republica-en-llamas/pull/227))
 
 - **Qué es:** todas las técnicas pedidas para el mapa 3D, explicadas una por una en `docs/graficos.md`. Sin dependencias nuevas.
@@ -23,7 +39,7 @@ Leer primero `CLAUDE.md`, después este archivo y `security_best_practices_repor
 - **`STORY_RULES` sigue en 4:** todavía no se publicó; solo cambió el resumen de `storyRecord.test.ts`.
 - **Zonas en el mapa:** `isNamed` hace que las vecinas compartan un solo cartel; colores en `ZONE_RING` (`map/warMarks.ts`).
 - **Datos del arsenal:** revisar los de países chicos antes de darlos por ciertos.
-- **Sin hacer:** noticias reales de internet. Hace falta una fuente externa y una tarea en el servidor; pedir permiso antes.
+- **Noticias reales:** hechas después, en la rama `feat/real-world-news` (arriba).
 
 ## 2026-12-26 — Decisiones que pesan (rama `feat/meaningful-choices`)
 

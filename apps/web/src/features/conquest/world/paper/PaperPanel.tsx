@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { MAX_STAGE, flashpointCard } from '@republica/game-engine';
 import type { ConquestLogEntry, ConquestState, Flashpoint } from '@republica/game-engine';
 import { EventIllustration } from '../../../../components/illustrations/EventIllustration.js';
+import { currentLocale } from '../../../../lib/locale.js';
 import { chronicleText } from '../../chronicle.js';
 import { worldCardScene } from '../worldCardScenes.js';
 import { headlineText } from '../worldNews.js';
@@ -25,7 +26,7 @@ function Severity({ stage }: { stage: number }) {
 
 function Trouble({ game, trouble, isLead }: { game: ConquestState; trouble: Flashpoint; isLead?: boolean }) {
   const { t } = useTranslation();
-  const { kind, stage, since } = trouble;
+  const { kind, stage, since, real } = trouble;
   const { scene, category } = worldCardScene(flashpointCard(kind, false));
   const Heading = isLead ? 'h3' : 'h4';
   return (
@@ -40,6 +41,7 @@ function Trouble({ game, trouble, isLead }: { game: ConquestState; trouble: Flas
         <p>{t(`conquest.world.flashEffect.${kind}`)}</p>
         <Severity stage={stage} />
         <p className="paper-since">{t('conquest.world.paper.since', { count: game.turn - since })}</p>
+        {real && <p className="paper-since">{t('conquest.world.paper.real')}</p>}
       </div>
     </article>
   );
@@ -56,12 +58,29 @@ function NewsList({ game, entries }: { game: ConquestState; entries: ConquestLog
   );
 }
 
+/** Where the topics of the game come from, and where the truth ends. */
+function Source({ day }: { day: string }) {
+  const { t } = useTranslation();
+  const date = new Intl.DateTimeFormat(currentLocale(), { dateStyle: 'long' }).format(
+    new Date(`${day}T12:00:00`),
+  );
+  return (
+    <p className="paper-source">
+      {t('conquest.world.paper.source', { date })}
+      <a href="https://www.gdeltproject.org/" target="_blank" rel="noreferrer">
+        {t('conquest.world.paper.gdelt')}
+      </a>
+    </p>
+  );
+}
+
 /** The newspaper of the turn: what goes on abroad, what it does here and the news of the country. */
 export function PaperPanel({ game }: { game: ConquestState }) {
   const { t } = useTranslation();
   const [lead, ...others] = openTroubles(game);
   const settled = settledNews(game);
   const home = homeNews(game);
+  const today = game.world?.today;
   return (
     <div className="paper-panel">
       <p className="paper-mast">
@@ -97,6 +116,7 @@ export function PaperPanel({ game }: { game: ConquestState }) {
           </>
         )}
       </section>
+      {today && <Source day={today.day} />}
     </div>
   );
 }

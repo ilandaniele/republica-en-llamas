@@ -9,6 +9,7 @@ import { startConquest } from '../routes/conquestRuns.js';
 import {
   CONQUEST_STORIES_SQL,
   CONQUEST_STORY_MAX_BYTES,
+  conquestNews,
   conquestStories,
   submitConquestStory,
 } from '../routes/conquestStories.js';
@@ -86,6 +87,52 @@ beforeEach(async () => {
   judge.mockClear();
   await addUser('alice');
   await addUser('bob');
+});
+
+const NEWS = { day: '', topics: [{ kind: 'border_clash', nation: 'ru', rival: 'ua' }] } as const;
+
+/** Leaves the news of some days ago as the latest. */
+async function publishNews(daysAgo: number, news: object = NEWS): Promise<string> {
+  const day = new Date(Date.now() - daysAgo * 86_400_000).toISOString().slice(0, 10);
+  await db
+    .prepare('insert into world_news (day, news, created_at) values (?1, ?2, ?1)')
+    .bind(day, JSON.stringify({ ...news, day }))
+    .run();
+  return day;
+}
+
+const begin = async (body: unknown) => (await call(startConquest, 'start', 'alice', body)).body;
+
+describe('games that begin with the real news', () => {
+  it('are judged by the news of their ticket, whatever the player says and whatever comes next', async () => {
+    const day = await publishNews(1);
+    const { ticketId, seed, today } = await begin({ news: true });
+    expect(today).toEqual({ ...NEWS, day });
+    await db.prepare('delete from world_news').run();
+    await publishNews(0, { topics: [{ kind: 'epidemic', nation: 'cd' }] });
+
+    const { game, record } = playStory(seed, ticketId, { options: { ...STORY_OPTIONS, today }, turns: 30 });
+    const plain = playStory(seed, ticketId, { turns: 30 });
+    expect(game.world!.today).toEqual({ day, topics: [] });
+    expect(plain.game.world).not.toHaveProperty('today');
+    const lie = { ...record, setup: { ...record.setup, today: null } };
+    expect(await submit(lie)).toMatchObject({ status: 200, body: { score: game.score } });
+  });
+
+  it('have none when they do not ask, or when there is nothing recent', async () => {
+    await publishNews(9);
+    expect((await begin({ news: true })).today).toBeNull();
+    await publishNews(1);
+    expect((await begin({})).today).toBeNull();
+    expect((await begin({ news: 'yes' })).today).toBeNull();
+  });
+
+  it('are the same for whoever plays without an account', async () => {
+    expect((await call(conquestNews, 'news', null)).body).toBeNull();
+    const day = await publishNews(1);
+    await publishNews(2);
+    expect((await call(conquestNews, 'news', null)).body).toEqual({ ...NEWS, day });
+  });
 });
 
 describe('ranking of endless games', () => {

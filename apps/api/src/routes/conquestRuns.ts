@@ -10,7 +10,8 @@ import { requireAccount, userEntitlements } from '../context.js';
 import type { RouteContext } from '../context.js';
 import { isRecord, isUuid, json, readJsonBody, RequestError, sha256Hex } from '../http.js';
 import { enforceUserRateLimit } from '../rateLimit.js';
-import { conquestTicketSeed, issueConquestTicket } from '../tickets.js';
+import { readNews } from '../news/worldNews.js';
+import { conquestTicket, issueConquestTicket } from '../tickets.js';
 
 export const CONQUEST_RUN_MAX_BYTES = 24_576;
 const LEADERBOARD_LIMIT = 100;
@@ -42,12 +43,16 @@ function parseSubmission(body: unknown): Submission | null {
   return moves && { ticketId: body.ticketId, setup, moves };
 }
 
+const START_MAX_BYTES = 1024;
+
+/** A game asks for the news only when it knows how to begin with them. */
 export async function startConquest(ctx: RouteContext): Promise<Response> {
   const user = await requireAccount(ctx, 'Sign in to play ranked games');
   await enforceUserRateLimit(ctx.env.DB, user.id, 'conquest-start');
-  const ticket = await issueConquestTicket(ctx.env.DB, user.id);
+  const body = await readJsonBody(ctx.request, START_MAX_BYTES);
+  const ticket = await issueConquestTicket(ctx.env.DB, user.id, isRecord(body) && body.news === true);
   if (!ticket) throw new RequestError(429, 'Daily run limit reached');
-  return json({ ticketId: ticket.id, seed: ticket.seed });
+  return json({ ticketId: ticket.id, seed: ticket.seed, today: readNews(ticket.today) });
 }
 
 async function assertScenarioAccess(
@@ -86,7 +91,7 @@ export async function submitConquest(ctx: RouteContext): Promise<Response> {
   const submission = parseSubmission(body);
   if (!submission) throw new RequestError(400, 'Malformed run');
   const { ticketId, setup, moves } = submission;
-  const seed = await conquestTicketSeed(db, user.id, ticketId);
+  const { seed } = await conquestTicket(db, user.id, ticketId);
   await assertScenarioAccess(db, user.id, setup);
 
   const { game, bestOffice } = replayFinished(seed, submission);

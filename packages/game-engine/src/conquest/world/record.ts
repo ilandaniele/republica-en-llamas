@@ -11,6 +11,7 @@ import { createConquestGame } from '../setup.js';
 import type { ConquestOptions } from '../types.js';
 import { applyStoryMove, packStoryMove, parseStoryMove, unpackStoryMove } from './moves.js';
 import type { PackedMove, StoryMove } from './moves.js';
+import type { TodaysWorld } from './types.js';
 
 /**
  * Version of the endless game's rules. Raise it with any change that makes the same moves end differently:
@@ -112,8 +113,13 @@ export function recordStoryMove(record: StoryRecord, move: StoryMove): StoryReco
   return logLength(moves) > MAX_STORY_LOG ? { ...record, full: true } : { ...record, moves };
 }
 
-/** Plays a recorded game again from its seed. */
-export function replayStory(seed: number, setup: StorySetup, moves: readonly StoryMove[]): ConquestReplay {
+/** Plays a recorded game again from its seed and the real news it began with. */
+export function replayStory(
+  seed: number,
+  setup: StorySetup,
+  moves: readonly StoryMove[],
+  today?: TodaysWorld,
+): ConquestReplay {
   const { home, warMode, character, scenarioId } = setup;
   const start = createConquestGame(seed, {
     playerName: '',
@@ -123,6 +129,7 @@ export function replayStory(seed: number, setup: StorySetup, moves: readonly Sto
     openingCard: true,
     ...(character ? { character } : { startAs: 'president' }),
     ...(scenarioId && { scenarioId }),
+    ...(today && { today }),
   });
   return replayMoves(start, moves, applyStoryMove);
 }

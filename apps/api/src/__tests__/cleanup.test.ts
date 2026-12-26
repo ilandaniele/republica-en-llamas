@@ -74,6 +74,16 @@ describe('cleanupStaleRows', () => {
     expect(await ids('select bucket_key as id from api_rate_limits')).toEqual(['current']);
   });
 
+  it('keeps a month of news', async () => {
+    const day = (ago: number) => new Date(NOW - ago * 86_400_000).toISOString().slice(0, 10);
+    await db
+      .prepare(`insert into world_news (day, news, created_at) values (?1, '{}', ''), (?2, '{}', '')`)
+      .bind(day(40), day(20))
+      .run();
+    await cleanupStaleRows(db, NOW);
+    expect(await ids('select day as id from world_news')).toEqual([day(20)]);
+  });
+
   it('removes auth rate limit rows idle for over an hour', async () => {
     await db
       .prepare(
@@ -211,6 +221,11 @@ describe('scheduled cleanup with Better Auth guests', () => {
     );
     expect(response.status).toBe(200);
   }
+
+  beforeEach(() => {
+    vi.stubGlobal('fetch', async () => new Response(null, { status: 404 }));
+    return () => vi.unstubAllGlobals();
+  });
 
   async function runScheduled(workerEnv: Env): Promise<void> {
     const pending: Promise<unknown>[] = [];

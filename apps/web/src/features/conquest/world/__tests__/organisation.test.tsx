@@ -99,6 +99,26 @@ describe('the newspaper', () => {
     expect(openTroubles(outlaw({ flashpoints }))[0]!.kind).toBe('border_clash');
   });
 
+  it('tells the topics of the real news from the invented ones, and where they come from', async () => {
+    const [first, second] = flashpoints!;
+    const today = { day: '2026-12-26', topics: [] };
+    open(outlaw({ flashpoints: [{ ...first!, real: true }, second!], today }), 'paper');
+    const stories = await screen.findAllByRole('article');
+    const mark = t('conquest.world.paper.real');
+    expect(stories.map((story) => within(story).queryByText(mark) !== null)).toEqual([false, true]);
+    expect(screen.getByText(/26 de diciembre de 2026.*ficción/)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Fuente: GDELT Project' })).toHaveAttribute(
+      'href',
+      'https://www.gdeltproject.org/',
+    );
+  });
+
+  it('names no source in a game without real news', async () => {
+    open(outlaw({ flashpoints }), 'paper');
+    await screen.findAllByRole('article');
+    expect(screen.queryByRole('link', { name: /GDELT/ })).toBeNull();
+  });
+
   it('says so when the world is calm', async () => {
     open(outlaw({ flashpoints: [] }), 'paper');
     expect(await screen.findByText(i18n.t('conquest.world.paper.quiet'))).toBeInTheDocument();

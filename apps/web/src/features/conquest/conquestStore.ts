@@ -14,6 +14,7 @@ import type {
   ConquestSave,
   ConquestState,
   StoryMove,
+  TodaysWorld,
   WorldAction,
 } from '@republica/game-engine';
 import { browserStorage } from '../../lib/browserStorage.js';
@@ -48,6 +49,8 @@ const NO_SAVE = { game: null, record: null };
 export interface ConquestTicket {
   id: string;
   seed: number;
+  /** The real news the server will judge the game with. */
+  today: TodaysWorld | null;
 }
 
 type GameRecord = ConquestSave['record'];

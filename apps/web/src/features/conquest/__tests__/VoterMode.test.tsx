@@ -9,6 +9,7 @@ import { useConquestStore } from '../conquestStore.js';
 
 vi.mock('@gsap/react', () => ({ useGSAP: vi.fn() }));
 vi.mock('../../../lib/analytics.js', () => ({ trackGameStarted: vi.fn() }));
+vi.mock('../cloud/useTodaysNews.js', () => ({ useTodaysNews: () => null }));
 vi.mock('../../../hooks/useEntitlements.js', () => ({
   useEntitlements: () => ({ hasEntitlement: () => false }),
 }));

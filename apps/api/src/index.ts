@@ -1,5 +1,6 @@
 import { executionContext, getAuth } from './auth.js';
 import { cleanupStaleRows } from './cleanup.js';
+import { refreshWorldNews } from './news/worldNews.js';
 import type { RouteContext } from './context.js';
 import type { Env } from './env.js';
 import {
@@ -38,7 +39,12 @@ import {
   getConquestSave,
   putConquestSave,
 } from './routes/conquestSaves.js';
-import { CONQUEST_STORY_MAX_BYTES, conquestStories, submitConquestStory } from './routes/conquestStories.js';
+import {
+  CONQUEST_STORY_MAX_BYTES,
+  conquestNews,
+  conquestStories,
+  submitConquestStory,
+} from './routes/conquestStories.js';
 import { leaderboard } from './routes/leaderboard.js';
 import { createCheckout, stripeWebhook } from './routes/payments.js';
 import { redeemCode } from './routes/redeem.js';
@@ -114,6 +120,7 @@ const ROUTES: Record<string, Route> = {
     ipLimited: true,
   },
   'GET /api/conquest/stories': { handler: conquestStories, ipLimited: true },
+  'GET /api/conquest/news': { handler: conquestNews, ipLimited: true },
   'GET /api/conquest/leaderboard': { handler: conquestLeaderboard, ipLimited: true },
   'GET /api/conquest/online-leaderboard': { handler: conquestOnlineLeaderboard, ipLimited: true },
   'GET /api/conquest/rooms': { handler: publicConquestRooms, ipLimited: true },
@@ -195,6 +202,6 @@ export default {
     return env.ASSETS.fetch(request);
   },
   async scheduled(_controller: ScheduledController, env: Env, ctx: ExecutionContext): Promise<void> {
-    ctx.waitUntil(cleanupStaleRows(env.DB));
+    ctx.waitUntil(cleanupStaleRows(env.DB).then(() => refreshWorldNews(env.DB)));
   },
 } satisfies ExportedHandler<Env>;

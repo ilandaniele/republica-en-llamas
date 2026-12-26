@@ -1,4 +1,4 @@
-import { parseConquestSave, parseEmblem } from '@republica/game-engine';
+import { parseConquestSave, parseEmblem, parseTodaysWorld } from '@republica/game-engine';
 import type { ConquestRecord, ConquestSave, Emblem, StoryRecord } from '@republica/game-engine';
 import { apiSend } from '../../../lib/api.js';
 import { createSaveApi } from '../../../lib/cloudSave/saveApi.js';
@@ -31,9 +31,11 @@ function timeout(ms: number): Promise<null> {
 
 async function fetchTicket(): Promise<ConquestTicket | null> {
   try {
-    const { ticketId, seed } = await apiSend<{ ticketId?: unknown; seed?: unknown }>('conquest/start', {});
+    const { ticketId, seed, today } = await apiSend<Partial<Record<string, unknown>>>('conquest/start', {
+      news: true,
+    });
     if (typeof ticketId !== 'string' || !Number.isSafeInteger(seed) || (seed as number) < 0) return null;
-    return { id: ticketId, seed: seed as number };
+    return { id: ticketId, seed: seed as number, today: parseTodaysWorld(today) };
   } catch {
     return null;
   }

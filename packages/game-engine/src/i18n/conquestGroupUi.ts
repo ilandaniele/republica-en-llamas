@@ -13,6 +13,10 @@ export const CONQUEST_GROUP_UI_ES: Record<string, string> = flattenTexts('conque
     since_one: 'Empezó hace un turno',
     since_other: 'Empezó hace {{count}} turnos',
     stage: { '1': 'Recién empieza', '2': 'Empeora', '3': 'Fuera de control' },
+    real: 'Tema de las noticias reales',
+    source:
+      'Los temas y los países con los que arrancó esta partida salen de las noticias del {{date}}. Los titulares y lo que pasa después son ficción.',
+    gdelt: 'Fuente: GDELT Project',
   },
   group: {
     title: 'Tu organización',
@@ -56,6 +60,10 @@ export const CONQUEST_GROUP_UI_EN: Record<string, string> = flattenTexts('conque
     since_one: 'Began one turn ago',
     since_other: 'Began {{count}} turns ago',
     stage: { '1': 'Just starting', '2': 'Getting worse', '3': 'Out of control' },
+    real: 'A topic from the real news',
+    source:
+      'The topics and countries this game began with come from the news of {{date}}. The headlines and what happens next are fiction.',
+    gdelt: 'Source: GDELT Project',
   },
   group: {
     title: 'Your organisation',
