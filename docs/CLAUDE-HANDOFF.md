@@ -2,7 +2,7 @@
 
 Leer primero `CLAUDE.md`, después este archivo y `security_best_practices_report.md`.
 
-## 2026-12-26 — Noticias reales en el diario (rama `feat/real-world-news`)
+## 2026-12-26 — Noticias reales en el diario ([PR 228](https://github.com/ilandaniele/republica-en-llamas/pull/228))
 
 - **Qué es:** la partida empieza con los temas de las noticias del día. Los dos más nombrados ya están en marcha; el resto brota antes que
   los inventados. Explicado en `docs/mundo-vivo.md`.
@@ -39,7 +39,7 @@ Leer primero `CLAUDE.md`, después este archivo y `security_best_practices_repor
 - **`STORY_RULES` sigue en 4:** todavía no se publicó; solo cambió el resumen de `storyRecord.test.ts`.
 - **Zonas en el mapa:** `isNamed` hace que las vecinas compartan un solo cartel; colores en `ZONE_RING` (`map/warMarks.ts`).
 - **Datos del arsenal:** revisar los de países chicos antes de darlos por ciertos.
-- **Noticias reales:** hechas después, en la rama `feat/real-world-news` (arriba).
+- **Noticias reales:** hechas después, en el [PR 228](https://github.com/ilandaniele/republica-en-llamas/pull/228) (arriba).
 
 ## 2026-12-26 — Decisiones que pesan (rama `feat/meaningful-choices`)
 
