@@ -6,6 +6,7 @@ import { MapControls } from '../map/MapControls.js';
 import { ProvincePicker } from '../map/ProvincePicker.js';
 import { HOME_POSITION } from './camera.js';
 import type { CameraRigHandle } from './CameraRig.js';
+import { ContextGuard } from './ContextGuard.js';
 import { MapScene } from './MapScene.js';
 import '../map/eventHighlight.css';
 
@@ -29,6 +30,7 @@ export default function ConquestMap3D(props: ConquestMapProps) {
           camera={{ position: HOME_POSITION.toArray(), fov: 38, near: 0.8, far: 260 }}
           onCreated={() => setReady(true)}
         >
+          <ContextGuard />
           <MapScene {...props} rig={rig} />
         </Canvas>
       </div>

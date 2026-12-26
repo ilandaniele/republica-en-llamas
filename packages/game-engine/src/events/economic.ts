@@ -21,7 +21,7 @@ export const ECONOMIC_CARDS: EventCard[] = [
       {
         id: 'eco_001_c',
         textKey: 'event.eco_001.choice_c',
-        effects: { inflationDelta: -2, deficitDelta: 2, marketConfidenceDelta: -5 },
+        effects: { inflationDelta: -4, popularityDelta: 6, marketConfidenceDelta: -8 },
       },
       {
         id: 'eco_001_d',
@@ -40,7 +40,7 @@ export const ECONOMIC_CARDS: EventCard[] = [
       {
         id: 'eco_002_a',
         textKey: 'event.eco_002.choice_a',
-        effects: { marketConfidenceDelta: 15, popularityDelta: 5, deficitDelta: -3 },
+        effects: { marketConfidenceDelta: 15, deficitDelta: -3, popularityDelta: -4 },
       },
       {
         id: 'eco_002_b',
@@ -75,7 +75,7 @@ export const ECONOMIC_CARDS: EventCard[] = [
       {
         id: 'eco_003_b',
         textKey: 'event.eco_003.choice_b',
-        effects: { popularityDelta: -8, marketConfidenceDelta: -12, stabilityDelta: -6 },
+        effects: { deficitDelta: -6, popularityDelta: -8, marketConfidenceDelta: -12, stabilityDelta: -6 },
       },
       {
         id: 'eco_003_c',
@@ -203,7 +203,7 @@ export const ECONOMIC_CARDS: EventCard[] = [
       {
         id: 'eco_007_c',
         textKey: 'event.eco_007.choice_c',
-        effects: { gdpGrowthDelta: 1, deficitDelta: 5, marketConfidenceDelta: 5 },
+        effects: { gdpGrowthDelta: 1, popularityDelta: 6, marketConfidenceDelta: 5, deficitDelta: 5 },
       },
       {
         id: 'eco_007_d',
@@ -223,19 +223,19 @@ export const ECONOMIC_CARDS: EventCard[] = [
       {
         id: 'eco_008_a',
         textKey: 'event.eco_008.choice_a',
-        effects: { marketConfidenceDelta: 20, deficitDelta: -6 },
+        effects: { marketConfidenceDelta: 16, deficitDelta: -6, popularityDelta: -8 },
         requiresVote: true,
         voteChance: 0.5,
       },
       {
         id: 'eco_008_b',
         textKey: 'event.eco_008.choice_b',
-        effects: { popularityDelta: 8, deficitDelta: -5, marketConfidenceDelta: -8 },
+        effects: { popularityDelta: 8, stabilityDelta: 4, deficitDelta: 5, marketConfidenceDelta: -8 },
       },
       {
         id: 'eco_008_c',
         textKey: 'event.eco_008.choice_c',
-        effects: { marketConfidenceDelta: 5, deficitDelta: -3, popularityDelta: -3 },
+        effects: { marketConfidenceDelta: 8, deficitDelta: -3, popularityDelta: -2 },
       },
       {
         id: 'eco_008_d',
@@ -447,7 +447,12 @@ export const ECONOMIC_CARDS: EventCard[] = [
       {
         id: 'eco_015_d',
         textKey: 'event.eco_015.choice_d',
-        effects: { foreignReservesDelta: -5, popularityDelta: -8, marketConfidenceDelta: -15 },
+        effects: {
+          foreignReservesDelta: 12,
+          deficitDelta: -6,
+          popularityDelta: 2,
+          marketConfidenceDelta: -20,
+        },
       },
     ],
   },
@@ -461,6 +466,7 @@ export const ECONOMIC_CHAINED_CARDS: EventCard[] = [
     bodyKey: 'event.eco_chain_001.body',
     weight: 6,
     minTurn: 4,
+    requiredChoice: { cardId: 'char_min_002', choiceIndexes: [0, 2], minTurnsAfter: 2 },
     requiredFlags: ['min_plan_discussed'],
     choices: [
       {
@@ -494,6 +500,7 @@ export const ECONOMIC_CHAINED_CARDS: EventCard[] = [
     bodyKey: 'event.eco_chain_002.body',
     weight: 5,
     minTurn: 6,
+    requiredChoice: { cardId: 'char_gob_002', choiceIndexes: [1], minTurnsAfter: 2 },
     requiredFlags: ['gob_confronted'],
     memoryFlagAdded: 'fiscal_war',
     choices: [
@@ -528,12 +535,19 @@ export const ECONOMIC_CHAINED_CARDS: EventCard[] = [
     bodyKey: 'event.eco_chain_003.body',
     weight: 5,
     minTurn: 9,
+    requiredChoice: { cardId: 'eco_chain_002', choiceIndexes: [0, 2], minTurnsAfter: 2 },
     requiredFlags: ['fiscal_war'],
     choices: [
       {
         id: 'eco_chain_003_a',
         textKey: 'event.eco_chain_003.choice_a',
-        effects: { foreignReservesDelta: 5, inflationDelta: -3, popularityDelta: -5, gdpGrowthDelta: -0.5 },
+        effects: {
+          currencyStrengthDelta: 10,
+          inflationDelta: -4,
+          foreignReservesDelta: 5,
+          popularityDelta: -5,
+          gdpGrowthDelta: -0.5,
+        },
       },
       {
         id: 'eco_chain_003_b',
@@ -543,12 +557,18 @@ export const ECONOMIC_CHAINED_CARDS: EventCard[] = [
       {
         id: 'eco_chain_003_c',
         textKey: 'event.eco_chain_003.choice_c',
-        effects: { foreignReservesDelta: -3, marketConfidenceDelta: 10 },
+        effects: { foreignReservesDelta: 14, marketConfidenceDelta: 8, popularityDelta: -6 },
       },
       {
         id: 'eco_chain_003_d',
         textKey: 'event.eco_chain_003.choice_d',
-        effects: { foreignReservesDelta: 8, inflationDelta: -6, marketConfidenceDelta: 12, deficitDelta: -4 },
+        effects: {
+          foreignReservesDelta: 8,
+          inflationDelta: -6,
+          marketConfidenceDelta: 12,
+          deficitDelta: -4,
+          popularityDelta: -6,
+        },
       },
     ],
   },

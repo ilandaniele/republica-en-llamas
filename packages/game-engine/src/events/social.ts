@@ -11,12 +11,12 @@ export const SOCIAL_CARDS: EventCard[] = [
       {
         id: 'soc_001_a',
         textKey: 'event.soc_001.choice_a',
-        effects: { stabilityDelta: 15, popularityDelta: 8 },
+        effects: { stabilityDelta: 15, popularityDelta: 8, deficitDelta: 6 },
       },
       {
         id: 'soc_001_b',
         textKey: 'event.soc_001.choice_b',
-        effects: { stabilityDelta: -10, popularityDelta: -8, mediaCredibilityDelta: -5 },
+        effects: { marketConfidenceDelta: 8, deficitDelta: -4, stabilityDelta: -8, popularityDelta: -6 },
       },
       {
         id: 'soc_001_c',
@@ -40,12 +40,12 @@ export const SOCIAL_CARDS: EventCard[] = [
       {
         id: 'soc_002_a',
         textKey: 'event.soc_002.choice_a',
-        effects: { popularityDelta: 14, stabilityDelta: 5 },
+        effects: { popularityDelta: 14, stabilityDelta: 5, deficitDelta: 7 },
       },
       {
         id: 'soc_002_b',
         textKey: 'event.soc_002.choice_b',
-        effects: { popularityDelta: -8, stabilityDelta: -1 },
+        effects: { marketConfidenceDelta: 4, deficitDelta: -4, popularityDelta: -8, stabilityDelta: -1 },
       },
       {
         id: 'soc_002_c',
@@ -74,7 +74,7 @@ export const SOCIAL_CARDS: EventCard[] = [
       {
         id: 'soc_003_b',
         textKey: 'event.soc_003.choice_b',
-        effects: { stabilityDelta: 5, popularityDelta: 3, deficitDelta: 5 },
+        effects: { stabilityDelta: 8, popularityDelta: 3, inflationDelta: -2, foreignReservesDelta: -4 },
       },
       {
         id: 'soc_003_c',
@@ -99,19 +99,19 @@ export const SOCIAL_CARDS: EventCard[] = [
       {
         id: 'soc_004_a',
         textKey: 'event.soc_004.choice_a',
-        effects: { popularityDelta: 12, stabilityDelta: 13 },
+        effects: { popularityDelta: 12, stabilityDelta: 9, deficitDelta: 9 },
         requiresVote: true,
         voteChance: 0.45,
       },
       {
         id: 'soc_004_b',
         textKey: 'event.soc_004.choice_b',
-        effects: { popularityDelta: -6, stabilityDelta: -4 },
+        effects: { marketConfidenceDelta: 6, deficitDelta: -6, popularityDelta: -6, stabilityDelta: -4 },
       },
       {
         id: 'soc_004_c',
         textKey: 'event.soc_004.choice_c',
-        effects: { stabilityDelta: 6, popularityDelta: -2, deficitDelta: 2 },
+        effects: { stabilityDelta: 6, popularityDelta: 4, deficitDelta: 3 },
       },
       {
         id: 'soc_004_d',
@@ -130,7 +130,12 @@ export const SOCIAL_CARDS: EventCard[] = [
       {
         id: 'soc_005_a',
         textKey: 'event.soc_005.choice_a',
-        effects: { mediaCredibilityDelta: 8, stabilityDelta: 5, popularityDelta: 4 },
+        effects: {
+          mediaCredibilityDelta: 8,
+          stabilityDelta: 5,
+          popularityDelta: 4,
+          marketConfidenceDelta: -5,
+        },
       },
       {
         id: 'soc_005_b',
@@ -160,17 +165,17 @@ export const SOCIAL_CARDS: EventCard[] = [
       {
         id: 'soc_006_a',
         textKey: 'event.soc_006.choice_a',
-        effects: { popularityDelta: 15, stabilityDelta: 6 },
+        effects: { popularityDelta: 12, stabilityDelta: 6, deficitDelta: 6 },
       },
       {
         id: 'soc_006_b',
         textKey: 'event.soc_006.choice_b',
-        effects: { popularityDelta: -8, stabilityDelta: -10 },
+        effects: { mediaCredibilityDelta: 7, stabilityDelta: 2, popularityDelta: -4 },
       },
       {
         id: 'soc_006_c',
         textKey: 'event.soc_006.choice_c',
-        effects: { popularityDelta: 8, stabilityDelta: 5, deficitDelta: 3 },
+        effects: { popularityDelta: 8, stabilityDelta: 5, securityDelta: 4, deficitDelta: 3 },
       },
       {
         id: 'soc_006_d',
@@ -218,12 +223,12 @@ export const SOCIAL_CARDS: EventCard[] = [
       {
         id: 'soc_008_a',
         textKey: 'event.soc_008.choice_a',
-        effects: { popularityDelta: 8, stabilityDelta: 9 },
+        effects: { popularityDelta: 8, stabilityDelta: 9, deficitDelta: 5 },
       },
       {
         id: 'soc_008_b',
         textKey: 'event.soc_008.choice_b',
-        effects: { popularityDelta: -5, stabilityDelta: 1 },
+        effects: { marketConfidenceDelta: 10, deficitDelta: -4, popularityDelta: -6, stabilityDelta: -2 },
       },
       {
         id: 'soc_008_c',
@@ -248,12 +253,12 @@ export const SOCIAL_CARDS: EventCard[] = [
       {
         id: 'soc_009_a',
         textKey: 'event.soc_009.choice_a',
-        effects: { stabilityDelta: -12, popularityDelta: -5, mediaCredibilityDelta: -8 },
+        effects: { governmentSeatsDelta: 5, stabilityDelta: 6, mediaCredibilityDelta: -6 },
       },
       {
         id: 'soc_009_b',
         textKey: 'event.soc_009.choice_b',
-        effects: { stabilityDelta: 11, popularityDelta: 5 },
+        effects: { stabilityDelta: 11, popularityDelta: -4 },
       },
       {
         id: 'soc_009_c',
@@ -277,7 +282,7 @@ export const SOCIAL_CARDS: EventCard[] = [
       {
         id: 'soc_010_a',
         textKey: 'event.soc_010.choice_a',
-        effects: { popularityDelta: 5, stabilityDelta: 3, mediaCredibilityDelta: 4 },
+        effects: { popularityDelta: 7, stabilityDelta: 3, deficitDelta: 2 },
       },
       {
         id: 'soc_010_b',
@@ -307,12 +312,12 @@ export const SOCIAL_CARDS: EventCard[] = [
       {
         id: 'soc_011_a',
         textKey: 'event.soc_011.choice_a',
-        effects: { popularityDelta: 10, stabilityDelta: 10 },
+        effects: { popularityDelta: 10, mediaCredibilityDelta: 5, stabilityDelta: -4 },
       },
       {
         id: 'soc_011_b',
         textKey: 'event.soc_011.choice_b',
-        effects: { popularityDelta: -1, stabilityDelta: -1 },
+        effects: { stabilityDelta: 6, governmentSeatsDelta: 3, popularityDelta: -1 },
       },
       {
         id: 'soc_011_c',
@@ -336,14 +341,14 @@ export const SOCIAL_CARDS: EventCard[] = [
       {
         id: 'soc_012_a',
         textKey: 'event.soc_012.choice_a',
-        effects: { stabilityDelta: 20, popularityDelta: 8 },
+        effects: { stabilityDelta: 14, popularityDelta: 8, marketConfidenceDelta: -12 },
         requiresVote: true,
         voteChance: 0.4,
       },
       {
         id: 'soc_012_b',
         textKey: 'event.soc_012.choice_b',
-        effects: { stabilityDelta: -5, popularityDelta: -3 },
+        effects: { stabilityDelta: 6, marketConfidenceDelta: 3, popularityDelta: -3, deficitDelta: 4 },
       },
       {
         id: 'soc_012_c',
@@ -353,7 +358,7 @@ export const SOCIAL_CARDS: EventCard[] = [
       {
         id: 'soc_012_d',
         textKey: 'event.soc_012.choice_d',
-        effects: { stabilityDelta: 5, popularityDelta: 3, deficitDelta: 2 },
+        effects: { stabilityDelta: 5, popularityDelta: 3, deficitDelta: -3, marketConfidenceDelta: -3 },
       },
     ],
   },
@@ -367,7 +372,7 @@ export const SOCIAL_CARDS: EventCard[] = [
       {
         id: 'soc_013_a',
         textKey: 'event.soc_013.choice_a',
-        effects: { popularityDelta: 12, stabilityDelta: 11 },
+        effects: { popularityDelta: 10, stabilityDelta: 8, deficitDelta: 7 },
       },
       {
         id: 'soc_013_b',
@@ -402,12 +407,12 @@ export const SOCIAL_CARDS: EventCard[] = [
       {
         id: 'soc_014_b',
         textKey: 'event.soc_014.choice_b',
-        effects: { stabilityDelta: -8, popularityDelta: 10, deficitDelta: 5 },
+        effects: { popularityDelta: 6, stabilityDelta: 4, deficitDelta: 2 },
       },
       {
         id: 'soc_014_c',
         textKey: 'event.soc_014.choice_c',
-        effects: { stabilityDelta: 5, popularityDelta: 4, mediaCredibilityDelta: 3 },
+        effects: { popularityDelta: 12, stabilityDelta: 5, mediaCredibilityDelta: 3, deficitDelta: 5 },
       },
       {
         id: 'soc_014_d',
@@ -426,12 +431,12 @@ export const SOCIAL_CARDS: EventCard[] = [
       {
         id: 'soc_015_a',
         textKey: 'event.soc_015.choice_a',
-        effects: { popularityDelta: 8, stabilityDelta: 8 },
+        effects: { popularityDelta: 8, stabilityDelta: 8, deficitDelta: 6 },
       },
       {
         id: 'soc_015_b',
         textKey: 'event.soc_015.choice_b',
-        effects: { popularityDelta: -5, stabilityDelta: 2 },
+        effects: { marketConfidenceDelta: 8, gdpGrowthDelta: 0.5, stabilityDelta: 2, popularityDelta: -5 },
       },
       {
         id: 'soc_015_c',
@@ -455,6 +460,7 @@ export const SOCIAL_CHAINED_CARDS: EventCard[] = [
     bodyKey: 'event.soc_chain_001.body',
     weight: 6,
     minTurn: 3,
+    requiredChoice: { cardId: 'char_sind_001', choiceIndexes: [0, 2], minTurnsAfter: 2 },
     requiredFlags: ['sind_first_met'],
     memoryFlagAdded: 'huelga_cedida',
     choices: [
@@ -495,7 +501,7 @@ export const SOCIAL_CHAINED_CARDS: EventCard[] = [
       {
         id: 'soc_chain_002_a',
         textKey: 'event.soc_chain_002.choice_a',
-        effects: { stabilityDelta: -6, popularityDelta: -4, deficitDelta: 10 },
+        effects: { stabilityDelta: 10, deficitDelta: 8, marketConfidenceDelta: -6 },
       },
       {
         id: 'soc_chain_002_b',
@@ -505,7 +511,13 @@ export const SOCIAL_CHAINED_CARDS: EventCard[] = [
       {
         id: 'soc_chain_002_c',
         textKey: 'event.soc_chain_002.choice_c',
-        effects: { stabilityDelta: 3, popularityDelta: 3, deficitDelta: 5 },
+        effects: {
+          marketConfidenceDelta: 5,
+          governmentSeatsDelta: 3,
+          stabilityDelta: 3,
+          mediaCredibilityDelta: -2,
+          deficitDelta: 3,
+        },
       },
       {
         id: 'soc_chain_002_d',
@@ -523,6 +535,7 @@ export const SOCIAL_CHAINED_CARDS: EventCard[] = [
     bodyKey: 'event.soc_chain_003.body',
     weight: 5,
     minTurn: 7,
+    requiredChoice: { cardId: 'char_gob_001', choiceIndexes: [0, 2, 3], minTurnsAfter: 2 },
     requiredFlags: ['gob_first_met'],
     choices: [
       {
@@ -556,6 +569,7 @@ export const SOCIAL_CHAINED_CARDS: EventCard[] = [
     bodyKey: 'event.soc_chain_004.body',
     weight: 5,
     minTurn: 10,
+    requiredChoice: { cardId: 'pol_chain_002', choiceIndexes: [0, 2, 3], minTurnsAfter: 2 },
     requiredFlags: ['media_crisis'],
     choices: [
       {

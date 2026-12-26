@@ -26,7 +26,7 @@ export const CHARACTER_CARDS: EventCard[] = [
       {
         id: 'char_min_001_c',
         textKey: 'event.char_min_001.choice_c',
-        effects: { deficitDelta: -2, marketConfidenceDelta: 3 },
+        effects: { mediaCredibilityDelta: 4, marketConfidenceDelta: 3, deficitDelta: -2 },
       },
       {
         id: 'char_min_001_d',
@@ -77,6 +77,7 @@ export const CHARACTER_CARDS: EventCard[] = [
     weight: 4,
     minTurn: 20,
     characterId: 'ministro',
+    requiredChoice: { cardId: 'char_min_002', choiceIndexes: [1, 2, 3], minTurnsAfter: 2 },
     requiredFlags: ['min_plan_discussed'],
     choices: [
       {
@@ -117,12 +118,12 @@ export const CHARACTER_CARDS: EventCard[] = [
       {
         id: 'char_sind_001_a',
         textKey: 'event.char_sind_001.choice_a',
-        effects: { popularityDelta: 8, stabilityDelta: 7 },
+        effects: { popularityDelta: 8, stabilityDelta: 7, deficitDelta: 5 },
       },
       {
         id: 'char_sind_001_b',
         textKey: 'event.char_sind_001.choice_b',
-        effects: { popularityDelta: -2, stabilityDelta: -2 },
+        effects: { marketConfidenceDelta: 5, popularityDelta: -2, stabilityDelta: -2 },
       },
       {
         id: 'char_sind_001_c',
@@ -151,7 +152,7 @@ export const CHARACTER_CARDS: EventCard[] = [
       {
         id: 'char_sind_002_a',
         textKey: 'event.char_sind_002.choice_a',
-        effects: { popularityDelta: 5, stabilityDelta: 11 },
+        effects: { popularityDelta: 5, stabilityDelta: 11, deficitDelta: 5 },
       },
       {
         id: 'char_sind_002_b',
@@ -178,12 +179,13 @@ export const CHARACTER_CARDS: EventCard[] = [
     weight: 4,
     minTurn: 22,
     characterId: 'sindicalista',
+    requiredChoice: { cardId: 'char_sind_002', choiceIndexes: [1, 3], minTurnsAfter: 2 },
     requiredFlags: ['sind_confronted'],
     choices: [
       {
         id: 'char_sind_003_a',
         textKey: 'event.char_sind_003.choice_a',
-        effects: { popularityDelta: 10, stabilityDelta: 16 },
+        effects: { popularityDelta: 6, stabilityDelta: 14, deficitDelta: 8 },
       },
       {
         id: 'char_sind_003_b',
@@ -218,12 +220,12 @@ export const CHARACTER_CARDS: EventCard[] = [
       {
         id: 'char_per_001_a',
         textKey: 'event.char_per_001.choice_a',
-        effects: { popularityDelta: 5, mediaCredibilityDelta: 8 },
+        effects: { popularityDelta: 6, mediaCredibilityDelta: 8, stabilityDelta: -4 },
       },
       {
         id: 'char_per_001_b',
         textKey: 'event.char_per_001.choice_b',
-        effects: { mediaCredibilityDelta: -5, popularityDelta: -2 },
+        effects: { stabilityDelta: 4, mediaCredibilityDelta: -5, popularityDelta: -2 },
       },
       {
         id: 'char_per_001_c',
@@ -252,17 +254,17 @@ export const CHARACTER_CARDS: EventCard[] = [
       {
         id: 'char_per_002_a',
         textKey: 'event.char_per_002.choice_a',
-        effects: { mediaCredibilityDelta: 5, popularityDelta: 3 },
+        effects: { mediaCredibilityDelta: 5, popularityDelta: 3, stabilityDelta: -3 },
       },
       {
         id: 'char_per_002_b',
         textKey: 'event.char_per_002.choice_b',
-        effects: { mediaCredibilityDelta: -8, popularityDelta: -3 },
+        effects: { stabilityDelta: 4, mediaCredibilityDelta: -5, popularityDelta: -2 },
       },
       {
         id: 'char_per_002_c',
         textKey: 'event.char_per_002.choice_c',
-        effects: { mediaCredibilityDelta: -2, popularityDelta: 1 },
+        effects: { popularityDelta: 5, mediaCredibilityDelta: -4 },
       },
       {
         id: 'char_per_002_d',
@@ -284,12 +286,12 @@ export const CHARACTER_CARDS: EventCard[] = [
       {
         id: 'char_per_003_a',
         textKey: 'event.char_per_003.choice_a',
-        effects: { mediaCredibilityDelta: 12, popularityDelta: 5 },
+        effects: { mediaCredibilityDelta: 10, popularityDelta: -2 },
       },
       {
         id: 'char_per_003_b',
         textKey: 'event.char_per_003.choice_b',
-        effects: { popularityDelta: -5, mediaCredibilityDelta: -10 },
+        effects: { popularityDelta: 6, mediaCredibilityDelta: -3 },
       },
       {
         id: 'char_per_003_c',
@@ -329,7 +331,7 @@ export const CHARACTER_CARDS: EventCard[] = [
       {
         id: 'char_emb_001_c',
         textKey: 'event.char_emb_001.choice_c',
-        effects: { marketConfidenceDelta: 3, foreignReservesDelta: 2 },
+        effects: { marketConfidenceDelta: 3, foreignReservesDelta: 2, stabilityDelta: 4 },
       },
       {
         id: 'char_emb_001_d',
@@ -353,7 +355,12 @@ export const CHARACTER_CARDS: EventCard[] = [
       {
         id: 'char_emb_002_a',
         textKey: 'event.char_emb_002.choice_a',
-        effects: { foreignReservesDelta: 10, marketConfidenceDelta: 8, deficitDelta: -5 },
+        effects: {
+          foreignReservesDelta: 10,
+          marketConfidenceDelta: 8,
+          deficitDelta: -5,
+          popularityDelta: -8,
+        },
       },
       {
         id: 'char_emb_002_b',
@@ -380,6 +387,7 @@ export const CHARACTER_CARDS: EventCard[] = [
     weight: 4,
     minTurn: 28,
     characterId: 'embajador',
+    requiredChoice: { cardId: 'char_emb_002', choiceIndexes: [1, 2, 3], minTurnsAfter: 2 },
     requiredFlags: ['emb_negotiated'],
     choices: [
       {
@@ -420,12 +428,12 @@ export const CHARACTER_CARDS: EventCard[] = [
       {
         id: 'char_gob_001_a',
         textKey: 'event.char_gob_001.choice_a',
-        effects: { popularityDelta: 8, stabilityDelta: 4, governmentSeatsDelta: 5 },
+        effects: { popularityDelta: 8, stabilityDelta: 4, governmentSeatsDelta: 5, deficitDelta: 6 },
       },
       {
         id: 'char_gob_001_b',
         textKey: 'event.char_gob_001.choice_b',
-        effects: { popularityDelta: -3, stabilityDelta: -5 },
+        effects: { deficitDelta: -6, marketConfidenceDelta: 4, popularityDelta: -3, stabilityDelta: -5 },
       },
       {
         id: 'char_gob_001_c',
@@ -454,12 +462,12 @@ export const CHARACTER_CARDS: EventCard[] = [
       {
         id: 'char_gob_002_a',
         textKey: 'event.char_gob_002.choice_a',
-        effects: { popularityDelta: 5, stabilityDelta: 3, governmentSeatsDelta: 8 },
+        effects: { popularityDelta: 5, stabilityDelta: 3, governmentSeatsDelta: 8, deficitDelta: 4 },
       },
       {
         id: 'char_gob_002_b',
         textKey: 'event.char_gob_002.choice_b',
-        effects: { popularityDelta: 3, stabilityDelta: -8, governmentSeatsDelta: -10 },
+        effects: { popularityDelta: 9, deficitDelta: -3, stabilityDelta: -8, governmentSeatsDelta: -10 },
       },
       {
         id: 'char_gob_002_c',
@@ -486,12 +494,12 @@ export const CHARACTER_CARDS: EventCard[] = [
       {
         id: 'char_gob_003_a',
         textKey: 'event.char_gob_003.choice_a',
-        effects: { popularityDelta: 5, stabilityDelta: 4, governmentSeatsDelta: 15 },
+        effects: { popularityDelta: 5, stabilityDelta: 4, governmentSeatsDelta: 15, deficitDelta: 8 },
       },
       {
         id: 'char_gob_003_b',
         textKey: 'event.char_gob_003.choice_b',
-        effects: { popularityDelta: -2, stabilityDelta: -5, governmentSeatsDelta: -5 },
+        effects: { mediaCredibilityDelta: 6, deficitDelta: -4, stabilityDelta: -4, governmentSeatsDelta: -5 },
       },
       {
         id: 'char_gob_003_c',

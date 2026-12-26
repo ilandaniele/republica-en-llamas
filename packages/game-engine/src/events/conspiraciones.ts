@@ -62,7 +62,7 @@ export const CONSPIRACION_CARDS: EventCard[] = [
       {
         id: 'con_003_a',
         textKey: 'event.con_003.choice_a',
-        effects: { popularityDelta: -8, stabilityDelta: -10, governmentSeatsDelta: -5 },
+        effects: { mediaCredibilityDelta: 8, stabilityDelta: 3, popularityDelta: -4 },
       },
       {
         id: 'con_003_b',
@@ -87,7 +87,12 @@ export const CONSPIRACION_CARDS: EventCard[] = [
       {
         id: 'con_004_a',
         textKey: 'event.con_004.choice_a',
-        effects: { popularityDelta: -5, governmentSeatsDelta: -10, stabilityDelta: -5 },
+        effects: {
+          marketConfidenceDelta: 8,
+          deficitDelta: -4,
+          governmentSeatsDelta: -10,
+          stabilityDelta: -5,
+        },
       },
       {
         id: 'con_004_b',
@@ -137,7 +142,12 @@ export const CONSPIRACION_CARDS: EventCard[] = [
       {
         id: 'con_006_a',
         textKey: 'event.con_006.choice_a',
-        effects: { popularityDelta: -10, marketConfidenceDelta: -15, mediaCredibilityDelta: -8 },
+        effects: {
+          stabilityDelta: 4,
+          popularityDelta: 2,
+          marketConfidenceDelta: -8,
+          mediaCredibilityDelta: -9,
+        },
       },
       {
         id: 'con_006_b',
@@ -162,7 +172,12 @@ export const CONSPIRACION_CARDS: EventCard[] = [
       {
         id: 'con_007_a',
         textKey: 'event.con_007.choice_a',
-        effects: { popularityDelta: -6, mediaCredibilityDelta: -8, stabilityDelta: -2 },
+        effects: {
+          mediaCredibilityDelta: 10,
+          popularityDelta: 2,
+          stabilityDelta: -4,
+          governmentSeatsDelta: -3,
+        },
       },
       {
         id: 'con_007_b',
@@ -197,7 +212,12 @@ export const CONSPIRACION_CARDS: EventCard[] = [
       {
         id: 'con_008_c',
         textKey: 'event.con_008.choice_c',
-        effects: { popularityDelta: 5, mediaCredibilityDelta: -5, stabilityDelta: -4, governmentSeatsDelta: -8 },
+        effects: {
+          popularityDelta: 5,
+          mediaCredibilityDelta: -5,
+          stabilityDelta: -4,
+          governmentSeatsDelta: -8,
+        },
       },
     ],
   },
@@ -212,7 +232,7 @@ export const CONSPIRACION_CARDS: EventCard[] = [
       {
         id: 'con_009_a',
         textKey: 'event.con_009.choice_a',
-        effects: { popularityDelta: -7, mediaCredibilityDelta: -6, stabilityDelta: -3 },
+        effects: { popularityDelta: 5, mediaCredibilityDelta: 3, stabilityDelta: -4 },
       },
       {
         id: 'con_009_b',
@@ -232,7 +252,7 @@ export const CONSPIRACION_CARDS: EventCard[] = [
       {
         id: 'con_010_a',
         textKey: 'event.con_010.choice_a',
-        effects: { popularityDelta: -8, mediaCredibilityDelta: -10, stabilityDelta: -5 },
+        effects: { popularityDelta: 6, mediaCredibilityDelta: 5, stabilityDelta: -8 },
       },
       {
         id: 'con_010_b',
@@ -314,7 +334,7 @@ export const CONSPIRACION_CARDS: EventCard[] = [
       {
         id: 'con_013_b',
         textKey: 'event.con_013.choice_b',
-        effects: { popularityDelta: 4, marketConfidenceDelta: 5, mediaCredibilityDelta: 4 },
+        effects: { gdpGrowthDelta: 0.8, marketConfidenceDelta: 5, mediaCredibilityDelta: 4, deficitDelta: 3 },
       },
     ],
   },
@@ -330,7 +350,7 @@ export const CONSPIRACION_CARDS: EventCard[] = [
       {
         id: 'con_014_a',
         textKey: 'event.con_014.choice_a',
-        effects: { popularityDelta: -10, stabilityDelta: -12, governmentSeatsDelta: -8, mediaCredibilityDelta: -5 },
+        effects: { mediaCredibilityDelta: 8, popularityDelta: -5 },
       },
       {
         id: 'con_014_b',
@@ -365,7 +385,12 @@ export const CONSPIRACION_CARDS: EventCard[] = [
       {
         id: 'con_015_c',
         textKey: 'event.con_015.choice_c',
-        effects: { popularityDelta: 3, mediaCredibilityDelta: -6, stabilityDelta: -8, governmentSeatsDelta: -8 },
+        effects: {
+          popularityDelta: 3,
+          mediaCredibilityDelta: -6,
+          stabilityDelta: -8,
+          governmentSeatsDelta: -8,
+        },
       },
     ],
   },

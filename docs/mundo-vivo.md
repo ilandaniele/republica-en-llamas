@@ -124,7 +124,7 @@ terminar una, sale una carta para elegir la siguiente.
 
 ## Congreso
 
-- El presidente de la computadora manda leyes según su partido y cómo está el país.
+- El presidente de la computadora manda leyes según su partido y cómo está el país, y negocia para que salgan: aprueba unas dos de cada tres.
 - **Diputado o senador:** la ley te llega como carta. Leés qué hace, ves cómo vienen los bloques, negociás y votás. Después
   se ve la votación banca por banca. Cada bloque y cada legislador indeciso decide con su ideología, su lealtad y lo que le
   prometieron.

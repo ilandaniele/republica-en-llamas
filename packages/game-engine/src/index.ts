@@ -89,6 +89,8 @@ export {
   applyChoiceEffects,
 } from './gameLoop.js';
 export { ALL_CARDS, CARD_REGISTRY, getCard, drawCard } from './events/index.js';
+export { recollect } from './events/memory.js';
+export type { Mood, Recollection } from './events/memory.js';
 export { diplomaticCardStatus, warCardStatus } from './events/worldCardStatus.js';
 export type { WorldCardStatus } from './events/worldCardStatus.js';
 export type { EntitlementId, EntitlementProduct } from './entitlements.js';

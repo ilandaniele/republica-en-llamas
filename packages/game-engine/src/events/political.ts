@@ -40,7 +40,7 @@ export const POLITICAL_CARDS: EventCard[] = [
       {
         id: 'pol_002_a',
         textKey: 'event.pol_002.choice_a',
-        effects: { popularityDelta: 10, stabilityDelta: 5 },
+        effects: { popularityDelta: 10, stabilityDelta: 5, deficitDelta: 6 },
       },
       {
         id: 'pol_002_b',
@@ -109,7 +109,7 @@ export const POLITICAL_CARDS: EventCard[] = [
       {
         id: 'pol_004_c',
         textKey: 'event.pol_004.choice_c',
-        effects: { popularityDelta: 2, deficitDelta: 4, lawsPassedDelta: 1 },
+        effects: { lawsPassedDelta: 2, stabilityDelta: 5, popularityDelta: -2 },
         requiresVote: true,
         voteChance: 0.5,
       },
@@ -160,7 +160,7 @@ export const POLITICAL_CARDS: EventCard[] = [
       {
         id: 'pol_006_a',
         textKey: 'event.pol_006.choice_a',
-        effects: { popularityDelta: 15, stabilityDelta: 9 },
+        effects: { popularityDelta: 15, stabilityDelta: 9, inflationDelta: 4, deficitDelta: 5 },
       },
       {
         id: 'pol_006_b',
@@ -170,7 +170,7 @@ export const POLITICAL_CARDS: EventCard[] = [
       {
         id: 'pol_006_c',
         textKey: 'event.pol_006.choice_c',
-        effects: { popularityDelta: 8, deficitDelta: 2, stabilityDelta: 3 },
+        effects: { popularityDelta: 8, deficitDelta: 2, stabilityDelta: 3, inflationDelta: 2 },
       },
       {
         id: 'pol_006_d',
@@ -190,7 +190,12 @@ export const POLITICAL_CARDS: EventCard[] = [
       {
         id: 'pol_007_a',
         textKey: 'event.pol_007.choice_a',
-        effects: { governmentSeatsDelta: -15, popularityDelta: -8, stabilityDelta: -5 },
+        effects: {
+          mediaCredibilityDelta: 10,
+          marketConfidenceDelta: 4,
+          stabilityDelta: -5,
+          governmentSeatsDelta: -5,
+        },
       },
       {
         id: 'pol_007_b',
@@ -224,7 +229,7 @@ export const POLITICAL_CARDS: EventCard[] = [
       {
         id: 'pol_008_b',
         textKey: 'event.pol_008.choice_b',
-        effects: { popularityDelta: -4, stabilityDelta: -5 },
+        effects: { mediaCredibilityDelta: 9, stabilityDelta: -2, popularityDelta: -4 },
       },
       {
         id: 'pol_008_c',
@@ -256,7 +261,13 @@ export const POLITICAL_CARDS: EventCard[] = [
       {
         id: 'pol_009_b',
         textKey: 'event.pol_009.choice_b',
-        effects: { emergencyDecreeDelta: 1, popularityDelta: -5, stabilityDelta: -5 },
+        effects: {
+          emergencyDecreeDelta: 1,
+          marketConfidenceDelta: 12,
+          deficitDelta: -5,
+          popularityDelta: -5,
+          stabilityDelta: -5,
+        },
       },
       {
         id: 'pol_009_c',
@@ -310,12 +321,12 @@ export const POLITICAL_CARDS: EventCard[] = [
       {
         id: 'pol_011_a',
         textKey: 'event.pol_011.choice_a',
-        effects: { popularityDelta: 14, stabilityDelta: 5 },
+        effects: { popularityDelta: 14, stabilityDelta: 5, deficitDelta: 8 },
       },
       {
         id: 'pol_011_b',
         textKey: 'event.pol_011.choice_b',
-        effects: { popularityDelta: -2, stabilityDelta: 5 },
+        effects: { marketConfidenceDelta: 5, gdpGrowthDelta: 0.5, stabilityDelta: 3, popularityDelta: -2 },
       },
       {
         id: 'pol_011_c',
@@ -340,12 +351,12 @@ export const POLITICAL_CARDS: EventCard[] = [
       {
         id: 'pol_012_a',
         textKey: 'event.pol_012.choice_a',
-        effects: { popularityDelta: 15, stabilityDelta: 16 },
+        effects: { popularityDelta: 12, stabilityDelta: 8, marketConfidenceDelta: -4, deficitDelta: 3 },
       },
       {
         id: 'pol_012_b',
         textKey: 'event.pol_012.choice_b',
-        effects: { popularityDelta: -4, stabilityDelta: 6 },
+        effects: { marketConfidenceDelta: 6, gdpGrowthDelta: 0.5, stabilityDelta: 6, popularityDelta: -4 },
       },
       {
         id: 'pol_012_c',
@@ -470,7 +481,12 @@ export const POLITICAL_CARDS: EventCard[] = [
       {
         id: 'pol_congress_el_c',
         textKey: 'event.pol_congressional_elections.choice_c',
-        effects: { governmentSeatsDelta: -8, popularityDelta: -3, stabilityDelta: -2 },
+        effects: {
+          marketConfidenceDelta: 6,
+          deficitDelta: -4,
+          governmentSeatsDelta: -8,
+          popularityDelta: -3,
+        },
       },
       {
         id: 'pol_congress_el_d',
@@ -546,6 +562,7 @@ export const POLITICAL_CHAINED_CARDS: EventCard[] = [
     bodyKey: 'event.pol_chain_001.body',
     weight: 6,
     minTurn: 3,
+    requiredChoice: { cardId: 'char_sind_002', choiceIndexes: [1], minTurnsAfter: 2 },
     requiredFlags: ['sind_confronted'],
     choices: [
       {
@@ -579,6 +596,7 @@ export const POLITICAL_CHAINED_CARDS: EventCard[] = [
     bodyKey: 'event.pol_chain_002.body',
     weight: 5,
     minTurn: 5,
+    requiredChoice: { cardId: 'char_per_002', choiceIndexes: [0, 1, 2], minTurnsAfter: 2 },
     requiredFlags: ['per_investigated'],
     memoryFlagAdded: 'media_crisis',
     choices: [
@@ -611,6 +629,7 @@ export const POLITICAL_CHAINED_CARDS: EventCard[] = [
     bodyKey: 'event.pol_chain_003.body',
     weight: 5,
     minTurn: 8,
+    requiredChoice: { cardId: 'char_emb_002', choiceIndexes: [0, 2, 3], minTurnsAfter: 2 },
     requiredFlags: ['emb_negotiated'],
     choices: [
       {

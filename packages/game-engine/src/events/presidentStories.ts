@@ -55,7 +55,7 @@ export const PRESIDENT_STORY_CARDS: EventCard[] = PRESIDENT_STORIES.flatMap((sto
       bodyKey: `event.${sequel}.body`,
       weight: 9,
       minTurn: start + 3,
-      requiredChoice: { cardId: id, choiceIndexes: [0, 1], minTurnsAfter: 2 },
+      requiredChoice: { cardId: id, choiceIndexes: [0, 1], minTurnsAfter: 2, heavierAfter: 0 },
       choices: choices(sequel, profile.followEffects),
     },
   ];

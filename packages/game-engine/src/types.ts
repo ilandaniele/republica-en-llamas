@@ -206,7 +206,13 @@ export interface EventCard {
   minDifficulty?: Difficulty; // minimum difficulty to appear
   requiredParty?: import('./parties.js').PartyId;
   requiredPresident?: string;
-  requiredChoice?: { cardId: string; choiceIndexes: number[]; minTurnsAfter?: number };
+  requiredChoice?: {
+    cardId: string;
+    choiceIndexes: number[];
+    minTurnsAfter?: number;
+    /** The earlier answer that raises the stakes of this card. */
+    heavierAfter?: number;
+  };
   // Character / memory fields
   characterId?: string; // which recurring character this card belongs to
   memoryFlagAdded?: string; // flag added to character when this card is drawn

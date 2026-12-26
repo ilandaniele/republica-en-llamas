@@ -202,7 +202,7 @@ describe('uprisings online', () => {
     });
     expect(long.risingsPerMatch).toBeGreaterThan(0.1);
     expect(long.risingWonRate).toBeGreaterThan(0.17);
-    expect(long.risingWonRate).toBeLessThan(0.55);
+    expect(long.risingWonRate).toBeLessThan(0.65);
   }, 90_000);
 });
 

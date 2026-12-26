@@ -1,6 +1,7 @@
 import { useCallback, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Canvas } from '@react-three/fiber';
+import { ContextGuard } from '../../../../components/country-map/map3d/ContextGuard.js';
 import { GlobeControls } from './GlobeControls.js';
 import { GlobeScene } from './GlobeScene.js';
 import type { GlobeSceneProps } from './GlobeScene.js';
@@ -30,6 +31,7 @@ export default function Globe(props: GlobeSceneProps) {
         aria-label={t('conquest.world.nations.globe')}
       >
         <Canvas frameloop="demand" dpr={[1, 2]} flat camera={{ position: eye, near: 0.1, far: 12 }}>
+          <ContextGuard />
           <GlobeScene {...props} rig={rig} onReady={onReady} />
         </Canvas>
       </div>

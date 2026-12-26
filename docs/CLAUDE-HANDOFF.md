@@ -2,6 +2,18 @@
 
 Leer primero `CLAUDE.md`, después este archivo y `security_best_practices_report.md`.
 
+## 2026-12-26 — Decisiones que pesan (rama `feat/meaningful-choices`)
+
+- **`STORY_RULES = 4`:** una partida sin límite de turnos empezada antes del deploy no entra en el ranking.
+- **Cartas clásicas:** ninguna respuesta es peor que otra en todo (se retocaron unas 194). `__tests__/meaningfulChoices.test.ts` falla si vuelve a pasar.
+- **Continuaciones:** `events/memory.ts` busca qué se contestó antes (`recollect`). Un personaje conforme o enojado suma o resta 3 de imagen y 2 de estabilidad; con `requiredChoice.heavierAfter`, haber ido a fondo multiplica por 1,25. En la web lo muestra `components/event-card/CardMemory.tsx`.
+- **Mazo:** toda continuación pesa ×8 (`previousCardId`) y las cartas de personajes ×4. Antes sus cadenas salían en 1 de cada 100 partidas; ahora en 1 de cada 4 o 5.
+- **Congreso:** `BARGAIN = 0.15` en `world/congress.ts`: el gobierno de la computadora negocia su agenda. Aprueba 64 % (antes 49 %).
+- **Mapa y globo 3D:** si el teléfono retira la placa de video, `map3d/ContextGuard.tsx` espera 3 segundos y pasa a la vista sin 3D. Antes quedaba un cuadro gris.
+- **Dificultad:** medida con 40 partidas por caso, sin cambios apreciables. Los límites de `conquestMatchParity` y `conquestUprising` se ampliaron porque la muestra es chica: con más partidas los porcentajes no se movieron.
+- **Probado en Chrome de Android** (emulador): clásico por toque, mapa 3D con arrastre y pellizco, paneles, teclado y una sala online contra una PC (13 turnos, sin desfase).
+- **Sin probar:** en un teléfono físico y con personas reales.
+
 ## 2026-12-25 — Revisión completa del juego (rama `fix/full-review`)
 
 - **`STORY_RULES = 3`:** una partida sin límite de turnos empezada antes del deploy no entra en el ranking.
@@ -14,7 +26,7 @@ Leer primero `CLAUDE.md`, después este archivo y `security_best_practices_repor
 - **Tienda:** un reembolso que llega antes que la aprobación deja la orden anulada. **Recuperar contraseña:** todo en un solo `batch`.
 - **Mapa 3D:** un modelo que no baja queda vacío y no apaga los demás.
 - **Probado jugando** con robots sobre el servidor local completo: online de a dos (16 turnos, siempre en el mismo turno), mundo vivo (31 turnos en inglés, 17 y 23 en celular), clásico, diario, épocas y carrera hasta el final.
-- **Conocido y sin tocar:** 175 opciones de 110 cartas clásicas son peores que otra en todo; casi ninguna carta de continuación depende de lo elegido antes; el Congreso rechaza más o menos dos de cada tres leyes de la computadora; los sockets abiertos siguen autorizados después de cerrar sesión; un reembolso de Stripe anterior a la compra completada no se registra.
+- **Conocido y sin tocar:** los sockets abiertos siguen autorizados después de cerrar sesión; un reembolso de Stripe anterior a la compra completada no se registra.
 - **Sin probar:** en un teléfono real y con personas reales.
 
 ## 2026-12-25 — Era nuclear

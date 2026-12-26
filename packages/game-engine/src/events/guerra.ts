@@ -110,7 +110,7 @@ export const GUERRA_CARDS: EventCard[] = [
         textKey: 'event.guerra_002.choice_d',
         // Escalate further — unlocks the nuke card
         effects: {
-          popularityDelta: 10,
+          popularityDelta: 24,
           stabilityDelta: -12,
           marketConfidenceDelta: -18,
           foreignReservesDelta: -10,
