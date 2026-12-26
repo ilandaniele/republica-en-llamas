@@ -1,6 +1,7 @@
 import { createAuthClient } from 'better-auth/react';
 import { anonymousClient } from 'better-auth/client/plugins';
 import { ApiError, apiGet, apiSend, isOfflineMode } from './api.js';
+import { loadAccountSaves } from './cloudSave/accountSaves.js';
 import { i18n } from './i18n.js';
 import { MIN_PASSWORD_LENGTH } from './passwordRules.js';
 
@@ -59,11 +60,16 @@ export async function signUp(email: string, password: string, username: string) 
   return { ...result, usernameError: await saveUsernameAfterSignUp(username) };
 }
 
+/** Saves what is left, signs out and clears the account's games from this browser. */
 export async function signOut() {
   const { flushClassicCloud, leaveClassicCloud } = await import('../stores/classicCloud.js');
-  await flushClassicCloud();
+  const saves = await loadAccountSaves();
+  await Promise.all([flushClassicCloud(), ...saves.map(({ flush }) => flush())]);
   const result = await authClient.signOut();
-  if (!result.error) leaveClassicCloud();
+  if (!result.error) {
+    leaveClassicCloud();
+    for (const { leave } of saves) leave();
+  }
   return result;
 }
 

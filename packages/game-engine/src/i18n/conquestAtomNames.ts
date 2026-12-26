@@ -61,6 +61,7 @@ export const ATOM_NAMES_ES: Record<string, TextTree> = {
   error: {
     no_programme: 'No hay un programa nuclear en marcha.',
     no_warhead: 'No quedan ojivas.',
+    no_reserves: 'No quedan reservas para pagar el programa.',
     not_justified: 'Todavía no se cumplen todas las condiciones.',
     calm_world: 'El mundo está tranquilo: no hace falta.',
     healthy: 'No tenés radiación en el cuerpo.',
@@ -160,6 +161,7 @@ export const ATOM_NAMES_EN: Record<string, TextTree> = {
   error: {
     no_programme: 'There is no nuclear programme under way.',
     no_warhead: 'There are no warheads left.',
+    no_reserves: 'There are no reserves left to pay for the programme.',
     not_justified: 'Not every condition is met yet.',
     calm_world: 'The world is calm: there is no need.',
     healthy: 'You have no radiation in your body.',

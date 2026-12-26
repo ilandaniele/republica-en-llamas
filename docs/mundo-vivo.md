@@ -98,7 +98,7 @@ provincias sin Estado. Baja con policía o gendarmería en la zona, toque de que
 
 ## Cartas
 
-Hay unas 140. Llegan por cinco caminos:
+Hay unas 170. Llegan por cinco caminos:
 
 - **Encuentros:** al llegar a un lugar. Cada oficio tiene además uno propio, tres veces más probable en los lugares donde se trabaja.
 - **Crisis y países:** atentados, robos de armas, propuestas, quejas y guerras. Son lo primero que se ve al abrir el turno.
@@ -129,6 +129,7 @@ terminar una, sale una carta para elegir la siguiente.
   se ve la votación banca por banca. Cada bloque y cada legislador indeciso decide con su ideología, su lealtad y lo que le
   prometieron.
 - **Presidente:** además de las cartas clásicas, mandás tus propias leyes y tratados.
+- Los legisladores pesan qué tan bien le viene la ley al país, no solo de qué partido sale.
 
 ## Diplomacia
 
@@ -139,7 +140,14 @@ terminar una, sale una carta para elegir la siguiente.
   expulsar al embajador, ultimátum, ataque, declarar la guerra y negociar la paz.
 - En guerra la tensión no baja con cartas: solo la paz la corta. Si gobierna la computadora, firma sola cuando el rival
   está cansado, cuando todo está perdido o a los 12 turnos. Al terminar la última guerra, las ciudades ocupadas vuelven.
+- Una gestión por país y por turno. Un ataque a distancia cuesta 6 fondos.
+- Las potencias aguantan más: una guerra forzada dura unos 6 turnos contra Uruguay y unos 11 contra Estados Unidos o China.
 - Los tratados pasan por el Congreso. En guerra llegan tropas por la frontera, buques por el mar y ataques a distancia.
+
+## Fortuna
+
+Pasados los 150 fondos, cuidar la fortuna cuesta el 6 % de lo que sobra por turno, y las donaciones bajan cuanto más tenés. El
+panel Vos lo avisa. Antes la plata crecía sin techo y desde la mitad de la partida nada costaba.
 
 ## Religión
 

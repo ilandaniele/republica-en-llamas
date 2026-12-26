@@ -171,6 +171,22 @@ describe('impultienda store delivery', () => {
     expect((await claim('buyer@example.test', '1042')).status).toBe(404);
   });
 
+  it('never hands out the code of an order refunded before its approval arrived', async () => {
+    await webhook(event('order.refunded'));
+    await webhook(event('order.approved'));
+    expect((await claim('buyer@example.test', '1042')).status).toBe(404);
+    expect((await redeem(await orderCode(SECRET, 'ord-1'), 'u1')).status).toBe(400);
+  });
+
+  it('finds the codes of an account and the order of a code without reading every row', async () => {
+    const plan = async (sql: string) =>
+      JSON.stringify((await db.prepare(`explain query plan ${sql}`).all()).results);
+    expect(await plan(`select 1 from redeem_codes where redeemed_by = 'u1'`)).toContain(
+      'redeem_codes_redeemed_by',
+    );
+    expect(await plan(`select 1 from store_orders where code_hash = 'x'`)).toContain('store_orders_code');
+  });
+
   it('blocks redeeming a code refunded before use', async () => {
     await webhook(event('order.approved'));
     await webhook(event('order.chargeback'));

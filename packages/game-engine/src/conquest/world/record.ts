@@ -16,10 +16,10 @@ import type { PackedMove, StoryMove } from './moves.js';
  * Version of the endless game's rules. Raise it with any change that makes the same moves end differently:
  * numbers, cards, dice, the map or the order of the packed moves. storyRecord.test.ts fails until it is raised.
  */
-export const STORY_RULES = 2;
+export const STORY_RULES = 3;
 
-/** The log of a game shares a 64 KB cloud save with its state, which takes up to 30. */
-export const MAX_STORY_LOG = 30_000;
+/** The log of a game shares a 64 KB cloud save with its state, which takes up to 35. */
+export const MAX_STORY_LOG = 28_000;
 
 /** Who the player was, where and when; an era's own president has no character of today's. */
 export interface StorySetup {

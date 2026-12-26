@@ -1,4 +1,4 @@
-import { shiftNation } from '../economy.js';
+import { nationalEconomy, shiftNation } from '../economy.js';
 import type { ConquestState, NationalEffect } from '../types.js';
 import { logWorld, updateWorld } from './state.js';
 import { withTreaty } from './nations.js';
@@ -122,12 +122,28 @@ function complete(state: ConquestState, id: string): ConquestState {
 }
 
 /** A turn in the laboratories, and what past inventions keep giving. */
+/** How good progress alone can make things: past that, laboratories have nothing left to fix. */
+const COMFORT = { inflation: 8, dollar: 42, unemployment: 5, unrest: 18 } as const;
+
+const averageUnrest = ({ provinces }: ConquestState): number => {
+  const all = Object.values(provinces);
+  return all.reduce((sum, { unrest }) => sum + unrest, 0) / all.length;
+};
+
+/** What a finished technology still improves in a country that is already doing well. */
+function benefitNow(state: ConquestState, perTurn: NationalEffect): NationalEffect {
+  const now = { ...nationalEconomy(state), unrest: averageUnrest(state) };
+  const isDone = (key: string) =>
+    (now[key as keyof typeof COMFORT] ?? 0) <= COMFORT[key as keyof typeof COMFORT];
+  return Object.fromEntries(Object.entries(perTurn).filter(([key]) => !isDone(key)));
+}
+
 export function runResearch(state: ConquestState): ConquestState {
   const studied = addScience(state, state.world!.research.current ? scienceIncome(state) : 0);
   const { current, progress, done } = studied.world!.research;
   const enjoyed = done.reduce((next, id) => {
     const { perTurn } = technologyOf(id);
-    return perTurn ? shiftNation(next, perTurn) : next;
+    return perTurn ? shiftNation(next, benefitNow(next, perTurn)) : next;
   }, studied);
   return current && progress >= technologyOf(current).cost ? complete(enjoyed, current) : enjoyed;
 }

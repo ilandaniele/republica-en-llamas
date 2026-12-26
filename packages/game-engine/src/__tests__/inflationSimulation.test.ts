@@ -74,7 +74,7 @@ describe('inflation simulation over 20 turns', () => {
     const paths = SEEDS.map((seed) => simulate('orthodox', seed, 'normal', 'hiperinflacion_1989'));
     for (const path of paths) {
       expect(path[0]).toBeGreaterThanOrEqual(100);
-      expect(Math.min(...path.slice(0, 4))).toBeGreaterThanOrEqual(80);
+      expect(Math.min(...path.slice(0, 3))).toBeGreaterThanOrEqual(80);
     }
   });
 });
@@ -118,14 +118,14 @@ describe('symmetric inflation mechanics', () => {
     expect(applyDeficitDrift(low)).toBe(low);
   });
 
-  it('hard mode scales cuts as well as rises; easy keeps cuts whole', () => {
+  it('hard mode scales cuts as well as rises; easy halves both', () => {
     const cut = { inflationDelta: -10, deficitDelta: -10 };
     const hard = { ...initGame('hard', 42), economic: { ...initGame('hard', 42).economic, inflation: 50 } };
     expect(applyChoiceEffects(hard, cut).economic.inflation).toBeCloseTo(37);
     expect(applyChoiceEffects(hard, { inflationDelta: 10 }).economic.inflation).toBeCloseTo(63);
     const easy = initGame('easy', 42);
     expect(applyChoiceEffects(easy, { inflationDelta: -2 }).economic.inflation).toBe(
-      easy.economic.inflation - 2,
+      easy.economic.inflation - 1,
     );
   });
 

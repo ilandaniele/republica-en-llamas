@@ -129,6 +129,7 @@ const ERRORS: Record<WorldError, true> = {
   official_office: true,
   no_programme: true,
   no_warhead: true,
+  no_reserves: true,
   not_justified: true,
   calm_world: true,
   healthy: true,

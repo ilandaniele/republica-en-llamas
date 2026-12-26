@@ -28,7 +28,7 @@ const presidentAt =
 const outlawAt =
   (test: (spot: Spot) => boolean): When =>
   (state, spot) =>
-    state.world!.outlaw && test(spot) ? 1 : 0;
+    leadsResistance(state) && test(spot) ? 1 : 0;
 
 /** People and trouble met on the way, each where it belongs. */
 export const ENCOUNTERS: readonly WorldCardDefinition[] = [

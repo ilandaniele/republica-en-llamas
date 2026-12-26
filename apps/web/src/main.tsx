@@ -3,6 +3,7 @@ import ReactDOM from 'react-dom/client';
 import { LazyMotion } from 'framer-motion';
 import { PersistQueryClientProvider } from '@tanstack/react-query-persist-client';
 import App from './App.js';
+import './app/accountSaves.js';
 import { AuthProvider } from './app/AuthProvider.js';
 import { initI18n } from './lib/i18n.js';
 import { registerOfflineWorker } from './lib/offlineWorker.js';

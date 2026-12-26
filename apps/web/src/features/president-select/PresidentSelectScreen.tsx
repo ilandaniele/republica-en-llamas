@@ -6,7 +6,7 @@ import { SceneBackdrop } from '../../components/scene/SceneBackdrop.js';
 import { PaywallModal } from '../../components/PaywallModal.js';
 import { useEntitlements } from '../../hooks/useEntitlements.js';
 import { crisisSecondsPerTurn } from '../../lib/crisisExpress.js';
-import { useGameStore } from '../../stores/gameStore.js';
+import { isDailyRun, useGameStore } from '../../stores/gameStore.js';
 import { usePreferencesStore } from '../../stores/preferencesStore.js';
 import { candidateName, ROSTER } from './candidates.js';
 import { CandidateRoster } from './CandidateRoster.js';
@@ -22,6 +22,7 @@ export default function PresidentSelectScreen() {
   const isCrisisExpress = useGameStore((s) => s.isCrisisExpress);
   const setCrisisExpress = useGameStore((s) => s.setCrisisExpress);
   const careerStart = useGameStore((s) => s.careerStart);
+  const isDaily = useGameStore((s) => isDailyRun(s.runConfig));
   const scenarioId = useGameStore((s) => s.scenarioId);
   const setScenario = useGameStore((s) => s.setScenario);
   const crisisSeconds = crisisSecondsPerTurn(usePreferencesStore((s) => s.extendedTime));
@@ -62,7 +63,7 @@ export default function PresidentSelectScreen() {
       <div className="president-select-board">
         <CandidateRoster selected={selected} canPlay={canPlay} onSelect={setSelected} />
         <CandidateSheet candidate={selected} />
-        {!careerStart && (
+        {!careerStart && !isDaily && (
           <button
             type="button"
             className="crisis-express"

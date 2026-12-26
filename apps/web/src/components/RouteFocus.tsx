@@ -16,6 +16,8 @@ const ROUTE_TITLES: Record<string, string> = {
   '/reset-password': 'route.resetPassword',
   '/profile': 'route.profile',
   '/terminos': 'route.terms',
+  '/conquista': 'conquest.title',
+  '/conquista/online': 'conquest.online.title',
 };
 
 function focusPageHeading() {

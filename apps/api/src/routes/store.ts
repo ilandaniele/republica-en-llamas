@@ -42,11 +42,11 @@ function webhookSecret(ctx: RouteContext): string {
   return secret;
 }
 
-async function issueCode(ctx: RouteContext, event: StoreEvent): Promise<Response> {
-  const now = new Date().toISOString();
+/** The order and its code, once: a repeated notice changes nothing. */
+async function orderStatements(ctx: RouteContext, event: StoreEvent, now: string) {
   const code = await orderCode(webhookSecret(ctx), event.orderId);
   const codeHash = await hashCode(normalizeCode(code) ?? '');
-  await ctx.env.DB.batch([
+  return [
     ctx.env.DB.prepare(INSERT_CODE_SQL).bind(codeHash, ENTITLEMENT, BATCH, now),
     ctx.env.DB.prepare(INSERT_ORDER_SQL).bind(
       event.orderId,
@@ -55,14 +55,21 @@ async function issueCode(ctx: RouteContext, event: StoreEvent): Promise<Response
       codeHash,
       now,
     ),
-  ]);
+  ];
+}
+
+async function issueCode(ctx: RouteContext, event: StoreEvent): Promise<Response> {
+  await ctx.env.DB.batch(await orderStatements(ctx, event, new Date().toISOString()));
   return json({ ok: true, issued: true });
 }
 
-async function revokeCode(ctx: RouteContext, orderId: string): Promise<Response> {
+/** Writes the order down too: if its approval arrives after the refund, it finds the code already revoked. */
+async function revokeCode(ctx: RouteContext, event: StoreEvent): Promise<Response> {
+  const now = new Date().toISOString();
   await ctx.env.DB.batch([
-    ctx.env.DB.prepare(REVOKE_ENTITLEMENT_SQL).bind(orderId, ENTITLEMENT),
-    ctx.env.DB.prepare(REVOKE_CODE_SQL).bind(orderId, new Date().toISOString()),
+    ...(await orderStatements(ctx, event, now)),
+    ctx.env.DB.prepare(REVOKE_ENTITLEMENT_SQL).bind(event.orderId, ENTITLEMENT),
+    ctx.env.DB.prepare(REVOKE_CODE_SQL).bind(event.orderId, now),
   ]);
   return json({ ok: true, revoked: true });
 }
@@ -88,7 +95,7 @@ export async function impultiendaWebhook(ctx: RouteContext): Promise<Response> {
   if (event.test || event.orderId.startsWith(TEST_ORDER_PREFIX)) return json({ ok: true, test: true });
   if (!event.includesGame) return json({ ok: true, ignored: true });
   if (event.event === APPROVED_EVENT) return issueCode(ctx, event);
-  if (REVOKING_EVENTS.includes(event.event)) return revokeCode(ctx, event.orderId);
+  if (REVOKING_EVENTS.includes(event.event)) return revokeCode(ctx, event);
   return json({ ok: true, ignored: event.event });
 }
 

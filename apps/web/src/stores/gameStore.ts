@@ -20,6 +20,7 @@ import {
   dailyChallengeConfig,
   dailyChallengeDate,
   initGame,
+  isDailyChallengeConfig,
   drawNextCard,
   isPresidentId,
   isTurnDecision,
@@ -188,6 +189,10 @@ function buildTransitionData(
     hookKey: `transition.hook.${category}.${after.turn % HOOKS_PER_CATEGORY}`,
   };
 }
+
+/** Today's challenge has the same rules for everyone. */
+export const isDailyRun = (config: RunConfig | null): boolean =>
+  config !== null && isDailyChallengeConfig(config, dailyChallengeDate());
 
 export const useGameStore = create<GameStore>()(
   persist(
@@ -481,7 +486,7 @@ export const useGameStore = create<GameStore>()(
 
       setCrisisExpress: (val: boolean) => {
         const { runConfig, gameState, decisions } = get();
-        if (val && runConfig?.careerStart) return;
+        if (val && (runConfig?.careerStart || isDailyRun(runConfig))) return;
         if (gameState && !gameState.isGameOver && decisions.length > 0) return;
         set({
           isCrisisExpress: val,

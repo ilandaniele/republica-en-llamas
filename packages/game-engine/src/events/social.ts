@@ -490,6 +490,7 @@ export const SOCIAL_CHAINED_CARDS: EventCard[] = [
     weight: 5,
     minTurn: 5,
     requiredFlags: ['huelga_cedida'],
+    requiredChoice: { cardId: 'soc_chain_001', choiceIndexes: [0] },
     choices: [
       {
         id: 'soc_chain_002_a',

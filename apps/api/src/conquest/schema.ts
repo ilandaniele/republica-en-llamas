@@ -13,7 +13,7 @@ import {
 import type { PlayerParty } from '@republica/game-engine';
 import { isRecord } from '../http.js';
 import { ROOM_LIMITS } from './limits.js';
-import type { RoomCommand } from './types.js';
+import type { RoomCommand, TurnCommand } from './types.js';
 
 /** Display name without control or invisible characters; React escapes it on render. */
 export function cleanName(value: unknown): string | null {
@@ -120,7 +120,7 @@ function parseRemove({ seat }: Record<string, unknown>): RoomCommand | null {
   return isSeatId(seat) ? { type: 'remove', seat } : null;
 }
 
-function parseEndTurn(body: Record<string, unknown>): RoomCommand | null {
+function parseEndTurn(body: Record<string, unknown>): TurnCommand | null {
   if (body.actions === undefined) return { type: 'end_turn' };
   const actions = parseConquestPlan(body.actions);
   return actions ? { type: 'end_turn', actions } : null;
@@ -139,16 +139,8 @@ export type RoomOperation =
   | 'vote'
   | 'get';
 
-/** Validates an untrusted request or socket body into a room command; the room code comes from the route. */
-export function parseRoomCommand(operation: RoomOperation, body: unknown): RoomCommand | null {
-  if (!isRecord(body)) return null;
+function parseTurnCommand(operation: TurnCommand['type'], body: Record<string, unknown>): TurnCommand | null {
   switch (operation) {
-    case 'join':
-      return parseJoin(body);
-    case 'lobby':
-      return parseLobby(body);
-    case 'remove':
-      return parseRemove(body);
     case 'plan': {
       const actions = parseConquestPlan(body.actions);
       return actions ? { type: 'plan', actions } : null;
@@ -167,6 +159,32 @@ export function parseRoomCommand(operation: RoomOperation, body: unknown): RoomC
       const ballot = parseConquestVote(body);
       return ballot ? { type: 'vote', ballot } : null;
     }
+  }
+}
+
+function parseForTurn(operation: TurnCommand['type'], body: Record<string, unknown>): RoomCommand | null {
+  const { turn } = body;
+  if (turn !== undefined && !Number.isInteger(turn)) return null;
+  const command = parseTurnCommand(operation, body);
+  return command && (turn === undefined ? command : { ...command, turn: turn as number });
+}
+
+/** Validates an untrusted request or socket body into a room command; the room code comes from the route. */
+export function parseRoomCommand(operation: RoomOperation, body: unknown): RoomCommand | null {
+  if (!isRecord(body)) return null;
+  switch (operation) {
+    case 'join':
+      return parseJoin(body);
+    case 'lobby':
+      return parseLobby(body);
+    case 'remove':
+      return parseRemove(body);
+    case 'plan':
+    case 'end_turn':
+    case 'event':
+    case 'presidential':
+    case 'vote':
+      return parseForTurn(operation, body);
     case 'start':
       return { type: 'start' };
     default:

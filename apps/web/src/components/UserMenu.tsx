@@ -2,6 +2,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import { useNavigate } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../hooks/useAuth.js';
+import { useLogout } from '../hooks/useLogout.js';
 import { useGameStore } from '../stores/gameStore.js';
 import { prefetchOnIntent } from '../app/routes.js';
 import { formatNumber } from '../lib/locale.js';
@@ -9,8 +10,8 @@ import { formatNumber } from '../lib/locale.js';
 export function UserMenu() {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const { user, signOut } = useAuth();
-  const setUserId = useGameStore((s) => s.setUserId);
+  const { user } = useAuth();
+  const { logout, hasFailed } = useLogout();
   const personalBest = useGameStore((s) => s.personalBest);
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
@@ -77,7 +78,7 @@ export function UserMenu() {
               navigate('/profile');
             }}
             {...prefetchOnIntent('profile')}
-            className="w-full px-4 py-2 text-left text-smoke-200 transition-colors hover:bg-navy-700"
+            className="min-h-[44px] w-full px-4 py-2 text-left text-smoke-200 transition-colors hover:bg-navy-700"
           >
             {t('menu.profile')}
           </button>
@@ -87,20 +88,22 @@ export function UserMenu() {
               navigate('/history');
             }}
             {...prefetchOnIntent('history')}
-            className="w-full px-4 py-2 text-left text-smoke-200 transition-colors hover:bg-navy-700"
+            className="min-h-[44px] w-full px-4 py-2 text-left text-smoke-200 transition-colors hover:bg-navy-700"
           >
             {t('menu.runs')}
           </button>
           <div className="my-1 border-t border-navy-600" />
           <button
-            onClick={() => {
-              setOpen(false);
-              void signOut().then(() => setUserId(null));
-            }}
-            className="w-full px-4 py-2 text-left text-xs text-crimson-400 transition-colors hover:bg-navy-700"
+            onClick={() => void logout().then((isOut) => isOut && setOpen(false))}
+            className="min-h-[44px] w-full px-4 py-2 text-left text-sm text-crimson-400 transition-colors hover:bg-navy-700"
           >
             {t('auth.logout')}
           </button>
+          {hasFailed && (
+            <p role="alert" className="px-4 pb-2 text-sm text-crimson-300">
+              {t('auth.logoutFailed')}
+            </p>
+          )}
         </div>
       )}
     </div>

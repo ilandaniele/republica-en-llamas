@@ -230,6 +230,21 @@ describe('the room when its match ends', () => {
     expect(alarm()).toBe(NOW + ROOM_LIMITS.finishedTtlMs);
   });
 
+  it('still writes the result when everyone leaves before D1 comes back', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    const { finish, room, alarm, command } = await startedRoom('bob');
+    const prepare = vi.spyOn(db, 'prepare').mockImplementation(() => {
+      throw new Error('D1_ERROR: down');
+    });
+    await finish();
+    await command('alice', { type: 'leave' });
+    await command('bob', { type: 'leave' });
+    prepare.mockRestore();
+    vi.setSystemTime(alarm()!);
+    await room.alarm();
+    expect(await stored()).toHaveLength(2);
+  });
+
   it('keeps showing rooms that finished before the ranking existed', async () => {
     const { finish, store } = await startedRoom('bob');
     await finish();

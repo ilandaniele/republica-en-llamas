@@ -33,6 +33,12 @@ function sirenCard(state: ConquestState): WorldCard | null {
   return { id: isTarget ? 'bomb_siren' : 'bomb_radio', ...incoming };
 }
 
+/** Whoever is under a missile hears about it as soon as it takes off. */
+export function soundSiren(state: ConquestState): ConquestState {
+  const card = sirenCard(state);
+  return card ? dealWorldCard(state, card) : state;
+}
+
 function aftermathCard(state: ConquestState): WorldCard | null {
   const { cell } = state.world!.hero;
   const ruined = todays(state, 'city_erased')?.province;

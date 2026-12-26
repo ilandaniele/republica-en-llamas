@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { BufferGeometry, MeshStandardMaterial } from 'three';
+import { BufferAttribute, BufferGeometry, MeshStandardMaterial } from 'three';
 import type { ConquestForce } from '@republica/game-engine';
 import { FORCE_BADGE } from '../map/warMarks.js';
 import type { Mesh } from 'three';
@@ -100,13 +100,26 @@ export function lightGeometry(full: BufferGeometry): BufferGeometry {
   return light;
 }
 
+/** One model that fails must not take the rest of the map with it: it comes out empty. */
+const loadOrEmpty = (loader: GLTFLoader, name: MapModelName): Promise<BufferGeometry> =>
+  loadGeometry(loader, name)
+    .catch(() => loadGeometry(loader, name))
+    .catch(emptyGeometry);
+
+function emptyGeometry(): BufferGeometry {
+  const empty = new BufferGeometry();
+  empty.setAttribute('position', new BufferAttribute(new Float32Array(0), 3));
+  empty.setIndex([]);
+  return empty;
+}
+
 const byName = (geometries: BufferGeometry[]) =>
   Object.fromEntries(MODEL_NAMES.map((name, index) => [name, geometries[index]])) as Geometries;
 
 async function loadModels(): Promise<MapModels | null> {
   try {
     const loader = new GLTFLoader();
-    const geometries = await Promise.all(MODEL_NAMES.map((name) => loadGeometry(loader, name)));
+    const geometries = await Promise.all(MODEL_NAMES.map((name) => loadOrEmpty(loader, name)));
     return {
       geometry: byName(geometries),
       light: byName(geometries.map(lightGeometry)),

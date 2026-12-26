@@ -44,6 +44,9 @@ interface OnlineStore {
 /** Reasons the server gives for closing a member's socket that have their own message. */
 const CLOSE_REASONS = ['not_member', 'removed'];
 
+/** The room closed or the player is no longer in it; anything else may work on the next try. */
+const isGone = (error: unknown): boolean => error instanceof ApiError && [403, 404].includes(error.status);
+
 let socket: RoomSocket | null = null;
 
 export const useOnlineStore = create<OnlineStore>((set, get) => {
@@ -80,8 +83,7 @@ export const useOnlineStore = create<OnlineStore>((set, get) => {
       },
       onUnreachable: () => {
         getRoom(code).then(showView, (error: unknown) => {
-          const status = error instanceof ApiError ? error.status : 0;
-          if (status === 403 || status === 404) exit();
+          if (isGone(error)) exit();
           if (roomErrorCode(error) === 'removed') refuse(error);
         });
       },
@@ -111,8 +113,9 @@ export const useOnlineStore = create<OnlineStore>((set, get) => {
     const room = get().room;
     if (!room) return;
     set({ error: null });
-    if (socket?.send(message)) return;
-    await request(() => sendRoomOperation(room.code, operation));
+    const turn = room.match?.turn;
+    if (socket?.send({ ...message, turn })) return;
+    await request(() => sendRoomOperation(room.code, operation, turn));
   };
 
   const sendTurn = (type: 'plan' | 'end_turn', actions: ConquestMatchAction[]) =>
@@ -135,8 +138,8 @@ export const useOnlineStore = create<OnlineStore>((set, get) => {
       try {
         enter(await getRoom(code));
       } catch (error) {
-        browserStorage.removeItem(ONLINE_ROOM_KEY);
-        if (roomErrorCode(error) === 'removed') refuse(error);
+        if (isGone(error)) exit();
+        refuse(error);
       }
     },
     operate: (operation) => {

@@ -105,12 +105,20 @@ export type RoomCommand =
     }
   /** `entitlements` are the host's, read from D1 by the Worker; never taken from the request body. */
   | { type: 'start'; entitlements?: readonly string[] }
+  | (TurnCommand & ForTurn)
+  | { type: 'get' };
+
+/** The turn the player was looking at; clients from before it do not send one. */
+interface ForTurn {
+  turn?: number;
+}
+
+export type TurnCommand =
   | { type: 'plan'; actions: ConquestMatchAction[] }
   | { type: 'end_turn'; actions?: ConquestMatchAction[] }
   | { type: 'event'; choice: EventChoice }
   | { type: 'presidential'; decision: PresidentialDecision }
-  | { type: 'vote'; ballot: ConquestBallot }
-  | { type: 'get' };
+  | { type: 'vote'; ballot: ConquestBallot };
 
 export interface RoomClock {
   now: number;

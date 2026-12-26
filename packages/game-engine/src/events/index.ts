@@ -81,6 +81,12 @@ export function getCard(id: string): EventCard {
   return card;
 }
 
+const HIGH_INFLATION = 50;
+/** While a crisis is open, half of the turns are about it. */
+const CRISIS_CARD_CHANCE = 0.5;
+/** What the player already decided comes back before the rest of the deck. */
+const CONSEQUENCE_WEIGHT = 8;
+
 function getVariablesInRedZone(state: GameState): string[] {
   const vars: string[] = [];
   if (state.political.popularity < 25) vars.push('popularity');
@@ -250,10 +256,15 @@ export function drawCard(state: GameState, rng: () => number, forceLifeline = fa
   const redZone = getVariablesInRedZone(state);
   if (redZone.length >= 2 || forceLifeline) {
     const eligibleLifelines = eligible.filter((c) => c.isLifeline);
-    const targeted = eligibleLifelines.find((c) => c.lifelineFor?.some((v) => redZone.includes(v)));
-    const lifeline = targeted ?? eligibleLifelines[0];
+    const troubles = state.economic.inflation > HIGH_INFLATION ? [...redZone, 'inflation'] : redZone;
+    const targeted = eligibleLifelines.find((c) => c.lifelineFor?.some((v) => troubles.includes(v)));
+    const lifeline = targeted ?? eligibleLifelines.find((c) => !c.lifelineFor?.includes('inflation'));
     if (lifeline) return lifeline;
   }
+
+  const crisisCards = eligible.filter((card) => card.requiredCrisis);
+  if (crisisCards.length && rng() < CRISIS_CARD_CHANCE)
+    return crisisCards[Math.floor(rng() * crisisCards.length)]!;
 
   const econHealth = economicHealth(state);
   const polHealth = politicalHealth(state);
@@ -263,6 +274,7 @@ export function drawCard(state: GameState, rng: () => number, forceLifeline = fa
     let w = card.weight;
     // Personal agendas compete with the shared deck without forcing a fixed draw.
     if (card.requiredPresident) w *= 4;
+    if (card.requiredChoice) w *= CONSEQUENCE_WEIGHT;
     if (lastFiredTurn !== undefined && state.turn - lastFiredTurn < CARD_WEIGHT_DECAY_WINDOW) {
       w *= 0.3;
     }

@@ -2,6 +2,21 @@
 
 Leer primero `CLAUDE.md`, después este archivo y `security_best_practices_report.md`.
 
+## 2026-12-25 — Revisión completa del juego (rama `fix/full-review`)
+
+- **`STORY_RULES = 3`:** una partida sin límite de turnos empezada antes del deploy no entra en el ranking.
+- **El modo clásico no tiene versión de reglas:** una partida en curso durante el deploy se vuelve a jugar con las reglas nuevas al mandarla, y puede no coincidir.
+- **Migración `0016_store_indexes.sql`:** solo índices. Va antes del Worker, como siempre.
+- **Mundo vivo:** fortuna con costo (`world/wealth.ts`), potencias más duras, una gestión diplomática por turno y país, misil siempre avisado, clandestinidad con descanso entre escondites, presidencia que sigue después del turno 50 clásico. Pruebas: `__tests__/world/balance.test.ts`.
+- **Clásico:** Fácil ya no pierde por deflación, el Congreso no pisa las cartas de auxilio, el alivio de inflación sale si hace falta, el decreto no cobra dos veces. Pruebas: `__tests__/classicFairness.test.ts`.
+- **Salas online:** las órdenes llevan `turn`; si ese turno ya cerró, 409 `turn_passed`. Una falla de red ya no hace perder la sala. Quitar una orden del plan quita las que dependían de ella (`online/planEdit.ts`).
+- **Cerrar sesión:** `lib/cloudSave/accountSaves.ts` es el registro donde una feature se anota (`app/accountSaves.ts`); sube lo último y vacía el navegador. Si lo último no pudo subir, la partida queda. `useLogout` avisa cuando falla.
+- **Tienda:** un reembolso que llega antes que la aprobación deja la orden anulada. **Recuperar contraseña:** todo en un solo `batch`.
+- **Mapa 3D:** un modelo que no baja queda vacío y no apaga los demás.
+- **Probado jugando** con robots sobre el servidor local completo: online de a dos (16 turnos, siempre en el mismo turno), mundo vivo (31 turnos en inglés, 17 y 23 en celular), clásico, diario, épocas y carrera hasta el final.
+- **Conocido y sin tocar:** 175 opciones de 110 cartas clásicas son peores que otra en todo; casi ninguna carta de continuación depende de lo elegido antes; el Congreso rechaza más o menos dos de cada tres leyes de la computadora; los sockets abiertos siguen autorizados después de cerrar sesión; un reembolso de Stripe anterior a la compra completada no se registra.
+- **Sin probar:** en un teléfono real y con personas reales.
+
 ## 2026-12-25 — Era nuclear
 
 - **Motor:** `conquest/world/atom/` (`state`, `powers`, `brink`, `programme`, `orders`, `strike`, `fallout`, `acts`, `turn`, `validate`). El estado vive en `world.atom`; los guardados anteriores lo reciben vacío. Cartas en `world/cards/atom/` y `cards/moments/atomic.ts`; textos en `i18n/conquestAtom*.ts`. Reglas y números en `docs/mundo-vivo.md`.

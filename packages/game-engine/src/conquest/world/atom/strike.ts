@@ -130,9 +130,13 @@ const CAPITAL_DEAD = { least: 400, spread: 1600 };
 /** A country loses its capital; the wind brings the ash of the closest ones. */
 export function strikeNation(state: ConquestState, nation: string): ConquestState {
   const [rng, rolled] = stepRng(state);
-  const { lost } = atomOf(rolled);
+  const { lost, standoff } = atomOf(rolled);
   const hit = detonate(rolled, 1, CAPITAL_DEAD.least + rng() * CAPITAL_DEAD.spread);
-  const marked = updateAtom(hit, { lost: lost.includes(nation) ? lost : [...lost, nation] });
+  const isQuarrelOver = standoff && [standoff.nation, standoff.rival].includes(nation);
+  const marked = updateAtom(hit, {
+    lost: lost.includes(nation) ? lost : [...lost, nation],
+    ...(isQuarrelOver && { standoff: null }),
+  });
   const border = foreignCityCell(nation);
   const windy =
     border === undefined

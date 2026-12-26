@@ -33,6 +33,7 @@ export type WorldError =
   | 'no_programme'
   | 'no_warhead'
   | 'not_justified'
+  | 'no_reserves'
   | 'calm_world'
   | 'healthy'
   | 'ruined';

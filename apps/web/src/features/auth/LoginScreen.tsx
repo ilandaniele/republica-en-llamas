@@ -119,13 +119,13 @@ export default function LoginScreen() {
       <div className="mt-4 flex justify-between gap-4">
         <button
           onClick={() => navigate('/reset-password')}
-          className="text-base text-smoke-400 underline hover:text-smoke-200"
+          className="min-h-[44px] text-base text-smoke-400 underline hover:text-smoke-200"
         >
           {t('auth.forgot')}
         </button>
         <button
           onClick={() => navigate('/register', { state: routeState })}
-          className="text-base text-gold-400 underline hover:text-gold-300"
+          className="min-h-[44px] text-base text-gold-400 underline hover:text-gold-300"
         >
           {t('auth.createAccount')}
         </button>

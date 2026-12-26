@@ -79,7 +79,7 @@ export default function DebatePracticeScreen() {
       <label className="mb-4 block text-lg">
         {t('debate.practice.candidate')}
         <select
-          className="ml-3 rounded-lg border border-celeste-dark bg-navy-800 p-2"
+          className="ml-3 min-h-[44px] rounded-lg border border-celeste-dark bg-navy-800 p-2"
           value={candidate}
           onChange={(event) => reset(event.target.value)}
         >

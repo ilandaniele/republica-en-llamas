@@ -6,7 +6,6 @@ import {
   GOVERNOR_DUES,
   INTERNAL_COST,
   PARTY_LINES,
-  conquestActionError,
   foundedOwnParty,
   heldProvinces,
   internalChance,
@@ -16,7 +15,7 @@ import {
 import type { ConquestState, PartyLine, PartyRegion } from '@republica/game-engine';
 import { ActionButton } from '../ActionButton.js';
 import { ConfirmAction } from '../ConfirmAction.js';
-import { useConquestStore } from '../conquestStore.js';
+import { useConquestPlay } from '../conquestPlay.js';
 import { effectChips, partyName, provinceName } from '../labels.js';
 import type { Translate } from '../labels.js';
 import { EmblemPicker } from './emblem/EmblemPicker.js';
@@ -131,8 +130,10 @@ function NomineesSection({ game }: { game: ConquestState }) {
 
 function LeaveSection({ game }: { game: ConquestState }) {
   const { t } = useTranslation();
-  const act = useConquestStore((s) => s.act);
+  const { act, errorOf } = useConquestPlay();
   const leave = { type: 'leave_party' } as const;
+  const error = errorOf(game, leave);
+  if (error === 'bad_action') return null;
   const founded = foundedOwnParty(game);
   const cost = {
     party: partyName(t, game.player.party!, game),
@@ -140,7 +141,7 @@ function LeaveSection({ game }: { game: ConquestState }) {
   };
   return (
     <section>
-      {conquestActionError(game, leave) ? (
+      {error ? (
         <ActionButton game={game} action={leave}>
           {t('conquest.own.leave')}
         </ActionButton>

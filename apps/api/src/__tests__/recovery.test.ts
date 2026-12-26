@@ -104,6 +104,18 @@ describe('recovery codes', () => {
     expect((await recover({ email: 'u1@example.test', code, password: NEW_PASSWORD })).status).toBe(400);
   });
 
+  it('keeps the code when the new password could not be saved', async () => {
+    const code = await issueCode();
+    const { batch } = db;
+    db.batch = async () => {
+      throw new Error('D1 is down');
+    };
+    await recover({ email: 'u1@example.test', code, password: NEW_PASSWORD }).catch(() => null);
+    db.batch = batch;
+    expect(await storedHash('u1')).toBe('old-hash');
+    expect((await recover({ email: 'u1@example.test', code, password: NEW_PASSWORD })).status).toBe(200);
+  });
+
   it("rejects another account's code, a wrong code and a short password", async () => {
     const code = await issueCode('u1');
     expect((await recover({ email: 'u2@example.test', code, password: NEW_PASSWORD })).status).toBe(400);

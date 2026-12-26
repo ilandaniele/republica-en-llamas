@@ -168,7 +168,6 @@ describe('resolveCongressSession', () => {
     expect(decree.effects).toEqual({
       stabilityDelta: -15,
       mediaCredibilityDelta: -12,
-      emergencyDecreeDelta: 1,
     });
     expect(resolveCongressSession(stateWith(), law('law_008'), NONE).decreeAllowed).toBe(false);
     expect(() =>

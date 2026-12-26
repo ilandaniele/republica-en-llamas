@@ -2029,34 +2029,34 @@ export const es: Record<string, string> = withNewsEs({
   // pol_chain_001: sindicalista confrontado retaliates
   'event.pol_chain_001.title': 'Los gremios contraatacan',
   'event.pol_chain_001.body':
-    'Tras la confrontación, la CTA y la CGT se unificaron. Ramírez llama a un paro nacional de 48 horas. El gobierno debe definir si negocia, resiste, legisla o dialoga.',
+    'Tras la confrontación, la CTA y la CGT se unificaron. Moyano llama a un paro nacional de 48 horas. El gobierno debe definir si negocia, resiste, legisla o dialoga.',
   'event.pol_chain_001.choice_a': 'Declarar el paro ilegal por decreto — tolerancia cero',
   'event.pol_chain_001.choice_b': 'Abrir mesa de negociación urgente con aumentos en cuotas',
   'event.pol_chain_001.choice_c': 'Presentar un proyecto de ley de reforma laboral al Congreso',
-  'event.pol_chain_001.choice_d': 'Convocar a Ramírez a Casa Rosada y negociar en privado',
+  'event.pol_chain_001.choice_d': 'Convocar a Moyano a Casa Rosada y negociar en privado',
 
   // pol_chain_002: periodista investigada escala a crisis mediática
   'event.pol_chain_002.title': 'La investigación se publica',
   'event.pol_chain_002.body':
-    'Sofía Guerrero publicó el informe. Los medios opositores amplifican el escándalo. El oficialismo exige réplica. El Presidente debe elegir cómo responder ante la opinión pública.',
-  'event.pol_chain_002.choice_a': 'Atacar públicamente a Guerrero: campaña de desprestigio',
+    'Cristina Pérez publicó el informe. Los medios opositores amplifican el escándalo. El oficialismo exige réplica. El Presidente debe elegir cómo responder ante la opinión pública.',
+  'event.pol_chain_002.choice_a': 'Atacar públicamente a la periodista: campaña de desprestigio',
   'event.pol_chain_002.choice_b': 'Convocar conferencia de prensa y admitir errores menores',
   'event.pol_chain_002.choice_c': 'No responder — "El gobierno no debate con periodismo militante"',
   'event.pol_chain_002.choice_d': 'Filtrar información que contradice el informe (off the record)',
 
   // pol_chain_003: embajador negociado presenta resultado
-  'event.pol_chain_003.title': 'El acuerdo con el embajador está listo',
+  'event.pol_chain_003.title': 'El acuerdo con el Fondo está listo',
   'event.pol_chain_003.body':
-    'Harrison presenta el borrador del acuerdo bilateral. Incluye créditos por USD 2.000M, pero exige contraprestaciones en política exterior. El Congreso debe refrendarlo.',
+    'Georgieva presenta el borrador del acuerdo. Incluye créditos por USD 2.000M, pero exige reformas estructurales. El Congreso debe refrendarlo.',
   'event.pol_chain_003.choice_a': 'Firmar el acuerdo sin modificaciones — prioridad económica',
-  'event.pol_chain_003.choice_b': 'Renegociar cláusulas de política exterior — soberanía primero',
-  'event.pol_chain_003.choice_c': 'Aceptar los créditos pero rechazar las cláusulas políticas',
+  'event.pol_chain_003.choice_b': 'Renegociar las reformas exigidas: soberanía primero',
+  'event.pol_chain_003.choice_c': 'Aceptar los créditos pero rechazar las reformas',
   'event.pol_chain_003.choice_d': 'Someter el acuerdo a ratificación del Congreso',
 
   // eco_chain_001: plan del ministro llega a ejecución
   'event.eco_chain_001.title': 'El plan del ministro se ejecuta',
   'event.eco_chain_001.body':
-    'Carrizo presenta los primeros resultados del plan fiscal: superávit primario, pero el costo social es visible. Los sindicatos y la oposición presionan para ablandar las medidas.',
+    'Caputo presenta los primeros resultados del plan fiscal: superávit primario, pero el costo social es visible. Los sindicatos y la oposición presionan para ablandar las medidas.',
   'event.eco_chain_001.choice_a': 'Mantener el ajuste sin cambios — el plan funciona',
   'event.eco_chain_001.choice_b': 'Moderar el ajuste con transferencias focalizadas',
   'event.eco_chain_001.choice_c': 'Acelerar el ajuste aprovechando el momento político',
@@ -2065,9 +2065,9 @@ export const es: Record<string, string> = withNewsEs({
   // eco_chain_002: gobernadora confrontada inicia guerra fiscal
   'event.eco_chain_002.title': 'Guerra fiscal con la provincia',
   'event.eco_chain_002.body':
-    'La Gobernadora Vidal retiene fondos de coparticipación en represalia. Tres provincias aliadas la siguen. La Nación enfrenta una crisis de ingresos y presiones políticas cruzadas.',
+    'El gobernador Kicillof retiene fondos de coparticipación en represalia. Tres provincias aliadas la siguen. La Nación enfrenta una crisis de ingresos y presiones políticas cruzadas.',
   'event.eco_chain_002.choice_a': 'Activar retención de fondos nacionales en contramedida',
-  'event.eco_chain_002.choice_b': 'Negociar en privado con Vidal y ceder en algunos puntos',
+  'event.eco_chain_002.choice_b': 'Negociar en privado con Kicillof y ceder en algunos puntos',
   'event.eco_chain_002.choice_c': 'Llevar el conflicto a la Corte Suprema',
   'event.eco_chain_002.choice_d': 'Proponer reforma del sistema de coparticipación al Congreso',
 
@@ -2081,30 +2081,30 @@ export const es: Record<string, string> = withNewsEs({
   'event.eco_chain_003.choice_d': 'Anunciar plan de estabilización integral con ancla fiscal y cambiaria',
 
   // soc_chain_001: primer encuentro con sindicalista deriva en huelga
-  'event.soc_chain_001.title': 'Ramírez declara huelga general',
+  'event.soc_chain_001.title': 'Moyano declara huelga general',
   'event.soc_chain_001.body':
-    'Tras el primer encuentro, Ramírez interpreta la postura del gobierno como débil y declara huelga general. Los servicios esenciales están paralizados. El gobierno tiene 48 horas.',
-  'event.soc_chain_001.choice_a': 'Ceder: convocar a Ramírez y firmar acuerdo de emergencia',
+    'Tras el primer encuentro, Moyano interpreta la postura del gobierno como débil y declara huelga general. Los servicios esenciales están paralizados. El gobierno tiene 48 horas.',
+  'event.soc_chain_001.choice_a': 'Ceder: convocar a Moyano y firmar acuerdo de emergencia',
   'event.soc_chain_001.choice_b': 'Resistir: declarar servicios esenciales e ignorar el paro',
   'event.soc_chain_001.choice_c': 'Mediar: proponer árbitro neutral y tregua de 5 días',
   'event.soc_chain_001.choice_d': 'Desviar: anunciar bono compensatorio mediático — sin negociar',
 
   // soc_chain_002: consecuencia de haber cedido a la huelga
-  'event.soc_chain_002.title': 'Ramírez pide más tras la victoria',
+  'event.soc_chain_002.title': 'Moyano pide más tras la victoria',
   'event.soc_chain_002.body':
-    'Después de la cesión, Ramírez convoca a todos los gremios: "El gobierno demostró que cede bajo presión." Nueva lista de demandas llega a Casa Rosada.',
+    'Después de la cesión, Moyano convoca a todos los gremios: "El gobierno demostró que cede bajo presión." Nueva lista de demandas llega a Casa Rosada.',
   'event.soc_chain_002.choice_a': 'Volver a ceder parcialmente para evitar otro paro',
   'event.soc_chain_002.choice_b': 'Negarse y endurecer la posición — no más concesiones',
   'event.soc_chain_002.choice_c': 'Intentar dividir a los gremios con acuerdos sectoriales',
   'event.soc_chain_002.choice_d': 'Proponer mesa tripartita gobierno-sindicatos-empresarios al Congreso',
 
   // soc_chain_003: gobernadora conocida propone programa social
-  'event.soc_chain_003.title': 'Vidal propone programa social provincial',
+  'event.soc_chain_003.title': 'Kicillof propone programa social provincial',
   'event.soc_chain_003.body':
-    'Tras el primer contacto, la Gobernadora Vidal presenta un programa de empleo provincial que requiere cofinanciamiento nacional. Es una oportunidad de alianza — o una trampa política.',
+    'Tras el primer contacto, el gobernador Kicillof presenta un programa de empleo provincial que requiere cofinanciamiento nacional. Es una oportunidad de alianza — o una trampa política.',
   'event.soc_chain_003.choice_a': 'Cofinanciar el programa: gesto de cooperación federal',
   'event.soc_chain_003.choice_b': 'Rechazarlo: "El gobierno nacional tiene sus propios programas"',
-  'event.soc_chain_003.choice_c': 'Negociar: apoyar si Vidal adhiere a reformas estructurales',
+  'event.soc_chain_003.choice_c': 'Negociar: apoyar si Kicillof adhiere a reformas estructurales',
   'event.soc_chain_003.choice_d': 'Federalizar el programa: extenderlo a todas las provincias',
 
   // soc_chain_004: crisis mediática genera protestas sociales

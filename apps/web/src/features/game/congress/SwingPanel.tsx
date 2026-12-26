@@ -81,7 +81,7 @@ export function SwingPanel({
         <div className="space-y-2">
           <button
             onClick={() => onChoice('accept')}
-            className="flex w-full items-center justify-between rounded-lg border border-emerald-600 bg-emerald-800/60 px-4 py-2 text-left text-sm text-emerald-200 transition-colors hover:bg-emerald-700/60"
+            className="flex min-h-[44px] w-full items-center justify-between rounded-lg border border-emerald-600 bg-emerald-800/60 px-4 py-2 text-left text-sm text-emerald-200 transition-colors hover:bg-emerald-700/60"
           >
             <span>{t('congress.swing.accept')}</span>
             <span className="text-xs text-emerald-400">
@@ -90,14 +90,14 @@ export function SwingPanel({
           </button>
           <button
             onClick={() => onChoice('refuse')}
-            className="flex w-full items-center justify-between rounded-lg border border-crimson-700 bg-crimson-900/40 px-4 py-2 text-left text-sm text-crimson-200 transition-colors hover:bg-crimson-800/40"
+            className="flex min-h-[44px] w-full items-center justify-between rounded-lg border border-crimson-700 bg-crimson-900/40 px-4 py-2 text-left text-sm text-crimson-200 transition-colors hover:bg-crimson-800/40"
           >
             <span>{t('congress.swing.refuse')}</span>
             <span className="text-xs text-crimson-400">{t('congress.swing.refuseEffect')}</span>
           </button>
           <button
             onClick={() => onChoice('decide')}
-            className="flex w-full items-center justify-between rounded-lg border border-navy-500 bg-navy-700 px-4 py-2 text-left text-sm text-smoke-300 transition-colors hover:bg-navy-600"
+            className="flex min-h-[44px] w-full items-center justify-between rounded-lg border border-navy-500 bg-navy-700 px-4 py-2 text-left text-sm text-smoke-300 transition-colors hover:bg-navy-600"
           >
             <span>{t('congress.swing.decide')}</span>
             <span className="text-xs text-smoke-500">50/50</span>

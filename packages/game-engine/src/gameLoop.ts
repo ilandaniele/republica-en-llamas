@@ -582,6 +582,15 @@ function cardHeldByPress({ media: { lastPress }, turn }: GameState): ReturnType<
   return lastPress?.turn === turn ? getCard(lastPress.cardId) : null;
 }
 
+const SESSION_LAWS = 5;
+const isSessionTurn = (turn: number): boolean => turn > 1 && turn % CONGRESS_SESSION_INTERVAL === 0;
+
+/** A lifeline is guaranteed every N turns; when Congress sits that turn, it comes on the next one. */
+function isLifelineDue(turn: number, every: number): boolean {
+  const isDue = (at: number) => at > 1 && every < 99 && at % every === 0;
+  return isDue(turn) || (isDue(turn - 1) && isSessionTurn(turn - 1));
+}
+
 export function drawNextCard(state: GameState): ReturnType<typeof drawCard> {
   if (isLowerOffice(state)) return drawCareerCard(state);
   const mod = DIFFICULTY_MODIFIERS[state.difficulty] ?? DIFFICULTY_MODIFIERS['normal']!;
@@ -599,17 +608,16 @@ export function drawNextCard(state: GameState): ReturnType<typeof drawCard> {
   const retreated = retreatedLaw(state);
   if (retreated) return retreated;
 
-  // Every CONGRESS_SESSION_INTERVAL turns, force a rotating session law card
-  if (state.turn > 1 && state.turn % CONGRESS_SESSION_INTERVAL === 0) {
-    const lawIndex = Math.floor((state.turn - 1) / CONGRESS_SESSION_INTERVAL) % 5;
+  // Every CONGRESS_SESSION_INTERVAL turns, force a rotating session law card; each run opens with another one
+  if (isSessionTurn(state.turn)) {
+    const session = Math.floor((state.turn - 1) / CONGRESS_SESSION_INTERVAL);
+    const lawIndex = (session + state.seed) % SESSION_LAWS;
     const sessionLawId = `session_law_00${lawIndex + 1}`;
     const sessionCard = CARD_REGISTRY.get(sessionLawId);
     if (sessionCard) return sessionCard;
   }
 
-  // Guarantee a lifeline card every N turns (easy/normal only)
-  const forceLifeline =
-    state.turn > 1 && mod.lifelineGuaranteeEvery < 99 && state.turn % mod.lifelineGuaranteeEvery === 0;
+  const forceLifeline = isLifelineDue(state.turn, mod.lifelineGuaranteeEvery);
   return cardHeldByPress(state) ?? drawCard(state, rng, forceLifeline);
 }
 
@@ -658,8 +666,8 @@ function applyNationalEffects(state: GameState, effects: ChoiceEffect): GameStat
   const m = mod.negativeEffectMultiplier;
   // Scale bad outcomes: negative deltas on "higher is better" vars, positive on "lower is better" vars
   const scaleNeg = (v: number | undefined) => (!v ? 0 : v < 0 ? v * m : v);
-  // Price and fiscal moves are more volatile on harder modes in both directions; easy only softens rises.
-  const scaleMacro = (v: number | undefined) => (!v ? 0 : v * (v > 0 ? m : Math.max(1, m)));
+  // Price and fiscal moves are more volatile on harder modes and calmer on easy, in both directions.
+  const scaleMacro = (v: number | undefined) => (v ?? 0) * m;
   const inflationDelta = scaleMacro(effects.inflationDelta);
   const deficitDelta = scaleMacro(effects.deficitDelta);
 

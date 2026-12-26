@@ -20,6 +20,7 @@ import { startCivilWar } from './rising.js';
 import { disbandCells, organizeCell } from './uprising.js';
 import { ODD_JOB_PAY, marchInProtest, volunteerAtKitchen } from './voter.js';
 import { advanceTroops, commandedProvinces, settleResistance } from './war.js';
+import { donorsWill } from './world/wealth.js';
 import type { ConquestAction, ConquestPlayer, ConquestState } from './types.js';
 
 function updatePlayer(state: ConquestState, update: Partial<ConquestPlayer>): ConquestState {
@@ -86,9 +87,8 @@ export function applyCareerAction(state: ConquestState, action: ConquestAction):
     case 'fundraise': {
       const [rng, next] = stepRng(state);
       const pay = state.household ? ODD_JOB_PAY : 8 + OFFICE_LADDER.indexOf(player.office) * 3;
-      return updatePlayer(next, {
-        funds: player.funds + realIncome(state, pay + rollBetween(rng, 0, 4)),
-      });
+      const raised = realIncome(state, pay + rollBetween(rng, 0, 4));
+      return updatePlayer(next, { funds: player.funds + Math.round(raised * donorsWill(state)) });
     }
     case 'alliance':
       return updatePlayer(signPact(state, action.party, action.terms), {

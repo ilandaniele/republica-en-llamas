@@ -1,4 +1,5 @@
 import { clamp } from '../../../utils.js';
+import { CAPITAL } from '../../constants.js';
 import { shiftNation } from '../../economy.js';
 import type { ConquestState } from '../../types.js';
 import { CITIES, capitalCell } from '../grid.js';
@@ -57,8 +58,11 @@ export const standingCities = (state: ConquestState) => CITIES.filter(({ cell })
 /** Where the government sits, by order of preference, once the capital is gone. */
 const SEATS = ['02', '14', '82', '50', '90', '58', '66'];
 
-export const seatCell = (state: ConquestState): number =>
-  capitalCell(SEATS.find((id) => !isRuin(state, capitalCell(id))) ?? '02');
+/** The province whoever governs has to hold: the capital, until a bomb erases it. */
+export const seatProvince = (state: ConquestState): string =>
+  (state.world && SEATS.find((id) => !isRuin(state, capitalCell(id)))) || CAPITAL;
+
+export const seatCell = (state: ConquestState): number => capitalCell(seatProvince(state));
 
 /** From how much soot each stage of the winter starts, the worst first. */
 const WINTERS = [

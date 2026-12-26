@@ -69,7 +69,7 @@ export function isCrisisResolved(crisis: Crisis, state: GameState): boolean {
       );
     case 'impeachmentAttempt':
       return (
-        political.popularity > CRISIS_THRESHOLDS.impeachmentAttempt['popularity']! + 15 &&
+        political.popularity > CRISIS_THRESHOLDS.impeachmentAttempt['popularity']! + 15 ||
         political.mediaCredibility > CRISIS_THRESHOLDS.impeachmentAttempt['mediaCredibility']! + 15
       );
     default:

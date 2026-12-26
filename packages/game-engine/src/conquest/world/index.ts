@@ -67,6 +67,7 @@ export { leadsResistance } from './sides.js';
 export { BILLS, CHAMBER_SEATS, FAITH_BILL, TREATY_BILLS, benchWill, chamberSeats } from './congress.js';
 export { DECREES, DECREE_RULES, decreeError, inForce } from './decrees.js';
 export { DIPLOMACY, DIPLOMACY_COST, diplomacyError } from './diplomacy.js';
+export { fortuneUpkeep } from './wealth.js';
 export type { Diplomacy } from './diplomacy.js';
 export { CREEDS, FAITHS, faithShock, nationalFaith } from './faith.js';
 export {

@@ -10,8 +10,8 @@ import { MAX_MOMENTUM } from './state.js';
 
 type Json = Record<string, unknown>;
 
-/** More than any party can wear out by governing the whole game. */
-const MAX_WEAR = 100;
+/** More than any party could wear out by governing, in the endless games saved before there was a limit. */
+const MAX_WEAR = 400;
 
 const isTerms = (value: unknown) => isOneOf(Object.keys(ALLIANCE_TERMS), value);
 

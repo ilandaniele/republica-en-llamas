@@ -11,6 +11,7 @@ import {
 import type { ConquestRoomView, ConquestState } from '@republica/game-engine';
 import { BallotDialog } from '../politics/BallotDialog.js';
 import { useOnlineStore } from './onlineStore.js';
+import { planWithout } from './planEdit.js';
 import { planActionLabel } from './planLabels.js';
 
 interface TurnPlanProps {
@@ -39,7 +40,7 @@ function PlannedList({ room, game }: TurnPlanProps) {
                 type="button"
                 className="conquest-icon-button"
                 aria-label={t('conquest.online.remove', { action: label })}
-                onClick={() => setPlan(room.plan.filter((_, position) => position !== index))}
+                onClick={() => setPlan(planWithout(room, index))}
               >
                 <svg viewBox="0 0 14 14" width="14" height="14" aria-hidden="true">
                   <path d="M3 3l8 8M11 3l-8 8" stroke="currentColor" strokeWidth="1.6" />

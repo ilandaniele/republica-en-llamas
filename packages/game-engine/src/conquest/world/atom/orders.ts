@@ -8,8 +8,10 @@ import { BORDERING_NATIONS } from '../grid.js';
 import { logWorld, updateWorld } from '../state.js';
 import { hasTech } from '../tech.js';
 import { coolStandoff } from './brink.js';
+import { soundSiren } from './cards.js';
 import { ableNations, areRivals } from './powers.js';
-import { dismantle, outrage, testBomb, worldFeels } from './programme.js';
+import { dismantle, outrage, programmeHold, testBomb, worldFeels } from './programme.js';
+import type { Hold } from './programme.js';
 import { READY, atomOf, shiftAtom, updateAtom } from './state.js';
 import { launchAt, strikeNation } from './strike.js';
 
@@ -76,6 +78,20 @@ export function missingToLaunch(state: ConquestState, nation: string): LaunchNee
   return LAUNCH_NEEDS.filter((need) => !isMet[need]);
 }
 
+const HOLD_ERRORS = {
+  no_design: 'needs_tech',
+  no_reserves: 'no_reserves',
+  no_president: 'not_president',
+  ready: 'in_force',
+} as const satisfies Record<Hold, WorldError>;
+
+/** Money cannot hurry what is missing a design or the reserves to pay for it. */
+function pushError(state: ConquestState): WorldError | null {
+  if (atomOf(state).progress === null) return 'no_programme';
+  const hold = programmeHold(state);
+  return hold && HOLD_ERRORS[hold];
+}
+
 function stepError(state: ConquestState, move: AtomMove, nation?: string): WorldError | null {
   const { treaty, progress, warheads, tested, standoff, alarm, lost } = atomOf(state);
   switch (move) {
@@ -88,8 +104,7 @@ function stepError(state: ConquestState, move: AtomMove, nation?: string): World
       if (progress !== null) return 'in_force';
       return hasTech(state, 'enrichment') ? null : 'needs_tech';
     case 'push':
-      if (progress === null) return 'no_programme';
-      return progress >= READY ? 'in_force' : null;
+      return pushError(state);
     case 'test':
       if (progress === null) return 'no_programme';
       return progress < READY || tested ? 'not_ready' : null;
@@ -111,10 +126,10 @@ export function atomError(state: ConquestState, move: AtomMove, nation?: string)
   if (!holdsPresidency(state)) return 'not_president';
   const rest = REST[move];
   const last = state.world!.dealt[restKey(move)];
+  const error = stepError(state, move, nation);
+  if (error) return error;
   if (rest && last !== undefined && state.turn - last < rest) return 'not_ready';
-  return (
-    stepError(state, move, nation) ?? (state.player.funds < (ATOM_COST[move] ?? 0) ? 'needs_funds' : null)
-  );
+  return state.player.funds < (ATOM_COST[move] ?? 0) ? 'needs_funds' : null;
 }
 
 const DEAD_HAND = 0.9;
@@ -160,7 +175,7 @@ function carryStep(state: ConquestState, move: AtomMove, nation?: string): Conqu
         'treaty_joined',
       );
     case 'start':
-      return logWorld(updateAtom(state, { progress: 0 }), 'atom_started');
+      return logWorld(updateAtom(state, { progress: 0, isExposed: false }), 'atom_started');
     case 'push':
       return shiftAtom(state, { progress: 8, suspicion: 6 });
     case 'test':
@@ -182,5 +197,6 @@ export function conductAtom(state: ConquestState, move: AtomMove, nation?: strin
   const { player, world, turn } = state;
   const paid = { ...state, player: { ...player, funds: player.funds - (ATOM_COST[move] ?? 0) } };
   const noted = REST[move] ? updateWorld(paid, { dealt: { ...world!.dealt, [restKey(move)]: turn } }) : paid;
-  return carryStep(noted, move, nation);
+  const moved = carryStep(noted, move, nation);
+  return atomOf(state).incoming ? moved : soundSiren(moved);
 }

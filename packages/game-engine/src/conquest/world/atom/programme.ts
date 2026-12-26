@@ -64,19 +64,21 @@ export function outrage(state: ConquestState, warmth: number): ConquestState {
 
 function expose(state: ConquestState): ConquestState {
   const { treaty } = atomOf(state);
-  const caught = updateAtom(state, { treaty: false });
+  const caught = updateAtom(state, { treaty: false, isExposed: true });
   return logWorld(outrage(caught, treaty ? -20 : -8), 'atom_exposed');
 }
 
 const enemyOf = (state: ConquestState): string | null =>
   greatPowers
+    .filter(({ id }) => !atomOf(state).lost.includes(id))
     .map(({ id }) => ({ id, relation: tiesWith(state, id).relation }))
     .sort((a, b) => a.relation - b.relation || a.id.localeCompare(b.id))[0]?.id ?? null;
 
-/** Someone would rather bomb the laboratory than wait. */
+/** Someone would rather bomb the laboratory than wait; once the bomb works it is too late for that. */
 function suffersRaid(state: ConquestState, luck: number): ConquestState {
   const nation = enemyOf(state);
-  if (atomOf(state).suspicion < RAID_FROM || luck > RAID_CHANCE || !nation) return state;
+  const { suspicion, tested } = atomOf(state);
+  if (tested || suspicion < RAID_FROM || luck > RAID_CHANCE || !nation) return state;
   const hit = pollute(shiftAtom(state, { progress: -RAID_LOSS, alarm: 6 }), nearestProvince(LAB_CELL), 20);
   return logWorld(addScene(hit, { kind: 'blast', from: LAB_CELL, at: LAB_CELL }), 'atom_raided', { nation });
 }
@@ -89,14 +91,15 @@ function neglect(state: ConquestState, progress: number): ConquestState {
 
 /** A turn of centrifuges, bills and secrets. */
 export function runProgramme(state: ConquestState): ConquestState {
-  const { progress, treaty, suspicion } = atomOf(state);
+  const { progress, treaty } = atomOf(state);
   if (progress === null) return shiftAtom(state, { suspicion: -2 });
   const hold = programmeHold(state);
   if (hold === 'no_president') return neglect(state, progress);
   const [rng, rolled] = stepRng(state);
   const worked = hold ? rolled : shiftNation(shiftAtom(rolled, { progress: programmePace(state) }), UPKEEP);
   const leaked = shiftAtom(worked, { suspicion: treaty ? LEAKS.promised : LEAKS.free });
-  const isNews = suspicion < READY && atomOf(leaked).suspicion >= READY && !atomOf(state).tested;
+  const { suspicion, isExposed, tested } = atomOf(leaked);
+  const isNews = suspicion >= READY && !isExposed && !tested;
   return suffersRaid(isNews ? expose(leaked) : leaked, rng());
 }
 

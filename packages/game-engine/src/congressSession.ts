@@ -98,7 +98,7 @@ export const CONGRESS_ACTIONS: Record<CongressActionId, CongressAction> = {
   gobernadores: { voteRange: [6, 10], effects: { foreignReservesDelta: -2, popularityDelta: -3 } },
   decreto: {
     voteRange: [0, 0],
-    effects: { stabilityDelta: -15, mediaCredibilityDelta: -12, emergencyDecreeDelta: 1 },
+    effects: { stabilityDelta: -15, mediaCredibilityDelta: -12 },
     isDecree: true,
   },
 };

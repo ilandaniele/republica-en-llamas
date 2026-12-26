@@ -31,7 +31,7 @@ export function ChamberView({
               role="tab"
               aria-selected={index === selected}
               onClick={() => setSelected(index)}
-              className={`flex-1 rounded border px-3 py-1 text-xs ${
+              className={`min-h-[44px] flex-1 rounded border px-3 py-1 text-sm ${
                 index === selected
                   ? 'border-gold-500 bg-navy-700 text-gold-300'
                   : 'border-navy-600 bg-navy-800 text-smoke-400 hover:bg-navy-700'

@@ -223,7 +223,10 @@ function dealWar(state: ConquestState): ConquestState {
   }, state);
 }
 
-const FIRST_TIMES = new Set(MOMENTS.filter(({ isOnce }) => isOnce).map(({ id }) => id));
+const FIRST_TIMES = new Set([
+  ...MOMENTS.filter(({ isOnce }) => isOnce).map(({ id }) => id),
+  'atom_physicists',
+]);
 /** Whether the game remembers for good that a card came up. */
 export const isFirstTime = (id: string): boolean => FIRST_TIMES.has(id);
 

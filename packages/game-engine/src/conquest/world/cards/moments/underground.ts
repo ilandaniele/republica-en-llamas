@@ -1,6 +1,7 @@
 import type { ConquestState } from '../../../types.js';
 import { placeUnit, roomError, updateWorld } from '../../state.js';
 import { NATIONS, tenseNations } from '../../nations.js';
+import { leadsResistance } from '../../sides.js';
 import { gamble } from '../crises.js';
 import { leads, option } from '../option.js';
 import type { Moment, WorldOption } from '../types.js';
@@ -10,7 +11,7 @@ const MAX_ARMS = 6;
 const inHiding =
   (weight: number, more: (state: ConquestState) => { nation?: string } = () => ({})): Moment['arise'] =>
   (state) =>
-    state.world!.outlaw ? { weight, cell: state.world!.hero.cell, ...more(state) } : null;
+    leadsResistance(state) ? { weight, cell: state.world!.hero.cell, ...more(state) } : null;
 
 const stash =
   (amount: number): NonNullable<WorldOption['apply']> =>
