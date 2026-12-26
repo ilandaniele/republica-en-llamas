@@ -2,7 +2,7 @@
 
 Leer primero `CLAUDE.md`, después este archivo y `security_best_practices_report.md`.
 
-## 2026-12-26 — Gráficos realistas (rama `feat/realistic-graphics`)
+## 2026-12-26 — Gráficos realistas ([PR 227](https://github.com/ilandaniele/republica-en-llamas/pull/227))
 
 - **Qué es:** todas las técnicas pedidas para el mapa 3D, explicadas una por una en `docs/graficos.md`. Sin dependencias nuevas.
 - **Dos calidades:** `graphics/quality.ts`. La alta se baja sola si el equipo no llega (`QualityGuard`).
@@ -14,8 +14,9 @@ Leer primero `CLAUDE.md`, después este archivo y `security_best_practices_repor
 - **Android:** un canvas usado como textura llegaba negro (banderas); se pinta en memoria con `textureContext` (`map3d/resources.ts`).
 - **Probado:** web 1565, engine 1485, API 287, navegador 50 y Chrome de Android en emulador. Falta un teléfono físico.
 - **Ilustraciones:** las 30 cartas del cartel y del mundo ya tienen la suya.
+- **Publicación:** sin migraciones. CI no corre Playwright ni integración: correrlos a mano antes de mergear.
 
-## 2026-12-26 — Cartel, ejércitos y diario (rama `feat/cartel-and-armies`)
+## 2026-12-26 — Cartel, ejércitos y diario ([PR 227](https://github.com/ilandaniele/republica-en-llamas/pull/227))
 
 - **Qué es:** organizaciones armadas con zonas (`world/group.ts`), nombres y armas reales (`world/arsenal*.ts`), focos internacionales
   (`world/flashpoints.ts`) y diario (`features/conquest/world/paper/`). Todo explicado en `docs/mundo-vivo.md`.
