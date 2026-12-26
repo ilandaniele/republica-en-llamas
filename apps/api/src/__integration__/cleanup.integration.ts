@@ -4,7 +4,7 @@ import {
   env,
   waitOnExecutionContext,
 } from 'cloudflare:test';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import worker from '../index.js';
 
 const HOUR_MS = 3_600_000;
@@ -65,9 +65,11 @@ describe('scheduled cleanup', () => {
     const now = Date.now();
     await seed(now);
 
+    vi.stubGlobal('fetch', async () => new Response(null, { status: 404 }));
     const ctx = createExecutionContext();
     await worker.scheduled(createScheduledController({ scheduledTime: now, cron: '0 4 * * *' }), env, ctx);
     await waitOnExecutionContext(ctx);
+    vi.unstubAllGlobals();
 
     const users = `select count(*) as n from "user" where id = ?1`;
     expect(await count(users, 'stale-guest')).toBe(0);

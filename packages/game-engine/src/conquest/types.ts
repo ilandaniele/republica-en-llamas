@@ -7,7 +7,7 @@ import type {
   PoliticsAction,
   PoliticsLogEntry,
 } from './politics/types.js';
-import type { ConquestWorld, WorldLogEntry } from './world/types.js';
+import type { ConquestWorld, TodaysWorld, WorldLogEntry } from './world/types.js';
 
 export type ConquestPartyId = 'libertarios' | 'pj' | 'ucr' | 'pro' | 'izquierda' | 'provinciales' | 'player';
 
@@ -276,6 +276,8 @@ export interface ConquestOptions {
   character?: string;
   /** Plays in the living world, which goes on for as long as the player lives. */
   world?: boolean;
+  /** What the real news talked about, for the living world to begin with. */
+  today?: TodaysWorld;
 }
 
 export type ConquestStart = 'civilian' | 'president' | 'voter';

@@ -15,6 +15,7 @@ import { WAR_RUNG, isNation } from './nations.js';
 import { MAX_UNITS_PER_SIDE } from './state.js';
 import { MAX_STORIES } from './stories.js';
 import { isTechnology, openTechnologies } from './tech.js';
+import { parseTodaysWorld } from './today.js';
 import { FIELD_UNITS, MAX_STRENGTH } from './units.js';
 import type { ConquestState } from '../types.js';
 import type { Chamber, FlashpointKind, VoteCount, WorldNews } from './types.js';
@@ -153,7 +154,8 @@ const isFlashpoint = (value: unknown): boolean =>
   isNation(value.nation) &&
   (isPair(value.kind) ? isNation(value.rival) : value.rival === undefined) &&
   isOneOf([1, 2, MAX_STAGE], value.stage) &&
-  isTurn(value.since);
+  isTurn(value.since) &&
+  isMissingOr((real) => real === true)(value.real);
 
 function areUnits(units: unknown, nextUnit: unknown): boolean {
   if (!isCount(nextUnit) || !isListOf(isUnit, MAX_UNITS_PER_SIDE * SIDES.length)(units)) return false;
@@ -270,6 +272,7 @@ const CHECKS: Record<string, (value: unknown, world: Json) => boolean> = {
   group: isMissingOr(isGroup),
   rival: isMissingOr(isGroup),
   flashpoints: isMissingOr(isListOf(isFlashpoint, FLASHPOINT_KINDS.length)),
+  today: isMissingOr((value) => parseTodaysWorld(value) !== null),
   vote: (value) => value === null || isVote(value),
   scenes: isListOf(isScene, 20),
   dealt: areTurnsBy(() => true),

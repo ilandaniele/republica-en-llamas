@@ -1,5 +1,5 @@
 import { replayStory, unpackStoryLog } from '@republica/game-engine';
-import type { StorySetup } from '@republica/game-engine';
+import type { StorySetup, TodaysWorld } from '@republica/game-engine';
 import { json } from '../http.js';
 
 /** What the Worker sends once it knows whose game it is and with which seed it began. */
@@ -7,6 +7,8 @@ export interface StoryCase {
   seed: number;
   setup: StorySetup;
   moves: unknown;
+  /** The real news the game began with. */
+  today: TodaysWorld | null;
 }
 
 export interface StoryVerdict {
@@ -16,11 +18,11 @@ export interface StoryVerdict {
   bestOffice: string;
 }
 
-function judge({ seed, setup, moves }: StoryCase): StoryVerdict | null {
+function judge({ seed, setup, moves, today }: StoryCase): StoryVerdict | null {
   const log = unpackStoryLog(moves);
   if (!log) return null;
   try {
-    const { game, bestOffice } = replayStory(seed, setup, log);
+    const { game, bestOffice } = replayStory(seed, setup, log, today ?? undefined);
     return { score: game.score, turns: game.turn, status: game.player.status, bestOffice };
   } catch {
     return null;

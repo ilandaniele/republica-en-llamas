@@ -61,7 +61,7 @@ function mount(user: typeof USER | null = USER) {
 const play = (step: (store: ReturnType<typeof useConquestStore.getState>) => void) =>
   act(() => step(useConquestStore.getState()));
 const start = (seed: number) =>
-  play((s) => s.start({ playerName: 'Ana', home: '14' }, { id: `ticket-${seed}`, seed }));
+  play((s) => s.start({ playerName: 'Ana', home: '14' }, { id: `ticket-${seed}`, seed, today: null }));
 const answerAndEndTurn = () =>
   play((s) => {
     s.act({ type: 'resolve_event', choice: 1 });
@@ -126,13 +126,13 @@ describe('conquest cloud save', () => {
     expect(server.slot?.save.game.turn).toBe(2);
   });
 
-  it('never talks to the server for guests and keeps saving locally', async () => {
+  it('only reads the news for guests and keeps saving locally', async () => {
     mount(null);
     start(3);
     play((s) => s.endTurn());
     expect(screen.getByText('Guardada en este navegador')).toBeInTheDocument();
     expect(loadConquestSave()?.game.turn).toBe(2);
-    expect(api.apiGet).not.toHaveBeenCalled();
+    expect(api.apiGet.mock.calls).toEqual([['conquest/news']]);
     expect(api.apiSend).not.toHaveBeenCalled();
   });
 
@@ -366,7 +366,7 @@ describe('ranked conquest games', () => {
   it('records an endless game, orders of the world included, and sends it to its own ranking', async () => {
     api.apiSend.mockResolvedValue({ id: 'run', score: 3 });
     const options = { playerName: 'Ana', home: '14', character: 'mayor', world: true, openingCard: true };
-    play((s) => s.start(options, { id: 'ticket-3', seed: 3 }));
+    play((s) => s.start(options, { id: 'ticket-3', seed: 3, today: null }));
     act(() =>
       useConquestStore.setState((s) => ({
         game: { ...s.game!, pendingEvent: null, world: { ...s.game!.world!, cards: [] } },

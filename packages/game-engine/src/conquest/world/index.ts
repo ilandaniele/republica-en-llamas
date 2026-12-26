@@ -31,6 +31,7 @@ export {
   zonesOf,
 } from './group.js';
 export { FLASHPOINTS, FLASHPOINT_KINDS, MAX_STAGE, flashpointCard, flashpointsOf } from './flashpoints.js';
+export { isRealTopic, parseTodaysWorld } from './today.js';
 export type { ActId } from './acts.js';
 export {
   ATOM_COST,
@@ -111,7 +112,7 @@ export { GRID_COLS } from './gridData.js';
 export { canHeroGo, heroMoves, heroReach } from './hero.js';
 export { canMarch } from './march.js';
 export { isHidden, reachableCells, unitAt } from './movement.js';
-export { NATIONS, RUNGS, WAR_RUNG, nationOf, tiesWith } from './nations.js';
+export { NATIONS, RUNGS, WAR_RUNG, isNation, nationOf, tiesWith } from './nations.js';
 export type { Lean, Nation, Rung } from './nations.js';
 export { heroRoute, unitRoute } from './routes.js';
 export type { PlannedRoute } from './routes.js';

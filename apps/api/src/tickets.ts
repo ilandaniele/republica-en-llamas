@@ -1,5 +1,6 @@
 import { dailyChallengeSeed } from '@republica/game-engine';
 import { RequestError } from './http.js';
+import { latestNewsSql, oldestFreshDay } from './news/worldNews.js';
 
 const DAY_MS = 86_400_000;
 const FREE_DAILY_RUNS = 3;
@@ -20,30 +21,50 @@ export function conquestTicketCutoff(now = Date.now()): string {
   return new Date(now - CONQUEST_TICKET_DAYS * DAY_MS).toISOString();
 }
 
+interface ConquestTicketRow {
+  seed: number;
+  /** The real news the game began with, as JSON. */
+  today: string | null;
+}
+
+/** With news, the ticket keeps its own copy, so that the game is judged by what it began with. */
 export function issueConquestTicket(
   db: D1Database,
   userId: string,
-): Promise<{ id: string; seed: number } | null> {
+  withNews: boolean,
+): Promise<(ConquestTicketRow & { id: string }) | null> {
   const seed = crypto.getRandomValues(new Uint32Array(1))[0]! % MAX_CONQUEST_SEED;
   return db
     .prepare(
-      `insert into conquest_tickets (id, user_id, seed, created_at)
-       select ?2, ?1, ?3, ?4
+      `insert into conquest_tickets (id, user_id, seed, created_at, today)
+       select ?2, ?1, ?3, ?4, case when ?7 then (${latestNewsSql('?6')}) end
        where (select count(*) from conquest_tickets where user_id = ?1 and created_at > ?5) < ${CONQUEST_DAILY_RUNS}
-       returning id, seed`,
+       returning id, seed, today`,
     )
-    .bind(userId, crypto.randomUUID(), seed, new Date().toISOString(), dayAgo())
-    .first<{ id: string; seed: number }>();
+    .bind(
+      userId,
+      crypto.randomUUID(),
+      seed,
+      new Date().toISOString(),
+      dayAgo(),
+      oldestFreshDay(),
+      withNews ? 1 : 0,
+    )
+    .first<ConquestTicketRow & { id: string }>();
 }
 
-/** The seed the server gave with a ticket, for whoever it was issued to and while it lasts. */
-export async function conquestTicketSeed(db: D1Database, userId: string, ticketId: string): Promise<number> {
+/** What the server gave with a ticket, for whoever it was issued to and while it lasts. */
+export async function conquestTicket(
+  db: D1Database,
+  userId: string,
+  ticketId: string,
+): Promise<ConquestTicketRow> {
   const ticket = await db
-    .prepare('select seed from conquest_tickets where id = ?1 and user_id = ?2 and created_at > ?3')
+    .prepare('select seed, today from conquest_tickets where id = ?1 and user_id = ?2 and created_at > ?3')
     .bind(ticketId, userId, conquestTicketCutoff())
-    .first<{ seed: number }>();
+    .first<ConquestTicketRow>();
   if (!ticket) throw new RequestError(403, 'Invalid run ticket');
-  return ticket.seed;
+  return ticket;
 }
 
 export async function issueRunTicket(

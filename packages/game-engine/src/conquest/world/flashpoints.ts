@@ -6,7 +6,7 @@ import { atomOf, shiftAtom } from './atom/state.js';
 import { NATIONS, nationOf } from './nations.js';
 import type { Nation } from './nations.js';
 import { dealWorldCard, logWorld, updateWorld } from './state.js';
-import type { Flashpoint, FlashpointKind } from './types.js';
+import type { Flashpoint, FlashpointKind, RealTopic } from './types.js';
 
 export const MAX_STAGE = 3;
 const MAX_FLASHPOINTS = 3;
@@ -93,27 +93,60 @@ function reach(state: ConquestState, point: Flashpoint, luck: number): ConquestS
   });
 }
 
-function breakOut(state: ConquestState, rng: () => number): ConquestState {
-  const points = flashpointsOf(state);
-  const lost = atomOf(state).lost;
-  const isFree = ({ id }: Nation) =>
-    !lost.includes(id) && !points.some(({ nation, rival }) => nation === id || rival === id);
-  const kinds = FLASHPOINT_KINDS.filter((kind) => !points.some((point) => point.kind === kind));
-  const kind = kinds[Math.floor(rng() * kinds.length)]!;
-  const { starts, against } = FLASHPOINTS[kind];
-  const free = NATIONS.filter(isFree);
-  const nation = weigh(free.filter(starts), rng());
-  const rivals = against ? free.filter((other) => other.id !== nation.id && against(nation, other)) : [];
-  if (against && !rivals.length) return state;
-  const rival = against ? weigh(rivals, rng()).id : undefined;
+const isFreeNation = (state: ConquestState, id: string): boolean =>
+  !atomOf(state).lost.includes(id) &&
+  !flashpointsOf(state).some(({ nation, rival }) => nation === id || rival === id);
+
+/** Whether nothing alike is going on, there or in the same countries. */
+export const isFreeTopic = (state: ConquestState, { kind, nation, rival }: RealTopic): boolean =>
+  !flashpointsOf(state).some((point) => point.kind === kind) &&
+  isFreeNation(state, nation) &&
+  (!rival || isFreeNation(state, rival));
+
+function add(state: ConquestState, topic: RealTopic, real: boolean): [ConquestState, Flashpoint] {
+  const { kind, nation, rival } = topic;
   const point: Flashpoint = {
     kind,
-    nation: nation.id,
+    nation,
     stage: 1,
     since: state.turn,
     ...(rival && { rival }),
+    ...(real && { real }),
   };
-  return reach(updateWorld(state, { flashpoints: [...points, point] }), point, rng());
+  return [updateWorld(state, { flashpoints: [...flashpointsOf(state), point] }), point];
+}
+
+/** A topic of the real news begins in the game, and stops waiting. */
+function addReal(state: ConquestState, topic: RealTopic): [ConquestState, Flashpoint] {
+  const today = state.world!.today!;
+  const topics = today.topics.filter((other) => other !== topic);
+  return add(updateWorld(state, { today: { ...today, topics } }), topic, true);
+}
+
+/** Something that was already going on when the game began: prices know about it. */
+export function openTopic(state: ConquestState, topic: RealTopic): ConquestState {
+  const [opened, point] = addReal(state, topic);
+  return tell(opened, point, 'flash_began');
+}
+
+function invent(state: ConquestState, rng: () => number): RealTopic | null {
+  const points = flashpointsOf(state);
+  const kinds = FLASHPOINT_KINDS.filter((kind) => !points.some((point) => point.kind === kind));
+  const kind = kinds[Math.floor(rng() * kinds.length)]!;
+  const { starts, against } = FLASHPOINTS[kind];
+  const free = NATIONS.filter(({ id }) => isFreeNation(state, id));
+  const nation = weigh(free.filter(starts), rng());
+  const rivals = against ? free.filter((other) => other.id !== nation.id && against(nation, other)) : [];
+  if (against && !rivals.length) return null;
+  return { kind, nation: nation.id, ...(against && { rival: weigh(rivals, rng()).id }) };
+}
+
+/** What the real news talked about comes before anything invented. */
+function breakOut(state: ConquestState, rng: () => number): ConquestState {
+  const topic = state.world!.today?.topics.find((waiting) => isFreeTopic(state, waiting));
+  if (topic) return reach(...addReal(state, topic), rng());
+  const invented = invent(state, rng);
+  return invented ? reach(...add(state, invented, false), rng()) : state;
 }
 
 function move(state: ConquestState, point: Flashpoint, rng: () => number): ConquestState {

@@ -3,7 +3,7 @@ import type { FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useLocation, useNavigate } from 'react-router';
 import { CONQUEST_PROVINCE_IDS, canPlayPresident, canPlayScenario } from '@republica/game-engine';
-import type { ConquestOptions, EntitlementId, ScenarioId } from '@republica/game-engine';
+import type { ConquestOptions, EntitlementId, ScenarioId, TodaysWorld } from '@republica/game-engine';
 import { SceneBackdrop } from '../../components/scene/SceneBackdrop.js';
 import { PaywallModal } from '../../components/PaywallModal.js';
 import { prefetchOnIntent } from '../../app/routes.js';
@@ -14,6 +14,7 @@ import { CAST } from './character/cast.js';
 import type { CastMember } from './character/cast.js';
 import { CharacterPicker } from './character/CharacterPicker.js';
 import { requestConquestTicket } from './cloud/cloudApi.js';
+import { useTodaysNews } from './cloud/useTodaysNews.js';
 import { useConquestStore } from './conquestStore.js';
 import { HomeProvinceMap } from './HomeProvinceMap.js';
 import { provinceName } from './labels.js';
@@ -29,6 +30,9 @@ const PAYWALL_ENTITLEMENTS = [
 /** The first character of the kind picked on the home screen. */
 const firstOf = (group: unknown) => CAST.find((member) => member.group === group) ?? CAST[0]!;
 
+const withNews = (options: ConquestOptions, today: TodaysWorld | null | undefined): ConquestOptions =>
+  today ? { ...options, today } : options;
+
 /** New game: who you are, where and when you start, and whether the country is already at war. */
 export function ConquestSetup() {
   const { t } = useTranslation();
@@ -36,6 +40,7 @@ export function ConquestSetup() {
   const navigate = useNavigate();
   const { state } = useLocation() as { state: { group?: string } | null };
   const { user } = useAuth();
+  const guestNews = useTodaysNews(!user);
   const { hasEntitlement } = useEntitlements();
   const owned = PAYWALL_ENTITLEMENTS.filter(hasEntitlement);
   const [character, setCharacter] = useState<CastMember>(() => firstOf(state?.group));
@@ -73,12 +78,12 @@ export function ConquestSetup() {
       ...(character.era ? { startAs: 'president' } : { character: character.id }),
       ...(scenarioId && { scenarioId }),
     };
-    if (!user) return start(options);
+    if (!user) return start(withNews(options, guestNews));
     setIsStarting(true);
     const ticket = await requestConquestTicket();
     if (!isHere.current) return;
     setIsStarting(false);
-    if (!useConquestStore.getState().game) start(options, ticket);
+    if (!useConquestStore.getState().game) start(withNews(options, ticket?.today), ticket);
   };
 
   return (

@@ -189,6 +189,17 @@ export interface Flashpoint {
   /** 1 to MAX_STAGE: how bad it got. */
   stage: number;
   since: number;
+  /** It came from the real news of the day the game began. */
+  real?: true;
+}
+
+/** A trouble the real news of a day talked about. */
+export type RealTopic = Pick<Flashpoint, 'kind' | 'nation' | 'rival'>;
+
+export interface TodaysWorld {
+  /** ISO date of the news. */
+  day: string;
+  topics: RealTopic[];
 }
 
 export type Chamber = 'diputados' | 'senado';
@@ -237,6 +248,8 @@ export interface ConquestWorld {
   rival?: ArmedGroup;
   /** Missing in games saved before the rest of the world had its own troubles. */
   flashpoints?: Flashpoint[];
+  /** The real news the game began with, and what of it has not happened here yet. */
+  today?: TodaysWorld;
   vote: VoteCount | null;
   scenes: WorldScene[];
   /** Turn each card was last dealt, so that they do not repeat. */

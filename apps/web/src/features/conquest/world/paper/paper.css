@@ -125,6 +125,22 @@
   line-height: 1.5;
 }
 
+.paper-source {
+  color: var(--ink-muted);
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.paper-source a {
+  display: flex;
+  width: fit-content;
+  align-items: center;
+  min-height: 44px;
+  color: var(--ink-soft);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 @media (min-width: 1024px) {
   .paper-panel {
     grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
@@ -133,7 +149,8 @@
     padding: 28px;
   }
 
-  .paper-mast {
+  .paper-mast,
+  .paper-source {
     grid-column: 1 / -1;
   }
 }

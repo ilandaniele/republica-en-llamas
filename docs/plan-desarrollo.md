@@ -285,6 +285,14 @@ deciden solos. El diseño completo está en [mundo-vivo.md](mundo-vivo.md).
 | 8 tecnologías, 28 cartas ilustradas en Blender y 4 acciones del personaje | ✅ Hecho |
 | Hongo, cráter, blanco del misil, luz y nieve gris en el mapa 3D, y su versión en 2D | ✅ Hecho |
 
+## Fase 25: Noticias reales
+
+| Ítem | Estado |
+|---|---|
+| Una tarea diaria lee de qué hablan los medios del mundo (GDELT, gratis) y saca los temas y países | ✅ Hecho, sin publicar |
+| Cada partida nueva empieza con esos temas; el diario los marca, con fecha y fuente | ✅ Hecho, sin publicar |
+| El ranking juzga cada partida con las noticias con las que empezó | ✅ Hecho, sin publicar |
+
 ## Ideas por ubicar
 
 No queda ninguna.

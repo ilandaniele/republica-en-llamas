@@ -1,7 +1,8 @@
 import { env } from 'cloudflare:test';
 import { describe, expect, it } from 'vitest';
+import type { TodaysWorld } from '@republica/game-engine';
 import { playConquest } from '../__tests__/conquestPlay.js';
-import { playStory } from '../__tests__/storyPlay.js';
+import { STORY_OPTIONS, playStory } from '../__tests__/storyPlay.js';
 import { ApiClient, signInAsGuest, signUp } from './client.js';
 
 interface CloudReply {
@@ -52,9 +53,18 @@ describe('conquest cloud on real D1', () => {
 
   it('replays an endless game in its own Durable Object and ranks it', async () => {
     const client = await signUp();
-    const ticket = await client.json<{ ticketId: string; seed: number }>('/api/conquest/start', { body: {} });
+    const day = new Date().toISOString().slice(0, 10);
+    const today: TodaysWorld = { day, topics: [{ kind: 'epidemic', nation: 'cd' }] };
+    await env.DB.prepare('insert into world_news (day, news, created_at) values (?1, ?2, ?1)')
+      .bind(day, JSON.stringify(today))
+      .run();
+    const ticket = await client.json<{ ticketId: string; seed: number; today: TodaysWorld }>(
+      '/api/conquest/start',
+      { body: { news: true } },
+    );
     const { ticketId, seed } = ticket.body;
-    const { game, record } = playStory(seed, ticketId, { turns: 40 });
+    expect(ticket.body.today).toEqual(today);
+    const { game, record } = playStory(seed, ticketId, { options: { ...STORY_OPTIONS, today }, turns: 40 });
     const submit = (moves: unknown) =>
       client.json<{ id: string; score: number }>('/api/conquest/stories', { body: { ...record, moves } });
     expect((await submit([[1, 0], ...record.moves])).status).toBe(422);
