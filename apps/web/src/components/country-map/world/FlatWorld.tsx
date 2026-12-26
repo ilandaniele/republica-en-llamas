@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { cellPoint } from '@republica/game-engine';
+import { capitalCell, cellPoint } from '@republica/game-engine';
 import { visibleNames } from '../map/cityLabels.js';
 import { FORCE_BADGE } from '../map/warMarks.js';
 import type { MapGoal, MapPiece, MapWorld } from './mapWorld.js';
@@ -9,6 +9,8 @@ import './flatWorld.css';
 const CELL = 8;
 /** Zoom factor under which the places show up. */
 const SITES_FROM = 0.6;
+/** Less ash than this is not worth a stain. */
+const VISIBLE_ASH = 15;
 const at = (cell: number) => `translate(${cellPoint(cell).join(' ')})`;
 const squares = (cells: Iterable<number>) =>
   [...cells]
@@ -49,6 +51,46 @@ function FlatPiece({ piece, isPicked, k }: { piece: MapPiece; isPicked: boolean;
   );
 }
 
+/** A city that is gone, one about to go, and the provinces under the ash. */
+function FlatAftermath({ world, k }: { world: MapWorld; k: number }) {
+  const { ruins, incoming, fallout } = world;
+  return (
+    <>
+      {Object.entries(fallout)
+        .filter(([, level]) => level >= VISIBLE_ASH)
+        .map(([province, level]) => (
+          <circle
+            key={province}
+            r={16 + level * 0.5}
+            transform={at(capitalCell(province))}
+            className="flat-ash"
+            opacity={level / 100}
+          />
+        ))}
+      {ruins.map(({ cell, name }) => (
+        <g
+          key={cell}
+          transform={`${at(cell)} scale(${k})`}
+          className="flat-ruin"
+          role="img"
+          aria-label={name}
+        >
+          <circle r="11" />
+          <path d="M-6 -6 6 6M6 -6-6 6" />
+          <text y="24">{name}</text>
+        </g>
+      ))}
+      {incoming && (
+        <g transform={`${at(incoming.cell)} scale(${k})`} className="flat-incoming">
+          <circle r="22" />
+          <circle r="13" />
+          <text y="38">{incoming.label}</text>
+        </g>
+      )}
+    </>
+  );
+}
+
 function FlatGoal({ goal: { cell, route, isAttack, label }, k }: { goal: MapGoal; k: number }) {
   return (
     <g className="flat-goal" data-attack={isAttack}>
@@ -82,6 +124,7 @@ export function FlatWorld({ world, k }: { world: MapWorld; k: number }) {
   return (
     <g className="flat-world">
       <path d={area} className="flat-reach" />
+      <FlatAftermath world={world} k={k} />
       {showsSites &&
         sites.map(({ id, cell, name }) => (
           <g key={id} transform={`${at(cell)} scale(${k})`} className="flat-site">

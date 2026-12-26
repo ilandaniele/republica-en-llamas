@@ -1,4 +1,5 @@
 import type { ConquestEventChoice, ConquestState } from '../../types.js';
+import type { AtomShift } from '../atom/state.js';
 import type { WorldError } from '../errors.js';
 import type { PlaceKind, Terrain } from '../grid.js';
 import type { FieldUnitType, WorldCard } from '../types.js';
@@ -16,6 +17,8 @@ export interface WorldOption {
   /** Rungs up or down the quarrel with the country on the card. */
   tension?: number;
   science?: number;
+  /** What it does to the nuclear side of the world. */
+  atom?: AtomShift;
   /** Chance from 0 to 1 that it goes well, when it can also go badly. */
   chance?: number;
   /** The card this answer brings back some turns later. */

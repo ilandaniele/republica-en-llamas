@@ -7,6 +7,7 @@ import type { ConquestAction, ConquestOptions, ConquestState, PresidentialDecisi
 import { worldActionError } from './actions.js';
 import type { WorldAction } from './actions.js';
 import { actsHere } from './acts.js';
+import { ATOM_MOVES } from './atom/orders.js';
 import { currentWorldCard, worldOptionError, worldOptions } from './cards/index.js';
 import { commandsUnit, raisableTypes } from './command.js';
 import { BILLS } from './congress.js';
@@ -97,6 +98,7 @@ function worldOrders(state: ConquestState, rng: () => number): WorldAction[] {
     { type: 'decree', decree: pick(DECREES, rng()) },
     { type: 'diplomacy', nation, move: pick(DIPLOMACY, rng()) },
     { type: 'send_bill', bill: pick(BILLS, rng()).id, lobby: rng() < 0.3 },
+    { type: 'atom', move: pick(ATOM_MOVES, rng()), nation: pick(state.world!.wars, rng())?.nation ?? nation },
   ];
 }
 

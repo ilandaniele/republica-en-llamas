@@ -38,6 +38,7 @@ const FRAGMENT = /* glsl */ `
 #define ESTUARY vec2(${ESTUARY.map((value) => value.toFixed(3)).join(', ')})
 uniform sampler2D uRelief;
 uniform float uTime;
+uniform float uFrost;
 uniform vec3 uDeep;
 uniform vec3 uShelf;
 uniform vec3 uCoast;
@@ -90,7 +91,9 @@ void main() {
   float ragged = noise(vWorld * 26.0) * 0.8 + noise(vWorld * 60.0 + uTime * 0.2) * 0.4;
   float surf = 0.5 + 0.5 * sin(coast * 2.4 - uTime * 1.1 + ragged * 2.5);
   float foam = (1.0 - smoothstep(0.2, 2.2, coast + ragged * 0.9)) * (0.25 + 0.4 * surf);
-  gl_FragColor = vec4(mix(water, uFoam, foam), 1.0);
+  water = mix(water, uFoam, foam);
+  water = mix(water, vec3(0.86, 0.94, 1.0) * dot(water, vec3(0.3, 0.59, 0.11)), uFrost);
+  gl_FragColor = vec4(water, 1.0);
   #include <colorspace_fragment>
   #include <fog_fragment>
 }
@@ -118,6 +121,7 @@ export function Sea({ relief, reducedMotion }: { relief: ReliefUniforms; reduced
             ...UniformsUtils.clone(UniformsLib.fog),
             uRelief: relief.uRelief,
             uReliefRect: relief.uReliefRect,
+            uFrost: relief.uFrost,
             uTime: { value: 0 },
             uDeep: { value: new Color('#123c5a') },
             uShelf: { value: new Color('#1f5f78') },

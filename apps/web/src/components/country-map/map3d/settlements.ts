@@ -6,6 +6,7 @@ import { MARK } from './farModels.js';
 import { hasFinePointer } from './pointer.js';
 import { placed } from './placement.js';
 import { RURAL_HOME, provinceRegion, regionOfPoint, ruralSpots } from './regions.js';
+import { NOTHING } from './aftermath.js';
 import { cityTown, provinceTown, townBase } from './townPlan.js';
 import type { TownPlan } from './townPlan.js';
 
@@ -101,7 +102,13 @@ function homesteadSites(id: string): CrowdSite[] {
   }));
 }
 
-/** Everything built in a province: its capital, its other cities and its countryside. */
-export function provinceSites(id: string, size: number): CrowdSite[] {
-  return [townSite(id, size), ...argentineCitySpots(id).map(citySite), ...homesteadSites(id)];
+/** Everything still standing in a province: its capital, its other cities and its countryside. */
+export function provinceSites(id: string, size: number, razed: ReadonlySet<string> = NOTHING): CrowdSite[] {
+  return [
+    ...(razed.has(id) ? [] : [townSite(id, size)]),
+    ...argentineCitySpots(id)
+      .filter(({ name }) => !razed.has(name))
+      .map(citySite),
+    ...homesteadSites(id),
+  ];
 }

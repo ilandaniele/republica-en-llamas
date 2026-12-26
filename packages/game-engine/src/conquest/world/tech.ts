@@ -27,7 +27,7 @@ const tech = (
   extra: Partial<Technology> = {},
 ): Technology => ({ id, branch, tier, cost: 14 + tier * 8, needs, ...extra });
 
-/** Four branches; a few inventions need work done in another one. */
+/** Five branches; a few inventions need work done in another one. */
 export const TECHNOLOGIES: readonly Technology[] = [
   tech('logistics', 'defense', 0),
   tech('professional_army', 'defense', 1, ['logistics']),
@@ -61,6 +61,14 @@ export const TECHNOLOGIES: readonly Technology[] = [
   tech('satellites', 'science', 2, ['electronics']),
   tech('artificial_intelligence', 'science', 2, ['electronics']),
   tech('space_program', 'science', 3, ['satellites'], { once: { approval: 8, markets: 5 } }),
+  tech('uranium_mining', 'atomic', 0, [], { cost: 26, once: { approval: -1, markets: 2 } }),
+  tech('civil_defense', 'atomic', 0, ['digital_state'], { cost: 24 }),
+  tech('enrichment', 'atomic', 1, ['uranium_mining'], { cost: 48 }),
+  tech('radiation_medicine', 'atomic', 1, ['civil_defense', 'vaccines'], { cost: 34 }),
+  tech('warhead_design', 'atomic', 2, ['enrichment', 'electronics'], { cost: 66 }),
+  tech('missile_shield', 'atomic', 2, ['civil_defense', 'satellites'], { cost: 60 }),
+  tech('ballistic_missiles', 'atomic', 3, ['enrichment', 'missile_shield'], { cost: 74 }),
+  tech('winter_crops', 'atomic', 3, ['radiation_medicine', 'agro_biotech'], { cost: 52 }),
 ];
 
 const BY_ID = new Map(TECHNOLOGIES.map((technology) => [technology.id, technology]));

@@ -261,7 +261,7 @@ export function ConquestMap({
         <MapRelief images={terrain} k={k} />
         <ProvinceHighlights home={game.player.home} selected={selected} />
         <TargetOutlines targets={targets} />
-        <MapCities k={k} />
+        <MapCities k={k} ruins={world?.ruins} />
         {world && <FlatWorld world={world} k={k} />}
         {!world && (
           <WarOverlay

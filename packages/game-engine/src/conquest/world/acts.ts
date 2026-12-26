@@ -3,6 +3,8 @@ import { holdsPresidency } from '../presidency.js';
 import type { ConquestEventChoice, ConquestState } from '../types.js';
 import { capitalAt, cityAt, nearestProvince, placeAt } from './grid.js';
 import type { PlaceKind } from './grid.js';
+import { ATOM_ACTS } from './atom/acts.js';
+import { isRuin } from './atom/state.js';
 import { dispatchState } from './dispatch.js';
 import { growFaith } from './faith.js';
 import { leadsResistance } from './sides.js';
@@ -27,11 +29,15 @@ export type ActId =
   | 'steal_tank'
   | 'sabotage'
   | 'raise_band'
-  | 'seek_amnesty';
+  | 'seek_amnesty'
+  | 'march_for_peace'
+  | 'dig_shelter'
+  | 'take_iodine'
+  | 'search_ruins';
 
 type Spot = PlaceKind | 'city';
 
-interface Act {
+export interface Act {
   /** Where it can be done; everywhere when missing. */
   at?: readonly Spot[];
   effect: ConquestEventChoice;
@@ -156,6 +162,7 @@ export const ACTS: Record<ActId, Act> = {
     error: (state) => (state.world!.outlaw && state.player.status === 'active' ? null : 'not_here'),
     apply: grantAmnesty,
   },
+  ...ATOM_ACTS,
 };
 export const ACT_IDS = Object.keys(ACTS) as ActId[];
 
@@ -174,6 +181,7 @@ export function actError(state: ConquestState, id: ActId): WorldError | null {
   const { at, effect, error } = ACTS[id];
   const spot = spotAt(state.world!.hero.cell);
   if (at && (!spot || !at.includes(spot))) return 'not_here';
+  if (at && id !== 'search_ruins' && isRuin(state, state.world!.hero.cell)) return 'ruined';
   return error?.(state) ?? (state.player.funds < -(effect.funds ?? 0) ? 'needs_funds' : null);
 }
 

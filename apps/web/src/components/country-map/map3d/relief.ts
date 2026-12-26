@@ -54,6 +54,8 @@ export interface ReliefUniforms {
   uReach: { value: DataTexture };
   uReachRect: { value: Vector4 };
   uReachMix: { value: number };
+  /** How much of the land lies under the grey frost of a nuclear winter. */
+  uFrost: { value: number };
 }
 
 function rasterTexture(data: Uint8Array, cols: number, rows: number): DataTexture {
@@ -114,6 +116,7 @@ export function createRelief(): ReliefUniforms {
     uReach: { value: reachTexture() },
     uReachRect: { value: new Vector4(...reachRect()) },
     uReachMix: { value: 0 },
+    uFrost: { value: 0 },
     uDetailRect: {
       value: new Vector4(
         (DETAIL_BOUNDS.x - TERRAIN_BOUNDS.x) / TERRAIN_BOUNDS.width,
@@ -123,6 +126,13 @@ export function createRelief(): ReliefUniforms {
       ),
     },
   };
+}
+
+const FROST = [0, 0.25, 0.55, 0.85] as const;
+
+/** Greys the land, from a clear day (0) to the worst of the winter (3). */
+export function coverWithFrost(relief: ReliefUniforms, stage: 0 | 1 | 2 | 3) {
+  relief.uFrost.value = FROST[stage];
 }
 
 /** Paints towns, yards and roads on the ground. */
@@ -193,6 +203,7 @@ uniform float uParty;
 uniform sampler2D uReach;
 uniform vec4 uReachRect;
 uniform float uReachMix;
+uniform float uFrost;
 varying vec2 vReliefUv;
 
 /** How much of the party colour lies on the ground: a band along the border and a veil that lifts up close. */
@@ -250,6 +261,8 @@ ground = mix(ground, texture2D(uDetail, detailUv).rgb, detail);
 ground *= groundGrain(mix(vec3(0.0), texture2D(uCover, detailUv).rgb, detail), eyeDistance);
 vec4 worn = wornGround(texture2D(uMarks, vReliefUv).rg * uMarksMix, eyeDistance);
 ground = mix(ground, worn.rgb, worn.a);
+float bare = dot(ground, vec3(0.3, 0.59, 0.11));
+ground = mix(ground, vec3(0.66, 0.72, 0.78) * (0.5 + bare * 1.9), uFrost);
 float groundLight = dot(ground, vec3(0.3, 0.59, 0.11));
 vec3 party = diffuseColor.rgb * (0.35 + 2.1 * groundLight);
 diffuseColor.rgb = withReach(mix(ground, party, partyShare(detailUv, eyeDistance)), vGround);`,

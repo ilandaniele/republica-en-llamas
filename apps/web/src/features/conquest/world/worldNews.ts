@@ -17,6 +17,7 @@ export function worldNewsText(t: Translate, entry: WorldEntry): string {
     turn: entry.turn,
     province: entry.province ? provinceName(entry.province) : '',
     nation: entry.nation ? nationName(entry.nation) : '',
+    rival: entry.rival ? nationName(entry.rival) : '',
     yes: entry.yes ?? 0,
     no: entry.no ?? 0,
   });

@@ -398,6 +398,12 @@
   font-size: 0.82rem;
 }
 
+.conquest-3d-place[data-kind='ruin'] {
+  color: #ffb48a;
+  font-size: 0.8125rem;
+  font-weight: 700;
+}
+
 .conquest-3d-place[data-kind='islands'] {
   color: var(--ink-soft);
   font-size: 0.82rem;

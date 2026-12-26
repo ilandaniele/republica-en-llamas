@@ -2,9 +2,11 @@ import { useEffect, useState } from 'react';
 import type { MapPiece, MapWorld } from '../../world/mapWorld.js';
 import { useMapModels } from '../models.js';
 import type { ReliefUniforms } from '../relief.js';
+import { Incoming } from './Incoming.js';
 import { Matters } from './Matters.js';
 import { Orders } from './Orders.js';
 import { Piece } from './Piece.js';
+import { Ruins } from './Ruins.js';
 import { Scars } from './Scars.js';
 import { Scenes } from './Scenes.js';
 import { Garrisons, Sites } from './Sites.js';
@@ -52,9 +54,11 @@ export function WorldLayer({
       <Garrisons garrisons={world.garrisons} />
       <Matters matters={world.matters} />
       <Orders world={world} reducedMotion={reducedMotion} />
+      {world.incoming && <Incoming target={world.incoming} reducedMotion={reducedMotion} />}
       {models && (
         <>
           <Sites sites={world.sites} models={models} />
+          <Ruins ruins={world.ruins} models={models} reducedMotion={reducedMotion} />
           <Scars scars={world.scars} models={models} reducedMotion={reducedMotion} />
           {[
             ...world.pieces,

@@ -118,7 +118,7 @@ idiomas y elegirle una escena en `worldCardScenes.ts`. Los tests avisan si falta
 
 ## Tecnologías
 
-Cuatro ramas de seis: Defensa, Economía, Estado y Ciencia. El presidente elige qué se investiga; si no sos vos, elige la
+Cinco ramas: Defensa, Economía, Estado y Ciencia, de seis cada una, y Atómica, de ocho. El presidente elige qué se investiga; si no sos vos, elige la
 computadora y el árbol se mira. La ciencia por turno sale del presupuesto, de las universidades y de los acuerdos. Al
 terminar una, sale una carta para elegir la siguiente.
 
@@ -159,8 +159,56 @@ terminar una, sale una carta para elegir la siguiente.
 Cerrar fronteras, cerrar el espacio aéreo, movilización general, toque de queda, cadena nacional y evacuación. Duran unos
 turnos, cuestan aprobación y cambian lo que pasa esos turnos.
 
+## Era nuclear
+
+Todo es una abstracción de juego: no hay ningún dato técnico real sobre armas. Ningún país tiene un guion: lo único fijo es
+quién ya la tiene hoy.
+
+**El mundo.** Nueve países arrancan con la bomba. Hasta cinco más, con industria y miedo, pueden conseguirla. La alarma
+nuclear va de 0 a 100 y sube con las crisis entre potencias, los países nuevos y las pruebas.
+
+**Que se ataquen entre ellos** pide todo esto junto: dos potencias enfrentadas en el último de cinco escalones durante 4
+turnos, alarma de 55 o más y, aun así, un 20 % por turno. Si cae una, casi siempre hay respuesta, y puede haber tandas. Desde
+12 bombas es guerra mundial y le puede tocar a la Argentina.
+
+**La bomba argentina.** Solo un presidente:
+
+1. Investigar Minería de uranio y Enriquecimiento.
+2. Arrancar el programa: 45 fondos. Avanza 4 puntos por turno y gasta 1,5 de reservas; se frena con menos de 8.
+3. A los 50 puntos se frena hasta tener Diseño de ojivas.
+4. A los 100, la prueba: 70 % de que salga. Si falla, contamina y se pierden 30 puntos.
+5. Cada ojiva cuesta 28 fondos y reservas. Máximo, cinco.
+
+La sospecha crece cada turno, el doble si se prometió no hacerla. Con 100 llegan las sanciones; desde 90 alguien puede
+bombardear el laboratorio. Si se pierde la presidencia, el gobierno siguiente deja oxidar el programa: 10 puntos por turno,
+hasta desarmarlo.
+
+**Lanzarla** pide siete condiciones juntas: tener una ojiva, misiles que lleguen o ser vecinos, estar en guerra con ese país,
+que lleve 3 turnos, alarma de 45, movilización decretada, e ir perdiendo o tener una ciudad destruida. Borra una capital. Un
+país armado responde el 90 % de las veces; uno sin bomba puede tener un amigo que sí.
+
+**Si apuntan a la Argentina** hay un turno de aviso, con sirena, marca en el mapa y carta: bajar a un refugio, escapar, avisar
+a la ciudad o intentar derribarlo con Escudo antimisiles. La ciudad deja de existir: ruinas en el mapa, muertos, cuarteles
+perdidos y economía golpeada. Si cae la Capital, el gobierno se muda.
+
+**Tu personaje.** A un casillero o menos del impacto, muere salvo que esté bajo tierra (45 %; 80 % con refugio propio; 15
+puntos más con Defensa civil). Hasta tres casilleros, quemaduras y dosis. Con dosis 100 también termina la historia. La dosis
+baja con yodo, con Medicina nuclear o yéndose a una provincia limpia.
+
+**Invierno nuclear.** Cada bomba suma 4 de hollín, que baja 1,5 por turno. Desde 15, 40 y 70 empieza cada etapa: cosechas
+flojas, hambre y noche larga. Suben la inflación y el malestar, muere gente en el mundo y, en la peor, quien no tiene nada
+guardado puede no pasar el turno. Cultivos sin sol reduce el golpe a la mitad.
+
+**Cartas:** 28, con ilustración propia. **Acciones:** marchar contra la bomba, cavar un refugio, tomar yodo y buscar en las
+ruinas. **En el mapa:** hongo, cráter, ruinas con nombre, ceniza por provincia, blanco del misil, luz y tierra según el
+invierno.
+
+**Medido** con un bot dedicado, 48 partidas de presidente: 5 arrancaron el programa y 3 probaron la bomba, entre los turnos 64
+y 77.
+
 ## Código
 
 `packages/game-engine/src/conquest/world/`: `types.ts`, `grid.ts`, `movement.ts`, `units.ts`, `battle.ts`, `hero.ts`, `forces` de la
-computadora en `ai/`, `tech.ts`, `diplomacy/`, `religion.ts`, `congress.ts`, `cards/`, `orders.ts`, `turn.ts`, `validate.ts`.
+computadora en `ai/`, `tech.ts`, `diplomacy/`, `religion.ts`, `congress.ts`, `cards/`, `orders.ts`, `turn.ts`, `validate.ts`. La era nuclear
+está en `atom/`, `cards/atom/` y `cards/moments/atomic.ts`; en la web, en `world/atom/`.
 Web: `apps/web/src/features/conquest/world/` y las piezas 3D en `components/country-map/map3d/units/`.

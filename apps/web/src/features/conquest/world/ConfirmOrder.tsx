@@ -1,25 +1,34 @@
 import { useId } from 'react';
 import type { ReactNode } from 'react';
-import { useTranslation } from 'react-i18next';
+import { worldActionError } from '@republica/game-engine';
 import type { ConquestState, WorldAction } from '@republica/game-engine';
-import { useConfirmStep } from '../../useConfirmStep.js';
-import { OrderButton } from '../OrderButton.js';
+import { useConfirmStep } from '../useConfirmStep.js';
+import { OrderButton } from './OrderButton.js';
 
-/** A move that starts a war: the first press asks, in place, and the second one does it. */
-export function WarStep({
+/** An order with no way back: the first press asks, in place, and the second one gives it. */
+export function ConfirmOrder({
   game,
   action,
-  name,
+  question,
+  confirm,
+  cancel: cancelText,
   children,
 }: {
   game: ConquestState;
   action: WorldAction;
-  name: string;
+  question: string;
+  confirm: string;
+  cancel: string;
   children: ReactNode;
 }) {
-  const { t } = useTranslation();
   const { confirming, trigger, cancel, toggle, close } = useConfirmStep();
   const questionId = useId();
+  if (worldActionError(game, action))
+    return (
+      <OrderButton game={game} action={action} tone="war">
+        {children}
+      </OrderButton>
+    );
   return (
     <>
       <button
@@ -34,12 +43,12 @@ export function WarStep({
       </button>
       {confirming && (
         <div className="conquest-confirm" role="group" aria-labelledby={questionId}>
-          <p id={questionId}>{t('conquest.world.nations.warQuestion', { nation: name })}</p>
+          <p id={questionId}>{question}</p>
           <OrderButton game={game} action={action} tone="primary">
-            {t('conquest.world.nations.warConfirm')}
+            {confirm}
           </OrderButton>
           <button ref={cancel} type="button" className="conquest-button" onClick={close}>
-            {t('conquest.world.nations.warCancel')}
+            {cancelText}
           </button>
         </div>
       )}

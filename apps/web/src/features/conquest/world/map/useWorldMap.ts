@@ -4,6 +4,7 @@ import { useShallow } from 'zustand/react/shallow';
 import {
   CONQUEST_PROVINCE_IDS,
   PLACES,
+  atomOf,
   capitalCell,
   commandsUnit,
   currentWorldCard,
@@ -14,6 +15,7 @@ import {
   openStories,
   provinceOf,
   reachableCells,
+  winterOf,
 } from '@republica/game-engine';
 import type { ConquestState, FieldUnit } from '@republica/game-engine';
 import type {
@@ -24,7 +26,7 @@ import type {
 } from '../../../../components/country-map/world/mapWorld.js';
 import { useConquestStore } from '../../conquestStore.js';
 import type { Translate } from '../../labels.js';
-import { nationName, storyName } from '../worldLabels.js';
+import { nationName, ruinName, storyName } from '../worldLabels.js';
 import { useWorldStore } from '../worldStore.js';
 import { goalOf, moveOrder, preyOf } from './orders.js';
 
@@ -71,6 +73,20 @@ function piecesOf(t: Translate, game: ConquestState): MapPiece[] {
   return [you, ...units];
 }
 
+function aftermathOf(
+  t: Translate,
+  game: ConquestState,
+): Pick<MapWorld, 'ruins' | 'incoming' | 'fallout' | 'winter'> {
+  const atom = atomOf(game);
+  const { ruins, incoming, fallout } = atom;
+  return {
+    ruins: ruins.map((cell) => ({ cell, name: ruinName(t, cell) })),
+    incoming: incoming && { cell: incoming.cell, label: t('conquest.atom.target') },
+    fallout,
+    winter: winterOf(atom),
+  };
+}
+
 const garrisonsOf = ({ provinces }: ConquestState) =>
   CONQUEST_PROVINCE_IDS.map((province) => ({
     province,
@@ -108,6 +124,7 @@ export function useWorldMap(game: ConquestState): MapWorld | undefined {
     () => (world ? openStories(game).map((story) => ({ cell: story.cell, name: storyName(t, story) })) : []),
     [t, game, world],
   );
+  const aftermath = useMemo(() => (world ? aftermathOf(t, game) : null), [t, game, world]);
   const garrisons = useMemo(() => garrisonsOf(game), [game]);
   const sites = useMemo(
     () => PLACES.map(({ id, kind, cell }) => ({ id, kind, cell, name: t(`conquest.world.place.${id}`) })),
@@ -129,7 +146,7 @@ export function useWorldMap(game: ConquestState): MapWorld | undefined {
     [canOrder, t, game, unit, goal],
   );
 
-  if (!world) return undefined;
+  if (!world || !aftermath) return undefined;
   const card = currentWorldCard(game);
 
   const onCell = (cell: number, isOrder: boolean) => {
@@ -156,6 +173,7 @@ export function useWorldMap(game: ConquestState): MapWorld | undefined {
     matters,
     scars: world.scars,
     scenes: world.scenes,
+    ...aftermath,
     picked: picked?.id ?? null,
     reach,
     prey,

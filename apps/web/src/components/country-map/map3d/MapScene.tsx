@@ -24,12 +24,13 @@ import { OrderTargets } from './OrderTargets.js';
 import { PlaceLabels } from './PlaceLabels.js';
 import { ProvinceBlock } from './ProvinceBlock.js';
 import { Cities } from './Cities.js';
+import { Daylight } from './Daylight.js';
 import { Roads } from './Roads.js';
 import { Traffic } from './Traffic.js';
-import { loadSatellite, showGroundMarks } from './relief.js';
+import { coverWithFrost, loadSatellite, showGroundMarks } from './relief.js';
 import { useMapResources } from './resources.js';
-import { HAZE, Sea } from './Sea.js';
-import { Sun } from './Sun.js';
+import { Sea } from './Sea.js';
+import { ashen, razedIn } from './aftermath.js';
 import { useMapTaps } from './useMapTaps.js';
 import { useTroopLabels } from './useTroopLabels.js';
 import { WarArcs } from './WarArcs.js';
@@ -73,6 +74,10 @@ export function MapScene({
     showGroundMarks(resources.relief, marks);
     invalidate();
   }, [resources, marks, invalidate]);
+  useEffect(() => {
+    coverWithFrost(resources.relief, world?.winter ?? 0);
+    invalidate();
+  }, [resources, world?.winter, invalidate]);
   const { orderable, targets, order } = orders;
   const yours = useMemo(() => (commanded ? new Set(commanded) : orderable), [commanded, orderable]);
   const withTroops = useMemo(() => {
@@ -89,6 +94,8 @@ export function MapScene({
     [selected, heights],
   );
   const look = world?.look;
+  const winter = world?.winter ?? 0;
+  const razed = useMemo(() => razedIn(world?.ruins), [world?.ruins]);
   const cardCell = world?.cardCell ?? null;
   const spotlight = useEventSpotlight(game);
   const eventProvince = spotlight?.leaving ? undefined : spotlight?.province;
@@ -101,12 +108,7 @@ export function MapScene({
 
   return (
     <PlaceLabels>
-      <color attach="background" args={[HAZE]} />
-      <fog attach="fog" args={[HAZE, 34, 90]} />
-      <hemisphereLight args={['#dfe9f7', '#4a4434', 1.05]} />
-      <Sun shadows={finePointer} />
-      {/* The sun stands in the north, so the walls the player looks at need the light of the open sky. */}
-      <directionalLight position={[5, 4, 10]} intensity={0.9} color="#cfe0f5" />
+      <Daylight winter={winter} shadows={finePointer} />
       <Landscape relief={resources.relief} />
       <Cities />
       <Forests marks={marks} />
@@ -142,7 +144,8 @@ export function MapScene({
           <ProvinceBlock
             key={province.id}
             province={province}
-            color={partyColor(province.governor, game)}
+            color={ashen(partyColor(province.governor, game), world?.fallout[province.id])}
+            razed={razed}
             striped={isStriped(province.governor, game)}
             height={heights[province.id]!}
             selected={selected === province.id}

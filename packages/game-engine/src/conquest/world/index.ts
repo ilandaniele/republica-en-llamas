@@ -17,6 +17,30 @@ export {
 export type { StoryRecord, StorySetup } from './record.js';
 export { ACTS, actError, actOdds, actsHere, spotAt } from './acts.js';
 export type { ActId } from './acts.js';
+export {
+  ATOM_COST,
+  ATOM_MOVES,
+  LAUNCH_NEEDS,
+  MAX_WARHEADS,
+  atomError,
+  missingToLaunch,
+} from './atom/orders.js';
+export type { AtomMove, LaunchNeed } from './atom/orders.js';
+export { MAX_BRINK } from './atom/brink.js';
+export { doseHere, isStarving } from './atom/fallout.js';
+export { armedNations, isArmed } from './atom/powers.js';
+export {
+  DESIGN_GATE,
+  LAB_CELL,
+  MIN_RESERVES,
+  TEST_CHANCE,
+  programmeHold,
+  programmePace,
+} from './atom/programme.js';
+export type { Hold } from './atom/programme.js';
+export { READY as ATOM_READY, atomOf, isRuin, winterOf } from './atom/state.js';
+export type { AtomShift, WinterStage } from './atom/state.js';
+export { isInDanger, survivalBelow } from './atom/strike.js';
 export { attackOdds, attackTarget, isAtWarWith, isInRange } from './battle.js';
 export type { AttackTarget, Odds } from './battle.js';
 export {

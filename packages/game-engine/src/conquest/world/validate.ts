@@ -2,6 +2,7 @@ import { isRecord } from '../../runValidation.js';
 import { CONQUEST_PARTIES, CONQUEST_PROVINCE_IDS } from '../constants.js';
 import { isProvinceId } from '../multiplayer/schema.js';
 import { isCount, isOneOf } from '../saveChecks.js';
+import { isAtom } from './atom/validate.js';
 import { STORY_IDS, TECH_CARD, isWorldCardId } from './cards/index.js';
 import { CHAMBER_SEATS, FAITH_BILL, TREATY_BILLS, isBill } from './congress.js';
 import { DECREES } from './decrees.js';
@@ -21,10 +22,12 @@ const SIDES = ['state', 'rebels', 'foreign', 'resistance'] as const;
 const TREATIES = ['trade', 'defense', 'loan', 'base'] as const;
 const CHAMBERS = ['diputados', 'senado'] as const;
 const SCAR_KINDS = ['bomb', 'hostages', 'sabotage', 'cyber', 'siege', 'strike'] as const;
-const SCENE_KINDS = ['clash', 'shot', 'blast', 'swarm'] as const;
+const SCENE_KINDS = ['clash', 'shot', 'blast', 'swarm', 'nuke'] as const;
 const MAX_MOVES = 200;
 const MAX_WARS = 20;
 const MAX_LIST = 200;
+/** The one card that cannot be told without its second country. */
+const RIVAL_CARD = 'bomb_brink';
 /** Every news the log can hold; a missing one would not compile. */
 const NEWS: Record<WorldNews, true> = {
   clash_won: true,
@@ -60,6 +63,27 @@ const NEWS: Record<WorldNews, true> = {
   escaped_thieves: true,
   wounded: true,
   murdered: true,
+  treaty_left: true,
+  treaty_joined: true,
+  atom_started: true,
+  atom_exposed: true,
+  atom_raided: true,
+  atom_accident: true,
+  atom_tested: true,
+  atom_fizzled: true,
+  atom_dismantled: true,
+  nation_armed: true,
+  brink: true,
+  brink_over: true,
+  capital_lost: true,
+  missile_launched: true,
+  missile_stopped: true,
+  city_erased: true,
+  winter_began: true,
+  winter_over: true,
+  vaporized: true,
+  irradiated: true,
+  starved: true,
 };
 
 const isMissingOr = (check: (value: unknown) => boolean) => (value: unknown) =>
@@ -148,13 +172,13 @@ function isMotion({ bill, nation, faith }: Json): boolean {
 function isCard(value: unknown): boolean {
   if (!isRecord(value) || !isWorldCardId(value.id) || !isCell(value.cell)) return false;
   const { id, nation, faith, tech, bill, rival } = value;
-  const needsNation = /^(nation|peace|war)_/.test(id);
+  const needsNation = /^(nation|peace|war|bomb)_/.test(id);
   return (
     (needsNation ? isNation(nation) : isMissingOr(isNation)(nation)) &&
     (id.startsWith('faith_') && id !== 'faith_leaders' ? isFaith(faith) : isMissingOr(isFaith)(faith)) &&
     (id === 'bill_vote' ? isMotion(value) : isMissingOr(isBill)(bill)) &&
     isMissingOr(isTechnology)(tech) &&
-    isMissingOr(isNation)(rival)
+    (id === RIVAL_CARD ? isNation(rival) : isMissingOr(isNation)(rival))
   );
 }
 
@@ -209,6 +233,7 @@ const CHECKS: Record<string, (value: unknown, world: Json) => boolean> = {
   scars: isListOf(isScar),
   cards: areCards,
   stories: isMissingOr(isListOf(isStory, MAX_STORIES)),
+  atom: isMissingOr(isAtom),
   vote: (value) => value === null || isVote(value),
   scenes: isListOf(isScene, 20),
   dealt: areTurnsBy(() => true),
@@ -225,6 +250,7 @@ export const isWorldEntry = (entry: Json): boolean =>
   Object.hasOwn(NEWS, entry.news) &&
   isMissingOr(isProvinceId)(entry.province) &&
   isMissingOr(isNation)(entry.nation) &&
+  isMissingOr(isNation)(entry.rival) &&
   isMissingOr((unit) => isOneOf(FIELD_UNITS, unit))(entry.unit) &&
   isMissingOr(isTechnology)(entry.tech) &&
   isMissingOr(isFaith)(entry.faith) &&

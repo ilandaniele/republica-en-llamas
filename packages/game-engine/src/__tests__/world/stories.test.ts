@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  LAB_CELL,
   STORY_IDS,
   TECHNOLOGIES,
   WORLD_CARDS,
@@ -14,7 +15,7 @@ import type { ConquestState, ConquestTrade, OpenStory, WorldCard } from '../../c
 import { dealTurnCards } from '../../conquest/world/cards/index.js';
 import { MOMENTS } from '../../conquest/world/cards/moments/index.js';
 import { TRADE_ENCOUNTERS } from '../../conquest/world/cards/trades.js';
-import { answered, civilianGame, presidentGame, rich, withWorldPart } from './helpers.js';
+import { answered, civilianGame, presidentGame, rich, withAtom, withWorldPart } from './helpers.js';
 
 const CORDOBA = capitalCell('14');
 const SANTA_FE = capitalCell('82');
@@ -183,6 +184,14 @@ describe('cards that come up on their own', () => {
     { ...withWorldPart(president, { units: [stranded] }), log: [...president.log, won] },
     withWorldPart(president, { units: [unit('rebels', 'rebels')] }),
     outlaw,
+    withAtom(withWorldPart(commoner, { hero: { cell: LAB_CELL, moves: 9 } }), {
+      alarm: 60,
+      progress: 20,
+      soot: 45,
+      lost: ['fr'],
+    }),
+    withAtom(president, { soot: 45 }),
+    withAtom(president, { bombs: 5, soot: 3 }),
   ];
 
   it('all have a moment, and a sound one', () => {

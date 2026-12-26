@@ -16,8 +16,15 @@ import type { MapModels } from '../models.js';
 import { useDisposable } from '../resources.js';
 import { cellSpot } from './cells.js';
 import { marchSeconds } from './march.js';
+import { Mushroom } from './Mushroom.js';
 
-const FLIGHT: Record<WorldScene['kind'], number> = { clash: 0, blast: 0, shot: 0.55, swarm: 1.1 };
+const FLIGHT: Record<Exclude<WorldScene['kind'], 'nuke'>, number> = {
+  clash: 0,
+  blast: 0,
+  shot: 0.55,
+  swarm: 1.1,
+};
+type Blow = WorldScene & { kind: keyof typeof FLIGHT };
 const BURST_SECONDS = 1.5;
 /** Seconds between the blows of one turn, so that each can be seen. */
 const STAGGER = 0.35;
@@ -60,7 +67,7 @@ function useBurstParts() {
 }
 
 /** One blow: whatever flies from the attacker, then fire, dust and a ring on the ground. */
-function Burst({ scene, delay, models }: { scene: WorldScene; delay: number; models: MapModels }) {
+function Burst({ scene, delay, models }: { scene: Blow; delay: number; models: MapModels }) {
   const { puff, band, smoke, flash } = useBurstParts();
   const [from, at] = useMemo(() => [cellSpot(scene.from), cellSpot(scene.at)], [scene]);
   const age = useRef(-delay);
@@ -137,8 +144,9 @@ export function Scenes({ world, models }: { world: MapWorld; models: MapModels }
   return scenes.map((scene, index) => {
     const trail = pieces.find(({ cell }) => cell === scene.from)?.trail;
     const arrival = trail ? marchSeconds(trail.length) : 0;
-    return (
-      <Burst key={`${show.take}-${index}`} scene={scene} delay={arrival + index * STAGGER} models={models} />
-    );
+    const key = `${show.take}-${index}`;
+    const delay = arrival + index * STAGGER;
+    if (scene.kind === 'nuke') return <Mushroom key={key} cell={scene.at} delay={delay} />;
+    return <Burst key={key} scene={scene as Blow} delay={delay} models={models} />;
   });
 }

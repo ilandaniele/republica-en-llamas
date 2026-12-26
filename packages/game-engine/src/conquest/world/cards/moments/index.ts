@@ -1,4 +1,5 @@
 import type { Moment } from '../types.js';
+import { ATOMIC_MOMENTS } from './atomic.js';
 import { FIELD_MOMENTS } from './field.js';
 import { INVENTION_MOMENTS } from './inventions.js';
 import { OFFICE_MOMENTS } from './offices.js';
@@ -14,4 +15,5 @@ export const MOMENTS: readonly Moment[] = [
   ...INVENTION_MOMENTS,
   ...FIELD_MOMENTS,
   ...UNDERGROUND_MOMENTS,
+  ...ATOMIC_MOMENTS,
 ];

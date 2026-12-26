@@ -42,7 +42,7 @@ export interface Hero {
   trail?: number[];
 }
 
-export type TechBranch = 'defense' | 'economy' | 'state' | 'science';
+export type TechBranch = 'defense' | 'economy' | 'state' | 'science' | 'atomic';
 
 export interface Research {
   done: string[];
@@ -104,9 +104,57 @@ export interface OpenStory extends Pick<WorldCard, 'cell' | 'nation' | 'faith'> 
 
 /** What the map shows once, right after it happens. */
 export interface WorldScene {
-  kind: 'clash' | 'shot' | 'blast' | 'swarm';
+  kind: 'clash' | 'shot' | 'blast' | 'swarm' | 'nuke';
   from: number;
   at: number;
+}
+
+/** Two nuclear powers staring each other down. */
+export interface Standoff {
+  nation: string;
+  rival: string;
+  /** 1 to MAX_BRINK: how close they are to the button. */
+  rung: number;
+  since: number;
+}
+
+/** Everything that has to do with the bomb, here and in the rest of the world. */
+export interface Atom {
+  /** How close the world feels to the end, 0 to 100. */
+  alarm: number;
+  /** Argentina promised not to build one. */
+  treaty: boolean;
+  /** How far the country's own programme got, 0 to 100, or null without one. */
+  progress: number | null;
+  /** How much the world knows about it, 0 to 100. */
+  suspicion: number;
+  tested: boolean;
+  warheads: number;
+  /** Bombs Argentina dropped on others. */
+  used: number;
+  /** Countries that got theirs during the game. */
+  newcomers: string[];
+  standoff: Standoff | null;
+  /** A missile in the air: it lands when the turn closes. */
+  incoming: { nation: string; cell: number } | null;
+  /** Argentine cities that are no more. */
+  ruins: number[];
+  /** Countries that lost their capital. */
+  lost: string[];
+  /** Bombs dropped in the whole world. */
+  bombs: number;
+  /** Soot over the planet, 0 to 100: it hides the sun. */
+  soot: number;
+  /** Thousands of people. */
+  dead: number;
+  /** Radiation in each province, 1 to 100; clean ones are missing. */
+  fallout: Record<string, number>;
+  /** Radiation the player took, 0 to LETHAL_DOSE. */
+  dose: number;
+  /** Where the player dug a shelter. */
+  refuge: number | null;
+  /** The player went below ground this turn. */
+  isBelow: boolean;
 }
 
 export type Chamber = 'diputados' | 'senado';
@@ -147,6 +195,8 @@ export interface ConquestWorld {
   cards: WorldCard[];
   /** Missing in games saved before answers had consequences. */
   stories?: OpenStory[];
+  /** Missing in games saved before the bomb existed in the game. */
+  atom?: Atom;
   vote: VoteCount | null;
   scenes: WorldScene[];
   /** Turn each card was last dealt, so that they do not repeat. */
@@ -193,7 +243,28 @@ export type WorldNews =
   | 'robbed'
   | 'escaped_thieves'
   | 'wounded'
-  | 'murdered';
+  | 'murdered'
+  | 'treaty_left'
+  | 'treaty_joined'
+  | 'atom_started'
+  | 'atom_exposed'
+  | 'atom_raided'
+  | 'atom_accident'
+  | 'atom_tested'
+  | 'atom_fizzled'
+  | 'atom_dismantled'
+  | 'nation_armed'
+  | 'brink'
+  | 'brink_over'
+  | 'capital_lost'
+  | 'missile_launched'
+  | 'missile_stopped'
+  | 'city_erased'
+  | 'winter_began'
+  | 'winter_over'
+  | 'vaporized'
+  | 'irradiated'
+  | 'starved';
 
 export interface WorldLogEntry {
   turn: number;
@@ -201,6 +272,7 @@ export interface WorldLogEntry {
   news: WorldNews;
   province?: string;
   nation?: string;
+  rival?: string;
   unit?: FieldUnitType;
   tech?: string;
   faith?: Faith;

@@ -4,6 +4,8 @@ import type { ConquestState } from '../types.js';
 import { actError, performAct } from './acts.js';
 import type { ActId } from './acts.js';
 import { alignFlags } from './armies.js';
+import { atomError, conductAtom } from './atom/orders.js';
+import type { AtomMove } from './atom/orders.js';
 import { answerWorldCard, meetSomeone, worldOptionError } from './cards/index.js';
 import {
   columnError,
@@ -40,11 +42,19 @@ export type WorldAction =
   | { type: 'decree'; decree: Decree }
   | { type: 'diplomacy'; nation: string; move: Diplomacy }
   | { type: 'retire' }
-  | { type: 'send_bill'; bill: string; faith?: Faith; lobby?: boolean };
+  | { type: 'send_bill'; bill: string; faith?: Faith; lobby?: boolean }
+  | { type: 'atom'; move: AtomMove; nation?: string };
 type ActionOf<T extends WorldAction['type']> = Extract<WorldAction, { type: T }>;
 
 /** Orders that take one of the turn's actions; moving, deploying and answering are free. */
-const COSTLY: readonly WorldAction['type'][] = ['act', 'raise_unit', 'decree', 'diplomacy', 'send_bill'];
+const COSTLY: readonly WorldAction['type'][] = [
+  'act',
+  'raise_unit',
+  'decree',
+  'diplomacy',
+  'send_bill',
+  'atom',
+];
 export const LOBBY_COST = 12;
 const LOBBY_PULL = 0.55;
 export const BILL_REST = 5;
@@ -99,6 +109,8 @@ function orderError(state: ConquestState, action: WorldAction): WorldError | nul
       return billError(state, action);
     case 'retire':
       return null;
+    case 'atom':
+      return atomError(state, action.move, action.nation);
     case 'answer':
       return worldOptionError(state, action.choice);
     default:
@@ -165,6 +177,8 @@ function carryOut(state: ConquestState, action: WorldAction): ConquestState {
       return conductDiplomacy(state, action.nation, action.move);
     case 'send_bill':
       return sendBill(state, action);
+    case 'atom':
+      return conductAtom(state, action.move, action.nation);
   }
 }
 

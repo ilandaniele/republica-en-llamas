@@ -49,10 +49,10 @@ export function NationList({
       </div>
       {found.length > 0 ? (
         <ul className="nations-rows" aria-label={t('conquest.world.nations.list')}>
-          {found.map(({ id, name, mark, relation, tension, treaties }) => (
+          {found.map(({ id, name, mark, relation, tension, treaties, isArmed, isLost }) => (
             <NationRow
               key={id}
-              {...{ id, name, mark, relation, tension, onPick }}
+              {...{ id, name, mark, relation, tension, isArmed, isLost, onPick }}
               treaties={treaties.join(' ')}
             />
           ))}
@@ -60,7 +60,7 @@ export function NationList({
       ) : (
         <div className="nations-empty" role="status">
           <p>
-            {wanted.trim() || filter === 'all' || filter === 'key'
+            {wanted.trim() || (filter !== 'tense' && filter !== 'treaty')
               ? t('conquest.world.nations.noMatch', { query: wanted.trim() })
               : t(`conquest.world.nations.empty.${filter}`)}
           </p>

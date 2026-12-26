@@ -1,19 +1,16 @@
-import { useMemo, useRef } from 'react';
-import { useFrame } from '@react-three/fiber';
-import { MeshBasicMaterial, RingGeometry, Vector3 } from 'three';
-import type { Mesh } from 'three';
+import { useMemo } from 'react';
+import { MeshBasicMaterial, Vector3 } from 'three';
 import { cellPoint, isSea } from '@republica/game-engine';
 import type { MapGoal, MapWorld } from '../../world/mapWorld.js';
 import { MapLabel } from '../MapLabel.js';
 import { ribbonGeometry } from '../ribbon.js';
 import { useDisposable } from '../resources.js';
-import { useZoomScale } from '../zoomScale.js';
 import { areaGeometry } from './areaGeometry.js';
+import { CellRing, RED } from './CellRing.js';
 import { cellSpot, surfaceAt } from './cells.js';
 
 const GOLD = '#f7c948';
 const PALE = '#dfe8f4';
-const RED = '#ff6247';
 const ROUTE_REACH = 0.9;
 const ROUTE_LIFT = 0.02;
 
@@ -52,34 +49,6 @@ function RouteLine({ cells, color, opacity }: { cells: readonly number[]; color:
   );
   const ink = useDisposable(useMemo(() => flat(color, opacity, true), [color, opacity]));
   return <mesh geometry={geometry} material={ink} raycast={() => null} renderOrder={2} />;
-}
-
-/** A ring on a cell: where the piece is headed, or an enemy within range. */
-function CellRing({ cell, color, isSteady }: { cell: number; color: string; isSteady: boolean }) {
-  const zoom = useZoomScale(1.9);
-  const ring = useRef<Mesh>(null);
-  const spot = useMemo(
-    () =>
-      cellSpot(cell)
-        .clone()
-        .add(new Vector3(0, 0.014, 0)),
-    [cell],
-  );
-  const geometry = useDisposable(useMemo(() => new RingGeometry(0.075, 0.09, 48).rotateX(-Math.PI / 2), []));
-  const ink = useDisposable(
-    useMemo(
-      () => new MeshBasicMaterial({ color, transparent: true, depthTest: false, toneMapped: false }),
-      [color],
-    ),
-  );
-  useFrame(({ clock }) => {
-    if (ring.current && !isSteady) ring.current.scale.setScalar(1 + Math.sin(clock.elapsedTime * 5) * 0.08);
-  });
-  return (
-    <group ref={zoom} position={spot}>
-      <mesh ref={ring} geometry={geometry} material={ink} raycast={() => null} renderOrder={3} />
-    </group>
-  );
 }
 
 function GoalMark({ goal, isSteady }: { goal: MapGoal; isSteady: boolean }) {

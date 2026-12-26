@@ -1,14 +1,8 @@
 import { useTranslation } from 'react-i18next';
-import {
-  DIPLOMACY_COST,
-  WAR_RUNG,
-  diplomacyError,
-  isAtWarWith,
-  worldActionError,
-} from '@republica/game-engine';
+import { DIPLOMACY_COST, WAR_RUNG, diplomacyError, isAtWarWith } from '@republica/game-engine';
 import type { ConquestState, Diplomacy, WorldError } from '@republica/game-engine';
 import { OrderButton } from '../OrderButton.js';
-import { WarStep } from './WarStep.js';
+import { ConfirmOrder } from '../ConfirmOrder.js';
 
 /** From making peace to making war. */
 const MOVES: readonly Diplomacy[] = [
@@ -59,10 +53,16 @@ export function DiplomacyMoves({
         );
         return (
           <li key={move}>
-            {isHarsh && isOnTheBrink && !worldActionError(game, action) ? (
-              <WarStep game={game} action={action} name={name}>
+            {isHarsh && isOnTheBrink ? (
+              <ConfirmOrder
+                game={game}
+                action={action}
+                question={t('conquest.world.nations.warQuestion', { nation: name })}
+                confirm={t('conquest.world.nations.warConfirm')}
+                cancel={t('conquest.world.nations.warCancel')}
+              >
                 {content}
-              </WarStep>
+              </ConfirmOrder>
             ) : (
               <OrderButton
                 game={game}

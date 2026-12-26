@@ -61,6 +61,7 @@ export const MODEL_NAMES = [
   'hero_rebel',
   'siege_camp',
   'bomb_site',
+  'crater',
 ] as const;
 
 export type MapModelName = (typeof MODEL_NAMES)[number];

@@ -29,4 +29,10 @@ export type WorldError =
   | 'in_force'
   | 'unwilling'
   | 'bad_bill'
-  | 'official_office';
+  | 'official_office'
+  | 'no_programme'
+  | 'no_warhead'
+  | 'not_justified'
+  | 'calm_world'
+  | 'healthy'
+  | 'ruined';

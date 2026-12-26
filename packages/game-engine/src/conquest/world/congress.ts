@@ -102,7 +102,7 @@ function leanOf({ bill, nation }: Motion): Lean {
 
 export const CHAMBER_SEATS: Record<Chamber, number> = { diputados: 257, senado: 72 };
 
-/** Seats of every party, in proportion to its votes across the country. */
+/** Seats of every party, in proportion to its votes across the country; the same for all when no province votes. */
 export function chamberSeats(
   state: ConquestState,
   chamber: Chamber,
@@ -110,8 +110,10 @@ export function chamberSeats(
   const parties: ConquestPartyId[] =
     state.player.party === 'player' ? [...AI_PARTIES, 'player'] : [...AI_PARTIES];
   const total = CHAMBER_SEATS[chamber];
-  const shares = parties.map((party) => ({ party, share: nationalShare(state, (p) => p.support[party]) }));
-  const votes = shares.reduce((sum, { share }) => sum + share, 0) || 1;
+  const counted = parties.map((party) => ({ party, share: nationalShare(state, (p) => p.support[party]) }));
+  const isCountryLost = counted.every(({ share }) => share <= 0);
+  const shares = isCountryLost ? parties.map((party) => ({ party, share: 1 })) : counted;
+  const votes = shares.reduce((sum, { share }) => sum + share, 0);
   const quotas = shares.map(({ party, share }) => ({ party, quota: (share / votes) * total }));
   const seats = new Map(quotas.map(({ party, quota }) => [party, Math.floor(quota)]));
   const spare = total - [...seats.values()].reduce((sum, count) => sum + count, 0);

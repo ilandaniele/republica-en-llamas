@@ -1,0 +1,217 @@
+/* The nuclear age: the clock, the meters, the programme and the button. */
+.atom-tab {
+  display: grid;
+  gap: 24px;
+}
+
+.atom-tab section,
+.atom-launch {
+  display: grid;
+  gap: 10px;
+}
+
+.atom-tab section + section,
+.atom-launch {
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+}
+
+.atom-tab p,
+.atom-launch p {
+  max-width: 62ch;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+
+.atom-clock {
+  --hot: var(--celeste);
+  display: grid;
+  grid-template-columns: minmax(112px, 168px) minmax(0, 1fr);
+  align-items: center;
+  gap: 20px;
+}
+
+.atom-clock[data-level='uneasy'] {
+  --hot: var(--gold);
+}
+
+.atom-clock[data-level='tense'] {
+  --hot: #ff8f3d;
+}
+
+.atom-clock[data-level='edge'] {
+  --hot: #ff6b57;
+}
+
+.atom-clock-face {
+  fill: var(--night);
+  stroke: var(--line);
+  stroke-width: 1.5;
+}
+
+.atom-clock-tick {
+  stroke: var(--ink-muted);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.atom-clock-tick[data-midnight='true'] {
+  stroke: #ff6b57;
+  stroke-width: 4;
+}
+
+.atom-clock-hand,
+.atom-clock-pin {
+  fill: var(--hot);
+}
+
+.atom-clock-hand {
+  transform: rotate(var(--hand));
+  transform-origin: 100px 100px;
+  transition: transform 280ms var(--ease-out);
+}
+
+.atom-tab .atom-clock-value {
+  margin-block: 4px 8px;
+  color: var(--white);
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+
+.atom-facts {
+  display: grid;
+  gap: 10px;
+  font-size: 0.9375rem;
+}
+
+.atom-facts > div {
+  display: grid;
+  gap: 0 20px;
+}
+
+.atom-facts dt {
+  color: var(--ink-muted);
+}
+
+.atom-facts dd {
+  color: var(--white);
+  line-height: 1.45;
+}
+
+.atom-meter > div:first-child {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.atom-meter > div:first-child span {
+  color: var(--white);
+  font-variant-numeric: tabular-nums;
+}
+
+.atom-meter-track {
+  position: relative;
+  height: 10px;
+  margin-top: 8px;
+  overflow: hidden;
+  border-radius: 99px;
+  background: var(--concrete);
+}
+
+.atom-meter-track > span {
+  position: absolute;
+  inset: 0;
+  background: var(--celeste);
+  transform-origin: left;
+  transition: transform 280ms var(--ease-out);
+}
+
+.atom-meter[data-tone='danger'] .atom-meter-track > span {
+  background: #ff8f3d;
+}
+
+.atom-meter-track > i {
+  position: absolute;
+  inset-block: 0;
+  width: 2px;
+  background: var(--white);
+}
+
+.atom-orders {
+  display: grid;
+  gap: 10px;
+}
+
+.atom-orders:empty {
+  display: none;
+}
+
+.atom-orders .conquest-button,
+.atom-launch > .conquest-action .conquest-button,
+.atom-launch > .conquest-button {
+  justify-content: space-between;
+  width: 100%;
+  text-align: start;
+}
+
+.atom-orders .conquest-button > span:first-child,
+.atom-launch .conquest-button > span:first-child {
+  display: grid;
+  gap: 2px;
+}
+
+.atom-orders small,
+.atom-launch small {
+  font-size: 0.875rem;
+  font-weight: 400;
+  line-height: 1.4;
+}
+
+.atom-needs {
+  display: grid;
+  gap: 8px;
+  font-size: 0.9375rem;
+}
+
+.atom-needs li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--ink-soft);
+}
+
+.atom-needs li[data-met='true'] {
+  color: var(--white);
+}
+
+.atom-needs .icon {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  color: var(--ink-muted);
+}
+
+.atom-needs li[data-met='true'] .icon {
+  color: var(--celeste);
+}
+
+.atom-tab .atom-warning {
+  padding: 12px 14px;
+  border: 1px solid #ff6b57;
+  border-radius: 10px;
+  color: #ffd2c9;
+}
+
+@container (min-width: 460px) {
+  .atom-facts > div {
+    grid-template-columns: 220px minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .atom-clock-hand,
+  .atom-meter-track > span {
+    transition: none;
+  }
+}

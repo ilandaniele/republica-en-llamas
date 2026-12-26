@@ -7,6 +7,7 @@ import type { ConquestState } from '../types.js';
 import { applyWorldAction } from './actions.js';
 import type { WorldAction } from './actions.js';
 import { ACT_IDS } from './acts.js';
+import { ATOM_MOVES } from './atom/orders.js';
 import { COLUMN_TYPES } from './command.js';
 import { isBill } from './congress.js';
 import { DECREES } from './decrees.js';
@@ -53,6 +54,7 @@ const WORLD_FIELDS: Record<WorldAction['type'], Record<string, Check>> = {
     faith: optional(oneOf(FAITHS)),
     lobby: optional((value) => typeof value === 'boolean'),
   },
+  atom: { move: oneOf(ATOM_MOVES), nation: optional(isNation) },
 };
 
 const isWorldOrder = (type: unknown): type is WorldAction['type'] =>

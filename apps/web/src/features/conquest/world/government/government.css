@@ -30,7 +30,8 @@
 }
 
 .gov-tabs {
-  display: flex;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 4px;
   padding: 4px;
   border-radius: 12px;
@@ -262,6 +263,12 @@
 
   .gov-option:not(:has(input:checked)):hover {
     background: rgb(29 40 62 / 55%);
+  }
+}
+
+@container (min-width: 460px) {
+  .gov-tabs {
+    display: flex;
   }
 }
 

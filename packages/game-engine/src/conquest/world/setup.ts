@@ -2,6 +2,7 @@ import { WORLD_ACTION_POINTS } from '../constants.js';
 import { holdsPresidency } from '../presidency.js';
 import { stepRng } from '../support.js';
 import type { ConquestState } from '../types.js';
+import { PEACE_OF_MIND } from './atom/state.js';
 import { startingFaiths } from './faith.js';
 import { PLACES, capitalCell } from './grid.js';
 import { heroMoves, startingCell } from './hero.js';
@@ -57,6 +58,7 @@ export function withWorld(state: ConquestState): ConquestState {
       decrees: {},
       scars: [],
       cards: [],
+      atom: PEACE_OF_MIND,
       vote: null,
       scenes: [],
       dealt: {},
