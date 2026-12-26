@@ -3,11 +3,11 @@
 A function builds its scene, puts the camera and returns the exposure.
 """
 
-from . import ashes, camps, danger, desks, faces, fields, laboratory, rails, sirens, stories, streets, vivid, works
+from . import abroad_home, ashes, camps, cartel, danger, desks, faces, fields, freight, globe, laboratory, neighbours, rails, rivals, sirens, stories, streets, vivid, works
 
 SCENES = {
     name: build
-    for module in (camps, danger, desks, fields, rails, stories, streets, works, vivid, sirens, laboratory, ashes, faces)
+    for module in (camps, danger, desks, fields, rails, stories, streets, works, vivid, sirens, laboratory, ashes, faces, globe, freight, abroad_home, neighbours, cartel, rivals)
     for name, build in module.SCENES.items()
 }
 
