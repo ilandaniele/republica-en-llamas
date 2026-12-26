@@ -15,8 +15,10 @@ export function useDisposable<T extends Disposable>(value: T): T {
   return value;
 }
 
-/** Keeps a canvas in main memory: Chrome on Android can hand one of the graphics card over still blank. */
-export const IN_MEMORY = { willReadFrequently: true } as const;
+/** Draws a texture in main memory: Chrome on Android can hand a canvas of the graphics card over still blank. */
+export function textureContext(canvas: HTMLCanvasElement): CanvasRenderingContext2D {
+  return canvas.getContext('2d', { willReadFrequently: true }) as CanvasRenderingContext2D;
+}
 
 const STRIPE_TILE = 128;
 
@@ -24,7 +26,7 @@ const STRIPE_TILE = 128;
 function createStripes(): CanvasTexture {
   const canvas = document.createElement('canvas');
   canvas.width = canvas.height = STRIPE_TILE;
-  const context = canvas.getContext('2d', IN_MEMORY)!;
+  const context = textureContext(canvas);
   context.scale(STRIPE_TILE / 12, STRIPE_TILE / 12);
   context.fillStyle = '#f0b9b2';
   context.fillRect(0, 0, 12, 12);

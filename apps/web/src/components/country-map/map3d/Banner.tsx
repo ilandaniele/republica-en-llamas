@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { CanvasTexture, DoubleSide, MeshStandardMaterial, PlaneGeometry, SRGBColorSpace } from 'three';
 import type { ConquestForce } from '@republica/game-engine';
-import { IN_MEMORY, useDisposable } from './resources.js';
+import { textureContext, useDisposable } from './resources.js';
 
 /** Width and height of the cloth. */
 const CLOTH = [0.12, 0.075] as const;
@@ -54,7 +54,7 @@ function clothGeometry(): PlaneGeometry {
 function flagTexture(paint: Paint): CanvasTexture {
   const canvas = document.createElement('canvas');
   [canvas.width, canvas.height] = PIXELS;
-  paint(canvas.getContext('2d', IN_MEMORY)!, ...PIXELS);
+  paint(textureContext(canvas), ...PIXELS);
   const texture = new CanvasTexture(canvas);
   texture.colorSpace = SRGBColorSpace;
   return texture;
