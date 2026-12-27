@@ -272,7 +272,7 @@ describe('online match', () => {
     show(view);
     mount();
     expect(screen.getByRole('button', { name: /Contratar custodia/ })).toBeDisabled();
-    expect(screen.getAllByText('No te alcanzan los fondos.').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('No te alcanza la plata.').length).toBeGreaterThan(0);
   });
 
   it('reconnects after a dropped socket and stops when the room closes', async () => {

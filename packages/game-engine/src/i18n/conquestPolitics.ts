@@ -34,7 +34,7 @@ export const CONQUEST_POLITICS_ES: Record<string, string> = {
   'conquest.pact.treasury': 'Plata por turno',
   'conquest.pact.programHint':
     'Pagás una sola vez. Se rompe si cambiás la línea del partido o votás contra tu espacio.',
-  'conquest.pact.treasuryHint': 'Entrada más barata y {{upkeep}} fondos por turno. Si no pagás, se van.',
+  'conquest.pact.treasuryHint': 'Entrada más barata y {{upkeep}} de plata por turno. Si no pagás, se van.',
   'conquest.pact.risk':
     'Perder una elección puede romper cualquier alianza. Para presidente, un aliado más grande que tu partido lleva su propio candidato.',
   'conquest.pact.current': 'Alianzas',
@@ -74,7 +74,7 @@ export const CONQUEST_POLITICS_ES: Record<string, string> = {
   'conquest.own.internalChance': '{{chance}}% de ganarla',
   'conquest.own.nominees': 'Candidatos a gobernador',
   'conquest.own.nomineesHint':
-    'Elegí una provincia en el mapa para nombrar candidato. Cada gobernación aporta {{dues}} fondos por turno.',
+    'Elegí una provincia en el mapa para nombrar candidato. Cada gobernación aporta {{dues}} de plata por turno.',
   'conquest.own.governs': 'gobierna',
   'conquest.own.runs': 'en carrera',
   'conquest.nominee.name': 'Nombrar candidato a gobernador',

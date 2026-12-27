@@ -141,7 +141,7 @@ export const CONQUEST_ONLINE_ES: Record<string, string> = {
   'conquest.online.sameHome': 'Para empezar en guerra cada jugador necesita otra provincia de origen.',
   'conquest.online.foundToggle': 'Fundar mi propio partido',
   'conquest.online.foundHint':
-    'Reemplaza a {{party}} en el mapa. Cuesta {{cost}} de fondos y arrancás casi sin apoyo, pero el partido es tuyo: el voto propio cuenta entero y sumás 50% más de puntos.',
+    'Reemplaza a {{party}} en el mapa. Cuesta {{cost}} de plata y arrancás casi sin apoyo, pero el partido es tuyo: el voto propio cuenta entero y sumás 50% más de puntos.',
   'conquest.online.foundRule': "De 2 a 24 caracteres: letras, números, espacios y . , ' & -",
   'conquest.online.foundSave': 'Fundar partido',
   'conquest.online.foundBy': 'Partido fundado: {{name}}',

@@ -52,7 +52,7 @@ export const CONQUEST_WORLD_UI_ES: Record<string, string> = flattenTexts('conque
   },
   stories: 'Asuntos abiertos',
   fortune:
-    'Cuidar tu fortuna te cuesta {{funds}} fondos por turno, y a los que ya tienen mucho les donan menos.',
+    'Cuidar tu fortuna te cuesta {{funds}} de plata por turno, y a los que ya tienen mucho les donan menos.',
   storiesHint: 'Las novedades llegan solas. Si volvés al lugar, te enterás antes.',
   newsIn_one: 'Novedades en un turno',
   newsIn_other: 'Novedades en {{count}} turnos',

@@ -23,7 +23,7 @@ describe('what an order did', () => {
     render(<OutcomeNotice />);
     expect(screen.getByRole('status')).toBeEmptyDOMElement();
     act(() => useConquestStore.getState().act({ type: 'work' }));
-    expect(screen.getByRole('status')).toHaveTextContent('+8 fondos');
+    expect(screen.getByRole('status')).toHaveTextContent('+8 plata');
     expect(screen.getByRole('status')).toHaveTextContent(/Te quedan? .* acci/);
     act(() => useConquestStore.getState().endTurn());
     expect(screen.getByRole('status')).toBeEmptyDOMElement();

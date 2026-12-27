@@ -41,9 +41,9 @@ export const CONQUEST_GROUP_UI_ES: Record<string, string> = flattenTexts('conque
     },
     noZones:
       'Todavía no controlás ninguna zona. Andá a un puerto, una frontera, un campo o una ciudad y tomalo, o mandá una unidad.',
-    income_one: 'Una zona te deja {{funds}} fondos por turno. Dejá gente cerca: el Estado la va a buscar.',
+    income_one: 'Una zona te deja {{funds}} de plata por turno. Dejá gente cerca: el Estado la va a buscar.',
     income_other:
-      '{{count}} zonas te dejan {{funds}} fondos por turno. Dejá gente cerca: el Estado las va a buscar.',
+      '{{count}} zonas te dejan {{funds}} de plata por turno. Dejá gente cerca: el Estado las va a buscar.',
     pays: '+{{funds}} por turno',
   },
   gear: {

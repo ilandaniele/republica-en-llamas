@@ -1,7 +1,7 @@
 /** Conquest's peacetime training and the uprising a civilian organises in secret. */
 export const CONQUEST_UPRISING_ES: Record<string, string> = {
   'conquest.orders.peaceTraining':
-    'En paz, entrenar cuesta {{peace}} fondos en lugar de {{war}}: la provincia se asusta y la oposición lo usa en tu contra.',
+    'En paz, entrenar cuesta {{peace}} de plata en lugar de {{war}}: la provincia se asusta y la oposición lo usa en tu contra.',
 
   'conquest.uprising.title': 'Preparar un levantamiento',
   'conquest.uprising.hint':
@@ -39,7 +39,7 @@ export const CONQUEST_UPRISING_ES: Record<string, string> = {
   'conquest.uprising.cancel': 'Todavía no',
 
   'conquest.log.cells_exposed':
-    'Turno {{turn}}: la policía descubrió tus células en {{province}}. Perdiste fondos y renombre.',
+    'Turno {{turn}}: la policía descubrió tus células en {{province}}. Perdiste plata y renombre.',
   'conquest.log.risingWon': 'Turno {{turn}}: {{province}} se levantó y ahora es de la resistencia.',
   'conquest.log.risingLost':
     'Turno {{turn}}: las tropas del Estado aplastaron el levantamiento en {{province}}.',

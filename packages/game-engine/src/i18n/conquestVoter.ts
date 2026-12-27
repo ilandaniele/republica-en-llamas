@@ -2,7 +2,7 @@
 export const CONQUEST_VOTER_ES: Record<string, string> = {
   'conquest.mode.voter': 'Ciudadano de a pie',
   'conquest.voter.title': 'Tu casa',
-  'conquest.voter.cost': 'Este mes: {{cost}} fondos',
+  'conquest.voter.cost': 'Este mes: {{cost}} de plata',
   'conquest.voter.points': '+{{points}} al cerrar el turno',
   'conquest.voter.met': 'Se cumple',
   'conquest.voter.missed': 'No se cumple',

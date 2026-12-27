@@ -21,10 +21,21 @@ export interface MapPiece {
   strength?: number;
   /** The cells it crossed the last time it moved. */
   trail?: readonly number[] | undefined;
+  /** Its turn among the pieces of the same cell: the first stands in the middle, the rest beside it. */
+  slot: number;
   /** It takes the player's orders. */
   isYours: boolean;
   /** Read out and shown under it when picked. */
   name: string;
+}
+
+const STEP_ASIDE = Math.PI / 3;
+
+/** Which way a piece stands aside of the one in the middle of its cell. */
+export function asideOf({ slot }: MapPiece): readonly [x: number, y: number] {
+  if (!slot) return [0, 0];
+  const angle = (slot - 1) * STEP_ASIDE + Math.PI / 8;
+  return [Math.cos(angle), Math.sin(angle)];
 }
 
 export interface MapGarrison {

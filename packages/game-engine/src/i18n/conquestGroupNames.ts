@@ -41,7 +41,7 @@ export const GROUP_NAMES_ES: Named = {
   },
   actHint: {
     claim_zone: 'Si sale bien, la zona te paga todos los turnos. El Estado va a querer recuperarla.',
-    lie_low: 'Cuesta fondos y baja la atención que tenés encima.',
+    lie_low: 'Cuesta plata y baja la atención que tenés encima.',
     run_protection: 'La gente sigue viviendo ahí, pero los negocios te pagan todos los turnos.',
     work_inside: 'Unos pesos por turno, honestos.',
     study_inside: 'Cada curso te acorta la condena. Una vez por turno.',

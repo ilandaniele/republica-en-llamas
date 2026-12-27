@@ -52,7 +52,7 @@ describe('ordinary citizen mode', () => {
     open(newVoter(), HOME);
     const home = screen.getByRole('region', { name: 'Tu casa' });
     expect(within(home).getAllByRole('listitem')).toHaveLength(6);
-    expect(within(home).getByText(/^Este mes: \d+ fondos$/)).toBeInTheDocument();
+    expect(within(home).getByText(/^Este mes: \d+ de plata$/)).toBeInTheDocument();
     for (const name of [/partido propio/i, /Contratar custodia/, /^Militar/])
       expect(screen.queryByRole('button', { name })).not.toBeInTheDocument();
   });

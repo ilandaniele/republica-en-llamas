@@ -344,7 +344,7 @@ describe('Conquest mode screen', () => {
     expect(screen.getByText('Rango 0 de 5')).toBeInTheDocument();
 
     const funds = useConquestStore.getState().game!.player.funds;
-    fireEvent.click(screen.getByRole('button', { name: /^Laburar en la fábrica.*\+8 fondos/ }));
+    fireEvent.click(screen.getByRole('button', { name: /^Laburar en la fábrica.*\+8 plata/ }));
     expect(useConquestStore.getState().game!.player.funds).toBe(funds + 8);
   });
 

@@ -52,7 +52,7 @@ export const CONQUEST_ES: Record<string, string> = {
   'conquest.hud.turnOnly': 'Turno {{turn}}',
   'conquest.hud.score': 'Puntos',
   'conquest.hud.actions': 'Acciones',
-  'conquest.hud.funds': 'Fondos',
+  'conquest.hud.funds': 'Plata',
   'conquest.hud.renown': 'Renombre',
   'conquest.hud.security': 'Seguridad',
   'conquest.hud.supplies': 'Insumos',
@@ -132,7 +132,7 @@ export const CONQUEST_ES: Record<string, string> = {
   'conquest.action.supplies': 'Desarrollar medicamentos e insumos',
   'conquest.action.move': 'Mover tropas',
   'conquest.action.endTurn': 'Terminar turno',
-  'conquest.action.cost': '{{cost}} fondos',
+  'conquest.action.cost': '{{cost}} de plata',
   'conquest.action.allyWith': 'Aliado',
 
   'conquest.partyDialog.title': 'Tu partido',
@@ -148,11 +148,11 @@ export const CONQUEST_ES: Record<string, string> = {
 
   'conquest.error.game_over': 'La partida terminó.',
   'conquest.error.event_pending': 'Primero respondé el evento.',
-  'conquest.error.no_event': 'No te alcanzan los fondos.',
+  'conquest.error.no_event': 'No te alcanza la plata.',
   'conquest.error.no_action_points': 'No te quedan acciones este turno.',
   'conquest.error.has_party': 'Ya tenés partido.',
   'conquest.error.needs_party': 'Necesitás un partido.',
-  'conquest.error.needs_funds': 'No te alcanzan los fondos.',
+  'conquest.error.needs_funds': 'No te alcanza la plata.',
   'conquest.error.bad_name': 'Escribí un nombre de hasta 24 letras.',
   'conquest.error.in_jail': 'Desde la cárcel no podés hacerlo.',
   'conquest.error.bad_party': 'Elegí otro partido.',
@@ -175,7 +175,7 @@ export const CONQUEST_ES: Record<string, string> = {
   'conquest.event.survived': 'Sobreviviste al atentado. Tu custodia quedó debilitada.',
   'conquest.event.killed': 'El atentado fue fatal.',
   'conquest.event.uprising': 'Un levantamiento tomó el poder. Seguís como resistencia.',
-  'conquest.effect.funds': '{{value}} fondos',
+  'conquest.effect.funds': '{{value}} plata',
   'conquest.effect.renown': '{{value}} renombre',
   'conquest.effect.security': '{{value}} seguridad',
   'conquest.effect.support': '{{value}} apoyo',
@@ -248,7 +248,7 @@ export const CONQUEST_ES: Record<string, string> = {
   'conquest.card.union.b': 'Negociar con la patronal por debajo',
   'conquest.card.flood.title': 'Inundación en {{province}}',
   'conquest.card.flood.body': 'El temporal dejó barrios bajo el agua. La gente mira quién aparece con botas.',
-  'conquest.card.flood.a': 'Organizar la ayuda con tus fondos',
+  'conquest.card.flood.a': 'Organizar la ayuda con tu plata',
   'conquest.card.flood.b': 'Esperar a que actúe el Estado',
   'conquest.card.defector.title': 'Un puntero quiere cambiar de camiseta',
   'conquest.card.defector.body':
@@ -301,7 +301,7 @@ export const CONQUEST_ES: Record<string, string> = {
   'conquest.card.soup_kitchen.title': 'El comedor del barrio no da más',
   'conquest.card.soup_kitchen.body':
     'Las cocineras del comedor de {{province}} cuentan que cada semana llegan más familias y faltan alimentos.',
-  'conquest.card.soup_kitchen.a': 'Comprar mercadería con tus fondos',
+  'conquest.card.soup_kitchen.a': 'Comprar mercadería con tu plata',
   'conquest.card.soup_kitchen.b': 'Prometer gestiones y sacarte la foto',
   'conquest.card.viral_clip.title': 'Te hiciste viral',
   'conquest.card.viral_clip.body':
@@ -443,7 +443,7 @@ export const CONQUEST_ES: Record<string, string> = {
   'conquest.error.needs_path': 'Primero elegí el trabajo indicado.',
   'conquest.error.needs_rank': 'Necesitás más rango en tu trabajo.',
   'conquest.error.max_rank': 'Ya llegaste al rango máximo.',
-  'conquest.effect.heat': '{{value}} calor',
+  'conquest.effect.heat': '{{value}} atención policial',
   'conquest.effect.rank': '{{value}} rango',
   'conquest.card.arrest.title': 'Te cayó la cana',
   'conquest.card.arrest.body':
@@ -902,7 +902,7 @@ export const CONQUEST_EN: Record<string, string> = {
   'conquest.error.needs_path': 'Choose the right trade first.',
   'conquest.error.needs_rank': 'You need a higher rank in your trade.',
   'conquest.error.max_rank': 'You reached the top rank.',
-  'conquest.effect.heat': '{{value}} heat',
+  'conquest.effect.heat': '{{value}} police attention',
   'conquest.effect.rank': '{{value}} rank',
   'conquest.card.arrest.title': 'The cops picked you up',
   'conquest.card.arrest.body':

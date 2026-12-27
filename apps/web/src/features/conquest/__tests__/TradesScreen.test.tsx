@@ -69,7 +69,7 @@ describe('trades on the Conquest screen', () => {
   it('changes trade for a price and keeps the story', () => {
     open({ ...gameWith({ path: 'doctor', rank: 3, funds: 40, renown: 30 }), turn: 9 });
     fireEvent.click(button('Cambiar de trabajo'));
-    expect(screen.getByText('Cambiar cuesta 10 fondos y 6 de renombre.')).toBeInTheDocument();
+    expect(screen.getByText('Cambiar cuesta 10 de plata y 6 de renombre.')).toBeInTheDocument();
     fireEvent.click(button(/^Docente.*Empezás con rango 1/));
     expect(current().player).toMatchObject({ path: 'teacher', rank: 1, funds: 30, renown: 24 });
     const chapters = screen.getAllByRole('listitem').map((item) => item.textContent);

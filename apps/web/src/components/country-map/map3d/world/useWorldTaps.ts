@@ -6,6 +6,7 @@ import { CLICK_SLOP_PX } from '../geometry.js';
 import { toScreen } from '../troopPicking.js';
 import { toMap } from '../world.js';
 import { cellSpot } from './cells.js';
+import { spotOfPiece } from './pieceSpots.js';
 
 /** Pixels around a piece that count as touching it: a thumb needs more than a mouse. */
 const TOUCH = 26;
@@ -20,13 +21,8 @@ export function useWorldTaps(world: MapWorld | undefined) {
   const pieceAt = (x: number, y: number): MapPiece | undefined =>
     world.pieces
       .map((piece) => {
-        const spot = toScreen(
-          cellSpot(piece.cell)
-            .clone()
-            .setY(cellSpot(piece.cell).y + HEAD),
-          camera,
-          size,
-        );
+        const stand = spotOfPiece(piece.id) ?? cellSpot(piece.cell).clone();
+        const spot = toScreen(stand.setY(stand.y + HEAD), camera, size);
         return { piece, gap: Math.hypot(spot.x - x, spot.y - y) };
       })
       .filter(({ gap }) => gap <= TOUCH)

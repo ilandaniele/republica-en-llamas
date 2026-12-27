@@ -28,7 +28,7 @@ export const CONQUEST_TRADES_ES: Record<string, string> = {
   'conquest.path.good.union': 'Lanza paros y cobra al levantarlos a tiempo.',
   'conquest.path.good.criminal': 'Plata rápida, con la policía atrás.',
 
-  'conquest.path.changeCost': 'Cambiar cuesta {{funds}} fondos y {{renown}} de renombre.',
+  'conquest.path.changeCost': 'Cambiar cuesta {{funds}} de plata y {{renown}} de renombre.',
   'conquest.path.startsAt': 'Empezás con rango {{rank}} por tu experiencia.',
   'conquest.path.changeWait': 'Podés cambiar de trabajo desde el turno {{turn}}.',
   'conquest.path.fading': 'La fama se te va: {{renown}} de renombre por turno.',
