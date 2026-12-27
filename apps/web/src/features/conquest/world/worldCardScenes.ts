@@ -98,7 +98,7 @@ const WORLD_CARD_SCENES: Record<string, CardScene> = {
   jail_judge: scene('event_arg_009', 'political'),
   jail_riot: scene('arg_corralito', 'crisis'),
   jail_transfer: scene('event_pol_007', 'crisis'),
-  jail_plan: scene('event_cri_social_001', 'crisis'),
+  jail_plan: scene('carcel_plan', 'crisis'),
   jail_orders: scene('carcel_ordenes', 'crisis'),
   jail_rival: scene('carcel_rival', 'crisis'),
   jail_gate: scene('carcel_salida', 'social'),

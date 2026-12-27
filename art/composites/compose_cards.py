@@ -81,7 +81,7 @@ def bricks(draw, box, colour, seed):
             draw.line((a, y + 1, b, y + 1), fill=edge)
 
 
-def cell():
+def cell_inside():
     """A cell by night: the moon through a small window, a bunk and the light of the corridor."""
     picture = Image.new("RGB", (WIDTH, HEIGHT))
     draw = ImageDraw.Draw(picture)
@@ -121,6 +121,31 @@ def cell():
     beam = Image.new("L", (WIDTH, HEIGHT), 0)
     ImageDraw.Draw(beam).polygon(((192, 98), (290, 98), (390, HEIGHT), (230, HEIGHT)), fill=46)
     picture.paste(Image.new("RGB", (WIDTH, HEIGHT), (190, 212, 255)), (0, 0), beam)
+    return picture
+
+
+def cell():
+    return bars(cell_inside(), spacing=78, first=30)
+
+
+def dug_wall():
+    """The same cell with a hole behind the loose bricks, and a candle to dig by."""
+    picture = cell_inside()
+    draw = ImageDraw.Draw(picture)
+    hole = ((366, 196), (364, 168), (378, 150), (392, 136), (418, 134), (440, 148), (450, 170), (448, 196))
+    draw.polygon(hole, fill=INK)
+    draw.line((*hole, hole[0]), fill=(36, 38, 58), width=3)
+    draw.polygon(((380, 194), (380, 170), (396, 152), (416, 150), (432, 164), (434, 194)), fill=(8, 8, 16))
+    for x, y in ((338, 206), (352, 218), (372, 208), (398, 214), (424, 206), (444, 216), (384, 226)):
+        draw.rectangle((x, y, x + 22, y + 10), fill=INK)
+        draw.rectangle((x + 1, y + 1, x + 21, y + 9), fill=(84, 90, 118))
+        draw.line((x + 1, y + 1, x + 21, y + 1), fill=(124, 132, 164))
+    draw.rectangle((318, 194, 324, 214), fill=(226, 218, 196))
+    draw.rectangle((312, 214, 330, 217), fill=(104, 112, 142))
+    picture = glow(picture, (321, 186), 118, (255, 170, 80), 0.62)
+    draw = ImageDraw.Draw(picture)
+    draw.polygon(((321, 178), (326, 188), (321, 194), (316, 188)), fill=(255, 206, 96))
+    draw.rectangle((320, 186, 322, 192), fill=(255, 248, 214))
     return bars(picture, spacing=78, first=30)
 
 
@@ -231,7 +256,7 @@ def behind_bars(name, box, colour, light=0.8):
 
 def gate():
     """The way out: the dark inside, and a street full of light."""
-    street = tint(scene("scenario_commodity_boom", (0, 0, 0.62, 0.7)), (255, 226, 170), 0.16, 1.1)
+    street = tint(scene("scenario_commodity_boom", (0, 0, 0.36, 0.36)), (255, 226, 170), 0.16, 1.1)
     draw = ImageDraw.Draw(street)
     bricks(draw, (0, 0, 104, HEIGHT), (62, 66, 92), 5)
     bricks(draw, (376, 0, WIDTH, HEIGHT), (62, 66, 92), 6)
@@ -247,6 +272,7 @@ def gate():
 
 CARDS = {
     "carcel_noche": cell,
+    "carcel_plan": dug_wall,
     "carcel_patio": yard,
     "carcel_visita": lambda: behind_bars("scenario_austerity", (0.05, 0.02, 0.95, 0.98), (110, 130, 180), 0.94),
     "carcel_ordenes": lambda: behind_bars("event_life_res_001", (0.1, 0, 0.9, 0.86), (120, 110, 150), 0.86),

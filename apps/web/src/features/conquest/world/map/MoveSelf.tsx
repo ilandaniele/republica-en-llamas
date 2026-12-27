@@ -29,7 +29,7 @@ export function MoveSelf({ game }: { game: ConquestState }) {
       <button
         type="button"
         className="conquest-button"
-        data-tone="primary"
+        data-tone={isOpen ? undefined : 'primary'}
         aria-expanded={isOpen}
         onClick={toggle}
       >
