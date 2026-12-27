@@ -318,8 +318,9 @@ El detalle, técnica por técnica, está en [graficos.md](graficos.md).
 | Ítem | Estado |
 |---|---|
 | Una tarea diaria lee de qué hablan los medios del mundo (GDELT, gratis) y saca los temas y países | ✅ PR 228 |
-| Cada partida nueva empieza con esos temas; el diario los marca, con fecha y fuente | ✅ PR 228 |
+| La partida empieza con esos temas; el diario los marca, con fecha y fuente | ✅ PR 228 |
 | El ranking juzga cada partida con las noticias con las que empezó | ✅ PR 228 |
+| Se eligen al empezar, como una variante más junto al mundo inventado y las épocas | 🔄 En curso |
 
 ## Límites conocidos
 

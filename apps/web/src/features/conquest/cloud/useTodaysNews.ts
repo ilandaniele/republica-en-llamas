@@ -10,7 +10,7 @@ const todaysNewsQuery = queryOptions({
   staleTime: HOUR_MS,
 });
 
-/** The real news for a game without a ticket, if they arrived: starting never waits for them. */
-export function useTodaysNews(isGuest: boolean) {
-  return useQuery({ ...todaysNewsQuery, enabled: isGuest && !isOfflineMode }).data ?? null;
+/** The real news a game can begin with, or null while there are none. */
+export function useTodaysNews() {
+  return useQuery({ ...todaysNewsQuery, enabled: !isOfflineMode }).data ?? null;
 }

@@ -40,7 +40,7 @@ export function ConquestSetup() {
   const navigate = useNavigate();
   const { state } = useLocation() as { state: { group?: string } | null };
   const { user } = useAuth();
-  const guestNews = useTodaysNews(!user);
+  const news = useTodaysNews();
   const { hasEntitlement } = useEntitlements();
   const owned = PAYWALL_ENTITLEMENTS.filter(hasEntitlement);
   const [character, setCharacter] = useState<CastMember>(() => firstOf(state?.group));
@@ -49,6 +49,7 @@ export function ConquestSetup() {
   const [home, setHome] = useState('14');
   const [warMode, setWarMode] = useState(false);
   const [era, setEra] = useState<ScenarioId | null>(null);
+  const [isReal, setIsReal] = useState(false);
   const [isStarting, setIsStarting] = useState(false);
   const isHere = useRef(true);
   useEffect(() => {
@@ -64,6 +65,17 @@ export function ConquestSetup() {
   };
   const isPresident = character.group === 'president';
 
+  const asksForNews = isReal && !character.era;
+
+  const chooseEra = (id: ScenarioId | null) => {
+    setEra(id);
+    setIsReal(false);
+  };
+  const chooseNews = () => {
+    setEra(null);
+    setIsReal(true);
+  };
+
   const submit = async (event: FormEvent) => {
     event.preventDefault();
     if (isStarting) return;
@@ -78,9 +90,9 @@ export function ConquestSetup() {
       ...(character.era ? { startAs: 'president' } : { character: character.id }),
       ...(scenarioId && { scenarioId }),
     };
-    if (!user) return start(withNews(options, guestNews));
+    if (!user) return start(withNews(options, asksForNews ? news : null));
     setIsStarting(true);
-    const ticket = await requestConquestTicket();
+    const ticket = await requestConquestTicket(asksForNews);
     if (!isHere.current) return;
     setIsStarting(false);
     if (!useConquestStore.getState().game) start(withNews(options, ticket?.today), ticket);
@@ -125,8 +137,16 @@ export function ConquestSetup() {
               <div className="conquest-setup-scene">
                 <HomeProvinceMap home={home} onChoose={setHome} />
               </div>
-              <ScenarioPicker scenarioId={era} isLocked={isEraLocked} onScenario={setEra} />
             </>
+          )}
+          {!character.era && (
+            <ScenarioPicker
+              scenarioId={isPresident ? null : era}
+              isLocked={isEraLocked}
+              onScenario={chooseEra}
+              hasEras={!isPresident}
+              news={{ isChosen: isReal, isReady: !!news, onChoose: chooseNews }}
+            />
           )}
           <div className="conquest-toggle">
             <input
