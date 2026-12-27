@@ -25,6 +25,7 @@ export function standingOf(t: Translate, game: ConquestState): string {
   if (sentence) return sentence;
   const job = t(`conquest.path.${path}`);
   const hasOffice = office !== 'civilian' || leadsResistance(game);
+  if (hasOffice && path === 'none') return roleName(t, game);
   return [
     path === 'none' ? job : t('conquest.standing.job', { job }),
     hasOffice ? roleName(t, game) : t('conquest.standing.noOffice'),
