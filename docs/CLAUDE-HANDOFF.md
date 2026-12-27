@@ -10,8 +10,7 @@ Leer primero `CLAUDE.md`, después este archivo y `security_best_practices_repor
 - **Pantalla:** la carta es una ventana centrada con tu trabajo; arriba del mapa hay seis números y el resto está en Gobierno, "El país".
 - **Tu personaje** se elige y se mueve desde el mapa o con el botón. Las piezas de una misma ciudad se ponen una al lado de la otra.
 - **3D:** de 2 a 3 veces más cuadros por segundo; medidas y técnicas en `docs/graficos.md`. Las ciudades ya no pisan los ríos.
-- **Ilustraciones:** `art/composites/compose_cards.py` arma escenas nuevas con recortes del pixel art del juego. Las 122 de Blender (`mundo_*`, `era_*`,
-  `start_*`) no gustan. Rehacerlas pide bajar un modelo libre de 15 a 20 GB: **falta el permiso**.
+- **Ilustraciones:** las 150 de Blender (`mundo_*`, `era_*`, `start_*`, `personaje_*`, `event_hist_duhalde/salida_*` y 6 `scenario_*`) ya son pixel art, gratis y con el mismo nombre de archivo. `python art/composites/compose_cards.py [carpeta de prueba]` las rehace: `crops.py` (escena, detalle, hora del día, qué va delante), `drawn.py` (tren, sobre, esfera, pizarrón, moño), `people.py` (caras del elenco), `canvas.py` (recorte, luz, figuras). `art/blender/keyart/cards/` queda como historia: no volver a correr `cards_finish.py`, las pisaría.
 
 ## 2026-12-27 — Más puntos de partida ([PR 231](https://github.com/ilandaniele/republica-en-llamas/pull/231))
 

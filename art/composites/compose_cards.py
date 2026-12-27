@@ -12,73 +12,11 @@ from pathlib import Path
 import numpy as np
 from PIL import Image, ImageDraw
 
-ROOT = Path(__file__).resolve().parents[2]
-ILLUSTRATIONS = ROOT / "apps/web/public/illustrations"
+from canvas import HEIGHT, ILLUSTRATIONS, INK, ROOT, WIDTH, ZOOM, bars, bricks, glow, scene, tint
+from crops import PICTURES
+from people import PEOPLE
+
 MANIFEST = ROOT / "apps/web/src/assets/image-manifest.json"
-WIDTH, HEIGHT, ZOOM = 480, 270, 4
-INK = (18, 14, 28)
-
-
-def scene(name, box=(0, 0, 1, 1), flip=False):
-    """A crop of an existing scene, given in fractions of its size, on the common grid."""
-    picture = Image.open(ILLUSTRATIONS / f"{name}.webp").convert("RGB")
-    w, h = picture.size
-    left, top, right, bottom = box
-    crop = picture.crop((int(left * w), int(top * h), int(right * w), int(bottom * h)))
-    small = crop.resize((WIDTH, HEIGHT), Image.BOX)
-    return small.transpose(Image.FLIP_LEFT_RIGHT) if flip else small
-
-
-def tint(picture, colour, strength, light=1.0):
-    """Another hour of the day: everything leans towards one colour."""
-    pixels = np.asarray(picture).astype(float)
-    grey = pixels.mean(axis=2, keepdims=True) / 255
-    mixed = pixels * (1 - strength) + grey * np.array(colour) * strength * 1.5
-    return Image.fromarray(np.clip(mixed * light, 0, 255).astype(np.uint8))
-
-
-def glow(picture, centre, radius, colour, strength):
-    """A lamp, a fire or a siren, with a dithered edge."""
-    pixels = np.asarray(picture).astype(float)
-    rows, columns = np.mgrid[0:HEIGHT, 0:WIDTH]
-    distance = np.hypot(columns - centre[0], (rows - centre[1]) * 1.15) / radius
-    dither = ((columns + rows) % 2) * 0.5 / 7
-    rings = np.round((np.clip(1 - distance, 0, 1) ** 1.6 + dither) * 7) / 7
-    rings[distance > 1] = 0
-    lit = pixels + rings[..., None] * np.array(colour) * strength
-    return Image.fromarray(np.clip(lit, 0, 255).astype(np.uint8))
-
-
-def bars(picture, spacing=46, width=9, first=14, rails=(24, 226)):
-    """The front of a cell, lit from the left."""
-    draw = ImageDraw.Draw(picture)
-    for top in rails:
-        draw.rectangle((0, top - 1, WIDTH, top + 10), fill=INK)
-        draw.rectangle((0, top, WIDTH, top + 8), fill=(58, 64, 84))
-        draw.rectangle((0, top, WIDTH, top + 2), fill=(112, 122, 148))
-    for left in range(first, WIDTH, spacing):
-        draw.rectangle((left - 1, 0, left + width, HEIGHT), fill=INK)
-        draw.rectangle((left, 0, left + width - 1, HEIGHT), fill=(52, 58, 78))
-        draw.rectangle((left + 1, 0, left + 3, HEIGHT), fill=(126, 137, 163))
-        draw.rectangle((left + 1, 0, left + 1, HEIGHT), fill=(172, 182, 204))
-    return picture
-
-
-def bricks(draw, box, colour, seed):
-    """A wall of uneven bricks."""
-    rng = np.random.default_rng(seed)
-    left, top, right, bottom = box
-    draw.rectangle(box, fill=tuple(int(c * 0.55) for c in colour))
-    for row, y in enumerate(range(top, bottom, 12)):
-        for x in range(left - (row % 2) * 13, right, 26):
-            shade = rng.uniform(0.82, 1.1)
-            tone = tuple(int(min(255, c * shade)) for c in colour)
-            edge = tuple(int(min(255, c * shade * 1.22)) for c in colour)
-            a, b = max(left, x + 1), min(right, x + 24)
-            if b <= a:
-                continue
-            draw.rectangle((a, y + 1, b, min(bottom, y + 10)), fill=tone)
-            draw.line((a, y + 1, b, y + 1), fill=edge)
 
 
 def cell_inside():
@@ -284,6 +222,7 @@ CARDS = {
     "barrio_moto": rider,
     "barrio_vigia": lookout,
     "calle_inundada": flood,
+    **PICTURES,
 }
 
 
@@ -294,10 +233,12 @@ def main():
     for name, build in CARDS.items():
         big = build().resize((WIDTH * ZOOM, HEIGHT * ZOOM), Image.NEAREST)
         big.save(folder / f"{name}.webp", quality=82, method=6)
+    for name, build in PEOPLE.items():
+        build().save(folder / f"{name}.webp", quality=86, method=6)
     if preview:
         return
     manifest = json.loads(MANIFEST.read_text(encoding="utf8"))
-    manifest.update({name: f"/illustrations/{name}.webp" for name in CARDS})
+    manifest.update({name: f"/illustrations/{name}.webp" for name in (*CARDS, *PEOPLE)})
     MANIFEST.write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n", encoding="utf8", newline="\n")
 
 
