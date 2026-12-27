@@ -3,8 +3,9 @@ import type { KeyboardEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { CAPITAL, cellPoint, commandedProvinces } from '@republica/game-engine';
 import type { ConquestProvince, ConquestState } from '@republica/game-engine';
-import { CAPITAL_INSET, CONQUEST_MAP, MAP_PROVINCES, partyFill } from '../palette.js';
+import { CONQUEST_MAP, MAP_PROVINCES, needsCapitalInset, partyFill } from '../palette.js';
 import { partyName, provinceName } from '../labels.js';
+import { CapitalInset } from './CapitalInset.js';
 import { EventHighlight } from './EventHighlight.js';
 import { spotlightBox, useEventSpotlight } from './eventSpotlight.js';
 import { MapControls } from './MapControls.js';
@@ -108,8 +109,6 @@ const ProvinceShapes = memo(function ProvinceShapes({
     event.preventDefault();
     onActivate(id);
   };
-  const capital = game.provinces[CAPITAL]!;
-  const capitalShape = MAP_PROVINCES.get(CAPITAL)!;
   return (
     <>
       {CONQUEST_MAP.provinces.map(({ id, d }) => {
@@ -140,26 +139,6 @@ const ProvinceShapes = memo(function ProvinceShapes({
           </g>
         );
       })}
-      <g className="conquest-province conquest-capital" data-selected={selected === CAPITAL}>
-        <line
-          x1={capitalShape.cx}
-          y1={capitalShape.cy}
-          x2={CAPITAL_INSET.cx}
-          y2={CAPITAL_INSET.cy}
-          className="conquest-capital-leader"
-          vectorEffect="non-scaling-stroke"
-        />
-        <circle
-          cx={CAPITAL_INSET.cx}
-          cy={CAPITAL_INSET.cy}
-          r={CAPITAL_INSET.r}
-          fill={partyFill(capital.governor, game)}
-          onClick={takesClicks ? () => onActivate(CAPITAL) : undefined}
-          aria-hidden="true"
-          data-capital-inset
-          vectorEffect="non-scaling-stroke"
-        />
-      </g>
     </>
   );
 });
@@ -169,7 +148,7 @@ function ProvinceHighlights({ home, selected }: { home: string; selected: string
   return (
     <g pointerEvents="none" aria-hidden="true">
       <path d={MAP_PROVINCES.get(home)!.d} className="conquest-highlight" vectorEffect="non-scaling-stroke" />
-      {selected && selected !== CAPITAL && (
+      {selected && (
         <path
           d={MAP_PROVINCES.get(selected)!.d}
           className="conquest-highlight"
@@ -260,7 +239,15 @@ export function ConquestMap({
         />
         <MapRelief images={terrain} k={k} />
         <ProvinceHighlights home={game.player.home} selected={selected} />
-        <TargetOutlines targets={targets} />
+        {needsCapitalInset(k) && (
+          <CapitalInset
+            game={game}
+            k={k}
+            isSelected={selected === CAPITAL}
+            onActivate={world ? undefined : activate}
+          />
+        )}
+        <TargetOutlines targets={targets} k={k} />
         <MapCities k={k} ruins={world?.ruins} />
         {world && <FlatWorld world={world} k={k} />}
         {!world && (

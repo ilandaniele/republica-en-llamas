@@ -1,14 +1,11 @@
-import { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
-import { useFrame, useThree } from '@react-three/fiber';
+import { useMemo } from 'react';
 import type { ThreeEvent } from '@react-three/fiber';
 import { Line } from '@react-three/drei';
-import { MathUtils, MeshStandardMaterial } from 'three';
-import type { Group } from 'three';
+import { MeshStandardMaterial } from 'three';
 import { CAPITAL } from '@republica/game-engine';
 import type { ConquestProvince } from '@republica/game-engine';
 import { anchor3d, troopAnchor } from './anchors.js';
-import { SELECTED_LIFT, provinceGeometry, provinceOutlines } from './geometry.js';
-import { setProvinceLift } from './provinceLift.js';
+import { provinceGeometry, provinceOutlines } from './geometry.js';
 import { withRelief } from './relief.js';
 import { CapitalMarker } from './CapitalMarker.js';
 import { TroopMarkers } from './TroopMarkers.js';
@@ -29,8 +26,6 @@ import type { MapResources } from './resources.js';
 
 const GOLD = '#f5d020';
 const OWN_OUTLINE = '#e8edf4';
-/** Room the Obelisco and its palaces take up, which is not a town. */
-const MAX_FRAME_DELTA = 1 / 30;
 
 export interface ProvinceBlockProps {
   province: ConquestProvince;
@@ -38,8 +33,6 @@ export interface ProvinceBlockProps {
   striped: boolean;
   height: number;
   selected: boolean;
-  /** Whether it rises over its neighbours while selected. */
-  rises: boolean;
   hovered: boolean;
   /** Cities a bomb has erased, by their name or, for the capitals, their province. */
   razed: ReadonlySet<string>;
@@ -90,29 +83,11 @@ function useProvinceMaterials({
   return useMemo(() => [cap, side], [cap, side]);
 }
 
-/** Eases the selected province up and the previous one back down; snaps under reduced motion. */
-function useLift(id: string, target: number, reducedMotion: boolean) {
-  const group = useRef<Group>(null);
-  const invalidate = useThree((state) => state.invalidate);
-  useLayoutEffect(() => invalidate(), [target, invalidate]);
-  useFrame((_, delta) => {
-    const node = group.current;
-    if (!node || node.position.y === target) return;
-    const next = MathUtils.damp(node.position.y, target, 14, Math.min(delta, MAX_FRAME_DELTA));
-    node.position.y = reducedMotion || Math.abs(next - target) < 0.002 ? target : next;
-    setProvinceLift(id, node.position.y);
-    invalidate();
-  });
-  useEffect(() => () => setProvinceLift(id, 0), [id]);
-  return group;
-}
-
 export function ProvinceBlock(props: ProvinceBlockProps) {
   const {
     province,
     height,
     selected,
-    rises,
     spotlight,
     own,
     size,
@@ -135,7 +110,6 @@ export function ProvinceBlock(props: ProvinceBlockProps) {
   const cities = useMemo(() => argentineCitySpots(id).filter(({ name }) => !razed.has(name)), [id, razed]);
   const sites = useMemo(() => provinceSites(id, size, razed), [id, size, razed]);
   const materials = useProvinceMaterials({ ...props, accent });
-  const group = useLift(id, selected && rises ? SELECTED_LIFT : 0, reducedMotion);
 
   const hover = onHover && {
     onPointerOver: (event: ThreeEvent<PointerEvent>) => {
@@ -146,7 +120,7 @@ export function ProvinceBlock(props: ProvinceBlockProps) {
   };
 
   return (
-    <group ref={group} userData={{ province: id } satisfies MapPiece} {...hover}>
+    <group userData={{ province: id } satisfies MapPiece} {...hover}>
       <mesh geometry={geometry} material={materials} receiveShadow />
       {outlines.map((points, index) => (
         <Line

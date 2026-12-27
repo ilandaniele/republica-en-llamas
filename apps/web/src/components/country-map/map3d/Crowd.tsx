@@ -26,12 +26,11 @@ export function Crowd({ sites, nearDistance }: { sites: readonly CrowdSite[]; ne
   }, [plan, invalidate]);
 
   useFrame(({ camera }) => {
-    const lift = group.current!.parent?.position.y ?? 0;
     camera.updateMatrixWorld();
     frustum.setFromProjectionMatrix(
       viewProjection.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse),
     );
-    if (updateSites(plan, camera.position, frustum, lift, nearDistance)) fillLayers(plan, meshes.current);
+    if (updateSites(plan, camera.position, frustum, nearDistance)) fillLayers(plan, meshes.current);
   });
 
   return (

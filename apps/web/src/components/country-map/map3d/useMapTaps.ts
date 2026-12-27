@@ -23,7 +23,6 @@ export function useMapTaps({
   shown,
   counted,
   heights,
-  selected,
   orders,
 }: {
   game: ConquestState;
@@ -31,7 +30,6 @@ export function useMapTaps({
   shown: ReadonlySet<string>;
   counted: ReadonlySet<string>;
   heights: Record<string, number>;
-  selected: string | null;
   orders: MapOrders;
 }) {
   const camera = useThree((state) => state.camera);
@@ -48,7 +46,7 @@ export function useMapTaps({
         id,
         foot: toScreen(troopAnchor(id, height), camera, size),
         badge: {
-          ...toScreen(badgeAnchor(id, height, id === selected), camera, size),
+          ...toScreen(badgeAnchor(id, height), camera, size),
           ...badgeSize(game.provinces[id]!.troops),
         },
         counted: counted.has(id),

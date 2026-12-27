@@ -6,7 +6,6 @@ import type { MapPiece } from '../../world/mapWorld.js';
 import { Banner } from '../Banner.js';
 import { MapLabel } from '../MapLabel.js';
 import type { MapModels } from '../models.js';
-import { provinceLift } from '../provinceLift.js';
 import { groundAt } from '../ground.js';
 import { useZoomScale } from '../zoomScale.js';
 import { cellSpot, surfaceAt } from './cells.js';
@@ -70,7 +69,7 @@ function useMarch({ cell, trail, look }: MapPiece, reducedMotion: boolean) {
     node.quaternion.copy(lean.multiply(heading.setFromAxisAngle(UP, turn.current)));
     const ground = groundAt(x, z);
     const swell = floats && !reducedMotion ? Math.sin(clock.elapsedTime * 1.4 + cell) * SWELL : 0;
-    node.position.setY(Math.max(0, ground.isLand ? ground.y : 0) + provinceLift(ground.province) + swell);
+    node.position.setY(Math.max(0, ground.isLand ? ground.y : 0) + swell);
   });
 
   return group;

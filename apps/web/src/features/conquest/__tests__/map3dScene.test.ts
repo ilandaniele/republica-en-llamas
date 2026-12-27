@@ -72,7 +72,7 @@ describe('3D map crowds', () => {
     camera.lookAt(position.clone().setY(position.y + (away - 1) * 1000));
     camera.updateMatrixWorld();
     const matrix = new Matrix4().multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
-    return updateSites(plan, camera.position, new Frustum().setFromProjectionMatrix(matrix), 0, TOWN_NEAR);
+    return updateSites(plan, camera.position, new Frustum().setFromProjectionMatrix(matrix), TOWN_NEAR);
   };
 
   it('details a town up close, simplifies it from afar and off screen', () => {

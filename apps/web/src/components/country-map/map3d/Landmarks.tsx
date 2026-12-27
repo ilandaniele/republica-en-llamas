@@ -28,7 +28,6 @@ export function Landmarks({ reducedMotion }: { reducedMotion: boolean }) {
               part={part}
               models={models}
               position={position}
-              province={sites[index]!.province ?? null}
               turn={turn}
               scale={LANDMARK_SCALE}
               maxFactor={BUILDING_FACTOR}

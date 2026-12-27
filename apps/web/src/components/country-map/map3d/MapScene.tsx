@@ -13,7 +13,6 @@ import { HOME_TARGET, MAX_DISTANCE, MAX_TILT, MIN_DISTANCE, MIN_TILT } from './c
 import { CameraRig } from './CameraRig.js';
 import type { CameraRigHandle } from './CameraRig.js';
 import { anchor3d, provinceHeights, provinceSizes } from './anchors.js';
-import { SELECTED_LIFT } from './geometry.js';
 import { countryMarks } from './countryMarks.js';
 import { Forests } from './Forests.js';
 import { paintGroundMarks } from './groundMarks.js';
@@ -99,11 +98,11 @@ export function MapScene({
   }, [game, orderable, world]);
   const labels = useTroopLabels(game, withTroops, yours, heights, selected, hovered);
   const onWorldTap = useWorldTaps(world);
-  const onProvinceTap = useMapTaps({ game, shown: withTroops, counted: labels, heights, selected, orders });
+  const onProvinceTap = useMapTaps({ game, shown: withTroops, counted: labels, heights, orders });
   useCursor(hovered !== null);
 
   const focus = useMemo(
-    () => (selected ? anchor3d(selected, heights[selected]! + SELECTED_LIFT) : null),
+    () => (selected ? anchor3d(selected, heights[selected]!) : null),
     [selected, heights],
   );
   const look = world?.look;
@@ -171,7 +170,6 @@ export function MapScene({
             striped={isStriped(province.governor, game)}
             height={heights[province.id]!}
             selected={selected === province.id}
-            rises={!world}
             hovered={hovered === province.id}
             spotlight={spotlight?.province === province.id ? spotlight : null}
             own={game.player.home === province.id || province.governor === 'player'}
@@ -192,7 +190,7 @@ export function MapScene({
       <OrderTargets targets={targets} heights={heights} />
       {arrows.length > 0 && (
         <>
-          <WarArcs arrows={arrows} selected={selected} reducedMotion={reducedMotion} />
+          <WarArcs arrows={arrows} reducedMotion={reducedMotion} />
           {arrows
             .filter((arrow) => arrow.kind !== 'move')
             .map((arrow) => (
