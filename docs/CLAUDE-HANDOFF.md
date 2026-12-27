@@ -2,7 +2,18 @@
 
 Leer primero `CLAUDE.md`, después este archivo y `security_best_practices_report.md`.
 
-## 2026-12-27 — Más puntos de partida (rama `feat/more-scenarios`, sin PR)
+## 2026-12-27 — Un solo juego, plata, cárcel, bandas y mapa más rápido (rama `feat/one-game-address`, sin PR)
+
+- **Dirección:** `/jugar`; `/conquista` redirige. No volver a mostrar "Conquista" ni "modo" en la interfaz.
+- **Motor:** `world/money.ts` (costo de vida y deuda), `world/jail.ts` y `jailActs.ts`, `world/turf.ts` y `grip.ts` (bandas). Las cartas salen según
+  plata, trabajo, cargo y fama. **`STORY_RULES` pasó a 6:** las partidas empezadas antes siguen, pero quedan fuera del ranking.
+- **Pantalla:** la carta es una ventana centrada con tu trabajo; arriba del mapa hay seis números y el resto está en Gobierno, "El país".
+- **Tu personaje** se elige y se mueve desde el mapa o con el botón. Las piezas de una misma ciudad se ponen una al lado de la otra.
+- **3D:** de 2 a 3 veces más cuadros por segundo; medidas y técnicas en `docs/graficos.md`. Las ciudades ya no pisan los ríos.
+- **Ilustraciones:** `art/composites/compose_cards.py` arma escenas nuevas con recortes del pixel art del juego. Las 122 de Blender (`mundo_*`, `era_*`,
+  `start_*`) no gustan. Rehacerlas pide bajar un modelo libre de 15 a 20 GB: **falta el permiso**.
+
+## 2026-12-27 — Más puntos de partida ([PR 231](https://github.com/ilandaniele/republica-en-llamas/pull/231))
 
 - **Épocas nuevas:** `yrigoyen_1930`, `peron_1946`, `frondizi_1958`, `peron_1973`, `duhalde_2002` y `cambiemos_2015`. Entran en el entitlement
   `mode_historical`, como las otras. Un partido marcado `isOpen` es de la época y se puede integrar; `openParties` dice cuáles existen.
