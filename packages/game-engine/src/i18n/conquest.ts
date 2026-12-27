@@ -14,6 +14,13 @@ export const CONQUEST_ES: Record<string, string> = {
   'conquest.setup.scenarioOption': '{{year}} · {{label}}',
   'conquest.setup.scenarioLocked': '{{year}} · {{label}} · bloqueado',
   'conquest.setup.freeHint': 'El mapa de hoy, con gobernadores y partidos actuales.',
+  'conquest.setup.invented': 'Hoy, con un mundo inventado',
+  'conquest.setup.inventedHint':
+    'El mapa de hoy, con gobernadores y partidos actuales. Las crisis del mundo las inventa cada partida.',
+  'conquest.setup.news': 'Hoy, con las noticias reales',
+  'conquest.setup.newsMissing': 'Hoy, con las noticias reales · todavía no hay',
+  'conquest.setup.newsHint':
+    'El mapa de hoy, y un mundo que arranca con los temas de los que hablan los medios. Cómo sigue es ficción.',
   'conquest.setup.lockedHint': 'Este momento está bloqueado. Se desbloquea en la tienda.',
   'conquest.hud.era': '{{year}} · {{label}}',
   'conquest.back': 'Volver al menú',
@@ -418,6 +425,13 @@ export const CONQUEST_EN: Record<string, string> = {
   'conquest.setup.scenarioOption': '{{year}} · {{label}}',
   'conquest.setup.scenarioLocked': '{{year}} · {{label}} · locked',
   'conquest.setup.freeHint': "Today's map, with current governors and parties.",
+  'conquest.setup.invented': 'Today, with an invented world',
+  'conquest.setup.inventedHint':
+    "Today's map, with current governors and parties. Each game invents the world's crises.",
+  'conquest.setup.news': 'Today, with the real news',
+  'conquest.setup.newsMissing': 'Today, with the real news · none yet',
+  'conquest.setup.newsHint':
+    "Today's map, in a world that begins with what the media are talking about. What follows is fiction.",
   'conquest.setup.lockedHint': 'This moment is locked. It is unlocked in the shop.',
   'conquest.hud.era': '{{year}} · {{label}}',
   'conquest.back': 'Back to menu',

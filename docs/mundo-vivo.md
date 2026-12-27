@@ -91,7 +91,7 @@ Todas son inventadas; el juego no explica cómo se hace ninguna droga.
 - **Focos** (`world/flashpoints.ts`): guerras, virus, crisis y bloqueos entre países que nacen solos, suben de 1 a 3 y se apagan. Cambian
   el dólar, la salud, la seguridad o el malestar, y traen sus cartas (`cards/globe.ts`), distintas para presidente y para el resto.
 - **Diario:** el botón Diario muestra la tapa del turno, con el foco más grave, lo que pasó en el país y en el mundo.
-- **Noticias reales** (`world/today.ts`): una partida nueva arranca con los temas de los que hablan los medios ese día, según GDELT. El diario los
+- **Noticias reales** (`world/today.ts`): son una variante que se elige en "Punto de partida", al lado del mundo inventado (el de siempre) y de las épocas históricas. La partida arranca con los temas de los que hablan los medios ese día, según GDELT. El diario los
   marca y dice de qué fecha son. El tema y los países son reales; los titulares y cómo sigue son ficción. No entran en las épocas históricas.
 - Lo que pasa en el país sale siempre de la partida.
 

@@ -29,10 +29,10 @@ function timeout(ms: number): Promise<null> {
   return new Promise((resolve) => setTimeout(resolve, ms, null));
 }
 
-async function fetchTicket(): Promise<ConquestTicket | null> {
+async function fetchTicket(news: boolean): Promise<ConquestTicket | null> {
   try {
     const { ticketId, seed, today } = await apiSend<Partial<Record<string, unknown>>>('conquest/start', {
-      news: true,
+      news,
     });
     if (typeof ticketId !== 'string' || !Number.isSafeInteger(seed) || (seed as number) < 0) return null;
     return { id: ticketId, seed: seed as number, today: parseTodaysWorld(today) };
@@ -42,8 +42,8 @@ async function fetchTicket(): Promise<ConquestTicket | null> {
 }
 
 /** A ticket for a ranked game, or null to play unranked: starting never depends on the server. */
-export function requestConquestTicket(): Promise<ConquestTicket | null> {
-  return Promise.race([fetchTicket(), timeout(TICKET_TIMEOUT_MS)]);
+export function requestConquestTicket(news: boolean): Promise<ConquestTicket | null> {
+  return Promise.race([fetchTicket(news), timeout(TICKET_TIMEOUT_MS)]);
 }
 
 export function submitConquestRun(record: RankableRecord): Promise<{ score: number }> {

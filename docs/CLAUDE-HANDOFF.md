@@ -4,6 +4,8 @@ Leer primero `CLAUDE.md`, después este archivo y `security_best_practices_repor
 
 ## 2026-12-26 — Noticias reales en el diario ([PR 228](https://github.com/ilandaniele/republica-en-llamas/pull/228))
 
+- **Es una variante, no el modo normal:** se elige en "Punto de partida" (`ScenarioPicker`, opción `news`). Sin elegirla el mundo es inventado y
+  `POST /api/conquest/start` va con `news: false`. Si el servidor todavía no leyó noticias, la opción sale deshabilitada.
 - **Qué es:** la partida empieza con los temas de las noticias del día. Los dos más nombrados ya están en marcha; el resto brota antes que
   los inventados. Explicado en `docs/mundo-vivo.md`.
 - **Fuente:** archivos crudos de GDELT (`data.gdeltproject.org/gdeltv2/*.gkg.csv.zip`), gratis, sin clave. Uso comercial permitido con cita y
@@ -14,7 +16,7 @@ Leer primero `CLAUDE.md`, después este archivo y `security_best_practices_repor
   (dos de cada tres medios leídos son de ahí). Los golpes de Estado quedan afuera: un título no distingue uno de hoy del juicio por uno viejo.
 - **Ranking:** la copia que vale es la del ticket (`conquest_tickets.today`), nunca la que manda el cliente. `POST /api/conquest/start` la da solo si
   el cuerpo trae `news: true`, para no romper a quien tenga la web anterior en caché. **`STORY_RULES` sigue en 4:** sin noticias se juega igual.
-- **Invitados:** `GET /api/conquest/news`. Empezar no espera a las noticias. Las épocas históricas no las usan.
+- **Consulta pública:** `GET /api/conquest/news`, para invitados y para saber si hay noticias. Empezar no espera a las noticias. Las épocas históricas no las usan.
 - **Medido:** 24 archivos, entre 11.000 y 27.000 artículos, 1 a 3 s de procesador en la PC y 23 s de reloj desde un Worker de prueba en Cloudflare.
 - **Después de publicar:** el diario tiene noticias reales recién tras el primer cron. Mirar los registros `news_read`, `news_file_failed` y `news_failed`.
 

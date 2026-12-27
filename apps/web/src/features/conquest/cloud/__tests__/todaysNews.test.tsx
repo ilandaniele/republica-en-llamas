@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { flashpointsOf } from '@republica/game-engine';
@@ -19,7 +19,9 @@ vi.mock('../../../../lib/api.js', async (original) => ({ ...(await original<obje
 const TODAY = { day: '2026-12-26', topics: [{ kind: 'border_clash', nation: 'ru', rival: 'ua' }] };
 const USER = { id: 'ana', email: 'ana@example.test', name: 'Ana' };
 
-async function begin(user: typeof USER | null) {
+const NEWS = 'Hoy, con las noticias reales';
+
+function mount(user: typeof USER | null) {
   render(
     <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
       <AuthContext.Provider value={{ user, loading: false }}>
@@ -29,14 +31,26 @@ async function begin(user: typeof USER | null) {
       </AuthContext.Provider>
     </QueryClientProvider>,
   );
-  const button = await screen.findByRole('button', { name: 'Empezar' });
-  await act(async () => {
-    await new Promise((resolve) => setTimeout(resolve, 0));
-  });
-  fireEvent.click(button);
+}
+
+const origin = () => screen.getByLabelText('Punto de partida');
+const pick = (value: string) => fireEvent.change(origin(), { target: { value } });
+
+async function pickNews() {
+  await waitFor(() => expect(screen.getByRole('option', { name: NEWS })).toBeEnabled());
+  pick('news');
+}
+
+async function begin() {
+  fireEvent.click(await screen.findByRole('button', { name: 'Empezar' }));
   await waitFor(() => expect(useConquestStore.getState().game).not.toBeNull());
   return useConquestStore.getState().game!;
 }
+
+const answerWith = (news: unknown) =>
+  api.apiGet.mockImplementation((path: string) =>
+    Promise.resolve(path === 'conquest/news' ? news : { cloud: null }),
+  );
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -46,29 +60,62 @@ beforeEach(() => {
 });
 
 describe('beginning with the real news', () => {
-  it('gives a guest the news everybody can read', async () => {
-    api.apiGet.mockResolvedValue(TODAY);
-    const game = await begin(null);
-    expect(flashpointsOf(game)).toMatchObject([{ ...TODAY.topics[0], real: true }]);
+  it('gives a guest who picks them the news everybody can read', async () => {
+    answerWith(TODAY);
+    mount(null);
+    await pickNews();
+    expect(flashpointsOf(await begin())).toMatchObject([{ ...TODAY.topics[0], real: true }]);
     expect(api.apiSend).not.toHaveBeenCalled();
   });
 
   it('gives an account the news of its ticket, which the server judges it with', async () => {
-    api.apiGet.mockResolvedValue({ cloud: null });
+    answerWith(TODAY);
     api.apiSend.mockResolvedValue({ ticketId: 'ticket', seed: 5, today: TODAY });
-    const game = await begin(USER);
+    mount(USER);
+    await pickNews();
+    const game = await begin();
     expect(api.apiSend).toHaveBeenCalledWith('conquest/start', { news: true });
     expect(game.seed).toBe(5);
     expect(flashpointsOf(game)).toMatchObject([{ ...TODAY.topics[0], real: true }]);
   });
 
+  it('invents the world unless the player picks the news', async () => {
+    answerWith(TODAY);
+    api.apiSend.mockResolvedValue({ ticketId: 'ticket', seed: 5, today: null });
+    mount(USER);
+    await waitFor(() => expect(screen.getByRole('option', { name: NEWS })).toBeEnabled());
+    expect(origin()).toHaveDisplayValue('Hoy, con un mundo inventado');
+    const game = await begin();
+    expect(api.apiSend).toHaveBeenCalledWith('conquest/start', { news: false });
+    expect(game.world).not.toHaveProperty('today');
+  });
+
+  it('lets the player go back to an invented world', async () => {
+    answerWith(TODAY);
+    mount(null);
+    await pickNews();
+    pick('free');
+    expect((await begin()).world).not.toHaveProperty('today');
+  });
+
+  it('offers the news next to the eras to whoever is not a president', async () => {
+    answerWith(TODAY);
+    mount(null);
+    expect(screen.queryByRole('option', { name: /1989/ })).toBeNull();
+    fireEvent.click(await screen.findByRole('button', { name: 'Un civil' }));
+    expect(screen.getByRole('option', { name: /1989/ })).toBeInTheDocument();
+    await pickNews();
+    expect(origin()).toHaveDisplayValue(NEWS);
+  });
+
   it.each([
     ['the server fails', () => api.apiGet.mockRejectedValue(new TypeError('Failed to fetch'))],
-    ['there are none', () => api.apiGet.mockResolvedValue(null)],
-    ['they make no sense', () => api.apiGet.mockResolvedValue({ day: 'x', topics: [{ kind: 'party' }] })],
-  ])('starts all the same when %s', async (_name, prepare) => {
+    ['there are none', () => answerWith(null)],
+    ['they make no sense', () => answerWith({ day: 'x', topics: [{ kind: 'party' }] })],
+  ])('keeps them out of reach when %s, and starts all the same', async (_name, prepare) => {
     prepare();
-    const game = await begin(null);
-    expect(game.world).not.toHaveProperty('today');
+    mount(null);
+    expect(screen.getByRole('option', { name: /todavía no hay/ })).toBeDisabled();
+    expect((await begin()).world).not.toHaveProperty('today');
   });
 });
