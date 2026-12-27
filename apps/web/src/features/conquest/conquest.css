@@ -40,16 +40,16 @@
   min-width: 0;
 }
 
-/* On a phone the cast is long: the way in stays at hand while the player looks through it. */
+/* The cast and the choices are long: the way in stays at hand while the player looks through them. */
+.conquest-setup-form .play-button {
+  position: sticky;
+  z-index: 2;
+  bottom: calc(12px + env(safe-area-inset-bottom));
+}
+
 @media (max-width: 1023px) {
   .conquest-setup-details {
     display: contents;
-  }
-
-  .conquest-setup-form .play-button {
-    position: sticky;
-    z-index: 2;
-    bottom: calc(12px + env(safe-area-inset-bottom));
   }
 }
 

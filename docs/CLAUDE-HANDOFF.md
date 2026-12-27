@@ -14,7 +14,8 @@ Leer primero `CLAUDE.md`, después este archivo y `security_best_practices_repor
 - **`STORY_RULES` pasó a 5:** las partidas empezadas con las reglas viejas siguen, pero quedan fuera del ranking.
 - **Equilibrio:** ventaja de los rivales online por época en `multiplayer/incumbent.ts`, ajustada con `simulate-online-president.ts`.
   "El país partido" es la más difícil: un bot que no pelea pierde 6 de cada 10 partidas antes del turno 60.
-- **Ilustraciones:** Blender, módulos nuevos en `art/blender/keyart/cards/`. Las que faltan se toman de escenas parecidas.
+- **Ilustraciones:** 32 de Blender (`art/blender/keyart/cards/`). Las 24 cartas de época desde 1984 y las 12 `hist_*` de 1930 a 1973 reusan escenas.
+- **Playwright local:** `e2e/server.ts` reusa `apps/web/dist` si existe. Compilar antes, o usar `E2E_REBUILD=1`, o se prueba una versión vieja.
 - **Límite:** nombres de unidades, armas y fronteras son los de hoy también en las épocas viejas.
 
 ## 2026-12-26 — Noticias reales en el diario ([PR 228](https://github.com/ilandaniele/republica-en-llamas/pull/228))
