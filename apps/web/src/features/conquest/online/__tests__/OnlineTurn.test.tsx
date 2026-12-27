@@ -96,7 +96,7 @@ describe('online trades', () => {
     expect(within(screen.getByRole('list')).getByText(/UCR · Mendoza · Periodista/)).toBeInTheDocument();
     fetchMock.mockResolvedValueOnce(new Response(JSON.stringify(room)));
     await act(async () =>
-      fireEvent.change(screen.getByLabelText('Tu oficio'), { target: { value: 'doctor' } }),
+      fireEvent.change(screen.getByLabelText('Tu trabajo'), { target: { value: 'doctor' } }),
     );
     expect(fetchMock.mock.calls[0]![0]).toBe(`/api/conquest/rooms/${CODE}/lobby`);
     expect(JSON.parse(fetchMock.mock.calls[0]![1].body)).toEqual({ trade: 'doctor' });
@@ -122,7 +122,7 @@ describe('online trades', () => {
     await play(newMatch());
     expect(screen.queryByRole('button', { name: /Dar clases/ })).not.toBeInTheDocument();
     fireEvent.click(button(/^Docente/));
-    expect(screen.getByText('Nuevo oficio: Docente')).toBeInTheDocument();
+    expect(screen.getByText('Nuevo trabajo: Docente')).toBeInTheDocument();
     expect(button(/Dar clases/)).toBeEnabled();
   });
 });

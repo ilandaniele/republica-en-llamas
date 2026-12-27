@@ -37,6 +37,7 @@ export function SelfPanel({ game }: { game: ConquestState }) {
           {isRebel ? roleName(t, game) : `${roleName(t, game)}, ${partyName(t, player.party, game)}`}
         </p>
         <dl className="self-traits">
+          <Trait label={t('conquest.path.title')} value={t(`conquest.path.${player.path}`)} />
           <Trait label={t('conquest.world.ui.where')} value={cellName(t, hero.cell)} />
           <Trait label={t('conquest.world.ui.moves')} value={`${hero.moves}/${heroMoves(game)}`} />
           <Trait label={t('conquest.hud.funds')} value={player.funds} />

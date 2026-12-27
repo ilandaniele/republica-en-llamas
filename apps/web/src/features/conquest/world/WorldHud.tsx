@@ -11,10 +11,11 @@ import {
 import type { ConquestState } from '@republica/game-engine';
 import { PartyMark } from '../ConquestHud.js';
 import { turnText } from '../labels.js';
+import { isUnpopular } from '../presidency/approval.js';
 import { IncomingNotice } from './atom/IncomingNotice.js';
 import { alarmLevel, alarmText, isAlarming } from './atom/readings.js';
 import { crimeText, isDangerous } from './crime.js';
-import { roleName } from './worldLabels.js';
+import { standingOf } from './worldLabels.js';
 import './worldHud.css';
 
 function Reading({
@@ -49,7 +50,7 @@ export function WorldHud({ game }: { game: ConquestState }) {
       <p className="world-hud-who">
         <PartyMark game={game} />
         <strong>{player.name}</strong>
-        <span>{roleName(t, game)}</span>
+        <span>{standingOf(t, game)}</span>
       </p>
       <dl>
         <Reading label={t('conquest.hud.actions')}>
@@ -67,6 +68,11 @@ export function WorldHud({ game }: { game: ConquestState }) {
         <Reading label={t('conquest.crime.title')} isAlert={isDangerous(crime)}>
           {crimeText(t, crime)}
         </Reading>
+        {game.presidency && (
+          <Reading label={t('conquest.presidency.approval')} isAlert={isUnpopular(game.presidency.game)}>
+            {Math.round(game.presidency.game.political.popularity)}%
+          </Reading>
+        )}
         {isAlarming(alarm) && (
           <Reading label={t('conquest.atom.alarm')} isAlert={alarmLevel(alarm) === 'edge'}>
             {alarmText(t, alarm)}

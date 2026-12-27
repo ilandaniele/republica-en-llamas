@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { defaultPresidentialDecision, findSeat } from '@republica/game-engine';
 import type { ConquestRoomView, EventCard, GameState } from '@republica/game-engine';
-import { useSidePanelLayout } from '../layout.js';
 import { PresidentialCardModal } from '../presidency/PresidentialCardModal.js';
 import { presidentialDecisionLabel } from './onlineLabels.js';
 import { useOnlineStore } from './onlineStore.js';
@@ -33,7 +32,6 @@ interface RoundDecisionProps {
 function RoundDecision({ room, card, game, hasEvent }: RoundDecisionProps) {
   const { t } = useTranslation();
   const decidePresidential = useOnlineStore((s) => s.decidePresidential);
-  const docked = useSidePanelLayout();
   const [opened, setOpen] = useState<boolean | null>(null);
   const eventPending = hasEvent && room.choice === null;
   const open = opened ?? (room.decision === null && !eventPending);
@@ -43,7 +41,6 @@ function RoundDecision({ room, card, game, hasEvent }: RoundDecisionProps) {
     <PresidentialCardModal
       card={card}
       game={game}
-      docked={docked}
       onDecide={(decision) => {
         decidePresidential(decision);
         setOpen(false);
@@ -53,7 +50,6 @@ function RoundDecision({ room, card, game, hasEvent }: RoundDecisionProps) {
       footer={<LaterButton onLater={() => setOpen(false)} />}
     />
   );
-  if (docked && dialog) return dialog;
   return (
     <section className="conquest-panel online-event" aria-labelledby="online-presidency-title">
       <h2 id="online-presidency-title" className="conquest-panel-heading">

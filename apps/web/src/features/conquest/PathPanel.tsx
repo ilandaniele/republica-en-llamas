@@ -1,8 +1,16 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ARREST_HEAT, MAX_PATH_RANK, botchChance, takesSpyCourse, workCost } from '@republica/game-engine';
+import {
+  ARREST_HEAT,
+  MAX_PATH_RANK,
+  botchChance,
+  shiftOf,
+  takesSpyCourse,
+  workCost,
+} from '@republica/game-engine';
 import type { ConquestState } from '@republica/game-engine';
 import { ActionButton } from './ActionButton.js';
+import { effectChips } from './labels.js';
 import { CapitalActions } from './national/CapitalActions.js';
 import { LifeChapters } from './trades/LifeStory.js';
 import { TradePicker } from './trades/TradePicker.js';
@@ -17,6 +25,15 @@ export function PathPanel({ game }: { game: ConquestState }) {
   const isSettling = !!life && game.turn < life.changeReadyAt;
   const cost = workCost(game.player);
   const botch = Math.round(botchChance(game.player) * 100);
+  const shift = shiftOf(game);
+  const gains =
+    shift &&
+    [
+      ...effectChips(t, { funds: shift.pay.funds ?? 0, renown: shift.pay.renown ?? 0 }),
+      ...(shift.promotion && rank < MAX_PATH_RANK
+        ? [t('conquest.path.promotion', { chance: Math.round(shift.promotion * 100) })]
+        : []),
+    ].join(' · ');
   const workKey = takesSpyCourse(game.player) ? 'spyCourse' : path;
   return (
     <div className="conquest-path">
@@ -33,11 +50,13 @@ export function PathPanel({ game }: { game: ConquestState }) {
           </span>
         )}
       </p>
+      {path !== 'none' && <p className="conquest-muted">{t(`conquest.path.good.${path}`)}</p>}
       {heat >= ARREST_HEAT && <p className="conquest-action-reason">{t('conquest.path.heatHigh')}</p>}
       {path !== 'none' && (
         <div className="conquest-path-actions">
           <ActionButton game={game} action={{ type: 'work' }} {...(cost > 0 && { cost })}>
             {t(`conquest.action.work.${workKey}`)}
+            <small className="conquest-action-effects">{gains}</small>
             {botch > 0 && (
               <small className="conquest-action-effects">
                 {t('conquest.path.botchRisk', { chance: botch })}

@@ -4,7 +4,6 @@ import {
   createConquestGame,
   newConquestRecord,
   newStoryRecord,
-  parseConquestSave,
   recordConquestMove,
   recordStoryMove,
 } from '@republica/game-engine';
@@ -22,6 +21,8 @@ import { STORY_SAVE } from '../../lib/savedStory.js';
 import { trackGameStarted } from '../../lib/analytics.js';
 import { markLocalChange } from './cloud/syncMark.js';
 import { isSidePanelLayout } from './layout.js';
+import type { Outcome } from './outcome.js';
+import { readSave } from './readSave.js';
 import { changeTroopOrder, startTroopOrder } from './orders/troopOrder.js';
 import type { TroopOrderControls } from './orders/troopOrder.js';
 import type { TroopOrder } from '../../components/country-map/orders/mapOrders.js';
@@ -32,7 +33,7 @@ export const CONQUEST_SAVE_KEY = STORY_SAVE;
 
 export function loadConquestSave(): ConquestSave | null {
   try {
-    return parseConquestSave(JSON.parse(browserStorage.getItem(CONQUEST_SAVE_KEY) ?? 'null'));
+    return readSave(JSON.parse(browserStorage.getItem(CONQUEST_SAVE_KEY) ?? 'null'));
   } catch {
     return null;
   }
@@ -73,6 +74,8 @@ interface ConquestStore extends TroopOrderControls {
   record: GameRecord;
   selected: string | null;
   order: TroopOrder | null;
+  /** What the last order changed; a new turn wipes it. */
+  outcome: Outcome | null;
   start: (options: ConquestOptions, ticket?: ConquestTicket | null) => void;
   act: (action: ConquestAction) => void;
   /** Gives an order of the living world. */
@@ -89,6 +92,7 @@ interface ConquestStore extends TroopOrderControls {
 /** What belongs to the game being left, and not to the next one. */
 function forgetGame() {
   clearEmblem();
+  useConquestStore.setState({ outcome: null });
   useWorldStore.getState().reset();
 }
 
@@ -102,12 +106,16 @@ export const useConquestStore = create<ConquestStore>((set, get) => {
     const { game, record } = get();
     if (!game) return;
     const next = applyStoryMove(game, move);
-    if (next !== game) update({ game: next, record: recordMove(record, move) });
+    if (next === game) return;
+    update({ game: next, record: recordMove(record, move) });
+    const take = (get().outcome?.take ?? 0) + 1;
+    set({ outcome: move.type === 'end_turn' ? null : { before: game, after: next, take } });
   };
   return {
     ...(loadConquestSave() ?? NO_SAVE),
     selected: null,
     order: null,
+    outcome: null,
     start: (options, ticket = null) => {
       trackGameStarted({
         difficulty: options.warMode ? 'war' : 'peace',

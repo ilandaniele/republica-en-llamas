@@ -1,8 +1,9 @@
-import { parseConquestSave, parseEmblem, parseTodaysWorld } from '@republica/game-engine';
+import { parseEmblem, parseTodaysWorld } from '@republica/game-engine';
 import type { ConquestRecord, ConquestSave, Emblem, StoryRecord } from '@republica/game-engine';
 import { apiSend } from '../../../lib/api.js';
 import { createSaveApi } from '../../../lib/cloudSave/saveApi.js';
 import type { ConquestTicket } from '../conquestStore.js';
+import { readSave } from '../readSave.js';
 import type { CloudSave as CloudSaveOf } from '../../../lib/cloudSave/saveApi.js';
 
 const TICKET_TIMEOUT_MS = 5000;
@@ -17,7 +18,7 @@ export interface SyncedSave extends ConquestSave {
 export type CloudSave = CloudSaveOf<SyncedSave>;
 
 function parseSyncedSave(value: unknown): SyncedSave | null {
-  const save = parseConquestSave(value);
+  const save = readSave(value);
   if (!save) return null;
   const { emblem } = value as { emblem?: unknown };
   return emblem === undefined ? save : { ...save, emblem: parseEmblem(emblem) };

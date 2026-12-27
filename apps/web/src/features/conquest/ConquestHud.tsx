@@ -15,6 +15,7 @@ import { partyColor } from '../../components/country-map/palette.js';
 import { PartyEmblem } from './politics/emblem/PartyEmblem.js';
 import { useEmblemStore } from './politics/emblem/emblemStore.js';
 import { GovernmentLine } from './politics/GovernmentLine.js';
+import { standingOf } from './world/worldLabels.js';
 
 function Stat({ label, value, alert }: { label: string; value: string | number; alert?: boolean }) {
   return (
@@ -82,7 +83,7 @@ export function ConquestHud({ game, hasProgram = true }: ComponentProps<typeof G
             {player.name} ·{' '}
             {isVoter
               ? t('conquest.mode.voter')
-              : `${officeName(t, player.office)} · ${partyName(t, player.party, game)}`}
+              : `${standingOf(t, game)} · ${partyName(t, player.party, game)}`}
           </span>
         </p>
       </div>

@@ -49,12 +49,10 @@ function optionText(t: Translate, game: ConquestState, card: WorldCard, option: 
 export function WorldCardDialog({
   game,
   card,
-  docked,
   header,
 }: {
   game: ConquestState;
   card: WorldCard;
-  docked: boolean;
   header: ReactNode;
 }) {
   const { t } = useTranslation();
@@ -64,7 +62,6 @@ export function WorldCardDialog({
   const { scene, category } = worldCardScene(card.id);
   return (
     <CardFrame
-      docked={docked}
       className="event-card conquest-event"
       aria-labelledby="world-card-title"
       aria-describedby="world-card-body"

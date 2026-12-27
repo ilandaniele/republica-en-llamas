@@ -1,4 +1,4 @@
-import { parseConquestSave } from '@republica/game-engine';
+import { readSave } from '../readSave.js';
 import type { ConquestSave } from '@republica/game-engine';
 import * as cloudSave from '../../../lib/cloudSave/decideSync.js';
 import type { SaveComparison, SyncDecision } from '../../../lib/cloudSave/decideSync.js';
@@ -24,7 +24,7 @@ function recordContinues(later: ConquestSave, earlier: ConquestSave): boolean {
 function isSameSave(a: ConquestSave, b: ConquestSave): boolean {
   if (a.record && b.record && !isLogFull(a) && !isLogFull(b))
     return recordContinues(a, b) && recordContinues(b, a);
-  return sameJson(parseConquestSave(a), parseConquestSave(b));
+  return sameJson(readSave(a), readSave(b));
 }
 
 export const conquestComparison: SaveComparison<ConquestSave> = {

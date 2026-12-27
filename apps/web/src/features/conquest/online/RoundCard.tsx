@@ -5,9 +5,13 @@ import type { Deal } from '../turnDeal.js';
 import { TurnTimer } from './TurnTimer.js';
 
 /** Heads a round's card with the turn, its place among the round's cards and the time left. */
-export function RoundBand({ room, ...deal }: { room: ConquestRoomView } & Pick<Deal, 'step' | 'total'>) {
+export function RoundBand({
+  room,
+  who,
+  ...deal
+}: { room: ConquestRoomView; who?: string } & Pick<Deal, 'step' | 'total'>) {
   return (
-    <TurnBand turn={room.match!.turn} deal={deal}>
+    <TurnBand turn={room.match!.turn} deal={deal} {...(who && { who })}>
       <TurnTimer room={room} />
     </TurnBand>
   );

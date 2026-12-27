@@ -13,6 +13,7 @@ import { DutyAction } from './DutyAction.js';
 import { ProtestActions } from './national/ProtestActions.js';
 import { ProvincePolitics } from './politics/ProvincePolitics.js';
 import { partyName, provinceName } from './labels.js';
+import { SpentActions } from './OutcomeNotice.js';
 import { SignatureAction } from './trades/SignatureAction.js';
 import { TroopOrders } from './orders/TroopOrders.js';
 import { isDangerous } from './world/crime.js';
@@ -83,6 +84,7 @@ function ProvinceActions({ game, province }: { game: ConquestState; province: Co
   const { path, rank } = game.player;
   return (
     <div className="conquest-panel-actions">
+      <SpentActions actionPoints={game.actionPoints} />
       <ProtestActions game={game} province={province} />
       <DutyAction game={game} province={province} />
       {!game.household && (

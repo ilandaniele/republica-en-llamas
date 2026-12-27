@@ -17,7 +17,6 @@ interface Props {
   onDecide: (decision: PresidentialDecision) => void;
   /** Solo: a bill gets a session with its count and every tool of Congress, not only a vote. */
   session?: boolean;
-  docked?: boolean;
   /** Online: the round timer above the card and a way to put it off below. */
   header?: ReactNode;
   footer?: ReactNode;
@@ -82,7 +81,6 @@ export function PresidentialCardModal({
   game,
   onDecide: decide,
   session = false,
-  docked = false,
   header,
   footer,
   onEscape,
@@ -92,7 +90,6 @@ export function PresidentialCardModal({
   const [selected, setSelected] = useState<number | null>(null);
   return (
     <CardFrame
-      docked={docked}
       {...(onEscape && { onEscape })}
       className="conquest-presidential"
       {...(card.isLaw

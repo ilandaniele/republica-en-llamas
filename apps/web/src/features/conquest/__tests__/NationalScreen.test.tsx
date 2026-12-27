@@ -48,8 +48,7 @@ describe('Conquest national economy', () => {
     mount(game());
     const economy = screen.getByRole('region', { name: 'Economía del país' });
     expect(within(economy).getByText('12%')).toBeInTheDocument();
-    expect(within(economy).getByText('45/100')).toBeInTheDocument();
-    expect(within(economy).getByText('100%')).toBeInTheDocument();
+    expect(within(economy).getByText('Tranquilo')).toBeInTheDocument();
     expect(screen.queryByText('Medidas de gobierno')).not.toBeInTheDocument();
     expect(screen.queryByText('Tu fortuna mueve el país')).not.toBeInTheDocument();
   });

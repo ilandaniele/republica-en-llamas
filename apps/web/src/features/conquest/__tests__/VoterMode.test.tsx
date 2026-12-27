@@ -45,7 +45,7 @@ describe('ordinary citizen mode', () => {
     fireEvent.click(screen.getByRole('radio', { name: /^Familia que vota/ }));
     fireEvent.click(button('Empezar'));
     expect(current().household).toEqual({ unpaidTurns: 0, voted: null });
-    expect(screen.getByRole('region', { name: 'Tu casa' })).toBeInTheDocument();
+    expect(screen.getByRole('region', { name: 'Tu casa', hidden: true })).toBeInTheDocument();
   });
 
   it('shows the month at home and hides the political career', () => {

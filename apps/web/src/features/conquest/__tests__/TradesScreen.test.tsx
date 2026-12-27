@@ -53,7 +53,7 @@ afterEach(cleanup);
 describe('trades on the Conquest screen', () => {
   it('shows twelve trades three at a time, each with what it is good at', () => {
     open(newGame());
-    const groups = within(screen.getByRole('group', { name: 'Tipos de oficio' })).getAllByRole('button');
+    const groups = within(screen.getByRole('group', { name: 'Tipos de trabajo' })).getAllByRole('button');
     expect(groups.map((group) => group.textContent)).toEqual(['Barrio', 'Fuerzas', 'Fama', 'Plata']);
     expect(button(/^Médico.*Calma tu provincia/)).toBeEnabled();
     expect(screen.queryByRole('button', { name: /^Periodista/ })).not.toBeInTheDocument();
@@ -63,12 +63,12 @@ describe('trades on the Conquest screen', () => {
     fireEvent.click(button(/^Periodista/));
     expect(current().player.path).toBe('journalist');
     expect(screen.getByText(/Con rango 1 se abre tu acción especial/)).toBeInTheDocument();
-    expect(screen.getByText('Podés cambiar de oficio desde el turno 6.')).toBeInTheDocument();
+    expect(screen.getByText('Podés cambiar de trabajo desde el turno 6.')).toBeInTheDocument();
   });
 
   it('changes trade for a price and keeps the story', () => {
     open({ ...gameWith({ path: 'doctor', rank: 3, funds: 40, renown: 30 }), turn: 9 });
-    fireEvent.click(button('Cambiar de oficio'));
+    fireEvent.click(button('Cambiar de trabajo'));
     expect(screen.getByText('Cambiar cuesta 10 fondos y 6 de renombre.')).toBeInTheDocument();
     fireEvent.click(button(/^Docente.*Empezás con rango 1/));
     expect(current().player).toMatchObject({ path: 'teacher', rank: 1, funds: 30, renown: 24 });

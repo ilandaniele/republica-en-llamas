@@ -53,6 +53,11 @@
     background-color 150ms ease;
 }
 
+/* An odd one out takes the whole first row. */
+.gov-tabs button:first-child:nth-last-child(odd) {
+  grid-column: 1 / -1;
+}
+
 .gov-tabs button[aria-selected='true'] {
   background: #2a3854;
   color: var(--white);

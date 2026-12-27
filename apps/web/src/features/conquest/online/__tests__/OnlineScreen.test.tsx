@@ -531,7 +531,7 @@ describe('online war and events', () => {
     expect(screen.getByRole('dialog')).toBeInTheDocument();
   });
 
-  it('deals the event card beside the map on wide screens, with the turn and the time left', async () => {
+  it('deals the event card over the map, with the turn and the time left', async () => {
     vi.stubGlobal('matchMedia', () => ({
       matches: true,
       addEventListener: vi.fn(),
@@ -540,8 +540,7 @@ describe('online war and events', () => {
     const view = warView();
     view.match!.seats[0]!.event = { cardId: 'donor', province: '50' };
     const socket = await enterRoom(view);
-    const card = screen.getByRole('region', { name: 'Un empresario quiere "colaborar"' });
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    const card = screen.getByRole('dialog', { name: 'Un empresario quiere "colaborar"' });
     expect(within(card).getByText(`Turno ${view.match!.turn}`)).toBeInTheDocument();
     expect(within(card).getByText(/Cierra en/)).toBeInTheDocument();
     fireEvent.click(within(card).getByRole('button', { name: /Aceptar el sobre/ }));
