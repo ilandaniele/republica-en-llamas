@@ -9,6 +9,7 @@ import {
   commandsUnit,
   garrisonable,
   heroMoves,
+  isInside,
 } from '@republica/game-engine';
 import type { ConquestState, FieldUnit } from '@republica/game-engine';
 import { UnitIcon } from '../../../../components/country-map/world/UnitIcon.js';
@@ -19,7 +20,9 @@ import { effectChips } from '../../labels.js';
 import { OrderButton } from '../OrderButton.js';
 import { unitKit } from '../unitNames.js';
 import { cellName, worldErrorText } from '../worldLabels.js';
-import { useWorldStore } from '../worldStore.js';
+import { showOnMap, useWorldStore } from '../worldStore.js';
+import { jailChips } from '../jail.js';
+import { MoveSelf } from './MoveSelf.js';
 import { goalOf, moveOrder } from './orders.js';
 import '../orders.css';
 import './pieceBar.css';
@@ -84,7 +87,8 @@ export function ActsHere({ game }: { game: ConquestState }) {
     <ul className="piece-acts">
       {acts.map((act) => {
         const odds = actOdds(game, act);
-        const { nation: _nation, ...own } = ACTS[act].effect;
+        const { effect, jail } = ACTS[act];
+        const { nation: _nation, ...own } = effect;
         return (
           <li key={act}>
             <OrderButton game={game} action={{ type: 'act', act }}>
@@ -93,6 +97,7 @@ export function ActsHere({ game }: { game: ConquestState }) {
                 {[
                   odds !== null && t('conquest.world.ui.chance', { chance: Math.round(odds * 100) }),
                   ...effectChips(t, own),
+                  ...(jail ? jailChips(t, jail) : []),
                 ]
                   .filter(Boolean)
                   .join(', ')}
@@ -124,7 +129,17 @@ function UnitOrders({ game, unit }: { game: ConquestState; unit: FieldUnit }) {
   );
 }
 
-function hintKey(piece: MapPiece, target: number | undefined, moves: number): string {
+function HeroOrders({ game }: { game: ConquestState }) {
+  return (
+    <>
+      {game.world!.hero.moves > 0 && <MoveSelf key={game.world!.hero.cell} game={game} />}
+      <ActsHere game={game} />
+    </>
+  );
+}
+
+function hintKey(piece: MapPiece, target: number | undefined, moves: number, isJailed: boolean): string {
+  if (isJailed && piece.id === 'hero') return 'conquest.world.jail.hint';
   if (!piece.isYours) return 'conquest.world.ui.enemyHint';
   if (target !== undefined) return 'conquest.world.ui.onTheWay';
   if (!moves) return 'conquest.world.ui.spentHint';
@@ -145,12 +160,13 @@ export function PieceBar({
   const { t } = useTranslation();
   const goal = useWorldStore((s) => s.goal);
   const { hero, units, cards } = game.world!;
+  const isWaiting = cards.length > 0;
   const piece = map.pieces.find(({ id }) => id === map.picked) ?? map.pieces[0]!;
   const unit = units.find(({ id }) => id === piece.id);
   const target = unit ? unit.target : hero.target;
   const { moves } = unit ?? hero;
+  const canOrder = !isWaiting && !game.isOver;
   const isYours = unit ? commandsUnit(game, unit) : true;
-  const isWaiting = cards.length > 0;
   const icon = <UnitIcon kind={piece.look} size={28} />;
   return (
     <section className="piece-bar" aria-label={t('conquest.world.ui.pieceBar')}>
@@ -164,7 +180,7 @@ export function PieceBar({
         </div>
         <div className="piece-gauges">
           {unit && <Gauge label={t('conquest.world.ui.strength')} value={unit.strength} max={MAX_STRENGTH} />}
-          {isYours && (
+          {isYours && (unit || !isInside(game)) && (
             <Gauge
               label={t('conquest.world.ui.moves')}
               value={moves}
@@ -178,13 +194,22 @@ export function PieceBar({
         <GoalOrder game={game} unit={unit} cell={goal} />
       ) : (
         <p className="piece-hint">
-          {t(isWaiting ? 'conquest.world.ui.cardFirst' : hintKey(piece, target, moves), {
+          {t(isWaiting ? 'conquest.world.ui.cardFirst' : hintKey(piece, target, moves, isInside(game)), {
             place: target === undefined ? '' : cellName(t, target),
           })}
         </p>
       )}
-      {!isWaiting && isYours && goal === null && !game.isOver && (
-        <>{unit ? <UnitOrders game={game} unit={unit} /> : <ActsHere game={game} />}</>
+      {canOrder && isYours && goal === null && (
+        <>{unit ? <UnitOrders game={game} unit={unit} /> : <HeroOrders game={game} />}</>
+      )}
+      {canOrder && unit && (
+        <button
+          type="button"
+          className="conquest-button piece-back"
+          onClick={() => showOnMap('hero', hero.cell)}
+        >
+          {t('conquest.world.ui.backToSelf')}
+        </button>
       )}
     </section>
   );

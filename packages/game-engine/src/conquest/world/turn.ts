@@ -20,6 +20,8 @@ import { runNations, runRelations } from './diplomacy.js';
 import { runFaiths } from './faith.js';
 import { runFlashpoints } from './flashpoints.js';
 import { runZones } from './group.js';
+import { isInside, runJail } from './jail.js';
+import { runTurf } from './turf.js';
 import { capitalCell } from './grid.js';
 import { placeHero, resumeJourney } from './hero.js';
 import { dealRobbery } from './robbery.js';
@@ -45,7 +47,9 @@ function directResearch(state: ConquestState): ConquestState {
 /** What everyone else does when the turn closes: armies, laboratories, embassies and communities. */
 export function runWorld(state: ConquestState): ConquestState {
   const quiet = updateWorld(state, { scenes: [] });
-  const fought = runZones(runSieges(clearArrivals(runArmies(musterArmies(restUnits(alignFlags(quiet)))))));
+  const fought = runTurf(
+    runZones(runSieges(clearArrivals(runArmies(musterArmies(restUnits(alignFlags(quiet))))))),
+  );
   return runRelations(runFaiths(runDecrees(runResearch(directResearch(fought)))));
 }
 
@@ -73,25 +77,30 @@ function relocate(state: ConquestState, before: ConquestState): ConquestState {
   return wasToppled ? placeHero(state, capitalCell(rebelBase(state))) : state;
 }
 
+/** Inside, only life in prison and the bomb find the player. */
+const REACHES_A_CELL = /^(jail|bomb)_/;
+
 /** Only so many cards fit on the table; the rest go back to the deck as if nobody had seen them. */
 function setTable(state: ConquestState): ConquestState {
   const { cards, dealt } = state.world!;
-  const left = new Set(cards.slice(MAX_TURN_CARDS).map(({ id }) => id));
+  const reachable = isInside(state) ? cards.filter(({ id }) => REACHES_A_CELL.test(id)) : cards;
+  const table = reachable.slice(0, MAX_TURN_CARDS);
+  const left = new Set(cards.filter((card) => !table.includes(card)).map(({ id }) => id));
   if (!left.size) return state;
   return updateWorld(state, {
-    cards: cards.slice(0, MAX_TURN_CARDS),
+    cards: table,
     dealt: Object.fromEntries(Object.entries(dealt).filter(([id]) => !left.has(id))),
   });
 }
 
 /** The new turn: whoever was on the way keeps going, and the world puts its cards on the table. */
 export function openWorldTurn(state: ConquestState, before: ConquestState): ConquestState {
-  const settled = relocate(alignFlags(forgetPast(trimChronicle(state))), before);
+  const settled = runJail(relocate(alignFlags(forgetPast(trimChronicle(state))), before));
   const lived = runAtom(settled);
   if (lived.isOver) return lived;
   const travelled = resumeJourney(continueMarches(lived));
   const hasArrived = before.world!.hero.target !== undefined && travelled.world!.hero.target === undefined;
   const dealt = runNations(runFlashpoints(dealTurnCards(dealRobbery(runAttacks(dealAtomCards(travelled))))));
   const table = setTable(dealt);
-  return hasArrived ? meetSomeone(table) : table;
+  return hasArrived && !isInside(table) ? meetSomeone(table) : table;
 }

@@ -13,6 +13,7 @@ import { applyEffect } from './effects.js';
 import { ERA_CARDS } from './eraCards.js';
 import { muster } from './forces.js';
 import { convict, recordRank } from './life.js';
+import { imprison } from './world/jail.js';
 import { NEIGHBOUR_CARDS } from './neighbours.js';
 import { NEWS_CARDS } from './newsCards.js';
 import { POLITICS_CARDS } from './politics/cards.js';
@@ -182,6 +183,9 @@ function hottestProvince(state: ConquestState): string {
   );
 }
 
+/** Turns a caught criminal serves in the living world. */
+const MONTHS_INSIDE = 5;
+
 const PATH_CARDS: readonly ConquestCard[] = [
   {
     id: 'arrest',
@@ -191,7 +195,10 @@ const PATH_CARDS: readonly ConquestCard[] = [
       { funds: -30, heat: -30 },
       { renown: -5, heat: -50, security: -10 },
     ],
-    onResolve: (state, choice) => (choice === 1 ? convict(state) : state),
+    onResolve: (state, choice) => {
+      if (choice === 0) return state;
+      return state.world ? imprison(state, MONTHS_INSIDE) : convict(state);
+    },
   },
   {
     id: 'promotion',

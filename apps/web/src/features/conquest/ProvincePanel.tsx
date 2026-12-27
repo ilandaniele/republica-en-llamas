@@ -4,6 +4,7 @@ import {
   CONQUEST_PARTIES,
   CONQUEST_PATH_COSTS,
   crimeLevel,
+  gripIn,
   provinceCrime,
   unrestLevel,
 } from '@republica/game-engine';
@@ -77,6 +78,17 @@ function Meter({
       </div>
     </div>
   );
+}
+
+/** Whoever sells on the corners of a province and charges for looking after them, without ruling it. */
+function GangPresence({ game, id }: { game: ConquestState; id: string }) {
+  const { t } = useTranslation();
+  const groups = [game.world?.rival, game.world?.group].filter((group) => gripIn(group, id) > 0);
+  return groups.map((group) => (
+    <p key={group!.name} className="conquest-muted">
+      {t(`conquest.world.group.grip.${gripIn(group, id)}`, { name: group!.name })}
+    </p>
+  ));
 }
 
 function ProvinceActions({ game, province }: { game: ConquestState; province: ConquestProvince }) {
@@ -178,6 +190,7 @@ export function ProvincePanel({
         value={crime}
         danger={isDangerous(crime)}
       />
+      <GangPresence game={game} id={id} />
       {game.warMode && (
         <dl className="conquest-facts">
           <div>

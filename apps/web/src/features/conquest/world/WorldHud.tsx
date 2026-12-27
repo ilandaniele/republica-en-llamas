@@ -15,6 +15,7 @@ import { isUnpopular } from '../presidency/approval.js';
 import { IncomingNotice } from './atom/IncomingNotice.js';
 import { alarmLevel, alarmText, isAlarming } from './atom/readings.js';
 import { crimeText, isDangerous } from './crime.js';
+import { WalletReading, WalletWarning } from './Wallet.js';
 import { standingOf } from './worldLabels.js';
 import './worldHud.css';
 
@@ -60,7 +61,7 @@ export function WorldHud({ game }: { game: ConquestState }) {
             ))}
           </span>
         </Reading>
-        <Reading label={t('conquest.hud.funds')}>{player.funds}</Reading>
+        <WalletReading game={game} />
         <Reading label={t('conquest.hud.renown')}>{player.renown}</Reading>
         <Reading label={t('conquest.hud.security')} isAlert={isLow}>
           {player.security}
@@ -88,6 +89,7 @@ export function WorldHud({ game }: { game: ConquestState }) {
         </Reading>
       </dl>
       <IncomingNotice game={game} className="world-hud-warning" />
+      <WalletWarning game={game} />
       {isLow && !game.isOver && (
         <p className="world-hud-warning" role="status">
           {t('conquest.hud.securityLow')}

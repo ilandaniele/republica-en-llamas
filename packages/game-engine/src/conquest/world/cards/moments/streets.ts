@@ -1,6 +1,6 @@
 import { holdsPresidency } from '../../../presidency.js';
 import type { ConquestState } from '../../../types.js';
-import { goUnderground } from '../../acts.js';
+import { goUnderground } from '../../hiding.js';
 import { inForce } from '../../decrees.js';
 import { cellDistance, nearestProvince } from '../../grid.js';
 import { leadsResistance } from '../../sides.js';

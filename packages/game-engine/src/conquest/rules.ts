@@ -36,6 +36,7 @@ export type ConquestActionError =
   | 'event_pending'
   | 'no_event'
   | 'no_action_points'
+  | 'in_jail'
   | 'has_party'
   | 'needs_party'
   | 'needs_funds'
@@ -283,6 +284,7 @@ export function conquestActionError(
   if (action.type === 'presidential_decision') return presidentialDecisionError(state, action.decision);
   if (hasOpenCard(state)) return 'event_pending';
   if (action.type === 'cast_vote') return voteError(state, action.ballot);
+  if (state.world?.jail) return 'in_jail';
   if (state.actionPoints <= 0) return 'no_action_points';
   if (action.type === 'hire_security') return needFunds(state, COSTS.security);
   if (action.type === 'fundraise') return null;

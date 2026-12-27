@@ -47,7 +47,7 @@ const ROUGH = 45;
 
 /** A place with a name in a dangerous province is where a rival organisation starts. */
 function rivalGround(state: ConquestState): Occasion | null {
-  if (state.world!.rival || state.turn < FIRST_RIVAL_TURN) return null;
+  if (state.world!.rival?.zones.length || state.turn < FIRST_RIVAL_TURN) return null;
   const rough = Object.keys(state.provinces)
     .filter((id) => id !== '02' && provinceCrime(state, id) >= ROUGH)
     .sort((a, b) => provinceCrime(state, b) - provinceCrime(state, a) || a.localeCompare(b))[0];

@@ -2,7 +2,7 @@ import type { ConquestEventChoice, ConquestState } from '../../types.js';
 import type { AtomShift } from '../atom/state.js';
 import type { WorldError } from '../errors.js';
 import type { PlaceKind, Terrain } from '../grid.js';
-import type { FieldUnitType, WorldCard } from '../types.js';
+import type { FieldUnitType, JailShift, WorldCard } from '../types.js';
 
 export interface WorldOption {
   id: string;
@@ -21,6 +21,12 @@ export interface WorldOption {
   atom?: AtomShift;
   /** Chance from 0 to 1 that it goes well, when it can also go badly. */
   chance?: number;
+  /** What it brings when it goes well, for an answer that can go badly. */
+  prize?: ConquestEventChoice;
+  /** Turns behind bars when it goes badly. */
+  prison?: number;
+  /** What it does to a sentence. */
+  jail?: JailShift;
   /** The card this answer brings back some turns later. */
   leadsTo?: { card: string; turns: number };
   error?: (state: ConquestState, card: WorldCard) => WorldError | null;
@@ -54,4 +60,6 @@ export interface Moment extends WorldCardDefinition {
   arise: (state: ConquestState) => Occasion | null;
   /** It tells of a first time, so it comes up once a game. */
   isOnce?: boolean;
+  /** It belongs to life behind bars, where no other moment reaches. */
+  isInside?: boolean;
 }

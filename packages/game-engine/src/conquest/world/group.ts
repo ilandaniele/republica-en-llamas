@@ -1,6 +1,10 @@
 import { CAPITAL } from '../constants.js';
 import { existsBy } from '../scenarios.js';
 import type { ConquestState } from '../types.js';
+import { MAX_GRIP, gripIn, grippedBy, protectionIncome, withGrip } from './grip.js';
+import { STARTING_ARMS, gainArms } from './hiding.js';
+import { RESPECT_TO_LEAD, jailOf } from './jail.js';
+import { rivalName } from './rivals.js';
 import { CITIES, PLACES, capitalAt, capitalCell, cellDistance, nearestProvince } from './grid.js';
 import { leadsResistance } from './sides.js';
 import { spotAt } from './spots.js';
@@ -11,10 +15,13 @@ import type { ArmedGroup, FieldUnitType, GroupKind } from './types.js';
 
 export const GROUP_KINDS: readonly GroupKind[] = ['cartel', 'guerrilla'];
 export const GROUP_COST = 15;
+/** Behind bars, people come cheaper than weapons. */
+const GROUP_COST_INSIDE = 5;
+export const groupCost = (state: ConquestState): number => (jailOf(state) ? GROUP_COST_INSIDE : GROUP_COST);
 export const MAX_GROUP_NAME = 24;
 
 /** The armies a group can have: the player's, or the one the computer raises against the state. */
-type GroupSide = 'resistance' | 'rebels';
+export type GroupSide = 'resistance' | 'rebels';
 
 /** What each kind of place pays a turn to whoever holds it. */
 export const ZONE_RENT: Record<GroupKind, Partial<Record<Spot, number>>> = {
@@ -23,6 +30,7 @@ export const ZONE_RENT: Record<GroupKind, Partial<Record<Spot, number>>> = {
 };
 /** How much attention every zone draws a turn. */
 const ZONE_HEAT: Record<GroupKind, number> = { cartel: 1, guerrilla: 0.5 };
+const GRIP_HEAT = 0.5;
 /** What each kind can put in the field besides its bands, bought abroad and without the state's inventions. */
 const GROUP_FORCES: Record<GroupKind, readonly FieldUnitType[]> = {
   cartel: ['rebels', 'armor', 'drone'],
@@ -47,24 +55,23 @@ export const ZONES: readonly number[] = [...PLACES, ...CITIES].map(({ cell }) =>
 export const nearestZone = (from: number): number =>
   [...ZONES].sort((a, b) => cellDistance(from, a) - cellDistance(from, b) || a - b)[0]!;
 
+const slotOf = (side: GroupSide) => (side === 'resistance' ? 'group' : 'rival');
 const setZones = (state: ConquestState, side: GroupSide, zones: number[]): ConquestState =>
-  updateWorld(state, {
-    [side === 'resistance' ? 'group' : 'rival']: { ...groupOf(state, side)!, zones },
-  });
+  updateWorld(state, { [slotOf(side)]: { ...groupOf(state, side)!, zones } });
 
 const otherSide = (side: GroupSide): GroupSide => (side === 'resistance' ? 'rebels' : 'resistance');
 
+/** Whoever is driven out of a place keeps a few corners around it. */
 export function loseZone(state: ConquestState, side: GroupSide, cell: number): ConquestState {
   const zones = zonesOf(state, side);
   if (!zones.includes(cell)) return state;
-  const left = setZones(
-    state,
-    side,
-    zones.filter((zone) => zone !== cell),
-  );
-  return logWorld(left, side === 'resistance' ? 'zone_lost' : 'zone_freed', {
-    province: nearestProvince(cell),
+  const province = nearestProvince(cell);
+  const group = groupOf(state, side)!;
+  const beaten = { ...group, zones: zones.filter((zone) => zone !== cell) };
+  const left = updateWorld(state, {
+    [slotOf(side)]: withGrip(beaten, province, Math.max(1, gripIn(group, province))),
   });
+  return logWorld(left, side === 'resistance' ? 'zone_lost' : 'zone_freed', { province });
 }
 
 /** A zone answers to one group at a time: taking it throws the other out. */
@@ -89,10 +96,20 @@ export function zoneError(state: ConquestState): WorldError | null {
   return guards(state, hero.cell) ? 'guarded' : null;
 }
 
+/** Why the shops of the city the player is in would not pay them yet. */
+export function protectionError(state: ConquestState): WorldError | null {
+  const { hero, group } = state.world!;
+  if (group?.kind !== 'cartel' || !leadsResistance(state)) return 'not_here';
+  if (gripIn(group, nearestProvince(hero.cell)) >= MAX_GRIP) return 'in_force';
+  return guards(state, hero.cell) ? 'guarded' : null;
+}
+
 export function foundError(state: ConquestState): WorldError | null {
-  if (!leadsResistance(state)) return 'not_here';
+  const jail = jailOf(state);
   if (state.world!.group) return 'in_force';
-  return state.player.funds < GROUP_COST ? 'needs_funds' : null;
+  if (!jail && !leadsResistance(state)) return 'not_here';
+  if (jail && jail.respect < RESPECT_TO_LEAD) return 'needs_respect';
+  return state.player.funds < groupCost(state) ? 'needs_funds' : null;
 }
 
 const CAPITAL_GUARD: readonly FieldUnitType[] = ['infantry', 'police', 'armor'];
@@ -103,8 +120,19 @@ export const guardCapital = (state: ConquestState): ConquestState =>
 
 export function foundGroup(state: ConquestState, kind: GroupKind, name: string): ConquestState {
   const { player } = state;
-  const paid = { ...state, player: { ...player, funds: player.funds - GROUP_COST } };
-  return guardCapital(logWorld(updateWorld(paid, { group: { kind, name, zones: [] } }), 'group_founded'));
+  const paid = { ...state, player: { ...player, funds: player.funds - groupCost(state) } };
+  const founded = logWorld(updateWorld(paid, { group: { kind, name, zones: [] } }), 'group_founded');
+  return guardCapital(jailOf(state) ? leadFromInside(founded) : founded);
+}
+
+/** Orders cross the wall: a band waits outside and the first corners already pay. */
+function leadFromInside(state: ConquestState): ConquestState {
+  const { hero, group } = state.world!;
+  const armed = updateWorld(gainArms(state, STARTING_ARMS), {
+    outlaw: true,
+    group: withGrip(group!, nearestProvince(hero.cell), 1),
+  });
+  return placeUnit(armed, nearestZone(hero.cell), { type: 'rebels', side: 'resistance', strength: 8 });
 }
 
 /** What the group's zones bring in every turn. */
@@ -129,7 +157,8 @@ export function groupForces(state: ConquestState): readonly FieldUnitType[] {
 
 /** Whoever has people on the ground at the end of the turn keeps it. */
 function settleGround(state: ConquestState, side: GroupSide): ConquestState {
-  if (!groupOf(state, side)) return state;
+  const group = groupOf(state, side);
+  if (!group || (side === 'rebels' && !group.zones.length)) return state;
   const held = unitsOf(state, side).reduce((next, { cell }) => takeZone(next, side, cell), state);
   const patrolled = new Set(unitsOf(held, 'state').map(({ cell }) => cell));
   return zonesOf(held, side)
@@ -146,8 +175,11 @@ function collectRent(state: ConquestState): ConquestState {
     ...state,
     player: {
       ...player,
-      funds: player.funds + zoneIncome(world!.group),
-      heat: Math.min(100, player.heat + Math.round(zones.length * ZONE_HEAT[kind])),
+      funds: player.funds + zoneIncome(world!.group) + protectionIncome(world!.group),
+      heat: Math.min(
+        100,
+        player.heat + Math.round(zones.length * ZONE_HEAT[kind] + grippedBy(world!.group).length * GRIP_HEAT),
+      ),
     },
   };
 }
@@ -155,19 +187,24 @@ function collectRent(state: ConquestState): ConquestState {
 /** A rival without ground or people is a story of the past. */
 function closeRival(state: ConquestState): ConquestState {
   const { rival, ...world } = state.world!;
-  if (!rival || rival.zones.length || unitsOf(state, 'rebels').length) return state;
+  if (!rival || rival.zones.length || grippedBy(rival).length || unitsOf(state, 'rebels').length)
+    return state;
   return logWorld({ ...state, world }, 'rival_over');
 }
 
-const RIVAL_NAMES = ['Los del Vado', 'La Barcaza', 'Los Aparceros', 'El Remanso'];
-
-/** Somebody else gathers people and money, starting from one place. */
+/** Somebody else, or the gang that only sold on the corners, gathers people and takes a place. */
 export function raiseRival(state: ConquestState, cell: number, bands: number): ConquestState {
-  if (state.world!.rival) return state;
-  const name = RIVAL_NAMES[state.turn % RIVAL_NAMES.length]!;
-  const risen = logWorld(updateWorld(state, { rival: { kind: 'cartel', name, zones: [] } }), 'rival_rises', {
-    province: nearestProvince(cell),
-  });
+  const { rival } = state.world!;
+  if (rival?.zones.length) return state;
+  const risen = rival
+    ? state
+    : logWorld(
+        updateWorld(state, { rival: { kind: 'cartel', name: rivalName(state), zones: [] } }),
+        'rival_rises',
+        {
+          province: nearestProvince(cell),
+        },
+      );
   return Array.from({ length: bands }).reduce<ConquestState>(
     (next) => placeUnit(next, cell, { type: 'rebels', side: 'rebels', strength: 7 }),
     takeZone(risen, 'rebels', cell),

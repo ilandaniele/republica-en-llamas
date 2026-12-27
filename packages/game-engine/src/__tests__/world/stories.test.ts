@@ -13,6 +13,7 @@ import {
 } from '../../conquest/index.js';
 import type { ConquestState, ConquestTrade, OpenStory, WorldCard } from '../../conquest/index.js';
 import { dealTurnCards } from '../../conquest/world/cards/index.js';
+import { plantGang } from '../../conquest/world/turf.js';
 import { MOMENTS } from '../../conquest/world/cards/moments/index.js';
 import { ZONES, raiseRival } from '../../conquest/world/group.js';
 import { TRADE_ENCOUNTERS } from '../../conquest/world/cards/trades.js';
@@ -169,6 +170,11 @@ describe('cards that come up on their own', () => {
     province: '14',
     unit: 'rebels',
   } as const;
+  const indebted = (state: ConquestState) => withWorldPart(rich(state, 0), { debt: 20 });
+  const withInflation = (state: ConquestState): ConquestState => ({
+    ...state,
+    economy: { ...state.economy!, inflation: 150 },
+  });
   const situations: ConquestState[] = [
     ...(['concejal', 'intendente', 'gobernador', 'diputado'] as const).map(inOffice),
     withWorldPart(commoner, {
@@ -195,6 +201,18 @@ describe('cards that come up on their own', () => {
       turn: 20,
       provinces: { ...commoner.provinces, '14': { ...commoner.provinces['14']!, unrest: 100 } },
     },
+    ...(['civilian', 'intendente'] as const).map((office) => withInflation(indebted(inOffice(office)))),
+    withInflation(rich(commoner, 60)),
+    ...['70', '82'].map((id) =>
+      rich(withWorldPart(commoner, { hero: { cell: capitalCell(id), moves: 9 } }), 100),
+    ),
+    ...[commoner, inOffice('intendente'), president].map((state) => plantGang(state, '14', 2)),
+    indebted(plantGang(commoner, '14', 2)),
+    ...[5, 40].map((respect) => withWorldPart(commoner, { jail: { until: 9, respect } })),
+    withWorldPart(outlaw, {
+      jail: { until: 9, respect: 40 },
+      group: { kind: 'cartel', name: 'La Prueba', zones: [] },
+    }),
     withAtom(withWorldPart(commoner, { hero: { cell: LAB_CELL, moves: 9 } }), {
       alarm: 60,
       progress: 20,

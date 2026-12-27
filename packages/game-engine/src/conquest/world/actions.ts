@@ -23,6 +23,7 @@ import { MAX_GROUP_NAME, foundError, foundGroup } from './group.js';
 import { conductDiplomacy, diplomacyError } from './diplomacy.js';
 import type { Diplomacy } from './diplomacy.js';
 import { isCell } from './grid.js';
+import { isInside } from './jail.js';
 import { canHeroGo, walkHero } from './hero.js';
 import { canMarch, marchUnit } from './march.js';
 import { isNation } from './nations.js';
@@ -57,6 +58,18 @@ const COSTLY: readonly WorldAction['type'][] = [
   'send_bill',
   'atom',
   'found_group',
+];
+/** What reaches the outside from a cell: orders to one's own people. */
+const FROM_INSIDE: readonly WorldAction['type'][] = [
+  'answer',
+  'act',
+  'retire',
+  'found_group',
+  'raise_unit',
+  'march_unit',
+  'halt_unit',
+  'garrison_unit',
+  'disband_unit',
 ];
 export const LOBBY_COST = 12;
 const LOBBY_PULL = 0.55;
@@ -132,6 +145,7 @@ export function worldActionError(state: ConquestState, action: WorldAction): Wor
   if (state.isOver) return 'game_over';
   const isAnswer = action.type === 'answer';
   if (!isAnswer && (state.world.cards.length || state.pendingEvent)) return 'card_pending';
+  if (isInside(state) && !FROM_INSIDE.includes(action.type)) return 'in_jail';
   if (state.actionPoints <= 0 && COSTLY.includes(action.type)) return 'no_action_points';
   return orderError(state, action);
 }

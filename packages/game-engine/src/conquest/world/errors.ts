@@ -38,4 +38,6 @@ export type WorldError =
   | 'healthy'
   | 'ruined'
   | 'guarded'
-  | 'bad_name';
+  | 'bad_name'
+  | 'in_jail'
+  | 'needs_respect';

@@ -31,6 +31,14 @@ export const CONQUEST_GROUP_UI_ES: Record<string, string> = flattenTexts('conque
     },
     called: 'Nombre',
     found: 'Fundar',
+    protection: 'Los barrios que cuidás te dejan {{funds}} de plata por turno.',
+    introInside:
+      'Con 35 de respeto adentro podés fundar tu organización desde la celda: afuera arranca una banda y los primeros negocios ya te pagan.',
+    grip: {
+      1: '{{name}} vende en algunas esquinas.',
+      2: '{{name}} maneja barrios enteros y cobra por cuidar las casas.',
+      3: 'Nadie abre un negocio sin pagarle a {{name}}.',
+    },
     noZones:
       'Todavía no controlás ninguna zona. Andá a un puerto, una frontera, un campo o una ciudad y tomalo, o mandá una unidad.',
     income_one: 'Una zona te deja {{funds}} fondos por turno. Dejá gente cerca: el Estado la va a buscar.',
@@ -78,6 +86,14 @@ export const CONQUEST_GROUP_UI_EN: Record<string, string> = flattenTexts('conque
     },
     called: 'Name',
     found: 'Found it',
+    protection: 'The areas you look after bring in {{funds}} money a turn.',
+    introInside:
+      'With 35 respect inside you can found your organisation from the cell: a band starts outside and the first shops already pay you.',
+    grip: {
+      1: '{{name}} sells on a few corners.',
+      2: '{{name}} runs whole neighbourhoods and charges to watch the houses.',
+      3: 'Nobody opens a shop without paying {{name}}.',
+    },
     noZones:
       'You control no zone yet. Go to a port, a border, a farm or a city and take it, or send a unit there.',
     income_one: 'One zone brings you {{funds}} funds a turn. Keep people nearby: the state will come for it.',

@@ -6,15 +6,19 @@ import { ATOM_ACTS } from './atom/acts.js';
 import { isRuin } from './atom/state.js';
 import { dispatchState } from './dispatch.js';
 import { growFaith } from './faith.js';
-import { disbandGroup, takeZone, zoneError } from './group.js';
+import { disbandGroup, protectionError, takeZone, zoneError } from './group.js';
+import { gainArms, goUnderground, hidLately } from './hiding.js';
+import { isInside, shiftJail } from './jail.js';
+import { JAIL_ACTS } from './jailActs.js';
 import { leadsResistance } from './sides.js';
 import { spotAt } from './spots.js';
 import type { Spot } from './spots.js';
 import { roll } from './hero.js';
 import { addScene, logWorld, placeUnit, roomError, unitsWithin, updateWorld } from './state.js';
 import { addScience, hasTech } from './tech.js';
+import { shiftGrip } from './turf.js';
 import type { WorldError } from './errors.js';
-import type { Faith, FieldUnitType, ScarKind, WorldNews } from './types.js';
+import type { Faith, FieldUnitType, JailShift, ScarKind, WorldNews } from './types.js';
 
 export type ActId =
   | 'study'
@@ -32,19 +36,35 @@ export type ActId =
   | 'sabotage'
   | 'raise_band'
   | 'claim_zone'
+  | 'run_protection'
   | 'lie_low'
   | 'seek_amnesty'
   | 'march_for_peace'
   | 'dig_shelter'
   | 'take_iodine'
-  | 'search_ruins';
+  | 'search_ruins'
+  | 'work_inside'
+  | 'study_inside'
+  | 'win_respect'
+  | 'pay_guard'
+  | 'escape_jail';
 
 export interface Act {
   /** Where it can be done; everywhere when missing. */
   at?: readonly Spot[];
   effect: ConquestEventChoice;
+  /** What it does to a sentence. */
+  jail?: JailShift;
+  /** Only behind bars. */
+  isInside?: boolean;
   /** Chance from 0 to 1 that it goes well, for what is against the law. */
-  risk?: { chance: number; caught: ConquestEventChoice };
+  risk?: {
+    chance: number;
+    caught: ConquestEventChoice;
+    /** What makes this player likelier to manage. */
+    bonus?: (state: ConquestState) => number;
+    fail?: (state: ConquestState) => ConquestState;
+  };
   /** What the government sends after it. */
   answer?: readonly FieldUnitType[];
   error?: (state: ConquestState) => WorldError | null;
@@ -73,32 +93,9 @@ const canGoUnder = (state: ConquestState): WorldError | null => {
   return state.player.office === 'civilian' && state.player.status === 'active' ? null : 'official_office';
 };
 
-const MAX_ARMS = 6;
-const gainArms = (state: ConquestState, amount: number): ConquestState =>
-  updateWorld(state, { arms: Math.min(MAX_ARMS, state.world!.arms + amount) });
-
 export function scarPlace(state: ConquestState, kind: ScarKind, cell: number, turns = 3): ConquestState {
   const scars = [...state.world!.scars, { kind, cell, until: state.turn + turns }];
   return addScene(updateWorld(state, { scars }), { kind: 'blast', from: cell, at: cell });
-}
-
-const HIDING = 'hiding';
-const HIDING_REST = 8;
-const hidLately = ({ turn, world }: ConquestState): boolean =>
-  turn - (world!.dealt[HIDING] ?? -HIDING_REST) < HIDING_REST;
-
-/** What a new outlaw brings from home: enough for a first pair of bands. */
-const STARTING_ARMS = 2;
-
-/** Whoever goes into hiding leaves the ballot, and cannot come and go every other day. */
-export function goUnderground(state: ConquestState): ConquestState {
-  const { arms, dealt } = state.world!;
-  const hidden = updateWorld(state, {
-    outlaw: true,
-    arms: Math.min(MAX_ARMS, arms + STARTING_ARMS),
-    dealt: { ...dealt, [HIDING]: state.turn },
-  });
-  return logWorld({ ...hidden, player: { ...hidden.player, candidacy: null } }, 'went_underground');
 }
 
 export function grantAmnesty(state: ConquestState): ConquestState {
@@ -179,6 +176,15 @@ export const ACTS: Record<ActId, Act> = {
     apply: (state, cell) => takeZone(state, 'resistance', cell),
     failure: 'zone_refused',
   },
+  run_protection: {
+    at: ['city'],
+    effect: { heat: 5 },
+    error: protectionError,
+    risk: { chance: 0.75, caught: { heat: 12, security: -8 } },
+    apply: (state, cell) => shiftGrip(state, 'resistance', nearestProvince(cell), 1),
+    news: 'protection_paid',
+    failure: 'zone_refused',
+  },
   lie_low: { effect: { funds: -7, heat: -16 }, error: outlawOnly },
   seek_amnesty: {
     at: ['city'],
@@ -187,6 +193,7 @@ export const ACTS: Record<ActId, Act> = {
     apply: grantAmnesty,
   },
   ...ATOM_ACTS,
+  ...JAIL_ACTS,
 };
 export const ACT_IDS = Object.keys(ACTS) as ActId[];
 
@@ -194,7 +201,10 @@ export const ACT_IDS = Object.keys(ACTS) as ActId[];
 function chanceOf(state: ConquestState, act: Act, cell: number): number {
   const guards = unitsWithin(state, cell, 1).filter(({ side }) => side === 'state').length;
   const skill = ['criminal', 'spy', 'military'].includes(state.player.path) ? state.player.rank * 0.05 : 0;
-  return Math.min(0.95, act.risk!.chance + skill - guards * 0.12 - state.player.heat / 400);
+  return Math.min(
+    0.95,
+    act.risk!.chance + skill + (act.risk!.bonus?.(state) ?? 0) - guards * 0.12 - state.player.heat / 400,
+  );
 }
 
 export function actOdds(state: ConquestState, id: ActId): number | null {
@@ -203,6 +213,7 @@ export function actOdds(state: ConquestState, id: ActId): number | null {
 
 export function actError(state: ConquestState, id: ActId): WorldError | null {
   const { at, effect, error } = ACTS[id];
+  if (isInside(state) !== !!ACTS[id].isInside) return 'not_here';
   const spot = spotAt(state.world!.hero.cell);
   if (at && (!spot || !at.includes(spot))) return 'not_here';
   if (at && id !== 'search_ruins' && isRuin(state, state.world!.hero.cell)) return 'ruined';
@@ -230,7 +241,8 @@ export function performAct(state: ConquestState, id: ActId): ConquestState {
   const [luck, rolled] = roll(state);
   const isCaught = !!act.risk && luck > Math.max(0.05, chanceOf(state, act, cell));
   const paid = applyEffect(rolled, province, isCaught ? act.risk!.caught : act.effect);
-  const done = isCaught ? paid : (act.apply?.(paid, cell) ?? paid);
+  const served = act.jail && !isCaught ? shiftJail(paid, act.jail) : paid;
+  const done = (isCaught ? act.risk!.fail?.(served) : act.apply?.(served, cell)) ?? served;
   const news = isCaught ? act.failure : act.news;
   const told = news ? logWorld(done, news, { province }) : done;
   return act.answer ? answerAct(told, act.answer, cell) : told;

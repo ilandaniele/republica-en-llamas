@@ -1,12 +1,11 @@
 import type { ConquestState } from '../../../types.js';
-import { placeUnit, roomError, updateWorld } from '../../state.js';
+import { placeUnit, roomError } from '../../state.js';
+import { gainArms } from '../../hiding.js';
 import { nationsNow, tenseNations } from '../../nations.js';
 import { leadsResistance } from '../../sides.js';
 import { gamble } from '../crises.js';
 import { leads, option } from '../option.js';
 import type { Moment, WorldOption } from '../types.js';
-
-const MAX_ARMS = 6;
 
 const inHiding =
   (weight: number, more: (state: ConquestState) => { nation?: string } = () => ({})): Moment['arise'] =>
@@ -16,7 +15,7 @@ const inHiding =
 const stash =
   (amount: number): NonNullable<WorldOption['apply']> =>
   (state) =>
-    updateWorld(state, { arms: Math.min(MAX_ARMS, state.world!.arms + amount) });
+    gainArms(state, amount);
 
 /** Whoever quarrels with the government has a reason to help; otherwise, anyone who trades in it. */
 const sponsor = (state: ConquestState) => {

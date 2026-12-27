@@ -169,6 +169,22 @@ export interface ArmedGroup {
   name: string;
   /** Cells of the places it holds; provinces change hands with their capital. */
   zones: number[];
+  /** Provinces where it sells and charges for protection without ruling them, 1 to MAX_GRIP. */
+  grip?: Record<string, number>;
+}
+
+/** The player behind bars. */
+export interface Jail {
+  /** Turn the sentence ends. */
+  until: number;
+  /** 0 to 100: what the other inmates think of them. */
+  respect: number;
+}
+
+/** What an answer or an order does to a sentence. */
+export interface JailShift {
+  turns?: number;
+  respect?: number;
 }
 
 export type FlashpointKind =
@@ -250,6 +266,10 @@ export interface ConquestWorld {
   flashpoints?: Flashpoint[];
   /** The real news the game began with, and what of it has not happened here yet. */
   today?: TodaysWorld;
+  /** What the player owes; missing when nothing. */
+  debt?: number;
+  /** Missing while the player is free. */
+  jail?: Jail;
   vote: VoteCount | null;
   scenes: WorldScene[];
   /** Turn each card was last dealt, so that they do not repeat. */
@@ -326,6 +346,18 @@ export type WorldNews =
   | 'rival_zone'
   | 'rival_rises'
   | 'rival_over'
+  | 'gang_seen'
+  | 'gang_deeper'
+  | 'gang_weaker'
+  | 'gang_gone'
+  | 'protection_paid'
+  | 'in_debt'
+  | 'debt_paid'
+  | 'heist_done'
+  | 'jailed'
+  | 'released'
+  | 'broke_out'
+  | 'break_failed'
   | 'flash_began'
   | 'flash_worse'
   | 'flash_over';

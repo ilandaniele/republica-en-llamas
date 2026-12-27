@@ -2,6 +2,7 @@ import { cityAt, leadsResistance, placeAt, provinceOf, terrainAt } from '@republ
 import type { ConquestState, OpenStory, WorldCard, WorldError } from '@republica/game-engine';
 import { i18n } from '../../../lib/i18n.js';
 import { officeName, provinceName } from '../labels.js';
+import { sentenceText } from './jail.js';
 import type { Translate } from '../labels.js';
 
 /** A country's name in the player's language, from its ISO code. */
@@ -20,6 +21,8 @@ export function roleName(t: Translate, game: ConquestState): string {
 /** The player's trade and office in a few words, wherever they have to decide something. */
 export function standingOf(t: Translate, game: ConquestState): string {
   const { path, office } = game.player;
+  const sentence = sentenceText(t, game);
+  if (sentence) return sentence;
   const job = t(`conquest.path.${path}`);
   const hasOffice = office !== 'civilian' || leadsResistance(game);
   return [

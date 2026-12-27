@@ -533,5 +533,17 @@
   "start_malvinas": "/illustrations/start_malvinas.webp",
   "start_split": "/illustrations/start_split.webp",
   "start_tailwind": "/illustrations/start_tailwind.webp",
-  "start_trade_war": "/illustrations/start_trade_war.webp"
+  "start_trade_war": "/illustrations/start_trade_war.webp",
+  "carcel_noche": "/illustrations/carcel_noche.webp",
+  "carcel_patio": "/illustrations/carcel_patio.webp",
+  "carcel_visita": "/illustrations/carcel_visita.webp",
+  "carcel_ordenes": "/illustrations/carcel_ordenes.webp",
+  "carcel_rival": "/illustrations/carcel_rival.webp",
+  "carcel_salida": "/illustrations/carcel_salida.webp",
+  "barrio_tiros": "/illustrations/barrio_tiros.webp",
+  "barrio_sirenas": "/illustrations/barrio_sirenas.webp",
+  "barrio_esquina": "/illustrations/barrio_esquina.webp",
+  "barrio_moto": "/illustrations/barrio_moto.webp",
+  "barrio_vigia": "/illustrations/barrio_vigia.webp",
+  "calle_inundada": "/illustrations/calle_inundada.webp"
 }
