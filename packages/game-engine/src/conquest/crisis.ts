@@ -18,7 +18,8 @@ export function unrestLevel({ unrest }: Pick<ConquestProvince, 'unrest'>): Unres
 /** A runaway economy needs fewer provinces on the brink to tip the country into war. */
 export const RUNAWAY_CRISIS_PROVINCES = 4;
 
-const boilingProvinces = (state: ConquestState) =>
+/** Provinces hot enough to rise up. */
+export const provincesOnTheBrink = (state: ConquestState) =>
   Object.values(state.provinces).filter((province) => province.unrest >= REBELLION_UNREST).length;
 
 /**
@@ -27,13 +28,13 @@ const boilingProvinces = (state: ConquestState) =>
  */
 export function inCrisis(state: ConquestState): boolean {
   const limit = isRunawayEconomy(state) ? RUNAWAY_CRISIS_PROVINCES : CRISIS_PROVINCES;
-  return boilingProvinces(state) >= limit || (state.provinces[CAPITAL]?.unrest ?? 0) >= COUP_UNREST;
+  return provincesOnTheBrink(state) >= limit || (state.provinces[CAPITAL]?.unrest ?? 0) >= COUP_UNREST;
 }
 
 /** Trouble the neighbours notice: war, a runaway economy or several provinces rioting. */
 export function isTroubled(state: ConquestState): boolean {
   return (
     !!state.economy &&
-    (state.warMode || isRunawayEconomy(state) || boilingProvinces(state) >= RUNAWAY_CRISIS_PROVINCES)
+    (state.warMode || isRunawayEconomy(state) || provincesOnTheBrink(state) >= RUNAWAY_CRISIS_PROVINCES)
   );
 }

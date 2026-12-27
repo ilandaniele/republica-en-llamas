@@ -200,7 +200,7 @@ export const CONQUEST_ONLINE_ES: Record<string, string> = {
   'conquest.online.error.presidential_no_presidency': 'No tenés carta presidencial este turno.',
   'conquest.online.error.presidential_bad_decision': 'Esa respuesta no vale para esta carta.',
   'conquest.online.newLine': 'Línea del partido: {{line}}',
-  'conquest.online.newTrade': 'Nuevo oficio: {{trade}}',
+  'conquest.online.newTrade': 'Nuevo trabajo: {{trade}}',
   'conquest.online.rallyIn': 'Acto en {{province}}',
   'conquest.online.investIn': 'Invertir en {{province}}',
   'conquest.online.voted': 'Tu voto: {{name}}. Solo lo ves vos.',
@@ -208,7 +208,7 @@ export const CONQUEST_ONLINE_ES: Record<string, string> = {
   'conquest.online.tradeHint':
     'Da plata, renombre y una acción propia. En la partida se elige gastando una acción.',
   'conquest.online.log.turn': 'Turno {{turn}}:',
-  'conquest.online.log.rival.trade': 'Turno {{turn}}: {{name}} tiene nuevo oficio, {{trade}}.',
+  'conquest.online.log.rival.trade': 'Turno {{turn}}: {{name}} tiene nuevo trabajo, {{trade}}.',
   'conquest.online.log.rival.strike.called': 'Turno {{turn}}: {{name}} llamó a un paro en {{province}}.',
   'conquest.online.log.rival.strike.lifted':
     'Turno {{turn}}: {{name}} levantó el paro en {{province}} con un acuerdo.',

@@ -73,20 +73,26 @@ export function botchJob(state: ConquestState): ConquestState {
   };
 }
 
+/** What the next shift pays today, and how likely it is to bring a promotion. */
+export function shiftOf(state: ConquestState): { pay: CareerDelta; promotion: number } | null {
+  const { player } = state;
+  if (player.path === 'none') return null;
+  if (takesSpyCourse(player)) return { pay: SPY_COURSE, promotion: 0 };
+  const { shift, promotion = 0 } = TRADES[player.path];
+  const { funds = 0 } = shift;
+  return { pay: { ...shift, funds: funds > 0 ? realIncome(state, funds) : funds }, promotion };
+}
+
 export function applyWork(state: ConquestState): ConquestState {
   const [rng, next] = stepRng(state);
   const { player } = state;
   if (rng() < botchChance(player)) return botchJob(next);
-  const course = takesSpyCourse(player);
-  const pay = course ? SPY_COURSE : TRADES[player.path as ConquestTrade].shift;
-  const chance = course ? 0 : (PROMOTION_CHANCE[player.path as ConquestTrade] ?? 0);
-  const promoted = rng() < chance ? 1 : 0;
-  const { funds = 0 } = pay;
+  const { pay, promotion } = shiftOf(state)!;
+  const promoted = rng() < promotion ? 1 : 0;
   return {
     ...next,
     player: shiftCareer(next.player, {
       ...pay,
-      funds: funds > 0 ? realIncome(state, funds) : funds,
       rank: (pay.rank ?? 0) + promoted,
     }),
   };

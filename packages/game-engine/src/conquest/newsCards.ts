@@ -1,5 +1,5 @@
 import { CAPITAL } from './constants.js';
-import { raiseUnrest } from './cards.js';
+import { isKnown, raiseUnrest } from './cards.js';
 import type { ConquestCard } from './cards.js';
 import { conquestYear } from './scenarios.js';
 import type { ConquestState } from './types.js';
@@ -24,6 +24,8 @@ interface NewsCard {
   unrest?: number;
   /** Names or problems that only make sense in recent years. */
   recent?: boolean;
+  /** The answers are those of somebody people listen to. */
+  needsName?: boolean;
   choices: ConquestCard['choices'];
 }
 
@@ -37,6 +39,7 @@ const NEWS: readonly NewsCard[] = [
   },
   {
     classicId: 'eco_002',
+    needsName: true,
     province: BUENOS_AIRES,
     choices: [
       { support: 2, renown: 2 },
@@ -52,6 +55,7 @@ const NEWS: readonly NewsCard[] = [
   },
   {
     classicId: 'eco_007',
+    needsName: true,
     province: CORDOBA,
     recent: true,
     choices: [
@@ -61,6 +65,7 @@ const NEWS: readonly NewsCard[] = [
   },
   {
     classicId: 'arg_005',
+    needsName: true,
     province: CAPITAL,
     recent: true,
     choices: [{ renown: 3 }, { funds: 12, renown: -4 }],
@@ -76,6 +81,7 @@ const NEWS: readonly NewsCard[] = [
   },
   {
     classicId: 'pol_001',
+    needsName: true,
     province: CAPITAL,
     choices: [
       { renown: 4, security: -5 },
@@ -153,8 +159,18 @@ const NEWS: readonly NewsCard[] = [
       { renown: 2, support: -1, unrest: -2 },
     ],
   },
-  { classicId: 'int_006', province: CAPITAL, choices: [{ renown: 3 }, { funds: 6, security: -2 }] },
-  { classicId: 'int_007', province: SANTA_FE, choices: [{ support: 3 }, { funds: 12, renown: -2 }] },
+  {
+    classicId: 'int_006',
+    needsName: true,
+    province: CAPITAL,
+    choices: [{ renown: 3 }, { funds: 6, security: -2 }],
+  },
+  {
+    classicId: 'int_007',
+    needsName: true,
+    province: SANTA_FE,
+    choices: [{ support: 3 }, { funds: 12, renown: -2 }],
+  },
   {
     classicId: 'new_001',
     province: LA_PAMPA,
@@ -176,6 +192,7 @@ const NEWS: readonly NewsCard[] = [
   },
   {
     classicId: 'new_004',
+    needsName: true,
     province: CAPITAL,
     recent: true,
     choices: [
@@ -229,6 +246,7 @@ const NEWS: readonly NewsCard[] = [
   },
   {
     classicId: 'law_007',
+    needsName: true,
     province: CAPITAL,
     recent: true,
     choices: [
@@ -250,11 +268,12 @@ export const NEWS_PLACES: Readonly<Record<string, string>> = Object.fromEntries(
 );
 
 export const NEWS_CARDS: readonly ConquestCard[] = NEWS.map(
-  ({ classicId, province, unrest, recent, choices }) => ({
+  ({ classicId, province, unrest, recent, needsName, choices }) => ({
     id: `${NEWS_CARD_PREFIX}${classicId}`,
     weight: (state) =>
       state.player.office === 'presidente' || (recent && !isRecent(state)) ? 0 : NEWS_WEIGHT,
     target: (state) => province ?? state.player.home,
+    ...(needsName && { fits: isKnown }),
     ...(unrest && { onDraw: raiseUnrest(unrest) }),
     choices,
   }),

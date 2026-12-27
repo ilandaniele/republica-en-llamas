@@ -13,7 +13,7 @@ export const CONQUEST_TRADES_ES: Record<string, string> = {
   'conquest.path.group.force': 'Fuerzas',
   'conquest.path.group.fame': 'Fama',
   'conquest.path.group.money': 'Plata',
-  'conquest.path.groups': 'Tipos de oficio',
+  'conquest.path.groups': 'Tipos de trabajo',
 
   'conquest.path.good.worker': 'Sueldo fijo desde el primer día, y el barrio detrás.',
   'conquest.path.good.doctor': 'Calma tu provincia para siempre, de a poco.',
@@ -30,7 +30,7 @@ export const CONQUEST_TRADES_ES: Record<string, string> = {
 
   'conquest.path.changeCost': 'Cambiar cuesta {{funds}} fondos y {{renown}} de renombre.',
   'conquest.path.startsAt': 'Empezás con rango {{rank}} por tu experiencia.',
-  'conquest.path.changeWait': 'Podés cambiar de oficio desde el turno {{turn}}.',
+  'conquest.path.changeWait': 'Podés cambiar de trabajo desde el turno {{turn}}.',
   'conquest.path.fading': 'La fama se te va: {{renown}} de renombre por turno.',
 
   'conquest.action.work.doctor': 'Hacer guardia en el hospital',
@@ -50,7 +50,7 @@ export const CONQUEST_TRADES_ES: Record<string, string> = {
   'conquest.signature.doctor.hint': 'El malestar de fondo de la provincia baja para siempre.',
   'conquest.signature.teacher': 'Abrir un centro de estudiantes',
   'conquest.signature.teacher.hint':
-    'Suma apoyo a tu partido cada turno, aunque cambies de oficio. Podés abrir uno por rango.',
+    'Suma apoyo a tu partido cada turno, aunque cambies de trabajo. Podés abrir uno por rango.',
   'conquest.signature.union': 'Llamar al paro',
   'conquest.signature.union.hint':
     'Cada turno de paro sube el malestar, desgasta al gobernador y mejora lo que cobrás al levantarlo.',
@@ -72,7 +72,7 @@ export const CONQUEST_TRADES_ES: Record<string, string> = {
   'conquest.strike.running': 'Turnos de paro en {{province}}: {{turns}}',
   'conquest.classrooms': 'Centros de estudiantes abiertos: {{count}}',
 
-  'conquest.error.path_cooldown': 'Recién empezaste en este oficio. Dale unos turnos.',
+  'conquest.error.path_cooldown': 'Recién empezaste en este trabajo. Dale unos turnos.',
   'conquest.error.has_record': 'Con antecedentes penales no te toman.',
   'conquest.error.strike_running': 'Primero levantá el paro que tenés en marcha.',
   'conquest.error.signature_cooldown': 'Todavía te estás recuperando del último.',
@@ -80,7 +80,7 @@ export const CONQUEST_TRADES_ES: Record<string, string> = {
   'conquest.error.bad_target': 'No vas a escrachar a tu propio partido ni a tus aliados.',
   'conquest.effect.nation': 'En el país: {{effects}}',
 
-  'conquest.log.trade': 'Turno {{turn}}: nuevo oficio, {{trade}}.',
+  'conquest.log.trade': 'Turno {{turn}}: nuevo trabajo, {{trade}}.',
   'conquest.log.strike.called': 'Turno {{turn}}: llamaste a un paro en {{province}}.',
   'conquest.log.strike.lifted': 'Turno {{turn}}: levantaste el paro en {{province}} con un acuerdo.',
   'conquest.log.strike.broken': 'Turno {{turn}}: se quebró el paro en {{province}}.',
@@ -92,7 +92,7 @@ export const CONQUEST_TRADES_ES: Record<string, string> = {
   'conquest.life.biography': 'Biografía de {{name}}',
   'conquest.life.born': 'Empezó de cero en {{province}}.',
   'conquest.life.bornPresident': 'Llegó a la historia ya como presidente.',
-  'conquest.life.noTrade': 'Nunca tuvo un oficio: vivió de la política.',
+  'conquest.life.noTrade': 'Nunca tuvo un trabajo: vivió de la política.',
   'conquest.life.turns': 'Turnos {{from}} a {{to}}',
   'conquest.life.rank': 'rango máximo {{rank}}',
   'conquest.life.now': 'hoy',

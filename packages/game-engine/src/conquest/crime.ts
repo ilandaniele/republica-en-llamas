@@ -69,14 +69,22 @@ export function provinceCrime(state: ConquestState, id: string): number {
   return Math.round(clamp(crimePressure(state, province) - policing(state, province), 0, 100));
 }
 
-/** How dangerous the country is, each province by its people. */
-export function nationalCrime(state: ConquestState): number {
+/** What the country averages, each province by its people. */
+function nationalAverage(state: ConquestState, reading: (province: ConquestProvince) => number): number {
   const provinces = Object.values(state.provinces);
   const people = provinces.reduce((sum, { weight }) => sum + weight, 0);
   return Math.round(
-    provinces.reduce((sum, { id, weight }) => sum + provinceCrime(state, id) * weight, 0) / people,
+    provinces.reduce((sum, province) => sum + reading(province) * province.weight, 0) / people,
   );
 }
+
+/** How dangerous the country is. */
+export const nationalCrime = (state: ConquestState): number =>
+  nationalAverage(state, ({ id }) => provinceCrime(state, id));
+
+/** How angry the country is. */
+export const nationalUnrest = (state: ConquestState): number =>
+  nationalAverage(state, ({ unrest }) => unrest);
 
 export const crimeLevel = (crime: number): CrimeLevel => CRIME_LADDER.find(([, from]) => crime >= from)![0];
 

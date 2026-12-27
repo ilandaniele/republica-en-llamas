@@ -32,6 +32,7 @@ export {
 } from './group.js';
 export { FLASHPOINTS, FLASHPOINT_KINDS, MAX_STAGE, flashpointCard, flashpointsOf } from './flashpoints.js';
 export { isRealTopic, parseTodaysWorld } from './today.js';
+export { joinWorld } from './setup.js';
 export type { ActId } from './acts.js';
 export {
   ATOM_COST,

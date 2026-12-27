@@ -1,4 +1,4 @@
-import { inTrade, pick, raiseUnrest, stateProvinces } from './cards.js';
+import { inTrade, isKnown, pick, raiseUnrest, stateProvinces } from './cards.js';
 import type { ConquestCard } from './cards.js';
 import {
   ARREST_HEAT,
@@ -20,7 +20,7 @@ import { existsBy, scenarioEventBias } from './scenarios.js';
 import { stepRng, withProvince } from './support.js';
 import { TRADE_CARDS } from './tradeCards.js';
 import { startResistance } from './war.js';
-import type { ConquestState, PendingConquestEvent } from './types.js';
+import type { ConquestPath, ConquestState, PendingConquestEvent } from './types.js';
 
 const home = (state: ConquestState) => state.player.home;
 const always = () => 1;
@@ -38,6 +38,11 @@ const GRASSROOTS_WEIGHT: Record<ConquestState['player']['office'], number> = {
 };
 const FIRST_VIRAL_CLIP = 2006;
 const grassroots = (state: ConquestState) => GRASSROOTS_WEIGHT[state.player.office];
+const isKnownInParty = (state: ConquestState) => !!state.player.party && isKnown(state);
+const isKnownOrIn =
+  (...trades: ConquestPath[]) =>
+  (state: ConquestState) =>
+    isKnown(state) || inTrade(state, trades);
 const grassrootsInParty = (state: ConquestState) => (state.player.party ? grassroots(state) : 0);
 
 function attack(
@@ -83,6 +88,7 @@ const GRASSROOTS_CARDS: readonly ConquestCard[] = [
   },
   {
     id: 'union_assembly',
+    fits: isKnownOrIn('worker', 'union'),
     weight: grassroots,
     target: home,
     choices: [
@@ -98,6 +104,7 @@ const GRASSROOTS_CARDS: readonly ConquestCard[] = [
   },
   {
     id: 'radio_interview',
+    fits: isKnown,
     weight: grassroots,
     target: home,
     choices: [{ renown: 4 }, { renown: 6, support: -2 }],
@@ -133,6 +140,35 @@ const GRASSROOTS_CARDS: readonly ConquestCard[] = [
     choices: [{ funds: -6, support: 3, renown: 2 }, { funds: 8 }],
   },
 ];
+
+const NOBODY_WEIGHT = 1.4;
+const PARTY_INVITATION = 'party_doorbell';
+
+/** The everyday life of someone nobody knows yet: the first steps before politics looks for them. */
+const NOBODY_CARDS: readonly ConquestCard[] = (
+  [
+    ['rent_rise', [{ funds: -7 }, { renown: 3, security: -2 }]],
+    ['odd_job', [{ funds: 9 }, { renown: 3 }]],
+    ['dark_street', [{ renown: 3 }, { funds: -5, renown: 2, unrest: -3 }]],
+    ['school_coop', [{ renown: 4 }, { funds: -4, renown: 2 }]],
+    ['bus_line', [{ renown: 5, unrest: 4 }, { renown: 2 }]],
+    ['cousin_loan', [{ funds: -7, security: 4 }, { renown: -1 }]],
+    [
+      'block_robbery',
+      [
+        { renown: 3, unrest: -3 },
+        { funds: -7, security: 6 },
+      ],
+    ],
+    ['party_doorbell', [{ renown: 4, security: -2 }, { security: 3 }]],
+  ] satisfies [string, ConquestCard['choices']][]
+).map(([id, choices]) => ({
+  id,
+  weight: () => NOBODY_WEIGHT,
+  fits: (state) => !isKnown(state) && !(id === PARTY_INVITATION && state.player.party),
+  target: home,
+  choices,
+}));
 
 /** The police come knocking once heat builds up; the more heat, the likelier it is drawn. */
 const ARREST_WEIGHT = 4;
@@ -173,11 +209,13 @@ const PATH_CARDS: readonly ConquestCard[] = [
 
 export const CONQUEST_CARDS: readonly ConquestCard[] = [
   ...GRASSROOTS_CARDS,
+  ...NOBODY_CARDS,
   ...PATH_CARDS,
   ...TRADE_CARDS,
   ...ERA_CARDS,
   {
     id: 'protest',
+    fits: isKnown,
     weight: always,
     target: home,
     onDraw: raiseUnrest(10),
@@ -186,15 +224,23 @@ export const CONQUEST_CARDS: readonly ConquestCard[] = [
       { support: -3, renown: 1 },
     ],
   },
-  { id: 'donor', weight: always, target: home, choices: [{ funds: 20, renown: -3 }, { renown: 2 }] },
+  {
+    id: 'donor',
+    weight: always,
+    fits: isKnownInParty,
+    target: home,
+    choices: [{ funds: 20, renown: -3 }, { renown: 2 }],
+  },
   {
     id: 'scandal',
+    fits: isKnown,
     weight: (s) => (s.player.office === 'civilian' ? 0.3 : 1),
     target: home,
     choices: [{ funds: -15 }, { renown: -5, support: -3 }],
   },
   {
     id: 'media',
+    fits: isKnown,
     weight: always,
     target: home,
     choices: [
@@ -204,6 +250,7 @@ export const CONQUEST_CARDS: readonly ConquestCard[] = [
   },
   {
     id: 'union',
+    fits: isKnownOrIn('worker', 'union'),
     weight: always,
     target: home,
     choices: [
@@ -220,11 +267,18 @@ export const CONQUEST_CARDS: readonly ConquestCard[] = [
   },
   {
     id: 'defector',
+    fits: isKnown,
     weight: (s) => (s.player.party ? 1 : 0),
     target: home,
     choices: [{ support: 5, funds: -10 }, { renown: 1 }],
   },
-  { id: 'harvest', weight: always, target: home, choices: [{ funds: 10 }, { support: 3 }] },
+  {
+    id: 'harvest',
+    weight: always,
+    fits: isKnownInParty,
+    target: home,
+    choices: [{ funds: 10 }, { support: 3 }],
+  },
   {
     id: 'threat',
     weight: (s) =>
@@ -267,6 +321,7 @@ export const CONQUEST_CARDS: readonly ConquestCard[] = [
 ];
 
 export const GRASSROOTS_CARD_IDS: readonly string[] = GRASSROOTS_CARDS.map((card) => card.id);
+export const NOBODY_CARD_IDS: readonly string[] = NOBODY_CARDS.map((card) => card.id);
 
 export function getConquestCard(id: string): ConquestCard {
   const card = CONQUEST_CARDS.find((candidate) => candidate.id === id);
@@ -291,7 +346,7 @@ export function drawConquestEvent(state: ConquestState): ConquestState {
   const [rng, next] = stepRng(state);
   const eligible = CONQUEST_CARDS.map((card) => ({
     card,
-    weight: card.weight(state) * scenarioEventBias(state, card.id),
+    weight: (card.fits?.(state) ?? true) ? card.weight(state) * scenarioEventBias(state, card.id) : 0,
   })).filter(({ card, weight }) => weight > 0 && card.target(state, () => 0) !== null);
   const total = eligible.reduce((sum, { weight }) => sum + weight, 0);
   let roll = rng() * total;

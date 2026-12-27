@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   CONQUEST_CARDS,
   GRASSROOTS_CARD_IDS,
+  NOBODY_CARD_IDS,
   PRESIDENCY_APPROVAL_BONUS,
   applyConquestAction,
   canChooseEventOption,
@@ -115,12 +116,14 @@ describe('conquest presidency', () => {
 });
 
 describe('conquest grassroots deck', () => {
+  const EVERYDAY = [...GRASSROOTS_CARD_IDS, ...NOBODY_CARD_IDS];
+
   function drawShare(player: Partial<ConquestPlayer>): number {
     let grassroots = 0;
     const seeds = 300;
     for (let seed = 1; seed <= seeds; seed += 1) {
       const drawn = endConquestTurn(withPlayer(newGame(seed), player));
-      if (GRASSROOTS_CARD_IDS.includes(drawn.pendingEvent!.cardId)) grassroots += 1;
+      if (EVERYDAY.includes(drawn.pendingEvent!.cardId)) grassroots += 1;
     }
     return grassroots / seeds;
   }

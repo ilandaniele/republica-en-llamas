@@ -3,11 +3,19 @@ export { CONQUEST_SCENARIOS, conquestYear, isScenarioId, scenarioEventBias } fro
 export type { ConquestScenario } from './scenarios.js';
 export { CONQUEST_CHARACTERS, characterOf } from './characters.js';
 export type { CharacterGroup, ConquestCharacter } from './characters.js';
-export { crimeAround, crimeLevel, nationalCrime, provinceCrime, robberyChance } from './crime.js';
+export {
+  crimeAround,
+  crimeLevel,
+  nationalCrime,
+  nationalUnrest,
+  provinceCrime,
+  robberyChance,
+} from './crime.js';
 export type { CrimeLevel } from './crime.js';
+export { KNOWN_RENOWN, isKnown } from './cards.js';
 export { applyConquestAction } from './actions.js';
 export { endConquestTurn, turnActions, turnPoints } from './turn.js';
-export { UNREST_LADDER, inCrisis, isTroubled, unrestLevel } from './crisis.js';
+export { UNREST_LADDER, inCrisis, isTroubled, provincesOnTheBrink, unrestLevel } from './crisis.js';
 export {
   RUNAWAY_STRESS,
   economicPressure,
@@ -61,6 +69,7 @@ export type { ElectionOutcome } from './elections.js';
 export {
   CONQUEST_CARDS,
   GRASSROOTS_CARD_IDS,
+  NOBODY_CARD_IDS,
   canChooseEventOption,
   getConquestCard,
   triggerConquestEvent,
@@ -129,6 +138,7 @@ export { NEWS_CARDS, NEWS_CARD_PREFIX } from './newsCards.js';
 export {
   CAREER_DEFAULTS,
   botchChance,
+  shiftOf,
   canArmRebels,
   leadsRebels,
   pathCommandedProvinces,

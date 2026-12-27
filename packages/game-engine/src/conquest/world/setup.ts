@@ -1,4 +1,4 @@
-import { WORLD_ACTION_POINTS } from '../constants.js';
+import { WORLD_ACTION_POINTS, WORLD_ELECTION_EVERY } from '../constants.js';
 import { holdsPresidency } from '../presidency.js';
 import { characterOf } from '../characters.js';
 import { existsBy } from '../scenarios.js';
@@ -95,4 +95,12 @@ export function withWorld(state: ConquestState): ConquestState {
     world,
   );
   return withGroup(updateWorld(manned, { hero: { cell, moves: heroMoves(manned) } }));
+}
+
+/** A story saved on the board of 40 turns goes on in the living world, with everything the player had. */
+export function joinWorld(state: ConquestState): ConquestState {
+  if (state.world || state.isOver || state.household) return state;
+  const { turnLimit: _turnLimit, ...endless } = state;
+  const joined = withWorld({ ...endless, electionEvery: WORLD_ELECTION_EVERY });
+  return updateWorld(joined, { outlaw: state.player.status === 'resistance' });
 }

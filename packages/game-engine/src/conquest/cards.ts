@@ -11,6 +11,8 @@ import type {
 export interface ConquestCard {
   id: string;
   weight: (state: ConquestState) => number;
+  /** Who it can happen to; anyone when missing. */
+  fits?: (state: ConquestState) => boolean;
   target: (state: ConquestState, rng: () => number) => string | null;
   onDraw?: (
     state: ConquestState,
@@ -34,6 +36,12 @@ export function stateProvinces(
     .filter((p) => p.force === 'state' && filter(p.unrest, p.id))
     .map((p) => p.id);
 }
+
+/** Renown from which the press, businessmen and strangers seek out someone without an office. */
+export const KNOWN_RENOWN = 15;
+
+export const isKnown = ({ player }: ConquestState): boolean =>
+  player.office !== 'civilian' || player.status === 'resistance' || player.renown >= KNOWN_RENOWN;
 
 export const inTrade = ({ player }: ConquestState, trades: readonly ConquestPath[], minRank = 0) =>
   trades.includes(player.path) && player.rank >= minRank;

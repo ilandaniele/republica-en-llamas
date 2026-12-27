@@ -34,6 +34,7 @@ export const CONQUEST_WORLD_STATE_ES: Record<string, string> = {
   'conquest.world.science.switchNote': 'Lo que ya avanzaste pasa a esta tecnología.',
 
   'conquest.world.government.tabs': 'Áreas del gobierno',
+  'conquest.world.government.tab.country': 'El país',
   'conquest.world.government.tab.congress': 'Congreso',
   'conquest.world.government.tab.decrees': 'Órdenes de emergencia',
   'conquest.world.government.tab.faith': 'Religión',
@@ -125,6 +126,7 @@ export const CONQUEST_WORLD_STATE_EN: Record<string, string> = {
   'conquest.world.science.switchNote': 'The progress you have made moves to this technology.',
 
   'conquest.world.government.tabs': 'Areas of government',
+  'conquest.world.government.tab.country': 'The country',
   'conquest.world.government.tab.congress': 'Congress',
   'conquest.world.government.tab.decrees': 'Emergency orders',
   'conquest.world.government.tab.faith': 'Religion',
