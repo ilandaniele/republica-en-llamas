@@ -174,26 +174,32 @@ Hay **12 presidentes** (`packages/game-engine/src/presidents.ts`):
 
 ### 2.12 Escenarios históricos
 
-Hay **14 escenarios** (`packages/game-engine/src/constants.ts`). En la web siempre arrancan en dificultad Difícil. Se desbloquean con **Acceso Total**, lo único que hoy vende la tienda. Cada uno tiene indicadores iniciales propios, un arco de 3 fases, una regla por turno (por ejemplo, la hiperinflación suma 2 % por turno) y 2 shocks de arranque (`packages/game-engine/src/scenarioShocks.ts`). Malvinas arranca con guerra y La Cuarentena con pandemia.
+Hay **20 escenarios** (`packages/game-engine/src/constants.ts`). En la web siempre arrancan en dificultad Difícil. Se desbloquean con **Acceso Total**, lo único que hoy vende la tienda. Cada uno tiene indicadores iniciales propios, un arco de 3 fases, una regla por turno (por ejemplo, la hiperinflación suma 2 % por turno) y 2 shocks de arranque (`packages/game-engine/src/scenarioShocks.ts`). Malvinas arranca con guerra y La Cuarentena con pandemia.
 
 | Escenario | Años |
 |---|---|
+| La década infame | 1930 |
+| La Argentina peronista | 1946–1951 |
+| Desarrollo o golpe | 1958–1962 |
+| El regreso | 1973–1974 |
 | El Rodrigazo | 1975 |
 | Malvinas | 1982 |
 | La Primavera Democrática | 1983–1987 |
 | La Hiperinflación | 1989 |
 | La Convertibilidad | 1991–2001 |
 | El Corralito | 2001 |
+| Después del derrumbe | 2002–2003 |
 | El Viento de Cola | 2003–2007 |
 | La Guerra del Campo | 2008 |
 | El Cepo | 2011–2015 |
+| La salida del cepo | 2015–2017 |
 | La Corrida Cambiaria | 2018–2019 |
 | La Cuarentena | 2020–2021 |
 | Guerra en Ucrania | 2022 |
 | La Motosierra | 2023–2027 |
 | Conflicto Irán 2024 | 2024 |
 
-Hay 14 **logros por escenario** (bloqueado, jugado o ganado, con mejor puntaje), que se ven en el Historial.
+Hay 20 **logros por escenario** (bloqueado, jugado o ganado, con mejor puntaje), que se ven en el Historial.
 
 ### 2.13 Desafío diario y Crisis Express
 
@@ -225,7 +231,7 @@ Es un juego aparte, sobre el mapa de las **24 jurisdicciones**. El motor está e
 
 La pantalla de inicio (`apps/web/src/features/conquest/ConquestSetup.tsx`) primero pregunta **cómo querés empezar**:
 
-- **Modo historia:** sos un civil sin cargo ni fama. Ponés tu nombre y tu provincia de origen, y elegís una época: "Carrera libre — hoy" (el mapa actual, con partidos y gobernadores ficticios pero plausibles) o uno de los 14 escenarios históricos.
+- **Modo historia:** sos un civil sin cargo ni fama. Ponés tu nombre y tu provincia de origen, y elegís una época: "Carrera libre — hoy" (el mapa actual, con partidos y gobernadores ficticios pero plausibles) o uno de los 20 escenarios históricos.
 - **Modo leyenda:** sos el presidente de una época (Isabel Perón en 1975, Galtieri en 1982, Alfonsín en 1983 y 1989, Menem, De la Rúa, Néstor y Cristina Kirchner, Macri, Alberto Fernández o Milei). Ya gobernás desde la Capital, con su partido y sus aliados, y tenés que ganar la reelección. Se abre cuando tenés algún escenario histórico desbloqueado.
 - **Ciudadano de a pie:** no podés afiliarte, fundar un partido ni tener cargos. Ver 4.13. Se puede jugar hoy o en cualquier época que tengas desbloqueada.
 
@@ -635,7 +641,7 @@ Usa **Better Auth** (`apps/api/src/auth.ts`, `apps/web/src/features/auth/`).
 
 ### 7.2 Tienda y pagos
 
-- **El juego ofrece una sola compra: Acceso Total, a US$ 5,99.** Incluye los 9 presidentes pagos, los 14 escenarios (también en Conquista), Crisis Express y hasta 30 partidas clásicas guardadas por día.
+- **El juego ofrece una sola compra: Acceso Total, a US$ 5,99.** Incluye los 9 presidentes pagos, los 20 escenarios (también en Conquista), Crisis Express y hasta 30 partidas clásicas guardadas por día.
 - Todos los botones de compra abren la **tienda externa de Impultienda** (`apps/web/src/lib/store.ts`). El precio en pesos lo muestra la tienda.
 - **Cómo se entrega:** cuando se paga, el servidor recibe el aviso y genera un **código** (formato `RLL-XXXX-XXXX-XXXX`). El comprador lo ve en la página de reclamo, con el email y el número de pedido, y lo canjea en su perfil. Un reembolso o contracargo anula el código y saca el Acceso Total. El circuito está descripto en `docs/guia-venta-impultienda.md`.
 - **Códigos de canje:** se usan una sola vez, piden cuenta y permiten 5 intentos por minuto.

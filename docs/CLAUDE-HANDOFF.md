@@ -2,6 +2,21 @@
 
 Leer primero `CLAUDE.md`, después este archivo y `security_best_practices_report.md`.
 
+## 2026-12-27 — Más puntos de partida (rama `feat/more-scenarios`, sin PR)
+
+- **Épocas nuevas:** `yrigoyen_1930`, `peron_1946`, `frondizi_1958`, `peron_1973`, `duhalde_2002` y `cambiemos_2015`. Entran en el entitlement
+  `mode_historical`, como las otras. Un partido marcado `isOpen` es de la época y se puede integrar; `openParties` dice cuáles existen.
+- **Situaciones de hoy:** opción `situation` (`world/beginningsData.ts`), gratis, no se combina con épocas ni con noticias reales.
+  Viaja en `StorySetup.situation`; el servidor la valida con `parseStorySetup`. Sin migración.
+- **Años:** `existsBy(state, año)` en `conquest/scenarios.ts`. Hoy todo existe. `nationsNow`, `isInvented` e `isTradeOfTheTime` salen de ahí.
+- **Cartas por año:** `conquest/decadeCards.ts`, 36 cartas `era_*`, tres por ventana.
+- **Asaltos:** desde el turno 5 (`FIRST_ROBBERY_TURN`).
+- **`STORY_RULES` pasó a 5:** las partidas empezadas con las reglas viejas siguen, pero quedan fuera del ranking.
+- **Equilibrio:** ventaja de los rivales online por época en `multiplayer/incumbent.ts`, ajustada con `simulate-online-president.ts`.
+  "El país partido" es la más difícil: un bot que no pelea pierde 6 de cada 10 partidas antes del turno 60.
+- **Ilustraciones:** Blender, módulos nuevos en `art/blender/keyart/cards/`. Las que faltan se toman de escenas parecidas.
+- **Límite:** nombres de unidades, armas y fronteras son los de hoy también en las épocas viejas.
+
 ## 2026-12-26 — Noticias reales en el diario ([PR 228](https://github.com/ilandaniele/republica-en-llamas/pull/228))
 
 - **Es una variante, no el modo normal:** se elige en "Punto de partida" (`ScenarioPicker`, opción `news`). Sin elegirla el mundo es inventado y
