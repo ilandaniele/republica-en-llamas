@@ -1,6 +1,13 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { CONQUEST_TRADES, TRADES, TRADE_GROUPS, startingRank, tradeChangeCost } from '@republica/game-engine';
+import {
+  CONQUEST_TRADES,
+  TRADES,
+  TRADE_GROUPS,
+  isTradeOfTheTime,
+  startingRank,
+  tradeChangeCost,
+} from '@republica/game-engine';
 import type { ConquestState } from '@republica/game-engine';
 import { ActionButton } from '../ActionButton.js';
 
@@ -10,7 +17,9 @@ export function TradePicker({ game, onDone }: { game: ConquestState; onDone: () 
   const { path } = game.player;
   const [group, setGroup] = useState(path === 'none' ? TRADE_GROUPS[0]! : TRADES[path].group);
   const cost = tradeChangeCost(game);
-  const trades = CONQUEST_TRADES.filter((trade) => TRADES[trade].group === group && trade !== path);
+  const trades = CONQUEST_TRADES.filter(
+    (trade) => TRADES[trade].group === group && trade !== path && isTradeOfTheTime(game, trade),
+  );
   return (
     <fieldset className="conquest-trade-picker">
       <legend className="conquest-panel-heading">{t('conquest.path.pick')}</legend>

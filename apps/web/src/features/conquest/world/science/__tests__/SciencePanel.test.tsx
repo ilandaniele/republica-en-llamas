@@ -1,11 +1,11 @@
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { TECHNOLOGIES } from '@republica/game-engine';
+import { TECHNOLOGIES, isInvented } from '@republica/game-engine';
 import type { ConquestState } from '@republica/game-engine';
 import { useConquestStore } from '../../../conquestStore.js';
 import { SciencePanel } from '../SciencePanel.js';
 import { BRANCHES, CONNECTORS, pathTo, placedIn } from '../techTree.js';
-import { civilianGame, presidentGame, withWorldPart } from './worldGame.js';
+import { civilianGame, eraGame, presidentGame, withWorldPart } from './worldGame.js';
 
 function LivePanel() {
   return <SciencePanel game={useConquestStore((s) => s.game)!} />;
@@ -62,6 +62,18 @@ describe('Science panel', () => {
     expect(node('Ferrocarriles')).toHaveAttribute('data-path', 'false');
     fireEvent.click(drones.getByRole('button', { name: /^Electrónica/ }));
     expect(node('Electrónica')).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  it('says in an old era when each thing arrives, and stops when nothing is left to invent', () => {
+    const game = eraGame('yrigoyen_1930');
+    const { unmount } = mount(game);
+    expect(node('Drones')).toHaveAccessibleName(/Todavía no se inventó.*1995/);
+    fireEvent.click(node('Drones'));
+    expect(screen.queryByRole('button', { name: 'Investigar' })).not.toBeInTheDocument();
+    unmount();
+    const done = TECHNOLOGIES.filter(({ id }) => isInvented(game, id)).map(({ id }) => id);
+    mount(withWorldPart(game, { research: { done, current: null, progress: 0 } }));
+    expect(screen.getByRole('heading', { name: 'No hay nada nuevo para investigar' })).toBeInTheDocument();
   });
 
   it('is only to look at for anyone but the president', () => {

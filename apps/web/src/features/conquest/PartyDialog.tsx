@@ -2,11 +2,11 @@ import { useState } from 'react';
 import type { FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
-  AI_PARTIES,
   CONQUEST_COSTS,
   MAX_PARTY_NAME,
   PLAYER_PARTY_COLORS,
   conquestActionError,
+  openParties,
 } from '@republica/game-engine';
 import type { ConquestState } from '@republica/game-engine';
 import { Modal } from '../../components/Modal.js';
@@ -41,7 +41,7 @@ export function PartyDialog({ game, onClose }: { game: ConquestState; onClose: (
           <h3 className="conquest-panel-heading">{t('conquest.partyDialog.join')}</h3>
           <p className="conquest-muted">{t('conquest.partyDialog.joinHint')}</p>
           <div className="conquest-party-grid">
-            {AI_PARTIES.map((party) => (
+            {openParties(game).map((party) => (
               <ActionButton key={party} game={game} action={{ type: 'join_party', party }} onDone={onClose}>
                 <span
                   className="conquest-swatch conquest-swatch-inline"

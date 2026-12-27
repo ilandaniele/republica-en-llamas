@@ -3,6 +3,7 @@ import { HISTORICAL_SCENARIOS } from '@republica/game-engine';
 import type { ConquestRoomView, ScenarioId } from '@republica/game-engine';
 import { useEntitlements } from '../../../hooks/useEntitlements.js';
 import { ScenarioPicker } from '../ScenarioPicker.js';
+import { eraOf } from '../startingPoint.js';
 import { eraLabel, homesClash, seatName } from './onlineLabels.js';
 import { useOnlineStore } from './onlineStore.js';
 import { RoomBots } from './RoomBots.js';
@@ -32,10 +33,10 @@ function RoomScenario({ room, isHost }: RoomRuleProps) {
     <div className="online-scenario">
       {isHost ? (
         <ScenarioPicker
-          scenarioId={scenarioId}
+          start={scenarioId ?? 'free'}
           isLocked={isLocked}
           disabled={busy}
-          onScenario={(id) => void operate({ op: 'lobby', body: { scenarioId: id } })}
+          onStart={(start) => void operate({ op: 'lobby', body: { scenarioId: eraOf(start) } })}
         />
       ) : (
         <p className="online-rule" data-on={scenarioId !== null}>

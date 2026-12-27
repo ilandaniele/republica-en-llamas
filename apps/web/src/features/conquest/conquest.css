@@ -62,6 +62,15 @@
   border-radius: var(--radius-panel);
 }
 
+.conquest-start-picture {
+  width: 100%;
+  height: auto;
+  margin-top: 4px;
+  border: 1px solid var(--cq-line);
+  border-radius: var(--radius-panel);
+  image-rendering: pixelated;
+}
+
 .conquest-setup-scene > div {
   width: 100%;
   aspect-ratio: 16 / 9;

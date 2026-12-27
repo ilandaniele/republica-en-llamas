@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import {
   TECHNOLOGIES,
+  hasTech,
   holdsPresidency,
   openTechnologies,
   scienceIncome,
@@ -27,13 +28,19 @@ function CurrentProject({ game, id }: { game: ConquestState; id: string }) {
   );
 }
 
+/** Why nothing is being studied: nobody chose, it was all done, or the rest is yet to be invented. */
+function pauseOf(game: ConquestState): 'idle' | 'finished' | 'waiting' {
+  if (openTechnologies(game).length) return 'idle';
+  return TECHNOLOGIES.every(({ id }) => hasTech(game, id)) ? 'finished' : 'waiting';
+}
+
 function NoProject({ game }: { game: ConquestState }) {
   const { t } = useTranslation();
-  const isFinished = !openTechnologies(game).length;
-  const hint = isFinished ? 'finishedHint' : holdsPresidency(game) ? 'idleHint' : 'idleOther';
+  const pause = pauseOf(game);
+  const hint = pause === 'idle' && !holdsPresidency(game) ? 'idleOther' : `${pause}Hint`;
   return (
     <>
-      <h3>{t(`conquest.world.science.${isFinished ? 'finishedTitle' : 'idleTitle'}`)}</h3>
+      <h3>{t(`conquest.world.science.${pause}Title`)}</h3>
       <p>{t(`conquest.world.science.${hint}`)}</p>
     </>
   );

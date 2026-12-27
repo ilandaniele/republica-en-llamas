@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { hasTech, holdsPresidency, technologyOf, turnsToFinish } from '@republica/game-engine';
+import { INVENTED, hasTech, holdsPresidency, technologyOf, turnsToFinish } from '@republica/game-engine';
 import type { ConquestState, Technology } from '@republica/game-engine';
 import { Icon } from '../../../../components/Icon.js';
 import { nationChips } from '../../labels.js';
@@ -81,7 +81,11 @@ export function TechDetail({
         </span>
         <div>
           <h3 id="science-detail-title">{t(`conquest.world.tech.${id}`)}</h3>
-          <p>{t(`conquest.world.science.state.${state}`)}</p>
+          <p>
+            {state === 'future'
+              ? t('conquest.world.science.inventedIn', { year: INVENTED[id] })
+              : t(`conquest.world.science.state.${state}`)}
+          </p>
         </div>
       </header>
       <p className="science-detail-hint">{t(`conquest.world.techHint.${id}`)}</p>
@@ -91,7 +95,7 @@ export function TechDetail({
           <dt>{t('conquest.world.science.cost')}</dt>
           <dd>{t('conquest.world.science.costValue', { cost: technology.cost })}</dd>
         </div>
-        {state !== 'done' && (
+        {(isPending || state === 'current') && (
           <div className="science-fact-cost">
             <dt>{t('conquest.world.science.pace')}</dt>
             <dd>

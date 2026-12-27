@@ -19,6 +19,8 @@ import { useConquestStore } from './conquestStore.js';
 import { HomeProvinceMap } from './HomeProvinceMap.js';
 import { provinceName } from './labels.js';
 import { ScenarioPicker } from './ScenarioPicker.js';
+import { eraOf, situationOf } from './startingPoint.js';
+import type { StartingPoint } from './startingPoint.js';
 
 const PROVINCES = [...CONQUEST_PROVINCE_IDS].sort((a, b) => provinceName(a).localeCompare(provinceName(b)));
 const PAYWALL_ENTITLEMENTS = [
@@ -48,8 +50,7 @@ export function ConquestSetup() {
   const [playerName, setPlayerName] = useState('');
   const [home, setHome] = useState('14');
   const [warMode, setWarMode] = useState(false);
-  const [era, setEra] = useState<ScenarioId | null>(null);
-  const [isReal, setIsReal] = useState(false);
+  const [picked, setPicked] = useState<StartingPoint>('free');
   const [isStarting, setIsStarting] = useState(false);
   const isHere = useRef(true);
   useEffect(() => {
@@ -65,22 +66,17 @@ export function ConquestSetup() {
   };
   const isPresident = character.group === 'president';
 
-  const asksForNews = isReal && !character.era;
-
-  const chooseEra = (id: ScenarioId | null) => {
-    setEra(id);
-    setIsReal(false);
-  };
-  const chooseNews = () => {
-    setEra(null);
-    setIsReal(true);
-  };
+  /** Presidents of today have no other era; the ones of the past only have theirs. */
+  const origin: StartingPoint = character.era?.id ?? (isPresident && eraOf(picked) ? 'free' : picked);
+  const asksForNews = origin === 'news';
+  const situation = situationOf(origin);
+  const isAtWar = warMode || situation === 'split';
 
   const submit = async (event: FormEvent) => {
     event.preventDefault();
     if (isStarting) return;
     if (isLocked(character)) return setWanted(character);
-    const scenarioId = character.era?.id ?? (isPresident ? null : era);
+    const scenarioId = eraOf(origin);
     const options: ConquestOptions = {
       playerName: playerName.trim() || (character.name ?? t(`conquest.character.name.${character.id}`)),
       home,
@@ -89,6 +85,7 @@ export function ConquestSetup() {
       openingCard: true,
       ...(character.era ? { startAs: 'president' } : { character: character.id }),
       ...(scenarioId && { scenarioId }),
+      ...(situation && { situation }),
     };
     if (!user) return start(withNews(options, asksForNews ? news : null));
     setIsStarting(true);
@@ -141,25 +138,26 @@ export function ConquestSetup() {
           )}
           {!character.era && (
             <ScenarioPicker
-              scenarioId={isPresident ? null : era}
+              start={origin}
               isLocked={isEraLocked}
-              onScenario={chooseEra}
+              onStart={setPicked}
               hasEras={!isPresident}
-              news={{ isChosen: isReal, isReady: !!news, onChoose: chooseNews }}
+              today={{ hasNews: !!news }}
             />
           )}
           <div className="conquest-toggle">
             <input
               id="conquest-war-mode"
               type="checkbox"
-              checked={warMode}
+              checked={isAtWar}
+              disabled={situation === 'split'}
               aria-describedby="conquest-war-hint"
               onChange={(event) => setWarMode(event.target.checked)}
             />
             <div>
               <label htmlFor="conquest-war-mode">{t('conquest.setup.war')}</label>
               <p id="conquest-war-hint" className="conquest-muted">
-                {t('conquest.setup.warHint')}
+                {t(situation === 'split' ? 'conquest.setup.splitWar' : 'conquest.setup.warHint')}
               </p>
             </div>
           </div>

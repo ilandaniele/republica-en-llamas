@@ -183,18 +183,18 @@
   background: #34435f;
 }
 
-.science-node[data-state='locked'] {
+.science-node:is([data-state='locked'], [data-state='future']) {
   border-style: dashed;
   background: var(--panel);
   color: var(--ink-muted);
 }
 
-.science-node[data-state='locked'] .science-badge {
+.science-node:is([data-state='locked'], [data-state='future']) .science-badge {
   background: transparent;
   color: var(--ink-muted);
 }
 
-.science-node[data-state='locked'] .science-node-name {
+.science-node:is([data-state='locked'], [data-state='future']) .science-node-name {
   color: var(--ink-soft);
   font-weight: 550;
 }

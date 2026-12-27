@@ -8,10 +8,10 @@ import pack from '../../../../../../art/historical-art-pack.json';
 const imported = (scene: string) => scene in manifest;
 
 describe('historical scenario art', () => {
-  it('has a generation spec for every historical card', () => {
+  it('has a generation spec or a finished picture for every historical card', () => {
     const scenes = Object.values(HISTORICAL_ART).map(({ scene }) => scene);
-    expect(scenes).toHaveLength(38);
-    for (const scene of scenes) expect(pack).toHaveProperty(scene);
+    expect(scenes).toHaveLength(56);
+    expect(scenes.filter((scene) => !(scene in pack) && !imported(scene))).toEqual([]);
   });
 
   it.each(Object.entries(HISTORICAL_ART))('uses the dedicated scene for %s only once imported', (id, art) => {
