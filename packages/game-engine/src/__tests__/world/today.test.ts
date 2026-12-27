@@ -68,7 +68,7 @@ describe('the real news a game begins with', () => {
   });
 
   it('is replayed with the news it had', () => {
-    const setup = { home: '02', warMode: false, character: 'mayor', scenarioId: null };
+    const setup = { home: '02', warMode: false, character: 'mayor', scenarioId: null, situation: null };
     expect(replayStory(7, setup, [], TODAY).game.world!.flashpoints).toEqual(start().world!.flashpoints);
     expect(replayStory(7, setup, []).game.world!.flashpoints ?? []).toEqual([]);
   });

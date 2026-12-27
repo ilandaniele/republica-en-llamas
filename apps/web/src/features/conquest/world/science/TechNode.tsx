@@ -1,6 +1,6 @@
 import type { CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
-import { scienceIncome, turnsToFinish } from '@republica/game-engine';
+import { INVENTED, scienceIncome, turnsToFinish } from '@republica/game-engine';
 import type { ConquestState } from '@republica/game-engine';
 import { Icon } from '../../../../components/Icon.js';
 import { TechIcon } from './techIcons.js';
@@ -71,10 +71,11 @@ export function TechNode({
         <span className="science-node-name">{t(`conquest.world.tech.${id}`)}</span>
         <span className="science-node-state">
           {state === 'done' && <Icon name="check" />}
-          {state === 'locked' && <Icon name="lock" />}
+          {(state === 'locked' || state === 'future') && <Icon name="lock" />}
           <span className={state === 'done' ? undefined : 'sr-only'}>
             {t(`conquest.world.science.state.${state}`)}{' '}
           </span>
+          {state === 'future' && t('conquest.world.science.inventedIn', { year: INVENTED[id] })}
           {state === 'current' && t('conquest.world.science.turnsLeft', { count: turnsToFinish(game)! })}
           {(state === 'open' || state === 'locked') &&
             t('conquest.world.science.turns', { count: turnsFor(game, technology) })}

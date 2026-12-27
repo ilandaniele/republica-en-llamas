@@ -2,7 +2,7 @@ import { holdsPresidency } from '../../../presidency.js';
 import type { ConquestState } from '../../../types.js';
 import { standingCities } from '../../atom/state.js';
 import { BORDERING_NATIONS, capitalCell } from '../../grid.js';
-import { NATIONS, tiesWith } from '../../nations.js';
+import { nationsNow, tiesWith } from '../../nations.js';
 import { unitsOf } from '../../state.js';
 import { hasTech } from '../../tech.js';
 import type { WorldCard } from '../../types.js';
@@ -27,7 +27,7 @@ const someCity = (state: ConquestState): Setting => {
 const inProvince = (province: string) => (): Setting => ({ cell: capitalCell(province) });
 /** A country with money for it and no quarrel with Argentina. */
 function buyer(state: ConquestState): Setting | null {
-  const buyers = NATIONS.filter(({ id, power }) => power >= 4 && tiesWith(state, id).tension === 0);
+  const buyers = nationsNow(state).filter(({ id, power }) => power >= 4 && tiesWith(state, id).tension === 0);
   const nation = buyers[(state.turn * 11) % Math.max(1, buyers.length)]?.id;
   return nation ? { cell: state.world!.hero.cell, nation } : null;
 }

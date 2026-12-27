@@ -32,6 +32,9 @@ function vote(support: Partial<Record<AiPartyId, number>>): Record<AiPartyId, nu
   >;
 }
 
+/** A party of its time drawn over an established slot, open to anyone like the one it stands for. */
+const eraParty = (name: string, color: string): PlayerParty => ({ name, color, isOpen: true });
+
 const MACRI_ERA = { '02': 'pro', '50': 'ucr', '38': 'ucr', '18': 'ucr', '58': 'provinciales' } as const;
 const MILEI_ERA = {
   ...MACRI_ERA,
@@ -52,6 +55,83 @@ const MILEI_ERA = {
  * tuned so a sitting president faces a contested re-election (see scripts/simulate-scenarios.ts).
  */
 export const CONQUEST_SCENARIOS: Record<ScenarioId, ConquestScenario> = {
+  yrigoyen_1930: {
+    president: { name: 'Hipólito Yrigoyen', party: 'ucr', allies: [] },
+    support: vote({ ucr: 34, libertarios: 23, pj: 16, izquierda: 13, provinciales: 14 }),
+    governors: govern('ucr', {
+      '30': 'pj',
+      '18': 'libertarios',
+      '66': 'libertarios',
+      '74': 'libertarios',
+      '50': 'provinciales',
+      '70': 'provinciales',
+    }),
+    unrest: 10,
+    customParties: {
+      libertarios: eraParty('Conservadores', '#94a3b8'),
+      pj: eraParty('UCR Antipersonalista', '#f59e0b'),
+    },
+    eventBias: { coup: 1.8, protest: 1.6, media: 1.4, scandal: 1.2, harvest: 0.6, donor: 0.7 },
+  },
+  peron_1946: {
+    president: { name: 'Juan Domingo Perón', party: 'pj', allies: ['provinciales'] },
+    support: vote({ pj: 28, ucr: 32, libertarios: 16, izquierda: 11, provinciales: 13 }),
+    governors: govern('pj', { '18': 'ucr' }),
+    unrest: 0,
+    customParties: { libertarios: eraParty('Conservadores', '#94a3b8') },
+    eventBias: { union: 1.8, harvest: 1.6, donor: 1.2, media: 1.3, protest: 0.8 },
+  },
+  frondizi_1958: {
+    president: { name: 'Arturo Frondizi', party: 'ucr', allies: [] },
+    support: vote({ ucr: 30, libertarios: 28, pj: 18, izquierda: 11, provinciales: 13 }),
+    governors: govern('ucr', { '58': 'provinciales' }),
+    unrest: 5,
+    customParties: {
+      ucr: eraParty('UCR Intransigente', '#e5484d'),
+      libertarios: eraParty('UCR del Pueblo', '#fb923c'),
+    },
+    eventBias: { coup: 2, union: 1.8, protest: 1.4, donor: 1.3, threat: 1.2 },
+  },
+  peron_1973: {
+    president: { name: 'Juan Domingo Perón', party: 'pj', allies: ['provinciales'] },
+    support: vote({ pj: 27, ucr: 31, provinciales: 18, izquierda: 16, libertarios: 8 }),
+    governors: govern('pj', { '58': 'provinciales' }),
+    unrest: 5,
+    eventBias: { union: 2, threat: 1.6, protest: 1.4, rebellion: 1.4, defector: 1.4, donor: 0.7 },
+  },
+  duhalde_2002: {
+    president: { name: 'Eduardo Duhalde', party: 'pj', allies: ['ucr'] },
+    support: vote({ pj: 29, ucr: 21, izquierda: 23, provinciales: 18, libertarios: 9 }),
+    governors: govern('pj', {
+      '02': 'izquierda',
+      '10': 'ucr',
+      '22': 'ucr',
+      '26': 'ucr',
+      '30': 'ucr',
+      '50': 'ucr',
+      '62': 'ucr',
+      '18': 'provinciales',
+      '58': 'provinciales',
+      '70': 'provinciales',
+      '94': 'provinciales',
+    }),
+    unrest: 20,
+    eventBias: { protest: 2.2, union: 1.6, rebellion: 1.6, harvest: 1.2, scandal: 1.2, donor: 0.5 },
+  },
+  cambiemos_2015: {
+    president: { name: 'Mauricio Macri', party: 'pro', allies: ['ucr'] },
+    support: vote({ pj: 32, pro: 30, ucr: 16, provinciales: 11, izquierda: 8, libertarios: 3 }),
+    governors: govern('pj', {
+      ...MACRI_ERA,
+      '06': 'pro',
+      '82': 'izquierda',
+      '26': 'provinciales',
+      '54': 'provinciales',
+      '62': 'provinciales',
+    }),
+    unrest: 0,
+    eventBias: { donor: 1.4, scandal: 1.3, union: 1.4, protest: 1.2, defector: 1.3 },
+  },
   rodrigazo_1975: {
     president: { name: 'Isabel Perón', party: 'pj', allies: ['provinciales'] },
     support: vote({ pj: 31, ucr: 27, provinciales: 19, izquierda: 14, libertarios: 9 }),
@@ -242,6 +322,12 @@ const TURNS_PER_YEAR = 2;
 export function conquestYear(state: Pick<ConquestState, 'turn' | 'scenarioId'>): number | null {
   if (!state.scenarioId) return null;
   return SCENARIO_CALENDARS[state.scenarioId].startYear + Math.floor((state.turn - 1) / TURNS_PER_YEAR);
+}
+
+/** Whether something that first existed in a given year is already around. Today, everything is. */
+export function existsBy(state: Pick<ConquestState, 'turn' | 'scenarioId'>, since: number): boolean {
+  const year = conquestYear(state);
+  return year === null || year >= since;
 }
 
 /** Era weight multiplier for a conquest card; 1 outside scenarios or for cards the era does not favour. */

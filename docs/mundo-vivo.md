@@ -104,7 +104,36 @@ Todas son inventadas; el juego no explica cómo se hace ninguna droga.
 - **Quien manda una organización armada:** jefe de cartel o comandante.
 - **Un civil:** vecino, trabajador, docente, médico, fuera de la ley o la familia que vota.
 
+## Punto de partida
+
+Se elige al empezar, en "Punto de partida":
+
+- **Hoy:** un mundo inventado, o los temas de las noticias reales del día.
+- **Hoy, con problemas (o suerte):** ocho situaciones, para presidentes de hoy y civiles.
+- **Otras épocas:** 20 escenarios, de 1930 a 2024. Los presidentes del pasado siempre empiezan en la suya.
+
+| Situación | Cómo empieza |
+|---|---|
+| El país en default | Más inflación, dólar y desempleo; sin reservas ni confianza |
+| El cartel manda en el río | Una organización ya maneja Rosario y Santa Fe, con bandas en la calle |
+| El país partido | Cinco provincias del norte en manos rebeldes; siempre en guerra. La tuya nunca está entre ellas |
+| Tensión en el Atlántico Sur | Relación rota con el Reino Unido |
+| Al borde de la guerra nuclear | Estados Unidos y Rusia se amenazan; la alarma arranca alta |
+| El mundo frenado | Epidemia grave, un canal cerrado y mala cosecha |
+| Entre dos gigantes | Guerra comercial entre Estados Unidos y China |
+| Viento de cola | Precios quietos y reservas llenas |
+
+Cada época también arranca con lo que pasaba afuera: la crisis del petróleo en 1973, Irak y Kuwait en 1991, la epidemia en 2020.
+
+**El año importa.** Pasan dos turnos por año. En una época vieja no hay países que no existían, ni tecnologías sin inventar (el árbol dice
+en qué año llega cada una), ni bombas antes de 1945, ni ataques informáticos antes de 1995, ni influencers antes de 2006.
+
+Los datos están en `world/beginningsData.ts`; los aplica `world/beginnings.ts`. Los años están en `world/nationsData.ts` y `world/tech.ts`.
+
 ## Inseguridad
+
+Los asaltos empiezan en el turno 5: antes, nadie puede perder la partida en una esquina.
+
 
 `conquest/crime.ts` la calcula por provincia, de 0 a 100. Sube con el malestar, la crisis, la desocupación, la guerra y las
 provincias sin Estado. Baja con policía o gendarmería en la zona, toque de queda y policía comunitaria. Se ve arriba del mapa

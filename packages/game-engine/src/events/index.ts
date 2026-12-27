@@ -8,6 +8,7 @@ import { CRISIS_CARDS } from './crisis/index.js';
 import { CHARACTER_CARDS } from './characters.js';
 import { LIFELINE_CARDS } from './lifelines.js';
 import { ARGENTINA_CARDS } from './argentina.js';
+import { ERA_SCENARIO_CARDS } from './eraScenarios.js';
 import { SCANDAL_CARDS } from './scandals.js';
 import { LAW_CARDS } from './laws.js';
 import { NEW_CARDS } from './new.js';
@@ -58,6 +59,7 @@ export const ALL_CARDS: EventCard[] = [
   ...CHARACTER_CARDS,
   ...LIFELINE_CARDS,
   ...ARGENTINA_CARDS,
+  ...ERA_SCENARIO_CARDS,
   ...SCANDAL_CARDS,
   ...LAW_CARDS,
   ...NEW_CARDS,

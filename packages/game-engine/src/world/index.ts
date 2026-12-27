@@ -28,6 +28,12 @@ const SCENARIO_RELATIONS: Partial<Record<ScenarioId, Partial<Record<CountryId, n
   malvinas_1982: { uk: -80, usa: -25, eu: -20, russia: 10 },
   conflicto_iran_2024: { iran: -30, usa: 10 },
   cepo_2011: { venezuela: 35, china: 20, usa: -20 },
+  yrigoyen_1930: { uk: 30, usa: -10 },
+  peron_1946: { usa: -35, uk: 5 },
+  frondizi_1958: { usa: 20 },
+  peron_1973: { cuba: 25, usa: -10 },
+  duhalde_2002: { usa: -10, eu: -15 },
+  cambiemos_2015: { usa: 20, eu: 15, uk: 10, venezuela: -30 },
 };
 
 export function createWorld(scenarioId?: ScenarioId): WorldState {

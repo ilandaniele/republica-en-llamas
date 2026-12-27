@@ -44,3 +44,13 @@ pg 147.2 -9.4 1 e s|au 149.1 -35.3 6 n w|nz 174.8 -41.3 4 n w|fj 178.4 -18.1 1 e
 vu 168.3 -17.7 1 e s|ws -171.8 -13.8 1 e s|to -175.2 -21.1 1 e s|ki 173 1.3 1 c s|tv 179.2 -8.5 1 e s
 nr 166.9 -0.5 1 e s|pw 134.5 7.5 1 c w|fm 158.2 6.9 1 c w|mh 171.4 7.1 1 e w
 `;
+
+/** The countries younger than the oldest era of the game, by the year they became one. */
+export const FOUNDED_ROWS = `
+1931 za|1932 iq sa|1943 lb|1944 is|1945 id vn|1946 jo ph sy|1947 in pk|1948 il kp kr lk mm|1951 ly|1953 kh la
+1956 ma sd tn|1957 gh my|1958 gn|1960 bf bj cd cf cg ci cm cy ga mg ml mr ne ng sn so td tg|1961 kw sl tz
+1962 bi dz jm rw tt ug ws|1963 ke|1964 mt mw zm|1965 gm mv sg|1966 bb bw gy ls|1968 gq mu nr sz|1970 fj om to
+1971 ae bd bh qa|1973 bs|1974 gd gw|1975 ao cv km mz pg sr st|1976 sc|1977 dj|1978 dm sb tv|1979 ki lc vc
+1980 vu zw|1981 ag bz|1983 kn|1984 bn|1986 fm mh|1988 ps|1990 na
+1991 am az by ee ge hr kg kz lt lv md mk si tj tm ua uz|1992 ba|1993 cz er sk|1994 pw|2002 tl|2006 me|2011 ss
+`;

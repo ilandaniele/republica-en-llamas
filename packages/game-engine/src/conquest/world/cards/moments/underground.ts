@@ -1,6 +1,6 @@
 import type { ConquestState } from '../../../types.js';
 import { placeUnit, roomError, updateWorld } from '../../state.js';
-import { NATIONS, tenseNations } from '../../nations.js';
+import { nationsNow, tenseNations } from '../../nations.js';
 import { leadsResistance } from '../../sides.js';
 import { gamble } from '../crises.js';
 import { leads, option } from '../option.js';
@@ -19,9 +19,10 @@ const stash =
     updateWorld(state, { arms: Math.min(MAX_ARMS, state.world!.arms + amount) });
 
 /** Whoever quarrels with the government has a reason to help; otherwise, anyone who trades in it. */
-const sponsor = (state: ConquestState) => ({
-  nation: tenseNations(state, 2)[0] ?? NATIONS[(state.turn * 13) % NATIONS.length]!.id,
-});
+const sponsor = (state: ConquestState) => {
+  const nations = nationsNow(state);
+  return { nation: tenseNations(state, 2)[0] ?? nations[(state.turn * 13) % nations.length]!.id };
+};
 
 /** Life outside the law: who talks, who falls and who asks to stop. */
 export const UNDERGROUND_MOMENTS: readonly Moment[] = [

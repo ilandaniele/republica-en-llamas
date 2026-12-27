@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
   CONQUEST_CHARACTERS,
   MAX_STORY_LOG,
+  SITUATION_IDS,
   STORY_RULES,
   newStoryRecord,
   parseConquestSave,
@@ -20,12 +21,13 @@ const PLAYED = [
   ...CAST.map((character, index) => playStory(index + 1, { character, warMode: index % 2 === 1 })),
   playStory(9, { startAs: 'president', scenarioId: 'convertibilidad', home: '02' }),
   playStory(10, { character: 'neighbour', scenarioId: 'libertad_avanza_2023', home: '90' }),
+  ...SITUATION_IDS.map((situation, index) => playStory(index + 11, { character: 'teacher', situation })),
 ];
 /**
  * How the games above end. When this changes, the rules changed: raise STORY_RULES and paste the new value,
  * so that games begun under the old rules are left out of the ranking instead of being refused.
  */
-const RULES_FINGERPRINT = { rules: 4, digest: '8ea103b2c459817c' };
+const RULES_FINGERPRINT = { rules: 5, digest: 'bda77c733dac30ae' };
 
 const throughStorage = <T>(value: T): T => JSON.parse(JSON.stringify(value)) as T;
 const EMPTY = newStoryRecord({ playerName: 'Vera', home: '14', character: 'mayor' }, 'ticket');
@@ -107,7 +109,7 @@ describe('the log of an endless game', () => {
 });
 
 describe('the start of an endless game', () => {
-  const setup = { home: '14', warMode: false, character: 'mayor', scenarioId: null };
+  const setup = { home: '14', warMode: false, character: 'mayor', scenarioId: null, situation: null };
 
   it('reads the ones the game offers', () => {
     expect(parseStorySetup({ ...setup, score: 9 })).toEqual(setup);
@@ -117,8 +119,17 @@ describe('the start of an endless game', () => {
       expect(parseStorySetup({ ...setup, character: id })).not.toBeNull();
   });
 
+  it('reads what today was going through, and takes the ones of before as ordinary', () => {
+    for (const situation of SITUATION_IDS)
+      expect(parseStorySetup({ ...setup, situation })).toEqual({ ...setup, situation });
+    const { situation: _situation, ...old } = setup;
+    expect(parseStorySetup(old)).toEqual(setup);
+  });
+
   it.each([
     null,
+    { ...setup, situation: 'nope' },
+    { ...setup, situation: 'default', scenarioId: 'convertibilidad' },
     { ...setup, home: '99' },
     { ...setup, warMode: 1 },
     { ...setup, character: 'nobody' },

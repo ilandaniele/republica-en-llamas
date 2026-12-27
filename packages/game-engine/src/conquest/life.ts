@@ -2,6 +2,7 @@ import { MAX_PATH_RANK } from './constants.js';
 import { shiftCareer } from './paths.js';
 import type { Untimed } from './politics/state.js';
 import type { ConquestActionError } from './rules.js';
+import { existsBy } from './scenarios.js';
 import { TRADES } from './trades.js';
 import type { ConquestLife, ConquestState, ConquestTrade, LifeLogEntry, TradeChapter } from './types.js';
 
@@ -79,9 +80,16 @@ export function tradeChangeCost({ player }: ConquestState): { funds: number; ren
   return { funds: TRADE_CHANGE.funds, renown: player.rank * TRADE_CHANGE.renownPerRank };
 }
 
+/** Before it nobody lived off their followers. */
+const FIRST_INFLUENCER = 2006;
+
+/** Whether a trade can be made a living of when the game takes place. */
+export const isTradeOfTheTime = (state: ConquestState, trade: ConquestTrade): boolean =>
+  trade !== 'influencer' || existsBy(state, FIRST_INFLUENCER);
+
 export function changeTradeError(state: ConquestState, trade: ConquestTrade): ConquestActionError | null {
   const { player, life = NEW_LIFE, turn } = state;
-  if (!Object.hasOwn(TRADES, trade)) return 'bad_path';
+  if (!Object.hasOwn(TRADES, trade) || !isTradeOfTheTime(state, trade)) return 'bad_path';
   if (trade === player.path) return 'same_path';
   if (life.convicted && TRADES[trade].needsCleanRecord) return 'has_record';
   if (life.strike) return 'strike_running';

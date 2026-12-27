@@ -36,7 +36,9 @@ export function turnsUntilElection({ turn, electionEvery, electionsFrom = 0 }: E
 /** A party the player founded: the solo `player` slot, or an online slot replaced in the lobby. */
 export function foundedOwnParty(state: ConquestState): boolean {
   const { party } = state.player;
-  return party === 'player' || (party !== null && !!state.customParties?.[party]);
+  if (party === null || party === 'player') return party === 'player';
+  const custom = state.customParties?.[party];
+  return !!custom && !custom.isOpen;
 }
 
 /**

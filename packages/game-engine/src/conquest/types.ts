@@ -7,6 +7,7 @@ import type {
   PoliticsAction,
   PoliticsLogEntry,
 } from './politics/types.js';
+import type { SituationId } from './world/beginningsData.js';
 import type { ConquestWorld, TodaysWorld, WorldLogEntry } from './world/types.js';
 
 export type ConquestPartyId = 'libertarios' | 'pj' | 'ucr' | 'pro' | 'izquierda' | 'provinciales' | 'player';
@@ -151,6 +152,8 @@ export interface ConquestProvince {
 export interface PlayerParty {
   name: string;
   color: string;
+  /** A party of its time that anybody can join, not one somebody founded. */
+  isOpen?: true;
 }
 
 export interface ConquestPlayer {
@@ -276,6 +279,8 @@ export interface ConquestOptions {
   character?: string;
   /** Plays in the living world, which goes on for as long as the player lives. */
   world?: boolean;
+  /** What today's country is already going through, in the living world. */
+  situation?: SituationId;
   /** What the real news talked about, for the living world to begin with. */
   today?: TodaysWorld;
 }

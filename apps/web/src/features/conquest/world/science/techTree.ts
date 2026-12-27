@@ -1,4 +1,11 @@
-import { TECHNOLOGIES, hasTech, scienceIncome, technologyOf } from '@republica/game-engine';
+import {
+  TECHNOLOGIES,
+  hasTech,
+  isInvented,
+  openTechnologies,
+  scienceIncome,
+  technologyOf,
+} from '@republica/game-engine';
 import type { ConquestState, TechBranch, Technology } from '@republica/game-engine';
 
 /** Science sits between the two branches that borrow from it, so the lines stay short. */
@@ -6,17 +13,18 @@ export const BRANCHES: readonly TechBranch[] = ['defense', 'science', 'economy',
 /** Drawn upside down, to keep what it borrows from science close to science. */
 const FLIPPED: TechBranch = 'economy';
 
-export type TechState = 'done' | 'current' | 'open' | 'locked';
+export type TechState = 'done' | 'current' | 'open' | 'locked' | 'future';
 
-export function techState(game: ConquestState, { id, needs }: Technology): TechState {
+export function techState(game: ConquestState, { id }: Technology): TechState {
   if (hasTech(game, id)) return 'done';
   if (game.world!.research.current === id) return 'current';
-  return needs.every((need) => hasTech(game, need)) ? 'open' : 'locked';
+  if (!isInvented(game, id)) return 'future';
+  return openTechnologies(game).some((open) => open.id === id) ? 'open' : 'locked';
 }
 
 /** Turns of work at today's pace; what is already studied counts for the next project. */
 export function turnsFor(game: ConquestState, technology: Technology): number {
-  const studied = techState(game, technology) === 'locked' ? 0 : game.world!.research.progress;
+  const studied = techState(game, technology) === 'open' ? game.world!.research.progress : 0;
   return Math.max(1, Math.ceil((technology.cost - studied) / scienceIncome(game)));
 }
 

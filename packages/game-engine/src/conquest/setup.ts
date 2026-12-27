@@ -23,6 +23,7 @@ import { CAREER_DEFAULTS } from './paths.js';
 import { withPoliticsDefaults } from './politics/state.js';
 import { CONQUEST_SCENARIOS } from './scenarios.js';
 import type { ConquestScenario } from './scenarios.js';
+import { withBeginning } from './world/beginnings.js';
 import { withWorld } from './world/setup.js';
 import { withToday } from './world/today.js';
 import { rollBetween, shiftSupport, supportLeader } from './support.js';
@@ -223,6 +224,7 @@ export function createConquestGame(seed: number, options: ConquestOptions): Conq
   });
   const settled = withLifeDefaults(game);
   const living = options.world ? withToday(withWorld(settled), options.today) : settled;
-  if (player.office === 'presidente') return drawPresidentialCard(syncPresidency(living));
-  return options.openingCard ? drawConquestEvent(living) : living;
+  const begun = withBeginning(syncPresidency(living), options.situation);
+  if (player.office === 'presidente') return drawPresidentialCard(begun);
+  return options.openingCard ? drawConquestEvent(begun) : begun;
 }

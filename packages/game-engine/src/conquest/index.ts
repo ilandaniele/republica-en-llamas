@@ -48,7 +48,7 @@ export { WAR_COUNTDOWN, crisisStage, turnsUntilWar } from './collapse.js';
 export { PUBLIC_DUTY, publicDutyError } from './duty.js';
 export type { DutyPath } from './duty.js';
 export { neighbourCountry } from './neighbours.js';
-export { conquestActionError, reachableProvinces, MAX_PARTY_NAME } from './rules.js';
+export { conquestActionError, openParties, reachableProvinces, MAX_PARTY_NAME } from './rules.js';
 export type { ConquestActionError } from './rules.js';
 export {
   foundedOwnParty,
@@ -104,7 +104,14 @@ export type { LivingCondition } from './voter.js';
 export { stepRng } from './support.js';
 export { TRADES, TRADE_GROUPS } from './trades.js';
 export type { TradeGroup } from './trades.js';
-export { TRADE_COOLDOWN, lifeHistory, startingRank, tradeChangeCost, withLifeDefaults } from './life.js';
+export {
+  TRADE_COOLDOWN,
+  isTradeOfTheTime,
+  lifeHistory,
+  startingRank,
+  tradeChangeCost,
+  withLifeDefaults,
+} from './life.js';
 export type { LifeChapter } from './life.js';
 export {
   MAX_CLASSROOMS_PER_PROVINCE,

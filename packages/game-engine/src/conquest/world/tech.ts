@@ -1,4 +1,5 @@
 import { nationalEconomy, shiftNation } from '../economy.js';
+import { existsBy } from '../scenarios.js';
 import type { ConquestState, NationalEffect } from '../types.js';
 import { logWorld, updateWorld } from './state.js';
 import { withTreaty } from './nations.js';
@@ -71,6 +72,30 @@ export const TECHNOLOGIES: readonly Technology[] = [
   tech('winter_crops', 'atomic', 3, ['radiation_medicine', 'agro_biotech'], { cost: 52 }),
 ];
 
+/** The year each invention first existed somewhere; the rest were already there in the oldest era. */
+export const INVENTED: Readonly<Record<string, number>> = {
+  smart_artillery: 1975,
+  drones: 1995,
+  swarms: 2015,
+  agro_biotech: 1996,
+  lithium_batteries: 1991,
+  nuclear_power: 1951,
+  high_tech_exports: 1985,
+  digital_state: 1995,
+  electronics: 1947,
+  satellites: 1957,
+  artificial_intelligence: 2012,
+  space_program: 1961,
+  uranium_mining: 1945,
+  civil_defense: 1936,
+  enrichment: 1945,
+  radiation_medicine: 1950,
+  warhead_design: 1945,
+  missile_shield: 1962,
+  ballistic_missiles: 1957,
+  winter_crops: 1983,
+};
+
 const BY_ID = new Map(TECHNOLOGIES.map((technology) => [technology.id, technology]));
 export const isTechnology = (value: unknown): value is string =>
   typeof value === 'string' && BY_ID.has(value);
@@ -78,9 +103,18 @@ export const technologyOf = (id: string): Technology => BY_ID.get(id)!;
 
 export const hasTech = (state: ConquestState, id: string): boolean => state.world!.research.done.includes(id);
 
+export const isInvented = (state: ConquestState, id: string): boolean => existsBy(state, INVENTED[id] ?? 0);
+
+/** Whether a need is met: nobody waits for something the world has not invented. */
+const isMet = (state: ConquestState, need: string): boolean =>
+  hasTech(state, need) || !isInvented(state, need);
+
 /** What can be researched next: not done yet and with everything it needs. */
 export const openTechnologies = (state: ConquestState): Technology[] =>
-  TECHNOLOGIES.filter(({ id, needs }) => !hasTech(state, id) && needs.every((need) => hasTech(state, need)));
+  TECHNOLOGIES.filter(
+    ({ id, needs }) =>
+      !hasTech(state, id) && isInvented(state, id) && needs.every((need) => isMet(state, need)),
+  );
 
 const BASE_SCIENCE = 5;
 const SCIENCE_PER_TRADE_PARTNER = 0.5;

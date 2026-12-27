@@ -383,7 +383,7 @@ describe('ranked conquest games', () => {
       story: true,
       ticketId: 'ticket-3',
       rules: STORY_RULES,
-      setup: { home: '14', warMode: false, character: 'mayor', scenarioId: null },
+      setup: { home: '14', warMode: false, character: 'mayor', scenarioId: null, situation: null },
       moves: [[expect.any(Number)]],
     });
   });

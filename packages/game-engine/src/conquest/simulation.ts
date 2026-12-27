@@ -2,13 +2,14 @@ import { HISTORICAL_SCENARIOS } from '../constants.js';
 import { endTurn } from '../run.js';
 import type { EventCard, ScenarioId } from '../types.js';
 import { applyConquestAction } from './actions.js';
-import { AI_PARTIES, COSTS, CONQUEST_PROVINCE_IDS, OFFICE_LADDER } from './constants.js';
+import { COSTS, CONQUEST_PROVINCE_IDS, OFFICE_LADDER } from './constants.js';
+import type { AiPartyId } from './constants.js';
 import { countryStress } from './economy.js';
 import { canChooseEventOption, getConquestCard } from './events.js';
 import { presidentialContenders } from './politics/race.js';
 import { mustVote } from './politics/vote.js';
 import { presidentialCard, presidentialDecisionError } from './presidency.js';
-import { conquestActionError, reachableProvinces } from './rules.js';
+import { conquestActionError, openParties, reachableProvinces } from './rules.js';
 import { createConquestGame } from './setup.js';
 import { endConquestTurn } from './turn.js';
 import type {
@@ -87,9 +88,9 @@ function militancyTarget(state: ConquestState): string {
   return reachableProvinces(state).reduce((best, id) => (value(id) > value(best) ? id : best));
 }
 
-function strongestJoinableParty(state: ConquestState): (typeof AI_PARTIES)[number] {
+function strongestJoinableParty(state: ConquestState): AiPartyId {
   const support = state.provinces[state.player.home]!.support;
-  const joinable = AI_PARTIES.filter((party) => !state.customParties?.[party]);
+  const joinable = openParties(state);
   return joinable.reduce((best, party) => (support[party] > support[best] ? party : best));
 }
 

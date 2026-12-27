@@ -16,7 +16,7 @@ import { convict, recordRank } from './life.js';
 import { NEIGHBOUR_CARDS } from './neighbours.js';
 import { NEWS_CARDS } from './newsCards.js';
 import { POLITICS_CARDS } from './politics/cards.js';
-import { scenarioEventBias } from './scenarios.js';
+import { existsBy, scenarioEventBias } from './scenarios.js';
 import { stepRng, withProvince } from './support.js';
 import { TRADE_CARDS } from './tradeCards.js';
 import { startResistance } from './war.js';
@@ -36,6 +36,7 @@ const GRASSROOTS_WEIGHT: Record<ConquestState['player']['office'], number> = {
   gobernador: 0.3,
   presidente: 0.15,
 };
+const FIRST_VIRAL_CLIP = 2006;
 const grassroots = (state: ConquestState) => GRASSROOTS_WEIGHT[state.player.office];
 const grassrootsInParty = (state: ConquestState) => (state.player.party ? grassroots(state) : 0);
 
@@ -112,7 +113,7 @@ const GRASSROOTS_CARDS: readonly ConquestCard[] = [
   },
   {
     id: 'viral_clip',
-    weight: grassroots,
+    weight: (state) => (existsBy(state, FIRST_VIRAL_CLIP) ? grassroots(state) : 0),
     target: home,
     choices: [
       { renown: 5, security: -3 },

@@ -24,7 +24,8 @@ function assertUnique(values: readonly string[], message: string): void {
 /** Party slots a scenario draws an era party over (the 1982 junta); only its sitting president plays them. */
 export function scenarioDrawnParties(scenarioId: ScenarioId | null | undefined): AiPartyId[] {
   if (!scenarioId) return [];
-  return Object.keys(CONQUEST_SCENARIOS[scenarioId].customParties ?? {}) as AiPartyId[];
+  const { customParties = {} } = CONQUEST_SCENARIOS[scenarioId];
+  return AI_PARTIES.filter((party) => customParties[party] && !customParties[party].isOpen);
 }
 
 /** What a seat plays when it starts as the scenario's sitting president: the governing party, from the capital. */

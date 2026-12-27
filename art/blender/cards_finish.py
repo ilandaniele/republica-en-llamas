@@ -2,6 +2,7 @@
 
 Run: python art/blender/cards_finish.py <folder that holds only those renders> [folder for previews]
 Writes apps/web/public/illustrations/mundo_<name>.webp and lists each one in image-manifest.json.
+Names that already say what they are (OWN_PREFIXES) go without `mundo_`.
 With a second folder it only writes the pictures there.
 """
 
@@ -21,7 +22,7 @@ WIDE, WIDE_ZOOM, PORTRAIT_ZOOM = (480, 270), 4, 2
 COMMON_COLOURS, ACCENT_COLOURS = 60, 36
 SATURATION, TONES, LIFT = 1.16, 13, 0.86
 INK = np.array(hex_to_rgb("#120E1C")) / 255
-PREFIX, PORTRAIT_PREFIX = "mundo_", "personaje_"
+PREFIX, OWN_PREFIXES = "mundo_", ("personaje_", "scenario_", "start_", "era_", "event_")
 ILLUSTRATIONS = ROOT / "apps/web/public/illustrations"
 MANIFEST = ROOT / "apps/web/src/assets/image-manifest.json"
 
@@ -109,7 +110,7 @@ def main() -> None:
     preview = Path(sys.argv[2]) if len(sys.argv) > 2 else None
     manifest = json.loads(MANIFEST.read_text(encoding="utf8"))
     for render in sorted(Path(sys.argv[1]).glob("*.png")):
-        scene = render.stem if render.stem.startswith(PORTRAIT_PREFIX) else PREFIX + render.stem
+        scene = render.stem if render.stem.startswith(OWN_PREFIXES) else PREFIX + render.stem
         (preview or ILLUSTRATIONS).mkdir(exist_ok=True)
         illustrate(render).save((preview or ILLUSTRATIONS) / f"{scene}.webp", lossless=True, quality=100, method=6)
         manifest[scene] = f"/illustrations/{scene}.webp"

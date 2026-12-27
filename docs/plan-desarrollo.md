@@ -320,10 +320,22 @@ El detalle, técnica por técnica, está en [graficos.md](graficos.md).
 | Una tarea diaria lee de qué hablan los medios del mundo (GDELT, gratis) y saca los temas y países | ✅ PR 228 |
 | La partida empieza con esos temas; el diario los marca, con fecha y fuente | ✅ PR 228 |
 | El ranking juzga cada partida con las noticias con las que empezó | ✅ PR 228 |
-| Se eligen al empezar, como una variante más junto al mundo inventado y las épocas | 🔄 En curso |
+| Se eligen al empezar, como una variante más junto al mundo inventado y las épocas | ✅ PR 230 |
+
+## Fase 29: Más puntos de partida
+
+| Ítem | Estado |
+|---|---|
+| Seis épocas nuevas: 1930, 1946, 1958, 1973, 2002 y 2015, con presidente, partidos, economía y cartas propias | ✅ En la rama |
+| Ocho maneras de empezar hoy: default, cartel, país partido, Malvinas, borde nuclear, epidemia, guerra comercial y viento de cola | ✅ En la rama |
+| Cada época arranca con lo que pasaba en el mundo (el petróleo de 1973, Malvinas, la crisis del 30) | ✅ En la rama |
+| 36 cartas de época, por año: una partida larga las va cruzando | ✅ En la rama |
+| Nada del futuro en una época vieja: países, tecnologías, bombas, drones, influencers y partidos | ✅ En la rama |
+| Los asaltos recién empiezan en el turno 5 | ✅ En la rama |
 
 ## Límites conocidos
 
+- **Épocas viejas:** los nombres de las unidades, las armas y las fronteras del mapa son los de hoy.
 - **Noticias:** el tema y los países son reales; los titulares y lo que sigue son ficción. Los golpes de Estado son siempre
   inventados, porque un título no alcanza para saber si es de hoy. Las épocas históricas no usan noticias.
 - **Armas de cada país:** una parte se cotejó con Wikipedia y otra no. Lo menos seguro son fusiles, drones y buques de países chicos.

@@ -16,7 +16,13 @@ export type ScenarioId =
   | 'crisis_campo_2008'
   | 'corrida_2018'
   | 'pandemia_2020'
-  | 'cepo_2011';
+  | 'cepo_2011'
+  | 'yrigoyen_1930'
+  | 'peron_1946'
+  | 'frondizi_1958'
+  | 'peron_1973'
+  | 'duhalde_2002'
+  | 'cambiemos_2015';
 
 /** One phase in a scenario's narrative arc. Cards whose category matches
  *  weightedCategories receive a 3× draw-weight bonus during this phase. */

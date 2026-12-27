@@ -135,6 +135,31 @@ describe('Conquest mode screen', () => {
     ).toBeDisabled();
   });
 
+  it('starts today in the trouble that was picked, for a president or a civilian', () => {
+    mount();
+    pickCharacter(/^Sergio Massa/);
+    const origin = screen.getByLabelText('Punto de partida');
+    expect(within(origin).getByRole('group', { name: /^Hoy, con problemas/ })).toBeInTheDocument();
+    expect(within(origin).queryByRole('group', { name: 'Otras épocas' })).not.toBeInTheDocument();
+    fireEvent.change(origin, { target: { value: 'brink' } });
+    expect(origin).toHaveAccessibleDescription(/se apuntan/);
+    begin();
+    const { game } = useConquestStore.getState();
+    expect(game!.world!.atom!.standoff).toMatchObject({ nation: 'us', rival: 'ru' });
+    expect(game!.player.office).toBe('presidente');
+  });
+
+  it('always begins at war when the country is split', () => {
+    mount();
+    pickGroup('Un civil');
+    fireEvent.change(screen.getByLabelText('Punto de partida'), { target: { value: 'split' } });
+    const war = screen.getByRole('checkbox', { name: /guerra/i });
+    expect(war).toBeChecked();
+    expect(war).toBeDisabled();
+    begin();
+    expect(useConquestStore.getState().game!.warMode).toBe(true);
+  });
+
   it('opens everything to somebody who bought full access', () => {
     entitlements.owned = ['full_access'];
     mount();

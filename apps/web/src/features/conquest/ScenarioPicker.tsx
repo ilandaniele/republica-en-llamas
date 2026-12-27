@@ -1,98 +1,90 @@
 import { useTranslation } from 'react-i18next';
-import { CONQUEST_SCENARIOS, HISTORICAL_SCENARIOS, SCENARIO_CALENDARS } from '@republica/game-engine';
+import { HISTORICAL_SCENARIOS, SCENARIO_CALENDARS, SITUATION_IDS } from '@republica/game-engine';
 import type { ScenarioId } from '@republica/game-engine';
+import { useGameImage } from '../../hooks/useGameImage.js';
 import { SCENARIOS_BY_YEAR } from './scenarioOrder.js';
-
-const FREE = 'free';
-const NEWS = 'news';
-
-interface RealNewsOption {
-  isChosen: boolean;
-  /** Whether the server has read any news yet. */
-  isReady: boolean;
-  onChoose: () => void;
-}
+import { eraOf, startHint, startImage } from './startingPoint.js';
+import type { StartingPoint } from './startingPoint.js';
 
 interface ScenarioPickerProps {
-  scenarioId: ScenarioId | null;
+  start: StartingPoint;
   isLocked: (id: ScenarioId) => boolean;
-  onScenario: (id: ScenarioId | null) => void;
-  /** Playing its president: a scenario is a must, and the hint says whose shoes they are. */
-  asPresident?: boolean;
+  onStart: (start: StartingPoint) => void;
   hasEras?: boolean;
-  /** Offers today's world as the real news tell it, next to an invented one. */
-  news?: RealNewsOption;
+  /** Offers every way today can begin; a match online only begins as it is. */
+  today?: {
+    /** Whether the server has read any real news yet. */
+    hasNews: boolean;
+  };
   disabled?: boolean;
 }
 
-const freeHint = (news: RealNewsOption | undefined): string => {
-  if (!news) return 'conquest.setup.freeHint';
-  return news.isChosen ? 'conquest.setup.newsHint' : 'conquest.setup.inventedHint';
-};
-
-function NewsOption({ isReady }: Pick<RealNewsOption, 'isReady'>) {
+function TodayOptions({ hasNews }: NonNullable<ScenarioPickerProps['today']>) {
   const { t } = useTranslation();
   return (
-    <option value={NEWS} disabled={!isReady}>
-      {t(isReady ? 'conquest.setup.news' : 'conquest.setup.newsMissing')}
-    </option>
+    <>
+      <optgroup label={t('conquest.setup.group.today')}>
+        <option value="free">{t('conquest.setup.invented')}</option>
+        <option value="news" disabled={!hasNews}>
+          {t(hasNews ? 'conquest.setup.news' : 'conquest.setup.newsMissing')}
+        </option>
+      </optgroup>
+      <optgroup label={t('conquest.setup.group.troubles')}>
+        {SITUATION_IDS.map((id) => (
+          <option key={id} value={id}>
+            {t(`conquest.situation.${id}.label`)}
+          </option>
+        ))}
+      </optgroup>
+    </>
   );
 }
 
-/** Today's country or a scenario from another era. */
-export function ScenarioPicker({
-  scenarioId,
-  isLocked,
-  onScenario,
-  asPresident = false,
-  hasEras = true,
-  news,
-  disabled = false,
-}: ScenarioPickerProps) {
+function EraOptions({ isLocked }: Pick<ScenarioPickerProps, 'isLocked'>) {
   const { t } = useTranslation();
-  const hint = scenarioId
-    ? isLocked(scenarioId)
-      ? t('conquest.setup.lockedHint')
-      : t(HISTORICAL_SCENARIOS[scenarioId].descriptionKey)
-    : t(freeHint(news));
-  const choose = (value: string) => {
-    if (value === NEWS) return news?.onChoose();
-    onScenario(value === FREE ? null : (value as ScenarioId));
-  };
+  return (
+    <optgroup label={t('conquest.setup.group.eras')}>
+      {SCENARIOS_BY_YEAR.map((id) => (
+        <option key={id} value={id} disabled={isLocked(id)}>
+          {t(isLocked(id) ? 'conquest.setup.scenarioLocked' : 'conquest.setup.scenarioOption', {
+            year: SCENARIO_CALENDARS[id].startYear,
+            label: t(HISTORICAL_SCENARIOS[id].labelKey),
+          })}
+        </option>
+      ))}
+    </optgroup>
+  );
+}
 
+function hintFor({ start, isLocked, today }: ScenarioPickerProps): string {
+  const era = eraOf(start);
+  if (era && isLocked(era)) return 'conquest.setup.lockedHint';
+  if (start === 'news') return 'conquest.setup.newsHint';
+  return startHint(start) ?? (today ? 'conquest.setup.inventedHint' : 'conquest.setup.freeHint');
+}
+
+/** Today's country, today in some kind of trouble, or a scenario from another era. */
+export function ScenarioPicker(props: ScenarioPickerProps) {
+  const { start, isLocked, onStart, hasEras = true, today, disabled = false } = props;
+  const { t } = useTranslation();
+  const picture = useGameImage(startImage(start));
   return (
     <div className="conquest-field">
       <label htmlFor="conquest-scenario">{t('conquest.setup.origin')}</label>
       <select
         id="conquest-scenario"
-        value={scenarioId ?? (news?.isChosen ? NEWS : FREE)}
+        value={start}
         disabled={disabled}
         aria-describedby="conquest-scenario-hint"
-        onChange={(event) => choose(event.target.value)}
+        onChange={(event) => onStart(event.target.value as StartingPoint)}
       >
-        {!asPresident && (
-          <option value={FREE}>{t(news ? 'conquest.setup.invented' : 'conquest.setup.free')}</option>
-        )}
-        {news && <NewsOption isReady={news.isReady} />}
-        {(hasEras ? SCENARIOS_BY_YEAR : []).map((id) => {
-          const locked = isLocked(id);
-          const text = t(locked ? 'conquest.setup.scenarioLocked' : 'conquest.setup.scenarioOption', {
-            year: SCENARIO_CALENDARS[id].startYear,
-            label: t(HISTORICAL_SCENARIOS[id].labelKey),
-          });
-          return (
-            <option key={id} value={id} disabled={locked}>
-              {text}
-            </option>
-          );
-        })}
+        {today ? <TodayOptions {...today} /> : <option value="free">{t('conquest.setup.free')}</option>}
+        {hasEras && <EraOptions isLocked={isLocked} />}
       </select>
       <p id="conquest-scenario-hint" className="conquest-muted">
-        {hint}
-        {scenarioId &&
-          asPresident &&
-          ` ${t('conquest.mode.governAs', { name: CONQUEST_SCENARIOS[scenarioId].president.name })}`}
+        {t(hintFor(props))}
       </p>
+      {picture && <img className="conquest-start-picture" src={picture} width={1200} height={675} alt="" />}
     </div>
   );
 }

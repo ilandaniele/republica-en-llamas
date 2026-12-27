@@ -1,4 +1,5 @@
 import { CAPITAL } from '../constants.js';
+import { existsBy } from '../scenarios.js';
 import type { ConquestState } from '../types.js';
 import { CITIES, PLACES, capitalAt, capitalCell, cellDistance, nearestProvince } from './grid.js';
 import { leadsResistance } from './sides.js';
@@ -116,8 +117,15 @@ export function musterCell(state: ConquestState, province: string): number | und
   return zonesOf(state, 'resistance').find((cell) => nearestProvince(cell) === province);
 }
 
-export const groupForces = ({ world }: ConquestState): readonly FieldUnitType[] =>
-  world!.group ? GROUP_FORCES[world!.group.kind] : ['rebels'];
+/** Before this there were none for sale. */
+const FIRST_SMUGGLED_DRONE = 2010;
+
+export function groupForces(state: ConquestState): readonly FieldUnitType[] {
+  const { group } = state.world!;
+  if (!group) return ['rebels'];
+  const forces = GROUP_FORCES[group.kind];
+  return existsBy(state, FIRST_SMUGGLED_DRONE) ? forces : forces.filter((type) => type !== 'drone');
+}
 
 /** Whoever has people on the ground at the end of the turn keeps it. */
 function settleGround(state: ConquestState, side: GroupSide): ConquestState {
