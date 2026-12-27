@@ -1,6 +1,6 @@
 import { stepRng } from '../../support.js';
 import type { ConquestState } from '../../types.js';
-import { NATIONS, nationOf, tiesWith } from '../nations.js';
+import { nationOf, nationsNow, tiesWith } from '../nations.js';
 import { logWorld } from '../state.js';
 import type { Standoff } from '../types.js';
 import { ableNations, areRivals, armedNations } from './powers.js';
@@ -97,7 +97,7 @@ function dropVolley(state: ConquestState): ConquestState {
 
 const allyOf = (state: ConquestState, nation: string, luck: number): string | null => {
   const { lost } = atomOf(state);
-  const allies = NATIONS.filter(
+  const allies = nationsNow(state).filter(
     ({ id, power, lean }) =>
       id !== nation && power >= 7 && lean === nationOf(nation).lean && !lost.includes(id),
   );

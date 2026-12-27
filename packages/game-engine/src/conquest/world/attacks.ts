@@ -1,6 +1,7 @@
 import { clamp } from '../../utils.js';
 import { shiftNation } from '../economy.js';
 import { holdsPresidency } from '../presidency.js';
+import { existsBy } from '../scenarios.js';
 import { nationalShare, stepRng, withProvince } from '../support.js';
 import type { ConquestState, NationalEffect } from '../types.js';
 import { scarPlace } from './acts.js';
@@ -38,6 +39,9 @@ function attackChance(state: ConquestState, hostile: string | undefined): number
   const abroad = hostile ? 0.18 : 0;
   return (inland + abroad) * (inForce(state, 'curfew') ? 0.4 : 1);
 }
+
+/** Before this there was no network worth attacking. */
+const FIRST_CYBER = 1995;
 
 function chooseAssault(luck: number, isForeign: boolean): ScarKind {
   if (isForeign) return luck < 0.35 ? 'strike' : luck < 0.6 ? 'cyber' : luck < 0.85 ? 'sabotage' : 'bomb';
@@ -109,7 +113,8 @@ export function runAttacks(state: ConquestState): ConquestState {
   const hostile = tenseNations(rolled, 5)[0];
   if (rng() > attackChance(rolled, hostile)) return rolled;
   const isForeign = !!hostile && rng() < 0.6;
-  const kind = chooseAssault(rng(), isForeign);
+  const plan = chooseAssault(rng(), isForeign);
+  const kind = plan === 'cyber' && !existsBy(rolled, FIRST_CYBER) ? 'sabotage' : plan;
   const cell = chooseTarget(rolled, kind, rng());
   const nation = isForeign ? hostile : undefined;
   if (isStopped(rolled, kind, rng()))

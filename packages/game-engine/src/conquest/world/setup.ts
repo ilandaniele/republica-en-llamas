@@ -1,6 +1,7 @@
 import { WORLD_ACTION_POINTS } from '../constants.js';
 import { holdsPresidency } from '../presidency.js';
 import { characterOf } from '../characters.js';
+import { existsBy } from '../scenarios.js';
 import { stepRng } from '../support.js';
 import type { ConquestState } from '../types.js';
 import { PEACE_OF_MIND } from './atom/state.js';
@@ -33,6 +34,9 @@ const HISTORY = {
   gb: { relation: -25, tension: 1, treaties: [] },
 } as const;
 
+/** Before it the neighbours were friends without a common market. */
+const TRADE_BLOC_YEAR = 1991;
+
 const GROUP_NAMES = { cartel: 'El Quebracho', guerrilla: 'Frente Amanecer' } as const;
 const FIRST_BANDS = 2;
 const FIRST_ARMS = 3;
@@ -57,7 +61,10 @@ export function withWorld(state: ConquestState): ConquestState {
   const { home } = state.player;
   const cell = isPresident ? capitalCell(home) : startingCell(home, rng);
   const nations = Object.fromEntries(
-    Object.entries(HISTORY).map(([id, ties]) => [id, { ...ties, treaties: [...ties.treaties] }]),
+    Object.entries(HISTORY).map(([id, ties]) => [
+      id,
+      { ...ties, treaties: existsBy(state, TRADE_BLOC_YEAR) ? [...ties.treaties] : [] },
+    ]),
   );
   const world: ConquestState = {
     ...rolled,

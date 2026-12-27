@@ -7,7 +7,7 @@ import type { ConquestState } from '../types.js';
 import { atomOf } from './atom/state.js';
 import { voteBill } from './congress.js';
 import { BORDERING_NATIONS } from './grid.js';
-import { NATIONS, WAR_RUNG, changeTies, nationOf, tiesWith, warmTo } from './nations.js';
+import { NATIONS, WAR_RUNG, changeTies, nationOf, nationsNow, tiesWith, warmTo } from './nations.js';
 import { isAtWarWith } from './battle.js';
 import { hasTech } from './tech.js';
 import { addScene, dealWorldCard, logWorld, unitsOf, updateWorld } from './state.js';
@@ -331,7 +331,7 @@ const TENSE_WEIGHT = 200;
 
 /** Powerful countries, neighbours and whoever already has a story with Argentina speak up the most. */
 function speaker(state: ConquestState, luck: number): string {
-  const weights = NATIONS.map(({ id, power }) => {
+  const weights = nationsNow(state).map(({ id, power }) => {
     const { tension, relation } = tiesWith(state, id);
     const near = BORDERING_NATIONS.includes(id) ? 8 : 0;
     return {
@@ -371,7 +371,7 @@ export function runNations(state: ConquestState): ConquestState {
   const nation = speaker(rolled, rng());
   const { relation, tension } = tiesWith(rolled, nation);
   const id = approachCard(relation, tension, rng());
-  const others = NATIONS.filter((other) => other.id !== nation);
+  const others = nationsNow(rolled).filter((other) => other.id !== nation);
   const rival = others[Math.floor(rng() * others.length)]!.id;
   if (holdsPresidency(rolled)) {
     const isRecent = rolled.turn - (rolled.world!.dealt[id] ?? -CARD_REST) < CARD_REST && tension < 5;

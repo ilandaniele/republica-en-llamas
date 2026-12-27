@@ -38,6 +38,9 @@ import { CONQUEST_ONLINE_EN } from './conquestOnline.js';
 import { CONQUEST_POLITICS_EN } from './conquestPolitics.js';
 import { CONQUEST_TRADE_CARDS_EN } from './conquestTradeCards.js';
 import { CONQUEST_TRADES_EN } from './conquestTrades.js';
+import { CONQUEST_DECADES_EN } from './conquestDecades.js';
+import { CONQUEST_STARTS_EN } from './conquestStarts.js';
+import { ERA_SCENARIOS_EN } from './eraScenarios.js';
 import { LEGACY_EVENTS_EN } from './legacyEvents.js';
 import { withNewsEn } from './conquestNewsCards.js';
 
@@ -63,6 +66,9 @@ export const en: Record<string, string> = withNewsEn({
   ...CONQUEST_ONLINE_EN,
   ...CONQUEST_POLITICS_EN,
   ...CONQUEST_TRADES_EN,
+  ...CONQUEST_DECADES_EN,
+  ...CONQUEST_STARTS_EN,
+  ...ERA_SCENARIOS_EN,
   ...CONQUEST_TRADE_CARDS_EN,
   ...PRESS_EN,
   ...RUN_SAVE_EN,

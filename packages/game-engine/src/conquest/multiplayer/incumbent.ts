@@ -9,8 +9,14 @@ export const INCUMBENT_POINTS = 3;
  * government is. Tuned with scripts/simulate-online-president.ts so it wins 35-55% of four-seat rooms.
  */
 const HEAD_START: Record<ScenarioId, number> = {
+  yrigoyen_1930: 8,
+  peron_1946: 44,
+  frondizi_1958: 13,
+  peron_1973: 39,
+  duhalde_2002: 5,
+  cambiemos_2015: 12,
   rodrigazo_1975: 5,
-  malvinas_1982: 32,
+  malvinas_1982: 30,
   primavera_1983: 41,
   hiperinflacion_1989: 8,
   convertibilidad: 14,

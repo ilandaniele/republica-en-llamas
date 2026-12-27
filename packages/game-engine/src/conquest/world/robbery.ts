@@ -11,6 +11,8 @@ import { dealWorldCard, logWorld, updateWorld } from './state.js';
 export const ROBBERY_CARD = 'robbery';
 /** Turns before the player can be robbed again. */
 const ROBBERY_REST = 6;
+/** A game has time to begin before a corner can end it. */
+const FIRST_ROBBERY_TURN = 5;
 /** Share of the shots that kill; a guarded player is likelier to live. */
 const DEADLY = { alone: 0.55, guarded: 0.3 } as const;
 const GUARDED = 60;
@@ -75,6 +77,7 @@ export const ROBBERY_OPTIONS: readonly WorldOption[] = [
 
 /** The more dangerous the place, the likelier somebody is waiting around the corner. */
 export function dealRobbery(state: ConquestState): ConquestState {
+  if (state.turn < FIRST_ROBBERY_TURN) return state;
   const [rng, rolled] = stepRng(state);
   const { dealt, hero } = rolled.world!;
   const isRecent = rolled.turn - (dealt[ROBBERY_CARD] ?? -ROBBERY_REST) < ROBBERY_REST;

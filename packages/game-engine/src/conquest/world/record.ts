@@ -11,13 +11,15 @@ import { createConquestGame } from '../setup.js';
 import type { ConquestOptions } from '../types.js';
 import { applyStoryMove, packStoryMove, parseStoryMove, unpackStoryMove } from './moves.js';
 import type { PackedMove, StoryMove } from './moves.js';
+import { isSituationId } from './beginnings.js';
+import type { SituationId } from './beginningsData.js';
 import type { TodaysWorld } from './types.js';
 
 /**
  * Version of the endless game's rules. Raise it with any change that makes the same moves end differently:
  * numbers, cards, dice, the map or the order of the packed moves. storyRecord.test.ts fails until it is raised.
  */
-export const STORY_RULES = 4;
+export const STORY_RULES = 5;
 
 /** The log of a game shares a 64 KB cloud save with its state, which takes up to 35. */
 export const MAX_STORY_LOG = 28_000;
@@ -28,6 +30,8 @@ export interface StorySetup {
   warMode: boolean;
   character: string | null;
   scenarioId: ScenarioId | null;
+  /** What today's country was going through, if anything out of the ordinary. */
+  situation: SituationId | null;
 }
 
 /** What it takes to play an endless game again, move by move. */
@@ -45,27 +49,35 @@ const MAX_TICKET_ID = 64;
 
 /** The empty record of a game about to start; only a server-issued ticket can rank. */
 export function newStoryRecord(options: ConquestOptions, ticketId: string): StoryRecord {
-  const { home, warMode = false, character = null, scenarioId = null } = options;
+  const { home, warMode = false, character = null, scenarioId = null, situation = null } = options;
   return {
     story: true,
     ticketId,
     rules: STORY_RULES,
-    setup: { home, warMode, character, scenarioId },
+    setup: { home, warMode, character, scenarioId, situation },
     moves: [],
   };
 }
 
+type Moment = Pick<StorySetup, 'scenarioId' | 'situation'>;
+
+/** When a game can begin: an era, or today with or without something going on. */
+const isMoment = (scenarioId: unknown, situation: unknown): boolean =>
+  scenarioId === null
+    ? situation === null || isSituationId(situation)
+    : isScenarioId(scenarioId) && situation === null;
+
 /** Presidents of today have no era, and an era without a character is its president's. */
 export function parseStorySetup(value: unknown): StorySetup | null {
   if (!isRecord(value)) return null;
-  const { home, warMode, character, scenarioId } = value;
+  const { home, warMode, character, scenarioId, situation = null } = value;
   if (!isProvinceId(home) || typeof warMode !== 'boolean') return null;
   if (character !== null && !isCharacterId(character)) return null;
-  if (scenarioId !== null && !isScenarioId(scenarioId)) return null;
+  if (!isMoment(scenarioId, situation)) return null;
   const isEraPresident = character === null;
   const isPresidentToday = !isEraPresident && isPresidentId(character);
   if (isEraPresident ? scenarioId === null : isPresidentToday && scenarioId !== null) return null;
-  return { home, warMode, character, scenarioId };
+  return { home, warMode, character, ...({ scenarioId, situation } as Moment) };
 }
 
 /** The table of the ranking a game belongs to: each kind of start scores at its own pace. */
@@ -120,7 +132,7 @@ export function replayStory(
   moves: readonly StoryMove[],
   today?: TodaysWorld,
 ): ConquestReplay {
-  const { home, warMode, character, scenarioId } = setup;
+  const { home, warMode, character, scenarioId, situation } = setup;
   const start = createConquestGame(seed, {
     playerName: '',
     home,
@@ -129,6 +141,7 @@ export function replayStory(
     openingCard: true,
     ...(character ? { character } : { startAs: 'president' }),
     ...(scenarioId && { scenarioId }),
+    ...(situation && { situation }),
     ...(today && { today }),
   });
   return replayMoves(start, moves, applyStoryMove);

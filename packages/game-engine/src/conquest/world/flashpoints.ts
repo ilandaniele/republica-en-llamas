@@ -3,7 +3,7 @@ import { holdsPresidency } from '../presidency.js';
 import { stepRng } from '../support.js';
 import type { ConquestState, NationalEffect } from '../types.js';
 import { atomOf, shiftAtom } from './atom/state.js';
-import { NATIONS, nationOf } from './nations.js';
+import { nationOf, nationsNow } from './nations.js';
 import type { Nation } from './nations.js';
 import { dealWorldCard, logWorld, updateWorld } from './state.js';
 import type { Flashpoint, FlashpointKind, RealTopic } from './types.js';
@@ -63,7 +63,8 @@ export const flashpointsOf = (state: ConquestState): readonly Flashpoint[] => st
 export const flashpointCard = (kind: FlashpointKind, isPresident: boolean): string =>
   `${isPresident ? 'globe' : 'street_flash'}_${kind}`;
 
-const weigh = (nations: readonly Nation[], luck: number): Nation => {
+/** One of these countries, the powerful ones more often. */
+export const weighNation = (nations: readonly Nation[], luck: number): Nation => {
   let left = luck * nations.reduce((sum, { power }) => sum + power, 0);
   return nations.find(({ power }) => (left -= power) <= 0) ?? nations[0]!;
 };
@@ -103,12 +104,12 @@ export const isFreeTopic = (state: ConquestState, { kind, nation, rival }: RealT
   isFreeNation(state, nation) &&
   (!rival || isFreeNation(state, rival));
 
-function add(state: ConquestState, topic: RealTopic, real: boolean): [ConquestState, Flashpoint] {
+function add(state: ConquestState, topic: RealTopic, real: boolean, stage = 1): [ConquestState, Flashpoint] {
   const { kind, nation, rival } = topic;
   const point: Flashpoint = {
     kind,
     nation,
-    stage: 1,
+    stage,
     since: state.turn,
     ...(rival && { rival }),
     ...(real && { real }),
@@ -129,16 +130,22 @@ export function openTopic(state: ConquestState, topic: RealTopic): ConquestState
   return tell(opened, point, 'flash_began');
 }
 
+/** A trouble the game was meant to begin with, however far along it is. */
+export function openFlashpoint(state: ConquestState, topic: RealTopic, stage: number): ConquestState {
+  const [opened, point] = add(state, topic, false, stage);
+  return tell(opened, point, 'flash_began');
+}
+
 function invent(state: ConquestState, rng: () => number): RealTopic | null {
   const points = flashpointsOf(state);
   const kinds = FLASHPOINT_KINDS.filter((kind) => !points.some((point) => point.kind === kind));
   const kind = kinds[Math.floor(rng() * kinds.length)]!;
   const { starts, against } = FLASHPOINTS[kind];
-  const free = NATIONS.filter(({ id }) => isFreeNation(state, id));
-  const nation = weigh(free.filter(starts), rng());
+  const free = nationsNow(state).filter(({ id }) => isFreeNation(state, id));
+  const nation = weighNation(free.filter(starts), rng());
   const rivals = against ? free.filter((other) => other.id !== nation.id && against(nation, other)) : [];
   if (against && !rivals.length) return null;
-  return { kind, nation: nation.id, ...(against && { rival: weigh(rivals, rng()).id }) };
+  return { kind, nation: nation.id, ...(against && { rival: weighNation(rivals, rng()).id }) };
 }
 
 /** What the real news talked about comes before anything invented. */

@@ -1,6 +1,7 @@
 import { clamp } from '../../utils.js';
 import type { ConquestState } from '../types.js';
-import { NATION_ROWS } from './nationsData.js';
+import { existsBy } from '../scenarios.js';
+import { FOUNDED_ROWS, NATION_ROWS } from './nationsData.js';
 import { updateWorld } from './state.js';
 import type { Faith, NationTies } from './types.js';
 
@@ -43,6 +44,19 @@ export const NATIONS: readonly Nation[] = NATION_ROWS.trim()
 const BY_ID = new Map(NATIONS.map((nation) => [nation.id, nation]));
 export const isNation = (value: unknown): value is string => typeof value === 'string' && BY_ID.has(value);
 export const nationOf = (id: string): Nation => BY_ID.get(id)!;
+
+const FOUNDED: ReadonlyMap<string, number> = new Map(
+  FOUNDED_ROWS.trim()
+    .split(/[|\n]/)
+    .flatMap((row) => {
+      const [year, ...ids] = row.split(' ');
+      return ids.map((id): [string, number] => [id, Number(year)]);
+    }),
+);
+
+/** The countries there are when the game takes place. */
+export const nationsNow = (state: Pick<ConquestState, 'turn' | 'scenarioId'>): readonly Nation[] =>
+  state.scenarioId ? NATIONS.filter(({ id }) => existsBy(state, FOUNDED.get(id) ?? 0)) : NATIONS;
 
 export const WAR_RUNG = 7;
 /** The rungs a conflict climbs one at a time. */

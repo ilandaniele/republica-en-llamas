@@ -3,7 +3,7 @@ import { provinceCrime } from '../../../crime.js';
 import type { ConquestState } from '../../../types.js';
 import { loseZone, nearestZone, raiseRival, zonesOf } from '../../group.js';
 import { nearestProvince } from '../../grid.js';
-import { NATIONS } from '../../nations.js';
+import { nationsNow } from '../../nations.js';
 import { leadsResistance } from '../../sides.js';
 import { placeUnit, roomError, updateWorld } from '../../state.js';
 import type { GroupKind } from '../../types.js';
@@ -27,9 +27,9 @@ const someZone = (state: ConquestState): Partial<Occasion> | null => {
   const zones = zonesOf(state, 'resistance');
   return zones.length ? { cell: zones[state.turn % zones.length]! } : null;
 };
-const someNation = ({ turn }: ConquestState): Partial<Occasion> => {
-  const powers = NATIONS.filter(({ power }) => power >= 5);
-  return { nation: powers[(turn * 7) % powers.length]!.id };
+const someNation = (state: ConquestState): Partial<Occasion> => {
+  const powers = nationsNow(state).filter(({ power }) => power >= 5);
+  return { nation: powers[(state.turn * 7) % powers.length]!.id };
 };
 
 const giveUpZone: Apply = (state, { cell }) => loseZone(state, 'resistance', cell);

@@ -276,6 +276,41 @@ const SCENARIO_MECHANICS: Partial<Record<ScenarioId, (s: GameState) => GameState
       foreignReserves: clamp(s.economic.foreignReserves - 1, 0, 100),
       inflation: clamp(s.economic.inflation + 0.5, -20, 200),
     }),
+  // World trade keeps shrinking: exports and jobs go with it
+  yrigoyen_1930: (s) =>
+    withPolitical(withEconomic(s, { marketConfidence: clamp(s.economic.marketConfidence - 0.5, 0, 100) }), {
+      socialStability: clamp(s.political.socialStability - 0.5, 0, 100),
+    }),
+  // The gold of the war pays for everything, until it runs out
+  peron_1946: (s) =>
+    s.economic.foreignReserves > 0
+      ? withPolitical(withEconomic(s, { foreignReserves: clamp(s.economic.foreignReserves - 2.5, 0, 100) }), {
+          popularity: clamp(s.political.popularity + 0.5, 0, 100),
+        })
+      : s,
+  // New wells save the dollars that used to go in fuel, while the barracks lose patience
+  frondizi_1958: (s) =>
+    withPolitical(withEconomic(s, { foreignReserves: clamp(s.economic.foreignReserves + 1, 0, 100) }), {
+      socialStability: clamp(s.political.socialStability - 0.75, 0, 100),
+    }),
+  // Frozen prices hold inflation back and empty the public purse
+  peron_1973: (s) =>
+    withEconomic(s, {
+      inflation: clamp(s.economic.inflation - 1, -20, 200),
+      publicDeficit: clamp(s.economic.publicDeficit + 1.5, 0, 100),
+    }),
+  // Without credit, a cheap peso makes exports bring dollars in
+  duhalde_2002: (s) =>
+    withEconomic(s, {
+      foreignReserves: clamp(s.economic.foreignReserves + 1, 0, 100),
+      inflation: clamp(s.economic.inflation + 0.5, -20, 200),
+    }),
+  // Borrowing abroad props reserves up and the bill grows
+  cambiemos_2015: (s) =>
+    withEconomic(s, {
+      foreignReserves: clamp(s.economic.foreignReserves + 1, 0, 100),
+      publicDeficit: clamp(s.economic.publicDeficit + 0.75, 0, 100),
+    }),
 };
 
 function applyScenarioMechanics(state: GameState): GameState {

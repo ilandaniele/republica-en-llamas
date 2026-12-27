@@ -69,10 +69,17 @@ describe('crime', () => {
 });
 
 describe('a robbery', () => {
+  const isRobbed = ({ world }: ConquestState) => world!.cards.some(({ id }) => id === ROBBERY_CARD);
+
+  it('never ends a game that has just begun', () => {
+    const first = Array.from({ length: 60 }, (_, rngStep) => dealRobbery({ ...furious, turn: 4, rngStep }));
+    expect(first.some(isRobbed)).toBe(false);
+  });
+
   it('is dealt in the street, and not again in the next turns', () => {
-    const dealt = Array.from({ length: 60 }, (_, rngStep) => dealRobbery({ ...furious, rngStep })).find(
-      ({ world }) => world!.cards.some(({ id }) => id === ROBBERY_CARD),
-    )!;
+    const dealt = Array.from({ length: 60 }, (_, rngStep) =>
+      dealRobbery({ ...furious, turn: 5, rngStep }),
+    ).find(isRobbed)!;
     expect(dealt).toBeDefined();
     const later = withWorldPart(dealt, { cards: [] });
     for (let rngStep = 0; rngStep < 60; rngStep++)

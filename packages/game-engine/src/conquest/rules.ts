@@ -19,6 +19,7 @@ import { ALLIANCE_TERMS, DEFAULT_TERMS, allianceCost } from './politics/pacts.js
 import type { PoliticsActionError } from './politics/types.js';
 import { voteError } from './politics/vote.js';
 import { presidentialDecisionError } from './presidency.js';
+import { CONQUEST_SCENARIOS } from './scenarios.js';
 import { signatureError } from './signatures.js';
 import type { TradeError } from './signatures.js';
 import { trainingCost } from './training.js';
@@ -101,10 +102,19 @@ function needFunds(state: ConquestState, cost: number): ConquestActionError | nu
   return state.player.funds < cost ? 'needs_funds' : null;
 }
 
-/** Only established parties can be joined, not one drawn over a slot (a founded party or the 1982 junta). */
-function joinError(state: ConquestState, party: AiPartyId): ConquestActionError | null {
-  return AI_PARTIES.includes(party) && !state.customParties?.[party] ? null : 'bad_party';
-}
+/** Whether a party existed when the game takes place. */
+const existsIn = ({ scenarioId }: ConquestState, party: AiPartyId): boolean =>
+  !scenarioId || CONQUEST_SCENARIOS[scenarioId].support[party] > 0;
+
+/** Parties open to anyone: not one somebody founded, the 1982 junta or one from a later time. */
+export const openParties = (state: ConquestState): AiPartyId[] =>
+  AI_PARTIES.filter((party) => {
+    const custom = state.customParties?.[party];
+    return existsIn(state, party) && (!custom || !!custom.isOpen);
+  });
+
+const joinError = (state: ConquestState, party: AiPartyId): ConquestActionError | null =>
+  openParties(state).includes(party) ? null : 'bad_party';
 
 function allianceError(
   state: ConquestState,

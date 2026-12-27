@@ -112,6 +112,8 @@ export { GRID_COLS } from './gridData.js';
 export { canHeroGo, heroMoves, heroReach } from './hero.js';
 export { canMarch } from './march.js';
 export { isHidden, reachableCells, unitAt } from './movement.js';
+export { SITUATION_IDS } from './beginningsData.js';
+export type { SituationId } from './beginningsData.js';
 export { NATIONS, RUNGS, WAR_RUNG, isNation, nationOf, tiesWith } from './nations.js';
 export type { Lean, Nation, Rung } from './nations.js';
 export { heroRoute, unitRoute } from './routes.js';
@@ -121,6 +123,8 @@ export { findUnit, isBesieged, unitsOf } from './state.js';
 export {
   TECHNOLOGIES,
   hasTech,
+  isInvented,
+  INVENTED,
   openTechnologies,
   scienceIncome,
   technologyOf,
