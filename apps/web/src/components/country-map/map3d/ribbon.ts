@@ -20,7 +20,7 @@ const SECTION = [
 ] as const;
 
 /** Points along a line every `STEP`, wandering up to `meander` map units to either side. */
-function wander(line: Ring, meander: number): Point[] {
+export function wander(line: Ring, meander: number): Point[] {
   const points = line.flatMap(([x, y], index): Point[] => {
     const next = line[index + 1];
     if (!next) return [[x, y]];
