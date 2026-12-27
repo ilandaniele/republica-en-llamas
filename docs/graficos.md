@@ -20,6 +20,30 @@ ninguna dependencia. El código nuevo está en `apps/web/src/components/country-
 `QualityGuard` pasa a la liviana y lo recuerda hasta cerrar el navegador. Con movimiento reducido el reloj
 (`SkyClock`) no corre: agua, nubes, hojas y humo quedan quietos.
 
+## Rendimiento
+
+El mapa sólo dibuja cuando algo se mueve. Lo que más costaba, y qué se hizo (diciembre de 2026):
+
+| Costo | Arreglo | Archivo |
+|---|---|---|
+| El mar se calculaba también debajo de la tierra | Se dibuja después de la tierra, que tapa casi todo | `Sea.tsx` |
+| Ruido calculado con cuentas en cada píxel de mar, cielo y niebla | Se lee de una textura de 256×256 hecha una sola vez | `noise.ts`, `seaShader.ts` |
+| Ciudades, árboles y casas fuera de la pantalla | No se dibujan ni se mandan a la placa; sólo se sube lo que cambió | `crowdPlan.ts` |
+| Reflejo del agua rehecho en cada cuadro | Diez veces por segundo mientras se mueve la cámara | `mirror.ts` |
+| Demasiados píxeles para la placa | Si baja de 45 cuadros, dibuja más grueso mientras se mueve y vuelve a nítido al parar | `useSharpness.ts` |
+| Bruma que tapaba el mapa desde arriba | Sólo aparece con la cámara cerca del suelo | `AtmospherePass.ts` |
+
+Arrastrando el mapa, en cuadros por segundo, antes y después (Core Ultra 9 275HX, Chromium, compilación final):
+
+| Equipo | Vista inicial | De cerca | De lejos |
+|---|---|---|---|
+| Placa integrada Intel, 1707×960 a 1,5 | 29 → 55 a 68 | 34 → 91 a 98 | 35 → 93 a 101 |
+| La misma placa, tamaño y calidad de celular | 99 → 158 | 44 → 203 | 75 → 202 |
+| NVIDIA RTX 5070 Ti Laptop | 137 → 133 | 126 → 139 | 170 → 157 |
+
+No se midió en un celular real. En una notebook con dos placas, Windows puede darle al navegador la integrada:
+Configuración, Pantalla, Gráficos, elegir el navegador y "Alto rendimiento".
+
 ## Pedido por pedido
 
 | Pedido | Cómo quedó | Archivo |

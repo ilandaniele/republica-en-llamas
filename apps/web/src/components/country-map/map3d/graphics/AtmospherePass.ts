@@ -2,6 +2,7 @@ import {
   Color,
   Fog,
   HalfFloatType,
+  MathUtils,
   Matrix4,
   NoBlending,
   ShaderMaterial,
@@ -17,6 +18,9 @@ const HALF = 0.5;
 /** Share of the haze and of the sun that the fog shows. */
 const FOG_LIGHT = 0.8;
 const SUN_LIGHT = 0.3;
+/** Mist is something to walk into: from these camera heights up it thins out until nothing veils the map. */
+const MIST = 0.05;
+const MIST_THINS = [1, 3.5] as const;
 
 /** Ambient occlusion, volumetric fog and shafts of light, from the depth of what the previous pass drew. */
 export class AtmospherePass extends Pass {
@@ -39,7 +43,7 @@ export class AtmospherePass extends Pass {
       uFromClip: this.fromClip,
       uToWorld: { value: new Matrix4() },
       uTexel: this.texel,
-      uFog: { value: 0.13 },
+      uFog: { value: 0 },
     },
   });
   private readonly compose = new ShaderMaterial({
@@ -78,6 +82,7 @@ export class AtmospherePass extends Pass {
     const shadow = sun?.castShadow ? sun.shadow : undefined;
     this.fromClip.value.copy(camera.projectionMatrixInverse);
     look.uniforms.tDepth!.value = compose.uniforms.tDepth!.value = readBuffer.depthTexture;
+    look.uniforms.uFog!.value = MIST * (1 - MathUtils.smoothstep(camera.position.y, ...MIST_THINS));
     look.uniforms.uProjection!.value = camera.projectionMatrix;
     look.uniforms.uToWorld!.value = camera.matrixWorld;
     look.uniforms.tSunShadow!.value = shadow?.map?.depthTexture ?? null;

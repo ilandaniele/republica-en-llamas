@@ -39,6 +39,7 @@ import { initialQuality, rememberQuality } from './graphics/quality.js';
 import { QualityGuard } from './graphics/QualityGuard.js';
 import { SkyDome } from './graphics/SkyDome.js';
 import { Grass } from './graphics/Grass.js';
+import { LightScreen } from './graphics/LightScreen.js';
 import { SkyClock } from './graphics/SkyClock.js';
 import { EventBeacon } from './EventBeacon.js';
 import { cellSpot } from './world/cells.js';
@@ -121,12 +122,14 @@ export function MapScene({
   return (
     <PlaceLabels>
       <Daylight winter={winter} shadows={quality === 'high'} />
-      {quality === 'high' && (
+      {quality === 'high' ? (
         <Suspense fallback={null}>
           <ScreenEffects />
           <SkyDome />
           <QualityGuard onSlow={lightenUp} />
         </Suspense>
+      ) : (
+        <LightScreen />
       )}
       {!reducedMotion && <SkyClock />}
       <Landscape relief={resources.relief} />

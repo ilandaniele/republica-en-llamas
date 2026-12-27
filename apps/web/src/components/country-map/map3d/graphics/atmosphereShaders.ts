@@ -85,7 +85,7 @@ void main() {
   float start = cameraPosition.y > FOG_TOP ? (cameraPosition.y - FOG_TOP) / max(-ray.y, 1e-4) : 0.0;
   float through = 1.0;
   float caught = 0.0;
-  if (start < 1.0) {
+  if (start < 1.0 && uFog > 0.0) {
     float stretch = length(ray) * (1.0 - start) / float(AIR_STEPS);
     float toSun = dot(normalize(ray), SUN);
     float glow = 0.35 + 0.65 * pow(max(toSun * 0.5 + 0.5, 0.0), 3.0);

@@ -71,7 +71,9 @@ const DETAIL_HYSTERESIS = 1.08;
 /** Relative change of distance worth drawing again. */
 const DISTANCE_STEP = 0.01;
 /** Room around a site's centre that counts as on screen, in world units. */
-const SITE_RADIUS = 0.6;
+const SITE_RADIUS = 0.8;
+/** Out of the picture: not drawn at all. */
+export const UNSEEN = -1;
 const bounds = new Sphere(undefined, SITE_RADIUS);
 const WHITE = new Color('#ffffff');
 const PALE = new Color('#e8dcc4');
@@ -137,7 +139,7 @@ export function planCrowd(sites: readonly CrowdSite[], models: MapModels | null)
     position,
     zoom,
     levels: levelsOf(props),
-    level: 0,
+    level: UNSEEN,
     varies: zoom || props.some(({ seen }) => seen),
     distance: -1,
   }));
@@ -164,10 +166,9 @@ export function updateSites(
     const { x, y, z } = site.position;
     const distance = Math.hypot(camera.x - x, camera.y - y, camera.z - z);
     bounds.center.set(x, y, z);
-    const level = frustum.intersectsSphere(bounds) ? levelAt(site, distance, nearDistance) : 0;
-    const isDrawn = site.distance >= 0;
+    const level = frustum.intersectsSphere(bounds) ? levelAt(site, distance, nearDistance) : UNSEEN;
     const isSameSize =
-      isDrawn && (!site.varies || Math.abs(distance - site.distance) < DISTANCE_STEP * distance);
+      level === UNSEEN || !site.varies || Math.abs(distance - site.distance) < DISTANCE_STEP * distance;
     if (level === site.level && isSameSize) continue;
     site.level = level;
     site.distance = distance;
@@ -191,7 +192,7 @@ export function fillLayers({ sites }: CrowdPlan, meshes: readonly (InstancedMesh
   for (const { position, zoom, distance, level, levels } of sites) {
     const scale = zoom ? zoomFactor(distance, BUILDING_FACTOR) : 1;
     const paleness = PALEST * MathUtils.smoothstep(distance, ...PALING);
-    for (const placed of levels[level]!) {
+    for (const placed of levels[level] ?? []) {
       const left = placed.seen ? presence(placed.seen, distance) : 1;
       if (left === 0) continue;
       const mesh = meshes[placed.layer]!;
@@ -212,8 +213,11 @@ export function fillLayers({ sites }: CrowdPlan, meshes: readonly (InstancedMesh
     if (!mesh) continue;
     mesh.visible = mesh.count > 0;
     if (!mesh.visible) continue;
-    mesh.instanceMatrix.needsUpdate = true;
-    mesh.instanceColor!.needsUpdate = true;
+    for (const written of [mesh.instanceMatrix, mesh.instanceColor!]) {
+      written.clearUpdateRanges();
+      written.addUpdateRange(0, mesh.count * written.itemSize);
+      written.needsUpdate = true;
+    }
     mesh.computeBoundingSphere();
   }
 }

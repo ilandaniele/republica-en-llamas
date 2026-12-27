@@ -31,6 +31,9 @@ export function rememberQuality(quality: Quality) {
   sessionStorage.setItem(STORAGE, quality);
 }
 
+/** Dense screens draw no finer than this: light and effects cost by the pixel. */
+export const MAX_PIXEL_RATIO: Record<Quality, number> = { high: 1.5, light: 2 };
+
 /** Under some 22 frames a second for this many frames in a row of movement is too slow to enjoy. */
 const SLOW_FRAME = 0.045;
 const SLOW_RUN = 40;
@@ -42,6 +45,11 @@ export class SlowFrames {
   private count = 0;
   private seconds = 0;
 
+  constructor(
+    private readonly slowFrame = SLOW_FRAME,
+    private readonly run = SLOW_RUN,
+  ) {}
+
   /** Starts over: the player let go of the map. */
   rest() {
     this.count = 0;
@@ -52,8 +60,8 @@ export class SlowFrames {
     if (delta > PAUSE) return false;
     this.count++;
     this.seconds += delta;
-    if (this.count < SLOW_RUN) return false;
-    const isSlow = this.seconds / this.count > SLOW_FRAME;
+    if (this.count < this.run) return false;
+    const isSlow = this.seconds / this.count > this.slowFrame;
     this.rest();
     return isSlow;
   }

@@ -1,9 +1,9 @@
 import { useLayoutEffect, useMemo, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import { Frustum, Matrix4 } from 'three';
-import type { Group, InstancedMesh } from 'three';
+import type { InstancedMesh } from 'three';
 import { fillLayers, planCrowd, updateSites } from './crowdPlan.js';
-import type { CrowdSite } from './crowdPlan.js';
+import type { CrowdPlan, CrowdSite } from './crowdPlan.js';
 import { useMapModels } from './models.js';
 
 const frustum = new Frustum();
@@ -16,7 +16,7 @@ const viewProjection = new Matrix4();
 export function Crowd({ sites, nearDistance }: { sites: readonly CrowdSite[]; nearDistance: number }) {
   const models = useMapModels();
   const plan = useMemo(() => planCrowd(sites, models), [sites, models]);
-  const group = useRef<Group>(null);
+  const filled = useRef<CrowdPlan>(null);
   const meshes = useRef<(InstancedMesh | null)[]>([]);
   const invalidate = useThree((state) => state.invalidate);
 
@@ -30,11 +30,14 @@ export function Crowd({ sites, nearDistance }: { sites: readonly CrowdSite[]; ne
     frustum.setFromProjectionMatrix(
       viewProjection.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse),
     );
-    if (updateSites(plan, camera.position, frustum, nearDistance)) fillLayers(plan, meshes.current);
+    const hasChanged = updateSites(plan, camera.position, frustum, nearDistance);
+    if (!hasChanged && filled.current === plan) return;
+    filled.current = plan;
+    fillLayers(plan, meshes.current);
   });
 
   return (
-    <group ref={group} raycast={() => null}>
+    <group raycast={() => null}>
       {plan.layers.map(({ key, geometry, material, capacity, isSolid }, index) => (
         <instancedMesh
           key={`${key}-${geometry.uuid}-${capacity}`}

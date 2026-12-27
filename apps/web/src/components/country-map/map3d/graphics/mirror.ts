@@ -6,8 +6,9 @@ const TEXELS = 768;
 /** Seen from higher than this over the ground, or from farther, water shows its bed and not what it reflects. */
 const MIN_TILT = 0.72;
 const MAX_HEIGHT = 5;
-/** Seconds a reflection lasts while the camera stays still. */
+/** Seconds a reflection lasts while the camera stays still, and while it moves. */
 const STALE = 0.6;
+const STALE_MOVING = 0.1;
 
 /** The scene upside down, for the water to reflect while the camera is low enough to notice. */
 export class WaterMirror {
@@ -38,7 +39,8 @@ export class WaterMirror {
     const tilt = Math.acos(Math.min(1, camera.matrixWorld.elements[9]!));
     const isLow = camera.position.y < MAX_HEIGHT && tilt > MIN_TILT;
     this.uniforms.uMirror.value = isLow ? 1 : 0;
-    if (!isLow || (now - this.drawnAt < STALE && this.drawnFrom.equals(camera.matrixWorld))) return;
+    const lasts = this.drawnFrom.equals(camera.matrixWorld) ? STALE : STALE_MOVING;
+    if (!isLow || now - this.drawnAt < lasts) return;
     this.drawnFrom.copy(camera.matrixWorld);
     this.drawnAt = now;
     water.visible = false;
