@@ -23,9 +23,9 @@ Dentro de esas familias existen estas formas de jugar:
 | Escenarios históricos | Inicio → Histórico | 14 épocas reales (1975 a 2024), cada una con su arco y sus reglas |
 | Modo carrera | Inicio → Carrera | Empezás como intendente, gobernador o ministro y subís hasta presidente; después se juega como el clásico |
 | Práctica de debate | Botón en el inicio (`/debate`) | Un debate presidencial suelto, para practicar |
-| Conquista: Modo historia | `/conquista` | De civil a presidente, contra partidos manejados por la computadora |
-| Conquista: Modo leyenda | `/conquista` | Arrancás como el presidente de un escenario histórico |
-| Conquista online | `/conquista/online` | De 1 a 6 personas en una sala, con bots si querés, y turnos simultáneos |
+| Conquista: Modo historia | `/jugar` | De civil a presidente, contra partidos manejados por la computadora |
+| Conquista: Modo leyenda | `/jugar` | Arrancás como el presidente de un escenario histórico |
+| Conquista online | `/jugar/online` | De 1 a 6 personas en una sala, con bots si querés, y turnos simultáneos |
 
 Además, el modo clásico tiene sistemas de **"país y mundo"**: diplomacia con 13 países, pandemia, guerra (Malvinas o un frente extranjero), inseguridad y malestar en 6 provincias. Todo esto vive en `packages/game-engine/src/world/`.
 

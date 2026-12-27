@@ -85,10 +85,8 @@ describe('offline worker', () => {
 
   it('opens any screen with the saved page without a connection, and the live one with it', async () => {
     await startWorker(stores, online).lifecycle('install');
-    expect(await startWorker(stores, offline).request('/conquista', { mode: 'navigate' })).toBe('saved /');
-    expect(await startWorker(stores, online).request('/conquista', { mode: 'navigate' })).toBe(
-      'network /conquista',
-    );
+    expect(await startWorker(stores, offline).request('/jugar', { mode: 'navigate' })).toBe('saved /');
+    expect(await startWorker(stores, online).request('/jugar', { mode: 'navigate' })).toBe('network /jugar');
   });
 
   it('serves the code from the device', async () => {

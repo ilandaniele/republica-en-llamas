@@ -6,7 +6,7 @@ import { newOrder, sendStoreEvent } from './support/store.js';
 const lockedScenarios = (page: Page) => page.getByRole('option', { name: /bloqueado/ });
 
 async function openConquestSetup(page: Page) {
-  await page.goto('/conquista');
+  await page.goto('/jugar');
   await page.getByRole('button', { name: 'Un civil' }).click();
   await expect(page.getByRole('option', { name: /1983/ }).first()).toBeAttached();
 }

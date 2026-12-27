@@ -42,7 +42,7 @@ export const CONQUEST_CLOUD_ES: Record<string, string> = {
   'leaderboard.mode.forty': 'Tu historia, 40 turnos',
   'leaderboard.mode.online': 'Online',
   'leaderboard.online.rules':
-    'Cuentan las partidas de Conquista online terminadas por al menos dos jugadores con cuenta. El mismo grupo suma hasta 3 por día.',
+    'Cuentan las partidas online terminadas por al menos dos jugadores con cuenta. El mismo grupo suma hasta 3 por día.',
   'leaderboard.online.empty':
     'Todavía no hay partidas online en el ranking. Terminá una contra otra cuenta y estrenalo.',
   'leaderboard.online.wins_one': 'Ganó {{wins}} de {{count}} partida',
@@ -100,7 +100,7 @@ export const CONQUEST_CLOUD_EN: Record<string, string> = {
   'leaderboard.mode.forty': 'Your story, 40 turns',
   'leaderboard.mode.online': 'Online',
   'leaderboard.online.rules':
-    'Online Conquest matches finished by at least two signed-in players count. The same group can add up to 3 a day.',
+    'Online matches finished by at least two signed-in players count. The same group can add up to 3 a day.',
   'leaderboard.online.empty':
     'No online matches in the ranking yet. Finish one against another account to open it.',
   'leaderboard.online.wins_one': 'Won {{wins}} of {{count}} match',

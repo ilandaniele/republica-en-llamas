@@ -104,7 +104,7 @@ describe('room code helpers', () => {
 
 describe('online entry', () => {
   it('needs a name and a full code before joining, then opens the room socket', async () => {
-    mount(`/conquista/online?code=${CODE.toLowerCase()}`);
+    mount(`/jugar/online?code=${CODE.toLowerCase()}`);
     const join = screen.getByRole('button', { name: 'Entrar' });
     expect(screen.getByLabelText('Código de sala')).toHaveValue('ABCDE-FGH23');
     expect(join).toBeDisabled();

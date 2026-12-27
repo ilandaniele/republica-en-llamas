@@ -10,6 +10,7 @@ import {
 import type { AiPartyId, ConquestRoomMember, ConquestRoomView, ConquestTrade } from '@republica/game-engine';
 import { SceneBackdrop } from '../../../components/scene/SceneBackdrop.js';
 import { useTransientValue } from '../../../hooks/useTransientValue.js';
+import { ONLINE_PATH } from '../../../lib/paths.js';
 import { BackLink } from '../BackLink.js';
 import { ConfirmAction } from '../ConfirmAction.js';
 import { officeName, provinceName } from '../labels.js';
@@ -27,7 +28,7 @@ const PROVINCES = [...CONQUEST_PROVINCE_IDS].sort((a, b) => provinceName(a).loca
 type LobbyUpdater = (body: LobbyUpdate) => void;
 
 function inviteUrl(code: string): string {
-  return `${window.location.origin}/conquista/online?code=${code}`;
+  return `${window.location.origin}${ONLINE_PATH}?code=${code}`;
 }
 
 function ShareCode({ code }: { code: string }) {

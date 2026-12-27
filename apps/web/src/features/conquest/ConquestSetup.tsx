@@ -9,6 +9,7 @@ import { PaywallModal } from '../../components/PaywallModal.js';
 import { prefetchOnIntent } from '../../app/routes.js';
 import { useAuth } from '../../hooks/useAuth.js';
 import { useEntitlements } from '../../hooks/useEntitlements.js';
+import { ONLINE_PATH } from '../../lib/paths.js';
 import { BackLink } from './BackLink.js';
 import { CAST } from './character/cast.js';
 import type { CastMember } from './character/cast.js';
@@ -168,7 +169,7 @@ export function ConquestSetup() {
           <button
             type="button"
             className="conquest-button conquest-online-link"
-            onClick={() => navigate('/conquista/online')}
+            onClick={() => navigate(ONLINE_PATH)}
             {...prefetchOnIntent('conquestOnline')}
           >
             {t('conquest.online.menu')}

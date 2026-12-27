@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { prefetchOnIntent } from '../../app/routes.js';
 import type { ResumableRun } from '../../hooks/useResumableRuns.js';
+import { PLAY_PATH } from '../../lib/paths.js';
 import { ContinueRuns } from './ContinueRuns.js';
 import { SHORT_GAMES, STORY_ROLES, modeTexts, roleGroup } from './homeModes.js';
 import type { HomeMode } from './homeModes.js';
@@ -35,7 +36,7 @@ export function ModeMenu({ mode, onChange, runs, storyTurn }: Props) {
         <button
           type="button"
           className="play-button"
-          onClick={() => navigate('/conquista')}
+          onClick={() => navigate(PLAY_PATH)}
           {...prefetchOnIntent('conquest')}
         >
           {t('home.continue.story', { turn: storyTurn })}
