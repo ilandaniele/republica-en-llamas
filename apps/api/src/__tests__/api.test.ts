@@ -18,7 +18,9 @@ let db: D1Database;
 let env: Env;
 
 function stubAuth(user: { id: string; isAnonymous?: boolean } | null): Auth {
-  const session = user ? { user: { id: user.id, isAnonymous: user.isAnonymous ?? false } } : null;
+  const session = user
+    ? { user: { id: user.id, isAnonymous: user.isAnonymous ?? false }, session: { id: 'session-1' } }
+    : null;
   return { api: { getSession: async () => session } } as unknown as Auth;
 }
 

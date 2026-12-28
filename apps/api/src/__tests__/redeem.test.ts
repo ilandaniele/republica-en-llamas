@@ -10,7 +10,7 @@ import { createTestDb } from './d1.js';
 let db: D1Database;
 
 function context(code: unknown, userId: string | null, isAnonymous = false): RouteContext {
-  const session = userId ? { user: { id: userId, isAnonymous } } : null;
+  const session = userId ? { user: { id: userId, isAnonymous }, session: { id: 'session-1' } } : null;
   const auth = { api: { getSession: async () => session } } as unknown as Auth;
   const request = new Request('https://game.test/api/redeem', {
     method: 'POST',

@@ -3,6 +3,9 @@ import { useTranslation } from 'react-i18next';
 import { presidentialCard } from '@republica/game-engine';
 import { AbandonButton } from './AbandonButton.js';
 import { ActionBar } from './ActionBar.js';
+import { CampaignSection, GoalBar } from './campaign/CampaignSection.js';
+import { ChapterDialog } from './campaign/ChapterDialog.js';
+import { GoalNotice } from './campaign/GoalNotice.js';
 import { ConquestEnd } from './ConquestEnd.js';
 import { ConquestHud } from './ConquestHud.js';
 import { ConquestLog } from './ConquestLog.js';
@@ -50,6 +53,7 @@ function ConquestGame() {
   const orders = useMapOrders(game, order, select);
   const nationalCard = useMemo(() => presidentialCard(game), [game]);
   const deal = currentDeal(game, nationalCard);
+  const closedChapter = useConquestStore((s) => s.closedChapters[0]);
   useTopOnNewTurn(game.turn);
   const map = useWorldMap(game);
   const card = deal && <TurnCard game={game} nationalCard={nationalCard} deal={deal} />;
@@ -62,6 +66,7 @@ function ConquestGame() {
       </div>
       {map ? <WorldHud game={game} /> : <ConquestHud game={game} />}
       <CrisisBanner game={game} />
+      {map && <GoalBar game={game} />}
       {!map && (
         <div className="conquest-strips">
           <HouseholdStrip game={game} />
@@ -81,10 +86,11 @@ function ConquestGame() {
             </PieceBar>
           )}
           <MapLegend game={game} />
-          <OutcomeNotice />
+          {!closedChapter && <OutcomeNotice />}
         </div>
         <div className="conquest-side">
           <TurnSteps game={game} deal={deal} />
+          {map && <CampaignSection game={game} />}
           {map && <HouseholdStrip game={game} />}
           {selected ? (
             <ProvincePanel game={game} id={selected} onClose={() => select(null)} />
@@ -108,6 +114,13 @@ function ConquestGame() {
         </div>
       </div>
       {card}
+      {!deal &&
+        !game.isOver &&
+        (closedChapter ? (
+          <ChapterDialog key={closedChapter} game={game} chapter={closedChapter} />
+        ) : (
+          <GoalNotice />
+        ))}
       {map && <WorldPanel game={game} />}
       {game.isOver && <ConquestEnd game={game} />}
     </div>

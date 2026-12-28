@@ -117,6 +117,14 @@ export function SoundProvider({ children }: { children: React.ReactNode }) {
     [cue],
   );
 
+  const playGoalMet = useCallback(
+    () =>
+      cue(20, (ctx) =>
+        [659, 988].forEach((f, i) => tone(ctx, 'sine', f, 0.14, 0.18, ctx.currentTime + i * 0.09)),
+      ),
+    [cue],
+  );
+
   const playVoteTick = useCallback(
     (frequency: number) => {
       if (!soundEnabled) return;
@@ -135,6 +143,7 @@ export function SoundProvider({ children }: { children: React.ReactNode }) {
         playCrisisAlert,
         playGameOver,
         playVictoryTick,
+        playGoalMet,
         playVoteTick,
       }}
     >

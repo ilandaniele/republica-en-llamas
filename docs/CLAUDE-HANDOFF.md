@@ -2,7 +2,24 @@
 
 Leer primero `CLAUDE.md`, después este archivo y `security_best_practices_report.md`.
 
-## 2026-12-28 — Pantalla de juego que se explica sola (PR pendiente)
+## 2026-12-28 — Campañas con metas ([PR 237](https://github.com/ilandaniele/republica-en-llamas/pull/237))
+
+- **Motor:** `conquest/world/campaign/`. `chapters.ts` dice qué pide cada capítulo y qué campaña sigue cada personaje; `measures.ts` mide cada
+  meta. Una meta se cumple una vez y no se pierde. Una meta nueva necesita su medida, su texto y su pista en `i18n/conquestCampaign.ts`
+  (prefijo `conquest.saga`; `conquest.campaign` es de las elecciones). **`STORY_RULES` pasó a 8.**
+- **Pantalla:** `features/conquest/campaign/`. Columna derecha en escritorio, barra sobre el mapa en celular, aviso por meta y ventana por
+  capítulo. Las medallas quedan en el navegador (`republica-campaign-medals`), no en la cuenta.
+- **Salas online:** el socket lleva el id de sesión; cada 10 s de mensajes se comprueba en D1 y, si la sesión se cerró, se corta con `signed_out`.
+- **Vistas de la sala:** `onlineStore` descarta la que sea más vieja que la mostrada (`room.now`). Antes, la respuesta de Empezar partida podía pisar
+  lo que ya había avisado el socket, y quien enviaba rápido quedaba trabado hasta que vencía el turno.
+- **Stripe:** antes de entregar se consulta el checkout con su cobro; si ya se reembolsó, no se entrega.
+- **Pantalla angosta:** el botón de sonido se oculta con una ventana abierta; el estado del personaje va en su propio renglón.
+- **Prueba:** `e2e/online-room.spec.ts` juega una sala de a dos hasta las posiciones finales. En navegador: 32 presidentes, 16 personajes y todos los
+  puntos de partida (3 turnos cada uno), y cinco partidas de 25 a 30 turnos, sin errores. Robots que persiguen las metas terminaron las campañas de gente, familia,
+  organizaciones armadas, fortuna, uniforme y presidentes; la de gobernador, diputado e intendente no pasó del capítulo 3 o 4 en 140 turnos.
+- **Sin probar:** un teléfono real.
+
+## 2026-12-28 — Pantalla de juego que se explica sola ([PR 236](https://github.com/ilandaniele/republica-en-llamas/pull/236), en producción)
 
 - **Números sobre el mapa:** `help/HudFigures.tsx` + `world/hudFigures.tsx`. Tocar uno dice qué es, para qué sirve y cómo cambia. El "?" abre
   la ayuda completa (`help/HelpPanel.tsx`, panel `help` de `worldStore`). Un número nuevo va en `HUD_ITEMS` y en `i18n/conquestHelp.ts`.
@@ -124,7 +141,6 @@ Leer primero `CLAUDE.md`, después este archivo y `security_best_practices_repor
 - **Tienda:** un reembolso que llega antes que la aprobación deja la orden anulada. **Recuperar contraseña:** todo en un solo `batch`.
 - **Mapa 3D:** un modelo que no baja queda vacío y no apaga los demás.
 - **Probado jugando** con robots sobre el servidor local completo: online de a dos (16 turnos, siempre en el mismo turno), mundo vivo (31 turnos en inglés, 17 y 23 en celular), clásico, diario, épocas y carrera hasta el final.
-- **Conocido y sin tocar:** los sockets abiertos siguen autorizados después de cerrar sesión; un reembolso de Stripe anterior a la compra completada no se registra.
 - **Sin probar:** en un teléfono real y con personas reales.
 
 ## 2026-12-25 — Era nuclear

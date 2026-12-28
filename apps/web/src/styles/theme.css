@@ -234,6 +234,11 @@ html.reduce-motion *::after {
     transition: transform 140ms var(--ease-out);
   }
 
+  /* An open dialog has that corner for itself. */
+  body:has([aria-modal='true']) .sound-toggle {
+    visibility: hidden;
+  }
+
   .sound-toggle svg {
     width: 22px;
     height: 22px;

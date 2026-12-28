@@ -58,9 +58,16 @@ export async function createCheckout(ctx: RouteContext): Promise<Response> {
   }
 }
 
-async function paidForEntitlement(stripe: Stripe, sessionId: string, entitlement: string): Promise<boolean> {
-  const { data } = await stripe.checkout.sessions.listLineItems(sessionId, { limit: 2 });
-  return data.length === 1 && data[0]?.price?.id === PRICE_BY_ENTITLEMENT[entitlement];
+/** Why a paid checkout grants nothing: it is asked to Stripe, since a refund can be told before the purchase. */
+async function refusalReason(stripe: Stripe, sessionId: string, entitlement: string): Promise<string | null> {
+  const { line_items, payment_intent } = await stripe.checkout.sessions.retrieve(sessionId, {
+    expand: ['line_items', 'payment_intent.latest_charge'],
+  });
+  const items = line_items?.data ?? [];
+  if (items.length !== 1 || items[0]?.price?.id !== PRICE_BY_ENTITLEMENT[entitlement])
+    return 'price mismatch';
+  const charge = isRecord(payment_intent) ? payment_intent.latest_charge : null;
+  return isRecord(charge) && charge.refunded ? 'refunded' : null;
 }
 
 function notGranted(sessionId: string, reason: string, status: number): Response {
@@ -80,8 +87,8 @@ async function grantEntitlement(
     return notGranted(session.id, 'invalid metadata', 200);
 
   try {
-    if (!(await paidForEntitlement(stripe, session.id, entitlement)))
-      return notGranted(session.id, 'price mismatch', 200);
+    const refusal = await refusalReason(stripe, session.id, entitlement);
+    if (refusal) return notGranted(session.id, refusal, 200);
     const result = await db
       .prepare(GRANT_SQL)
       .bind(crypto.randomUUID(), userId, entitlement, session.id, new Date().toISOString())

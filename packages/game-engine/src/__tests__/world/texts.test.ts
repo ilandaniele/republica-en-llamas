@@ -51,6 +51,7 @@ const placeholders = (text = '') => [...new Set(text.match(/\{\{\w+\}\}/g))].sor
 
 /** What logWorld passes for each piece of news; the type makes a new one show up here. */
 const NEWS_FIELDS: Record<WorldNews, readonly string[]> = {
+  chapter_done: ['chapter'],
   group_founded: [],
   zone_taken: ['province'],
   zone_lost: ['province'],

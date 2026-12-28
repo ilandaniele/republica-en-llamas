@@ -23,6 +23,8 @@
 }
 
 .world-hud-who strong {
+  max-width: 60%;
+  flex: none;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -30,7 +32,7 @@
 
 .world-hud-who > span:last-child {
   color: var(--ink-soft);
-  white-space: nowrap;
+  line-height: 1.2;
 }
 
 .world-hud-help {
@@ -86,7 +88,13 @@
     background: var(--panel);
   }
   .world-hud-who {
+    flex-wrap: wrap;
     grid-column: auto;
+    gap: 0 8px;
+    line-height: 1.25;
+  }
+  .world-hud-who strong {
+    max-width: calc(100% - 24px);
   }
   .world-hud-help {
     grid-area: 1 / 3;

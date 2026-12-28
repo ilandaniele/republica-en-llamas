@@ -103,6 +103,24 @@ describe('room code helpers', () => {
   });
 });
 
+describe('order of the room views', () => {
+  it('keeps what the socket told when an older reply lands later', async () => {
+    const lobby = lobbyView();
+    const socket = await enterRoom(lobby);
+    let answer = (_: Response) => {};
+    fetchMock.mockReturnValueOnce(new Promise<Response>((resolve) => (answer = resolve)));
+    const starting = useOnlineStore.getState().operate({ op: 'start' });
+    const started = playingView({ now: lobby.now + 10 });
+    act(() => socket.push({ ...started, now: lobby.now + 500 }));
+    await act(async () => {
+      answer(new Response(JSON.stringify({ ...started, plan: [{ type: 'fundraise' }] })));
+      await starting;
+    });
+    expect(useOnlineStore.getState().room).toMatchObject({ now: lobby.now + 500, plan: started.plan });
+    expect(useOnlineStore.getState().busy).toBe(false);
+  });
+});
+
 describe('online entry', () => {
   it('needs a name and a full code before joining, then opens the room socket', async () => {
     mount(`/jugar/online?code=${CODE.toLowerCase()}`);

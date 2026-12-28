@@ -1,0 +1,432 @@
+.campaign,
+.campaign > section {
+  display: grid;
+  gap: 12px;
+}
+
+.world-panel-body > .campaign {
+  gap: 16px;
+  max-width: 46rem;
+  padding: 20px;
+}
+
+.world-panel-body > .campaign > section {
+  margin-top: 16px;
+}
+
+.campaign > header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 2px 12px;
+}
+
+.campaign h3 {
+  color: var(--white);
+  font-size: 1.05rem;
+  line-height: 1.25;
+}
+
+.campaign > header span {
+  color: var(--ink-muted);
+  font-size: 0.92rem;
+}
+
+.campaign > p {
+  color: var(--ink-soft);
+  line-height: 1.45;
+}
+
+.campaign-goals {
+  display: grid;
+  gap: 14px;
+}
+
+.campaign-goal {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr);
+  gap: 10px;
+}
+
+.campaign-goal > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 4px 12px;
+}
+
+.campaign-goal strong {
+  line-height: 24px;
+}
+
+.campaign-goal p,
+.campaign-goal-track {
+  grid-column: 1 / -1;
+}
+
+.campaign-goal p {
+  color: var(--ink-soft);
+  font-size: 0.92rem;
+  line-height: 1.45;
+}
+
+.campaign-goal-value {
+  color: var(--ink-muted);
+  font-size: 0.92rem;
+  line-height: 24px;
+}
+
+.campaign-goal-mark {
+  display: grid;
+  width: 24px;
+  height: 24px;
+  place-items: center;
+  border: 2px solid var(--line-strong);
+  border-radius: 50%;
+}
+
+.campaign-goal-mark .icon {
+  width: 14px;
+  height: 14px;
+}
+
+.campaign-goal[data-met='true'] strong {
+  color: var(--ink-muted);
+  font-weight: 600;
+}
+
+.campaign-goal[data-met='true'] .campaign-goal-value {
+  color: #93e6ae;
+}
+
+.campaign-goal[data-met='true'] .campaign-goal-mark {
+  border-color: transparent;
+  background: var(--raised);
+  color: #93e6ae;
+}
+
+.campaign-goal-track {
+  height: 6px;
+  overflow: hidden;
+  border-radius: 99px;
+  background: var(--night);
+}
+
+.campaign-goal-track > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--gold);
+  transform-origin: left;
+  transition: transform 320ms var(--ease-out);
+}
+
+.campaign-finished {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.campaign-finished .icon {
+  flex: none;
+  color: var(--gold);
+}
+
+.campaign-road {
+  display: grid;
+  gap: 10px;
+}
+
+.campaign-road li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--ink-muted);
+}
+
+.campaign-road li > span {
+  display: grid;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--raised);
+  font-variant-numeric: tabular-nums;
+}
+
+.campaign-road .icon {
+  width: 16px;
+  height: 16px;
+  color: #93e6ae;
+}
+
+.campaign-road li[data-state='now'] {
+  color: var(--white);
+  font-weight: 700;
+}
+
+.campaign-road li[data-state='now'] > span {
+  background: var(--gold);
+  color: var(--night);
+}
+
+/* One line over the map, for screens where the side column comes after it. */
+.goal-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 52px;
+  margin-bottom: 8px;
+  padding: 6px 12px;
+  border-radius: 10px;
+  background: var(--panel);
+  color: var(--ink-soft);
+  box-shadow: inset 0 0 0 1px var(--line);
+  text-align: left;
+  touch-action: manipulation;
+  transition: transform 140ms var(--ease-out);
+}
+
+.goal-bar:active {
+  transform: scale(0.98);
+}
+
+.goal-bar > .icon {
+  flex: none;
+  color: var(--gold);
+}
+
+.goal-bar-text {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  line-height: 1.25;
+}
+
+.goal-bar-text strong {
+  color: var(--white);
+}
+
+.goal-bar-text > span {
+  overflow: hidden;
+  font-size: 0.92rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.goal-bar-marks {
+  display: flex;
+  flex: none;
+  gap: 5px;
+}
+
+.goal-bar-marks > span {
+  width: 12px;
+  height: 12px;
+  border: 2px solid var(--line-strong);
+  border-radius: 50%;
+}
+
+.goal-bar-marks > span[data-met='true'] {
+  border-color: var(--gold);
+  background: var(--gold);
+}
+
+.campaign-panel {
+  display: none;
+  gap: 12px;
+}
+
+@media (min-width: 1024px) {
+  .goal-bar {
+    display: none;
+  }
+  .campaign-panel {
+    display: grid;
+  }
+}
+
+.goal-notice-place {
+  position: fixed;
+  inset: calc(12px + env(safe-area-inset-top)) 12px auto;
+  z-index: 60;
+  display: grid;
+  justify-items: center;
+  pointer-events: none;
+}
+
+.goal-notice {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: 34rem;
+  padding: 12px 18px 12px 14px;
+  border-radius: 16px;
+  background: var(--gold);
+  color: var(--night);
+  box-shadow: 0 12px 32px rgb(0 0 0 / 0.5);
+  visibility: hidden;
+  animation: goal-notice 4600ms var(--ease-out);
+}
+
+.goal-notice .icon {
+  flex: none;
+}
+
+.goal-notice p {
+  display: grid;
+  line-height: 1.35;
+}
+
+@keyframes goal-notice {
+  0% {
+    visibility: visible;
+    opacity: 0;
+    transform: translateY(-14px) scale(0.96);
+  }
+  6%,
+  93% {
+    visibility: visible;
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    visibility: visible;
+    opacity: 0;
+  }
+}
+
+.chapter-dialog {
+  z-index: 41;
+  justify-items: center;
+  gap: 16px;
+  text-align: center;
+}
+
+.chapter-seal {
+  display: grid;
+  width: 76px;
+  height: 76px;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--gold);
+  color: var(--night);
+  animation: chapter-seal 420ms var(--ease-out) both;
+}
+
+.chapter-seal .icon {
+  width: 40px;
+  height: 40px;
+}
+
+@keyframes chapter-seal {
+  from {
+    opacity: 0;
+    transform: scale(1.6) rotate(-14deg);
+  }
+}
+
+.chapter-dialog .conquest-dialog-title {
+  display: grid;
+  font-size: 1.6rem;
+}
+
+.chapter-dialog .conquest-dialog-title > span {
+  color: var(--ink-soft);
+  font-size: 1rem;
+  font-weight: 500;
+}
+
+.chapter-goals {
+  display: grid;
+  gap: 8px;
+  text-align: left;
+}
+
+.chapter-goals li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  animation: chapter-goal 280ms var(--ease-out) both;
+}
+
+.chapter-goals li:nth-child(1) {
+  animation-delay: 260ms;
+}
+.chapter-goals li:nth-child(2) {
+  animation-delay: 340ms;
+}
+.chapter-goals li:nth-child(3) {
+  animation-delay: 420ms;
+}
+
+@keyframes chapter-goal {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+.chapter-goals .icon {
+  flex: none;
+  color: #93e6ae;
+}
+
+.chapter-reward {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.chapter-next {
+  display: grid;
+  gap: 4px;
+  width: 100%;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+
+.chapter-next h3 {
+  color: var(--white);
+  font-size: 1.05rem;
+}
+
+.chapter-next p {
+  color: var(--ink-soft);
+  text-wrap: balance;
+}
+
+.chapter-dialog > .conquest-button {
+  justify-content: center;
+  width: 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chapter-seal,
+  .chapter-goals li {
+    animation: none;
+  }
+  .goal-notice {
+    animation-name: goal-notice-still;
+  }
+  .campaign-goal-track > span {
+    transition: none;
+  }
+}
+
+@keyframes goal-notice-still {
+  0%,
+  100% {
+    visibility: visible;
+    opacity: 0;
+  }
+  6%,
+  93% {
+    visibility: visible;
+    opacity: 1;
+  }
+}

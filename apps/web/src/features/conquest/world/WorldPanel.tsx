@@ -8,8 +8,14 @@ import { useWorldStore } from './worldStore.js';
 import type { OpenPanel } from './worldStore.js';
 import './worldPanel.css';
 
+const OWN_TITLES: Partial<Record<OpenPanel, string>> = {
+  help: 'conquest.help.title',
+  campaign: 'conquest.saga.title',
+};
+
 const PANELS: Record<OpenPanel, ComponentType<{ game: ConquestState }>> = {
   help: lazy(() => import('../help/HelpPanel.js')),
+  campaign: lazy(() => import('../campaign/CampaignDrawer.js')),
   self: lazy(() => import('./self/SelfPanel.js')),
   paper: lazy(() => import('./paper/PaperPanel.js')),
   forces: lazy(() => import('./forces/ForcesPanel.js')),
@@ -43,9 +49,7 @@ export function WorldPanel({ game }: { game: ConquestState }) {
         onEscape={close}
       >
         <header className="world-panel-bar">
-          <h2 id="world-panel-title">
-            {t(panel === 'help' ? 'conquest.help.title' : `conquest.world.ui.panel.${panel}`)}
-          </h2>
+          <h2 id="world-panel-title">{t(OWN_TITLES[panel] ?? `conquest.world.ui.panel.${panel}`)}</h2>
           <button
             ref={closeButton}
             type="button"

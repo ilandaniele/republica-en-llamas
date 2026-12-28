@@ -19,6 +19,7 @@ export const CONQUEST_WORLD_NAMES_ES: Record<string, string> = {
   'conquest.error.field_units': 'En el mundo vivo, las unidades se mueven sobre el mapa.',
   ...flattenTexts('conquest.world', {
     news: {
+      chapter_done: 'Turno {{turn}}: cerraste un capítulo de tu campaña: {{chapter}}.',
       clash_won: 'Turno {{turn}}: ganaste un combate en {{province}}. Cayó una unidad enemiga: {{unit}}.',
       clash_lost: 'Turno {{turn}}: perdiste un combate en {{province}}. Cayó una unidad tuya: {{unit}}.',
       city_taken: 'Turno {{turn}}: {{province}} tiene nuevas autoridades después de los combates.',
@@ -396,6 +397,7 @@ export const CONQUEST_WORLD_NAMES_EN: Record<string, string> = {
   'conquest.error.field_units': 'In the living world, units are moved on the map.',
   ...flattenTexts('conquest.world', {
     news: {
+      chapter_done: 'Turn {{turn}}: you closed a chapter of your campaign: {{chapter}}.',
       clash_won: 'Turn {{turn}}: you won a battle in {{province}}. An enemy unit fell: {{unit}}.',
       clash_lost: 'Turn {{turn}}: you lost a battle in {{province}}. One of your units fell: {{unit}}.',
       city_taken: 'Turn {{turn}}: {{province}} has new authorities after the fighting.',

@@ -42,7 +42,7 @@ interface OnlineStore {
 }
 
 /** Reasons the server gives for closing a member's socket that have their own message. */
-const CLOSE_REASONS = ['not_member', 'removed'];
+const CLOSE_REASONS = ['not_member', 'removed', 'signed_out'];
 
 /** The room closed or the player is no longer in it; anything else may work on the next try. */
 const isGone = (error: unknown): boolean => error instanceof ApiError && [403, 404].includes(error.status);
@@ -50,7 +50,12 @@ const isGone = (error: unknown): boolean => error instanceof ApiError && [403, 4
 let socket: RoomSocket | null = null;
 
 export const useOnlineStore = create<OnlineStore>((set, get) => {
-  const showView = (room: ConquestRoomView) => set({ room, clockOffset: room.now - Date.now() });
+  /** The reply to a request can land after the socket already told what came next: the older view is dropped. */
+  const showView = (room: ConquestRoomView) => {
+    const shown = get().room;
+    if (shown?.code === room.code && room.now < shown.now) return;
+    set({ room, clockOffset: room.now - Date.now() });
+  };
 
   const disconnect = () => {
     socket?.close();

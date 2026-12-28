@@ -1,5 +1,8 @@
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { CharacterGroup } from '@republica/game-engine';
+import { Icon } from '../../../components/Icon.js';
+import { campaignMedals } from '../campaign/medals.js';
 import { CAST_GROUPS, castOf } from './cast.js';
 import type { CastMember } from './cast.js';
 import { CastPortrait } from './CastPortrait.js';
@@ -16,11 +19,13 @@ function CastCard({
   member,
   isChosen,
   isLocked,
+  hasMedal,
   onChoose,
 }: {
   member: CastMember;
   isChosen: boolean;
   isLocked: boolean;
+  hasMedal: boolean;
   onChoose: () => void;
 }) {
   const { t } = useTranslation();
@@ -34,6 +39,11 @@ function CastCard({
       <span className="cast-card-picture" aria-hidden="true">
         <CastPortrait member={member} />
       </span>
+      {hasMedal && (
+        <span className="cast-card-medal" role="img" aria-label={t('conquest.saga.medal')}>
+          <Icon name="medal" />
+        </span>
+      )}
       <span className="cast-card-text">
         <strong>
           {era
@@ -49,6 +59,7 @@ function CastCard({
 /** Who the player will be: a president, somebody important or a civilian. */
 export function CharacterPicker({ chosen, isLocked, onChoose, onLocked }: CharacterPickerProps) {
   const { t } = useTranslation();
+  const [medals] = useState(campaignMedals);
   const openGroup = (group: CharacterGroup) =>
     onChoose(castOf(group).find((member) => !isLocked(member)) ?? castOf(group)[0]!);
   return (
@@ -74,6 +85,7 @@ export function CharacterPicker({ chosen, isLocked, onChoose, onLocked }: Charac
             member={member}
             isChosen={member.id === chosen.id}
             isLocked={isLocked(member)}
+            hasMedal={medals.includes(member.id)}
             onChoose={() => (isLocked(member) ? onLocked(member) : onChoose(member))}
           />
         ))}

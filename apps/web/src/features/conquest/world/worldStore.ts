@@ -3,8 +3,8 @@ import { create } from 'zustand';
 /** The drawers of the living world, in the order of its menu. */
 export const WORLD_PANELS = ['self', 'paper', 'forces', 'science', 'nations', 'government'] as const;
 export type WorldPanelId = (typeof WORLD_PANELS)[number];
-/** What can be open over the map: a drawer of the menu, or the help. */
-export type OpenPanel = WorldPanelId | 'help';
+/** What can be open over the map: a drawer of the menu, the help or the player's campaign. */
+export type OpenPanel = WorldPanelId | 'help' | 'campaign';
 
 /** What the player holds on the map: their own figure or one of the units they command. */
 export type Piece = 'hero' | number;

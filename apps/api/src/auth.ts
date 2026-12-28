@@ -104,7 +104,17 @@ export function getAuth(env: Env): Auth {
 
 export interface SessionUser {
   id: string;
+  sessionId: string;
   isAnonymous: boolean;
+}
+
+/** Whether a session was neither closed nor left to expire since it was last checked. */
+export async function isSessionOpen(db: D1Database, sessionId: string): Promise<boolean> {
+  const row = await db
+    .prepare('select 1 as open from "session" where "id" = ?1 and "expiresAt" > ?2')
+    .bind(sessionId, new Date().toISOString())
+    .first();
+  return row !== null;
 }
 
 export async function sessionUser(auth: Auth, request: Request): Promise<SessionUser | null> {
@@ -112,6 +122,7 @@ export async function sessionUser(auth: Auth, request: Request): Promise<Session
   if (!session) return null;
   return {
     id: session.user.id,
+    sessionId: session.session.id,
     isAnonymous: Boolean((session.user as { isAnonymous?: boolean | null }).isAnonymous),
   };
 }

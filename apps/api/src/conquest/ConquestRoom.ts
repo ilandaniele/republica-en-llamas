@@ -1,3 +1,4 @@
+import { isSessionOpen } from '../auth.js';
 import { json } from '../http.js';
 import type { Env } from '../env.js';
 import { ROOM_LIMITS, randomSeed } from './limits.js';
@@ -11,6 +12,7 @@ import type { RoomCommand, RoomRecord } from './types.js';
 import { roomView } from './view.js';
 
 export const ROOM_USER_HEADER = 'X-Conquest-User';
+export const ROOM_SESSION_HEADER = 'X-Conquest-Session';
 const ROOM_KEY = 'room';
 /** What the public list last heard from this room. */
 const LISTING_KEY = 'listing';
@@ -19,6 +21,7 @@ const POLICY_VIOLATION = 1008;
 
 interface SocketAttachment {
   userId: string;
+  sessionId: string;
   windowStart: number;
   count: number;
 }
@@ -27,6 +30,9 @@ export interface RoomCommandRequest {
   userId: string;
   command: RoomCommand;
 }
+
+const isWindowOver = ({ windowStart }: SocketAttachment): boolean =>
+  Date.now() - windowStart >= ROOM_LIMITS.messageWindowMs;
 
 function errorJson(error: unknown): Response {
   if (error instanceof RoomError) return json({ error: error.code }, error.status);
@@ -81,6 +87,10 @@ export class ConquestRoom implements DurableObject {
       return;
     }
     try {
+      if (isWindowOver(attachment) && !(await isSessionOpen(this.env.DB, attachment.sessionId))) {
+        ws.close(POLICY_VIOLATION, 'signed_out');
+        return;
+      }
       const room = await this.run(attachment.userId, command);
       if (command.type === 'get' && room) this.sendView(ws, room);
     } catch (error) {
@@ -125,7 +135,13 @@ export class ConquestRoom implements DurableObject {
     this.trimSockets(userId);
     const { 0: client, 1: server } = new WebSocketPair();
     this.ctx.acceptWebSocket(server, [userId]);
-    server.serializeAttachment({ userId, windowStart: Date.now(), count: 0 } satisfies SocketAttachment);
+    const sessionId = request.headers.get(ROOM_SESSION_HEADER) ?? '';
+    server.serializeAttachment({
+      userId,
+      sessionId,
+      windowStart: Date.now(),
+      count: 0,
+    } satisfies SocketAttachment);
     this.broadcast(room);
     await this.syncListing();
     return new Response(null, { status: 101, webSocket: client });
@@ -143,10 +159,8 @@ export class ConquestRoom implements DurableObject {
   }
 
   private allowMessage(ws: WebSocket, attachment: SocketAttachment): boolean {
-    const now = Date.now();
-    const fresh = now - attachment.windowStart >= ROOM_LIMITS.messageWindowMs;
-    const next = fresh
-      ? { ...attachment, windowStart: now, count: 1 }
+    const next = isWindowOver(attachment)
+      ? { ...attachment, windowStart: Date.now(), count: 1 }
       : { ...attachment, count: attachment.count + 1 };
     ws.serializeAttachment(next);
     if (next.count > ROOM_LIMITS.messagesPerWindow * 3) ws.close(POLICY_VIOLATION, 'rate_limited');

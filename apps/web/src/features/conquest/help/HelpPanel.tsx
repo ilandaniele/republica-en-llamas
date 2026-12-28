@@ -26,6 +26,10 @@ export function HelpPanel({ game }: { game: ConquestState }) {
           ))}
         </ol>
       </section>
+      <section aria-labelledby="help-campaign">
+        <h3 id="help-campaign">{t('conquest.help.campaign')}</h3>
+        <p>{t('conquest.help.campaignHint')}</p>
+      </section>
       <section aria-labelledby="help-numbers">
         <h3 id="help-numbers">{t('conquest.help.numbers')}</h3>
         <dl className="help-items">

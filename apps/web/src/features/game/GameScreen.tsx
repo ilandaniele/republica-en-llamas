@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { AnimatePresence } from 'framer-motion';
 import { isLowerOffice } from '@republica/game-engine';
 import CareerGameScreen from './career/CareerGameScreen.js';
+import { Confetti } from '../../components/Confetti.js';
 import { CareerJourney } from '../../components/career/CareerOverview.js';
 import type { GameState } from '@republica/game-engine';
 import { useGameStore } from '../../stores/gameStore.js';
@@ -30,7 +31,7 @@ import { useEasterEggs } from './screen/useEasterEggs.js';
 import { useChoiceHotkeys } from './screen/useChoiceHotkeys.js';
 import { GameHeader } from './screen/GameHeader.js';
 import { CardArea } from './screen/CardArea.js';
-import { ActiveShocks, LawConfetti, MilestoneToast } from './screen/GameOverlays.js';
+import { ActiveShocks, MilestoneToast } from './screen/GameOverlays.js';
 import { PressPanel } from './press/PressPanel.js';
 import { IndicatorsSummaryBar } from './variables/IndicatorsSummaryBar.js';
 import { usePersistentToggle } from '../../hooks/usePersistentToggle.js';
@@ -208,7 +209,7 @@ function PresidentialGameScreen() {
       </div>
 
       <AnibalTicker isCrisis={hasCrisis} />
-      {showConfetti && <LawConfetti />}
+      {showConfetti && <Confetti />}
       {showMidGamePaywall && (
         <PaywallModal
           entitlement="full_access"

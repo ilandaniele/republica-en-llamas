@@ -3,6 +3,7 @@ import { CONQUEST_PARTIES, CONQUEST_PROVINCE_IDS } from '../constants.js';
 import { isProvinceId } from '../multiplayer/schema.js';
 import { isCount, isOneOf } from '../saveChecks.js';
 import { isAtom } from './atom/validate.js';
+import { isCampaign, isChapter } from './campaign/validate.js';
 import { STORY_IDS, TECH_CARD, isWorldCardId } from './cards/index.js';
 import { CHAMBER_SEATS, FAITH_BILL, TREATY_BILLS, isBill } from './congress.js';
 import { DECREES } from './decrees.js';
@@ -114,6 +115,7 @@ const NEWS: Record<WorldNews, true> = {
   flash_began: true,
   flash_worse: true,
   flash_over: true,
+  chapter_done: true,
 };
 
 const isMissingOr = (check: (value: unknown) => boolean) => (value: unknown) =>
@@ -295,6 +297,7 @@ const CHECKS: Record<string, (value: unknown, world: Json) => boolean> = {
   rival: isMissingOr(isGroup),
   debt: isMissingOr(isWithin(1, MAX_DEBT)),
   jail: isMissingOr(isJail),
+  campaign: isMissingOr(isCampaign),
   flashpoints: isMissingOr(isListOf(isFlashpoint, FLASHPOINT_KINDS.length)),
   today: isMissingOr((value) => parseTodaysWorld(value) !== null),
   vote: (value) => value === null || isVote(value),
@@ -324,5 +327,6 @@ export const isWorldEntry = (entry: Json): boolean =>
   isMissingOr((decree) => isOneOf(DECREES, decree))(entry.decree) &&
   isMissingOr((kind) => isOneOf(FLASHPOINT_KINDS, kind))(entry.flash) &&
   isMissingOr(isWithin(1, MAX_STAGE))(entry.stage) &&
+  isMissingOr(isChapter)(entry.chapter) &&
   isMissingOr(isCount)(entry.yes) &&
   isMissingOr(isCount)(entry.no);

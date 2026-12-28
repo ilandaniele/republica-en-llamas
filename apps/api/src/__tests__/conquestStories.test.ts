@@ -45,7 +45,10 @@ async function call(
     ...(body !== undefined && { body: JSON.stringify(body) }),
   });
   const auth = {
-    api: { getSession: async () => id && { user: { id, isAnonymous: id === 'guest' } } },
+    api: {
+      getSession: async () =>
+        id && { user: { id, isAnonymous: id === 'guest' }, session: { id: 'session-1' } },
+    },
   } as unknown as Auth;
   const bindings = { DB: db, WEB_URL, STORY_REFEREES, ...env } as unknown as Env;
   const response = await handler({ env: bindings, request, url: new URL(request.url), auth }).catch(

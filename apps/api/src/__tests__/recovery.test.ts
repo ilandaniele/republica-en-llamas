@@ -11,7 +11,7 @@ let db: D1Database;
 const NEW_PASSWORD = 'una-clave-nueva-larga';
 
 function context(path: string, method: string, body: unknown, userId: string | null): RouteContext {
-  const session = userId ? { user: { id: userId, isAnonymous: false } } : null;
+  const session = userId ? { user: { id: userId, isAnonymous: false }, session: { id: 'session-1' } } : null;
   const auth = { api: { getSession: async () => session } } as unknown as Auth;
   const request = new Request(`https://game.test/api/${path}`, {
     method,

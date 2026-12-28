@@ -18,7 +18,7 @@ interface Achievement {
 }
 
 function context(userId: string | null): RouteContext {
-  const session = userId ? { user: { id: userId, isAnonymous: false } } : null;
+  const session = userId ? { user: { id: userId, isAnonymous: false }, session: { id: 'session-1' } } : null;
   const auth = { api: { getSession: async () => session } } as unknown as Auth;
   const request = new Request(`${WEB_URL}/api/achievements`);
   return { env, request, url: new URL(request.url), auth };
