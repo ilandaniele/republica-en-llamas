@@ -337,12 +337,12 @@ El detalle, técnica por técnica, está en [graficos.md](graficos.md).
 
 | Ítem | Estado |
 |---|---|
-| Siete campañas según quién seas: 4 o 5 capítulos, cada uno con metas que se ven con su avance | ✅ PR de campañas |
-| Premio al cerrar un capítulo (plata, renombre y puntos), con festejo y sonido, y medalla al terminar | ✅ PR de campañas |
-| La historia sigue después del último capítulo: no hay último turno | ✅ PR de campañas |
+| Siete campañas según quién seas: 4 o 5 capítulos, cada uno con metas que se ven con su avance | ✅ PR 237 |
+| Premio al cerrar un capítulo (plata, renombre y puntos), con festejo y sonido, y medalla al terminar | ✅ PR 237 |
+| La historia sigue después del último capítulo: no hay último turno | ✅ PR 237 |
 | Pantalla de juego que se explica sola: cada número, paso y botón | ✅ PR 236 |
-| Cerrar sesión corta la sala online en segundos | ✅ PR de campañas |
-| Un reembolso de Stripe anterior a la compra terminada ya no entrega el contenido | ✅ PR de campañas |
+| Cerrar sesión corta la sala online en segundos | ✅ PR 237 |
+| Un reembolso de Stripe anterior a la compra terminada ya no entrega el contenido | ✅ PR 237 |
 
 ## Límites conocidos
 

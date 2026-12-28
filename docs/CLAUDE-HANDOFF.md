@@ -2,7 +2,7 @@
 
 Leer primero `CLAUDE.md`, después este archivo y `security_best_practices_report.md`.
 
-## 2026-12-28 — Campañas con metas (PR de la rama `feat/campaign`)
+## 2026-12-28 — Campañas con metas ([PR 237](https://github.com/ilandaniele/republica-en-llamas/pull/237))
 
 - **Motor:** `conquest/world/campaign/`. `chapters.ts` dice qué pide cada capítulo y qué campaña sigue cada personaje; `measures.ts` mide cada
   meta. Una meta se cumple una vez y no se pierde. Una meta nueva necesita su medida, su texto y su pista en `i18n/conquestCampaign.ts`
