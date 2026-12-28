@@ -223,7 +223,7 @@ export interface CitySpot extends CityData {
   position: Vector3;
 }
 
-function citySpots<T extends CityData>(cities: readonly T[]): (T & CitySpot)[] {
+function placeCities(cities: readonly CityData[]): CitySpot[] {
   return cities.map((city) => {
     const home = city.province ?? null;
     const point = nearestGround(project(...city.at), TOWN_ROOM, (province) => province === home);
@@ -231,13 +231,17 @@ function citySpots<T extends CityData>(cities: readonly T[]): (T & CitySpot)[] {
   });
 }
 
+let neighbourSpots: readonly CitySpot[] | null = null;
+let argentineSpots: readonly CitySpot[] | null = null;
+
 /** Neighbouring countries' cities, nudged onto their own country's land. */
-export function neighbourCitySpots(): CitySpot[] {
-  return citySpots(NEIGHBOUR_CITIES);
+export function neighbourCitySpots(): readonly CitySpot[] {
+  neighbourSpots ??= placeCities(NEIGHBOUR_CITIES);
+  return neighbourSpots;
 }
 
 /** Argentine cities beyond the provincial capitals, on Argentine land; one province's when given. */
-export function argentineCitySpots(province?: string): CitySpot[] {
-  const cities = province ? ARGENTINE_CITIES.filter((city) => city.province === province) : ARGENTINE_CITIES;
-  return citySpots(cities);
+export function argentineCitySpots(province?: string): readonly CitySpot[] {
+  argentineSpots ??= placeCities(ARGENTINE_CITIES);
+  return province ? argentineSpots.filter((city) => city.province === province) : argentineSpots;
 }

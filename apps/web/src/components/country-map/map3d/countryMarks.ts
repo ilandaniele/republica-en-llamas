@@ -2,7 +2,7 @@ import { Vector3 } from 'three';
 import { argentineCitySpots, landmarkSpots, neighbourCitySpots, roadPaths } from './campaign.js';
 import type { CitySpot } from './campaign.js';
 import type { Footprint, GroundMarks } from './groundMarks.js';
-import { provinceRegion, regionOfPoint, ruralSpots } from './regions.js';
+import { provinceRegion, ruralSpots } from './regions.js';
 import { BLOCK } from './townLayout.js';
 import { cityTown, provinceTown, townBase } from './townPlan.js';
 import type { TownPlan } from './townPlan.js';
@@ -23,8 +23,7 @@ function townMarks(base: Vector3, { streets }: TownPlan): Footprint[] {
   });
 }
 
-const cityMarks = ({ position, point, size }: CitySpot) =>
-  townMarks(position, cityTown(position, size, regionOfPoint(point)));
+const cityMarks = (city: CitySpot) => townMarks(city.position, cityTown(city));
 
 /** Everything people have built, as the ground remembers it; `sizes` are the provinces' relative weights. */
 export function countryMarks(sizes: Record<string, number>): GroundMarks {

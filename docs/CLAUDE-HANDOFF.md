@@ -7,6 +7,7 @@ Leer primero `CLAUDE.md`, después este archivo y `security_best_practices_repor
 - **Alejar o tocar el globo** muestra el mundo entero en 2D y 3D. Tocar un país abre su ficha (`visitNation`); tocar la Argentina vuelve a casa.
 - **Datos:** `assets/world-map.json`, hecho por `scripts/build-world-map.mjs` (origen en `art/geography/README.md`). Se baja aparte (`useAtlas`), 63 KB comprimido.
 - **Código:** `components/country-map/atlas/` (2D y lógica común) y `map3d/atlas/` (3D). `FAR_ZOOM` y `WORLD_FROM` deciden cuándo pasa a vista mundial: ahí no se dibujan piezas, ciudades ni ríos, y los toques eligen países.
+- **Arranque del mapa 3D:** ya no congela la página varios segundos. `map3d/prepare.ts` arma el terreno en porciones cortas y `map/loadMap3D.ts` lo adelanta desde la pantalla de elegir personaje. Medidas en `docs/graficos.md`.
 - **Falta:** las ilustraciones hechas con recortes se ven con el píxel agrandado; se rehacen con un modelo local a 480×270.
 
 ## 2026-12-27 — Un solo juego, plata, cárcel, bandas y mapa más rápido ([PR 232](https://github.com/ilandaniele/republica-en-llamas/pull/232), en producción)

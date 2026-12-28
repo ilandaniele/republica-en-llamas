@@ -18,6 +18,7 @@ import { CODE, FakeSocket, latestSocket, lobbyView, playingView, warView } from 
 
 vi.mock('../../../../lib/runTicket.js', () => ({ ensureSession: vi.fn(async () => true) }));
 vi.mock('@gsap/react', () => ({ useGSAP: vi.fn() }));
+vi.mock('../../../../components/country-map/map3d/prepare.js', () => ({ prepareMap: async () => undefined }));
 vi.mock('../../../../components/country-map/map3d/ConquestMap3D.js', () => ({
   default: ({ game, commanded, armyColors }: ConquestMapProps) => (
     <div data-testid="map-3d">

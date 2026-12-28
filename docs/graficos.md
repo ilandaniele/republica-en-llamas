@@ -66,6 +66,23 @@ Configuración, Pantalla, Gráficos, elegir el navegador y "Alto rendimiento".
 
 La dispersión bajo la superficie es una aproximación barata, no una simulación.
 
+## Arranque del mapa 3D
+
+Medido el 2026-12-27 con Chrome sin ventana, gráficos Intel integrados y servidor local. El teléfono es simulado, con el procesador cuatro veces más lento.
+
+| | Antes | Después |
+|---|---|---|
+| Congelamiento más largo, computadora | 1,3 s | 0,5 s |
+| Congelamiento más largo, teléfono simulado | 6,9 a 7,9 s | 1,8 a 2,0 s |
+
+- `prepare.ts` arma terreno, ciudades y texturas de relieve en porciones de 12 ms (`steps.ts`), mientras bajan los modelos.
+- La pantalla de elegir personaje ya lo empieza cuando la página está libre (`loadMap3D.ts`).
+- Cada ciudad y cada campo se planean una sola vez.
+- `FirstFrame.tsx` no dibuja hasta que la placa compiló los shaders de la escena; `compile.ts` adelanta los de los efectos.
+- Las fotos del suelo se decodifican fuera del hilo principal (`relief.ts`).
+
+Lo que queda: montar la escena entera de una vez y los shaders de sombras, que recién se compilan al primer dibujo.
+
 ## Repositorios sugeridos
 
 Ninguno se incorporó. La mayoría no corre en un navegador y lo que aportan ya está resuelto acá.

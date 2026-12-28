@@ -25,17 +25,21 @@ export default function ConquestMap3D(props: ConquestMapProps) {
     <section className="conquest-map" aria-label={t('conquest.map.label')}>
       <div className="conquest-map-3d" data-ready={ready} role="img" aria-label={t('conquest.map3d.label')}>
         <Canvas
-          frameloop="demand"
+          frameloop={ready ? 'demand' : 'never'}
           dpr={[1, 2]}
           shadows="percentage"
           camera={{ position: HOME_POSITION.toArray(), fov: FIELD_OF_VIEW, near: 0.8, far: 1400 }}
           gl={{ toneMappingExposure: EXPOSURE }}
-          onCreated={() => setReady(true)}
         >
           <ContextGuard />
-          <MapScene {...props} rig={rig} />
+          <MapScene {...props} rig={rig} onReady={() => setReady(true)} />
         </Canvas>
       </div>
+      {!ready && (
+        <p className="conquest-map-notice conquest-map-waiting" role="status">
+          {t('conquest.map3d.loading')}
+        </p>
+      )}
       <MapControls
         onZoomIn={() => rig.current?.zoom(ZOOM_STEP)}
         onZoomOut={() => rig.current?.zoom(1 / ZOOM_STEP)}

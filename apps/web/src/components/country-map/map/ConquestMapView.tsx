@@ -3,12 +3,12 @@ import { useTranslation } from 'react-i18next';
 import { ConquestMap } from './ConquestMap.js';
 import type { ConquestMapProps } from './ConquestMap.js';
 import { Map3DBoundary } from './Map3DBoundary.js';
+import { loadMap3D, prefetchMap3D } from './loadMap3D.js';
 import { MapViewToggle } from './MapViewToggle.js';
 import { loadMapViewMode, saveMapViewMode, supportsWebGL } from './mapViewMode.js';
 import type { MapViewMode } from './mapViewMode.js';
 import '../countryMap.css';
 
-const loadMap3D = () => import('../map3d/ConquestMap3D.js');
 const ConquestMap3D = lazy(loadMap3D);
 
 function MapNotice({ children }: { children: string }) {
@@ -38,7 +38,7 @@ export function ConquestMapView(props: ConquestMapProps) {
         mode={show3d ? '3d' : '2d'}
         can3d={can3d}
         onChange={choose}
-        onPrefetch3d={() => void loadMap3D().catch(() => undefined)}
+        onPrefetch3d={prefetchMap3D}
       />
       {show3d ? (
         <Map3DBoundary

@@ -5,7 +5,7 @@ import type { CrowdProp, CrowdSite, Seen } from './crowdPlan.js';
 import { MARK } from './farModels.js';
 import { hasFinePointer } from './pointer.js';
 import { placed } from './placement.js';
-import { RURAL_HOME, provinceRegion, regionOfPoint, ruralSpots } from './regions.js';
+import { RURAL_HOME, provinceRegion, ruralSpots } from './regions.js';
 import { NOTHING } from './aftermath.js';
 import { cityTown, provinceTown, townBase } from './townPlan.js';
 import type { TownPlan } from './townPlan.js';
@@ -83,12 +83,13 @@ function townSite(id: string, size: number): CrowdSite {
   };
 }
 
-export function citySite({ position, point, size, capital }: CitySpot): CrowdSite {
+export function citySite(city: CitySpot): CrowdSite {
+  const { position, size, capital } = city;
   const dot = capital ? mark('capital', CAPITAL_MARK) : mark('city', cityMark(size));
   return {
     position,
     zoom: true,
-    props: [...townProps(cityTown(position, size, regionOfPoint(point))), ...dot],
+    props: [...townProps(cityTown(city)), ...dot],
   };
 }
 

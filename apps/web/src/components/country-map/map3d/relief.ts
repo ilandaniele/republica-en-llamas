@@ -1,5 +1,6 @@
 import {
   DataTexture,
+  ImageBitmapLoader,
   LinearFilter,
   LinearMipmapLinearFilter,
   NoColorSpace,
@@ -7,16 +8,18 @@ import {
   RedFormat,
   RepeatWrapping,
   SRGBColorSpace,
-  TextureLoader,
+  Texture,
   Vector4,
 } from 'three';
-import type { Material, Texture, WebGLProgramParametersWithUniforms, WebGLRenderer } from 'three';
+import type { Material, WebGLProgramParametersWithUniforms, WebGLRenderer } from 'three';
 import { DETAIL_BOUNDS, TERRAIN_BOUNDS, getTerrain } from '../map/terrain.js';
 import { terrainBiome } from '../map/terrainImages.js';
 import { SKY } from './graphics/sky.js';
 import { GROUND_DETAIL_FRAGMENT, GROUND_DETAIL_VERTEX } from './groundDetail.js';
 import { initialQuality } from './graphics/quality.js';
 import { paintProvinceEdges } from './provinceEdges.js';
+import { finish } from './steps.js';
+import type { Steps } from './steps.js';
 import { WORLD_SCALE, toWorld } from './world.js';
 import { REACH_SIZE, reachRect } from './world/reachGrid.js';
 
@@ -77,23 +80,43 @@ function reachTexture(): DataTexture {
   return texture;
 }
 
+interface ReliefRasters {
+  relief: Uint8Array<ArrayBuffer>;
+  biome: Uint8Array<ArrayBuffer>;
+}
+
+let rasters: ReliefRasters | null = null;
+
+/** Rows painted before letting the page breathe. */
+const ROWS_AT_ONCE = 20;
+
+/** The pictures the relief textures are made of, painted once. */
+export function* reliefRasterSteps(): Steps<ReliefRasters> {
+  if (rasters) return rasters;
+  const terrain = getTerrain();
+  const { cols, land, shade, elevation, coast, shore } = terrain;
+  const relief = new Uint8Array(land.length * 4);
+  const biome = new Uint8Array(land.length * 4);
+  for (let i = 0; i < land.length; i++) {
+    relief[i * 4] = (shade[i]! + 1) * 127.5;
+    relief[i * 4 + 1] = (Math.min(elevation[i]!, MAX_ELEVATION) / MAX_ELEVATION) * 255;
+    relief[i * 4 + 2] = Math.min(coast[i]!, 255);
+    relief[i * 4 + 3] = land[i] ? Math.min(SHORE_STEPS * shore[i]!, 255) : 0;
+    if (land[i]) biome.set([...terrainBiome(terrain, i), 255], i * 4);
+    if (i % (cols * ROWS_AT_ONCE) === 0) yield;
+  }
+  rasters = { relief, biome };
+  return rasters;
+}
+
 /**
  * The terrain raster as a texture: R hillshade, G elevation, B distance to the coast (map units),
  * A distance from the land to the sea. Province, neighbour and sea shaders all read it.
  */
 export function createRelief(): ReliefUniforms {
-  const terrain = getTerrain();
-  const { cols, rows, land, shade, elevation, coast, shore } = terrain;
-  const data = new Uint8Array(cols * rows * 4);
-  const biome = new Uint8Array(cols * rows * 4);
-  for (let i = 0; i < land.length; i++) {
-    data[i * 4] = (shade[i]! + 1) * 127.5;
-    data[i * 4 + 1] = (Math.min(elevation[i]!, MAX_ELEVATION) / MAX_ELEVATION) * 255;
-    data[i * 4 + 2] = Math.min(coast[i]!, 255);
-    data[i * 4 + 3] = land[i] ? Math.min(SHORE_STEPS * shore[i]!, 255) : 0;
-    if (land[i]) biome.set([...terrainBiome(terrain, i), 255], i * 4);
-  }
-  const texture = rasterTexture(data, cols, rows);
+  const { cols, rows } = getTerrain();
+  const { relief, biome } = finish(reliefRasterSteps());
+  const texture = rasterTexture(relief, cols, rows);
   const biomeTexture = rasterTexture(biome, cols, rows);
   biomeTexture.colorSpace = SRGBColorSpace;
   const [x, z] = toWorld(TERRAIN_BOUNDS.x, TERRAIN_BOUNDS.y);
@@ -145,12 +168,16 @@ export function showGroundMarks(relief: ReliefUniforms, marks: Texture) {
   relief.uMarksMix.value = 1;
 }
 
+/** Decoded away from the page, which a picture this large would freeze, and with nothing done to its colours. */
+const AS_STORED: ImageBitmapOptions = { premultiplyAlpha: 'none', colorSpaceConversion: 'none' };
+
 /** Streams the baked ground in after the map is up; the biome tint shows until then. */
 export function loadSatellite(relief: ReliefUniforms, onLoad: () => void): () => void {
   let cancelled = false;
   const load = (url: string, use: (texture: Texture) => void) =>
-    new TextureLoader().load(url, (texture) => {
-      if (cancelled) return texture.dispose();
+    new ImageBitmapLoader().setOptions(AS_STORED).load(url, (picture) => {
+      if (cancelled) return picture.close();
+      const texture = new Texture(picture);
       texture.flipY = false;
       texture.anisotropy = GROUND_ANISOTROPY;
       use(texture);

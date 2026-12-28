@@ -1,7 +1,8 @@
 import type { Matrix4, Vector3 } from 'three';
 import { CAPITAL } from '@republica/game-engine';
 import { cityAnchor, onGround } from './campaign.js';
-import { TOWN_HOME } from './regions.js';
+import type { CitySpot } from './campaign.js';
+import { TOWN_HOME, regionOfPoint } from './regions.js';
 import type { Region } from './regions.js';
 import type { MapModelName } from './models.js';
 import { groundAt } from './ground.js';
@@ -169,18 +170,36 @@ function planTown(
   };
 }
 
-/** A provincial capital: its blocks grow with the province's weight, around the seat that flies its banner. */
-export function provinceTown(id: string, size: number, region: Region): TownPlan {
+const capitals = new Map<string, TownPlan>();
+const cities = new WeakMap<CitySpot, TownPlan>();
+
+function planCapital(id: string, size: number, region: Region): TownPlan {
   const towers = Math.min(MAX_TOWERS, Math.max(0, Math.round((size - TOWER_FROM) / TOWER_STEP)));
   const blocks = provinceBlocks(id, size);
   if (id === CAPITAL) return planTown(townBase(id), region, blocks, CAPITAL_TOWERS, [], AVENUE);
   return planTown(townBase(id), region, blocks, towers, PROVINCIAL_CENTRE);
 }
 
+/** A provincial capital: its blocks grow with the province's weight, around the seat that flies its banner. */
+export function provinceTown(id: string, size: number, region: Region): TownPlan {
+  const key = `${id} ${size} ${region}`;
+  const plan = capitals.get(key) ?? planCapital(id, size, region);
+  capitals.set(key, plan);
+  return plan;
+}
+
 const CITY_BLOCKS = { min: 3, max: 20 } as const;
 const TOWERS_AT_FULL_SIZE = 5;
 
-export function cityTown(position: Vector3, size: number, region: Region): TownPlan {
+function planCity({ position, point, size }: CitySpot): TownPlan {
   const blocks = Math.round(CITY_BLOCKS.min + Math.sqrt(size) * (CITY_BLOCKS.max - CITY_BLOCKS.min));
-  return planTown(position, region, blocks, Math.round(size * TOWERS_AT_FULL_SIZE), CITY_CENTRE);
+  const towers = Math.round(size * TOWERS_AT_FULL_SIZE);
+  return planTown(position, regionOfPoint(point), blocks, towers, CITY_CENTRE);
+}
+
+/** Any other city, planned once: the ground, the buildings and the labels all ask for it. */
+export function cityTown(city: CitySpot): TownPlan {
+  const plan = cities.get(city) ?? planCity(city);
+  cities.set(city, plan);
+  return plan;
 }

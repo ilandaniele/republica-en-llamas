@@ -348,6 +348,14 @@
   min-height: var(--cq-map-height, min(72dvh, 46rem));
 }
 
+.conquest-map-waiting {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+
 .conquest-map-notice {
   padding: 8px;
   font-size: 0.8rem;

@@ -89,6 +89,7 @@ export const materialOf = (models: MapModels, name: MapModelName): MeshStandardM
   PLANTS.has(name) ? models.foliage : models.material;
 
 let pending: Promise<MapModels | null> | null = null;
+let ready: MapModels | null = null;
 
 async function loadGeometry(loader: GLTFLoader, name: MapModelName): Promise<BufferGeometry> {
   const gltf = await loader.loadAsync(`${import.meta.env.BASE_URL}models/${name}.glb`);
@@ -147,13 +148,18 @@ async function loadModels(): Promise<MapModels | null> {
   }
 }
 
+/** Starts the download, or joins the one under way. */
+export function preloadModels(): Promise<MapModels | null> {
+  pending ??= loadModels().then((loaded) => (ready = loaded));
+  return pending;
+}
+
 /** The Blender models once loaded (shared by every caller), or null while loading or if they fail. */
 export function useMapModels(): MapModels | null {
-  const [models, setModels] = useState<MapModels | null>(null);
+  const [models, setModels] = useState(ready);
   useEffect(() => {
     let live = true;
-    pending ??= loadModels();
-    void pending.then((loaded) => live && setModels(loaded));
+    void preloadModels().then((loaded) => live && setModels(loaded));
     return () => {
       live = false;
     };

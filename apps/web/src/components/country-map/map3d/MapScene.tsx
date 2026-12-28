@@ -31,6 +31,7 @@ import { Daylight } from './Daylight.js';
 import { Roads } from './Roads.js';
 import { Traffic } from './Traffic.js';
 import { coverWithFrost, loadSatellite, showGroundMarks } from './relief.js';
+import { FirstFrame } from './graphics/FirstFrame.js';
 import { useMapResources } from './resources.js';
 import { Sea } from './Sea.js';
 import { ashen, razedIn } from './aftermath.js';
@@ -60,6 +61,8 @@ const CARD_BEACON: EventSpotlight = { province: '', tone: 'pending', changes: {}
 
 interface MapSceneProps extends ConquestMapProps {
   rig: Ref<CameraRigHandle>;
+  /** The map is on the screen. */
+  onReady: () => void;
 }
 
 export function MapScene({
@@ -71,6 +74,7 @@ export function MapScene({
   orders = selectionOnly(onSelect),
   world,
   rig,
+  onReady,
 }: MapSceneProps) {
   const [heights] = useState(() => provinceHeights(game));
   const [reducedMotion] = useState(prefersReducedMotion);
@@ -134,9 +138,13 @@ export function MapScene({
           <ScreenEffects />
           <SkyDome />
           <QualityGuard onSlow={lightenUp} />
+          <FirstFrame throughEffects onReady={onReady} />
         </Suspense>
       ) : (
-        <LightScreen />
+        <>
+          <LightScreen />
+          <FirstFrame onReady={onReady} />
+        </>
       )}
       {!reducedMotion && <SkyClock />}
       <Landscape relief={resources.relief} />
