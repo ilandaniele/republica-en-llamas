@@ -29,14 +29,17 @@ const REDEEM_ERROR_KEYS: Record<number, string> = {
   429: 'redeem.error.tooMany',
 };
 
-function NoSession({ onBack }: { onBack: () => void }) {
+function NoSession({ onBack, onLogin }: { onBack: () => void; onLogin: () => void }) {
   const { t } = useTranslation();
   return (
-    <div className="flex min-h-screen items-center justify-center p-6">
+    <div className="flex min-h-dvh items-center justify-center p-6">
       <div className="text-center">
-        <h1 className="sr-only">{t('route.profile')}</h1>
-        <p className="mb-4 text-smoke-200">{t('profile.noSession')}</p>
-        <button onClick={onBack} className="text-base text-gold-400 underline">
+        <h1 className="mb-3 text-[40px] leading-none">{t('route.profile')}</h1>
+        <p className="mb-6 text-smoke-200">{t('profile.noSession')}</p>
+        <button onClick={onLogin} className="play-button w-full">
+          {t('auth.login')}
+        </button>
+        <button onClick={onBack} className="mt-3 min-h-[44px] text-base text-gold-400 underline">
           {t('common.backHome')}
         </button>
       </div>
@@ -56,7 +59,7 @@ export default function ProfileScreen() {
   const { data: runsPage, isLoading: loadingRuns } = useRecentRuns(user?.id);
   const [showLogoutModal, setShowLogoutModal] = useState(false);
 
-  if (!user) return <NoSession onBack={() => navigate('/')} />;
+  if (!user) return <NoSession onBack={() => navigate('/')} onLogin={() => navigate('/login')} />;
 
   const displayName = profileUsername ?? user.name ?? user.email;
   const recentRuns = runsPage?.runs ?? [];
@@ -90,7 +93,7 @@ export default function ProfileScreen() {
   };
 
   return (
-    <m.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="min-h-screen p-6">
+    <m.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="min-h-dvh p-6">
       <SceneBackdrop scene="despacho" quiet />
       <div className="mx-auto max-w-2xl">
         <h1 className="sr-only">{t('route.profile')}</h1>

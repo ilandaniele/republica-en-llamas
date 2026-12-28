@@ -9,7 +9,7 @@ export function OfflineNotice({ onPlayOffline }: { onPlayOffline: () => void }) 
         <p className="mb-3 font-serif text-xl font-bold text-crimson-400">
           <Icon name="alert" /> {t('offline.title')}
         </p>
-        <p className="mb-4 text-xs text-smoke-400">{t('offline.noAccounts')}</p>
+        <p className="mb-4 text-sm text-smoke-400">{t('offline.noAccounts')}</p>
         <button onClick={onPlayOffline} className="mt-6 text-sm text-gold-400 underline">
           {t('offline.play')}
         </button>

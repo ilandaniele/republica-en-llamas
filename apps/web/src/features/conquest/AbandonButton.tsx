@@ -8,6 +8,7 @@ export function AbandonButton() {
   return (
     <ConfirmAction
       label={t('conquest.abandon')}
+      hint={t('conquest.help.abandonHint')}
       question={t('conquest.abandonConfirm')}
       confirmLabel={t('conquest.abandon')}
       onConfirm={abandon}

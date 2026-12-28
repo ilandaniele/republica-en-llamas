@@ -2,7 +2,8 @@ import { useTranslation } from 'react-i18next';
 import { SIGNATURES, hasSignature } from '@republica/game-engine';
 import type { ConquestState } from '@republica/game-engine';
 import { ActionButton } from '../ActionButton.js';
-import { effectChips } from '../labels.js';
+import { EffectChips } from '../EffectChips.js';
+import { effectMarks } from '../labels.js';
 
 /** The action only the player's trade has, in one province, with its effects and its risk. */
 export function SignatureAction({ game, province }: { game: ConquestState; province: string }) {
@@ -16,7 +17,7 @@ export function SignatureAction({ game, province }: { game: ConquestState; provi
   return (
     <ActionButton game={game} action={{ type: 'signature', province }}>
       {t(isLifting ? `${key}.lift` : key)}
-      <small className="conquest-action-effects">{effectChips(t, effect).join(' · ')}</small>
+      <EffectChips marks={effectMarks(t, effect)} />
       {risk !== undefined && (
         <small className="conquest-action-effects">
           {t(`conquest.signature.risk.${path}`, { chance: Math.round(risk * 100) })}

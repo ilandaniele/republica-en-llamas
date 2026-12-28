@@ -106,6 +106,7 @@ export function PresidentialCardModal({
           selectedIndex={selected}
           onSelect={(_, index) => setSelected(index)}
           onConfirm={() => selected !== null && decide({ choice: selected })}
+          confirmLabel={t('conquest.presidency.decide')}
           presidentId={NO_PORTRAIT_PRESIDENT}
           gameState={game}
         />

@@ -118,7 +118,7 @@ describe('trades on the Conquest screen', () => {
     const game = gameWith({ path: 'union', rank: 3 });
     open(triggerConquestEvent(game, 'union_general_strike', HOME));
     expect(screen.getByText('La central llama al paro general')).toBeInTheDocument();
-    expect(screen.getAllByText(/En el país: .*malestar/).length).toBeGreaterThan(0);
+    expect(screen.getAllByText('En el país:').length).toBeGreaterThan(0);
   });
 
   it('closes the game with a biography', () => {

@@ -2,7 +2,8 @@ import { useTranslation } from 'react-i18next';
 import { MARCH_EFFECT, VOLUNTEER_EFFECT } from '@republica/game-engine';
 import type { ConquestState } from '@republica/game-engine';
 import { ActionButton } from '../ActionButton.js';
-import { effectChips, signed } from '../labels.js';
+import { EffectChips } from '../EffectChips.js';
+import { effectMarks, signed } from '../labels.js';
 import './voter.css';
 
 /** What a citizen does outside work: earn a bit more, march against the government or help the neighbours. */
@@ -17,14 +18,14 @@ export function VoterActions({ game }: { game: ConquestState }) {
       </ActionButton>
       <ActionButton game={game} action={{ type: 'march' }}>
         {t('conquest.voter.march')}
+        <EffectChips marks={effectMarks(t, marchGains)} />
         <small className="conquest-action-effects">
-          {effectChips(t, marchGains).join(' · ')}.{' '}
           {t('conquest.voter.marchEffect', { support: signed(governmentSupport) })}
         </small>
       </ActionButton>
       <ActionButton game={game} action={{ type: 'volunteer' }} cost={-funds}>
         {t('conquest.voter.volunteer')}
-        <small className="conquest-action-effects">{effectChips(t, volunteerGains).join(' · ')}</small>
+        <EffectChips marks={effectMarks(t, volunteerGains)} />
       </ActionButton>
     </div>
   );

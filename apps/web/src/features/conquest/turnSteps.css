@@ -1,0 +1,67 @@
+.side-title {
+  color: var(--gold);
+  font-size: 1.15rem;
+  line-height: 1.25;
+}
+
+.turn-steps ol {
+  display: grid;
+  gap: 14px;
+}
+
+.turn-steps ol > li {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr);
+  gap: 10px;
+}
+
+.turn-steps ol > li > div {
+  display: grid;
+  gap: 8px;
+}
+
+.turn-steps strong {
+  line-height: 24px;
+}
+
+.turn-steps p {
+  margin-top: -6px;
+  color: var(--ink-soft);
+  font-size: 0.92rem;
+  line-height: 1.45;
+}
+
+.turn-steps li[data-state='done'] > div > strong,
+.turn-steps li[data-state='later'] > div > strong {
+  color: var(--ink-muted);
+  font-weight: 600;
+}
+
+.turn-step-mark {
+  display: grid;
+  width: 24px;
+  height: 24px;
+  place-items: center;
+  border: 2px solid var(--line-strong);
+  border-radius: 50%;
+}
+
+.turn-step-mark .icon {
+  width: 14px;
+  height: 14px;
+}
+
+.turn-steps li[data-state='now'] > .turn-step-mark {
+  border-color: var(--gold);
+  background: radial-gradient(circle, var(--gold) 0 5px, transparent 5.5px);
+}
+
+.turn-steps li[data-state='done'] > .turn-step-mark {
+  border-color: transparent;
+  background: var(--raised);
+  color: #93e6ae;
+}
+
+.turn-steps .conquest-settled p {
+  margin: 0;
+}

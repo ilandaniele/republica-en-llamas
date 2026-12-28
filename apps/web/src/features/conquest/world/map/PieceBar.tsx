@@ -16,7 +16,8 @@ import { UnitIcon } from '../../../../components/country-map/world/UnitIcon.js';
 import { HeroFace } from '../../character/HeroFace.js';
 import type { MapPiece, MapWorld } from '../../../../components/country-map/world/mapWorld.js';
 import { useConquestStore } from '../../conquestStore.js';
-import { effectChips } from '../../labels.js';
+import { EffectChips } from '../../EffectChips.js';
+import { effectMarks, plainMarks } from '../../labels.js';
 import { OrderButton } from '../OrderButton.js';
 import { unitKit } from '../unitNames.js';
 import { cellName, worldErrorText } from '../worldLabels.js';
@@ -41,7 +42,7 @@ function Gauge({ label, value, max }: { label: string; value: number; max: numbe
       >
         <span style={{ transform: `scaleX(${Math.min(1, value / max)})` }} />
       </span>
-      <strong>{value}</strong>
+      <strong>{Math.round((value / max) * 100)}%</strong>
     </div>
   );
 }
@@ -70,7 +71,13 @@ function GoalOrder({ game, unit, cell }: { game: ConquestState; unit: FieldUnit 
         <button type="button" className="conquest-button" onClick={() => aim(null)}>
           {t('conquest.world.ui.cancel')}
         </button>
-        <button type="button" className="conquest-button" data-tone="primary" disabled={!!error} onClick={go}>
+        <button
+          type="button"
+          className="conquest-button"
+          data-tone={isAttack ? 'end' : 'primary'}
+          disabled={!!error}
+          onClick={go}
+        >
           {t(isAttack ? 'conquest.world.ui.attack' : 'conquest.world.ui.go')}
         </button>
       </div>
@@ -93,16 +100,18 @@ export function ActsHere({ game }: { game: ConquestState }) {
           <li key={act}>
             <OrderButton game={game} action={{ type: 'act', act }}>
               <strong>{t(`conquest.world.act.${act}`)}</strong>
-              <small>
-                {[
-                  odds !== null && t('conquest.world.ui.chance', { chance: Math.round(odds * 100) }),
-                  ...effectChips(t, own),
-                  ...(jail ? jailChips(t, jail) : []),
-                ]
-                  .filter(Boolean)
-                  .join(', ')}
-              </small>
               <small>{t(`conquest.world.actHint.${act}`)}</small>
+              <EffectChips
+                marks={[
+                  ...effectMarks(t, own),
+                  ...plainMarks([
+                    ...(odds === null
+                      ? []
+                      : [t('conquest.world.ui.chance', { chance: Math.round(odds * 100) })]),
+                    ...(jail ? jailChips(t, jail) : []),
+                  ]),
+                ]}
+              />
             </OrderButton>
           </li>
         );

@@ -87,7 +87,8 @@ describe('Conquest national economy', () => {
 describe('Conquest protests', () => {
   it('names the unrest step and lets a police chief negotiate', () => {
     mount(game({ path: 'police', rank: 2, funds: 40 }), HOME);
-    expect(screen.getByRole('meter', { name: 'Malestar · Piquetes y disturbios' })).toBeInTheDocument();
+    expect(screen.getByRole('meter', { name: 'Malestar' })).toBeInTheDocument();
+    expect(screen.getByText(/^Piquetes y disturbios, \d+ de 100$/)).toBeInTheDocument();
     expect(
       screen.getByRole('button', { name: /Reprimir la protesta: Policía.*% de que empeore/ }),
     ).toBeEnabled();

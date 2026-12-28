@@ -30,6 +30,7 @@ export function MapLegend({ game }: { game: ConquestState }) {
           </li>
         ))}
       </ul>
+      <p className="conquest-muted">{t('conquest.help.mark.badge')}</p>
       {game.warMode && (
         <p className="conquest-muted">
           {t('conquest.legend.rebels')} · {t('conquest.legend.foreign')}

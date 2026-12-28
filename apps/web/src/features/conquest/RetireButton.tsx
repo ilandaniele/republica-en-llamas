@@ -12,6 +12,7 @@ export function RetireButton({ game }: { game: ConquestState }) {
   return (
     <ConfirmAction
       label={t('conquest.crime.retire')}
+      hint={t('conquest.help.retireHint')}
       question={t('conquest.crime.retireQuestion')}
       confirmLabel={t('conquest.crime.retire')}
       onConfirm={() => command({ type: 'retire' })}

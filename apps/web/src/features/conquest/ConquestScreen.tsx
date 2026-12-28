@@ -25,10 +25,10 @@ import { EndTurnButton } from './politics/EndTurnButton.js';
 import { HouseholdStrip } from './voter/HouseholdStrip.js';
 import { OwnPresidency } from './presidency/OwnPresidency.js';
 import { RetireButton } from './RetireButton.js';
-import { SettledCards } from './SettledCards.js';
 import { TurnBanner } from './TurnBanner.js';
 import { TurnCard } from './TurnCard.js';
-import { currentDeal, useDealInView } from './turnDeal.js';
+import { TurnSteps } from './TurnSteps.js';
+import { currentDeal, useTopOnNewTurn } from './turnDeal.js';
 import { CountrySummary } from './world/CountrySummary.js';
 import { PieceBar } from './world/map/PieceBar.js';
 import { useWorldMap } from './world/map/useWorldMap.js';
@@ -39,6 +39,7 @@ import './conquest.css';
 import './national/national.css';
 import './politics/politics.css';
 import './trades/trades.css';
+import './world/shell.css';
 
 function ConquestGame() {
   const { t } = useTranslation();
@@ -49,7 +50,7 @@ function ConquestGame() {
   const orders = useMapOrders(game, order, select);
   const nationalCard = useMemo(() => presidentialCard(game), [game]);
   const deal = currentDeal(game, nationalCard);
-  const table = useDealInView(deal);
+  useTopOnNewTurn(game.turn);
   const map = useWorldMap(game);
   const card = deal && <TurnCard game={game} nationalCard={nationalCard} deal={deal} />;
   const endTurn = <EndTurnButton game={game} />;
@@ -68,7 +69,7 @@ function ConquestGame() {
           <OwnPresidency game={game} />
         </div>
       )}
-      <div ref={table} className="conquest-layout">
+      <div className="conquest-layout">
         <div className="conquest-map-column">
           {map && <WorldMenu game={game} />}
           <ConquestMapView game={game} selected={selected} onSelect={select} orders={orders} world={map} />
@@ -80,9 +81,10 @@ function ConquestGame() {
             </PieceBar>
           )}
           <MapLegend game={game} />
+          <OutcomeNotice />
         </div>
         <div className="conquest-side">
-          {!card && <SettledCards game={game} />}
+          <TurnSteps game={game} deal={deal} />
           {map && <HouseholdStrip game={game} />}
           {selected ? (
             <ProvincePanel game={game} id={selected} onClose={() => select(null)} />
@@ -96,12 +98,16 @@ function ConquestGame() {
           <ConquestLog game={game} />
           {map && <CountrySummary game={game} />}
           {map && <CloudStatus />}
-          <RetireButton game={game} />
-          <AbandonButton />
+          <section className="conquest-panel" aria-labelledby="leave-title">
+            <h2 id="leave-title" className="side-title">
+              {t('conquest.help.group.game')}
+            </h2>
+            <RetireButton game={game} />
+            <AbandonButton />
+          </section>
         </div>
       </div>
       {card}
-      <OutcomeNotice />
       {map && <WorldPanel game={game} />}
       {game.isOver && <ConquestEnd game={game} />}
     </div>

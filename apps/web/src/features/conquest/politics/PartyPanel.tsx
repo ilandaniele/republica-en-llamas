@@ -16,7 +16,8 @@ import type { ConquestState, PartyLine, PartyRegion } from '@republica/game-engi
 import { ActionButton } from '../ActionButton.js';
 import { ConfirmAction } from '../ConfirmAction.js';
 import { useConquestPlay } from '../conquestPlay.js';
-import { effectChips, partyName, provinceName } from '../labels.js';
+import { EffectChips } from '../EffectChips.js';
+import { effectChips, effectMarks, partyName, provinceName } from '../labels.js';
 import type { Translate } from '../labels.js';
 import { EmblemPicker } from './emblem/EmblemPicker.js';
 import { clearEmblem } from './emblem/emblemStore.js';
@@ -95,9 +96,7 @@ function PactsSection({ game }: { game: ConquestState }) {
             </p>
             <ActionButton game={game} action={{ type: 'break_alliance', party }}>
               {t('conquest.pact.break', { party: partyName(t, party, game) })}
-              <small className="conquest-action-effects">
-                {effectChips(t, { renown: -BROKEN_WORD }).join(' · ')}
-              </small>
+              <EffectChips marks={effectMarks(t, { renown: -BROKEN_WORD })} />
             </ActionButton>
           </li>
         ))}

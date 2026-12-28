@@ -36,31 +36,24 @@ function nationalCards(t: Translate, { presidency }: ConquestState): SettledCard
   ];
 }
 
-/** The turn's cards once answered, so they stay in sight, and when the next one comes. */
+/** The turn's cards once answered, so they stay in sight. */
 export function SettledCards({ game }: { game: ConquestState }) {
   const { t } = useTranslation();
   const cards = [...provinceCards(t, game), ...nationalCards(t, game)];
+  if (!cards.length) return null;
   return (
-    <section className="conquest-panel" aria-labelledby="conquest-settled-title">
-      <h2 id="conquest-settled-title" className="conquest-panel-heading">
-        {t('conquest.settled.title')}
-      </h2>
-      {cards.length > 0 && (
-        <ul className="conquest-settled">
-          {cards.map(({ id, title, place, category, scene }) => (
-            <li key={id}>
-              <div className="conquest-settled-art">
-                <EventIllustration eventCategory={category} eventId={id} {...(scene && { scene })} />
-              </div>
-              <p>
-                <strong>{title}</strong>
-                {place}
-              </p>
-            </li>
-          ))}
-        </ul>
-      )}
-      {!game.isOver && <p className="conquest-muted">{t('conquest.settled.next')}</p>}
-    </section>
+    <ul className="conquest-settled">
+      {cards.map(({ id, title, place, category, scene }) => (
+        <li key={id}>
+          <div className="conquest-settled-art">
+            <EventIllustration eventCategory={category} eventId={id} {...(scene && { scene })} />
+          </div>
+          <p>
+            <strong>{title}</strong>
+            {place}
+          </p>
+        </li>
+      ))}
+    </ul>
   );
 }

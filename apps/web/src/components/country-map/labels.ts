@@ -21,18 +21,49 @@ export function partyName(t: Translate, party: ConquestPartyId | null, game: Par
 
 export const signed = (value: number) => (value > 0 ? `+${value}` : `${value}`);
 
-function chips(t: Translate, prefix: string, effect: Omit<ConquestEventChoice, 'nation'>): string[] {
-  return (Object.entries(effect) as [string, number][])
-    .filter(([, value]) => value)
-    .map(([key, value]) => t(`${prefix}.${key}`, { value: signed(value) }));
+/** One thing an order changes, and whether that is good news. */
+export interface EffectMark {
+  text: string;
+  tone: 'good' | 'bad' | 'plain';
 }
 
+const WORSE_WHEN_HIGHER: ReadonlySet<string> = new Set([
+  'unrest',
+  'heat',
+  'inflation',
+  'dollar',
+  'unemployment',
+  'deficit',
+]);
+
+function marks(t: Translate, prefix: string, effect: Omit<ConquestEventChoice, 'nation'>): EffectMark[] {
+  return (Object.entries(effect) as [string, number][])
+    .filter(([, value]) => value)
+    .map(([key, value]) => ({
+      text: t(`${prefix}.${key}`, { value: signed(value) }),
+      tone: value > 0 === WORSE_WHEN_HIGHER.has(key) ? 'bad' : 'good',
+    }));
+}
+
+const textsOf = (list: readonly EffectMark[]): string[] => list.map(({ text }) => text);
+
+export const plainMarks = (texts: readonly string[]): EffectMark[] =>
+  texts.map((text) => ({ text, tone: 'plain' }));
+
 /** Effects on the whole country rather than on the player. */
-export const nationChips = (t: Translate, effect: NationalEffect) =>
-  chips(t, 'conquest.nation.effect', effect);
+export const nationMarks = (t: Translate, effect: NationalEffect) =>
+  marks(t, 'conquest.nation.effect', effect);
+
+export const nationChips = (t: Translate, effect: NationalEffect) => textsOf(nationMarks(t, effect));
+
+export function effectMarks(t: Translate, { nation, ...own }: ConquestEventChoice): EffectMark[] {
+  const local = marks(t, 'conquest.effect', own);
+  if (!nation) return local;
+  return [...local, ...plainMarks([t('conquest.effect.nationwide')]), ...nationMarks(t, nation)];
+}
 
 export function effectChips(t: Translate, { nation, ...own }: ConquestEventChoice): string[] {
-  const local = chips(t, 'conquest.effect', own);
+  const local = textsOf(marks(t, 'conquest.effect', own));
   return nation
     ? [...local, t('conquest.effect.nation', { effects: nationChips(t, nation).join(', ') })]
     : local;

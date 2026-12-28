@@ -1,6 +1,6 @@
-import type { ConquestState } from '@republica/game-engine';
-import { effectChips, provinceName, signed } from './labels.js';
-import type { Translate } from './labels.js';
+import type { ConquestState, NationalEffect } from '@republica/game-engine';
+import { effectMarks, nationMarks, provinceName, signed } from './labels.js';
+import type { EffectMark, Translate } from './labels.js';
 
 /** What an order changed, ready to be read; `take` changes with every order. */
 export interface Outcome {
@@ -26,18 +26,37 @@ function provinceChange(before: ConquestState, after: ConquestState) {
   return changes.reduce((most, change) => (size(change) > size(most) ? change : most));
 }
 
+/** What a presidential decision did to the country; nothing for whoever does not govern it. */
+function nationalChange(before: ConquestState, after: ConquestState): NationalEffect {
+  const old = before.presidency?.game;
+  const now = after.presidency?.game;
+  if (!old || !now) return {};
+  return {
+    approval: Math.round(now.political.popularity - old.political.popularity),
+    inflation: Math.round(now.economic.inflation - old.economic.inflation),
+    markets: Math.round(now.economic.marketConfidence - old.economic.marketConfidence),
+    reserves: Math.round(now.economic.foreignReserves - old.economic.foreignReserves),
+    deficit: Math.round(now.economic.publicDeficit - old.economic.publicDeficit),
+  };
+}
+
+const mark = (text: string, isGood: boolean): EffectMark => ({ text, tone: isGood ? 'good' : 'bad' });
+
 /** Everything the player would want to know an order did, in words. */
-export function outcomeChips(t: Translate, { before, after }: Outcome): string[] {
+export function outcomeMarks(t: Translate, { before, after }: Outcome): EffectMark[] {
   const own = Object.fromEntries(OWN_FIGURES.map((key) => [key, after.player[key] - before.player[key]]));
   const heat = after.player.heat - before.player.heat;
   const { id, support, unrest } = provinceChange(before, after);
   const province = provinceName(id);
   const hasPromotion = after.player.rank > before.player.rank && after.player.path === before.player.path;
   return [
-    ...effectChips(t, own),
-    ...(heat ? [t('conquest.outcome.heat', { value: signed(heat) })] : []),
-    ...(support ? [t('conquest.outcome.support', { value: signed(support), province })] : []),
-    ...(unrest ? [t('conquest.outcome.unrest', { value: signed(unrest), province })] : []),
-    ...(hasPromotion ? [t('conquest.outcome.rank', { rank: after.player.rank })] : []),
+    ...effectMarks(t, own),
+    ...nationMarks(t, nationalChange(before, after)),
+    ...(heat ? [mark(t('conquest.outcome.heat', { value: signed(heat) }), heat < 0)] : []),
+    ...(support
+      ? [mark(t('conquest.outcome.support', { value: signed(support), province }), support > 0)]
+      : []),
+    ...(unrest ? [mark(t('conquest.outcome.unrest', { value: signed(unrest), province }), unrest < 0)] : []),
+    ...(hasPromotion ? [mark(t('conquest.outcome.rank', { rank: after.player.rank }), true)] : []),
   ];
 }

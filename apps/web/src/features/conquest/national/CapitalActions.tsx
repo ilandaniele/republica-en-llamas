@@ -2,7 +2,8 @@ import { useTranslation } from 'react-i18next';
 import { CAPITAL_RANK, capitalMove } from '@republica/game-engine';
 import type { CapitalMove, ConquestState } from '@republica/game-engine';
 import { ActionButton } from '../ActionButton.js';
-import { effectChips, nationChips } from '../labels.js';
+import { EffectChips } from '../EffectChips.js';
+import { effectMarks, nationMarks } from '../labels.js';
 
 const MOVES: readonly CapitalMove[] = ['inject', 'withdraw'];
 
@@ -20,8 +21,8 @@ export function CapitalActions({ game }: { game: ConquestState }) {
         return (
           <ActionButton key={move} game={game} action={{ type: 'move_capital', move }}>
             {t(`conquest.capital.${move}`)}
-            <small className="conquest-action-effects">{effectChips(t, own).join(' · ')}</small>
-            <small className="conquest-action-effects">{nationChips(t, nation).join(' · ')}</small>
+            <EffectChips marks={effectMarks(t, own)} />
+            <EffectChips marks={nationMarks(t, nation)} />
           </ActionButton>
         );
       })}

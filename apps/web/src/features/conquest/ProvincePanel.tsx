@@ -51,20 +51,24 @@ function SupportBars({ game, province }: { game: ConquestState; province: Conque
 
 function Meter({
   label,
+  level,
   value,
   max = 100,
   danger,
 }: {
   label: string;
+  /** The figure in a word. */
+  level: string;
   value: number;
   max?: number;
   danger?: boolean;
 }) {
+  const { t } = useTranslation();
   return (
     <div className="conquest-meter" data-danger={danger}>
       <div className="conquest-meter-row">
         <span>{label}</span>
-        <span className="tabular-nums">{Math.round(value)}</span>
+        <span className="tabular-nums">{t('conquest.help.scale', { level, value: Math.round(value) })}</span>
       </div>
       <div
         className="conquest-meter-track"
@@ -73,6 +77,7 @@ function Meter({
         aria-valuemin={0}
         aria-valuemax={max}
         aria-valuenow={Math.round(value)}
+        aria-valuetext={t('conquest.help.scale', { level, value: Math.round(value) })}
       >
         <span className="conquest-meter-fill" style={{ transform: `scaleX(${value / max})` }} />
       </div>
@@ -181,12 +186,14 @@ export function ProvincePanel({
       </header>
       <SupportBars game={game} province={province} />
       <Meter
-        label={`${t('conquest.panel.unrest')} · ${t(`conquest.unrest.${level}`)}`}
+        label={t('conquest.panel.unrest')}
+        level={t(`conquest.unrest.${level}`)}
         value={province.unrest}
         danger={level === 'riot' || level === 'revolt'}
       />
       <Meter
-        label={`${t('conquest.crime.title')} · ${t(`conquest.crime.level.${crimeLevel(crime)}`)}`}
+        label={t('conquest.crime.title')}
+        level={t(`conquest.crime.level.${crimeLevel(crime)}`)}
         value={crime}
         danger={isDangerous(crime)}
       />

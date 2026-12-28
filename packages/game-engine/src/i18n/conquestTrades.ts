@@ -79,6 +79,7 @@ export const CONQUEST_TRADES_ES: Record<string, string> = {
   'conquest.error.max_classrooms': 'Necesitás más rango, u otra provincia, para abrir otro centro.',
   'conquest.error.bad_target': 'No vas a escrachar a tu propio partido ni a tus aliados.',
   'conquest.effect.nation': 'En el país: {{effects}}',
+  'conquest.effect.nationwide': 'En el país:',
 
   'conquest.log.trade': 'Turno {{turn}}: nuevo trabajo, {{trade}}.',
   'conquest.log.strike.called': 'Turno {{turn}}: llamaste a un paro en {{province}}.',
@@ -341,6 +342,7 @@ export const CONQUEST_TRADES_EN: Record<string, string> = {
   'conquest.error.max_classrooms': 'You need more rank, or another province, to open another centre.',
   'conquest.error.bad_target': 'You will not expose your own party or your allies.',
   'conquest.effect.nation': 'Nationwide: {{effects}}',
+  'conquest.effect.nationwide': 'Nationwide:',
 
   'conquest.log.trade': 'Turn {{turn}}: new trade, {{trade}}.',
   'conquest.log.strike.called': 'Turn {{turn}}: you called a strike in {{province}}.',

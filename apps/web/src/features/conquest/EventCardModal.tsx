@@ -7,7 +7,8 @@ import { CardFrame } from './CardFrame.js';
 import { cardScene } from './cardScenes.js';
 import { useConquestStore } from './conquestStore.js';
 import { IllustratedCard } from './IllustratedCard.js';
-import { cardPlaces, effectChips, errorText, eventChoiceLabel } from './labels.js';
+import { EffectChips } from './EffectChips.js';
+import { cardPlaces, effectMarks, errorText, eventChoiceLabel } from './labels.js';
 
 const EVENT_CHOICES = [0, 1] as const;
 const CHOICE_COLORS = ['choice-orange', 'choice-blue'] as const;
@@ -76,10 +77,10 @@ export function EventCardDialog({
                   onClick={() => onChoose(choice)}
                 >
                   <span className="choice-description">{eventChoiceLabel(t, game, choice)}</span>
-                  <span className="conquest-event-effects">
-                    {effectChips(t, card.choices[choice]).join(' · ')}
-                    {!allowed && ` · ${errorText(t, 'needs_funds', game)}`}
-                  </span>
+                  <EffectChips marks={effectMarks(t, card.choices[choice])} />
+                  {!allowed && (
+                    <span className="conquest-event-effects">{errorText(t, 'needs_funds', game)}</span>
+                  )}
                 </button>
               );
             })}

@@ -262,9 +262,18 @@
 }
 
 .conquest-button[data-tone='primary'] {
-  background: var(--crisis-red);
+  border-color: var(--gold);
+  background: var(--gold);
+  color: #1c1404;
+  font-weight: 700;
+}
+
+/* Red is for what cannot be taken back: an attack, or closing the turn. */
+.conquest-button[data-tone='end'] {
   border-color: #ff6a4d;
+  background: var(--crisis-red);
   color: #fff;
+  font-weight: 700;
 }
 
 .conquest-button[data-tone='war'] {
@@ -304,6 +313,9 @@
   .conquest-choice:hover:not(:disabled) {
     border-color: var(--gold);
   }
+  .conquest-button[data-tone='primary']:hover:not(:disabled) {
+    background: var(--gold-light);
+  }
   .conquest-link:hover {
     color: var(--gold);
   }
@@ -316,7 +328,7 @@
 }
 
 .conquest-button[data-tone='primary'] .conquest-button-cost {
-  color: #ffe9a8;
+  color: inherit;
 }
 
 .conquest-action-reason {
@@ -431,6 +443,7 @@
 
 .conquest-side {
   display: grid;
+  position: relative;
   grid-template-columns: minmax(0, 1fr);
   gap: 12px;
   align-content: start;
@@ -523,7 +536,7 @@
 
 .conquest-panel-heading {
   margin-bottom: 8px;
-  font-size: 0.8rem;
+  font-size: 0.88rem;
   color: var(--cq-muted);
 }
 
@@ -537,7 +550,7 @@
   grid-template-columns: 7.5rem 1fr 3.4rem;
   align-items: center;
   gap: 8px;
-  font-size: 0.8rem;
+  font-size: 0.85rem;
 }
 
 .conquest-support-name {
@@ -571,8 +584,12 @@
 .conquest-meter-row {
   display: flex;
   justify-content: space-between;
-  font-size: 0.8rem;
+  font-size: 0.85rem;
   color: var(--cq-muted);
+}
+
+.conquest-meter-row > :last-child::first-letter {
+  text-transform: uppercase;
 }
 
 .conquest-meter-track {
@@ -648,6 +665,35 @@
   box-shadow: 0 6px 18px rgb(0 0 0 / 0.45);
 }
 
+.conquest-end-turn small {
+  display: block;
+  font-size: 0.85rem;
+  font-weight: 500;
+}
+
+.conquest-button.conquest-end-turn {
+  text-align: center;
+}
+
+.conquest-actionbar {
+  display: grid;
+  gap: 24px;
+}
+
+.action-group {
+  display: grid;
+  gap: 10px;
+}
+
+.action-group:has(> .side-title:only-child) {
+  display: none;
+}
+
+.conquest-leave {
+  display: grid;
+  gap: 4px;
+}
+
 .conquest-move {
   display: grid;
   gap: 8px;
@@ -658,14 +704,14 @@
 
 .conquest-move legend {
   padding: 0 4px;
-  font-size: 0.8rem;
+  font-size: 0.85rem;
   color: var(--cq-muted);
 }
 
 .conquest-move label {
   display: grid;
   gap: 4px;
-  font-size: 0.8rem;
+  font-size: 0.85rem;
 }
 
 .conquest-move input[type='range'] {
@@ -1006,7 +1052,7 @@
 
 .conquest-cloud-status {
   color: var(--cq-muted);
-  font-size: 0.8rem;
+  font-size: 0.85rem;
 }
 
 .conquest-cloud-status[data-status='failed'] {
@@ -1048,7 +1094,7 @@
 }
 
 .conquest-presidency-title {
-  font-size: 0.8rem;
+  font-size: 0.85rem;
   color: var(--gold);
 }
 
@@ -1081,7 +1127,7 @@
 }
 
 .conquest-presidency-feedback {
-  font-size: 0.8rem;
+  font-size: 0.85rem;
   color: var(--cq-muted);
 }
 
@@ -1096,7 +1142,7 @@
 /* What an order did: over everything, out of the way of the pointer, and gone by itself. */
 .conquest-outcome {
   position: fixed;
-  inset: calc(12px + env(safe-area-inset-top)) 12px auto;
+  inset: auto 12px calc(76px + env(safe-area-inset-bottom));
   z-index: 60;
   display: grid;
   justify-items: center;
@@ -1118,16 +1164,31 @@
   animation: conquest-outcome 4200ms var(--cq-ease-out);
 }
 
-.conquest-outcome span {
+.conquest-outcome p > span:last-child {
   color: var(--cq-muted);
   font-size: 0.92rem;
+}
+
+@media (min-width: 1024px) {
+  .conquest-outcome {
+    position: absolute;
+    inset: 72px 12px auto;
+  }
+  .conquest-screen:has(.world-panel) .conquest-outcome {
+    position: fixed;
+    inset: auto 12px 32px;
+  }
+}
+
+.conquest-outcome .effect-chips {
+  justify-content: center;
 }
 
 @keyframes conquest-outcome {
   0% {
     visibility: visible;
     opacity: 0;
-    transform: translateY(-12px);
+    transform: translateY(12px);
   }
   5%,
   92% {

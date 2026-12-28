@@ -72,6 +72,7 @@ export {
   currentWorldCard,
   worldOptionError,
   worldOptions,
+  isWorldCardId,
 } from './cards/index.js';
 export type { WorldCardDefinition, WorldOption } from './cards/types.js';
 export {

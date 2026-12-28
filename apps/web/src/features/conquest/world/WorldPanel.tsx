@@ -5,10 +5,11 @@ import type { ConquestState } from '@republica/game-engine';
 import { Icon } from '../../../components/Icon.js';
 import { Modal } from '../../../components/Modal.js';
 import { useWorldStore } from './worldStore.js';
-import type { WorldPanelId } from './worldStore.js';
+import type { OpenPanel } from './worldStore.js';
 import './worldPanel.css';
 
-const PANELS: Record<WorldPanelId, ComponentType<{ game: ConquestState }>> = {
+const PANELS: Record<OpenPanel, ComponentType<{ game: ConquestState }>> = {
+  help: lazy(() => import('../help/HelpPanel.js')),
   self: lazy(() => import('./self/SelfPanel.js')),
   paper: lazy(() => import('./paper/PaperPanel.js')),
   forces: lazy(() => import('./forces/ForcesPanel.js')),
@@ -42,7 +43,9 @@ export function WorldPanel({ game }: { game: ConquestState }) {
         onEscape={close}
       >
         <header className="world-panel-bar">
-          <h2 id="world-panel-title">{t(`conquest.world.ui.panel.${panel}`)}</h2>
+          <h2 id="world-panel-title">
+            {t(panel === 'help' ? 'conquest.help.title' : `conquest.world.ui.panel.${panel}`)}
+          </h2>
           <button
             ref={closeButton}
             type="button"

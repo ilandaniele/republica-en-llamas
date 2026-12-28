@@ -6,8 +6,9 @@ import { EventIllustration } from '../../../components/illustrations/EventIllust
 import { CardFrame } from '../CardFrame.js';
 import { useConquestStore } from '../conquestStore.js';
 import { IllustratedCard } from '../IllustratedCard.js';
-import { effectChips, signed } from '../labels.js';
-import type { Translate } from '../labels.js';
+import { EffectChips } from '../EffectChips.js';
+import { effectChips, effectMarks, plainMarks, signed } from '../labels.js';
+import type { EffectMark, Translate } from '../labels.js';
 import { atomChips } from './atom/readings.js';
 import { jailChips } from './jail.js';
 import { worldCardScene } from './worldCardScenes.js';
@@ -16,11 +17,10 @@ import { cardNames, worldErrorText } from './worldLabels.js';
 const CHOICE_COLORS = ['choice-orange', 'choice-blue'] as const;
 
 /** Everything an answer is known to bring, before giving it. */
-function outcomes(t: Translate, game: ConquestState, card: WorldCard, option: WorldOption): string[] {
+function outcomes(t: Translate, game: ConquestState, card: WorldCard, option: WorldOption): EffectMark[] {
   const { effect, ties, tension, science, sends, chance, leadsTo, atom, jail, prize, prison } = option;
   const { nation } = cardNames(t, card);
-  return [
-    ...(effect ? effectChips(t, effect) : []),
+  const rest = [
     ...(ties ? [t('conquest.world.ui.outcome.ties', { nation, change: signed(ties) })] : []),
     ...(tension ? [t(`conquest.world.ui.outcome.${tension > 0 ? 'escalates' : 'calms'}`, { nation })] : []),
     ...(science ? [t('conquest.world.ui.outcome.science', { change: signed(science) })] : []),
@@ -32,6 +32,7 @@ function outcomes(t: Translate, game: ConquestState, card: WorldCard, option: Wo
     ...(prison ? [t(`conquest.world.ui.outcome.${chance ? 'prison' : 'sentence'}`, { count: prison })] : []),
     ...(leadsTo ? [t('conquest.world.ui.outcome.news')] : []),
   ];
+  return [...(effect ? effectMarks(t, effect) : []), ...plainMarks(rest)];
 }
 
 /** What one answer says and what it brings. */
@@ -40,12 +41,14 @@ function optionText(t: Translate, game: ConquestState, card: WorldCard, option: 
   if (card.id === TECH_CARD) {
     return {
       label: t(`conquest.world.tech.${id}`),
-      outcome: `${t(`conquest.world.techHint.${id}`)} ${t('conquest.world.ui.scienceCost', { cost: technologyOf(id)!.cost })}`,
+      marks: [],
+      hint: `${t(`conquest.world.techHint.${id}`)} ${t('conquest.world.ui.scienceCost', { cost: technologyOf(id)!.cost })}`,
     };
   }
   return {
     label: t(`conquest.world.card.${card.id}.option.${id}`, cardNames(t, card)),
-    outcome: outcomes(t, game, card, option).join(', '),
+    marks: outcomes(t, game, card, option),
+    hint: '',
   };
 }
 
@@ -84,7 +87,7 @@ export function WorldCardDialog({
           <legend className="sr-only">{t('conquest.event.choose')}</legend>
           {worldOptions(game, card).map((option, choice) => {
             const error = worldOptionError(game, choice);
-            const { label, outcome } = optionText(t, game, card, option);
+            const { label, marks, hint } = optionText(t, game, card, option);
             return (
               <button
                 key={option.id}
@@ -94,9 +97,10 @@ export function WorldCardDialog({
                 onClick={() => command({ type: 'answer', choice })}
               >
                 <span className="choice-description">{label}</span>
-                {(outcome || error) && (
+                <EffectChips marks={marks} />
+                {(hint || error) && (
                   <span className="conquest-event-effects">
-                    {[outcome, error && worldErrorText(t, error)].filter(Boolean).join('. ')}
+                    {[hint, error && worldErrorText(t, error)].filter(Boolean).join(' ')}
                   </span>
                 )}
               </button>

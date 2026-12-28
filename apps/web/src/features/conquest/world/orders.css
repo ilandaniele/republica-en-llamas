@@ -10,13 +10,6 @@
   justify-content: space-between;
 }
 
-.world-orders .conquest-button[data-tone='primary'] {
-  border-color: var(--gold);
-  background: var(--gold);
-  color: #1c1404;
-  font-weight: 750;
-}
-
 .world-orders .conquest-button:disabled {
   border-color: var(--line);
   background: transparent;
@@ -32,11 +25,4 @@
   margin-top: 6px;
   color: var(--ink-soft);
   font-size: 0.875rem;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .world-orders .conquest-button[data-tone='primary']:hover:not(:disabled) {
-    border-color: var(--gold-light);
-    background: var(--gold-light);
-  }
 }

@@ -61,7 +61,7 @@ export const ACCOUNT_ES: Record<string, string> = {
   'reset.backToLogin': 'Volver a iniciar sesión',
   'reset.codeIntro':
     'Ingresá el mail de tu cuenta y el código de recuperación que generaste en tu perfil. Si entrás con Google, no necesitás contraseña.',
-  'reset.mail': 'Mail',
+  'reset.mail': 'Email',
   'reset.error.link': 'No se pudo actualizar la contraseña. Pedí un enlace nuevo e intentá otra vez.',
   'reset.error.connection': 'No se pudo completar la operación. Revisá tu conexión e intentá nuevamente.',
   'reset.error.code': 'Mail o código de recuperación incorrectos.',

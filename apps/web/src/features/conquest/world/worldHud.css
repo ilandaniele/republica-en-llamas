@@ -33,29 +33,10 @@
   white-space: nowrap;
 }
 
-.world-hud dl {
-  display: grid;
-  grid-column: 1 / -1;
-  grid-template-columns: repeat(3, auto);
-  justify-content: space-between;
-  gap: 4px 10px;
-}
-
-.world-hud dt {
-  color: var(--ink-muted);
-  font-size: 0.78rem;
-  line-height: 1.3;
-}
-
-.world-hud dd {
-  font-size: 1rem;
-  font-variant-numeric: tabular-nums;
-  line-height: 1.3;
-  white-space: nowrap;
-}
-
-.world-hud [data-alert] dd {
-  color: #ff9c8a;
+.world-hud-help {
+  align-self: center;
+  color: var(--gold);
+  font: 700 1.1rem/1 var(--font-readable);
 }
 
 .world-hud-actions {
@@ -74,28 +55,51 @@
   background: var(--gold);
 }
 
-.world-hud-warning {
-  grid-column: 1 / -1;
-  color: #ffb3a3;
-  font-size: 0.88rem;
+.world-hud-warnings {
+  display: grid;
+  gap: 4px;
+  max-width: var(--cq-width);
+  margin: 0 auto;
 }
 
-@media (min-width: 1024px) {
+.world-hud-warnings:empty {
+  display: none;
+}
+
+.world-hud-warning {
+  margin-bottom: 6px;
+  color: #ffb3a3;
+  font-size: 0.92rem;
+}
+
+/* On a phone the figures stay on top while the rest scrolls, and slide sideways when they do not fit. */
+@media (max-width: 1023px) {
   .world-hud {
-    grid-template-columns: auto auto minmax(0, 1fr);
-    gap: 4px 28px;
-    margin-bottom: 10px;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    position: sticky;
+    top: 0;
+    z-index: 15;
+    gap: 2px 12px;
+    margin: 0 -12px 8px;
+    padding: max(6px, env(safe-area-inset-top)) 12px 6px;
+    border-bottom: 1px solid var(--cq-line);
+    background: var(--panel);
   }
   .world-hud-who {
     grid-column: auto;
   }
-  .world-hud dl {
-    display: flex;
-    grid-column: auto;
-    justify-content: flex-end;
-    gap: 4px 28px;
+  .world-hud-help {
+    grid-area: 1 / 3;
   }
-  .world-hud dt {
-    font-size: 0.82rem;
+}
+
+@media (min-width: 1024px) {
+  .world-hud {
+    grid-template-columns: auto auto minmax(0, 1fr) auto;
+    gap: 4px 24px;
+    margin-bottom: 8px;
+  }
+  .world-hud-who {
+    grid-column: auto;
   }
 }
