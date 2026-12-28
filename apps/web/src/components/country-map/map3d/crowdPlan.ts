@@ -78,6 +78,8 @@ const DISTANCE_STEP = 0.01;
 const MODEL_SPAN = 0.3;
 /** Length of a shadow for each unit of height, which can enter the picture before what casts it. */
 const SHADOW_LENGTH = 1.5;
+/** How far off the screen a site is already drawn, for each unit of distance. */
+const MARGIN = 0.05;
 /** Out of the picture: not drawn at all. */
 export const UNSEEN = -1;
 const bounds = new Sphere();
@@ -180,26 +182,36 @@ function levelAt({ level, levels, near }: PlannedSite, distance: number): number
 }
 
 /**
- * Picks each site's detail and size for the camera; false when nothing drawn would change. What is off the screen
- * is left out and so is a detailed site behind a mountain: simple shapes cost less than finding out.
+ * The detail a site is drawn with, UNSEEN when it is off the screen by more than `margin` of its distance or when it
+ * is a detailed one behind a mountain: simple shapes cost less than finding out.
+ */
+function wantedLevel(site: PlannedSite, distance: number, camera: Vector3, frustum: Frustum, margin = 0) {
+  bounds.center.copy(site.position);
+  bounds.radius = Math.max(site.reach, site.top) + site.top * SHADOW_LENGTH + margin * distance;
+  if (!frustum.intersectsSphere(bounds)) return UNSEEN;
+  const level = levelAt(site, distance);
+  return level > 0 && isBehindLand(site, camera) ? UNSEEN : level;
+}
+
+/**
+ * Picks each site's detail and size for the camera; false when what is drawn still serves. Drawing again sends every
+ * site to the graphics card, so it takes in those about to enter the picture and waits until one is missing.
  */
 export function updateSites({ sites }: CrowdPlan, camera: Vector3, frustum: Frustum): boolean {
-  let changed = false;
+  const isOutdated = sites.some((site) => {
+    const distance = camera.distanceTo(site.position);
+    const level = wantedLevel(site, distance, camera, frustum);
+    if (level === UNSEEN) return false;
+    return (
+      level !== site.level || (site.varies && Math.abs(distance - site.distance) >= DISTANCE_STEP * distance)
+    );
+  });
+  if (!isOutdated) return false;
   for (const site of sites) {
-    const { x, y, z } = site.position;
-    const distance = Math.hypot(camera.x - x, camera.y - y, camera.z - z);
-    bounds.center.set(x, y, z);
-    bounds.radius = Math.max(site.reach, site.top) + site.top * SHADOW_LENGTH;
-    const wanted = frustum.intersectsSphere(bounds) ? levelAt(site, distance) : UNSEEN;
-    const level = wanted > 0 && isBehindLand(site, camera) ? UNSEEN : wanted;
-    const isSameSize =
-      level === UNSEEN || !site.varies || Math.abs(distance - site.distance) < DISTANCE_STEP * distance;
-    if (level === site.level && isSameSize) continue;
-    site.level = level;
-    site.distance = distance;
-    changed = true;
+    site.distance = camera.distanceTo(site.position);
+    site.level = wantedLevel(site, site.distance, camera, frustum, MARGIN);
   }
-  return changed;
+  return true;
 }
 
 /** How much of a prop is left at a distance, from 0 to 1: it grows in place instead of popping up. */

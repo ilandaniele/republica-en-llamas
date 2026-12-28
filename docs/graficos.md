@@ -33,6 +33,8 @@ El mapa sólo dibuja cuando algo se mueve. Lo que más costaba, y qué se hizo (
 | Lugares apenas fuera de la pantalla | El recorte por cámara usa el tamaño real de cada lugar, no un radio fijo | `crowdPlan.ts` |
 | Ciudades y bosques detrás de una montaña | No se dibujan si el terreno los tapa enteros | `occlusion.ts`, `heightGrid.ts` |
 | Tirón al empezar a mover el mapa | El modelo de la placa se pregunta una vez y no con cada material; la peor pausa baja de unos 80 a 50 ms | `quality.ts` |
+| Ciudades y árboles reescritos en cada cuadro al girar | Se dibuja también un margen de 5 % alrededor de la pantalla y se reescribe sólo cuando falta algo; la mitad de datos por cuadro | `crowdPlan.ts` |
+| Dos imágenes intermedias con suavizado ×4 y profundidad | Sólo la que recibe la escena; la otra lleva efectos planos | `ScreenEffects.tsx` |
 | Reflejo del agua rehecho en cada cuadro | Diez veces por segundo mientras se mueve la cámara | `mirror.ts` |
 | Demasiados píxeles para la placa | Si baja de 45 cuadros, dibuja más grueso mientras se mueve y vuelve a nítido al parar | `useSharpness.ts` |
 | Bruma que tapaba el mapa desde arriba | Sólo aparece con la cámara cerca del suelo | `AtmospherePass.ts` |
@@ -55,6 +57,19 @@ Lotes, recorte por cámara y oclusión (28 de diciembre de 2026), alternando las
 
 La vista inicial no mejora porque ahí el límite son los píxeles y no las llamadas. En la RTX 5070 Ti las corridas varían
 demasiado entre sí para dar un número. Con la pantalla a 60 Hz, la Intel se mantiene en 60 en todas las vistas.
+
+Margen y una sola imagen con suavizado (28 de diciembre de 2026), misma placa Intel, mediana de tres corridas:
+
+| Medida | Vista inicial | De cerca | De lejos |
+|---|---|---|---|
+| Cuadros por segundo, sin tope | 82 → 104 | 128 → 158 | 135 → 177 |
+
+A 60 Hz, girando 5 segundos desde la vista inicial, los cuadros de más de 25 ms pasan de 11 a 15 a ninguno (cinco
+corridas). Ya no hace falta bajar la nitidez a mitad del giro, que era la pausa de 50 ms: cambiar de resolución recrea
+las imágenes intermedias. En tamaño de celular la diferencia queda dentro del ruido.
+
+Probado y descartado: una versión de los edificios sólo con sus caras grandes para la vista media. Un 12 % menos de
+triángulos y los mismos cuadros por segundo.
 
 La oclusión compara la línea de la cámara al lugar con una grilla de alturas que se calcula una vez. Calcular la altura en
 cada paso costaba hasta 12 ms por cuadro; con la grilla, 0,6 ms. Con la cámara alta casi no tapa nada: rinde al mirar los

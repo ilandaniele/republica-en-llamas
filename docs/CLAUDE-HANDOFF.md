@@ -2,7 +2,13 @@
 
 Leer primero `CLAUDE.md`, después este archivo y `security_best_practices_report.md`.
 
-## 2026-12-27 — El mapa muestra todo el mundo (rama `feat/whole-world-map`)
+## 2026-12-28 — Sin pausas al mover el mapa 3D (rama `perf/first-map-move`)
+
+- **`crowdPlan.ts`:** `updateSites` devuelve `false` mientras lo dibujado alcance; dibuja un margen (`MARGIN`) para no reescribir todo en cada cuadro.
+- **`ScreenEffects.tsx`:** sólo `renderTarget2` del compositor tiene suavizado y profundidad. Si se agrega un pase que intercambia imágenes, la escena puede
+  caer en la otra: tiene que haber un número par de intercambios. Medidas en `docs/graficos.md`.
+
+## 2026-12-27 — El mapa muestra todo el mundo ([PR 233](https://github.com/ilandaniele/republica-en-llamas/pull/233), en producción)
 
 - **Alejar o tocar el globo** muestra el mundo entero en 2D y 3D. Tocar un país abre su ficha (`visitNation`); tocar la Argentina vuelve a casa.
 - **Datos:** `assets/world-map.json`, hecho por `scripts/build-world-map.mjs` (origen en `art/geography/README.md`). Se baja aparte (`useAtlas`), 63 KB comprimido.
