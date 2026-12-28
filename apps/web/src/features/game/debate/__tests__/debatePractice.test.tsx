@@ -1,5 +1,5 @@
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
-import { MemoryRouter } from 'react-router';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { createMemoryRouter, MemoryRouter, RouterProvider } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import DebatePracticeScreen from '../DebatePracticeScreen.js';
 import { initI18n } from '../../../../lib/i18n.js';
@@ -30,6 +30,16 @@ describe('isolated local debate practice', () => {
     expect(screen.getByText('Axel Kicillof · Vos')).toBeTruthy();
     expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '100');
     expect(useGameStore.getState().gameState).toBe(original);
+  });
+  it('returns to the debate when the player goes back from the election', () => {
+    const router = createMemoryRouter([{ path: '/debate', element: <DebatePracticeScreen /> }], {
+      initialEntries: ['/debate'],
+    });
+    render(<RouterProvider router={router} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Practicar solo el escrutinio' }));
+    expect(screen.queryByText('Cruce 1 de 3')).toBeNull();
+    act(() => void router.navigate(-1));
+    expect(screen.getByText('Cruce 1 de 3')).toBeTruthy();
   });
   it('offers only the presidents the player can use', () => {
     access.entitlements = [];

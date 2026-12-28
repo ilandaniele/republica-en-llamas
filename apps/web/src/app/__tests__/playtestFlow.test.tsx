@@ -61,6 +61,14 @@ afterEach(() => {
 });
 
 describe('local playable review', { timeout: 30000 }, () => {
+  it('goes back to the game instead of offering another president once it is under way', async () => {
+    await useGameStore.getState().startNewGame('normal');
+    useGameStore.setState({ decisions: [{ kind: 'choice', cardId: 'any', choiceIndex: 0 }] });
+    window.history.replaceState(null, '', '/president');
+    mountGame();
+    await waitFor(() => expect(window.location.pathname).toBe('/game'));
+  });
+
   it('ends a corrupt local administration without showing a presidential ending', async () => {
     mountGame();
     fireEvent.click(await screen.findByRole('button', { name: 'Carrera política' }));

@@ -18,6 +18,7 @@ import { DeleteAccountPanel } from './profile/DeleteAccountPanel.js';
 import { RecoveryCodePanel } from './profile/RecoveryCodePanel.js';
 import { trackPurchaseCompleted } from '../../lib/analytics.js';
 import { ApiError, apiSend } from '../../lib/api.js';
+import { LEADERBOARD_LISTS } from '../../hooks/useLeaderboard.js';
 import { entitlementsQuery } from '../../hooks/useEntitlements.js';
 import { translateAuthError } from '../../lib/auth.js';
 import { LanguageSelector } from '../../components/LanguageSelector.js';
@@ -67,6 +68,7 @@ export default function ProfileScreen() {
   const renameUsername = async (username: string) => {
     const { error } = await updateUsername(username);
     if (error) return translateAuthError(error.message);
+    queryClient.removeQueries({ queryKey: LEADERBOARD_LISTS });
     await queryClient.invalidateQueries({ queryKey: profileUsernameQuery(user.id).queryKey });
     return null;
   };
@@ -88,6 +90,7 @@ export default function ProfileScreen() {
   };
 
   const handleDeleted = async () => {
+    queryClient.removeQueries({ queryKey: LEADERBOARD_LISTS });
     await logout();
     navigate('/');
   };

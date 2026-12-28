@@ -78,8 +78,9 @@ export const CONQUEST_HELP_ES: Record<string, string> = flattenTexts('conquest.h
   },
   mark: {
     colour: 'El color de cada provincia es el del partido que la gobierna.',
-    badge: 'El número sobre una provincia cuenta los soldados que la defienden.',
-    strength: 'El número celeste es la fuerza de una unidad, de 0 a 10.',
+    badge: 'El número dorado sobre una provincia cuenta los soldados que la defienden.',
+    strength:
+      'Los otros números son la fuerza de una unidad, de 0 a 10: azul si es del Estado, rojo si es rebelde y blanco si es de otro país.',
     hero: 'El retrato con borde dorado sos vos. La zona clara es lo que alcanzás hoy.',
     red: 'Los círculos rojos son enemigos que tu unidad puede atacar hoy.',
     card: 'El signo de admiración señala dónde pasa la carta de este turno.',
@@ -197,8 +198,9 @@ export const CONQUEST_HELP_EN: Record<string, string> = flattenTexts('conquest.h
   },
   mark: {
     colour: 'The colour of each province is that of the party that governs it.',
-    badge: 'The number over a province counts the soldiers who defend it.',
-    strength: 'The light blue number is the strength of a unit, from 0 to 10.',
+    badge: 'The gold number over a province counts the soldiers who defend it.',
+    strength:
+      'The other numbers are the strength of a unit, from 0 to 10: blue for the state, red for rebels and white for another country.',
     hero: 'The portrait with a gold edge is you. The bright area is what you can reach today.',
     red: 'Red circles are enemies your unit can attack today.',
     card: "The exclamation mark shows where this turn's card takes place.",

@@ -27,9 +27,12 @@ function fetchLeaderboard(filter?: string): Promise<LeaderboardEntry[]> {
   return apiGet<LeaderboardEntry[]>(`leaderboard${params}`, { cache: 'no-cache' });
 }
 
+/** Every list of the ranking, for when a name in it changes or leaves. */
+export const LEADERBOARD_LISTS = ['leaderboard'] as const;
+
 export function leaderboardQuery(difficulty?: string) {
   return queryOptions({
-    queryKey: ['leaderboard', difficulty ?? 'all'],
+    queryKey: [...LEADERBOARD_LISTS, difficulty ?? 'all'],
     queryFn: () => fetchLeaderboard(difficulty),
     staleTime: 60_000,
     gcTime: PERSISTED_GC_TIME,

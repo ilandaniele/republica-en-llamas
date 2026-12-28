@@ -70,7 +70,6 @@ export const ACCOUNT_ES: Record<string, string> = {
 
   'profile.noSession': 'No hay sesión activa.',
   'profile.editUsername': 'Editar nombre de usuario',
-  'profile.usernameTooShort': 'Al menos 3 caracteres',
   'profile.stats.runs': 'Partidas',
   'profile.stats.bestScore': 'Mejor Puntaje',
   'profile.stats.bestTurn': 'Mejor Turno',
@@ -193,7 +192,6 @@ export const ACCOUNT_EN: Record<string, string> = {
 
   'profile.noSession': 'You are not logged in.',
   'profile.editUsername': 'Edit username',
-  'profile.usernameTooShort': 'At least 3 characters',
   'profile.stats.runs': 'Runs',
   'profile.stats.bestScore': 'Best Score',
   'profile.stats.bestTurn': 'Best Turn',
