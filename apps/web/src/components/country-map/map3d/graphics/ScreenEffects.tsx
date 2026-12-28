@@ -26,12 +26,14 @@ export default function ScreenEffects() {
   const dpr = useThree((state) => state.viewport.dpr);
 
   const composer = useMemo(() => {
-    const target = new WebGLRenderTarget(1, 1, {
-      type: HalfFloatType,
+    const flat = new WebGLRenderTarget(1, 1, { type: HalfFloatType, depthBuffer: false });
+    const made = new EffectComposer(gl, flat);
+    // The scene is always drawn in the second target; the first one only takes full-screen effects.
+    Object.assign(made.renderTarget2, {
       samples: SMOOTH_EDGES,
+      depthBuffer: true,
       depthTexture: new DepthTexture(1, 1),
     });
-    const made = new EffectComposer(gl, target);
     made.addPass(new RenderPass(scene, camera));
     made.addPass(new AtmospherePass(scene, camera));
     made.addPass(new UnrealBloomPass(new Vector2(1, 1), BLOOM.strength, BLOOM.radius, BLOOM.threshold));

@@ -2,6 +2,7 @@ import {
   BoxGeometry,
   Frustum,
   InstancedMesh,
+  MathUtils,
   Matrix4,
   MeshBasicMaterial,
   PerspectiveCamera,
@@ -88,26 +89,47 @@ describe('3D map crowds', () => {
   const sites = provinceSites('14', 0.8);
   const { position } = sites[0]!;
 
-  const view = (plan: ReturnType<typeof planCrowd>, distance: number, away = 1) => {
+  const view = (plan: ReturnType<typeof planCrowd>, distance: number, away = 1, over = position) => {
     const camera = new PerspectiveCamera(40, 1, 0.01, 200);
-    camera.position.copy(position).add(new Vector3(0, distance, 0.01));
-    camera.lookAt(position.clone().setY(position.y + (away - 1) * 1000));
+    camera.position.copy(over).add(new Vector3(0, distance, 0.01));
+    camera.lookAt(over.clone().setY(over.y + (away - 1) * 1000));
     camera.updateMatrixWorld();
     const matrix = new Matrix4().multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
     return updateSites(plan, camera.position, new Frustum().setFromProjectionMatrix(matrix));
   };
 
-  it('details a town up close, simplifies it from afar and leaves it out off screen', () => {
+  it('details a town up close, and simplifies it from afar', () => {
     const plan = planCrowd(sites, models);
     view(plan, 3);
     expect(plan.sites[0]!.level).toBe(1);
     view(plan, FULL_DETAIL / 2);
     expect(plan.sites[0]!.level).toBe(2);
-    view(plan, 3, 3);
-    expect(plan.sites[0]!.level).toBe(UNSEEN);
-    view(plan, 3);
     view(plan, 30);
     expect(plan.sites[0]!.level).toBe(0);
+  });
+
+  it('draws again only when something is missing, and then leaves out what is off screen', () => {
+    const away = provinceSites('94', 0.8);
+    const plan = planCrowd([...sites, ...away], models);
+    view(plan, 3);
+    expect(view(plan, 3, 3)).toBe(false);
+    expect(plan.sites[0]!.level).toBe(1);
+    expect(view(plan, 3, 1, away[0]!.position)).toBe(true);
+    expect(plan.sites[0]!.level).toBe(UNSEEN);
+  });
+
+  it('has what is about to enter the picture already drawn', () => {
+    const town = sites[0]!;
+    const { reach, top } = planCrowd([town], models).sites[0]!;
+    const halfView = MathUtils.degToRad(20);
+    const radius = Math.max(reach, top) + top * 1.5;
+    const outside = 3 * Math.tan(halfView) + radius / Math.cos(halfView) + 0.05;
+    const next = { ...town, position: position.clone().setX(position.x + outside) };
+    const alone = planCrowd([next], models);
+    expect(view(alone, 3)).toBe(false);
+    const plan = planCrowd([town, next], models);
+    view(plan, 3);
+    expect(plan.sites[1]!.level).toBe(1);
   });
 
   it('does not switch back and forth at the edge, nor redraw a still view', () => {
