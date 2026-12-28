@@ -30,6 +30,7 @@ import { CONQUEST_CHARACTERS_ES } from './conquestCharacters.js';
 import { CONQUEST_ATOM_ES } from './conquestAtomUi.js';
 import { CONQUEST_CRIME_ES } from './conquestCrime.js';
 import { CONQUEST_GROUP_UI_ES } from './conquestGroupUi.js';
+import { CONQUEST_CAMPAIGN_ES } from './conquestCampaign.js';
 import { CONQUEST_HELP_ES } from './conquestHelp.js';
 import { CONQUEST_MONEY_UI_ES } from './conquestMoneyUi.js';
 import { CONQUEST_WORLD_UI_ES } from './conquestWorldUi.js';
@@ -58,6 +59,7 @@ export const es: Record<string, string> = withNewsEs({
   ...CONQUEST_WORLD_CARDS_ES,
   ...CONQUEST_WORLD_NAMES_ES,
   ...CONQUEST_GROUP_UI_ES,
+  ...CONQUEST_CAMPAIGN_ES,
   ...CONQUEST_HELP_ES,
   ...CONQUEST_MONEY_UI_ES,
   ...CONQUEST_WORLD_UI_ES,

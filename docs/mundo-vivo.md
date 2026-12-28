@@ -104,6 +104,11 @@ Todas son inventadas; el juego no explica cómo se hace ninguna droga.
 - **Quien manda una organización armada:** jefe de cartel o comandante.
 - **Un civil:** vecino, trabajador, docente, médico, fuera de la ley o la familia que vota.
 
+## Campaña
+
+`world/campaign/` da un rumbo sin poner un final: siete campañas de 4 o 5 capítulos, según el personaje. Una meta cumplida no se pierde y el último
+capítulo no termina la partida.
+
 ## Punto de partida
 
 Se elige al empezar, en "Punto de partida":

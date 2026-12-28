@@ -65,6 +65,8 @@ a photographic world, like the cards of a board game.
 - What an order changes goes in `EffectChips`: green is good for the player, pink is bad, always with the sign and the name.
 - Orders are grouped under the purpose they serve. "Your turn" says which step comes next.
 - On a desk only the side column scrolls. On a phone the figures stay on top. A notice never covers the title of a drawer.
+- The campaign shows one chapter: its goals, how far each one is, and a hint. A phone gets a bar above the map that opens the rest.
+- A met goal is a short notice. Only a closed chapter stops the game, with a dialog, confetti and what it paid.
 - What a piece can reach is drawn on the ground: a bright edge, and darker land beyond it. Targets carry a red ring.
 - An order always shows its route, how long it takes or the damage it expects, before it is confirmed.
 - Blue badges are the state, dark red the rebels, white a foreign force, and gold garrisons.

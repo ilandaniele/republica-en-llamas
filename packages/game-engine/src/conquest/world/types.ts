@@ -1,5 +1,6 @@
 import type { AiPartyId } from '../constants.js';
 import type { ConquestForce, ConquestPartyId, NationalEffect } from '../types.js';
+import type { CampaignProgress, ChapterId } from './campaign/types.js';
 
 export type FieldUnitType =
   | 'infantry'
@@ -270,6 +271,8 @@ export interface ConquestWorld {
   debt?: number;
   /** Missing while the player is free. */
   jail?: Jail;
+  /** Missing until the first goal is met. */
+  campaign?: CampaignProgress;
   vote: VoteCount | null;
   scenes: WorldScene[];
   /** Turn each card was last dealt, so that they do not repeat. */
@@ -284,6 +287,7 @@ export interface BillDefinition {
 }
 
 export type WorldNews =
+  | 'chapter_done'
   | 'clash_won'
   | 'clash_lost'
   | 'city_taken'
@@ -380,6 +384,7 @@ export interface WorldLogEntry {
   decree?: Decree;
   flash?: FlashpointKind;
   stage?: number;
+  chapter?: ChapterId;
   yes?: number;
   no?: number;
 }

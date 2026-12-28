@@ -8,6 +8,7 @@ import {
   recordStoryMove,
 } from '@republica/game-engine';
 import type {
+  ChapterId,
   ConquestAction,
   ConquestOptions,
   ConquestSave,
@@ -19,6 +20,9 @@ import type {
 import { browserStorage } from '../../lib/browserStorage.js';
 import { STORY_SAVE } from '../../lib/savedStory.js';
 import { trackGameStarted } from '../../lib/analytics.js';
+import { featBetween, hasFinishedCampaign } from './campaign/feats.js';
+import type { Feat } from './campaign/feats.js';
+import { awardMedal } from './campaign/medals.js';
 import { markLocalChange } from './cloud/syncMark.js';
 import { isSidePanelLayout } from './layout.js';
 import type { Outcome } from './outcome.js';
@@ -76,6 +80,13 @@ interface ConquestStore extends TroopOrderControls {
   order: TroopOrder | null;
   /** What the last order changed; a new turn wipes it. */
   outcome: Outcome | null;
+  /** Goals just met, waiting to be told. */
+  feat: Feat | null;
+  /** Chapters closed that the player has not celebrated yet. */
+  closedChapters: readonly ChapterId[];
+  celebrated: () => void;
+  /** The goals were told: they do not come up again. */
+  toldFeat: () => void;
   start: (options: ConquestOptions, ticket?: ConquestTicket | null) => void;
   act: (action: ConquestAction) => void;
   /** Gives an order of the living world. */
@@ -92,7 +103,7 @@ interface ConquestStore extends TroopOrderControls {
 /** What belongs to the game being left, and not to the next one. */
 function forgetGame() {
   clearEmblem();
-  useConquestStore.setState({ outcome: null });
+  useConquestStore.setState({ outcome: null, feat: null, closedChapters: [] });
   useWorldStore.getState().reset();
 }
 
@@ -102,6 +113,14 @@ export const useConquestStore = create<ConquestStore>((set, get) => {
     markLocalChange();
     set({ ...(save ?? NO_SAVE), order: null });
   };
+  const tellCampaign = (before: ConquestState, after: ConquestState) => {
+    const feat = featBetween(before, after);
+    if (!feat) return;
+    if (feat.closed) {
+      set({ feat: null, closedChapters: [...get().closedChapters, feat.closed] });
+      if (hasFinishedCampaign(after)) awardMedal(after);
+    } else set({ feat: { ...feat, goals: [...(get().feat?.goals ?? []), ...feat.goals] } });
+  };
   const play = (move: StoryMove) => {
     const { game, record } = get();
     if (!game) return;
@@ -110,12 +129,17 @@ export const useConquestStore = create<ConquestStore>((set, get) => {
     update({ game: next, record: recordMove(record, move) });
     const take = (get().outcome?.take ?? 0) + 1;
     set({ outcome: move.type === 'end_turn' ? null : { before: game, after: next, take } });
+    tellCampaign(game, next);
   };
   return {
     ...(loadConquestSave() ?? NO_SAVE),
     selected: null,
     order: null,
     outcome: null,
+    feat: null,
+    closedChapters: [],
+    celebrated: () => set({ closedChapters: get().closedChapters.slice(1) }),
+    toldFeat: () => set({ feat: null }),
     start: (options, ticket = null) => {
       trackGameStarted({
         difficulty: options.warMode ? 'war' : 'peace',

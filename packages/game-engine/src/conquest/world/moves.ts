@@ -8,6 +8,7 @@ import { applyWorldAction, isGroupName } from './actions.js';
 import type { WorldAction } from './actions.js';
 import { ACT_IDS } from './acts.js';
 import { ATOM_MOVES } from './atom/orders.js';
+import { followCampaign } from './campaign/index.js';
 import { COLUMN_TYPES } from './command.js';
 import { isBill } from './congress.js';
 import { DECREES } from './decrees.js';
@@ -120,7 +121,8 @@ export function unpackStoryMove(packed: unknown): StoryMove | null {
 
 /** Applies a move; one that is not allowed right now returns the same state object. */
 export function applyStoryMove(state: ConquestState, move: StoryMove): ConquestState {
-  return isWorldOrder(move.type)
+  const next = isWorldOrder(move.type)
     ? applyWorldAction(state, move as WorldAction)
     : applyConquestMove(state, move as ConquestMove);
+  return next === state ? state : followCampaign(next);
 }

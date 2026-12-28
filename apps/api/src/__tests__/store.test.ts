@@ -13,7 +13,7 @@ const SECRET = 'test-webhook-secret';
 let db: D1Database;
 
 function context(request: Request, userId: string | null = null): RouteContext {
-  const session = userId ? { user: { id: userId, isAnonymous: false } } : null;
+  const session = userId ? { user: { id: userId, isAnonymous: false }, session: { id: 'session-1' } } : null;
   const auth = { api: { getSession: async () => session } } as unknown as Auth;
   const env = { DB: db, WEB_URL: 'https://game.test', IMPULTIENDA_WEBHOOK_SECRET: SECRET } as unknown as Env;
   return { env, request, url: new URL(request.url), auth };

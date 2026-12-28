@@ -15,9 +15,10 @@ const stripe = new Stripe('sk_test_dummy');
 let db: D1Database;
 let env: Env;
 let linePrice: string;
+let isRefunded = false;
 
 function context(request: Request, userId: string | null = null): RouteContext {
-  const session = userId ? { user: { id: userId, isAnonymous: false } } : null;
+  const session = userId ? { user: { id: userId, isAnonymous: false }, session: { id: 'session-1' } } : null;
   const auth = { api: { getSession: async () => session } } as unknown as Auth;
   return { env, request, url: new URL(request.url), auth };
 }
@@ -120,13 +121,15 @@ beforeEach(async () => {
     STRIPE_WEBHOOK_SECRET: WEBHOOK_SECRET,
   };
   linePrice = PRICE_BY_ENTITLEMENT['presidents_pack']!;
+  isRefunded = false;
   vi.stubGlobal(
     'fetch',
     vi.fn(async () =>
       Response.json({
-        object: 'list',
-        has_more: false,
-        data: [{ object: 'item', price: { id: linePrice } }],
+        id: 'cs_test_1',
+        object: 'checkout.session',
+        line_items: { object: 'list', data: [{ object: 'item', price: { id: linePrice } }] },
+        payment_intent: { id: 'pi_1', latest_charge: { id: 'ch_1', refunded: isRefunded } },
       }),
     ),
   );
@@ -208,6 +211,14 @@ describe('stripe-webhook', () => {
     expect(response.status).toBe(200);
     expect(await grantedSession('alice', 'full_access')).toBeUndefined();
     notGrantedLog({ sessionId: 'cs_test_1', reason: 'price mismatch' });
+  });
+
+  it('does not grant a purchase that was refunded before it was told', async () => {
+    isRefunded = true;
+    const response = await call(stripeWebhook, context(await webhookRequest(paid)));
+    expect(response.status).toBe(200);
+    expect(await grantedSession('alice', 'presidents_pack')).toBeUndefined();
+    notGrantedLog({ sessionId: 'cs_test_1', reason: 'refunded' });
   });
 
   it('retries Stripe once, then answers non-2xx so Stripe redelivers', async () => {

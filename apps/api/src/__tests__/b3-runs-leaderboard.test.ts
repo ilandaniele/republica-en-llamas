@@ -30,7 +30,7 @@ let db: D1Database;
 let env: Env;
 
 function context(request: Request, userId: string | null): RouteContext {
-  const session = userId ? { user: { id: userId, isAnonymous: false } } : null;
+  const session = userId ? { user: { id: userId, isAnonymous: false }, session: { id: 'session-1' } } : null;
   const auth = { api: { getSession: async () => session } } as unknown as Auth;
   return { env, request, url: new URL(request.url), auth };
 }

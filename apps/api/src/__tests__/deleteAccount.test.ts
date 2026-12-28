@@ -29,7 +29,9 @@ const OWNED_TABLES = [
 let db: D1Database;
 
 function context(body: unknown, user: { id: string; isAnonymous?: boolean } | null): RouteContext {
-  const auth = { api: { getSession: async () => (user ? { user } : null) } } as unknown as Auth;
+  const auth = {
+    api: { getSession: async () => (user ? { user, session: { id: 'session-1' } } : null) },
+  } as unknown as Auth;
   const request = new Request('https://game.test/api/account', {
     method: 'POST',
     headers: { 'content-type': 'application/json' },

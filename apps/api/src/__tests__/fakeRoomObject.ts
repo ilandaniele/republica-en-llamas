@@ -57,9 +57,9 @@ export function fakeRoomObject(env = {} as Env) {
     );
     return { status: response.status, body: (await response.json()) as RoomView & { error?: string } };
   };
-  const attach = (userId: string) => {
+  const attach = (userId: string, sessionId = 'session-1') => {
     const ws = new FakeSocket();
-    ws.serializeAttachment({ userId, windowStart: Date.now(), count: 0 });
+    ws.serializeAttachment({ userId, sessionId, windowStart: Date.now(), count: 0 });
     sockets.push({ ws, tags: [userId] });
     return ws;
   };

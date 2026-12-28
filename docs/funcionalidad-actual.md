@@ -484,6 +484,7 @@ Reglas en `packages/game-engine/src/conquest/voter.ts`; pantalla en `apps/web/sr
 
 Es el único modo de un jugador, "Tu historia". Se elige a quién encarnar: un presidente de hoy o de otra época, alguien importante (gobernador, general, empresario) o un civil. Tiene su propio ranking (ver 7.3). La Conquista clásica ya no se puede empezar; las partidas en curso se terminan igual. El diseño completo está en [mundo-vivo.md](mundo-vivo.md).
 
+- **Campaña:** cada personaje tiene la suya, de 4 o 5 capítulos con metas (viajar, juntar plata, fundar un partido, llegar a la Rosada, firmar tratados). Cerrar un capítulo da plata, renombre y puntos; terminarla deja una medalla en la pantalla de elegir. Después se puede seguir jugando.
 - **Tu personaje** está parado en el mapa y camina. Hay que llegar a un lugar para actuar ahí (puerto, campo, universidad, santuario, base). Moverse y llegar traen cartas según el lugar y el cargo.
 - **Cartas:** unas 170. Según el lugar, el trabajo, el cargo, las guerras, los decretos, los inventos y la clandestinidad. Algunas respuestas abren una historia que vuelve turnos después; los asuntos abiertos se ven en el panel Vos y en el mapa. Cada respuesta dice antes qué trae.
 - **Unidades:** infantería, gendarmería, policía, blindados, artillería, buques, submarinos, drones y enjambres. Se eligen, se les marca un destino, se ve la ruta y el daño esperado, y siguen solas si el viaje lleva varios turnos. Rodear una ciudad la sitia. También se les puede ordenar desde el panel Unidades, con "Mover o atacar", sin tocar el mapa.

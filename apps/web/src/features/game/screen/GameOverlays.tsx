@@ -25,24 +25,6 @@ export function MilestoneToast({ milestone }: { milestone: number | null }) {
   );
 }
 
-const CONFETTI = Array.from({ length: 36 }, (_, i) => ({
-  left: `${(i * 37) % 100}%`,
-  background: ['#8cbce6', '#ffffff', '#f7b733'][i % 3],
-  animationDelay: `${(i * 53) % 700}ms`,
-  animationDuration: `${1500 + ((i * 71) % 900)}ms`,
-}));
-
-/** Paper thrown from the galleries when Congress passes a law. */
-export function LawConfetti() {
-  return (
-    <div className="law-confetti" aria-hidden="true">
-      {CONFETTI.map((style, index) => (
-        <span key={index} style={style} />
-      ))}
-    </div>
-  );
-}
-
 export function ActiveShocks({ shocks }: { shocks: GameState['activeShocks'] }) {
   const { t } = useTranslation();
   if (shocks.length === 0) return null;

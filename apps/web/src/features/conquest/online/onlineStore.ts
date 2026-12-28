@@ -42,7 +42,7 @@ interface OnlineStore {
 }
 
 /** Reasons the server gives for closing a member's socket that have their own message. */
-const CLOSE_REASONS = ['not_member', 'removed'];
+const CLOSE_REASONS = ['not_member', 'removed', 'signed_out'];
 
 /** The room closed or the player is no longer in it; anything else may work on the next try. */
 const isGone = (error: unknown): boolean => error instanceof ApiError && [403, 404].includes(error.status);

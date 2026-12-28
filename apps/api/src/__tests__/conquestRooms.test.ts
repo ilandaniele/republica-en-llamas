@@ -737,8 +737,8 @@ describe('ConquestRoom durable object', () => {
     vi.useRealTimers();
   });
 
-  async function startedObject() {
-    const object = fakeRoomObject();
+  async function startedObject(env?: Env) {
+    const object = fakeRoomObject(env);
     await object.command('alice', {
       type: 'create',
       code: CODE,
@@ -754,6 +754,34 @@ describe('ConquestRoom durable object', () => {
     await object.command('alice', { type: 'start' });
     return { ...object, alice, bob };
   }
+
+  it('closes the socket of whoever signed out since they connected', async () => {
+    vi.useFakeTimers();
+    const db = createTestDb();
+    const now = new Date();
+    const later = new Date(now.getTime() + 3_600_000).toISOString();
+    await db
+      .prepare(
+        `insert into "user" (id, name, email, emailVerified, createdAt, updatedAt) values ('alice', 'a', 'a@x', 0, ?1, ?1)`,
+      )
+      .bind(now.toISOString())
+      .run();
+    await db
+      .prepare(
+        `insert into "session" (id, expiresAt, token, createdAt, updatedAt, userId) values ('session-1', ?2, 't', ?1, ?1, 'alice')`,
+      )
+      .bind(now.toISOString(), later)
+      .run();
+    const { alice, message } = await startedObject({ DB: db } as Env);
+    vi.advanceTimersByTime(ROOM_LIMITS.messageWindowMs);
+    await message(alice, { type: 'get' });
+    expect(alice.closed).toBeNull();
+
+    await db.prepare('delete from "session"').run();
+    vi.advanceTimersByTime(ROOM_LIMITS.messageWindowMs);
+    await message(alice, { type: 'get' });
+    expect(alice.closed).toEqual({ code: 1008, reason: 'signed_out' });
+  });
 
   it('stores the room, answers members only and schedules the lobby cleanup', async () => {
     const object = fakeRoomObject();
@@ -1087,7 +1115,7 @@ describe('conquest room routes', () => {
       ...init,
       headers: { 'content-type': 'application/json', origin: WEB_URL, ...init.headers },
     });
-    const session = user ? { user: { id: user, isAnonymous: true } } : null;
+    const session = user ? { user: { id: user, isAnonymous: true }, session: { id: 'session-1' } } : null;
     const auth = { api: { getSession: async () => session } } as unknown as Auth;
     const ctx: RouteContext = { env, request, url: new URL(request.url), auth };
     return conquestRooms(ctx).catch(errorResponse);

@@ -1,7 +1,8 @@
 import { canPlayScenario } from '@republica/game-engine';
 import { requireUser, userEntitlements } from '../context.js';
 import type { RouteContext } from '../context.js';
-import { ROOM_USER_HEADER } from '../conquest/ConquestRoom.js';
+import type { SessionUser } from '../auth.js';
+import { ROOM_SESSION_HEADER, ROOM_USER_HEADER } from '../conquest/ConquestRoom.js';
 import type { RoomCommandRequest } from '../conquest/ConquestRoom.js';
 import { ROOM_LIMITS, isRoomCode, newRoomCode } from '../conquest/limits.js';
 import { listPublicRooms } from '../conquest/listing.js';
@@ -61,14 +62,15 @@ async function createRoom(ctx: RouteContext, userId: string): Promise<Response> 
 }
 
 /** Cookies ride along on WebSocket upgrades, so the origin is checked even though it is a GET. */
-function connectSocket(ctx: RouteContext, code: string, userId: string): Promise<Response> {
+function connectSocket(ctx: RouteContext, code: string, user: SessionUser): Promise<Response> {
   const { request, env } = ctx;
   if (!request.headers.has('Origin')) throw new RequestError(403, 'Origin not allowed');
   assertAllowedOrigin(request, allowedOrigins(env.WEB_URL, env.ALLOWED_ORIGINS));
   if (request.headers.get('Upgrade')?.toLowerCase() !== 'websocket')
     throw new RequestError(426, 'Expected a WebSocket upgrade');
   const headers = new Headers(request.headers);
-  headers.set(ROOM_USER_HEADER, userId);
+  headers.set(ROOM_USER_HEADER, user.id);
+  headers.set(ROOM_SESSION_HEADER, user.sessionId);
   return roomStub(ctx, code).fetch('https://conquest-room/ws', { headers });
 }
 
@@ -132,7 +134,7 @@ export async function conquestRooms(ctx: RouteContext): Promise<Response> {
   if (!isRoomCode(code) || rest.length || !operation) throw new RequestError(404, 'Not found');
   if (operation === 'ws') {
     await enforceUserRateLimit(ctx.env.DB, user.id, 'conquest-join');
-    return connectSocket(ctx, code, user.id);
+    return connectSocket(ctx, code, user);
   }
   const command = await memberCommand(ctx, operation, user.id);
   return send(roomStub(ctx, code), { userId: user.id, command });

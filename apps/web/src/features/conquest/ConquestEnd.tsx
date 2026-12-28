@@ -1,7 +1,7 @@
 import { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
-import { provinceCrime } from '@republica/game-engine';
+import { campaignChapters, campaignProgress, provinceCrime } from '@republica/game-engine';
 import type { ConquestState, ConquestStatus } from '@republica/game-engine';
 import { Modal } from '../../components/Modal.js';
 import { RankSubmit } from './cloud/RankSubmit.js';
@@ -66,6 +66,14 @@ export function ConquestEnd({ game }: { game: ConquestState }) {
         <p className="conquest-end-score tabular-nums">{t('conquest.end.score', { score: game.score })}</p>
         {game.turnLimit === undefined && (
           <p className="conquest-muted">{t('conquest.crime.lasted', { count: game.turn })}</p>
+        )}
+        {game.world && (
+          <p className="conquest-muted">
+            {t('conquest.saga.reached', {
+              done: campaignProgress(game).chapter,
+              total: campaignChapters(game).length,
+            })}
+          </p>
         )}
         <p className="conquest-muted">
           {game.household

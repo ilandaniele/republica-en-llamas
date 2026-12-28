@@ -125,6 +125,19 @@
   filter: grayscale(0.85) brightness(0.6);
 }
 
+.cast-card-medal {
+  display: grid;
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--gold);
+  color: var(--night);
+}
+
 .cast-card-text {
   display: grid;
   gap: 2px;

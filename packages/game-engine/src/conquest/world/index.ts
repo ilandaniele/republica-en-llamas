@@ -66,6 +66,17 @@ export { isInDanger, survivalBelow } from './atom/strike.js';
 export { attackOdds, attackTarget, isAtWarWith, isInRange } from './battle.js';
 export type { AttackTarget, Odds } from './battle.js';
 export {
+  CHAPTER_POINTS,
+  CHAPTER_REWARD,
+  GOAL_REWARD,
+  campaignChapters,
+  campaignGoals,
+  campaignProgress,
+  currentChapter,
+} from './campaign/index.js';
+export { CAMPAIGNS, CHAPTERS } from './campaign/chapters.js';
+export type { CampaignGoal, CampaignId, CampaignProgress, ChapterId, GoalId } from './campaign/types.js';
+export {
   STORY_IDS,
   TECH_CARD,
   WORLD_CARDS,

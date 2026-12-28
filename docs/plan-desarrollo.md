@@ -1,6 +1,6 @@
 # Plan de desarrollo: República en Llamas
 
-Documento vivo, al día al 26 de diciembre de 2026. Junta todo lo que pediste para el juego, ordenado en fases. Cada ítem tiene un estado:
+Documento vivo, al día al 28 de diciembre de 2026. Junta todo lo que pediste para el juego, ordenado en fases. Cada ítem tiene un estado:
 
 - ✅ hecho y en producción
 - 🔄 en curso (PR abierto o en desarrollo)
@@ -326,12 +326,23 @@ El detalle, técnica por técnica, está en [graficos.md](graficos.md).
 
 | Ítem | Estado |
 |---|---|
-| Seis épocas nuevas: 1930, 1946, 1958, 1973, 2002 y 2015, con presidente, partidos, economía y cartas propias | ✅ En la rama |
-| Ocho maneras de empezar hoy: default, cartel, país partido, Malvinas, borde nuclear, epidemia, guerra comercial y viento de cola | ✅ En la rama |
-| Cada época arranca con lo que pasaba en el mundo (el petróleo de 1973, Malvinas, la crisis del 30) | ✅ En la rama |
-| 36 cartas de época, por año: una partida larga las va cruzando | ✅ En la rama |
-| Nada del futuro en una época vieja: países, tecnologías, bombas, drones, influencers y partidos | ✅ En la rama |
-| Los asaltos recién empiezan en el turno 5 | ✅ En la rama |
+| Seis épocas nuevas: 1930, 1946, 1958, 1973, 2002 y 2015, con presidente, partidos, economía y cartas propias | ✅ PR 231 |
+| Ocho maneras de empezar hoy: default, cartel, país partido, Malvinas, borde nuclear, epidemia, guerra comercial y viento de cola | ✅ PR 231 |
+| Cada época arranca con lo que pasaba en el mundo (el petróleo de 1973, Malvinas, la crisis del 30) | ✅ PR 231 |
+| 36 cartas de época, por año: una partida larga las va cruzando | ✅ PR 231 |
+| Nada del futuro en una época vieja: países, tecnologías, bombas, drones, influencers y partidos | ✅ PR 231 |
+| Los asaltos recién empiezan en el turno 5 | ✅ PR 231 |
+
+## Fase 30: Campañas
+
+| Ítem | Estado |
+|---|---|
+| Siete campañas según quién seas: 4 o 5 capítulos, cada uno con metas que se ven con su avance | ✅ PR de campañas |
+| Premio al cerrar un capítulo (plata, renombre y puntos), con festejo y sonido, y medalla al terminar | ✅ PR de campañas |
+| La historia sigue después del último capítulo: no hay último turno | ✅ PR de campañas |
+| Pantalla de juego que se explica sola: cada número, paso y botón | ✅ PR 236 |
+| Cerrar sesión corta la sala online en segundos | ✅ PR de campañas |
+| Un reembolso de Stripe anterior a la compra terminada ya no entrega el contenido | ✅ PR de campañas |
 
 ## Límites conocidos
 
@@ -339,8 +350,7 @@ El detalle, técnica por técnica, está en [graficos.md](graficos.md).
 - **Noticias:** el tema y los países son reales; los titulares y lo que sigue son ficción. Los golpes de Estado son siempre
   inventados, porque un título no alcanza para saber si es de hoy. Las épocas históricas no usan noticias.
 - **Armas de cada país:** una parte se cotejó con Wikipedia y otra no. Lo menos seguro son fusiles, drones y buques de países chicos.
-- **Online:** una conexión ya abierta sigue autorizada después de cerrar sesión, hasta que se corta.
-- **Pagos:** un reembolso de Stripe que llega antes que la compra terminada no queda registrado. Falta la primera venta real.
+- **Pagos:** falta la primera venta real.
 
 ## Ideas por ubicar
 

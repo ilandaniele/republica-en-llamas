@@ -43,7 +43,10 @@ async function call(handler: Handler, path: string, player: Player, method = 'GE
     ...(body !== undefined && { body: JSON.stringify(body) }),
   });
   const auth = {
-    api: { getSession: async () => player && { user: { isAnonymous: false, ...player } } },
+    api: {
+      getSession: async () =>
+        player && { user: { isAnonymous: false, ...player }, session: { id: 'session-1' } },
+    },
   } as unknown as Auth;
   const env = { DB: db, WEB_URL } as unknown as Env;
   const response = await handler({ env, request, url: new URL(request.url), auth }).catch(errorResponse);

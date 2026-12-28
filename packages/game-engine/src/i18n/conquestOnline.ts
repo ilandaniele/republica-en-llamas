@@ -89,6 +89,7 @@ export const CONQUEST_ONLINE_ES: Record<string, string> = {
   'conquest.online.error.not_member': 'No estás en esa sala.',
   'conquest.online.error.removed':
     'El anfitrión te sacó de la sala, así que no podés volver a entrar. Podés sumarte a otra o crear la tuya.',
+  'conquest.online.error.signed_out': 'Cerraste la sesión. Entrá de nuevo para volver a la sala.',
   'conquest.online.error.remove_self': 'No te podés sacar a vos. Para irte, usá Salir de la sala.',
   'conquest.online.error.player_gone': 'Ese jugador ya no está en la sala.',
   'conquest.online.error.not_host': 'Eso solo lo puede hacer el anfitrión.',
@@ -323,6 +324,7 @@ export const CONQUEST_ONLINE_EN: Record<string, string> = {
   'conquest.online.error.not_member': 'You are not in that room.',
   'conquest.online.error.removed':
     'The host removed you from the room, so you cannot join it again. You can join another or create your own.',
+  'conquest.online.error.signed_out': 'You signed out. Sign in again to go back to the room.',
   'conquest.online.error.remove_self': 'You cannot remove yourself. To go, use Leave room.',
   'conquest.online.error.player_gone': 'That player is no longer in the room.',
   'conquest.online.error.not_host': 'Only the host can do that.',

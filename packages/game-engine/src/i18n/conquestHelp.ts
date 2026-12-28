@@ -9,6 +9,9 @@ export const CONQUEST_HELP_ES: Record<string, string> = flattenTexts('conquest.h
   map: 'El mapa',
   orders: 'Los botones',
   turn: 'Cómo se juega un turno',
+  campaign: 'Para qué jugás',
+  campaignHint:
+    'Tu personaje tiene una campaña con capítulos. Cada capítulo pide tres metas: cumplir una te da plata, y cerrar el capítulo suma plata, renombre y puntos. Lo que ya cumpliste no se pierde. Cuando termina la campaña podés seguir jugando.',
   item: {
     actions: {
       name: 'Acciones',
@@ -129,6 +132,9 @@ export const CONQUEST_HELP_EN: Record<string, string> = flattenTexts('conquest.h
   map: 'The map',
   orders: 'The buttons',
   turn: 'How a turn is played',
+  campaign: 'What you play for',
+  campaignHint:
+    'Your character has a campaign with chapters. Each chapter asks for three goals: meeting one gives you money, and closing the chapter adds money, renown and points. What you already met is never lost. When the campaign ends you can keep playing.',
   item: {
     actions: {
       name: 'Actions',

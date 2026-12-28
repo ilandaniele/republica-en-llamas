@@ -47,6 +47,7 @@ export function worldNewsText(t: Translate, entry: WorldEntry, game: ConquestSta
         ? headlineText(t, { ...entry, kind: entry.flash, nation: entry.nation, stage: entry.stage ?? 1 })
         : '',
     turn: entry.turn,
+    chapter: entry.chapter ? t(`conquest.saga.chapter.${entry.chapter}`) : '',
     province: entry.province ? provinceName(entry.province) : '',
     nation: entry.nation ? nationName(entry.nation) : '',
     rival: entry.rival ? nationName(entry.rival) : '',

@@ -7,6 +7,7 @@ export interface SoundCtx {
   playCrisisAlert: () => void;
   playGameOver: () => void;
   playVictoryTick: () => void;
+  playGoalMet: () => void;
   playVoteTick: (frequency: number) => void;
 }
 
@@ -17,6 +18,7 @@ export const SoundContext = createContext<SoundCtx>({
   playCrisisAlert: () => {},
   playGameOver: () => {},
   playVictoryTick: () => {},
+  playGoalMet: () => {},
   playVoteTick: () => {},
 });
 
@@ -24,7 +26,8 @@ export function useSounds() {
   return useContext(SoundContext);
 }
 
-export type SoundCue = 'playCardFlip' | 'playCrisisAlert' | 'playGameOver' | 'playVictoryTick';
+export type SoundCue =
+  'playCardFlip' | 'playCrisisAlert' | 'playGameOver' | 'playVictoryTick' | 'playGoalMet';
 
 export function useSoundCue(cue: SoundCue, trigger?: unknown) {
   const sounds = useSounds();
