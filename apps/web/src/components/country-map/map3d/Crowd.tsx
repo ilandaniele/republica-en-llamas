@@ -11,9 +11,10 @@ const viewProjection = new Matrix4();
 
 /**
  * Many small props in a handful of draw calls: detailed models for the sites near the camera and a few
- * triangles each for the rest, which is also what shows until the models load.
+ * triangles each for the rest, which is also what shows until the models load. Sites that share models belong in
+ * the same crowd: each one makes its own draw calls.
  */
-export function Crowd({ sites, nearDistance }: { sites: readonly CrowdSite[]; nearDistance: number }) {
+export function Crowd({ sites }: { sites: readonly CrowdSite[] }) {
   const models = useMapModels();
   const plan = useMemo(() => planCrowd(sites, models), [sites, models]);
   const filled = useRef<CrowdPlan>(null);
@@ -30,7 +31,7 @@ export function Crowd({ sites, nearDistance }: { sites: readonly CrowdSite[]; ne
     frustum.setFromProjectionMatrix(
       viewProjection.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse),
     );
-    const hasChanged = updateSites(plan, camera.position, frustum, nearDistance);
+    const hasChanged = updateSites(plan, camera.position, frustum);
     if (!hasChanged && filled.current === plan) return;
     filled.current = plan;
     fillLayers(plan, meshes.current);
@@ -44,6 +45,7 @@ export function Crowd({ sites, nearDistance }: { sites: readonly CrowdSite[]; ne
           ref={(mesh) => void (meshes.current[index] = mesh)}
           args={[geometry, material, capacity]}
           dispose={null}
+          frustumCulled={false}
           castShadow={isSolid}
           receiveShadow={isSolid}
           raycast={() => null}

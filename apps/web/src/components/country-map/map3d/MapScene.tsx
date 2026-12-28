@@ -26,10 +26,10 @@ import { Landscape } from './Landscape.js';
 import { OrderTargets } from './OrderTargets.js';
 import { PlaceLabels } from './PlaceLabels.js';
 import { ProvinceBlock } from './ProvinceBlock.js';
-import { Cities } from './Cities.js';
+import { NeighbourNames } from './Cities.js';
 import { Daylight } from './Daylight.js';
 import { Roads } from './Roads.js';
-import { Traffic } from './Traffic.js';
+import { Buildings } from './Buildings.js';
 import { coverWithFrost, loadSatellite, showGroundMarks } from './relief.js';
 import { FirstFrame } from './graphics/FirstFrame.js';
 import { useMapResources } from './resources.js';
@@ -148,11 +148,11 @@ export function MapScene({
       )}
       {!reducedMotion && <SkyClock />}
       <Landscape relief={resources.relief} />
-      <Cities />
+      <Buildings sizes={sizes} razed={razed} />
+      <NeighbourNames />
       <Forests marks={marks} />
       {quality === 'high' && <Grass relief={resources.relief} marks={marks} />}
       <Roads />
-      <Traffic />
       <Harbors reducedMotion={reducedMotion} />
       <Landmarks reducedMotion={reducedMotion} />
       <OrbitControls

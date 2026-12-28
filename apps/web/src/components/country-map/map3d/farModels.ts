@@ -42,6 +42,7 @@ export const FAR_GEOMETRY: Record<FarShape, BufferGeometry> = {
   mark: new CylinderGeometry(0.5, 0.5, 1, 20),
   cone: new ConeGeometry(0.42, 1, 7, 1, true).translate(0, 0.5, 0),
 };
+FAR_GEOMETRY.mark.computeBoundingBox();
 export const FAR_MATERIAL = new MeshStandardMaterial({ roughness: 0.95, flatShading: true });
 
 export interface FarModel {

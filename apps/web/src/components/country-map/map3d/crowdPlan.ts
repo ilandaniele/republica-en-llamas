@@ -1,9 +1,11 @@
-import { Color, MathUtils, Matrix4, Sphere, Vector3 } from 'three';
-import type { BufferGeometry, Frustum, InstancedMesh, Material } from 'three';
+import { Color, MathUtils, Sphere, Vector3 } from 'three';
+import type { BufferGeometry, Frustum, InstancedMesh, Material, Matrix4 } from 'three';
 import { FAR_GEOMETRY, FAR_MATERIAL, MARK, farModel } from './farModels.js';
 import type { CrowdModel, FarModel } from './farModels.js';
 import { materialOf } from './models.js';
 import type { MapModelName, MapModels } from './models.js';
+import { isBehindLand } from './occlusion.js';
+import type { Standpoint } from './occlusion.js';
 import { SHADOW_GEOMETRY, SHADOW_MATERIAL, shadowUnder } from './shadow.js';
 import { BUILDING_FACTOR, zoomFactor } from './zoomScale.js';
 
@@ -29,6 +31,8 @@ export interface CrowdSite {
   props: readonly CrowdProp[];
   /** Shrinks as the camera comes close, like every building (see `zoomFactor`). */
   zoom: boolean;
+  /** Camera distance from which it is drawn with simple shapes. */
+  near: number;
 }
 
 export interface CrowdLayer {
@@ -49,7 +53,7 @@ interface Placed {
   pales: boolean;
 }
 
-interface PlannedSite extends Pick<CrowdSite, 'position' | 'zoom'> {
+interface PlannedSite extends Pick<CrowdSite, 'position' | 'zoom' | 'near'>, Standpoint {
   /** The props as simple shapes, as light models and in full detail; shapes alone without models. */
   levels: readonly (readonly Placed[])[];
   level: number;
@@ -70,16 +74,35 @@ export const FULL_DETAIL = 2.6;
 const DETAIL_HYSTERESIS = 1.08;
 /** Relative change of distance worth drawing again. */
 const DISTANCE_STEP = 0.01;
-/** Room around a site's centre that counts as on screen, in world units. */
-const SITE_RADIUS = 0.8;
+/** Size of a model at its own scale until it loads, more than any of them. */
+const MODEL_SPAN = 0.3;
+/** Length of a shadow for each unit of height, which can enter the picture before what casts it. */
+const SHADOW_LENGTH = 1.5;
 /** Out of the picture: not drawn at all. */
 export const UNSEEN = -1;
-const bounds = new Sphere(undefined, SITE_RADIUS);
+const bounds = new Sphere();
 const WHITE = new Color('#ffffff');
 const PALE = new Color('#e8dcc4');
 const PALEST = 0.55;
 /** Camera distances between which buildings turn pale. */
 const PALING = [8, 20] as const;
+
+const spot = new Vector3();
+
+/** How far from its centre and how high a site goes at its largest. */
+function extentOf({ props, zoom }: CrowdSite, models: MapModels | null): Pick<Standpoint, 'reach' | 'top'> {
+  let [reach, top] = [0, 0];
+  for (const { model, matrix } of props) {
+    const { x, y, z } = spot.setFromMatrixPosition(matrix);
+    const scale = matrix.getMaxScaleOnAxis();
+    const box = model === MARK ? FAR_GEOMETRY.mark.boundingBox : models?.geometry[model].boundingBox;
+    const span = box ? Math.max(box.min.length(), box.max.length()) : MODEL_SPAN;
+    reach = Math.max(reach, Math.hypot(x, z) + scale * span);
+    top = Math.max(top, y + scale * (box?.max.y ?? MODEL_SPAN));
+  }
+  const largest = zoom ? BUILDING_FACTOR : 1;
+  return { reach: reach * largest, top: top * largest };
+}
 
 /** One layer per model and level of detail and one per simple shape, with every prop's place in each. */
 export function planCrowd(sites: readonly CrowdSite[], models: MapModels | null): CrowdPlan {
@@ -135,38 +158,40 @@ export function planCrowd(sites: readonly CrowdSite[], models: MapModels | null)
     ];
     return [distant, close('light'), close('geometry')];
   };
-  const planned = sites.map(({ position, zoom, props }) => ({
-    position,
-    zoom,
-    levels: levelsOf(props),
+  const planned = sites.map((site) => ({
+    position: site.position,
+    zoom: site.zoom,
+    near: site.near,
+    ...extentOf(site, models),
+    levels: levelsOf(site.props),
     level: UNSEEN,
-    varies: zoom || props.some(({ seen }) => seen),
+    varies: site.zoom || site.props.some(({ seen }) => seen),
     distance: -1,
   }));
   return { layers, sites: planned };
 }
 
 /** How much detail a site on screen deserves at a distance. */
-function levelAt({ level, levels }: PlannedSite, distance: number, nearDistance: number): number {
+function levelAt({ level, levels, near }: PlannedSite, distance: number): number {
   const reaches = (wanted: number, limit: number) =>
     levels.length > wanted && distance < limit * (level >= wanted ? DETAIL_HYSTERESIS : 1);
-  if (reaches(2, Math.min(FULL_DETAIL, nearDistance))) return 2;
-  return reaches(1, nearDistance) ? 1 : 0;
+  if (reaches(2, Math.min(FULL_DETAIL, near))) return 2;
+  return reaches(1, near) ? 1 : 0;
 }
 
-/** Picks each site's detail, if on screen, and size for the camera; false when nothing drawn would change. */
-export function updateSites(
-  { sites }: CrowdPlan,
-  camera: Vector3,
-  frustum: Frustum,
-  nearDistance: number,
-): boolean {
+/**
+ * Picks each site's detail and size for the camera; false when nothing drawn would change. What is off the screen
+ * is left out and so is a detailed site behind a mountain: simple shapes cost less than finding out.
+ */
+export function updateSites({ sites }: CrowdPlan, camera: Vector3, frustum: Frustum): boolean {
   let changed = false;
   for (const site of sites) {
     const { x, y, z } = site.position;
     const distance = Math.hypot(camera.x - x, camera.y - y, camera.z - z);
     bounds.center.set(x, y, z);
-    const level = frustum.intersectsSphere(bounds) ? levelAt(site, distance, nearDistance) : UNSEEN;
+    bounds.radius = Math.max(site.reach, site.top) + site.top * SHADOW_LENGTH;
+    const wanted = frustum.intersectsSphere(bounds) ? levelAt(site, distance) : UNSEEN;
+    const level = wanted > 0 && isBehindLand(site, camera) ? UNSEEN : wanted;
     const isSameSize =
       level === UNSEEN || !site.varies || Math.abs(distance - site.distance) < DISTANCE_STEP * distance;
     if (level === site.level && isSameSize) continue;
@@ -182,8 +207,23 @@ export function presence([full, gone]: Seen, distance: number): number {
   return MathUtils.smoothstep((distance - gone) / (full - gone), 0, 1);
 }
 
-const matrix = new Matrix4();
-const size = new Vector3();
+/** Writes a placement, `left` of its size in a site drawn at `scale`, as an instance's matrix. */
+function writeMatrix(
+  { array }: InstancedMesh['instanceMatrix'],
+  index: number,
+  { elements }: Matrix4,
+  { x, y, z }: Vector3,
+  scale: number,
+  left: number,
+) {
+  const at = index * 16;
+  for (let element = 0; element < 11; element++) array[at + element] = elements[element]! * scale * left;
+  array[at + 12] = elements[12]! * scale + x;
+  array[at + 13] = elements[13]! * scale + y;
+  array[at + 14] = elements[14]! * scale + z;
+  array[at + 15] = 1;
+}
+
 const color = new Color();
 
 /** Writes every prop into the layer it is drawn with now. */
@@ -196,12 +236,7 @@ export function fillLayers({ sites }: CrowdPlan, meshes: readonly (InstancedMesh
       const left = placed.seen ? presence(placed.seen, distance) : 1;
       if (left === 0) continue;
       const mesh = meshes[placed.layer]!;
-      matrix
-        .makeScale(scale, scale, scale)
-        .setPosition(position)
-        .multiply(placed.matrix)
-        .scale(size.setScalar(left));
-      mesh.setMatrixAt(mesh.count, matrix);
+      writeMatrix(mesh.instanceMatrix, mesh.count, placed.matrix, position, scale, left);
       mesh.setColorAt(
         mesh.count,
         placed.pales ? color.lerpColors(placed.color, PALE, paleness) : placed.color,
@@ -218,6 +253,5 @@ export function fillLayers({ sites }: CrowdPlan, meshes: readonly (InstancedMesh
       written.addUpdateRange(0, mesh.count * written.itemSize);
       written.needsUpdate = true;
     }
-    mesh.computeBoundingSphere();
   }
 }

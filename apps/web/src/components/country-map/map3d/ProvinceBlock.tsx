@@ -13,10 +13,8 @@ import { BANK_COLOR } from './world.js';
 import { Town } from './Town.js';
 import { argentineCitySpots } from './campaign.js';
 import { CityNames } from './Cities.js';
-import { Crowd } from './Crowd.js';
 import { EventBeacon } from './EventBeacon.js';
 import { StreetScenes } from './StreetScenes.js';
-import { provinceSites, townNear } from './settlements.js';
 import { provinceTownRadius } from './townPlan.js';
 import { SPOTLIGHT_COLORS } from '../map/eventSpotlight.js';
 import type { EventSpotlight } from '../map/eventSpotlight.js';
@@ -108,7 +106,6 @@ export function ProvinceBlock(props: ProvinceBlockProps) {
   const anchor = useMemo(() => anchor3d(id, height), [id, height]);
   const troopBase = useMemo(() => troopAnchor(id, height), [id, height]);
   const cities = useMemo(() => argentineCitySpots(id).filter(({ name }) => !razed.has(name)), [id, razed]);
-  const sites = useMemo(() => provinceSites(id, size, razed), [id, size, razed]);
   const materials = useProvinceMaterials({ ...props, accent });
 
   const hover = onHover && {
@@ -141,7 +138,6 @@ export function ProvinceBlock(props: ProvinceBlockProps) {
         </>
       )}
       {spotlight && <EventBeacon spotlight={spotlight} position={anchor} reducedMotion={reducedMotion} />}
-      <Crowd sites={sites} nearDistance={townNear()} />
       <CityNames spots={cities} />
       {showTroops && (
         <TroopMarkers

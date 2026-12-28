@@ -79,6 +79,7 @@ function townSite(id: string, size: number): CrowdSite {
   return {
     position: townBase(id),
     zoom: true,
+    near: townNear(),
     props: [...townProps(provinceTown(id, size, provinceRegion(id))), ...mark('capital', CAPITAL_MARK)],
   };
 }
@@ -89,6 +90,7 @@ export function citySite(city: CitySpot): CrowdSite {
   return {
     position,
     zoom: true,
+    near: townNear(),
     props: [...townProps(cityTown(city)), ...dot],
   };
 }
@@ -99,6 +101,7 @@ function homesteadSites(id: string): CrowdSite[] {
   return ruralSpots(id).map(({ position, turn, normal }) => ({
     position,
     zoom: false,
+    near: townNear(),
     props: [{ model, matrix: placed([0, 0, 0], turn, HOMESTEAD_SCALE, normal), seen: HOMESTEAD_SEEN }],
   }));
 }

@@ -16,6 +16,12 @@ export interface RotorPart {
   speed: number;
 }
 
+/** Landmarks are few and tell a region's trade, so they keep their shape on every view but the widest. */
+const LANDMARK_NEAR = 40;
+const QUAY_NEAR = 26;
+/** Woods are most of the map's triangles: only the ones right by the camera get their real shape. */
+const TREE_NEAR = 5;
+
 export const LANDMARK_SCALE = 0.72;
 /** Landmarks whose tower a crowd draws and whose blades spin apart from it. */
 export const ROTORS: Partial<Record<LandmarkModel, RotorPart>> = {
@@ -28,7 +34,7 @@ export function landmarkSites(): CrowdSite[] {
   return landmarkSpots().map(({ model, position, turn }) => {
     const { normal } = groundAt(position.x, position.z);
     const matrix = placed([0, 0, 0], turn, LANDMARK_SCALE, model in ROTORS ? undefined : normal);
-    return { position, zoom: true, props: [{ model, matrix, hasShadow: true }] };
+    return { position, zoom: true, near: LANDMARK_NEAR, props: [{ model, matrix, hasShadow: true }] };
   });
 }
 
@@ -36,12 +42,12 @@ export function landmarkSites(): CrowdSite[] {
 export function quaySites(): CrowdSite[] {
   return harborSpots().map(({ quay, heading }) => {
     const matrix = placed([0, 0, 0], heading + Math.PI);
-    return { position: quay, zoom: true, props: [{ model: 'crane' as const, matrix }] };
+    return { position: quay, zoom: true, near: QUAY_NEAR, props: [{ model: 'crane' as const, matrix }] };
   });
 }
 
 const TRAFFIC_SCALE = 0.62;
-export const TRAFFIC_SEEN: Seen = [6, 9];
+const TRAFFIC_SEEN: Seen = [6, 9];
 
 /** Grain trucks and coaches on the roads between the capitals. */
 export function trafficSites(): CrowdSite[] {
@@ -52,6 +58,7 @@ export function trafficSites(): CrowdSite[] {
     return {
       position,
       zoom: true,
+      near: TRAFFIC_SEEN[1],
       props: [{ model, matrix, hasShadow: true, seen: TRAFFIC_SEEN }],
     };
   });
@@ -74,6 +81,7 @@ export function treeSites(isCleared: (x: number, y: number) => boolean = () => f
     return {
       position: new Vector3(wx, height, wz),
       zoom: false,
+      near: TREE_NEAR,
       props: [
         {
           model: unproject(x, y)[1] < CONIFER_LATITUDE ? ('firs' as const) : ('grove' as const),

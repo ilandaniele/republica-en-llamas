@@ -8,6 +8,7 @@ Leer primero `CLAUDE.md`, después este archivo y `security_best_practices_repor
 - **Datos:** `assets/world-map.json`, hecho por `scripts/build-world-map.mjs` (origen en `art/geography/README.md`). Se baja aparte (`useAtlas`), 63 KB comprimido.
 - **Código:** `components/country-map/atlas/` (2D y lógica común) y `map3d/atlas/` (3D). `FAR_ZOOM` y `WORLD_FROM` deciden cuándo pasa a vista mundial: ahí no se dibujan piezas, ciudades ni ríos, y los toques eligen países.
 - **Arranque del mapa 3D:** ya no congela la página varios segundos. `map3d/prepare.ts` arma el terreno en porciones cortas y `map/loadMap3D.ts` lo adelanta desde la pantalla de elegir personaje. Medidas en `docs/graficos.md`.
+- **Dibujo del mapa 3D:** todo lo construido es un solo `Crowd` (`map3d/Buildings.tsx`); no crear uno por provincia. Lo que está fuera de cámara o detrás de una montaña no se dibuja (`crowdPlan.ts`, `occlusion.ts`). Un tercio menos de llamadas de dibujo.
 - **Ilustraciones:** las 150 que salían de recortes (se veían con el píxel agrandado) están dibujadas de nuevo, gratis, con un modelo local a 480×270 (`personaje_*`, 100×120). Cómo rehacer una: `art/README.md`, "Local model". `art/composites/` ya no se usa.
 - **Carta del turno:** muestra la imagen entera (antes perdía hasta el 37 % del alto). En pantallas bajas y anchas (hasta 940 px de alto) la imagen va a la izquierda y las respuestas a la derecha; en el celular con tres respuestas, 2:1.
 

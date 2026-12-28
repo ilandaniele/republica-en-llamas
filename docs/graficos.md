@@ -29,6 +29,9 @@ El mapa sólo dibuja cuando algo se mueve. Lo que más costaba, y qué se hizo (
 | El mar se calculaba también debajo de la tierra | Se dibuja después de la tierra, que tapa casi todo | `Sea.tsx` |
 | Ruido calculado con cuentas en cada píxel de mar, cielo y niebla | Se lee de una textura de 256×256 hecha una sola vez | `noise.ts`, `seaShader.ts` |
 | Ciudades, árboles y casas fuera de la pantalla | No se dibujan ni se mandan a la placa; sólo se sube lo que cambió | `crowdPlan.ts` |
+| Cada provincia dibujaba sus casas por separado | Un solo lote para todo lo construido: un modelo se dibuja una vez, esté donde esté | `Buildings.tsx`, `Crowd.tsx` |
+| Lugares apenas fuera de la pantalla | El recorte por cámara usa el tamaño real de cada lugar, no un radio fijo | `crowdPlan.ts` |
+| Ciudades y bosques detrás de una montaña | No se dibujan si el terreno los tapa enteros | `occlusion.ts`, `heightGrid.ts` |
 | Reflejo del agua rehecho en cada cuadro | Diez veces por segundo mientras se mueve la cámara | `mirror.ts` |
 | Demasiados píxeles para la placa | Si baja de 45 cuadros, dibuja más grueso mientras se mueve y vuelve a nítido al parar | `useSharpness.ts` |
 | Bruma que tapaba el mapa desde arriba | Sólo aparece con la cámara cerca del suelo | `AtmospherePass.ts` |
@@ -40,6 +43,21 @@ Arrastrando el mapa, en cuadros por segundo, antes y después (Core Ultra 9 275H
 | Placa integrada Intel, 1707×960 a 1,5 | 29 → 55 a 68 | 34 → 91 a 98 | 35 → 93 a 101 |
 | La misma placa, tamaño y calidad de celular | 99 → 158 | 44 → 203 | 75 → 202 |
 | NVIDIA RTX 5070 Ti Laptop | 137 → 133 | 126 → 139 | 170 → 157 |
+
+Lotes, recorte por cámara y oclusión (28 de diciembre de 2026), alternando las dos compilaciones, mediana de tres corridas:
+
+| Placa integrada Intel | Vista inicial | De cerca | De lejos |
+|---|---|---|---|
+| Llamadas de dibujo por cuadro | 316 → 212 | 195 → 140 | 189 → 130 |
+| Cuadros por segundo, 1707×960 a 1,5 | 82 → 80 | 107 → 125 | 118 → 134 |
+| Cuadros por segundo, tamaño de celular | 274 → 294 | 329 → 362 | 377 → 395 |
+
+La vista inicial no mejora porque ahí el límite son los píxeles y no las llamadas. En la RTX 5070 Ti las corridas varían
+demasiado entre sí para dar un número. Con la pantalla a 60 Hz, la Intel se mantiene en 60 en todas las vistas.
+
+La oclusión compara la línea de la cámara al lugar con una grilla de alturas que se calcula una vez. Calcular la altura en
+cada paso costaba hasta 12 ms por cuadro; con la grilla, 0,6 ms. Con la cámara alta casi no tapa nada: rinde al mirar los
+Andes de costado.
 
 No se midió en un celular real. En una notebook con dos placas, Windows puede darle al navegador la integrada:
 Configuración, Pantalla, Gráficos, elegir el navegador y "Alto rendimiento".

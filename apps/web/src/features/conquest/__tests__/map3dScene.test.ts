@@ -94,7 +94,7 @@ describe('3D map crowds', () => {
     camera.lookAt(position.clone().setY(position.y + (away - 1) * 1000));
     camera.updateMatrixWorld();
     const matrix = new Matrix4().multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
-    return updateSites(plan, camera.position, new Frustum().setFromProjectionMatrix(matrix), TOWN_NEAR);
+    return updateSites(plan, camera.position, new Frustum().setFromProjectionMatrix(matrix));
   };
 
   it('details a town up close, simplifies it from afar and leaves it out off screen', () => {
@@ -168,6 +168,7 @@ describe('3D map crowds', () => {
   it('has simple towns while the models load', () => {
     const plan = planCrowd(sites, null);
     view(plan, 3);
-    expect(plan.sites.every(({ level, levels }) => level === 0 && levels[0]!.length > 0)).toBe(true);
+    expect(plan.sites[0]!.level).toBe(0);
+    expect(plan.sites.every(({ level, levels }) => level <= 0 && levels[0]!.length > 0)).toBe(true);
   });
 });
