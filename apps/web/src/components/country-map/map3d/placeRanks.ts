@@ -1,3 +1,5 @@
+import { WORLD_FROM } from './camera.js';
+
 /** When a place name gives way: the lowest rank goes first, and none shows from beyond its reach. */
 export interface PlaceRank {
   rank: number;
@@ -9,11 +11,16 @@ export interface PlaceRank {
 export const CITY_NAME_DROP = 6;
 
 const ALWAYS = Infinity;
+/** Beyond it, the names of the whole world take the place of those around Argentina. */
+const UNTIL_THE_WORLD = WORLD_FROM;
 
-export const COUNTRY_RANK: PlaceRank = { rank: 100, reach: ALWAYS };
-export const NATIONAL_CAPITAL_RANK: PlaceRank = { rank: 110, reach: ALWAYS };
-export const ISLANDS_RANK: PlaceRank = { rank: 105, reach: ALWAYS };
-export const SEA_RANK: PlaceRank = { rank: 20, reach: ALWAYS };
+export const COUNTRY_RANK: PlaceRank = { rank: 100, reach: UNTIL_THE_WORLD };
+export const NATIONAL_CAPITAL_RANK: PlaceRank = { rank: 110, reach: UNTIL_THE_WORLD };
+export const ISLANDS_RANK: PlaceRank = { rank: 105, reach: UNTIL_THE_WORLD };
+export const SEA_RANK: PlaceRank = { rank: 20, reach: UNTIL_THE_WORLD };
+
+/** Countries on the view of the world, in the order they come. */
+export const nationRank = (order: number): PlaceRank => ({ rank: 90 - order * 0.2, reach: ALWAYS });
 
 /** Cities in the scenery, from the smallest town (size 0) to São Paulo (1). */
 export function cityRank(size: number, capital = false): PlaceRank {

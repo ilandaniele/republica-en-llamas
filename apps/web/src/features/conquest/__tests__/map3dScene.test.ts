@@ -8,12 +8,15 @@ import {
   Vector3,
 } from 'three';
 import { describe, expect, it } from 'vitest';
+import { project } from '../../../components/country-map/map/geography.js';
 import { SOUTH_AMERICA } from '../../../components/country-map/map/southAmerica.js';
 import {
   HOME_DISTANCE,
+  FIELD_OF_VIEW,
   HOME_TARGET,
-  MAX_DISTANCE,
-  clampToContinent,
+  WORLD_CENTRE,
+  clampToWorld,
+  farthestFor,
   viewDepth,
 } from '../../../components/country-map/map3d/camera.js';
 import {
@@ -29,24 +32,42 @@ import type { MapModels } from '../../../components/country-map/map3d/models.js'
 import { townNear, provinceSites } from '../../../components/country-map/map3d/settlements.js';
 import { toWorld } from '../../../components/country-map/map3d/world.js';
 
+const FARTHEST = farthestFor(16 / 9);
+
 describe('3D map camera', () => {
   it('leaves the home view alone and lets the player pan over the whole continent', () => {
-    expect(clampToContinent(HOME_TARGET, HOME_DISTANCE)).toEqual(HOME_TARGET);
+    expect(clampToWorld(HOME_TARGET, HOME_DISTANCE, FARTHEST)).toEqual(HOME_TARGET);
     for (const [x, y] of SOUTH_AMERICA.rings.flat()) {
       const [wx, wz] = toWorld(x, y);
       const target = new Vector3(wx, 0, wz);
-      expect(clampToContinent(target, 5).distanceTo(target)).toBeLessThan(1e-6);
+      expect(clampToWorld(target, 5, FARTHEST).distanceTo(target)).toBeLessThan(1e-6);
     }
   });
 
-  it('ends every zoom out on the same view of the continent', () => {
-    const south = clampToContinent(new Vector3(0, 0, 8), MAX_DISTANCE);
-    const north = clampToContinent(new Vector3(5, 0, -20), MAX_DISTANCE);
+  it('ends every zoom out on the same view of the world', () => {
+    const south = clampToWorld(new Vector3(0, 0, 8), FARTHEST, FARTHEST);
+    const north = clampToWorld(new Vector3(5, 0, -20), FARTHEST, FARTHEST);
     expect(south.distanceTo(north)).toBeLessThan(1e-6);
   });
 
+  it.each([16 / 9, 1, 9 / 19.5])('fits the whole world on a screen of shape %f', (aspect) => {
+    const camera = new PerspectiveCamera(FIELD_OF_VIEW, aspect, 1, 2000);
+    camera.position.set(WORLD_CENTRE.x, farthestFor(aspect), WORLD_CENTRE.z);
+    camera.up.set(0, 0, -1);
+    camera.lookAt(WORLD_CENTRE);
+    camera.updateMatrixWorld();
+    for (const [lon, lat] of [
+      [-180, 84],
+      [180, -60],
+    ] as const) {
+      const [x, z] = toWorld(...project(lon, lat));
+      const seen = new Vector3(x, 0, z).project(camera);
+      expect(Math.max(Math.abs(seen.x), Math.abs(seen.y))).toBeLessThanOrEqual(1.001);
+    }
+  });
+
   it('keeps the map before the fog and beyond the near plane at any distance', () => {
-    for (const distance of [0.9, 5, HOME_DISTANCE, MAX_DISTANCE]) {
+    for (const distance of [0.9, 5, HOME_DISTANCE, FARTHEST]) {
       const { near, fogNear } = viewDepth(distance);
       expect(near).toBeLessThan(distance / 4);
       expect(fogNear).toBeGreaterThan(distance);
@@ -119,7 +140,7 @@ describe('3D map crowds', () => {
   };
 
   it('thins a town out as the camera leaves, down to a mark on the whole continent', () => {
-    const [close, home, continent] = [5, HOME_DISTANCE, MAX_DISTANCE].map(drawn);
+    const [close, home, continent] = [5, HOME_DISTANCE, FARTHEST].map(drawn);
     expect(close!.marks).toBe(0);
     expect(home!.marks).toBe(0);
     expect(home!.buildings).toBeGreaterThan(0);
@@ -131,7 +152,7 @@ describe('3D map crowds', () => {
   it('always shows a town, and never makes it jump between two steps of the zoom', () => {
     let last = drawn(TOWN_NEAR * 1.2);
     const start = last.bulk;
-    for (let distance = TOWN_NEAR * 1.2; distance < MAX_DISTANCE; distance *= 1.02) {
+    for (let distance = TOWN_NEAR * 1.2; distance < FARTHEST; distance *= 1.02) {
       const now = drawn(distance);
       expect(now.buildings + now.marks).toBeGreaterThan(0);
       expect(Math.abs(now.bulk - last.bulk)).toBeLessThan(start * 0.1);

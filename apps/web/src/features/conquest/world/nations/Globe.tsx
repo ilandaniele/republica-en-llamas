@@ -8,7 +8,7 @@ import type { GlobeSceneProps } from './GlobeScene.js';
 import { HOME_DISTANCE, HOME_VIEW, toSphere } from './globeMath.js';
 import type { GlobeRigHandle } from './GlobeRig.js';
 import { NationMark } from './NationMark.js';
-import { MARKS } from './standings.js';
+import { MARKS } from '../../../../components/country-map/atlas/nationMarks.js';
 
 const ZOOM_STEP = 0.78;
 

@@ -2,16 +2,17 @@ import { useEffect, useImperativeHandle, useRef } from 'react';
 import type { Ref } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import { MathUtils, Spherical, Vector3 } from 'three';
-import type { Fog, PerspectiveCamera } from 'three';
+import type { Camera, Fog, PerspectiveCamera } from 'three';
 import type { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import {
   HOME_POSITION,
   HOME_TARGET,
-  MAX_DISTANCE,
   MAX_TILT,
   MIN_DISTANCE,
   MIN_TILT,
-  clampToContinent,
+  WORLD_CENTRE,
+  clampToWorld,
+  farthestFor,
   tiltAt,
   viewDepth,
 } from './camera.js';
@@ -26,6 +27,7 @@ const FLIGHT_SECONDS = 0.65;
 export interface CameraRigHandle {
   zoom: (factor: number) => void;
   reset: () => void;
+  showWorld: () => void;
 }
 
 interface Pose {
@@ -41,10 +43,12 @@ interface Flight {
 
 const easeInOutCubic = (t: number) => (t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2);
 
-/** Keeps the orbit target over the continent so panning can never lose the map. */
+const farthestOf = (camera: Camera) => farthestFor((camera as PerspectiveCamera).aspect);
+
+/** Keeps the orbit target on the map so panning can never lose it. */
 function clampTarget(controls: OrbitControls) {
   const { target, object } = controls;
-  const clamped = clampToContinent(target, object.position.distanceTo(target));
+  const clamped = clampToWorld(target, object.position.distanceTo(target), farthestOf(object));
   if (clamped.equals(target)) return;
   object.position.add(clamped.clone().sub(target));
   target.copy(clamped);
@@ -133,7 +137,7 @@ export function CameraRig({
 
   const orbitAt = (target: Vector3, distance: number) => {
     orbit.setFromVector3(offset.subVectors(controls!.object.position, controls!.target));
-    const clamped = MathUtils.clamp(distance, MIN_DISTANCE, MAX_DISTANCE);
+    const clamped = MathUtils.clamp(distance, MIN_DISTANCE, farthestOf(controls!.object));
     orbit.phi = MathUtils.clamp(orbit.phi + tiltAt(clamped) - tiltAt(orbit.radius), MIN_TILT, MAX_TILT);
     orbit.radius = clamped;
     return target.clone().add(new Vector3().setFromSpherical(orbit));
@@ -146,6 +150,9 @@ export function CameraRig({
       flyTo(controls.target.clone(), orbitAt(controls.target, distance));
     },
     reset: () => flyTo(HOME_TARGET.clone(), HOME_POSITION.clone()),
+    showWorld: () => {
+      if (controls) flyTo(WORLD_CENTRE.clone(), orbitAt(WORLD_CENTRE, Infinity));
+    },
   }));
 
   useEffect(() => {

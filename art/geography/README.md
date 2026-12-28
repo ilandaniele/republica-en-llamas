@@ -31,3 +31,9 @@ Reproducir el mapa con `node scripts/build-south-america-map.mjs`; el resultado 
 - Colores: Blue Marble Next Generation (NASA Earth Observatory), descargados de NASA GIBS. Uso libre; NASA pide que se la nombre como fuente.
 
 `art/blender/terrain/fetch.sh` baja los dos archivos (unos 19 MB, fuera del repositorio). Con ellos, `art/blender/terrain_heights.py` escribe `apps/web/src/assets/terrain-heights.json` y `art/blender/terrain_bake.py` genera las texturas `terrain.webp`, `terrain-argentina.webp` y `terrain-cover.webp`.
+
+## Mapa del mundo
+
+Los países fuera de Sudamérica salen de Natural Earth 5.1.2, `ne_10m_admin_0_countries_arg` (la versión con el punto de vista argentino: Malvinas y Georgias figuran como argentinas), dominio público. El color de cada país es el promedio de `apps/web/public/textures/earth.webp` (Blue Marble, NASA).
+
+Reproducir con `node scripts/build-world-map.mjs <ne_10m_admin_0_countries_arg.geojson>`; el resultado es `apps/web/src/assets/world-map.json`. El archivo de origen no está en el repositorio. No incluye la Antártida ni las islas más chicas.

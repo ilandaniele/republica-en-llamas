@@ -1,6 +1,8 @@
 import { useThree } from '@react-three/fiber';
 import type { ThreeEvent } from '@react-three/fiber';
 import { cellAtPoint } from '@republica/game-engine';
+import { tappedCountry } from '../../atlas/atlas.js';
+import type { AtlasShapes } from '../../atlas/atlasShapes.js';
 import type { MapPiece, MapWorld } from '../../world/mapWorld.js';
 import { CLICK_SLOP_PX } from '../geometry.js';
 import { toScreen } from '../troopPicking.js';
@@ -13,7 +15,7 @@ const TOUCH = 26;
 const HEAD = 0.1;
 
 /** Turns a tap on the 3D map into a piece or a cell of the living world. */
-export function useWorldTaps(world: MapWorld | undefined) {
+export function useWorldTaps(world: MapWorld | undefined, atlas: AtlasShapes | null, isFar: boolean) {
   const camera = useThree((state) => state.camera);
   const size = useThree((state) => state.size);
   if (!world) return null;
@@ -33,7 +35,11 @@ export function useWorldTaps(world: MapWorld | undefined) {
     if (event.delta > CLICK_SLOP_PX) return;
     const x = ((event.pointer.x + 1) / 2) * size.width;
     const y = ((1 - event.pointer.y) / 2) * size.height;
-    const cell = cellAtPoint(...toMap(event.point.x, event.point.z));
+    const point = toMap(event.point.x, event.point.z);
+    const cell = cellAtPoint(...point);
+    const country = tappedCountry(atlas, point, { isFar, hasCell: cell !== null });
+    if (country) return world.onNation(country);
+    if (isFar) return;
     const piece = pieceAt(x, y);
     if (piece) world.onPiece(piece.id);
     else if (cell !== null) world.onCell(cell, isOrder);

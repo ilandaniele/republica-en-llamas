@@ -3,6 +3,9 @@ import type { KeyboardEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { CAPITAL, cellPoint, commandedProvinces } from '@republica/game-engine';
 import type { ConquestProvince, ConquestState } from '@republica/game-engine';
+import { FAR_ZOOM, useAtlas } from '../atlas/atlas.js';
+import { FlatAtlas } from '../atlas/FlatAtlas.js';
+import { FlatNations } from '../atlas/FlatNations.js';
 import { CONQUEST_MAP, MAP_PROVINCES, needsCapitalInset, partyFill } from '../palette.js';
 import { partyName, provinceName } from '../labels.js';
 import { CapitalInset } from './CapitalInset.js';
@@ -172,16 +175,16 @@ export function ConquestMap({
   provinceLabelKey = 'conquest.map.province',
 }: ConquestMapProps) {
   const { t } = useTranslation();
-  const { view, svgRef, handlers, wasGesture, zoomTo, visit, leave, zoomIn, zoomOut, reset } = useMapViewport(
-    CONQUEST_MAP.width,
-    CONQUEST_MAP.height,
-  );
+  const viewport = useMapViewport(CONQUEST_MAP.width, CONQUEST_MAP.height);
+  const { view, svgRef, handlers, wasGesture, zoomTo, visit, leave } = viewport;
   const { order, targets, onProvince, onTroops } = orders;
   const origin = order?.from;
   const spotlight = useEventSpotlight(game);
   const eventProvince = spotlight?.leaving ? undefined : spotlight?.province;
   const terrain = useTerrainImages();
   const k = view.w / CONQUEST_MAP.width;
+  const isFar = k > FAR_ZOOM;
+  const atlas = useAtlas();
 
   useEffect(() => {
     if (selected) zoomTo(MAP_PROVINCES.get(selected)!.bbox);
@@ -204,7 +207,7 @@ export function ConquestMap({
     const [x, y] = cellPoint(seen);
     zoomTo([x - LOOK_ROOM, y - LOOK_ROOM, LOOK_ROOM * 2, LOOK_ROOM * 2]);
   }, [seen, look?.key]); // eslint-disable-line react-hooks/exhaustive-deps
-  const worldTaps = useFlatTaps(world, svgRef, wasGesture);
+  const worldTaps = useFlatTaps(world, svgRef, wasGesture, atlas, isFar);
 
   const activate = useCallback(
     (id: string) => {
@@ -227,7 +230,7 @@ export function ConquestMap({
         {...worldTaps}
       >
         <MapDefs />
-        <MapBasemap images={terrain} />
+        <MapBasemap images={terrain}>{atlas && <FlatAtlas atlas={atlas} />}</MapBasemap>
         <ProvinceShapes
           game={game}
           selected={selected}
@@ -237,9 +240,9 @@ export function ConquestMap({
           onActivate={activate}
           takesClicks={!world}
         />
-        <MapRelief images={terrain} k={k} />
+        <MapRelief images={terrain} k={k} isClose={!isFar} />
         <ProvinceHighlights home={game.player.home} selected={selected} />
-        {needsCapitalInset(k) && (
+        {!isFar && needsCapitalInset(k) && (
           <CapitalInset
             game={game}
             k={k}
@@ -248,8 +251,11 @@ export function ConquestMap({
           />
         )}
         <TargetOutlines targets={targets} k={k} />
-        <MapCities k={k} ruins={world?.ruins} />
-        {world && <FlatWorld world={world} k={k} />}
+        {!isFar && <MapCities k={k} ruins={world?.ruins} />}
+        {world && !isFar && <FlatWorld world={world} k={k} />}
+        {world && atlas && isFar && (
+          <FlatNations atlas={atlas} nations={world.nations} unit={viewport.unitsPerPixel} />
+        )}
         {!world && (
           <WarOverlay
             game={game}
@@ -263,7 +269,12 @@ export function ConquestMap({
         )}
         {spotlight && <EventHighlight spotlight={spotlight} k={k} />}
       </svg>
-      <MapControls onZoomIn={zoomIn} onZoomOut={zoomOut} onReset={reset} />
+      <MapControls
+        onZoomIn={viewport.zoomIn}
+        onZoomOut={viewport.zoomOut}
+        onReset={viewport.reset}
+        onWorld={viewport.showWorld}
+      />
       {!world && (
         <div className="conquest-map-footer">
           <ProvincePicker selected={selected} onSelect={onSelect} />

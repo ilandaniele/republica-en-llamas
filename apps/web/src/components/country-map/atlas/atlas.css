@@ -1,0 +1,35 @@
+.conquest-ocean {
+  fill: rgb(8 18 31);
+}
+
+/* Light enough for desert and forest to differ, dark enough for the country played to stand out. */
+.flat-land {
+  fill-opacity: 0.85;
+  stroke: rgb(4 10 18 / 0.8);
+  stroke-width: 0.8;
+}
+
+.flat-nations {
+  cursor: pointer;
+}
+
+.flat-nations polygon {
+  stroke: #0a101d;
+  stroke-width: 0.25;
+}
+
+.flat-nations text {
+  font: 13px / 1 var(--font-readable);
+  text-anchor: middle;
+  dominant-baseline: middle;
+  fill: #e6ece6;
+  stroke: rgb(4 10 18 / 0.85);
+  stroke-width: 3;
+  paint-order: stroke;
+  user-select: none;
+}
+
+.flat-nations text[data-home='true'] {
+  fill: var(--gold);
+  font-weight: 700;
+}

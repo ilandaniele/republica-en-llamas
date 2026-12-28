@@ -22,15 +22,17 @@ import {
 import type { ConquestState, FieldUnit } from '@republica/game-engine';
 import type {
   HeroLook,
+  MapNation,
   MapPiece,
   MapWorld,
   MapZone,
   PieceId,
 } from '../../../../components/country-map/world/mapWorld.js';
+import { nationNames, standingsOf } from '../nations/standings.js';
 import { useConquestStore } from '../../conquestStore.js';
 import type { Translate } from '../../labels.js';
 import { unitName } from '../unitNames.js';
-import { ruinName, storyName } from '../worldLabels.js';
+import { nationName, ruinName, storyName } from '../worldLabels.js';
 import { useWorldStore } from '../worldStore.js';
 import { goalOf, moveOrder, preyOf } from './orders.js';
 
@@ -120,6 +122,20 @@ const garrisonsOf = ({ provinces }: ConquestState) =>
     force: provinces[province]!.force,
   }));
 
+const HOME = 'ar';
+
+function nationsOf(game: ConquestState, language: string): MapNation[] {
+  const home = {
+    id: HOME,
+    lon: -64,
+    lat: -34.6,
+    power: 10,
+    name: nationName(HOME, language),
+    mark: 'home',
+  } as const;
+  return [home, ...standingsOf(game, nationNames(language))];
+}
+
 /** With two pieces on the same ground, a second tap picks the one below. */
 function pieceUnder(pieces: readonly MapPiece[], tapped: PieceId, picked: PieceId | null): MapPiece {
   const first = pieces.find(({ id }) => id === tapped)!;
@@ -129,8 +145,8 @@ function pieceUnder(pieces: readonly MapPiece[], tapped: PieceId, picked: PieceI
 
 /** Joins the game and what the player has picked into what the map draws, and turns taps into orders. */
 export function useWorldMap(game: ConquestState): MapWorld | undefined {
-  const { t } = useTranslation();
-  const { piece, goal, look, pick, aim, lookAt } = useWorldStore(
+  const { t, i18n } = useTranslation();
+  const { piece, goal, look, pick, aim, lookAt, visitNation } = useWorldStore(
     useShallow((s) => ({
       piece: s.piece,
       goal: s.goal,
@@ -138,6 +154,7 @@ export function useWorldMap(game: ConquestState): MapWorld | undefined {
       pick: s.pick,
       aim: s.aim,
       lookAt: s.lookAt,
+      visitNation: s.visitNation,
     })),
   );
   const command = useConquestStore((s) => s.command);
@@ -155,6 +172,7 @@ export function useWorldMap(game: ConquestState): MapWorld | undefined {
     () => PLACES.map(({ id, kind, cell }) => ({ id, kind, cell, name: t(`conquest.world.place.${id}`) })),
     [t],
   );
+  const nations = useMemo(() => (world ? nationsOf(game, i18n.language) : []), [game, world, i18n.language]);
   const zones = useMemo(() => (world ? allZones(game) : []), [game, world]);
   const picked = pieces.find(({ id }) => id === piece) ?? pieces[0] ?? null;
   const canOrder = !!world && !!picked?.isYours && !world.cards.length && !game.isOver;
@@ -192,11 +210,14 @@ export function useWorldMap(game: ConquestState): MapWorld | undefined {
     else pick(target.id);
   };
 
+  const onNation = (id: string) => (id === HOME ? lookAt(world.hero.cell) : visitNation(id));
+
   return {
     pieces,
     garrisons,
     sites,
     matters,
+    nations,
     zones,
     scars: world.scars,
     scenes: world.scenes,
@@ -208,6 +229,7 @@ export function useWorldMap(game: ConquestState): MapWorld | undefined {
     look: look ? { cell: look.cell, key: `${look.take}` } : { cell: world.hero.cell, key: 'start' },
     cardCell: card?.cell ?? null,
     onPiece,
+    onNation,
     onCell,
   };
 }

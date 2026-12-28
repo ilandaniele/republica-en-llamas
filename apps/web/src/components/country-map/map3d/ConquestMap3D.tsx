@@ -4,7 +4,7 @@ import { Canvas } from '@react-three/fiber';
 import type { ConquestMapProps } from '../map/ConquestMap.js';
 import { MapControls } from '../map/MapControls.js';
 import { ProvincePicker } from '../map/ProvincePicker.js';
-import { HOME_POSITION } from './camera.js';
+import { FIELD_OF_VIEW, HOME_POSITION } from './camera.js';
 import type { CameraRigHandle } from './CameraRig.js';
 import { ContextGuard } from './ContextGuard.js';
 import { MapScene } from './MapScene.js';
@@ -28,7 +28,7 @@ export default function ConquestMap3D(props: ConquestMapProps) {
           frameloop="demand"
           dpr={[1, 2]}
           shadows="percentage"
-          camera={{ position: HOME_POSITION.toArray(), fov: 38, near: 0.8, far: 260 }}
+          camera={{ position: HOME_POSITION.toArray(), fov: FIELD_OF_VIEW, near: 0.8, far: 1400 }}
           gl={{ toneMappingExposure: EXPOSURE }}
           onCreated={() => setReady(true)}
         >
@@ -40,6 +40,7 @@ export default function ConquestMap3D(props: ConquestMapProps) {
         onZoomIn={() => rig.current?.zoom(ZOOM_STEP)}
         onZoomOut={() => rig.current?.zoom(1 / ZOOM_STEP)}
         onReset={() => rig.current?.reset()}
+        onWorld={() => rig.current?.showWorld()}
       />
       {!props.world && (
         <div className="conquest-map-footer">

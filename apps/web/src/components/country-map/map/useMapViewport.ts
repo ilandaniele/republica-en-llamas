@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { PointerEvent as ReactPointerEvent } from 'react';
+import { WORLD_BOUNDS } from '../atlas/atlas.js';
 import { prefersReducedMotion } from '../../../lib/reducedMotion.js';
 
 export interface View {
@@ -16,33 +17,47 @@ const DRAG_THRESHOLD_PX = 6;
 const MAX_ZOOM = 7;
 const easeOutQuart = (t: number) => 1 - (1 - t) ** 4;
 
-export function clampView(view: View, width: number, height: number): View {
-  const w = Math.min(width, Math.max(width / MAX_ZOOM, view.w));
+/** The shape of the home view, and how wide the screen is for its height. */
+export interface Frame {
+  width: number;
+  height: number;
+  aspect: number;
+}
+
+/** The view that has the whole world on screen, whichever side is short of room. */
+function widestView({ width, height, aspect }: Frame): number {
+  const { width: w, height: h } = WORLD_BOUNDS;
+  const shape = width / height;
+  return aspect >= shape ? shape * Math.max(h, w / aspect) : Math.max(w, h * aspect);
+}
+
+const within = (centre: number, start: number, length: number, seen: number) => {
+  const margin = Math.min(seen, length) / 2;
+  return Math.min(start + length - margin, Math.max(start + margin, centre));
+};
+
+/** Keeps a view on the world: no closer than the zoom allows and never past its edges. */
+export function clampView(view: View, frame: Frame): View {
+  const { width, height, aspect } = frame;
+  const w = Math.min(widestView(frame), Math.max(width / MAX_ZOOM, view.w));
   const h = (w * height) / width;
-  const x = Math.min(width - w * 0.25, Math.max(-w * 0.75, view.x));
-  const y = Math.min(height - h * 0.25, Math.max(-h * 0.75, view.y));
-  return { x, y, w, h };
+  const cx = within(view.x + view.w / 2, WORLD_BOUNDS.x, WORLD_BOUNDS.width, Math.max(w, h * aspect));
+  const cy = within(view.y + view.h / 2, WORLD_BOUNDS.y, WORLD_BOUNDS.height, Math.max(h, w / aspect));
+  return { x: cx - w / 2, y: cy - h / 2, w, h };
 }
 
 /** View that frames a bounding box with some margin, keeping the map's aspect ratio. */
-export function viewForBox([bx, by, bw, bh]: Box, width: number, height: number): View {
-  const aspect = width / height;
+export function viewForBox([bx, by, bw, bh]: Box, frame: Frame): View {
+  const aspect = frame.width / frame.height;
   const w = bw / bh > aspect ? bw * 1.6 : bh * 1.6 * aspect;
   const h = w / aspect;
-  return clampView({ x: bx + bw / 2 - w / 2, y: by + bh / 2 - h / 2, w, h }, width, height);
+  return clampView({ x: bx + bw / 2 - w / 2, y: by + bh / 2 - h / 2, w, h }, frame);
 }
 
-export function zoomView(
-  view: View,
-  factor: number,
-  cx: number,
-  cy: number,
-  width: number,
-  height: number,
-): View {
-  const w = view.w / factor;
-  const h = view.h / factor;
-  return clampView({ x: cx - (cx - view.x) / factor, y: cy - (cy - view.y) / factor, w, h }, width, height);
+export function zoomView(view: View, factor: number, cx: number, cy: number, frame: Frame): View {
+  const w = clampView({ ...view, w: view.w / factor }, frame).w;
+  const by = view.w / w;
+  return clampView({ x: cx - (cx - view.x) / by, y: cy - (cy - view.y) / by, w, h: view.h / by }, frame);
 }
 
 interface Gesture {
@@ -55,6 +70,7 @@ export function useMapViewport(width: number, height: number) {
   const full: View = { x: 0, y: 0, w: width, h: height };
   const [view, setView] = useState<View>(full);
   const viewRef = useRef(view);
+  const [screen, setScreen] = useState({ width, height });
   const svgRef = useRef<SVGSVGElement>(null);
   const pointers = useRef(new Map<number, { x: number; y: number }>());
   const gesture = useRef<Gesture>({ moved: 0, pinch: null });
@@ -74,6 +90,22 @@ export function useMapViewport(width: number, height: number) {
     visitedFrom.current = null;
     apply(next);
   };
+
+  const frameNow = (): Frame => {
+    const rect = svgRef.current?.getBoundingClientRect();
+    return { width, height, aspect: rect?.height ? rect.width / rect.height : width / height };
+  };
+
+  useEffect(() => {
+    const svg = svgRef.current;
+    if (!svg || typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(([entry]) => {
+      const { width: w, height: h } = entry!.contentRect;
+      if (w && h) setScreen({ width: w, height: h });
+    });
+    observer.observe(svg);
+    return () => observer.disconnect();
+  }, []);
 
   const scale = () => {
     const rect = svgRef.current?.getBoundingClientRect();
@@ -125,7 +157,7 @@ export function useMapViewport(width: number, height: number) {
       event.preventDefault();
       cancelAnimationFrame(frame.current);
       const point = toMap(event.clientX, event.clientY);
-      takeOver(zoomView(viewRef.current, event.deltaY < 0 ? 1.2 : 1 / 1.2, point.x, point.y, width, height));
+      takeOver(zoomView(viewRef.current, event.deltaY < 0 ? 1.2 : 1 / 1.2, point.x, point.y, frameNow()));
     };
     svg.addEventListener('wheel', onWheel, { passive: false });
     return () => svg.removeEventListener('wheel', onWheel);
@@ -146,9 +178,7 @@ export function useMapViewport(width: number, height: number) {
       const distance = Math.hypot(a.x - b.x, a.y - b.y);
       const middle = toMap((a.x + b.x) / 2, (a.y + b.y) / 2);
       if (gesture.current.pinch) {
-        takeOver(
-          zoomView(viewRef.current, distance / gesture.current.pinch, middle.x, middle.y, width, height),
-        );
+        takeOver(zoomView(viewRef.current, distance / gesture.current.pinch, middle.x, middle.y, frameNow()));
       }
       gesture.current = { moved: DRAG_THRESHOLD_PX, pinch: distance };
       return;
@@ -162,7 +192,7 @@ export function useMapViewport(width: number, height: number) {
     }
     const s = scale();
     const current = viewRef.current;
-    takeOver(clampView({ ...current, x: current.x - dx / s, y: current.y - dy / s }, width, height));
+    takeOver(clampView({ ...current, x: current.x - dx / s, y: current.y - dy / s }, frameNow()));
   };
 
   const onPointerEnd = (event: ReactPointerEvent<SVGSVGElement>) => {
@@ -184,21 +214,22 @@ export function useMapViewport(width: number, height: number) {
         factor,
         viewRef.current.x + viewRef.current.w / 2,
         viewRef.current.y + viewRef.current.h / 2,
-        width,
-        height,
+        frameNow(),
       ),
     );
 
   return {
     view,
+    /** Map units under each pixel of the screen. */
+    unitsPerPixel: Math.max(view.w / screen.width, view.h / screen.height),
     svgRef,
     /** True when the last pointer interaction was a drag or pinch, so it should not select a province. */
     wasGesture,
-    zoomTo: (box: Box) => flyTo(viewForBox(box, width, height)),
+    zoomTo: (box: Box) => flyTo(viewForBox(box, frameNow())),
     /** Frames a box until `leave`, which returns to the previous view unless the player moved the map. */
     visit: (box: Box) => {
       visitedFrom.current ??= destination.current;
-      animateTo(viewForBox(box, width, height));
+      animateTo(viewForBox(box, frameNow()));
     },
     leave: () => {
       if (visitedFrom.current) flyTo(visitedFrom.current);
@@ -206,6 +237,10 @@ export function useMapViewport(width: number, height: number) {
     zoomIn: () => zoomBy(1.5),
     zoomOut: () => zoomBy(1 / 1.5),
     reset: () => flyTo(full),
+    showWorld: () => {
+      const { x, y, width: w, height: h } = WORLD_BOUNDS;
+      flyTo(clampView({ x, y, w: Math.max(w, h) * 2, h }, frameNow()));
+    },
     handlers: { onPointerDown, onPointerMove, onPointerUp: onPointerEnd, onPointerCancel: onPointerEnd },
   };
 }

@@ -1,8 +1,8 @@
 import { BufferAttribute, Color, RingGeometry, Shape, ShapeGeometry } from 'three';
 import type { BufferGeometry } from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { RING } from './marks.js';
-import type { PinShape } from './marks.js';
+import { RING } from '../../../../components/country-map/atlas/nationMarks.js';
+import type { PinShape } from '../../../../components/country-map/atlas/nationMarks.js';
 
 const EDGE_COLOR = '#0a101d';
 const EDGE = 1.42;

@@ -1,3 +1,4 @@
+import type { PinKind } from '../atlas/nationMarks.js';
 import type {
   ConquestForce,
   FieldUnitType,
@@ -53,6 +54,17 @@ export interface MapSite {
   name: string;
 }
 
+/** Another country, or one's own, marked `home`. */
+export interface MapNation {
+  id: string;
+  name: string;
+  lon: number;
+  lat: number;
+  /** Weight in the world, from 1 to 10. */
+  power: number;
+  mark: PinKind;
+}
+
 /** Something the player started there and is waiting to hear about. */
 export interface MapMatter {
   cell: number;
@@ -94,6 +106,8 @@ export interface MapWorld {
   garrisons: readonly MapGarrison[];
   sites: readonly MapSite[];
   matters: readonly MapMatter[];
+  /** Every country, the most pressing first. */
+  nations: readonly MapNation[];
   zones: readonly MapZone[];
   scars: readonly Scar[];
   scenes: readonly WorldScene[];
@@ -114,6 +128,7 @@ export interface MapWorld {
   /** The place the card on the table is about. */
   cardCell: number | null;
   onPiece: (id: PieceId) => void;
+  onNation: (id: string) => void;
   /** `isOrder` when the player asked to go there at once. */
   onCell: (cell: number, isOrder: boolean) => void;
 }

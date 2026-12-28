@@ -2,7 +2,14 @@
 
 Leer primero `CLAUDE.md`, después este archivo y `security_best_practices_report.md`.
 
-## 2026-12-27 — Un solo juego, plata, cárcel, bandas y mapa más rápido (rama `feat/one-game-address`, sin PR)
+## 2026-12-27 — El mapa muestra todo el mundo (rama `feat/whole-world-map`)
+
+- **Alejar o tocar el globo** muestra el mundo entero en 2D y 3D. Tocar un país abre su ficha (`visitNation`); tocar la Argentina vuelve a casa.
+- **Datos:** `assets/world-map.json`, hecho por `scripts/build-world-map.mjs` (origen en `art/geography/README.md`). Se baja aparte (`useAtlas`), 63 KB comprimido.
+- **Código:** `components/country-map/atlas/` (2D y lógica común) y `map3d/atlas/` (3D). `FAR_ZOOM` y `WORLD_FROM` deciden cuándo pasa a vista mundial: ahí no se dibujan piezas, ciudades ni ríos, y los toques eligen países.
+- **Falta:** las ilustraciones hechas con recortes se ven con el píxel agrandado; se rehacen con un modelo local a 480×270.
+
+## 2026-12-27 — Un solo juego, plata, cárcel, bandas y mapa más rápido ([PR 232](https://github.com/ilandaniele/republica-en-llamas/pull/232), en producción)
 
 - **Dirección:** `/jugar`; `/conquista` redirige. No volver a mostrar "Conquista" ni "modo" en la interfaz.
 - **Motor:** `world/money.ts` (costo de vida y deuda), `world/jail.ts` y `jailActs.ts`, `world/turf.ts` y `grip.ts` (bandas). Las cartas salen según
