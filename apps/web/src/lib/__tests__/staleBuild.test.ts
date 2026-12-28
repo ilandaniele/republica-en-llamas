@@ -1,39 +1,30 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { reloadIfFileIsMissing, watchMissingFiles } from '../staleBuild.js';
+import { isRetryingRelease, watchMissingFiles } from '../staleBuild.js';
 
-const reload = vi.fn();
-
-function failToLoad(payload: Error) {
+function failToLoad() {
+  const payload = new Error('Failed to fetch dynamically imported module');
   window.dispatchEvent(Object.assign(new Event('vite:preloadError'), { payload }));
+  return payload;
 }
 
-beforeEach(() => {
-  reload.mockReset();
-  sessionStorage.clear();
-  vi.useFakeTimers();
-  vi.stubGlobal('location', { ...window.location, reload });
-  watchMissingFiles();
-});
-
+beforeEach(() => watchMissingFiles());
 afterEach(() => {
-  vi.useRealTimers();
-  vi.unstubAllGlobals();
+  delete window.retryRelease;
 });
 
-describe('a file that a new release removed', () => {
-  it('reloads once, and again only after a minute', () => {
-    const error = new Error('Failed to fetch dynamically imported module');
-    failToLoad(error);
-    expect(reloadIfFileIsMissing(error)).toBe(true);
-    expect(reloadIfFileIsMissing(error)).toBe(false);
-    expect(reload).toHaveBeenCalledTimes(1);
-    vi.advanceTimersByTime(60_000);
-    expect(reloadIfFileIsMissing(error)).toBe(true);
+describe('a file the server does not have yet', () => {
+  it('loads the page again while there are retries left', () => {
+    window.retryRelease = vi.fn().mockReturnValueOnce(true).mockReturnValueOnce(false);
+    const error = failToLoad();
+    failToLoad();
+    expect(isRetryingRelease(error)).toBe(true);
+    expect(isRetryingRelease(error)).toBe(false);
   });
 
   it('leaves any other error to the recovery screen', () => {
-    failToLoad(new Error('missing'));
-    expect(reloadIfFileIsMissing(new Error('a bug'))).toBe(false);
-    expect(reload).not.toHaveBeenCalled();
+    window.retryRelease = vi.fn(() => true);
+    failToLoad();
+    expect(isRetryingRelease(new Error('a bug'))).toBe(false);
+    expect(window.retryRelease).not.toHaveBeenCalled();
   });
 });
