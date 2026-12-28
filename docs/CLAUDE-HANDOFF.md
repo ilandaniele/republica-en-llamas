@@ -2,7 +2,18 @@
 
 Leer primero `CLAUDE.md`, después este archivo y `security_best_practices_report.md`.
 
-## 2026-12-28 — Campañas más parejas y recuperación tras publicar
+## 2026-12-28 — El mapa ocupa la pantalla (ideas de Realpolitiks 4)
+
+- **Escritorio:** el mapa llena la ventana y los paneles flotan encima (`world/shell.css`): menú arriba, tarjeta de la pieza a la izquierda desde
+  1280 px (abajo entre 1024 y 1279), columna derecha. `map3d/ViewCentre.tsx` encuadra la cámara en la parte libre (`.conquest-map-free`).
+- **Colores del mapa:** `map/mapLens.ts` + `LensPicker`: quién gobierna, tu apoyo, malestar e inseguridad, en 2D y 3D (`uLens` en `relief.ts`). La
+  referencia nombra cada color; en celular queda pegada al mapa mientras el filtro está puesto.
+- **Tendencias:** `Trend` compara con `conquestStore.lastTurn`, que vive solo en la página: tras recargar vuelven a verse al terminar un turno.
+- **Avisos:** el de una orden ya no tapa "Terminar turno" en celular; el de meta no tapa el botón de sonido ni los números.
+- **Pruebas:** `mapLens.test.tsx`, `Trend.test.tsx` y un caso en `e2e/living-world.spec.ts` que falla si el menú, las herramientas o la tarjeta se pisan.
+- **Sin probar:** un teléfono real.
+
+## 2026-12-28 — Campañas más parejas y recuperación tras publicar ([PR 239](https://github.com/ilandaniele/republica-en-llamas/pull/239), en producción)
 
 - **Metas:** liderar en 3 y 4 provincias (antes 4 y 6) para gobernador, diputado e intendente; 4 (antes 6) en el capítulo 3 de los presidentes; 60 de
   aprobación (antes 65) en "El legado". **`STORY_RULES` pasó a 9.**

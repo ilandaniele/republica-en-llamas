@@ -79,3 +79,30 @@ test('a signed-in mayor retires and finds their story in the ranking', async ({ 
   await expect(mine).toContainText('Intendente · 2 turnos');
   await page.screenshot({ path: testInfo.outputPath('ranking.png') });
 });
+
+test('the map keeps its tools in sight and explains its colours', async ({ page }) => {
+  await page.goto('/jugar');
+  await page.getByRole('button', { name: 'Un civil' }).click();
+  await page.getByRole('button', { name: 'Empezar', exact: true }).click();
+  await clearTable(page);
+
+  const colours = page.getByRole('combobox', { name: 'Colores' });
+  await colours.selectOption({ label: 'Inseguridad' });
+  await expect(page.getByRole('region', { name: 'Inseguridad', exact: true })).toContainText('Extrema', {
+    ignoreCase: true,
+  });
+
+  const boxOf = async (selector: string) => (await page.locator(selector).first().boundingBox())!;
+  const screen = page.viewportSize()!;
+  const map = await boxOf('.conquest-map');
+  if (screen.width >= 1024) expect(map.width).toBe(screen.width);
+  const parts = ['.world-hud', '.world-menu', '.map-tools', '.conquest-map-controls', '.piece-bar'];
+  const boxes = await Promise.all(parts.map(boxOf));
+  for (const [index, a] of boxes.entries())
+    for (const [other, b] of boxes.entries()) {
+      if (index >= other || (screen.width < 1024 && parts[other] === '.piece-bar')) continue;
+      const isApart =
+        a.x + a.width <= b.x || b.x + b.width <= a.x || a.y + a.height <= b.y || b.y + b.height <= a.y;
+      expect(isApart, `${parts[index]} and ${parts[other]}`).toBe(true);
+    }
+});

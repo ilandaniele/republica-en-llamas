@@ -2,12 +2,15 @@ import { useEffect, useId, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useWorldStore } from '../world/worldStore.js';
+import { Trend } from '../Trend.js';
 import type { HudItem } from './helpItems.js';
 import './help.css';
 
 export interface HudFigure {
   item: HudItem;
   value: ReactNode;
+  /** How far it is from the end of the last turn. */
+  change?: number;
   isAlert?: boolean;
 }
 
@@ -46,7 +49,7 @@ export function HudFigures({ figures }: { figures: readonly HudFigure[] }) {
   return (
     <div ref={ref} className="hud-figures">
       <div className="hud-line">
-        {figures.map(({ item, value, isAlert }) => (
+        {figures.map(({ item, value, change, isAlert }) => (
           <button
             key={item}
             type="button"
@@ -57,7 +60,10 @@ export function HudFigures({ figures }: { figures: readonly HudFigure[] }) {
             onClick={() => setOpenItem(openItem === item ? null : item)}
           >
             <span className="hud-label">{t(`conquest.help.item.${item}.name`)}</span>
-            <span className="hud-value">{value}</span>
+            <span className="hud-value">
+              {value}
+              {!!change && <Trend change={change} isWorseUp={item === 'crime'} />}
+            </span>
           </button>
         ))}
       </div>

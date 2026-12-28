@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { presidentialCard } from '@republica/game-engine';
 import { AbandonButton } from './AbandonButton.js';
@@ -11,6 +11,7 @@ import { ConquestHud } from './ConquestHud.js';
 import { ConquestLog } from './ConquestLog.js';
 import { ConquestSetup } from './ConquestSetup.js';
 import { MapLegend } from '../../components/country-map/MapLegend.js';
+import type { MapLens } from '../../components/country-map/map/mapLens.js';
 import { OutcomeNotice } from './OutcomeNotice.js';
 import { ProvincePanel } from './ProvincePanel.js';
 import { BackLink } from './BackLink.js';
@@ -56,8 +57,10 @@ function ConquestGame() {
   const closedChapter = useConquestStore((s) => s.closedChapters[0]);
   useTopOnNewTurn(game.turn);
   const map = useWorldMap(game);
+  const [lens, setLens] = useState<MapLens>('party');
   const card = deal && <TurnCard game={game} nationalCard={nationalCard} deal={deal} />;
   const endTurn = <EndTurnButton game={game} />;
+  const legend = <MapLegend game={game} lens={lens} />;
   return (
     <div className="conquest-screen" data-world={map ? true : undefined}>
       <div className="conquest-topbar">
@@ -77,15 +80,24 @@ function ConquestGame() {
       <div className="conquest-layout">
         <div className="conquest-map-column">
           {map && <WorldMenu game={game} />}
-          <ConquestMapView game={game} selected={selected} onSelect={select} orders={orders} world={map} />
+          <ConquestMapView
+            game={game}
+            selected={selected}
+            onSelect={select}
+            orders={orders}
+            world={map}
+            lens={lens}
+            onLens={setLens}
+          />
           {(map || deal?.step === 1) && <TurnBanner key={game.turn} game={game} />}
           {order && !game.isOver && <OrderBar key={order.from} game={game} order={order} />}
+          {lens !== 'party' && legend}
           {map && (
             <PieceBar game={game} map={map}>
               {endTurn}
             </PieceBar>
           )}
-          <MapLegend game={game} />
+          {lens === 'party' && legend}
           {!closedChapter && <OutcomeNotice />}
         </div>
         <div className="conquest-side">

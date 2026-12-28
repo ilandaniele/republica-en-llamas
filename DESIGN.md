@@ -64,6 +64,9 @@ a photographic world, like the cards of a board game.
 - Every figure over the map is a button that says what it is, what it is for and what moves it. A new figure needs its help text.
 - What an order changes goes in `EffectChips`: green is good for the player, pink is bad, always with the sign and the name.
 - Orders are grouped under the purpose they serve. "Your turn" says which step comes next.
+- On a desk the map fills the window under the bar of figures. The menu, the piece card (left) and the side column (right) lie on it, and the camera frames the part they leave free (`.conquest-map-free`). A new panel narrows that area.
+- The colours of the map can tell something else than who governs (`map/mapLens.ts`). Every colour is named in the legend, and a new one needs its steps in words.
+- A figure that moved since last turn says how much with an arrow (`Trend`): green helps the player, pink hurts.
 - On a desk only the side column scrolls. On a phone the figures stay on top. A notice never covers the title of a drawer.
 - The campaign shows one chapter: its goals, how far each one is, and a hint. A phone gets a bar above the map that opens the rest.
 - A met goal is a short notice. Only a closed chapter stops the game, with a dialog, confetti and what it paid.

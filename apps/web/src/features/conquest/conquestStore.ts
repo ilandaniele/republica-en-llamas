@@ -80,6 +80,8 @@ interface ConquestStore extends TroopOrderControls {
   order: TroopOrder | null;
   /** What the last order changed; a new turn wipes it. */
   outcome: Outcome | null;
+  /** The game as the last turn left it, to tell which way each figure goes; lost with the page. */
+  lastTurn: ConquestState | null;
   /** Goals just met, waiting to be told. */
   feat: Feat | null;
   /** Chapters closed that the player has not celebrated yet. */
@@ -103,7 +105,7 @@ interface ConquestStore extends TroopOrderControls {
 /** What belongs to the game being left, and not to the next one. */
 function forgetGame() {
   clearEmblem();
-  useConquestStore.setState({ outcome: null, feat: null, closedChapters: [] });
+  useConquestStore.setState({ outcome: null, lastTurn: null, feat: null, closedChapters: [] });
   useWorldStore.getState().reset();
 }
 
@@ -128,7 +130,8 @@ export const useConquestStore = create<ConquestStore>((set, get) => {
     if (next === game) return;
     update({ game: next, record: recordMove(record, move) });
     const take = (get().outcome?.take ?? 0) + 1;
-    set({ outcome: move.type === 'end_turn' ? null : { before: game, after: next, take } });
+    if (move.type === 'end_turn') set({ outcome: null, lastTurn: game });
+    else set({ outcome: { before: game, after: next, take } });
     tellCampaign(game, next);
   };
   return {
@@ -136,6 +139,7 @@ export const useConquestStore = create<ConquestStore>((set, get) => {
     selected: null,
     order: null,
     outcome: null,
+    lastTurn: null,
     feat: null,
     closedChapters: [],
     celebrated: () => set({ closedChapters: get().closedChapters.slice(1) }),

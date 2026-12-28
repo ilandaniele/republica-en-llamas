@@ -110,4 +110,7 @@
   .world-hud-who {
     grid-column: auto;
   }
+  .world-hud-who strong {
+    max-width: 18rem;
+  }
 }

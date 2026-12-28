@@ -14,6 +14,8 @@ import { crimeText, isDangerous } from './crime.js';
 import { WalletWord } from './Wallet.js';
 import { isMoneyShort } from './worldLabels.js';
 
+type ChangeSince = (figure: (state: ConquestState) => number) => number;
+
 function ActionDots({ left, total }: { left: number; total: number }) {
   return (
     <span className="world-hud-actions" role="img" aria-label={`${left}/${total}`}>
@@ -24,12 +26,17 @@ function ActionDots({ left, total }: { left: number; total: number }) {
   );
 }
 
-const governmentFigures = ({ presidency }: ConquestState): HudFigure[] =>
+const approvalOf = ({ presidency }: ConquestState) => presidency?.game.political.popularity ?? 0;
+
+const governmentFigures = ({ presidency }: ConquestState, change: ChangeSince): HudFigure[] =>
   presidency
     ? [
         {
           item: 'approval',
           value: `${Math.round(presidency.game.political.popularity)}%`,
+          change: change((state) =>
+            state.presidency ? approvalOf(state) : presidency.game.political.popularity,
+          ),
           isAlert: isUnpopular(presidency.game),
         },
       ]
@@ -52,7 +59,9 @@ function atomFigures(t: Translate, game: ConquestState): HudFigure[] {
 }
 
 /** What the line over the map shows this turn, in order. */
-export function figuresOf(t: Translate, game: ConquestState): HudFigure[] {
+export function figuresOf(t: Translate, game: ConquestState, lastTurn: ConquestState | null): HudFigure[] {
+  const change: ChangeSince = (figure) =>
+    lastTurn ? Math.round(figure(game)) - Math.round(figure(lastTurn)) : 0;
   const { player, actionPoints } = game;
   const crime = crimeAround(game);
   const until = turnsUntilElection(game);
@@ -65,12 +74,18 @@ export function figuresOf(t: Translate, game: ConquestState): HudFigure[] {
           {player.funds} <WalletWord game={game} />
         </>
       ),
+      change: change((state) => state.player.funds),
       isAlert: isMoneyShort(game),
     },
-    { item: 'renown', value: player.renown },
-    { item: 'security', value: player.security, isAlert: player.security < ASSASSINATION_THRESHOLD },
-    { item: 'crime', value: crimeText(t, crime), isAlert: isDangerous(crime) },
-    ...governmentFigures(game),
+    { item: 'renown', value: player.renown, change: change((state) => state.player.renown) },
+    {
+      item: 'security',
+      value: player.security,
+      change: change((state) => state.player.security),
+      isAlert: player.security < ASSASSINATION_THRESHOLD,
+    },
+    { item: 'crime', value: crimeText(t, crime), change: change(crimeAround), isAlert: isDangerous(crime) },
+    ...governmentFigures(game, change),
     ...atomFigures(t, game),
     {
       item: 'elections',

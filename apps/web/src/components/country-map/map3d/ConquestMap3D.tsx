@@ -8,6 +8,7 @@ import { FIELD_OF_VIEW, HOME_POSITION } from './camera.js';
 import type { CameraRigHandle } from './CameraRig.js';
 import { ContextGuard } from './ContextGuard.js';
 import { MapScene } from './MapScene.js';
+import { ViewCentre } from './ViewCentre.js';
 import '../map/eventHighlight.css';
 
 const ZOOM_STEP = 0.72;
@@ -19,6 +20,7 @@ export default function ConquestMap3D(props: ConquestMapProps) {
   const { selected, onSelect } = props;
   const { t } = useTranslation();
   const rig = useRef<CameraRigHandle>(null);
+  const free = useRef<HTMLDivElement>(null);
   const [ready, setReady] = useState(false);
 
   return (
@@ -32,9 +34,11 @@ export default function ConquestMap3D(props: ConquestMapProps) {
           gl={{ toneMappingExposure: EXPOSURE }}
         >
           <ContextGuard />
+          <ViewCentre free={free} />
           <MapScene {...props} rig={rig} onReady={() => setReady(true)} />
         </Canvas>
       </div>
+      <div ref={free} className="conquest-map-free" aria-hidden="true" />
       {!ready && (
         <p className="conquest-map-notice conquest-map-waiting" role="status">
           {t('conquest.map3d.loading')}

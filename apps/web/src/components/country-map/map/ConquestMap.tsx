@@ -7,6 +7,8 @@ import { FAR_ZOOM, useAtlas } from '../atlas/atlas.js';
 import { FlatAtlas } from '../atlas/FlatAtlas.js';
 import { FlatNations } from '../atlas/FlatNations.js';
 import { CONQUEST_MAP, MAP_PROVINCES, needsCapitalInset, partyFill } from '../palette.js';
+import { lensStep } from './mapLens.js';
+import type { MapLens } from './mapLens.js';
 import { partyName, provinceName } from '../labels.js';
 import { CapitalInset } from './CapitalInset.js';
 import { EventHighlight } from './EventHighlight.js';
@@ -41,6 +43,8 @@ export interface ConquestMapProps {
   orders?: MapOrders | undefined;
   /** The living world, with its own people, armies and orders. */
   world?: MapWorld | undefined;
+  /** What the colours tell; who governs each province by default. */
+  lens?: MapLens | undefined;
   /** How a province is read out while nobody is at war. */
   provinceLabelKey?: string | undefined;
 }
@@ -96,7 +100,9 @@ const ProvinceShapes = memo(function ProvinceShapes({
   labelKey,
   onActivate,
   takesClicks,
+  lens,
 }: {
+  lens: MapLens;
   game: ConquestState;
   selected: string | null;
   labelKey: string;
@@ -106,6 +112,7 @@ const ProvinceShapes = memo(function ProvinceShapes({
   /** Clicks are only for provinces when nothing else on the map takes them. */
   takesClicks: boolean;
 }) {
+  const { t } = useTranslation();
   const label = useProvinceLabel(game, order, targets, labelKey);
   const onKeyDown = (id: string) => (event: KeyboardEvent) => {
     if (event.key !== 'Enter' && event.key !== ' ') return;
@@ -117,6 +124,7 @@ const ProvinceShapes = memo(function ProvinceShapes({
       {CONQUEST_MAP.provinces.map(({ id, d }) => {
         const province = game.provinces[id]!;
         const pattern = FORCE_PATTERN[province.force];
+        const step = lens === 'party' ? null : lensStep(lens, game, province);
         return (
           <g
             key={id}
@@ -126,10 +134,10 @@ const ProvinceShapes = memo(function ProvinceShapes({
           >
             <path
               d={d}
-              fill={partyFill(province.governor, game)}
+              fill={step ? step.color : partyFill(province.governor, game)}
               role="button"
               tabIndex={0}
-              aria-label={label(province)}
+              aria-label={step ? `${label(province)}. ${t(step.name)}` : label(province)}
               aria-pressed={selected === id}
               data-province={id}
               data-party={province.governor}
@@ -172,6 +180,7 @@ export function ConquestMap({
   armyColors,
   orders = selectionOnly(onSelect),
   world,
+  lens = 'party',
   provinceLabelKey = 'conquest.map.province',
 }: ConquestMapProps) {
   const { t } = useTranslation();
@@ -239,6 +248,7 @@ export function ConquestMap({
           labelKey={provinceLabelKey}
           onActivate={activate}
           takesClicks={!world}
+          lens={lens}
         />
         <MapRelief images={terrain} k={k} isClose={!isFar} />
         <ProvinceHighlights home={game.player.home} selected={selected} />

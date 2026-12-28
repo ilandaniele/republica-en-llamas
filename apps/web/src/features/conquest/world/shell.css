@@ -1,53 +1,157 @@
-/* A desk with room: the screen is a fixed table. Figures and map stay put and only the side column scrolls. */
+/* A desk with room: the map is the table and everything else lies on it. Only the side column scrolls. */
 @media (min-width: 1024px) and (min-height: 640px) {
   .conquest-screen[data-world] {
     --cq-map-height: 100%;
+    --cq-width: none;
+    --side-width: clamp(21rem, 28vw, 27rem);
+    --piece-width: 25rem;
+    --beside-side: calc(var(--side-width) + 24px);
     display: flex;
+    position: relative;
     flex-direction: column;
     height: 100dvh;
     min-height: 0;
-    padding-bottom: 12px;
+    padding: 0;
   }
   .conquest-screen[data-world] > * {
     flex: none;
     width: 100%;
   }
+
+  /* One bar with the way out, who plays and the figures. */
+  [data-world] > .conquest-topbar {
+    position: absolute;
+    top: 6px;
+    left: 12px;
+    z-index: 2;
+    width: auto;
+    margin: 0;
+    padding: 0;
+  }
+  [data-world] > .world-hud {
+    min-height: 56px;
+    margin: 0;
+    padding: 4px 68px 4px 152px;
+    border-bottom: 1px solid var(--cq-line);
+    background: var(--panel);
+  }
+
+  body:has(.conquest-screen[data-world]) .sound-toggle {
+    top: 6px;
+  }
+
   .conquest-screen[data-world] > .conquest-layout {
+    position: relative;
     flex: 1;
     grid-template-rows: minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) var(--side-width);
     align-items: stretch;
     min-height: 0;
+    padding: 12px;
   }
   [data-world] .conquest-map-column {
     display: flex;
-    position: relative;
-    top: auto;
+    position: static;
     flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
     min-width: 0;
     min-height: 0;
+    pointer-events: none;
   }
   [data-world] .conquest-map-column > * {
     flex: none;
+    z-index: 1;
+    pointer-events: auto;
+  }
+  [data-world] .conquest-map-column > .conquest-turn-banner,
+  [data-world] .conquest-map-column > .conquest-outcome {
+    right: var(--beside-side);
+    pointer-events: none;
   }
   [data-world] .conquest-map-column > .conquest-map-view {
     display: grid;
-    flex: 1;
+    position: absolute;
+    inset: 0;
+    z-index: 0;
     grid-template-rows: minmax(0, 1fr);
-    min-height: 14rem;
   }
   [data-world] .conquest-map-view > .conquest-map {
     min-height: 0;
+    overflow: hidden;
+    border: 0;
+    border-radius: 0;
+  }
+
+  /* The part of the map that nothing covers: its tools and what the camera looks at go there. */
+  [data-world] .conquest-map-free {
+    inset: 64px var(--beside-side) 12px calc(var(--piece-width) + 24px);
+  }
+  [data-world] .conquest-map-svg {
+    height: calc(100% - 76px);
+    margin-block: 64px 12px;
+    overflow: visible;
+  }
+  [data-world] .map-tools {
+    top: 72px;
+    left: 12px;
+  }
+  [data-world] .conquest-map-controls {
+    top: 72px;
+    right: var(--beside-side);
+  }
+
+  /* The menu holds the top of the table and the piece bar its foot. */
+  [data-world] .world-menu {
+    position: relative;
+    margin: 0 0 auto;
+  }
+  [data-world] .piece-bar,
+  [data-world] .conquest-orderbar {
+    width: var(--piece-width);
+    margin: 0;
+    box-shadow: 0 12px 32px rgb(0 0 0 / 0.5);
+  }
+  [data-world] .piece-bar {
+    max-height: calc(100dvh - 20rem);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  [data-world] .conquest-legend {
+    order: 1;
+    max-width: var(--piece-width);
+    margin: 0;
+    padding: 6px 12px;
+    border-radius: var(--radius);
+    background: rgb(14 22 38 / 0.86);
+  }
+  [data-world] .conquest-side {
+    z-index: 1;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-color: var(--line-strong) transparent;
+    scrollbar-width: thin;
+  }
+}
+
+/* A narrow desk has no room for the name, which the piece bar already says. */
+@media (min-width: 1024px) and (max-width: 1279px) and (min-height: 640px) {
+  .conquest-screen[data-world] {
+    --piece-width: 100%;
+  }
+  [data-world] .conquest-map-free {
+    inset: 64px var(--beside-side) 150px 0;
   }
   [data-world] .piece-bar {
     max-height: 40dvh;
-    overflow-y: auto;
-    overscroll-behavior: contain;
   }
-  [data-world] .conquest-side {
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    padding-right: 6px;
-    scrollbar-color: var(--line-strong) transparent;
-    scrollbar-width: thin;
+  [data-world] > .world-hud {
+    column-gap: 12px;
+  }
+  [data-world] > .world-hud .world-hud-who {
+    display: none;
+  }
+  [data-world] > .world-hud .hud-reading {
+    padding-inline: 5px;
   }
 }
