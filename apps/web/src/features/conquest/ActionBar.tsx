@@ -6,6 +6,7 @@ import type { ConquestState } from '@republica/game-engine';
 import { ActionButton } from './ActionButton.js';
 import { PartyDialog } from './PartyDialog.js';
 import { MeasuresPanel } from './national/MeasuresPanel.js';
+import { SpentActions } from './OutcomeNotice.js';
 import { PathPanel } from './PathPanel.js';
 import { CivilWarAction } from './CivilWarAction.js';
 import { UprisingPanel } from './UprisingPanel.js';
@@ -23,6 +24,7 @@ export function ActionBar({ game, children }: { game: ConquestState; children?: 
   if (game.household) {
     return (
       <section className="conquest-actionbar" aria-label={t('conquest.hud.actions')}>
+        <SpentActions actionPoints={game.actionPoints} />
         <PathPanel game={game} />
         <VoterActions game={game} />
         <CampaignPanel game={game} />
@@ -33,6 +35,7 @@ export function ActionBar({ game, children }: { game: ConquestState; children?: 
   const leads = commandedProvinces(game).length > 0;
   return (
     <section className="conquest-actionbar" aria-label={t('conquest.hud.actions')}>
+      <SpentActions actionPoints={game.actionPoints} />
       <PathPanel game={game} />
       <div className="conquest-actionbar-grid">
         {!game.player.party && (

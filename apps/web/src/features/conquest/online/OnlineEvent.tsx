@@ -4,7 +4,7 @@ import { defaultEventChoice, findSeat, isSeatActive, seatEventView } from '@repu
 import type { ConquestRoomView } from '@republica/game-engine';
 import { EventCardDialog } from '../EventCardModal.js';
 import { eventChoiceLabel, provinceName } from '../labels.js';
-import { useSidePanelLayout } from '../layout.js';
+import { standingOf } from '../world/worldLabels.js';
 import { useOnlineStore } from './onlineStore.js';
 import { LaterButton, RoundBand } from './RoundCard.js';
 
@@ -19,7 +19,6 @@ export function OnlineEvent({ room }: { room: ConquestRoomView }) {
   const seat = findSeat(match, room.you)!;
   const submitted = room.members.find((member) => member.seat === room.you)!.submitted;
   const game = useMemo(() => seatEventView(match, room.you), [match, room.you]);
-  const docked = useSidePanelLayout();
   const [open, setOpen] = useState(room.choice === null);
   if (!seat.event || !isSeatActive(seat) || submitted || match.isOver) return null;
   const fallback = defaultEventChoice(match, room.you);
@@ -29,18 +28,18 @@ export function OnlineEvent({ room }: { room: ConquestRoomView }) {
   const card = open && (
     <EventCardDialog
       game={game}
-      docked={docked}
       chosen={room.choice}
       onChoose={(choice) => {
         chooseEvent(choice);
         setOpen(false);
       }}
       onEscape={() => setOpen(false)}
-      header={<RoundBand room={room} step={1} total={room.presidentialCard ? 2 : 1} />}
+      header={
+        <RoundBand room={room} who={standingOf(t, game)} step={1} total={room.presidentialCard ? 2 : 1} />
+      }
       footer={<LaterButton onLater={() => setOpen(false)} />}
     />
   );
-  if (docked && card) return card;
   return (
     <section className="conquest-panel online-event" aria-labelledby="online-event-title">
       <h2 id="online-event-title" className="conquest-panel-heading">

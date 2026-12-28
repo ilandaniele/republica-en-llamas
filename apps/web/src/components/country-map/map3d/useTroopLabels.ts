@@ -31,7 +31,7 @@ export function useTroopLabels(
       const province = game.provinces[id]!;
       return {
         id: province.id,
-        ...toScreen(badgeAnchor(id, heights[id]!, id === selected), camera, size),
+        ...toScreen(badgeAnchor(id, heights[id]!), camera, size),
         ...badgeSize(province.troops),
         forced: province.id === selected || province.id === hovered,
         rank: labelRank(commanded.has(province.id), province.troops),

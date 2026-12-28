@@ -30,16 +30,32 @@ describe('Seats of the chamber', () => {
   });
 });
 
+describe('The country at a glance', () => {
+  it('opens first and explains what every figure means', () => {
+    mount(civilianGame());
+    expect(screen.getByRole('tab', { name: 'El país' })).toHaveAttribute('aria-selected', 'true');
+    for (const name of ['Economía', 'En la calle', 'Política'])
+      expect(screen.getByRole('heading', { name })).toBeInTheDocument();
+    expect(screen.queryByText(/rinde/)).not.toBeInTheDocument();
+  });
+});
+
 describe('Congress', () => {
+  function mountCongress(game: ConquestState) {
+    const view = mount(game);
+    openTab('Congreso');
+    return view;
+  }
+
   it('shows who sits in the chamber until there is a vote', () => {
-    const { container } = mount(presidentGame());
+    const { container } = mountCongress(presidentGame());
     expect(screen.getByRole('heading', { name: 'Así se reparten las bancas' })).toBeInTheDocument();
     expect(seats(container, 'yes')).toHaveLength(CHAMBER_SEATS.diputados);
     expect(screen.getByText('Mayoría: 129')).toBeInTheDocument();
   });
 
   it('sends a bill and shows how every seat voted', () => {
-    const { container } = mount(presidentGame());
+    const { container } = mountCongress(presidentGame());
     const bill = screen.getByRole('button', { name: 'Rebaja de impuestos' });
     fireEvent.click(bill);
     expect(bill).toHaveAttribute('aria-expanded', 'true');
@@ -60,14 +76,14 @@ describe('Congress', () => {
 
   it('pays for the lobbying', () => {
     const game = presidentGame();
-    mount({ ...game, player: { ...game.player, funds: 40 } });
+    mountCongress({ ...game, player: { ...game.player, funds: 40 } });
     fireEvent.click(screen.getByRole('button', { name: /Negociar votos y mandar/ }));
     expect(world().vote).not.toBeNull();
     expect(useConquestStore.getState().game!.player.funds).toBeLessThan(40);
   });
 
   it('tells everyone else how they take part', () => {
-    mount(civilianGame());
+    mountCongress(civilianGame());
     expect(screen.getByText(/Las leyes las manda el presidente/)).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Mandar al Congreso' })).not.toBeInTheDocument();
     act(() => useConquestStore.setState({ game: withWorldPart(civilianGame(), { chamber: 'senado' }) }));
@@ -110,6 +126,7 @@ describe('Tabs', () => {
   it('follow the arrow keys, Home and End', () => {
     mount(civilianGame());
     const press = (key: string) => fireEvent.keyDown(document.activeElement!, { key });
+    openTab('Congreso');
     screen.getByRole('tab', { name: 'Congreso' }).focus();
     press('ArrowRight');
     expect(screen.getByRole('tab', { name: 'Órdenes de emergencia' })).toHaveFocus();
@@ -117,9 +134,9 @@ describe('Tabs', () => {
     press('End');
     expect(screen.getByRole('tabpanel', { name: 'Nuclear' })).toBeInTheDocument();
     press('ArrowRight');
-    expect(screen.getByRole('tab', { name: 'Congreso' })).toHaveAttribute('aria-selected', 'true');
+    expect(screen.getByRole('tab', { name: 'El país' })).toHaveAttribute('aria-selected', 'true');
     press('ArrowLeft');
     press('Home');
-    expect(screen.getByRole('tab', { name: 'Congreso' })).toHaveFocus();
+    expect(screen.getByRole('tab', { name: 'El país' })).toHaveFocus();
   });
 });

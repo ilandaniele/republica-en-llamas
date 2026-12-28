@@ -26,6 +26,7 @@ import { rollBetween, shiftSupport, stepRng } from './support.js';
 import { settleHousehold } from './voter.js';
 import { checkUprising, collectLevy, runHostileForces, settleResistance } from './war.js';
 import { openWorldTurn, runWorld } from './world/turn.js';
+import { settleLiving } from './world/money.js';
 import { fortuneUpkeep } from './world/wealth.js';
 import type { ConquestProvince, ConquestState } from './types.js';
 
@@ -120,7 +121,9 @@ export function endConquestTurn(state: ConquestState): ConquestState {
     return state;
   const settled = settleHousehold(state);
   if (settled.isOver) return settled;
-  let next = runCollapse(runNation(wearOffice(collectLevy(payOffice(runCells(runNationalTurn(settled)))))));
+  let next = runCollapse(
+    runNation(wearOffice(collectLevy(settleLiving(payOffice(runCells(runNationalTurn(settled))))))),
+  );
   if (next.world) next = checkUprising(runWorld(next));
   else if (next.warMode) next = checkUprising(runHostileForces(next));
   next = { ...next, turn: next.turn + 1, actionPoints: turnActions(next) };

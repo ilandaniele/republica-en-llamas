@@ -6,7 +6,7 @@ import { useOnlineStore } from './onlineStore.js';
 import '../conquest.css';
 import './online.css';
 
-/** /conquista/online: entry, lobby or match, reconnecting to the last room after a reload. */
+/** /jugar/online: entry, lobby or match, reconnecting to the last room after a reload. */
 export default function OnlineScreen() {
   const room = useOnlineStore((s) => s.room);
   const resume = useOnlineStore((s) => s.resume);

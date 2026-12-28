@@ -1,0 +1,18 @@
+.wallet-reading dd {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.wallet-reading dd span {
+  color: var(--ink-soft);
+  font-size: 0.82rem;
+}
+
+.wallet-reading[data-level='tight'] dd span {
+  color: #ffd08a;
+}
+
+.wallet-reading[data-alert] dd span {
+  color: inherit;
+}

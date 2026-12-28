@@ -7,10 +7,10 @@ import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 import { AtmospherePass } from './AtmospherePass.js';
+import { MAX_PIXEL_RATIO } from './quality.js';
+import { useSharpness } from './useSharpness.js';
 
 const SMOOTH_EDGES = 4;
-/** Dense screens draw no finer than this: the effects cost by the pixel. */
-const MAX_PIXEL_RATIO = 1.5;
 /** Only what is brighter than sunlit ground glows: fire, blasts and the sun on the water. */
 const BLOOM = { strength: 0.32, radius: 0.55, threshold: 1 } as const;
 /** After every other frame callback, which is also what tells the canvas not to draw by itself. */
@@ -45,10 +45,12 @@ export default function ScreenEffects() {
     },
     [composer],
   );
+  const ratio = Math.min(dpr, MAX_PIXEL_RATIO.high);
   useEffect(() => {
-    composer.setPixelRatio(Math.min(dpr, MAX_PIXEL_RATIO));
+    composer.setPixelRatio(ratio);
     composer.setSize(size.width, size.height);
-  }, [composer, dpr, size]);
+  }, [composer, ratio, size]);
+  useSharpness(ratio, (current) => composer.setPixelRatio(current));
 
   useFrame((_, delta) => composer.render(delta), LAST);
   return null;

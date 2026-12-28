@@ -14,6 +14,8 @@ import { PLACES, capitalCell, nearestProvince, terrainAt } from '../grid.js';
 import { warmTo } from '../nations.js';
 import { closeStory, openStories, openStory } from '../stories.js';
 import { addScience, chooseTechnology, openTechnologies } from '../tech.js';
+import { isInside, shiftJail } from '../jail.js';
+import { isDesperate } from '../money.js';
 import { dealWorldCard, logWorld, placeUnit, unitsOf, updateWorld } from '../state.js';
 import type { Technology } from '../tech.js';
 import type { WorldError } from '../errors.js';
@@ -24,6 +26,7 @@ import { CRISIS_CARDS } from './crises.js';
 import { ENCOUNTERS as PEOPLE } from './encounters.js';
 import { FLASHPOINT_CARDS } from './globe.js';
 import { MOMENTS } from './moments/index.js';
+import { JAIL_GATE } from './moments/prison.js';
 import { STORY_CARDS } from './stories.js';
 import { ROBBERY_CARD, ROBBERY_OPTIONS } from '../robbery.js';
 import { TRADE_ENCOUNTERS } from './trades.js';
@@ -45,6 +48,7 @@ export const WORLD_CARDS: readonly WorldCardDefinition[] = [
   ...STORY_CARDS,
   ...ATOM_CARDS,
   { id: ROBBERY_CARD, options: ROBBERY_OPTIONS },
+  JAIL_GATE,
 ];
 /** The cards that only come up as the consequence of an answer. */
 export const STORY_IDS: readonly string[] = STORY_CARDS.map(({ id }) => id);
@@ -88,7 +92,8 @@ export function answerWorldCard(state: ConquestState, choice: number): ConquestS
   const settled = settleTies(felt, card, chosen);
   const learned = chosen.science ? addScience(settled, chosen.science) : settled;
   const moved = chosen.atom ? shiftAtom(learned, chosen.atom) : learned;
-  const done = chosen.apply?.(moved, card) ?? moved;
+  const served = chosen.jail ? shiftJail(moved, chosen.jail) : moved;
+  const done = chosen.apply?.(served, card) ?? served;
   const sent = chosen.sends ? dispatchState(done, chosen.sends, card.cell) : done;
   return chosen.leadsTo ? openStory(sent, card, chosen.leadsTo) : sent;
 }
@@ -235,14 +240,20 @@ export const isFirstTime = (id: string): boolean => FIRST_TIMES.has(id);
 const canComeUp = (state: ConquestState, id: string) =>
   isFirstTime(id) ? state.world!.dealt[id] === undefined : !wasDealtSince(state, id, CARD_REST);
 
-const MOMENT_CHANCE = { president: 0.35, everyone: 0.45 } as const;
+/** Someone with nothing to eat, or nothing to do all day, has things happen to them. */
+function momentChance(state: ConquestState): number {
+  if (isInside(state)) return 0.95;
+  if (holdsPresidency(state)) return 0.35;
+  return isDesperate(state) ? 0.8 : 0.45;
+}
 
 /** With nothing else on the table, the state of the country, the office or the column has something to say. */
 function dealMoment(state: ConquestState): ConquestState {
   const [rng, rolled] = stepRng(state);
-  const chance = holdsPresidency(rolled) ? MOMENT_CHANCE.president : MOMENT_CHANCE.everyone;
-  if (rolled.world!.cards.length || rng() > chance) return rolled;
-  const deck = MOMENTS.filter(({ id }) => canComeUp(rolled, id)).flatMap(({ id, arise }) => {
+  if (rolled.world!.cards.length || rng() > momentChance(rolled)) return rolled;
+  const deck = MOMENTS.filter(
+    (moment) => !!moment.isInside === isInside(rolled) && canComeUp(rolled, moment.id),
+  ).flatMap(({ id, arise }) => {
     const occasion = arise(rolled);
     return occasion ? [{ id, ...occasion }] : [];
   });
@@ -253,6 +264,7 @@ function dealMoment(state: ConquestState): ConquestState {
 
 /** What the turn opens with, the most urgent first. */
 export function dealTurnCards(state: ConquestState): ConquestState {
+  if (isInside(state)) return dealMoment(dealRaid(state));
   const { player, world } = state;
   const here = world!.hero.cell;
   let next = isCornered(state) ? dealWorldCard(state, { id: 'cornered', cell: here }) : state;

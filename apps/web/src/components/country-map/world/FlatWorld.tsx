@@ -2,6 +2,8 @@ import { useMemo } from 'react';
 import { capitalCell, cellPoint } from '@republica/game-engine';
 import { visibleNames } from '../map/cityLabels.js';
 import { FORCE_BADGE, ZONE_RING } from '../map/warMarks.js';
+import { ASIDE } from './useFlatTaps.js';
+import { asideOf } from './mapWorld.js';
 import type { MapGoal, MapPiece, MapWorld } from './mapWorld.js';
 import { UNIT_GLYPHS } from './unitGlyphs.js';
 import './flatWorld.css';
@@ -21,29 +23,40 @@ const squares = (cells: Iterable<number>) =>
     .join('');
 const line = (cells: readonly number[]) => cells.map((cell) => cellPoint(cell).join(',')).join(' ');
 
+/** The player comes last, over everybody else. */
+const onTop = (pieces: readonly MapPiece[]) =>
+  [...pieces].sort((a, b) => Number(a.id === 'hero') - Number(b.id === 'hero'));
+
 function FlatPiece({ piece, isPicked, k }: { piece: MapPiece; isPicked: boolean; k: number }) {
   const { side, look, strength, id, cell, name } = piece;
   const isHero = id === 'hero';
   const { fill, text } = FORCE_BADGE[side];
+  const [x, y] = asideOf(piece);
   return (
     <g className="flat-piece" style={{ transform: at(cell).replace(/([\d.-]+) ([\d.-]+)/, '$1px, $2px') }}>
       <g
-        transform={`scale(${k})`}
+        transform={`scale(${k}) translate(${x * ASIDE} ${y * ASIDE})`}
         data-picked={isPicked}
         data-piece={id}
         role="img"
         aria-label={strength ? `${name}, ${strength}` : name}
       >
-        <circle r={isHero ? 14 : 12} fill={isHero ? '#f7b733' : fill} stroke={isHero ? '#0a101d' : text} />
+        {isHero && <circle r="21" className="flat-hero-ring" />}
+        <circle r={isHero ? 16 : 12} fill={isHero ? '#f7b733' : fill} stroke={isHero ? '#0a101d' : text} />
         <path
           d={UNIT_GLYPHS[look]}
-          transform="translate(-8.4 -8.4) scale(0.7)"
+          transform={isHero ? 'translate(-10.8 -10.8) scale(0.9)' : 'translate(-8.4 -8.4) scale(0.7)'}
           fill="none"
           stroke={isHero ? '#0a101d' : text}
         />
         {strength !== undefined && (
           <text y="21" fill={text}>
             {strength}
+          </text>
+        )}
+        {isHero && (
+          <text y="35" className="flat-hero-name">
+            {name}
           </text>
         )}
       </g>
@@ -175,7 +188,7 @@ export function FlatWorld({ world, k }: { world: MapWorld; k: number }) {
       {prey.map((cell) => (
         <circle key={cell} r={15 * k} transform={at(cell)} className="flat-prey" />
       ))}
-      {world.pieces.map((piece) => (
+      {onTop(world.pieces).map((piece) => (
         <FlatPiece key={piece.id} piece={piece} isPicked={picked === piece.id} k={k} />
       ))}
       {cardCell !== null && (

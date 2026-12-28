@@ -26,18 +26,17 @@ export const ROTORS: Partial<Record<LandmarkModel, RotorPart>> = {
 /** Where each region's trade shows: towers stand upright and the rest leans with the ground. */
 export function landmarkSites(): CrowdSite[] {
   return landmarkSpots().map(({ model, position, turn }) => {
-    const { normal, province } = groundAt(position.x, position.z);
+    const { normal } = groundAt(position.x, position.z);
     const matrix = placed([0, 0, 0], turn, LANDMARK_SCALE, model in ROTORS ? undefined : normal);
-    return { position, province, zoom: true, props: [{ model, matrix, hasShadow: true }] };
+    return { position, zoom: true, props: [{ model, matrix, hasShadow: true }] };
   });
 }
 
 /** Where each port keeps its crane, facing the ship. */
 export function quaySites(): CrowdSite[] {
   return harborSpots().map(({ quay, heading }) => {
-    const { province } = groundAt(quay.x, quay.z);
     const matrix = placed([0, 0, 0], heading + Math.PI);
-    return { position: quay, province, zoom: true, props: [{ model: 'crane' as const, matrix }] };
+    return { position: quay, zoom: true, props: [{ model: 'crane' as const, matrix }] };
   });
 }
 
@@ -47,12 +46,11 @@ export const TRAFFIC_SEEN: Seen = [6, 9];
 /** Grain trucks and coaches on the roads between the capitals. */
 export function trafficSites(): CrowdSite[] {
   return trafficSpots().map(({ position, turn }, index) => {
-    const { normal, province } = groundAt(position.x, position.z);
+    const { normal } = groundAt(position.x, position.z);
     const model = index % 3 ? 'grain_truck' : 'coach';
     const matrix = placed([0, 0, 0], turn, TRAFFIC_SCALE, normal);
     return {
       position,
-      province,
       zoom: true,
       props: [{ model, matrix, hasShadow: true, seen: TRAFFIC_SEEN }],
     };
@@ -70,13 +68,12 @@ export function treeSites(isCleared: (x: number, y: number) => boolean = () => f
   return treeSpots().flatMap(([x, y], index) => {
     if (isCleared(x, y)) return [];
     const [wx, wz] = toWorld(x, y);
-    const { y: height, province, isLand } = groundAt(wx, wz);
+    const { y: height, isLand } = groundAt(wx, wz);
     if (!isLand) return [];
     const scale = TREE_SCALE * (0.7 + ((index * 7919) % 100) / 160);
     return {
       position: new Vector3(wx, height, wz),
       zoom: false,
-      province,
       props: [
         {
           model: unproject(x, y)[1] < CONIFER_LATITUDE ? ('firs' as const) : ('grove' as const),

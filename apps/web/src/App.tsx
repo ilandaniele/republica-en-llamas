@@ -4,8 +4,10 @@ import { BrowserRouter, Routes, Route, Navigate, useSearchParams } from 'react-r
 import { useGameStore } from './stores/gameStore.js';
 import { SoundProvider } from './components/SoundManager.js';
 import { initAnalytics } from './lib/analytics.js';
+import { OLD_PLAY_PATH, ONLINE_PATH, PLAY_PATH } from './lib/paths.js';
 import { useEntitlements } from './hooks/useEntitlements.js';
 import { useTransientValue } from './hooks/useTransientValue.js';
+import { OldAddressRedirect } from './components/OldAddressRedirect.js';
 import { RouteFocus } from './components/RouteFocus.js';
 import { ClassicCloudSave } from './components/classic-cloud/ClassicCloudSave.js';
 import { prefetchRoutesWhenIdle, screens } from './app/routes.js';
@@ -102,8 +104,9 @@ export default function App() {
               <Route path="/login" element={<LoginScreen />} />
               <Route path="/reset-password" element={<PasswordResetScreen />} />
               <Route path="/profile" element={<ProfileScreen />} />
-              <Route path="/conquista" element={<ConquestScreen />} />
-              <Route path="/conquista/online" element={<ConquestOnlineScreen />} />
+              <Route path={PLAY_PATH} element={<ConquestScreen />} />
+              <Route path={`${OLD_PLAY_PATH}/*`} element={<OldAddressRedirect />} />
+              <Route path={ONLINE_PATH} element={<ConquestOnlineScreen />} />
               <Route path="/terminos" element={<TermsScreen />} />
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>

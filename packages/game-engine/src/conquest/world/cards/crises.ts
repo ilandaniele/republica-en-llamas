@@ -1,17 +1,20 @@
 import { applyEffect } from '../../effects.js';
-import { convict } from '../../life.js';
 import type { ConquestEventChoice, ConquestState } from '../../types.js';
 import { grantAmnesty } from '../acts.js';
 import { inForce, signDecree } from '../decrees.js';
 import { strikeAbroad } from '../diplomacy.js';
 import { nearestProvince } from '../grid.js';
 import { roll } from '../hero.js';
+import { imprison } from '../jail.js';
 import { hasTech } from '../tech.js';
 import { unitsWithin, updateWorld, hurtUnit, logWorld } from '../state.js';
 import type { Decree, WorldCard, WorldNews } from '../types.js';
 import type { WorldCardDefinition, WorldOption } from './types.js';
 
 type Apply = NonNullable<WorldOption['apply']>;
+
+/** Turns inside for an outlaw who gives up. */
+const SENTENCE_FOR_REBELS = 8;
 
 /** The place is cleared: what was happening there no longer shows. */
 export const clearScar: Apply = (state, { cell }) =>
@@ -217,7 +220,8 @@ export const CRISIS_CARDS: readonly WorldCardDefinition[] = [
       {
         id: 'surrender',
         effect: { heat: -60, renown: -6, funds: -10 },
-        apply: (state) => convict(grantAmnesty(state)),
+        prison: SENTENCE_FOR_REBELS,
+        apply: (state) => imprison(grantAmnesty(state), SENTENCE_FOR_REBELS),
       },
     ],
   },

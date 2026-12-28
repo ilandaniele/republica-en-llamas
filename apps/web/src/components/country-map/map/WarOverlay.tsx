@@ -7,8 +7,8 @@ import { FORCE_BADGE, warArrows } from './warMarks.js';
 import type { WarArrow } from './warMarks.js';
 
 function ArrowLine({ arrow, k }: { arrow: WarArrow; k: number }) {
-  const from = anchorOf(arrow.from);
-  const to = anchorOf(arrow.to);
+  const from = anchorOf(arrow.from, k);
+  const to = anchorOf(arrow.to, k);
   const dx = to.cx - from.cx;
   const dy = to.cy - from.cy;
   const length = Math.hypot(dx, dy) || 1;
@@ -60,7 +60,7 @@ export function WarOverlay({
         <ArrowLine key={arrow.key} arrow={arrow} k={k} />
       ))}
       {shown.map((province) => {
-        const anchor = anchorOf(province.id);
+        const anchor = anchorOf(province.id, k);
         const badge = FORCE_BADGE[province.force];
         const army = armyColors[province.id];
         const pickable = orderable.has(province.id);

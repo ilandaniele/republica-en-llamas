@@ -24,6 +24,7 @@ const COUNTRYSIDE_START = 0.4;
 export const heroDomain = (state: ConquestState): Domain => (holdsPresidency(state) ? 'air' : 'land');
 
 export function heroMoves(state: ConquestState): number {
+  if (state.world?.jail) return 0;
   const byRail = heroDomain(state) === 'land' && hasTech(state, 'railways') ? RAILWAY_BONUS : 0;
   return TRAVEL[state.player.office] + byRail;
 }

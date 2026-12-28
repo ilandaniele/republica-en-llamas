@@ -18,6 +18,7 @@ import {
 } from '../../../components/country-map/map3d/camera.js';
 import {
   FULL_DETAIL,
+  UNSEEN,
   fillLayers,
   planCrowd,
   presence,
@@ -72,17 +73,17 @@ describe('3D map crowds', () => {
     camera.lookAt(position.clone().setY(position.y + (away - 1) * 1000));
     camera.updateMatrixWorld();
     const matrix = new Matrix4().multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
-    return updateSites(plan, camera.position, new Frustum().setFromProjectionMatrix(matrix), 0, TOWN_NEAR);
+    return updateSites(plan, camera.position, new Frustum().setFromProjectionMatrix(matrix), TOWN_NEAR);
   };
 
-  it('details a town up close, simplifies it from afar and off screen', () => {
+  it('details a town up close, simplifies it from afar and leaves it out off screen', () => {
     const plan = planCrowd(sites, models);
     view(plan, 3);
     expect(plan.sites[0]!.level).toBe(1);
     view(plan, FULL_DETAIL / 2);
     expect(plan.sites[0]!.level).toBe(2);
     view(plan, 3, 3);
-    expect(plan.sites[0]!.level).toBe(0);
+    expect(plan.sites[0]!.level).toBe(UNSEEN);
     view(plan, 3);
     view(plan, 30);
     expect(plan.sites[0]!.level).toBe(0);

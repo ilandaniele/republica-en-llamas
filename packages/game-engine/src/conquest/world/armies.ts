@@ -250,8 +250,8 @@ export function runSieges(state: ConquestState): ConquestState {
 
 /** Whether the state has caught up with a wanted rebel. */
 export function isCornered(state: ConquestState): boolean {
-  const { hero, outlaw, units } = state.world!;
-  if (!outlaw || state.player.status !== 'active' || state.player.heat < HUNTED_HEAT) return false;
+  const { hero, outlaw, units, jail } = state.world!;
+  if (!outlaw || jail || state.player.status !== 'active' || state.player.heat < HUNTED_HEAT) return false;
   return units.some((unit) => unit.side === 'state' && cellDistance(unit.cell, hero.cell) <= 1);
 }
 

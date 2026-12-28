@@ -4,10 +4,12 @@ import { describe, expect, it } from 'vitest';
 import { CAPITAL } from '@republica/game-engine';
 import { getTerrain, landAt } from '../../../components/country-map/map/terrain.js';
 import { trafficSpots } from '../../../components/country-map/map3d/campaign.js';
+import { groundAt } from '../../../components/country-map/map3d/ground.js';
 import { MODEL_NAMES, lightGeometry } from '../../../components/country-map/map3d/models.js';
 import { provinceRegion } from '../../../components/country-map/map3d/regions.js';
 import { BLOCK } from '../../../components/country-map/map3d/townLayout.js';
 import { provinceTown, townBase } from '../../../components/country-map/map3d/townPlan.js';
+import { isInRiver } from '../../../components/country-map/map3d/waterways.js';
 import { toMap } from '../../../components/country-map/map3d/world.js';
 import { MIN_FACTOR } from '../../../components/country-map/map3d/zoomScale.js';
 
@@ -45,6 +47,17 @@ describe('3D towns', () => {
       const [mapX, mapY] = toMap(base.x + x * MIN_FACTOR, base.z + z * MIN_FACTOR);
       expect(landAt(getTerrain(), mapX, mapY)).not.toBe(0);
       if (Math.abs(x) < BLOCK * 2.4) expect(Math.abs(z)).toBeGreaterThan(BLOCK / 2);
+    }
+  });
+
+  it.each(['82', '30', '18', '22'])('keep the capital of province %s off its river, on the ground', (id) => {
+    const base = townBase(id);
+    const { pieces, suburbs, streets } = town(id, 0.4);
+    for (const { x, z } of [...pieces, ...suburbs].slice(1).map(({ matrix }) => spot(matrix)))
+      expect(isInRiver(...toMap(base.x + x * MIN_FACTOR, base.z + z * MIN_FACTOR))).toBe(false);
+    for (const { x, y, z } of streets.map(spot)) {
+      const { y: ground } = groundAt(base.x + x * MIN_FACTOR, base.z + z * MIN_FACTOR);
+      expect(Math.abs(base.y + y * MIN_FACTOR - ground)).toBeLessThan(0.012);
     }
   });
 

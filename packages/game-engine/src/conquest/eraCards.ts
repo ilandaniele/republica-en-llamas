@@ -1,4 +1,4 @@
-import { raiseUnrest } from './cards.js';
+import { isKnown, raiseUnrest } from './cards.js';
 import type { ConquestCard } from './cards.js';
 import { DECADES } from './decadeCards.js';
 import { nationalEconomy } from './economy.js';
@@ -28,7 +28,7 @@ const ERAS: Record<ConquestEra, { isNow: (state: ConquestState) => boolean; weig
   today: { isNow: (state) => !state.scenarioId || yearIn(state, TODAY, Infinity), weight: 0.6 },
 };
 
-type EraCard = Pick<ConquestCard, 'id' | 'choices' | 'onDraw'>;
+type EraCard = Pick<ConquestCard, 'id' | 'choices' | 'onDraw' | 'fits'>;
 
 /** Cards of one time, dealt at home. Online matches keep the shared deck. */
 const cardsWhile = (
@@ -122,6 +122,7 @@ export const ERA_CARDS: readonly ConquestCard[] = [
   ...cardsOf('today', [
     {
       id: 'era_token',
+      fits: isKnown,
       choices: [
         { funds: 30, renown: -8, unrest: 5 },
         { renown: 3, support: 2 },
@@ -129,6 +130,7 @@ export const ERA_CARDS: readonly ConquestCard[] = [
     },
     {
       id: 'era_fake_video',
+      fits: isKnown,
       choices: [
         { funds: -8, renown: 4, support: 2 },
         { renown: 3, support: -2 },

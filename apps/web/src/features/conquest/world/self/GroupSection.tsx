@@ -1,11 +1,13 @@
 import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
-  GROUP_COST,
   GROUP_KINDS,
   MAX_GROUP_NAME,
   ZONE_RENT,
+  groupCost,
+  isInside,
   leadsResistance,
+  protectionIncome,
   spotAt,
   zoneIncome,
 } from '@republica/game-engine';
@@ -46,7 +48,7 @@ function FoundGroup({ game }: { game: ConquestState }) {
       <OrderButton
         game={game}
         action={{ type: 'found_group', kind, name: name.trim() }}
-        cost={GROUP_COST}
+        cost={groupCost(game)}
         tone="primary"
       >
         {t('conquest.world.group.found')}
@@ -80,15 +82,25 @@ function Territory({ group }: { group: ArmedGroup }) {
 export function GroupSection({ game }: { game: ConquestState }) {
   const { t } = useTranslation();
   const { group } = game.world!;
-  if (!leadsResistance(game)) return null;
+  const isJailed = isInside(game);
+  if (!isJailed && !leadsResistance(game)) return null;
   return (
     <section aria-labelledby="self-group">
       <h3 id="self-group">{group ? group.name : t('conquest.world.group.title')}</h3>
       {group ? (
-        <Territory group={group} />
+        <>
+          <Territory group={group} />
+          {protectionIncome(group) > 0 && (
+            <p className="self-hint">
+              {t('conquest.world.group.protection', { funds: protectionIncome(group) })}
+            </p>
+          )}
+        </>
       ) : (
         <>
-          <p className="self-hint">{t('conquest.world.group.intro')}</p>
+          <p className="self-hint">
+            {t(isJailed ? 'conquest.world.group.introInside' : 'conquest.world.group.intro')}
+          </p>
           <FoundGroup game={game} />
         </>
       )}

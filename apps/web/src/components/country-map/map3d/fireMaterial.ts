@@ -1,5 +1,5 @@
 import { CustomBlending, OneFactor, OneMinusSrcAlphaFactor, ShaderMaterial } from 'three';
-import { NOISE } from './graphics/noise.js';
+import { NOISE, NOISE_UNIFORMS } from './graphics/noise.js';
 import { SKY } from './graphics/sky.js';
 
 /** What each quad of a fire, or of the spray of a waterfall, is, as the shaders read it. */
@@ -123,7 +123,7 @@ void main() {
 export const FIRE_MATERIAL = new ShaderMaterial({
   vertexShader: VERTEX,
   fragmentShader: FRAGMENT,
-  uniforms: { uTime: SKY.uTime },
+  uniforms: { uTime: SKY.uTime, ...NOISE_UNIFORMS },
   transparent: true,
   depthWrite: false,
   blending: CustomBlending,

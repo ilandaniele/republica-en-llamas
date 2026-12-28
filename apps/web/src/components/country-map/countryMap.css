@@ -93,22 +93,25 @@
   stroke-width: 1.5;
 }
 
-.conquest-province[data-selected='true'] path[role='button'],
-.conquest-capital[data-selected='true'] circle {
+.conquest-province[data-selected='true'] path[role='button'] {
   stroke: var(--gold);
   stroke-width: 3;
 }
 
-.conquest-capital circle {
-  stroke: var(--panel);
+.conquest-capital :is(line, circle) {
+  stroke: var(--white);
   stroke-width: 1.5;
-  cursor: pointer;
 }
 
-.conquest-capital-leader {
-  stroke: var(--cq-muted);
-  stroke-width: 1;
-  stroke-dasharray: 2 2;
+.conquest-capital[data-selected='true'] :is(line, circle) {
+  stroke: var(--gold);
+  stroke-width: 2.5;
+}
+
+.conquest-capital .conquest-capital-touch {
+  fill: transparent;
+  stroke: none;
+  cursor: pointer;
 }
 
 /* Map terrain: sea floor, neighbours, hillshade, rivers and place names (map/MapTerrain.tsx). */

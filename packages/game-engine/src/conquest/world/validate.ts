@@ -10,7 +10,9 @@ import { FAITHS } from './faith.js';
 import { CELL_COUNT, isAbroad, isCell, isSea } from './grid.js';
 import { isGroupName } from './actions.js';
 import { FLASHPOINTS, FLASHPOINT_KINDS, MAX_STAGE } from './flashpoints.js';
+import { MAX_GRIP } from './grip.js';
 import { GROUP_KINDS, isZone } from './group.js';
+import { MAX_DEBT } from './money.js';
 import { WAR_RUNG, isNation } from './nations.js';
 import { MAX_UNITS_PER_SIDE } from './state.js';
 import { MAX_STORIES } from './stories.js';
@@ -97,6 +99,18 @@ const NEWS: Record<WorldNews, true> = {
   rival_zone: true,
   rival_rises: true,
   rival_over: true,
+  gang_seen: true,
+  gang_deeper: true,
+  gang_weaker: true,
+  gang_gone: true,
+  protection_paid: true,
+  in_debt: true,
+  debt_paid: true,
+  heist_done: true,
+  jailed: true,
+  released: true,
+  broke_out: true,
+  break_failed: true,
   flash_began: true,
   flash_worse: true,
   flash_over: true,
@@ -140,11 +154,19 @@ function isUnit(value: unknown): boolean {
   );
 }
 
+const isGrip = (value: unknown): boolean =>
+  isRecord(value) &&
+  Object.entries(value).every(([id, level]) => isProvinceId(id) && isOneOf([1, 2, MAX_GRIP], level));
+
 const isGroup = (value: unknown): boolean =>
   isRecord(value) &&
   isOneOf(GROUP_KINDS, value.kind) &&
   isGroupName(value.name) &&
-  isListOf((cell) => isCell(cell) && isZone(cell as number))(value.zones);
+  isListOf((cell) => isCell(cell) && isZone(cell as number))(value.zones) &&
+  isMissingOr(isGrip)(value.grip);
+
+const isJail = (value: unknown): boolean =>
+  isRecord(value) && isTurn(value.until) && isWithin(0, 100)(value.respect);
 
 const isPair = (kind: unknown): boolean => !!FLASHPOINTS[kind as FlashpointKind]?.against;
 
@@ -271,6 +293,8 @@ const CHECKS: Record<string, (value: unknown, world: Json) => boolean> = {
   atom: isMissingOr(isAtom),
   group: isMissingOr(isGroup),
   rival: isMissingOr(isGroup),
+  debt: isMissingOr(isWithin(1, MAX_DEBT)),
+  jail: isMissingOr(isJail),
   flashpoints: isMissingOr(isListOf(isFlashpoint, FLASHPOINT_KINDS.length)),
   today: isMissingOr((value) => parseTodaysWorld(value) !== null),
   vote: (value) => value === null || isVote(value),

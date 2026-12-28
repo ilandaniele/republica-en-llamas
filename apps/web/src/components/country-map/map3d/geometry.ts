@@ -8,12 +8,11 @@ import { PROVINCE_SPACING, drape, terrainGeometry } from './terrainMesh.js';
 export { parseRings } from '../map/rings.js';
 export { WORLD_SCALE, toWorld } from './world.js';
 
-export const SELECTED_LIFT = 0.22;
 export const BADGE_HEIGHT = 0.42;
 /** A click that moved further than this was a drag of the map. */
 export const CLICK_SLOP_PX = 6;
 
-/** Province cliffs reach below the sea so lifted provinces and coasts never show a gap. */
+/** Province cliffs reach below the sea so coasts never show a gap. */
 const PROVINCE_BOTTOM = -0.08;
 const OUTLINE_OFFSET = 0.014;
 

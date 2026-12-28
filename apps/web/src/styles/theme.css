@@ -80,6 +80,11 @@ html.reduce-motion *::after {
     outline-offset: 3px;
   }
 
+  /* Browsers box in a shape of a drawing when it is clicked. */
+  svg :focus:not(:focus-visible) {
+    outline: none;
+  }
+
   html {
     height: 100%;
     overflow-x: clip;

@@ -23,7 +23,7 @@ export function stubFetch(fetchMock: typeof fetch) {
   );
 }
 
-export function mountOnline(path = '/conquista/online') {
+export function mountOnline(path = '/jugar/online') {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(
     <QueryClientProvider client={client}>

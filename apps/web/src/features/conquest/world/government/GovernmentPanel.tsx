@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import type { ConquestState } from '@republica/game-engine';
 import { AtomTab } from '../atom/AtomTab.js';
 import { CongressTab } from './CongressTab.js';
+import { CountryTab } from './CountryTab.js';
 import { DecreesTab } from './DecreesTab.js';
 import { FaithTab } from './FaithTab.js';
 import { TabList } from './TabList.js';
@@ -11,13 +12,13 @@ import '../orders.css';
 import './government.css';
 import './congress.css';
 
-const TABS = ['congress', 'decrees', 'faith', 'atom'] as const;
+const TABS = ['country', 'congress', 'decrees', 'faith', 'atom'] as const;
 type Tab = (typeof TABS)[number];
 
-/** Congress, emergency orders, religion and the bomb: the president decides, everyone else follows. */
+/** How the country is doing, Congress, emergency orders, religion and the bomb: the president decides, everyone else follows. */
 export function GovernmentPanel({ game }: { game: ConquestState }) {
   const { t } = useTranslation();
-  const [tab, setTab] = useState<Tab>('congress');
+  const [tab, setTab] = useState<Tab>('country');
   const [isNewVote, setNewVote] = useState(false);
   const changeTab = (next: Tab) => {
     setTab(next);
@@ -36,6 +37,7 @@ export function GovernmentPanel({ game }: { game: ConquestState }) {
         onChange={changeTab}
       />
       <div role="tabpanel" id={tabPanelId(tab)} aria-labelledby={tabId(tab)}>
+        {tab === 'country' && <CountryTab game={game} />}
         {tab === 'congress' && <CongressTab game={game} isNewVote={isNewVote} onSent={showVote} />}
         {tab === 'decrees' && <DecreesTab game={game} />}
         {tab === 'faith' && <FaithTab game={game} onSent={showVote} />}

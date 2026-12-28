@@ -44,7 +44,7 @@ export const CONQUEST_CHARACTERS_ES: Record<string, string> = flattenTexts('conq
     spymaster: 'Sabe todo de todos, y casi nadie lo conoce.',
     kingpin: 'Manda en un puerto y quiere el país. El Estado lo busca.',
     commander: 'Pocas armas, una causa y un territorio por ganar.',
-    neighbour: 'Empieza de cero. Elige su oficio en el camino.',
+    neighbour: 'Empieza de cero. Elige su trabajo en el camino.',
     worker: 'Un sueldo, un barrio y ganas de cambiar algo.',
     teacher: 'La conocen todas las familias del barrio.',
     doctor: 'Guardias largas y gente que le debe la vida.',

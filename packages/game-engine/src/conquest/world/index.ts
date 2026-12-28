@@ -25,6 +25,7 @@ export {
   MAX_GROUP_NAME,
   ZONE_RENT,
   foundError,
+  groupCost,
   groupForces,
   isZone,
   zoneIncome,
@@ -32,6 +33,11 @@ export {
 } from './group.js';
 export { FLASHPOINTS, FLASHPOINT_KINDS, MAX_STAGE, flashpointCard, flashpointsOf } from './flashpoints.js';
 export { isRealTopic, parseTodaysWorld } from './today.js';
+export { MAX_GRIP, gripIn, protectionIncome } from './grip.js';
+export { RESPECT_TO_LEAD, isInside, jailOf, turnsInside } from './jail.js';
+export { MAX_DEBT, WALLETS, costOfLiving, debtOf, isDesperate, walletOf } from './money.js';
+export type { Wallet } from './money.js';
+export { joinWorld } from './setup.js';
 export type { ActId } from './acts.js';
 export {
   ATOM_COST,

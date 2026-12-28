@@ -2,11 +2,11 @@ import { useLayoutEffect, useMemo, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import { MathUtils, Quaternion, Vector3 } from 'three';
 import type { Group } from 'three';
+import { asideOf } from '../../world/mapWorld.js';
 import type { MapPiece } from '../../world/mapWorld.js';
 import { Banner } from '../Banner.js';
 import { MapLabel } from '../MapLabel.js';
 import type { MapModels } from '../models.js';
-import { provinceLift } from '../provinceLift.js';
 import { groundAt } from '../ground.js';
 import { useZoomScale } from '../zoomScale.js';
 import { cellSpot, surfaceAt } from './cells.js';
@@ -15,10 +15,13 @@ import { marchAlong } from './march.js';
 import type { March } from './march.js';
 import { HeroMark, SideRing } from './PieceMarks.js';
 import { PIECE_LOOKS } from './pieceLooks.js';
+import { keepFigure } from './pieceSpots.js';
 
 export const PIECE_SCALE = 2.5;
 const UP = new Vector3(0, 1, 0);
 const TURN_SPEED = 12;
+/** Between two pieces of the same cell. */
+const ASIDE = 0.16;
 const SWELL = 0.0012;
 const FLAG = { at: [-0.062, 0, -0.035], scale: 0.6 } as const;
 const BADGE_AT = [0, 0.19, 0] as const;
@@ -70,7 +73,7 @@ function useMarch({ cell, trail, look }: MapPiece, reducedMotion: boolean) {
     node.quaternion.copy(lean.multiply(heading.setFromAxisAngle(UP, turn.current)));
     const ground = groundAt(x, z);
     const swell = floats && !reducedMotion ? Math.sin(clock.elapsedTime * 1.4 + cell) * SWELL : 0;
-    node.position.setY(Math.max(0, ground.isLand ? ground.y : 0) + provinceLift(ground.province) + swell);
+    node.position.setY(Math.max(0, ground.isLand ? ground.y : 0) + swell);
   });
 
   return group;
@@ -92,6 +95,8 @@ export function Piece({
   const group = useMarch(piece, reducedMotion);
   const look = PIECE_LOOKS[kind];
   const isHero = id === 'hero';
+  const [x, z] = asideOf(piece);
+  const keep = useMemo(() => keepFigure(id), [id]);
   const material = side === 'foreign' ? models.forceMaterials.foreign : models.material;
   const badge = useMemo(
     () => ({ side, yours: String(isYours), picked: String(isPicked) }),
@@ -99,27 +104,35 @@ export function Piece({
   );
   return (
     <group ref={group} scale={PIECE_SCALE}>
-      <SideRing side={isHero ? 'hero' : side} isPicked={isPicked} reducedMotion={reducedMotion} />
-      <Formation look={look} strength={strength} models={models} material={material} />
-      {isHero ? (
-        <HeroMark reducedMotion={reducedMotion} />
-      ) : (
-        <group position={FLAG.at} scale={FLAG.scale}>
-          <Banner force={side} />
-        </group>
-      )}
-      {strength !== undefined && (
-        <MapLabel
-          position={BADGE_AT}
-          text={String(strength)}
-          className="conquest-3d-strength"
-          layer={isPicked ? 4 : 2}
-          data={badge}
-        />
-      )}
-      {(isPicked || isHero) && (
-        <MapLabel position={NAME_AT} text={name} className="conquest-3d-piece-name" layer={3} data={badge} />
-      )}
+      <group ref={keep} position={[x * ASIDE, 0, z * ASIDE]}>
+        <SideRing side={isHero ? 'hero' : side} isPicked={isPicked} reducedMotion={reducedMotion} />
+        <Formation look={look} strength={strength} models={models} material={material} />
+        {isHero ? (
+          <HeroMark reducedMotion={reducedMotion} />
+        ) : (
+          <group position={FLAG.at} scale={FLAG.scale}>
+            <Banner force={side} />
+          </group>
+        )}
+        {strength !== undefined && (
+          <MapLabel
+            position={BADGE_AT}
+            text={String(strength)}
+            className="conquest-3d-strength"
+            layer={isPicked ? 4 : 2}
+            data={badge}
+          />
+        )}
+        {(isPicked || isHero) && (
+          <MapLabel
+            position={NAME_AT}
+            text={name}
+            className="conquest-3d-piece-name"
+            layer={3}
+            data={badge}
+          />
+        )}
+      </group>
     </group>
   );
 }

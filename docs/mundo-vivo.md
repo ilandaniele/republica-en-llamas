@@ -19,7 +19,7 @@ Ninguna función existe suelta: cada sistema produce cartas y recibe sus efectos
 
 ## Decisiones tomadas
 
-- **Es una capa sobre Conquista** (`ConquestState.world`). Economía, partidos, elecciones, oficios, votante y presidencia siguen
+- **Es una capa sobre Conquista** (`ConquestState.world`). Economía, partidos, elecciones, trabajos, votante y presidencia siguen
   igual y se suman. Las partidas viejas y las online no tienen `world` y se juegan como siempre.
 - **Es el único juego de un jugador.** La portada pregunta quién querés ser; no volver a poner un menú de modos. La versión de 40 turnos ya no se puede empezar; las partidas guardadas
   de ese modo se siguen jugando y mandando al ranking.
@@ -150,17 +150,30 @@ provincias sin Estado. Baja con policía o gendarmería en la zona, toque de que
 ## Personaje
 
 - Camina por turno según quién es: a pie y en micro si es civil, en avión si es presidente.
-- **Hay que estar en el lugar**: militar, hacer campaña, invertir, espiar o usar el oficio pide estar en esa provincia.
-- Llegar a un lugar puede traer un encuentro. Depende del lugar, del oficio, del cargo y de cómo está la zona.
+- **Hay que estar en el lugar**: militar, hacer campaña, invertir, espiar o usar el trabajo pide estar en esa provincia.
+- Llegar a un lugar puede traer un encuentro. Depende del lugar, del trabajo, del cargo y de cómo está la zona.
 - En cada lugar hay cosas para hacer: estudiar en la universidad, embarcarse en el puerto, rezar, hablar con la tropa.
 - **Fuera de la ley:** robar armas en un arsenal, llevarse un blindado de una base, sabotear, tomar una ciudad. Sube el
   calor policial, y el presidente (vos o la computadora) decide qué manda.
+
+## Plata, cárcel y bandas
+
+Reglas en `world/money.ts`, `world/jail.ts` y `world/turf.ts`.
+
+- **Costo de vida:** entre 4 y 6 por turno según el cargo; un presidente no paga. Sube con la inflación y con lo que tenés de más de 40.
+- **Deuda:** lo que falta se debe, con 4 % de interés por turno y un tope de 40. Se paga sola con lo que sobra.
+- **Cinco estados:** en deuda, sin un peso (menos de un turno de gastos), justo (menos de 4), tranquilo y de sobra (140 o más).
+- **Desesperación:** un civil en deuda o sin un peso recibe ofertas de robo. La probabilidad de que salga bien figura en la respuesta.
+- **Cárcel:** quita cargo, candidatura y cartas pendientes, y baja el calor policial. La condena tiene un tope de 20 turnos. El respeto
+  empieza en 5; con 35 se puede encabezar un cartel desde adentro.
+- **Bandas:** nacen desde el turno 8 donde la inseguridad llega a 56, y desde 2010 ya hay una en Santa Fe. Con 46 o más crecen y pasan a
+  la provincia vecina; con policía o gendarmería cerca, o con menos de 30, pierden esquinas. Todas son inventadas.
 
 ## Cartas
 
 Hay unas 170. Llegan por cinco caminos:
 
-- **Encuentros:** al llegar a un lugar. Cada oficio tiene además uno propio, tres veces más probable en los lugares donde se trabaja.
+- **Encuentros:** al llegar a un lugar. Cada trabajo tiene además uno propio, tres veces más probable en los lugares donde se trabaja.
 - **Crisis y países:** atentados, robos de armas, propuestas, quejas y guerras. Son lo primero que se ve al abrir el turno.
 - **Momentos:** si la mesa quedó vacía al abrir el turno, puede salir una carta por cómo están las cosas: el cargo, una guerra, un
   toque de queda, tropas cerca, un invento terminado, una columna a tu mando o la clandestinidad. En un país tranquilo, sin nada de
@@ -200,13 +213,13 @@ terminar una, sale una carta para elegir la siguiente.
   expulsar al embajador, ultimátum, ataque, declarar la guerra y negociar la paz.
 - En guerra la tensión no baja con cartas: solo la paz la corta. Si gobierna la computadora, firma sola cuando el rival
   está cansado, cuando todo está perdido o a los 12 turnos. Al terminar la última guerra, las ciudades ocupadas vuelven.
-- Una gestión por país y por turno. Un ataque a distancia cuesta 6 fondos.
+- Una gestión por país y por turno. Un ataque a distancia cuesta 6 de plata.
 - Las potencias aguantan más: una guerra forzada dura unos 6 turnos contra Uruguay y unos 11 contra Estados Unidos o China.
 - Los tratados pasan por el Congreso. En guerra llegan tropas por la frontera, buques por el mar y ataques a distancia.
 
 ## Fortuna
 
-Pasados los 150 fondos, cuidar la fortuna cuesta el 6 % de lo que sobra por turno, y las donaciones bajan cuanto más tenés. El
+Pasados los 150 de plata, cuidar la fortuna cuesta el 6 % de lo que sobra por turno, y las donaciones bajan cuanto más tenés. El
 panel Vos lo avisa. Antes la plata crecía sin techo y desde la mitad de la partida nada costaba.
 
 ## Religión
@@ -242,10 +255,10 @@ turnos, alarma de 55 o más y, aun así, un 20 % por turno. Si cae una, casi sie
 **La bomba argentina.** Solo un presidente:
 
 1. Investigar Minería de uranio y Enriquecimiento.
-2. Arrancar el programa: 45 fondos. Avanza 4 puntos por turno y gasta 1,5 de reservas; se frena con menos de 8.
+2. Arrancar el programa: 45 de plata. Avanza 4 puntos por turno y gasta 1,5 de reservas; se frena con menos de 8.
 3. A los 50 puntos se frena hasta tener Diseño de ojivas.
 4. A los 100, la prueba: 70 % de que salga. Si falla, contamina y se pierden 30 puntos.
-5. Cada ojiva cuesta 28 fondos y reservas. Máximo, cinco.
+5. Cada ojiva cuesta 28 de plata y reservas. Máximo, cinco.
 
 La sospecha crece cada turno, el doble si se prometió no hacerla. Con 100 llegan las sanciones; desde 90 alguien puede
 bombardear el laboratorio. Si se pierde la presidencia, el gobierno siguiente deja oxidar el programa: 10 puntos por turno,

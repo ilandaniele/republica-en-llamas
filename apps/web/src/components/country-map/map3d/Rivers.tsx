@@ -1,16 +1,15 @@
 import { useMemo } from 'react';
-import { RIVERS, project } from '../map/geography.js';
+import { project } from '../map/geography.js';
 import { FIRE_MATERIAL, QUAD_KIND } from './fireMaterial.js';
 import { riverMaterial } from './graphics/riverMaterial.js';
 import { plumeGeometry } from './plume.js';
 import { useDisposable } from './resources.js';
 import { ribbonGeometry } from './ribbon.js';
 import { terrainY } from './terrainMesh.js';
+import { MEANDER, WATERWAYS } from './waterways.js';
 import { toWorld } from './world.js';
 
-const WATERWAYS = RIVERS.map(({ points, major }) => ({ line: points, reach: major ? 0.85 : 0.36 }));
 const LIFT = 0.005;
-const MEANDER = 0.9;
 
 /** Falling water, by longitude and latitude, and how high its spray climbs: Iguazú, Yacyretá and El Chocón. */
 const FALLS = [

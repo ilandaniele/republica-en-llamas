@@ -3,7 +3,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter } from 'react-router';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { CONQUEST_RULES, STORY_RULES } from '@republica/game-engine';
-import type { ConquestRecord, ConquestSave } from '@republica/game-engine';
+import type { ConquestOptions, ConquestRecord, ConquestSave } from '@republica/game-engine';
 import { AuthContext } from '../../../../app/authContext.js';
 import { ApiError } from '../../../../lib/api.js';
 import { initI18n } from '../../../../lib/i18n.js';
@@ -60,8 +60,11 @@ function mount(user: typeof USER | null = USER) {
 
 const play = (step: (store: ReturnType<typeof useConquestStore.getState>) => void) =>
   act(() => step(useConquestStore.getState()));
-const start = (seed: number) =>
-  play((s) => s.start({ playerName: 'Ana', home: '14' }, { id: `ticket-${seed}`, seed, today: null }));
+const start = (seed: number, options: Partial<ConquestOptions> = {}) =>
+  play((s) =>
+    s.start({ playerName: 'Ana', home: '14', ...options }, { id: `ticket-${seed}`, seed, today: null }),
+  );
+const STORY = { world: true, character: 'mayor' } as const;
 const answerAndEndTurn = () =>
   play((s) => {
     s.act({ type: 'resolve_event', choice: 1 });
@@ -164,17 +167,17 @@ describe('conquest cloud save', () => {
     ['La de tu cuenta', 'ticket-9'],
   ])('asks before dropping either of two different games: %s', async (choice, kept) => {
     const other = mount();
-    start(9);
+    start(9, STORY);
     play((s) => s.endTurn());
     await waitFor(() => expect(server.slot?.save.game.turn).toBe(2));
     other.unmount();
     switchDevice();
-    start(3);
+    start(3, STORY);
     mount();
 
     const dialog = await screen.findByRole('dialog', { name: '¿Con qué partida seguís?' });
     expect(server.slot?.save.record?.ticketId).toBe('ticket-9');
-    expect(loadConquestSave()?.record?.ticketId).toBe('ticket-3');
+    expect(loadConquestSave()?.record).toMatchObject({ ticketId: 'ticket-3' });
     fireEvent.click(within(dialog).getByRole('button', { name: new RegExp(choice) }));
     await waitFor(() => expect(server.slot?.save.record?.ticketId).toBe(kept));
     expect(useConquestStore.getState().record?.ticketId).toBe(kept);
@@ -409,7 +412,6 @@ describe('ranked conquest games', () => {
 
   it('asks a signed-out player to sign in and tells unranked games why', () => {
     finish(null).unmount();
-    expect(loadConquestSave()?.record?.ticketId).toBe('ticket-3');
     mount(null);
     expect(screen.getByText(/Iniciá sesión con la cuenta/)).toBeInTheDocument();
     const { record } = useConquestStore.getState();

@@ -47,18 +47,22 @@ float coastAt(vec2 uv) {
   return inside ? texture2D(uRelief, uv).b * 255.0 : 255.0;
 }
 
-/** Height of the water: long swell and trains of waves that cross it, with ripples only up close. */
-float waves(vec2 p, float ripples) {
-  float t = uTime * 0.35;
-  float swell = noise(p * 2.3 + vec2(t, t * 0.6)) * 0.55 + noise(p * 6.1 - vec2(t * 1.1, t * 0.4)) * 0.3;
-  swell += noise(p * 15.0 + vec2(-t, t * 1.7)) * 0.15;
-  if (ripples > 0.0) swell += (noise(p * 46.0 - vec2(t * 2.6, t)) * 0.05 + noise(p * 118.0 + vec2(t, t * 4.0)) * 0.018) * ripples;
-  return swell;
+/** One train of waves; those narrower than the distance between two pixels flatten out. */
+vec2 train(vec2 p, float size, vec2 drift, float height, float across) {
+  return noiseSlope(p * size + drift) * size * height / (1.0 + size * across);
 }
 
+/** How the water leans: long swell and trains of waves that cross it, with ripples only up close. */
 vec2 leanAt(vec2 p, float ripples, float across) {
-  float here = waves(p, ripples);
-  return vec2(here - waves(p + vec2(across, 0.0), ripples), here - waves(p + vec2(0.0, across), ripples)) / across * 0.03;
+  float t = uTime * 0.35;
+  vec2 lean = train(p, 2.3, vec2(t, t * 0.6), 0.55, across);
+  lean += train(p, 6.1, -vec2(t * 1.1, t * 0.4), 0.3, across);
+  lean += train(p, 15.0, vec2(-t, t * 1.7), 0.15, across);
+  if (ripples > 0.0) {
+    lean += train(p, 46.0, -vec2(t * 2.6, t), 0.05 * ripples, across);
+    lean += train(p, 118.0, vec2(t, t * 4.0), 0.018 * ripples, across);
+  }
+  return lean * -0.03;
 }
 
 /** Light bent by the ripples into a moving net on a shallow bed. */

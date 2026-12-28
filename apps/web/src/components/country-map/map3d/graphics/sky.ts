@@ -1,4 +1,5 @@
 import { Vector3 } from 'three';
+import { NOISE_UNIFORMS } from './noise.js';
 
 /** North-west, about 42 degrees up: the same sun art/blender/terrain_bake.py lit the ground with. */
 export const SUN_DIRECTION = new Vector3(-7.6, 9, -6.6).normalize();
@@ -12,6 +13,7 @@ export const SKY = {
   uTime: { value: STILL_TIME },
   /** How dark the shadow of a cloud is, from 0 to 1. */
   uClouds: { value: 0.34 },
+  ...NOISE_UNIFORMS,
 };
 
 const glslVector = ({ x, y, z }: Vector3) => `vec3(${[x, y, z].map((value) => value.toFixed(5)).join(', ')})`;

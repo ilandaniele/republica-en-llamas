@@ -4,6 +4,8 @@ import {
   PLACES,
   applyWorldAction,
   capitalCell,
+  MAX_GRIP,
+  gripIn,
   leadsResistance,
   parseConquestSave,
   raisableTypes,
@@ -13,6 +15,7 @@ import {
 } from '../../conquest/index.js';
 import type { ArmedGroup, ConquestState, FieldUnit } from '../../conquest/index.js';
 import { ZONES, loseZone, raiseRival, runZones, takeZone } from '../../conquest/world/group.js';
+import { shiftGrip } from '../../conquest/world/turf.js';
 import { nearestProvince } from '../../conquest/world/grid.js';
 import { packStoryMove, unpackStoryMove } from '../../conquest/world/moves.js';
 import { answered, civilianGame, rich, withWorldPart } from './helpers.js';
@@ -120,7 +123,10 @@ describe('a rival organisation', () => {
     const risen = raiseRival(outlaw(), PORT, 0);
     const alive = runZones(risen);
     expect(alive.world!.rival).toBeDefined();
-    const gone = runZones(loseZone(risen, 'rebels', PORT));
+    const beaten = runZones(loseZone(risen, 'rebels', PORT));
+    expect(gripIn(beaten.world!.rival, HOME)).toBeGreaterThan(0);
+    expect(beaten.world!.rival).toBeDefined();
+    const gone = runZones(shiftGrip(beaten, 'rebels', HOME, -MAX_GRIP));
     expect(gone.world!.rival).toBeUndefined();
     expect(gone.log.at(-1)).toMatchObject({ news: 'rival_over' });
   });

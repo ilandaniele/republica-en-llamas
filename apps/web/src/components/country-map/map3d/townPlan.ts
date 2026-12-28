@@ -7,6 +7,7 @@ import type { MapModelName } from './models.js';
 import { groundAt } from './ground.js';
 import { BLOCK, cellMatrix, townBlocks, townFringe, townLayout, townRadius } from './townLayout.js';
 import type { BuildingKind, Cell, Civic } from './townLayout.js';
+import { isInRiver } from './waterways.js';
 import { toMap } from './world.js';
 import { MIN_FACTOR } from './zoomScale.js';
 
@@ -16,11 +17,11 @@ const TOWER_FROM = 0.3;
 const TOWER_STEP = 0.1;
 const MAX_TOWERS = 4;
 /** Keeps the roadway just clear of the ground it is laid on. */
-const TOWN_LIFT = 0.002;
+const TOWN_LIFT = 0.0008;
 /** Steepest a block may be from one corner to another, in world units: beyond it the foundations would show. */
-const MAX_SLOPE = 0.026;
+const MAX_SLOPE = 0.01;
 /** The loose homes past the last street have shallow foundations. */
-const MAX_FRINGE_SLOPE = 0.012;
+const MAX_FRINGE_SLOPE = 0.006;
 /** Blocks of suburbs for each paved block of a town. */
 const FRINGE_SHARE = 0.55;
 /** Side of a block where it matters: up close towns have their smallest size. */
@@ -86,15 +87,18 @@ const provinceBlocks = (id: string, size: number) => BLOCKS[id] ?? townBlocks(si
 /** How far from its centre a provincial capital reaches. */
 export const provinceTownRadius = (id: string, size: number) => townRadius(provinceBlocks(id, size));
 
-/** The ground under a block of a town: at its centre, then at its corners. */
-function groundUnder(base: Vector3, [east, south]: Cell) {
-  return CORNERS.map(([dx, dz]) =>
-    groundAt(base.x + (east + dx) * BLOCK_SIDE, base.z + (south + dz) * BLOCK_SIDE),
+/** The middle of a block of a town, then its corners. */
+function placesUnder(base: Vector3, [east, south]: Cell) {
+  return CORNERS.map(
+    ([dx, dz]) => [base.x + (east + dx) * BLOCK_SIDE, base.z + (south + dz) * BLOCK_SIDE] as const,
   );
 }
 
+const groundUnder = (base: Vector3, cell: Cell) => placesUnder(base, cell).map((place) => groundAt(...place));
+
 /** Whether a block of a town falls on dry and fairly level ground of its own country. */
 function hasRoom(base: Vector3, cell: Cell, steepest = MAX_SLOPE): boolean {
+  if (placesUnder(base, cell).some((place) => isInRiver(...toMap(...place)))) return false;
   const ground = groundUnder(base, cell);
   const heights = ground.map(({ y }) => y);
   const isAbroad = groundAt(base.x, base.z).province === null;

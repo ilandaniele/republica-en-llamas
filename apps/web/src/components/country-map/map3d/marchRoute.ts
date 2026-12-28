@@ -1,6 +1,5 @@
 import { BufferGeometry, Float32BufferAttribute, QuadraticBezierCurve3, Vector3 } from 'three';
 import { anchor3d } from './anchors.js';
-import { SELECTED_LIFT } from './geometry.js';
 import { groundAt } from './ground.js';
 
 export const ROUTE_SEGMENTS = 64;
@@ -17,7 +16,7 @@ export interface MarchRoute {
   at: (t: number) => { point: Vector3; normal: Vector3 };
 }
 
-export function marchRoute(fromId: string, toId: string, selected: string | null): MarchRoute {
+export function marchRoute(fromId: string, toId: string): MarchRoute {
   const from = anchor3d(fromId, 0);
   const to = anchor3d(toId, 0);
   const start = from.clone().lerp(to, ENDPOINT_INSET);
@@ -31,9 +30,8 @@ export function marchRoute(fromId: string, toId: string, selected: string | null
   return {
     at: (t) => {
       const point = curve.getPoint(t);
-      const { y, normal, province } = groundAt(point.x, point.z);
-      const lift = province !== null && province === selected ? SELECTED_LIFT : 0;
-      return { point: point.setY(y + lift + ROUTE_LIFT), normal };
+      const { y, normal } = groundAt(point.x, point.z);
+      return { point: point.setY(y + ROUTE_LIFT), normal };
     },
   };
 }

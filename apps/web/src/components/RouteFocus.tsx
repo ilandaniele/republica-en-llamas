@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { useLocation } from 'react-router';
 import { useTranslation } from 'react-i18next';
+import { ONLINE_PATH, PLAY_PATH } from '../lib/paths.js';
 
 const ROUTE_TITLES: Record<string, string> = {
   '/': 'route.home',
@@ -16,8 +17,8 @@ const ROUTE_TITLES: Record<string, string> = {
   '/reset-password': 'route.resetPassword',
   '/profile': 'route.profile',
   '/terminos': 'route.terms',
-  '/conquista': 'conquest.title',
-  '/conquista/online': 'conquest.online.title',
+  [PLAY_PATH]: 'conquest.title',
+  [ONLINE_PATH]: 'conquest.online.title',
 };
 
 function focusPageHeading() {

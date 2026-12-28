@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { MAX_SPENDING_DEFICIT, PRESIDENCY_GOOD_APPROVAL, presidencyFeedback } from '@republica/game-engine';
 import type { GameState } from '@republica/game-engine';
+import { isUnpopular } from './approval.js';
 
 interface Indicator {
   key: string;
@@ -14,7 +15,7 @@ function indicators(game: GameState): Indicator[] {
   const { political, economic, congress } = game;
   const seats = congress.governmentSeats + congress.oppositionSeats + congress.independentSeats;
   return [
-    { key: 'approval', value: `${round(political.popularity)}%`, alert: political.popularity < 30 },
+    { key: 'approval', value: `${round(political.popularity)}%`, alert: isUnpopular(game) },
     { key: 'inflation', value: `${round(economic.inflation)}%`, alert: economic.inflation > 60 },
     { key: 'stability', value: `${round(political.socialStability)}`, alert: political.socialStability < 30 },
     { key: 'markets', value: `${round(economic.marketConfidence)}`, alert: economic.marketConfidence < 25 },

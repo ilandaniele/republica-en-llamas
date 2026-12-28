@@ -111,7 +111,7 @@ describe('Ground props of the 3D map', { timeout: TIMEOUT }, () => {
   });
 
   it('march over the ground instead of through the air', () => {
-    const route = marchRoute('14', '90', null);
+    const route = marchRoute('14', '90');
     for (let t = 0; t <= 1; t += 0.05) {
       const gap = gapUnder(route.at(t).point);
       expect(gap).toBeGreaterThanOrEqual(0);

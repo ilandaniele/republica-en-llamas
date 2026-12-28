@@ -4,7 +4,6 @@ import { FAR_GEOMETRY, FAR_MATERIAL, MARK, farModel } from './farModels.js';
 import type { CrowdModel, FarModel } from './farModels.js';
 import { materialOf } from './models.js';
 import type { MapModelName, MapModels } from './models.js';
-import { provinceLift } from './provinceLift.js';
 import { SHADOW_GEOMETRY, SHADOW_MATERIAL, shadowUnder } from './shadow.js';
 import { BUILDING_FACTOR, zoomFactor } from './zoomScale.js';
 
@@ -30,8 +29,6 @@ export interface CrowdSite {
   props: readonly CrowdProp[];
   /** Shrinks as the camera comes close, like every building (see `zoomFactor`). */
   zoom: boolean;
-  /** The province it rises with when that one is selected, for sites drawn apart from its block. */
-  province?: string | null | undefined;
 }
 
 export interface CrowdLayer {
@@ -52,7 +49,7 @@ interface Placed {
   pales: boolean;
 }
 
-interface PlannedSite extends Pick<CrowdSite, 'position' | 'zoom' | 'province'> {
+interface PlannedSite extends Pick<CrowdSite, 'position' | 'zoom'> {
   /** The props as simple shapes, as light models and in full detail; shapes alone without models. */
   levels: readonly (readonly Placed[])[];
   level: number;
@@ -60,8 +57,6 @@ interface PlannedSite extends Pick<CrowdSite, 'position' | 'zoom' | 'province'> 
   varies: boolean;
   /** Camera distance it was last drawn for. */
   distance: number;
-  /** How far its province was raised when last drawn. */
-  lift: number;
 }
 
 export interface CrowdPlan {
@@ -76,7 +71,9 @@ const DETAIL_HYSTERESIS = 1.08;
 /** Relative change of distance worth drawing again. */
 const DISTANCE_STEP = 0.01;
 /** Room around a site's centre that counts as on screen, in world units. */
-const SITE_RADIUS = 0.6;
+const SITE_RADIUS = 0.8;
+/** Out of the picture: not drawn at all. */
+export const UNSEEN = -1;
 const bounds = new Sphere(undefined, SITE_RADIUS);
 const WHITE = new Color('#ffffff');
 const PALE = new Color('#e8dcc4');
@@ -138,13 +135,11 @@ export function planCrowd(sites: readonly CrowdSite[], models: MapModels | null)
     ];
     return [distant, close('light'), close('geometry')];
   };
-  const planned = sites.map(({ position, zoom, province, props }) => ({
+  const planned = sites.map(({ position, zoom, props }) => ({
     position,
     zoom,
-    province,
     levels: levelsOf(props),
-    level: 0,
-    lift: 0,
+    level: UNSEEN,
     varies: zoom || props.some(({ seen }) => seen),
     distance: -1,
   }));
@@ -164,23 +159,18 @@ export function updateSites(
   { sites }: CrowdPlan,
   camera: Vector3,
   frustum: Frustum,
-  lift: number,
   nearDistance: number,
 ): boolean {
   let changed = false;
   for (const site of sites) {
     const { x, y, z } = site.position;
-    const raised = provinceLift(site.province);
-    const height = y + lift + raised;
-    const distance = Math.hypot(camera.x - x, camera.y - height, camera.z - z);
-    bounds.center.set(x, height, z);
-    const level = frustum.intersectsSphere(bounds) ? levelAt(site, distance, nearDistance) : 0;
-    const isDrawn = site.distance >= 0;
+    const distance = Math.hypot(camera.x - x, camera.y - y, camera.z - z);
+    bounds.center.set(x, y, z);
+    const level = frustum.intersectsSphere(bounds) ? levelAt(site, distance, nearDistance) : UNSEEN;
     const isSameSize =
-      isDrawn && (!site.varies || Math.abs(distance - site.distance) < DISTANCE_STEP * distance);
-    if (level === site.level && isSameSize && raised === site.lift) continue;
+      level === UNSEEN || !site.varies || Math.abs(distance - site.distance) < DISTANCE_STEP * distance;
+    if (level === site.level && isSameSize) continue;
     site.level = level;
-    site.lift = raised;
     site.distance = distance;
     changed = true;
   }
@@ -199,16 +189,16 @@ const color = new Color();
 /** Writes every prop into the layer it is drawn with now. */
 export function fillLayers({ sites }: CrowdPlan, meshes: readonly (InstancedMesh | null)[]) {
   for (const mesh of meshes) if (mesh) mesh.count = 0;
-  for (const { position, zoom, distance, lift, level, levels } of sites) {
+  for (const { position, zoom, distance, level, levels } of sites) {
     const scale = zoom ? zoomFactor(distance, BUILDING_FACTOR) : 1;
     const paleness = PALEST * MathUtils.smoothstep(distance, ...PALING);
-    for (const placed of levels[level]!) {
+    for (const placed of levels[level] ?? []) {
       const left = placed.seen ? presence(placed.seen, distance) : 1;
       if (left === 0) continue;
       const mesh = meshes[placed.layer]!;
       matrix
         .makeScale(scale, scale, scale)
-        .setPosition(position.x, position.y + lift, position.z)
+        .setPosition(position)
         .multiply(placed.matrix)
         .scale(size.setScalar(left));
       mesh.setMatrixAt(mesh.count, matrix);
@@ -223,8 +213,11 @@ export function fillLayers({ sites }: CrowdPlan, meshes: readonly (InstancedMesh
     if (!mesh) continue;
     mesh.visible = mesh.count > 0;
     if (!mesh.visible) continue;
-    mesh.instanceMatrix.needsUpdate = true;
-    mesh.instanceColor!.needsUpdate = true;
+    for (const written of [mesh.instanceMatrix, mesh.instanceColor!]) {
+      written.clearUpdateRanges();
+      written.addUpdateRange(0, mesh.count * written.itemSize);
+      written.needsUpdate = true;
+    }
     mesh.computeBoundingSphere();
   }
 }

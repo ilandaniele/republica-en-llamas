@@ -3,6 +3,7 @@ import { countryStress, nationalEconomy } from './economy.js';
 import type { ConquestOffice, ConquestProvince, ConquestState } from './types.js';
 import { inForce } from './world/decrees.js';
 import { nearestProvince } from './world/grid.js';
+import { gripIn } from './world/grip.js';
 import { zonesOf } from './world/group.js';
 import { unitsOf } from './world/state.js';
 import { hasTech } from './world/tech.js';
@@ -22,6 +23,7 @@ const CALM_JOBLESS = 7;
 const LAWLESS = 18;
 const WARTIME = 6;
 const GANGLAND = 9;
+const CRIME_PER_GRIP = 3;
 const PATROL_RELIEF = 7;
 const MAX_PATROL_RELIEF = 21;
 const MAX_STATION_RELIEF = 8;
@@ -33,6 +35,12 @@ const isGangland = (state: ConquestState, id: string): boolean =>
   !!state.world &&
   [...zonesOf(state, 'resistance'), ...zonesOf(state, 'rebels')].some((cell) => nearestProvince(cell) === id);
 
+/** What the gangs add: the most where one rules, some where they only sell on the corners. */
+const gangCrime = (state: ConquestState, id: string): number =>
+  isGangland(state, id)
+    ? GANGLAND
+    : Math.max(gripIn(state.world?.group, id), gripIn(state.world?.rival, id)) * CRIME_PER_GRIP;
+
 /** Hungry, angry and jobless places are the dangerous ones; a big city a bit more. */
 function crimePressure(state: ConquestState, { id, unrest, weight, force }: ConquestProvince): number {
   const jobless = nationalEconomy(state)?.unemployment ?? CALM_JOBLESS;
@@ -43,7 +51,7 @@ function crimePressure(state: ConquestState, { id, unrest, weight, force }: Conq
     Math.max(0, jobless - CALM_JOBLESS) * 1.6 +
     Math.min(8, weight / 12) +
     (force === 'state' ? 0 : LAWLESS) +
-    (isGangland(state, id) ? GANGLAND : 0) +
+    gangCrime(state, id) +
     (state.warMode ? WARTIME : 0)
   );
 }
@@ -69,14 +77,22 @@ export function provinceCrime(state: ConquestState, id: string): number {
   return Math.round(clamp(crimePressure(state, province) - policing(state, province), 0, 100));
 }
 
-/** How dangerous the country is, each province by its people. */
-export function nationalCrime(state: ConquestState): number {
+/** What the country averages, each province by its people. */
+function nationalAverage(state: ConquestState, reading: (province: ConquestProvince) => number): number {
   const provinces = Object.values(state.provinces);
   const people = provinces.reduce((sum, { weight }) => sum + weight, 0);
   return Math.round(
-    provinces.reduce((sum, { id, weight }) => sum + provinceCrime(state, id) * weight, 0) / people,
+    provinces.reduce((sum, province) => sum + reading(province) * province.weight, 0) / people,
   );
 }
+
+/** How dangerous the country is. */
+export const nationalCrime = (state: ConquestState): number =>
+  nationalAverage(state, ({ id }) => provinceCrime(state, id));
+
+/** How angry the country is. */
+export const nationalUnrest = (state: ConquestState): number =>
+  nationalAverage(state, ({ unrest }) => unrest);
 
 export const crimeLevel = (crime: number): CrimeLevel => CRIME_LADDER.find(([, from]) => crime >= from)![0];
 
@@ -99,7 +115,7 @@ export const crimeAround = (state: ConquestState): number =>
 /** Chance that somebody robs the player this turn. */
 export function robberyChance(state: ConquestState): number {
   const { player, world } = state;
-  if (!world || world.outlaw || player.status !== 'active') return 0;
+  if (!world || world.outlaw || world.jail || player.status !== 'active') return 0;
   const danger = clamp((crimeAround(state) - SAFE_CRIME) / (100 - SAFE_CRIME), 0, 1);
   return MAX_ROBBERY_CHANCE * danger ** 1.2 * (1 - player.security / 160) * REACH[player.office];
 }

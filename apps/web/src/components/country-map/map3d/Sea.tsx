@@ -57,5 +57,6 @@ export function Sea({ relief, quality }: { relief: ReliefUniforms; quality: Qual
   useFrame(({ gl, scene, camera, clock }) => {
     if (mesh.current) mirror?.draw(gl, scene, camera, mesh.current, clock.elapsedTime);
   });
-  return <mesh ref={mesh} geometry={geometry} material={material} renderOrder={-1} />;
+  // After the land, which hides most of it: water nobody sees costs nothing.
+  return <mesh ref={mesh} geometry={geometry} material={material} renderOrder={1} />;
 }

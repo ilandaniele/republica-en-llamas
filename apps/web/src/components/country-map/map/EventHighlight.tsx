@@ -14,7 +14,7 @@ const CHARACTER_WIDTH = 7.6;
 export function EventHighlight({ spotlight, k }: { spotlight: EventSpotlight; k: number }) {
   const { t } = useTranslation();
   const { province, tone, changes, leaving } = spotlight;
-  const { cx, cy } = anchorOf(province);
+  const { cx, cy } = anchorOf(province, k);
   const lines = tone === 'pending' ? ['!'] : effectChips(t, changes);
   return (
     <g

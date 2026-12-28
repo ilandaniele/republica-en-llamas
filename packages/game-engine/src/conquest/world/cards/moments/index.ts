@@ -7,7 +7,11 @@ import { ORGANISATION_MOMENTS } from './organisation.js';
 import { PRESS_MOMENTS } from './press.js';
 import { SAFETY_MOMENTS } from './safety.js';
 import { STREET_MOMENTS } from './streets.js';
+import { TURF_MOMENTS } from './turf.js';
 import { UNDERGROUND_MOMENTS } from './underground.js';
+import { URGENT_MOMENTS } from './urgent.js';
+import { WALLET_MOMENTS } from './wallet.js';
+import { PRISON_MOMENTS } from './prison.js';
 
 /** Cards nobody goes looking for: they come up at the start of a turn because of how things are. */
 export const MOMENTS: readonly Moment[] = [
@@ -20,4 +24,8 @@ export const MOMENTS: readonly Moment[] = [
   ...ORGANISATION_MOMENTS,
   ...PRESS_MOMENTS,
   ...ATOMIC_MOMENTS,
+  ...WALLET_MOMENTS,
+  ...TURF_MOMENTS,
+  ...URGENT_MOMENTS,
+  ...PRISON_MOMENTS,
 ];

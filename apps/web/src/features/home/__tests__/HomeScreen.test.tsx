@@ -44,10 +44,10 @@ describe('home menu', () => {
     ] as const) {
       pick(name);
       pick('Jugar');
-      expect(navigate).toHaveBeenLastCalledWith('/conquista', { state: { group } });
+      expect(navigate).toHaveBeenLastCalledWith('/jugar', { state: { group } });
     }
     pick('Jugar con amigos');
-    expect(navigate).toHaveBeenLastCalledWith('/conquista/online');
+    expect(navigate).toHaveBeenLastCalledWith('/jugar/online');
   });
 
   it('goes on with the story in progress instead of starting another', () => {
@@ -56,7 +56,7 @@ describe('home menu', () => {
     renderScreen(<HomeScreen />);
     expect(screen.queryByRole('button', { name: 'Jugar' })).toBeNull();
     pick('Seguir tu historia, turno 12');
-    expect(navigate).toHaveBeenLastCalledWith('/conquista');
+    expect(navigate).toHaveBeenLastCalledWith('/jugar');
   });
 
   it('starts a career from the chosen office', async () => {

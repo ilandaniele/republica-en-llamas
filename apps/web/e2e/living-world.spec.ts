@@ -20,7 +20,7 @@ async function openDrawer(page: Page, name: RegExp) {
 }
 
 test('a civilian answers cards, travels the map and keeps the game after a reload', async ({ page }) => {
-  await page.goto('/conquista');
+  await page.goto('/jugar');
   await page.getByRole('button', { name: 'Un civil' }).click();
   await page.getByLabel('Tu nombre').fill('Vera');
   await page.getByRole('button', { name: 'Empezar', exact: true }).click();
@@ -54,7 +54,7 @@ test('a signed-in mayor retires and finds their story in the ranking', async ({ 
   await fillRegisterForm(page, account);
   await expect(page).not.toHaveURL(/\/register$/);
 
-  await page.goto('/conquista');
+  await page.goto('/jugar');
   await page.getByRole('button', { name: 'Alguien importante' }).click();
   await page.getByRole('radio', { name: /Intendente/ }).check({ force: true });
   const ticket = page.waitForResponse((r) => r.url().endsWith('/api/conquest/start'));

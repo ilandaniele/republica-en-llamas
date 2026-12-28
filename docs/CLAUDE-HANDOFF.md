@@ -2,7 +2,17 @@
 
 Leer primero `CLAUDE.md`, después este archivo y `security_best_practices_report.md`.
 
-## 2026-12-27 — Más puntos de partida (rama `feat/more-scenarios`, sin PR)
+## 2026-12-27 — Un solo juego, plata, cárcel, bandas y mapa más rápido (rama `feat/one-game-address`, sin PR)
+
+- **Dirección:** `/jugar`; `/conquista` redirige. No volver a mostrar "Conquista" ni "modo" en la interfaz.
+- **Motor:** `world/money.ts` (costo de vida y deuda), `world/jail.ts` y `jailActs.ts`, `world/turf.ts` y `grip.ts` (bandas). Las cartas salen según
+  plata, trabajo, cargo y fama. **`STORY_RULES` pasó a 6:** las partidas empezadas antes siguen, pero quedan fuera del ranking.
+- **Pantalla:** la carta es una ventana centrada con tu trabajo; arriba del mapa hay seis números y el resto está en Gobierno, "El país".
+- **Tu personaje** se elige y se mueve desde el mapa o con el botón. Las piezas de una misma ciudad se ponen una al lado de la otra.
+- **3D:** de 2 a 3 veces más cuadros por segundo; medidas y técnicas en `docs/graficos.md`. Las ciudades ya no pisan los ríos.
+- **Ilustraciones:** las 150 de Blender (`mundo_*`, `era_*`, `start_*`, `personaje_*`, `event_hist_duhalde/salida_*` y 6 `scenario_*`) ya son pixel art, gratis y con el mismo nombre de archivo. `python art/composites/compose_cards.py [carpeta de prueba]` las rehace: `crops.py` (escena, detalle, hora del día, qué va delante), `drawn.py` (tren, sobre, esfera, pizarrón, moño), `people.py` (caras del elenco), `canvas.py` (recorte, luz, figuras). `art/blender/keyart/cards/` queda como historia: no volver a correr `cards_finish.py`, las pisaría.
+
+## 2026-12-27 — Más puntos de partida ([PR 231](https://github.com/ilandaniele/republica-en-llamas/pull/231))
 
 - **Épocas nuevas:** `yrigoyen_1930`, `peron_1946`, `frondizi_1958`, `peron_1973`, `duhalde_2002` y `cambiemos_2015`. Entran en el entitlement
   `mode_historical`, como las otras. Un partido marcado `isOpen` es de la época y se puede integrar; `openParties` dice cuáles existen.
@@ -67,7 +77,7 @@ Leer primero `CLAUDE.md`, después este archivo y `security_best_practices_repor
 - **Mazo:** toda continuación pesa ×8 (`previousCardId`) y las cartas de personajes ×4. Antes sus cadenas salían en 1 de cada 100 partidas; ahora en 1 de cada 4 o 5.
 - **Congreso:** `BARGAIN = 0.15` en `world/congress.ts`: el gobierno de la computadora negocia su agenda. Aprueba 64 % (antes 49 %).
 - **Mapa y globo 3D:** si el teléfono retira la placa de video, `map3d/ContextGuard.tsx` espera 3 segundos y pasa a la vista sin 3D. Antes quedaba un cuadro gris.
-- **Un solo juego:** la portada pregunta "¿Quién querés ser?" (`features/home/homeModes.ts`) y entra a `/conquista` con ese grupo elegido. Las partidas de solo cartas quedan plegadas abajo. Los textos ya no dicen "Conquista" ni "modo"; el código y la ruta conservan el nombre.
+- **Un solo juego:** la portada pregunta "¿Quién querés ser?" (`features/home/homeModes.ts`) y entra a `/jugar` con ese grupo elegido. Las partidas de solo cartas quedan plegadas abajo. Los textos ya no dicen "Conquista" ni "modo"; el código y la ruta conservan el nombre.
 - **Dificultad:** medida con 40 partidas por caso, sin cambios apreciables. Los límites de `conquestMatchParity` y `conquestUprising` se ampliaron porque la muestra es chica: con más partidas los porcentajes no se movieron.
 - **Probado en Chrome de Android** (emulador): clásico por toque, mapa 3D con arrastre y pellizco, paneles, teclado y una sala online contra una PC (13 turnos, sin desfase).
 - **Sin probar:** en un teléfono físico y con personas reales.
@@ -111,7 +121,7 @@ Leer primero `CLAUDE.md`, después este archivo y `security_best_practices_repor
 
 ## 2026-12-24 — Un solo modo sin límite de turnos, inseguridad y las 41 ilustraciones rehechas
 
-- **Un solo modo de un jugador** ("Tu historia", `/conquista`), siempre con `world: true`. Se elige personaje en `features/conquest/character/`; la lista está en `conquest/characters.ts` (`ConquestOptions.character`). Los presidentes de época usan `scenarioId` + `startAs: 'president'`.
+- **Un solo modo de un jugador** ("Tu historia", `/jugar`; `/conquista` redirige), siempre con `world: true`. Se elige personaje en `features/conquest/character/`; la lista está en `conquest/characters.ts` (`ConquestOptions.character`). Los presidentes de época usan `scenarioId` + `startAs: 'president'`.
 - **Sin último turno:** `turnLimit` es opcional y el mundo vivo no lo tiene. Termina con la muerte, el exilio o `{ type: 'retire' }`. `parseConquestSave` le saca el límite a las partidas viejas del mundo vivo sin terminar.
 - **Elecciones cada 6 turnos** en el mundo vivo (`WORLD_ELECTION_EVERY`). La crónica guarda 120 noticias y las elecciones ganadas (`trimChronicle`).
 - **Consecuencia aceptada:** la Conquista clásica no se puede empezar desde la web. Su código, sus guardados, `submitConquest` y `CONQUEST_RULES = 4` siguen para las partidas en curso.

@@ -197,7 +197,7 @@ describe('Conquest mode screen', () => {
     Element.prototype.scrollIntoView = scrollIntoView;
     loadGame(triggerConquestEvent(createConquestGame(3, { playerName: 'Ana', home: '14' }), 'flood', '14'));
     const { container } = mount();
-    fireEvent.click(container.querySelector('.conquest-docked .conquest-event-choice:not(:disabled)')!);
+    fireEvent.click(container.querySelector('.conquest-deal .conquest-event-choice:not(:disabled)')!);
     expect(container.querySelector('.conquest-turn-banner')).not.toBeInTheDocument();
     scrollIntoView.mockClear();
 
@@ -207,27 +207,26 @@ describe('Conquest mode screen', () => {
     expect(scrollIntoView).toHaveBeenCalledTimes(1);
   });
 
-  it('deals a card before the first turn, over the map on narrow screens', () => {
-    stubScreen({ wide: false });
+  it.each([true, false])('deals a card before the first turn, over the map (wide: %s)', (wide) => {
+    stubScreen({ wide });
     mount();
     begin();
     expect(screen.getByRole('dialog')).toBeInTheDocument();
   });
 
-  it('keeps the card beside the map on wide screens and leaves it in sight once answered', () => {
+  it('says who the player is on the card and leaves it in sight once answered', () => {
     stubScreen({ wide: true });
     loadGame(triggerConquestEvent(createConquestGame(3, { playerName: 'Ana', home: '14' }), 'flood', '14'));
     const { container } = mount();
-    const title = container.querySelector('.conquest-docked h2')!.textContent!;
+    const card = screen.getByRole('dialog');
+    const title = card.querySelector('h2')!.textContent!;
 
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
-    expect(container.querySelector('.conquest-docked')).toHaveFocus();
-    expect(container.querySelector('.conquest-docked .conquest-turn-band')).toHaveTextContent('Turno 1');
+    expect(card.querySelector('.conquest-turn-band')).toHaveTextContent('Turno 1');
+    expect(within(card).getByText('Sin trabajo · Sin cargo')).toBeInTheDocument();
     expect(container.querySelector('.conquest-turn-banner')).toHaveTextContent('Pasa algo en Córdoba');
-    expect(screen.queryByRole('button', { name: /Terminar turno/ })).not.toBeInTheDocument();
 
-    fireEvent.click(container.querySelector('.conquest-docked .conquest-event-choice:not(:disabled)')!);
-    expect(container.querySelector('.conquest-docked')).not.toBeInTheDocument();
+    fireEvent.click(card.querySelector('.conquest-event-choice:not(:disabled)')!);
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     const settled = screen.getByRole('region', { name: 'Cartas de este turno' });
     expect(within(settled).getByText(title)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Terminar turno/ })).toBeInTheDocument();
@@ -339,13 +338,13 @@ describe('Conquest mode screen', () => {
   it('chooses a trade, works a shift and shows the rank', () => {
     loadGame(createConquestGame(3, { playerName: 'Ana', home: '14' }));
     mount();
-    expect(screen.getByText('Elegí tu oficio')).toBeInTheDocument();
+    expect(screen.getByText('Elegí tu trabajo')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: /^Laburante/ }));
     expect(useConquestStore.getState().game!.player.path).toBe('worker');
     expect(screen.getByText('Rango 0 de 5')).toBeInTheDocument();
 
     const funds = useConquestStore.getState().game!.player.funds;
-    fireEvent.click(screen.getByRole('button', { name: 'Laburar en la fábrica' }));
+    fireEvent.click(screen.getByRole('button', { name: /^Laburar en la fábrica.*\+8 plata/ }));
     expect(useConquestStore.getState().game!.player.funds).toBe(funds + 8);
   });
 

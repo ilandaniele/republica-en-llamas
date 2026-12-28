@@ -168,7 +168,7 @@ describe('Conquest forces in the province panel', () => {
     cleanup();
     mount(game({ path: 'police', rank: 1 }, false), HOME);
     expect(screen.getByRole('button', { name: /operativo de prevención/ })).toBeDisabled();
-    expect(screen.getByText('Para mandar necesitás rango 2 en tu oficio.')).toBeVisible();
+    expect(screen.getByText('Para mandar necesitás rango 2 en tu trabajo.')).toBeVisible();
   });
 });
 

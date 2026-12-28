@@ -59,6 +59,18 @@ const NEWS_FIELDS: Record<WorldNews, readonly string[]> = {
   rival_zone: ['province'],
   rival_rises: ['province'],
   rival_over: [],
+  gang_seen: ['province'],
+  gang_deeper: ['province'],
+  gang_weaker: ['province'],
+  gang_gone: ['province'],
+  protection_paid: ['province'],
+  heist_done: ['province'],
+  jailed: ['province'],
+  released: ['province'],
+  broke_out: ['province'],
+  break_failed: ['province'],
+  in_debt: [],
+  debt_paid: [],
   flash_began: ['headline'],
   flash_worse: ['headline'],
   flash_over: ['nation', 'flash'],
@@ -158,6 +170,8 @@ const ERRORS: Record<WorldError, true> = {
   ruined: true,
   guarded: true,
   bad_name: true,
+  in_jail: true,
+  needs_respect: true,
 };
 
 const TERRAINS: Record<Terrain, true> = {

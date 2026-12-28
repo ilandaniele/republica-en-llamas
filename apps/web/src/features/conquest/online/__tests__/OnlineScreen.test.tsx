@@ -104,7 +104,7 @@ describe('room code helpers', () => {
 
 describe('online entry', () => {
   it('needs a name and a full code before joining, then opens the room socket', async () => {
-    mount(`/conquista/online?code=${CODE.toLowerCase()}`);
+    mount(`/jugar/online?code=${CODE.toLowerCase()}`);
     const join = screen.getByRole('button', { name: 'Entrar' });
     expect(screen.getByLabelText('Código de sala')).toHaveValue('ABCDE-FGH23');
     expect(join).toBeDisabled();
@@ -272,7 +272,7 @@ describe('online match', () => {
     show(view);
     mount();
     expect(screen.getByRole('button', { name: /Contratar custodia/ })).toBeDisabled();
-    expect(screen.getAllByText('No te alcanzan los fondos.').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('No te alcanza la plata.').length).toBeGreaterThan(0);
   });
 
   it('reconnects after a dropped socket and stops when the room closes', async () => {
@@ -531,7 +531,7 @@ describe('online war and events', () => {
     expect(screen.getByRole('dialog')).toBeInTheDocument();
   });
 
-  it('deals the event card beside the map on wide screens, with the turn and the time left', async () => {
+  it('deals the event card over the map, with the turn and the time left', async () => {
     vi.stubGlobal('matchMedia', () => ({
       matches: true,
       addEventListener: vi.fn(),
@@ -540,8 +540,7 @@ describe('online war and events', () => {
     const view = warView();
     view.match!.seats[0]!.event = { cardId: 'donor', province: '50' };
     const socket = await enterRoom(view);
-    const card = screen.getByRole('region', { name: 'Un empresario quiere "colaborar"' });
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    const card = screen.getByRole('dialog', { name: 'Un empresario quiere "colaborar"' });
     expect(within(card).getByText(`Turno ${view.match!.turn}`)).toBeInTheDocument();
     expect(within(card).getByText(/Cierra en/)).toBeInTheDocument();
     fireEvent.click(within(card).getByRole('button', { name: /Aceptar el sobre/ }));

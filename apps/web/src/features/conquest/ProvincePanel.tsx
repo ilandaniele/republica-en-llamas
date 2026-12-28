@@ -4,6 +4,7 @@ import {
   CONQUEST_PARTIES,
   CONQUEST_PATH_COSTS,
   crimeLevel,
+  gripIn,
   provinceCrime,
   unrestLevel,
 } from '@republica/game-engine';
@@ -13,6 +14,7 @@ import { DutyAction } from './DutyAction.js';
 import { ProtestActions } from './national/ProtestActions.js';
 import { ProvincePolitics } from './politics/ProvincePolitics.js';
 import { partyName, provinceName } from './labels.js';
+import { SpentActions } from './OutcomeNotice.js';
 import { SignatureAction } from './trades/SignatureAction.js';
 import { TroopOrders } from './orders/TroopOrders.js';
 import { isDangerous } from './world/crime.js';
@@ -78,11 +80,23 @@ function Meter({
   );
 }
 
+/** Whoever sells on the corners of a province and charges for looking after them, without ruling it. */
+function GangPresence({ game, id }: { game: ConquestState; id: string }) {
+  const { t } = useTranslation();
+  const groups = [game.world?.rival, game.world?.group].filter((group) => gripIn(group, id) > 0);
+  return groups.map((group) => (
+    <p key={group!.name} className="conquest-muted">
+      {t(`conquest.world.group.grip.${gripIn(group, id)}`, { name: group!.name })}
+    </p>
+  ));
+}
+
 function ProvinceActions({ game, province }: { game: ConquestState; province: ConquestProvince }) {
   const { t } = useTranslation();
   const { path, rank } = game.player;
   return (
     <div className="conquest-panel-actions">
+      <SpentActions actionPoints={game.actionPoints} />
       <ProtestActions game={game} province={province} />
       <DutyAction game={game} province={province} />
       {!game.household && (
@@ -176,6 +190,7 @@ export function ProvincePanel({
         value={crime}
         danger={isDangerous(crime)}
       />
+      <GangPresence game={game} id={id} />
       {game.warMode && (
         <dl className="conquest-facts">
           <div>

@@ -47,7 +47,7 @@ export const CONQUEST_FORCES_ES: Record<string, string> = {
     'Los rebeldes no controlan tu provincia. Levantala primero con células secretas.',
   'conquest.error.rebels_only': 'La resistencia solo entrena rebeldes.',
   'conquest.error.enemy_troops': 'Esas tropas no son de tu bando.',
-  'conquest.error.needs_command_rank': 'Para mandar necesitás rango {{commandRank}} en tu oficio.',
+  'conquest.error.needs_command_rank': 'Para mandar necesitás rango {{commandRank}} en tu trabajo.',
   'conquest.error.outside_command': 'Tu mando no llega a esta provincia.',
   'conquest.error.no_units': 'No hay tropas de ese tipo acá.',
   'conquest.error.war_duty': 'Con el país en guerra, tu fuerza está en el frente.',

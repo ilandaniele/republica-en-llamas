@@ -48,6 +48,16 @@ export function visibleUnits(game: ConquestState): FieldUnit[] {
   return game.world!.units.filter((unit) => !isHidden(game, unit, watcher));
 }
 
+/** Pieces that share a cell stand side by side, with the player always in the middle of theirs. */
+function standAside(pieces: MapPiece[]): MapPiece[] {
+  const taken = new Map<number, number>();
+  return pieces.map((piece) => {
+    const slot = taken.get(piece.cell) ?? 0;
+    taken.set(piece.cell, slot + 1);
+    return { ...piece, slot };
+  });
+}
+
 function piecesOf(t: Translate, game: ConquestState): MapPiece[] {
   const { hero } = game.world!;
   const you: MapPiece = {
@@ -55,6 +65,7 @@ function piecesOf(t: Translate, game: ConquestState): MapPiece[] {
     look: heroLook(game),
     side: leadsResistance(game) ? 'resistance' : 'state',
     cell: hero.cell,
+    slot: 0,
     trail: hero.trail,
     isYours: true,
     name: game.player.name,
@@ -64,12 +75,13 @@ function piecesOf(t: Translate, game: ConquestState): MapPiece[] {
     look: unit.type,
     side: unit.side,
     cell: unit.cell,
+    slot: 0,
     strength: unit.strength,
     trail: unit.trail,
     isYours: commandsUnit(game, unit),
     name: unitName(t, game, unit),
   }));
-  return [you, ...units];
+  return standAside([you, ...units]);
 }
 
 function aftermathOf(

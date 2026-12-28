@@ -13,7 +13,21 @@
 }
 
 .flat-reach {
-  fill: rgb(169 220 255 / 0.3);
+  fill: #a9dcff;
+  stroke: #a9dcff;
+  stroke-width: 7px;
+  stroke-linejoin: round;
+  opacity: 0.24;
+}
+
+.flat-hero-ring {
+  fill: rgb(247 183 51 / 0.28);
+  stroke: none;
+}
+
+.flat-hero-name {
+  fill: #ffd15c;
+  font-size: 12px;
 }
 
 .flat-piece {
@@ -30,7 +44,7 @@
   stroke-linejoin: round;
 }
 
-.flat-piece [data-picked='true'] circle {
+.flat-piece [data-picked='true'] circle:not(.flat-hero-ring) {
   stroke: #ffd15c;
   stroke-width: 4;
 }

@@ -2,6 +2,7 @@ import { cityAt, leadsResistance, placeAt, provinceOf, terrainAt } from '@republ
 import type { ConquestState, OpenStory, WorldCard, WorldError } from '@republica/game-engine';
 import { i18n } from '../../../lib/i18n.js';
 import { officeName, provinceName } from '../labels.js';
+import { sentenceText } from './jail.js';
 import type { Translate } from '../labels.js';
 
 /** A country's name in the player's language, from its ISO code. */
@@ -14,7 +15,21 @@ export const worldErrorText = (t: Translate, error: WorldError) => t(`conquest.w
 /** What the player is right now: their office, or their side of the fight. */
 export function roleName(t: Translate, game: ConquestState): string {
   if (!leadsResistance(game)) return officeName(t, game.player.office);
-  return t(game.world!.outlaw ? 'conquest.world.ui.outlaw' : 'conquest.world.ui.resistance');
+  return t(game.world?.outlaw ? 'conquest.world.ui.outlaw' : 'conquest.world.ui.resistance');
+}
+
+/** The player's trade and office in a few words, wherever they have to decide something. */
+export function standingOf(t: Translate, game: ConquestState): string {
+  const { path, office } = game.player;
+  const sentence = sentenceText(t, game);
+  if (sentence) return sentence;
+  const job = t(`conquest.path.${path}`);
+  const hasOffice = office !== 'civilian' || leadsResistance(game);
+  if (hasOffice && path === 'none') return roleName(t, game);
+  return [
+    path === 'none' ? job : t('conquest.standing.job', { job }),
+    hasOffice ? roleName(t, game) : t('conquest.standing.noOffice'),
+  ].join(' · ');
 }
 
 /** Where a cell is, as a person would say it: a city, a place with a name, or the open country. */

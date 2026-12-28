@@ -22,14 +22,12 @@ const leaning = new Quaternion();
 
 interface ArcProps {
   arrow: WarArrow;
-  /** The raised province, if any: routes climb on it. */
-  selected: string | null;
   reducedMotion: boolean;
 }
 
 /** A route that draws itself from origin to target once, then holds still so the frameloop can rest. */
-function Arc({ arrow, selected, reducedMotion }: ArcProps) {
-  const route = useMemo(() => marchRoute(arrow.from, arrow.to, selected), [arrow.from, arrow.to, selected]);
+function Arc({ arrow, reducedMotion }: ArcProps) {
+  const route = useMemo(() => marchRoute(arrow.from, arrow.to), [arrow.from, arrow.to]);
   const geometry = useDisposable(useMemo(() => routeRibbon(route), [route]));
   const { tip, head } = useMemo(() => {
     const end = route.at(1).point;
@@ -106,24 +104,11 @@ function Arc({ arrow, selected, reducedMotion }: ArcProps) {
   );
 }
 
-export function WarArcs({
-  arrows,
-  selected,
-  reducedMotion,
-}: {
-  arrows: WarArrow[];
-  selected: string | null;
-  reducedMotion: boolean;
-}) {
+export function WarArcs({ arrows, reducedMotion }: { arrows: WarArrow[]; reducedMotion: boolean }) {
   return (
     <>
       {arrows.map((arrow) => (
-        <Arc
-          key={`${arrow.key}-${arrow.from}`}
-          arrow={arrow}
-          selected={selected}
-          reducedMotion={reducedMotion}
-        />
+        <Arc key={`${arrow.key}-${arrow.from}`} arrow={arrow} reducedMotion={reducedMotion} />
       ))}
     </>
   );

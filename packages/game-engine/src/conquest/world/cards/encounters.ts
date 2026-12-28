@@ -1,6 +1,7 @@
 import { holdsPresidency } from '../../presidency.js';
 import type { ConquestState } from '../../types.js';
-import { ACTS, goUnderground, shrineFaith } from '../acts.js';
+import { ACTS, shrineFaith } from '../acts.js';
+import { goUnderground } from '../hiding.js';
 import { leadsResistance } from '../sides.js';
 import { growFaith } from '../faith.js';
 import { nearestProvince } from '../grid.js';

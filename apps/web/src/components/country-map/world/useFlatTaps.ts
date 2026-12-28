@@ -1,8 +1,11 @@
 import type { MouseEvent, RefObject } from 'react';
 import { cellAtPoint, cellPoint } from '@republica/game-engine';
+import { asideOf } from './mapWorld.js';
 import type { MapWorld } from './mapWorld.js';
 
 const TOUCH_PX = 24;
+/** Pixels between two pieces of the same cell. */
+export const ASIDE = 34;
 
 /** Turns a tap on the flat map into a piece or a cell of the living world. */
 export function useFlatTaps(
@@ -17,9 +20,11 @@ export function useFlatTaps(
     if (isOrder) event.preventDefault();
     const { x, y } = new DOMPoint(event.clientX, event.clientY).matrixTransform(matrix.inverse());
     const nearest = world.pieces
-      .map(({ id, cell }) => {
-        const [px, py] = cellPoint(cell);
-        return { id, gap: Math.hypot(px - x, py - y) * matrix.a };
+      .map((piece) => {
+        const [px, py] = cellPoint(piece.cell);
+        const [right, down] = asideOf(piece);
+        const gap = Math.hypot((px - x) * matrix.a + right * ASIDE, (py - y) * matrix.a + down * ASIDE);
+        return { id: piece.id, gap };
       })
       .sort((a, b) => a.gap - b.gap)[0];
     const cell = cellAtPoint(x, y);

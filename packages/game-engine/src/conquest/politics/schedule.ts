@@ -30,6 +30,7 @@ const hasFullTable = (state: ConquestState): boolean =>
 
 /** Deals the turn's card: a political date if one is due, the shuffled deck otherwise. */
 export function drawTurnCard(state: ConquestState): ConquestState {
+  if (state.world?.jail) return state;
   const debate = debateCard(state);
   if (debate) return triggerConquestEvent(state, debate);
   const followUp = followUpCard(state);
