@@ -6,8 +6,8 @@ import type { BufferGeometry, InstancedMesh, PerspectiveCamera } from 'three';
 import { useDisposable } from '../../../../components/country-map/map3d/resources.js';
 import { layFlat, pinScale } from './globeMath.js';
 import type { Place } from './globeMath.js';
-import { PIN_SHAPES } from './marks.js';
-import type { PinKind } from './marks.js';
+import { PIN_SHAPES } from '../../../../components/country-map/atlas/nationMarks.js';
+import type { PinKind } from '../../../../components/country-map/atlas/nationMarks.js';
 import { createPinGeometry } from './pinGeometry.js';
 
 const matrix = new Matrix4();

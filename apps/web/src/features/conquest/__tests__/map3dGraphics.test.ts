@@ -89,6 +89,16 @@ describe('graphics quality', () => {
     expect(initialQuality(drawnBy('Intel Graphics'))).toBe('high');
   });
 
+  it('asks for the graphics card once, because the answer stops the drawing', () => {
+    const getParameter = vi.fn(() => 'Intel Graphics');
+    const gl = {
+      getContext: () => ({ getExtension: () => ({}), getParameter }),
+    } as unknown as WebGLRenderer;
+    initialQuality(gl);
+    initialQuality(gl);
+    expect(getParameter).toHaveBeenCalledTimes(1);
+  });
+
   it('calls frames slow only after a long run of them', () => {
     const frames = new SlowFrames();
     const run = (seconds: number, count: number) =>

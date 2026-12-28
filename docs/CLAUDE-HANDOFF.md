@@ -2,7 +2,17 @@
 
 Leer primero `CLAUDE.md`, después este archivo y `security_best_practices_report.md`.
 
-## 2026-12-27 — Un solo juego, plata, cárcel, bandas y mapa más rápido (rama `feat/one-game-address`, sin PR)
+## 2026-12-27 — El mapa muestra todo el mundo (rama `feat/whole-world-map`)
+
+- **Alejar o tocar el globo** muestra el mundo entero en 2D y 3D. Tocar un país abre su ficha (`visitNation`); tocar la Argentina vuelve a casa.
+- **Datos:** `assets/world-map.json`, hecho por `scripts/build-world-map.mjs` (origen en `art/geography/README.md`). Se baja aparte (`useAtlas`), 63 KB comprimido.
+- **Código:** `components/country-map/atlas/` (2D y lógica común) y `map3d/atlas/` (3D). `FAR_ZOOM` y `WORLD_FROM` deciden cuándo pasa a vista mundial: ahí no se dibujan piezas, ciudades ni ríos, y los toques eligen países.
+- **Arranque del mapa 3D:** ya no congela la página varios segundos. `map3d/prepare.ts` arma el terreno en porciones cortas y `map/loadMap3D.ts` lo adelanta desde la pantalla de elegir personaje. Medidas en `docs/graficos.md`.
+- **Dibujo del mapa 3D:** todo lo construido es un solo `Crowd` (`map3d/Buildings.tsx`); no crear uno por provincia. Lo que está fuera de cámara o detrás de una montaña no se dibuja (`crowdPlan.ts`, `occlusion.ts`). Un tercio menos de llamadas de dibujo.
+- **Ilustraciones:** las 150 que salían de recortes (se veían con el píxel agrandado) están dibujadas de nuevo, gratis, con un modelo local a 480×270 (`personaje_*`, 100×120). Cómo rehacer una: `art/README.md`, "Local model".
+- **Carta del turno:** muestra la imagen entera (antes perdía hasta el 37 % del alto). En pantallas bajas y anchas (hasta 940 px de alto) la imagen va a la izquierda y las respuestas a la derecha; en el celular con tres respuestas, 2:1.
+
+## 2026-12-27 — Un solo juego, plata, cárcel, bandas y mapa más rápido ([PR 232](https://github.com/ilandaniele/republica-en-llamas/pull/232), en producción)
 
 - **Dirección:** `/jugar`; `/conquista` redirige. No volver a mostrar "Conquista" ni "modo" en la interfaz.
 - **Motor:** `world/money.ts` (costo de vida y deuda), `world/jail.ts` y `jailActs.ts`, `world/turf.ts` y `grip.ts` (bandas). Las cartas salen según
@@ -10,7 +20,7 @@ Leer primero `CLAUDE.md`, después este archivo y `security_best_practices_repor
 - **Pantalla:** la carta es una ventana centrada con tu trabajo; arriba del mapa hay seis números y el resto está en Gobierno, "El país".
 - **Tu personaje** se elige y se mueve desde el mapa o con el botón. Las piezas de una misma ciudad se ponen una al lado de la otra.
 - **3D:** de 2 a 3 veces más cuadros por segundo; medidas y técnicas en `docs/graficos.md`. Las ciudades ya no pisan los ríos.
-- **Ilustraciones:** las 150 de Blender (`mundo_*`, `era_*`, `start_*`, `personaje_*`, `event_hist_duhalde/salida_*` y 6 `scenario_*`) ya son pixel art, gratis y con el mismo nombre de archivo. `python art/composites/compose_cards.py [carpeta de prueba]` las rehace: `crops.py` (escena, detalle, hora del día, qué va delante), `drawn.py` (tren, sobre, esfera, pizarrón, moño), `people.py` (caras del elenco), `canvas.py` (recorte, luz, figuras). `art/blender/keyart/cards/` queda como historia: no volver a correr `cards_finish.py`, las pisaría.
+- **Ilustraciones:** las 150 de Blender (`mundo_*`, `era_*`, `start_*`, `personaje_*`, `event_hist_duhalde/salida_*` y 6 `scenario_*`) pasaron a pixel art con recortes (reemplazadas después por las del modelo local). `art/blender/keyart/cards/` queda como historia: no volver a correr `cards_finish.py`, las pisaría.
 
 ## 2026-12-27 — Más puntos de partida ([PR 231](https://github.com/ilandaniele/republica-en-llamas/pull/231))
 

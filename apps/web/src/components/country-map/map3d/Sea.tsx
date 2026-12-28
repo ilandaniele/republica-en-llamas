@@ -13,7 +13,7 @@ import { toWorld } from './world.js';
 
 /** Where the map fades out: sunlit haze over the sea. */
 export const HAZE = '#7d9db0';
-const SEA_SIZE = 360;
+const SEA_SIZE = 1200;
 const ESTUARY = toWorld(...project(-57.3, -35));
 
 /** Ocean plane: deep water, a lighter continental shelf, waves that mirror the coast and catch the sun, and surf. */

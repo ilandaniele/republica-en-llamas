@@ -907,7 +907,13 @@ export function ScenarioIllustration({ id, presidentId = 'ingeniero', label }: P
       >
         {imageUrl ? (
           <>
-            <image href={imageUrl} width={320} height={180} preserveAspectRatio="xMidYMid slice" />
+            <image
+              href={imageUrl}
+              width={320}
+              height={180}
+              preserveAspectRatio="xMidYMid slice"
+              style={{ imageRendering: 'auto' }}
+            />
             <RasterSceneEffects scene={sceneId} />
           </>
         ) : (

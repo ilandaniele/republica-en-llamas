@@ -1,10 +1,8 @@
 import { BORDERING_NATIONS, NATIONS, atomOf, isArmed, isAtWarWith, tiesWith } from '@republica/game-engine';
 import type { ConquestState, Nation, Treaty } from '@republica/game-engine';
+import { MARKS } from '../../../../components/country-map/atlas/nationMarks.js';
+import type { Mark } from '../../../../components/country-map/atlas/nationMarks.js';
 import { nationName } from '../worldLabels.js';
-
-/** What a country is to Argentina right now, the most pressing first. */
-export const MARKS = ['war', 'tense', 'treaty', 'friend', 'neutral'] as const;
-export type Mark = (typeof MARKS)[number];
 
 export const FILTERS = ['all', 'tense', 'treaty', 'key', 'armed'] as const;
 export type NationFilter = (typeof FILTERS)[number];

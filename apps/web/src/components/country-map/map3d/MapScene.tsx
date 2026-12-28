@@ -9,7 +9,11 @@ import { selectionOnly } from '../orders/selectionOnly.js';
 import { useEventSpotlight } from '../map/eventSpotlight.js';
 import type { EventSpotlight } from '../map/eventSpotlight.js';
 import { prefersReducedMotion } from '../../../lib/reducedMotion.js';
-import { HOME_TARGET, MAX_DISTANCE, MAX_TILT, MIN_DISTANCE, MIN_TILT } from './camera.js';
+import { HOME_TARGET, MAX_TILT, MIN_DISTANCE, MIN_TILT, farthestFor } from './camera.js';
+import { useAtlas } from '../atlas/atlas.js';
+import { AtlasLand } from './atlas/AtlasLand.js';
+import { AtlasNames } from './atlas/AtlasNames.js';
+import { useFarView } from './atlas/useFarView.js';
 import { CameraRig } from './CameraRig.js';
 import type { CameraRigHandle } from './CameraRig.js';
 import { anchor3d, provinceHeights, provinceSizes } from './anchors.js';
@@ -22,11 +26,12 @@ import { Landscape } from './Landscape.js';
 import { OrderTargets } from './OrderTargets.js';
 import { PlaceLabels } from './PlaceLabels.js';
 import { ProvinceBlock } from './ProvinceBlock.js';
-import { Cities } from './Cities.js';
+import { NeighbourNames } from './Cities.js';
 import { Daylight } from './Daylight.js';
 import { Roads } from './Roads.js';
-import { Traffic } from './Traffic.js';
+import { Buildings } from './Buildings.js';
 import { coverWithFrost, loadSatellite, showGroundMarks } from './relief.js';
+import { FirstFrame } from './graphics/FirstFrame.js';
 import { useMapResources } from './resources.js';
 import { Sea } from './Sea.js';
 import { ashen, razedIn } from './aftermath.js';
@@ -56,6 +61,8 @@ const CARD_BEACON: EventSpotlight = { province: '', tone: 'pending', changes: {}
 
 interface MapSceneProps extends ConquestMapProps {
   rig: Ref<CameraRigHandle>;
+  /** The map is on the screen. */
+  onReady: () => void;
 }
 
 export function MapScene({
@@ -67,6 +74,7 @@ export function MapScene({
   orders = selectionOnly(onSelect),
   world,
   rig,
+  onReady,
 }: MapSceneProps) {
   const [heights] = useState(() => provinceHeights(game));
   const [reducedMotion] = useState(prefersReducedMotion);
@@ -98,7 +106,10 @@ export function MapScene({
     return game.warMode ? new Set(Object.keys(game.provinces)) : orderable;
   }, [game, orderable, world]);
   const labels = useTroopLabels(game, withTroops, yours, heights, selected, hovered);
-  const onWorldTap = useWorldTaps(world);
+  const atlas = useAtlas();
+  const isFar = useFarView();
+  const farthest = useThree(({ size }) => farthestFor(size.width / size.height));
+  const onWorldTap = useWorldTaps(world, atlas, isFar);
   const onProvinceTap = useMapTaps({ game, shown: withTroops, counted: labels, heights, orders });
   useCursor(hovered !== null);
 
@@ -127,17 +138,21 @@ export function MapScene({
           <ScreenEffects />
           <SkyDome />
           <QualityGuard onSlow={lightenUp} />
+          <FirstFrame throughEffects onReady={onReady} />
         </Suspense>
       ) : (
-        <LightScreen />
+        <>
+          <LightScreen />
+          <FirstFrame onReady={onReady} />
+        </>
       )}
       {!reducedMotion && <SkyClock />}
       <Landscape relief={resources.relief} />
-      <Cities />
+      <Buildings sizes={sizes} razed={razed} />
+      <NeighbourNames />
       <Forests marks={marks} />
       {quality === 'high' && <Grass relief={resources.relief} marks={marks} />}
       <Roads />
-      <Traffic />
       <Harbors reducedMotion={reducedMotion} />
       <Landmarks reducedMotion={reducedMotion} />
       <OrbitControls
@@ -146,7 +161,7 @@ export function MapScene({
         enableDamping={!reducedMotion}
         dampingFactor={0.12}
         minDistance={MIN_DISTANCE}
-        maxDistance={MAX_DISTANCE}
+        maxDistance={farthest}
         zoomToCursor
         minPolarAngle={MIN_TILT}
         maxPolarAngle={MAX_TILT}
@@ -163,6 +178,7 @@ export function MapScene({
         onClick={onWorldTap ?? onProvinceTap}
         {...(onWorldTap && { onContextMenu: (event) => onWorldTap(event, true) })}
       >
+        {atlas && <AtlasLand atlas={atlas} nations={world?.nations} />}
         <Sea relief={resources.relief} quality={quality} />
         {Object.values(game.provinces).map((province) => (
           <ProvinceBlock
@@ -186,7 +202,10 @@ export function MapScene({
           />
         ))}
       </group>
-      {world && <WorldLayer world={world} relief={resources.relief} reducedMotion={reducedMotion} />}
+      {world && isFar && <AtlasNames nations={world.nations} />}
+      {world && !isFar && (
+        <WorldLayer world={world} relief={resources.relief} reducedMotion={reducedMotion} />
+      )}
       {cardCell !== null && (
         <EventBeacon spotlight={CARD_BEACON} position={cellSpot(cardCell)} reducedMotion={reducedMotion} />
       )}

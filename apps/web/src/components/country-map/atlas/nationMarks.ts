@@ -1,4 +1,6 @@
-import type { Mark } from './standings.js';
+/** What a country is to Argentina right now, the most pressing first. */
+export const MARKS = ['war', 'tense', 'treaty', 'friend', 'neutral'] as const;
+export type Mark = (typeof MARKS)[number];
 
 export type PinKind = Mark | 'home';
 type Point = readonly [x: number, y: number];

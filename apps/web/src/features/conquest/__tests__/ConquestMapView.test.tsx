@@ -12,6 +12,7 @@ import {
 
 const map3d = vi.hoisted(() => ({ imports: 0, fail: false }));
 
+vi.mock('../../../components/country-map/map3d/prepare.js', () => ({ prepareMap: async () => undefined }));
 vi.mock('../../../components/country-map/map3d/ConquestMap3D.js', () => {
   map3d.imports += 1;
   return {

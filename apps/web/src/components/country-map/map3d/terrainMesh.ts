@@ -7,6 +7,8 @@ import { levelled } from './townGround.js';
 import { delaunay } from './delaunay.js';
 import { ruggedness } from './crags.js';
 import { RingBands } from './ringBands.js';
+import { finish } from './steps.js';
+import type { Steps } from './steps.js';
 import { WORLD_SCALE, toWorld } from './world.js';
 
 /** Metres to world units: about 20x vertical exaggeration so the Andes read from the strategy camera. */
@@ -42,7 +44,7 @@ function terrainNormal(x: number, y: number): Vector3 {
 const RUGGED = 0.25;
 
 /** Interior points on a lattice shared by every ring, so neighbouring surfaces bend the same way: denser on mountains. */
-function steinerPoints(ring: Ring, outline: RingBands, spacing: number): Point[] {
+function* steinerPoints(ring: Ring, outline: RingBands, spacing: number): Steps<Point[]> {
   const xs = ring.map(([x]) => x);
   const ys = ring.map(([, y]) => y);
   const points: Point[] = [];
@@ -58,6 +60,7 @@ function steinerPoints(ring: Ring, outline: RingBands, spacing: number): Point[]
       const room = spacing * (isExtra ? 0.2 : 0.35);
       if (outline.contains(point) && !outline.isNear(point, room)) points.push(point);
     }
+    yield;
   }
   return points;
 }
@@ -92,10 +95,14 @@ function pushVertex(builder: Builder, [x, y]: Point, height: number, normal: Vec
   return builder.positions.length / 3 - 1;
 }
 
-function addSurface(builder: Builder, ring: Ring, { spacing, lift = 0, hidden }: SurfaceOptions) {
+function* addSurface(
+  builder: Builder,
+  ring: Ring,
+  { spacing, lift = 0, hidden }: SurfaceOptions,
+): Steps<void> {
   const outline = densify(ring, spacing * 0.6);
   const bands = new RingBands(ring, spacing);
-  const points = [...outline, ...steinerPoints(ring, bands, spacing)];
+  const points = [...outline, ...(yield* steinerPoints(ring, bands, spacing))];
   const triangles = delaunay(points, spacing).filter(([a, b, c]) => {
     const [ax, ay] = points[a]!;
     const [bx, by] = points[b]!;
@@ -103,9 +110,11 @@ function addSurface(builder: Builder, ring: Ring, { spacing, lift = 0, hidden }:
     if (hidden?.(points[a]!) && hidden(points[b]!) && hidden(points[c]!)) return false;
     return bands.contains([(ax + bx + cx) / 3, (ay + by + cy) / 3]);
   });
+  yield;
   const first = builder.positions.length / 3;
   for (const point of points) {
     pushVertex(builder, point, terrainY(...point) + lift, terrainNormal(...point));
+    yield;
   }
   for (const [a, b, c] of triangles) {
     const [ax, ay] = points[a]!;
@@ -143,10 +152,13 @@ interface SurfaceOptions {
   hidden?: (point: Point) => boolean;
 }
 
-/** Terrain-draped surface for map rings (group 0) with cliffs below it (group 1), the inland ones as ground. */
-export function terrainGeometry(rings: Ring[], options: SurfaceOptions): BufferGeometry {
+/**
+ * Terrain-draped surface for map rings (group 0) with cliffs below it (group 1), the inland ones as ground.
+ * It stops often, so whoever builds a large one can let the page breathe.
+ */
+export function* terrainGeometrySteps(rings: Ring[], options: SurfaceOptions): Steps<BufferGeometry> {
   const builder: Builder = { positions: [], normals: [], uvs: [], top: [], walls: [], slopes: [] };
-  for (const ring of rings) addSurface(builder, ring, options);
+  for (const ring of rings) yield* addSurface(builder, ring, options);
   for (const ring of rings) addWalls(builder, ring, options);
   const geometry = new BufferGeometry();
   geometry.setAttribute('position', new Float32BufferAttribute(builder.positions, 3));
@@ -159,6 +171,9 @@ export function terrainGeometry(rings: Ring[], options: SurfaceOptions): BufferG
   if (slopes.length > 0) geometry.addGroup(top.length + walls.length, slopes.length, 0);
   return geometry;
 }
+
+export const terrainGeometry = (rings: Ring[], options: SurfaceOptions): BufferGeometry =>
+  finish(terrainGeometrySteps(rings, options));
 
 type HeightAt = (x: number, y: number) => number;
 

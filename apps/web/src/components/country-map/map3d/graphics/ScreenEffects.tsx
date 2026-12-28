@@ -7,6 +7,7 @@ import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 import { AtmospherePass } from './AtmospherePass.js';
+import { compilePasses } from './compile.js';
 import { MAX_PIXEL_RATIO } from './quality.js';
 import { useSharpness } from './useSharpness.js';
 
@@ -35,6 +36,7 @@ export default function ScreenEffects() {
     made.addPass(new AtmospherePass(scene, camera));
     made.addPass(new UnrealBloomPass(new Vector2(1, 1), BLOOM.strength, BLOOM.radius, BLOOM.threshold));
     made.addPass(new OutputPass());
+    compilePasses(gl, made.passes, camera);
     return made;
   }, [gl, scene, camera]);
 

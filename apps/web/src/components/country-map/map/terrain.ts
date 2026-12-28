@@ -96,26 +96,25 @@ function hillshade(elevation: Float32Array): Float32Array {
   return shade;
 }
 
-const CHAMFER = [
-  [-1, 0, 1],
-  [0, -1, 1],
-  [-1, -1, Math.SQRT2],
-  [1, -1, Math.SQRT2],
-] as const;
-
 /** One sweep of the chamfer transform: forward looks up and left, backward down and right. */
 function chamferPass(distance: Float32Array, backward: boolean) {
   const sign = backward ? -1 : 1;
-  for (let n = 0; n < distance.length; n++) {
-    const i = backward ? distance.length - 1 - n : n;
-    const col = i % COLS;
-    const row = (i - col) / COLS;
-    for (const [dc, dr, cost] of CHAMFER) {
-      const c = col + dc * sign;
-      const r = row + dr * sign;
-      if (c < 0 || r < 0 || c >= COLS || r >= ROWS) continue;
-      const candidate = distance[r * COLS + c]! + cost;
-      if (candidate < distance[i]!) distance[i] = candidate;
+  const [firstCol, lastCol] = backward ? [COLS - 1, 0] : [0, COLS - 1];
+  const firstRow = backward ? ROWS - 1 : 0;
+  for (let n = 0; n < ROWS; n++) {
+    const row = firstRow + n * sign;
+    const above = -COLS * sign;
+    for (let m = 0; m < COLS; m++) {
+      const col = firstCol + m * sign;
+      const i = row * COLS + col;
+      let nearest = distance[i]!;
+      if (col !== firstCol) nearest = Math.min(nearest, distance[i - sign]! + 1);
+      if (n > 0) {
+        nearest = Math.min(nearest, distance[i + above]! + 1);
+        if (col !== firstCol) nearest = Math.min(nearest, distance[i + above - sign]! + Math.SQRT2);
+        if (col !== lastCol) nearest = Math.min(nearest, distance[i + above + sign]! + Math.SQRT2);
+      }
+      distance[i] = nearest;
     }
   }
 }

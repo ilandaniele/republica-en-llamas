@@ -217,7 +217,8 @@ const GROUPS: Record<string, readonly string[]> = {
   billHint: BILL_IDS,
   decree: DECREES,
   decreeHint: DECREES,
-  faith: FAITHS,
+  /** The file of a country names Orthodox Christians, whom the rules count among the others. */
+  faith: [...FAITHS, 'orthodox'],
   rung: RUNGS,
   treaty: ['trade', 'defense', 'loan', 'base'],
   diplomacy: DIPLOMACY,

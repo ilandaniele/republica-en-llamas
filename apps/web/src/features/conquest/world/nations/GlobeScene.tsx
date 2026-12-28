@@ -9,10 +9,10 @@ import type { GlobeLabel } from './GlobeLabels.js';
 import { BUENOS_AIRES } from './globeMath.js';
 import { GlobeRig } from './GlobeRig.js';
 import type { GlobeRigHandle } from './GlobeRig.js';
-import { PIN_SHAPES } from './marks.js';
+import { MARKS, PIN_SHAPES } from '../../../../components/country-map/atlas/nationMarks.js';
+import type { Mark } from '../../../../components/country-map/atlas/nationMarks.js';
 import { Halo, Pins } from './Pins.js';
-import { MARKS } from './standings.js';
-import type { Mark, Standing } from './standings.js';
+import type { Standing } from './standings.js';
 import { useGlobePointer } from './useGlobePointer.js';
 
 const HOME_PIN = [{ ...BUENOS_AIRES, power: 5 }];

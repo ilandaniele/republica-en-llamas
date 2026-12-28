@@ -3,7 +3,9 @@ import { MAP_PROVINCES } from '../palette.js';
 import { NEIGHBOURS } from '../map/geography.js';
 import { parseRings } from '../map/rings.js';
 import { LAND_ARGENTINA, getTerrain, landAt } from '../map/terrain.js';
-import { PROVINCE_SPACING, drape, terrainGeometry } from './terrainMesh.js';
+import { finish } from './steps.js';
+import type { Steps } from './steps.js';
+import { PROVINCE_SPACING, drape, terrainGeometry, terrainGeometrySteps } from './terrainMesh.js';
 
 export { parseRings } from '../map/rings.js';
 export { WORLD_SCALE, toWorld } from './world.js';
@@ -38,8 +40,8 @@ export function provinceGeometry(id: string): BufferGeometry {
 }
 
 /** The rest of South America, with the same two groups as a province. */
-export function neighbourGeometry(): BufferGeometry {
-  neighbours ??= terrainGeometry([...NEIGHBOURS], {
+export function* neighbourGeometrySteps(): Steps<BufferGeometry> {
+  neighbours ??= yield* terrainGeometrySteps([...NEIGHBOURS], {
     spacing: NEIGHBOUR_SPACING,
     lift: NEIGHBOUR_LIFT,
     bottom: NEIGHBOUR_BOTTOM,
@@ -47,6 +49,8 @@ export function neighbourGeometry(): BufferGeometry {
   });
   return neighbours;
 }
+
+export const neighbourGeometry = (): BufferGeometry => finish(neighbourGeometrySteps());
 
 /** Outline points draped over the terrain, for the player's provinces and the selection. */
 export function provinceOutlines(id: string): Vector3[][] {

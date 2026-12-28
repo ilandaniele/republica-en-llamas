@@ -76,8 +76,16 @@ export interface RuralSpot {
   normal: Vector3;
 }
 
+const homesteads = new Map<string, readonly RuralSpot[]>();
+
 /** Scattered homesteads of one province: on a loose lattice, off the towns, the landmarks and the slopes. */
-export function ruralSpots(id: string): RuralSpot[] {
+export function ruralSpots(id: string): readonly RuralSpot[] {
+  const spots = homesteads.get(id) ?? scatter(id);
+  homesteads.set(id, spots);
+  return spots;
+}
+
+function scatter(id: string): RuralSpot[] {
   if (id === CAPITAL) return [];
   const { d, bbox } = MAP_PROVINCES.get(id)!;
   const rings = parseRings(d);

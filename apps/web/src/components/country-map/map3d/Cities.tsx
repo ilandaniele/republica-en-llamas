@@ -2,10 +2,8 @@ import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { neighbourCitySpots } from './campaign.js';
 import type { CitySpot } from './campaign.js';
-import { Crowd } from './Crowd.js';
 import { PlaceLabel } from './PlaceLabel.js';
 import { CITY_NAME_DROP, cityRank } from './placeRanks.js';
-import { citySite, townNear } from './settlements.js';
 
 const LABEL_OFFSET = [0, -0.02, 0.09] as const;
 
@@ -25,14 +23,8 @@ export function CityNames({ spots }: { spots: readonly CitySpot[] }) {
   ));
 }
 
-/** The cities of the other South American countries. Argentine ones ride on their province. */
-export function Cities() {
+/** The names of the cities of the other South American countries. Argentine ones ride on their province. */
+export function NeighbourNames() {
   const spots = useMemo(() => neighbourCitySpots(), []);
-  const sites = useMemo(() => spots.map(citySite), [spots]);
-  return (
-    <>
-      <Crowd sites={sites} nearDistance={townNear()} />
-      <CityNames spots={spots} />
-    </>
-  );
+  return <CityNames spots={spots} />;
 }

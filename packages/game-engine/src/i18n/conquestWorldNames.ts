@@ -204,6 +204,7 @@ export const CONQUEST_WORLD_NAMES_ES: Record<string, string> = {
     faith: {
       catholic: 'comunidad católica',
       evangelical: 'comunidad evangélica',
+      orthodox: 'comunidad ortodoxa',
       muslim: 'comunidad musulmana',
       jewish: 'comunidad judía',
       other: 'comunidad de otras creencias',
@@ -577,6 +578,7 @@ export const CONQUEST_WORLD_NAMES_EN: Record<string, string> = {
     faith: {
       catholic: 'Catholic community',
       evangelical: 'Evangelical community',
+      orthodox: 'Orthodox community',
       muslim: 'Muslim community',
       jewish: 'Jewish community',
       other: 'community of other beliefs',

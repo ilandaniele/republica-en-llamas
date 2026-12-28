@@ -348,6 +348,14 @@
   min-height: var(--cq-map-height, min(72dvh, 46rem));
 }
 
+.conquest-map-waiting {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+
 .conquest-map-notice {
   padding: 8px;
   font-size: 0.8rem;
@@ -410,6 +418,51 @@
 .conquest-3d-place[data-kind='islands'] {
   color: var(--ink-soft);
   font-size: 0.82rem;
+}
+
+/* Each standing has its own shape as well as its colour, like the pins of the globe. */
+.conquest-3d-place[data-kind^='nation'] {
+  font-size: 0.8125rem;
+  letter-spacing: 0;
+  color: #e6ece6;
+}
+
+.conquest-3d-place[data-kind^='nation']::before {
+  content: '●';
+  margin-right: 4px;
+  font-size: 0.5rem;
+  vertical-align: middle;
+  color: #dbe3ee;
+}
+
+.conquest-3d-place[data-kind='nation-war']::before {
+  content: '✸';
+  font-size: 1rem;
+  color: #ff5a47;
+}
+
+.conquest-3d-place[data-kind='nation-tense']::before {
+  content: '▲';
+  font-size: 0.7rem;
+  color: #ff8f3d;
+}
+
+.conquest-3d-place[data-kind='nation-treaty']::before {
+  content: '◎';
+  font-size: 0.8rem;
+  color: #8cbce6;
+}
+
+.conquest-3d-place[data-kind='nation-friend']::before {
+  content: '◆';
+  font-size: 0.7rem;
+  color: #a5e0a8;
+}
+
+.conquest-3d-place[data-kind='nation-home']::before {
+  content: '★';
+  font-size: 0.9rem;
+  color: var(--gold);
 }
 
 .conquest-target {

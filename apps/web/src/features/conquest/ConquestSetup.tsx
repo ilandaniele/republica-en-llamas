@@ -6,10 +6,12 @@ import { CONQUEST_PROVINCE_IDS, canPlayPresident, canPlayScenario } from '@repub
 import type { ConquestOptions, EntitlementId, ScenarioId, TodaysWorld } from '@republica/game-engine';
 import { SceneBackdrop } from '../../components/scene/SceneBackdrop.js';
 import { PaywallModal } from '../../components/PaywallModal.js';
+import { prefetchMap } from '../../components/country-map/map/loadMap3D.js';
 import { prefetchOnIntent } from '../../app/routes.js';
 import { useAuth } from '../../hooks/useAuth.js';
 import { useEntitlements } from '../../hooks/useEntitlements.js';
 import { ONLINE_PATH } from '../../lib/paths.js';
+import { whenIdle } from '../../lib/whenIdle.js';
 import { BackLink } from './BackLink.js';
 import { CAST } from './character/cast.js';
 import type { CastMember } from './character/cast.js';
@@ -60,6 +62,7 @@ export function ConquestSetup() {
       isHere.current = false;
     };
   }, []);
+  useEffect(() => whenIdle(prefetchMap), []);
   const isEraLocked = (id: ScenarioId) => !canPlayScenario(id, owned);
   const isLocked = (member: CastMember) => {
     if (member.era) return isEraLocked(member.era.id);

@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { holdsPresidency, nationOf } from '@republica/game-engine';
+import { holdsPresidency } from '@republica/game-engine';
 import type { ConquestState } from '@republica/game-engine';
 import { Icon } from '../../../../components/Icon.js';
 import { LaunchOrder } from '../atom/LaunchOrder.js';
@@ -8,6 +8,7 @@ import { ArmyFacts } from './ArmyFacts.js';
 import { CentredBar } from './CentredBar.js';
 import { DiplomacyMoves } from './DiplomacyMoves.js';
 import { EscalationLadder } from './EscalationLadder.js';
+import { mainFaith } from './mainFaith.js';
 import { NationMark } from './NationMark.js';
 import type { Standing } from './standings.js';
 
@@ -95,7 +96,7 @@ export function NationSheet({
         </div>
         <div>
           <dt>{t('conquest.world.nations.faith')}</dt>
-          <dd>{t(`conquest.world.faith.${nationOf(id).faith}`)}</dd>
+          <dd>{t(`conquest.world.faith.${mainFaith(id)}`)}</dd>
         </div>
         <div>
           <dt>{t('conquest.atom.bombFact')}</dt>

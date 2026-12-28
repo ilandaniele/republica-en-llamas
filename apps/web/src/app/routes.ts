@@ -1,4 +1,5 @@
 import { lazy } from 'react';
+import { whenIdle } from '../lib/whenIdle.js';
 
 // Single source for route chunks, so React.lazy and prefetching share one import() per screen.
 export const routeLoaders = {
@@ -52,11 +53,5 @@ export function prefetchOnIntent(name: RouteName) {
 }
 
 export function prefetchRoutesWhenIdle(names: RouteName[]) {
-  const run = () => names.forEach(prefetchRoute);
-  if ('requestIdleCallback' in window) {
-    const id = window.requestIdleCallback(run, { timeout: 3000 });
-    return () => window.cancelIdleCallback(id);
-  }
-  const id = setTimeout(run, 1500);
-  return () => clearTimeout(id);
+  return whenIdle(() => names.forEach(prefetchRoute));
 }

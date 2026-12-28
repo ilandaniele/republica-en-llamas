@@ -3,24 +3,20 @@ import { useFrame } from '@react-three/fiber';
 import { BoxGeometry, ConeGeometry, MeshStandardMaterial } from 'three';
 import type { Group } from 'three';
 import { harborSpots } from './campaign.js';
-import { Crowd } from './Crowd.js';
 import { Model } from './Model.js';
 import { useMapModels } from './models.js';
 import { ZoomGroup } from './ZoomGroup.js';
 import { BUILDING_FACTOR } from './zoomScale.js';
-import { quaySites } from './sceneSites.js';
 import { useDisposable } from './resources.js';
 
 const SHIP_SCALE = 0.95;
-const QUAY_NEAR = 26;
 const BOB_HEIGHT = 0.006;
 const ROLL = 0.05;
 
-/** A ship moored off each Atlantic port, gently rolling on the swell, and a crane on its quay. */
+/** A ship moored off each Atlantic port, gently rolling on the swell. */
 export function Harbors({ reducedMotion }: { reducedMotion: boolean }) {
   const models = useMapModels();
   const spots = useMemo(() => harborSpots(), []);
-  const quays = useMemo(() => quaySites(), []);
   const ships = useRef<(Group | null)[]>([]);
   const hull = useDisposable(useMemo(() => new BoxGeometry(0.05, 0.03, 0.14).translate(0, 0.012, 0), []));
   const sail = useDisposable(
@@ -45,7 +41,6 @@ export function Harbors({ reducedMotion }: { reducedMotion: boolean }) {
 
   return (
     <group raycast={() => null}>
-      <Crowd sites={quays} nearDistance={QUAY_NEAR} />
       {spots.map(({ position, heading }, index) => (
         <group key={index}>
           <ZoomGroup position={position} rotation={[0, heading, 0]} base={SHIP_SCALE} max={BUILDING_FACTOR}>

@@ -1,5 +1,5 @@
-import { PIN_SHAPES, RING } from './marks.js';
-import type { PinKind } from './marks.js';
+import { PIN_SHAPES, RING } from '../../../../components/country-map/atlas/nationMarks.js';
+import type { PinKind } from '../../../../components/country-map/atlas/nationMarks.js';
 
 const DOT_SCALE = 0.42;
 

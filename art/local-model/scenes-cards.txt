@@ -1,0 +1,134 @@
+mundo_another_flag | A small Argentine town square at dawn, an unfamiliar plain green flag on the flagpole in front of the town hall, worried families queue at a desk where new officials with armbands check a list.
+mundo_arrest | Night traffic checkpoint on a suburban avenue, two police officers lead a silent handcuffed young man away from an old car with one broken headlight, blue police lights.
+mundo_candles | A sidewalk memorial at dusk, dozens of lit candles, flowers and melted wax, neighbours hugging, a woman hands a candle to a child.
+mundo_curfew | An empty city street at night, a young soldier points a flashlight straight at the viewer, long beam of light, closed shutters, a clock tower behind.
+mundo_dry_river | A dry cracked riverbed under an old stone bridge, a stranded rowing boat, people on the bank taking photos, a dam wall with closed gates in the distance.
+mundo_empty_beds | Inside a big military tent, a row of neatly folded empty camp beds with rifles left on them, one commander holding a lantern looks at a small note.
+mundo_empty_lot | An empty city block with weeds between low houses, an architect holds up a drawing of swings and trees, a businessman in a suit holds a model of tall towers, neighbours watch.
+mundo_envelope_photo | Close-up over a desk at night, a hand holds a printed photograph of a fat envelope being passed under a table, lamp light, a half open drawer.
+mundo_from_above | A satellite with solar panels above the Earth in the foreground, below it a forest clearing with hidden tents, a campfire and a truck covered with branches inside a target square.
+mundo_knock | The open door of a humble farmhouse at night seen from inside, two muddy exhausted strangers with a bundle wrapped in a blanket ask for bread, warm kitchen light on them.
+mundo_last_bus | A muddy unpaved street at the edge of a poor neighbourhood, a colourful old Argentine city bus arrives, thirty people wait at the stop, an old woman sits on a white plastic chair.
+mundo_launch_pad | Four smiling astronauts in white suits with light blue stripes walk toward a tall white and light blue rocket on a launch pad, a small dog runs beside the woman commander, pampas sunrise.
+mundo_mothers | Mothers with grey hair sit side by side on a long wooden bench in a corridor, holding one letter and framed photos, a window with soft light.
+mundo_no_supplies | A tired column of soldiers sits by a dirt road around an empty cooking pot, kitchen smoke rises from a farmhouse on the horizon, golden evening.
+mundo_police_camp | Night protest camp of police officers in front of a plain government building with columns and a bare facade, plain blue tents, parked plain dark blue patrol cars, officers warm their hands at a fire in an oil drum.
+mundo_prisoners | A group of adult bearded soldiers without weapons sit on the grass guarded by one standing soldier who offers them a canteen of water, dusk, smoke far away.
+mundo_ribbon | Opening ceremony of a new steel bridge, a smiling politician in a suit cuts a wide red ribbon with a pair of golden scissors, workers with yellow helmets clap, confetti.
+mundo_robots | A factory floor with a big orange robotic arm wearing a funny party hat, workers in overalls drink mate and argue beside it, assembly line.
+mundo_salt_blockade | A blinding white salt flat under a deep blue sky, indigenous Andean villagers in colourful ponchos block the road with stones, a line of mining trucks waits.
+mundo_sealed_letter | Close-up of a kitchen table, trembling hands open an official envelope with a red wax seal, a mate and a family photo of a soldier beside it.
+mundo_servers | A dark server room with rows of blinking racks, a young hacker in a hoodie with a laptop, streams of blue light and little portrait icons leaking out of a cabinet.
+mundo_soldiers_in_square | Military trucks parked in a village square in the morning, soldiers shave at the fountain, children climb on a truck, older people watch from a bench.
+mundo_truce_table | A small table in the middle of an open field, a guerrilla commander and an army officer sit on opposite sides, a priest stands between them, two groups wait far behind.
+mundo_unmarked_crates | A foggy dock at night, a mysterious man in a trench coat and hat opens a plain wooden crate with a crowbar, more unmarked crates, a cargo ship behind.
+mundo_vaccines | Workers load white refrigerated boxes with a light blue cross into a truck at a snowy mountain border crossing, a nurse checks a vial.
+mundo_warehouse | An old man in a cap holds a big key in front of a huge rusty warehouse with a leaking roof, a buyer looks at the building, puddles, late afternoon.
+mundo_workshop | A small mechanic workshop raises its metal shutter for the first time, two old friends embrace, tools on the wall, a car on a lift, morning sun.
+mundo_barracks_gate | At the gate of an army barracks, a female sergeant with worn boots shakes hands with an old comrade in civilian clothes, sentry box, eucalyptus trees.
+mundo_blocked_stream | An urban stream blocked by an old fridge, branches and half a car, a yellow bulldozer waits on the bank, dark storm clouds, worried neighbours.
+mundo_flooded_street | A flooded low neighbourhood street, brown water up to the windows, a family on a roof, a neighbour rows a boat carrying a dog, heavy rain.
+mundo_broken_promise | A dark neighbourhood street with broken lamp posts, a crowd of neighbours with flashlights points at a politician standing alone in the light.
+mundo_drone_sale | A delegation of foreign officers in sunglasses inspects a large grey military drone inside a bright hangar, a salesman in a suit points at the wing.
+mundo_drying_boots | Night camp by a river, a tired guerrilla fighter sits by the campfire drying wet boots, wounded comrades rest on stretchers behind.
+mundo_lost_truck | A lonely cargo truck stopped across a country highway at night, headlights on, door open, nobody inside, boxes spilled on the road, a glowing phone on the asphalt.
+mundo_night_shift | A factory gate open at night, a foreman with a clipboard under a lamp looks at a job seeker, big machines glow inside.
+mundo_photo_queue | A queue of excited people with phones in a town street wants a photo with a popular visitor, an old woman holds up an empty water bucket.
+mundo_ruling | A stern grey haired woman judge in a black robe sits at a high wooden bench and strikes a small wooden gavel on the table, below her farmers in ponchos celebrate on the left and a landowner in a suit frowns on the right.
+mundo_split_meeting | A meeting in a candlelit barn split in two groups, one side raises rifles, the other side raises papers and a ballot box, one leader stands in the middle.
+mundo_crime_alarm | Neighbours around a table on the sidewalk with a red street siren and a box of money, one signs a sheet, dim street with barred windows behind.
+mundo_crime_wave | A small street kiosk with broken glass and police tape at night, candles and flowers on the floor, a reporter with a microphone, a grieving family.
+mundo_robbery | A dark alley, two hooded muggers block the way, one points a trembling pistol at the viewer, wet pavement, one street lamp.
+mundo_train_is_back | A light blue and white diesel train arrives through tall grass on old tracks, country people wave with folding chairs beside the rails, an old woman holds an old ticket.
+mundo_station | A freshly painted small country railway station, a worker on a ladder sets the big station clock, empty platform with flowers, sunrise.
+mundo_bank_queue | A long anxious queue in front of a bank with marble columns, a sweating cashier behind the window smiles nervously.
+mundo_blocked_canal | Aerial view of a narrow desert canal blocked by a giant container ship stuck sideways, hundreds of ships waiting at sea.
+mundo_bread_and_ships | Grain silos and bulk carriers queue along a wide brown river port, in the foreground a mother looks at a single loaf of bread in a bakery window.
+mundo_closed_clinic | A boarded-up small rural health post with a faded blue cross, a teacher in a white smock and villagers with children stand at the door.
+mundo_consulate_vigil | At night people hold candles in front of a consulate with an iron fence, one person listens to a phone with a worried face.
+mundo_default_board | A stock trading floor with big screens full of falling red arrows, traders hold their heads, papers fly.
+mundo_far_border | Two distant armies exchange fire over a mountain border at dusk, seen through binoculars from a hill, smoke columns.
+mundo_friday_notebook | A very young man with a cap writes in a notebook at the counter of a small grocery shop, the shopkeeper looks down with fear, an accomplice on a motorbike outside.
+mundo_friend_with_accent | A cafe corner table, a smiling blond man in a light grey trench coat and sunglasses slides a small golden key across the table to a man in a green jacket, a van with plain wooden crates outside the window.
+mundo_front_page | A green street newsstand on a morning city corner covered with newspapers that show only a black portrait silhouette and grey bars, a customer in a brown coat buys two copies from the seller, plain blank awning.
+mundo_jacket_on | An office at night, a tough lieutenant in a leather jacket stands with crossed arms in front of a desk, silhouettes of two gangs outside the window.
+mundo_last_page | An elderly judge with glasses reads the last page of a huge pile of files by a desk lamp, a small coffee cup, a bodyguard at the door.
+mundo_no_plates | Three new black pickup trucks without plates drive slowly through a small town at dusk, shopkeepers hurriedly close shutters.
+mundo_oil_sheets | A stressed minister holds two sheets in a presidential office, one with a red rising curve, the other with a hole, oil derricks burning on a television.
+mundo_old_lathe | A workshop owner wipes dust from an old metal lathe with an inspired look, empty spare part shelves, sparks and warm light.
+mundo_one_chair | Two rival ambassadors in suits, one bald and one with white hair, pull one single red velvet chair from both sides in an elegant hall, behind them a tall flag: the flag has three plain horizontal stripes, light blue on top, white in the middle, light blue at the bottom.
+mundo_one_nurse | A crowded small clinic waiting room, coughing patients with face masks, one single nurse in the middle with a clipboard, tired eyes.
+mundo_one_that_fails | A newspaper office at night, an editor with rolled sleeves compares two account sheets under a lamp and holds a telephone, one number circled in red.
+mundo_other_palace | Tanks with soldiers in front of a foreign tropical presidential palace, broken gates, smoke, officers on the balcony.
+mundo_pump_queue | A gas station at dusk, a very long line of cars around the corner, a tired attendant with the pump hose shrugs, honking drivers.
+mundo_recorder_at_door | Seen from behind, a determined woman journalist holds out a small voice recorder towards a half open rusty door, a shadowy man looks out from the dark inside, jungle town with palms.
+mundo_six_at_dawn | Six tired teenagers with backpacks arrive at a guerrilla camp in the misty forest at dawn, a commander looks at the youngest one.
+mundo_swap_market | A busy street flea market with used phones, toys and medicine boxes on blankets, people trade objects, an empty shop behind.
+mundo_sweating_messenger | A nervous sweating messenger in a cheap suit hands over an official envelope with a seal to a boss sitting in the shadows.
+mundo_three_flights | An airport control room window with three planes landing at night, a woman health minister with a face mask waits standing, thermometers and ambulances on the runway.
+mundo_tied_driver | A frightened truck driver tied to a chair beside an empty open cargo truck on a dirt road, a detective with a flashlight.
+mundo_toys_from_others | Masked men on a truck give toys to children in a poor neighbourhood, a policeman watches from far away with his cap in his hand.
+mundo_two_suitcases | A refugee family gets off a long distance bus at a small terminal, father with two suitcases, mother holding a baby and a handwritten paper, a neighbour offers a blanket.
+mundo_wanted_abroad | A blank poster with only a black head silhouette and three fingerprints hangs on a wall, a small private jet waits on a runway behind a fence, two men in raincoats whisper.
+mundo_weekly_bread | Farm workers load bags of wheat onto a truck in a golden field, a baker in the foreground holds one loaf and closes his credit notebook.
+mundo_rural_school | A small rural school yard ceremony, children in white smocks sing around a flagpole, parents watch, on the pole the flag has three plain horizontal stripes, light blue on top, white in the middle, light blue at the bottom.
+mundo_school_drill | A classroom during an emergency drill, all the chairs are empty, children in white smocks crouch on the floor under their wooden desks with hands over their heads, a teacher blows a whistle, a red warning lamp glows, empty green blackboard.
+mundo_ash_rain | Grey ash falls like snow on a silent town street, a lone figure with an umbrella and a scarf over the mouth, a closed pharmacy, sick yellow sky.
+mundo_bunker_seller | A salesman in a flashy suit hands out leaflets beside an open round metal hatch in the ground, a ladder down to a bunker with beds and canned food.
+mundo_chalk_march | Hundreds of people lie on a wide avenue with chalk silhouettes drawn around them, a teacher explains to children, peace doves painted on banners.
+mundo_copied_plans | A spy photographs technical drawings with a tiny camera in a dark laboratory, a red laser and a security camera watch him.
+mundo_dead_channel | A dark living room, a family stares at a television showing only grey static, blue light on their shocked faces, empty street outside.
+mundo_empty_shelves | A looted supermarket with empty shelves, people leave with candles, salt and cat food, an emergency red light.
+mundo_erased_city | View from a helicopter over a flattened burnt city, field hospitals with white tents and rows of ambulances around it, grey smoke.
+mundo_false_alarm | A bedroom at three in the morning, a phone screams with red light, a couple looks through the window at a peaceful starry sky.
+mundo_first_shadows | The sun breaks through grey clouds after years, neighbours on the sidewalk look at their long shadows, a little girl points at hers.
+mundo_geiger_ward | A hospital room, a nurse in a yellow protective suit passes a geiger counter over a weak bald patient on a bed, green light.
+mundo_inspectors | Six inspectors with grey metal suitcases and blue vests stand at the door of a concrete laboratory, a guard blocks the way.
+mundo_january_frost | A vegetable garden covered with frost, black dead tomatoes, a farmer in a coat looks at a pale white sun behind brown smoke.
+mundo_last_silos | Tall grain silos guarded by soldiers, four foreign cargo ships wait in a grey harbour, captains hold up briefcases of money.
+mundo_mattress_road | A highway full of cars fleeing a city with mattresses on the roofs, a hand on a car radio in the foreground, red sky.
+mundo_nine_chairs | A round summit table with leaders as dark silhouettes on both sides, in the centre facing the viewer one single empty red chair lit by a spotlight, a treaty paper and a pencil on the table, a big world map behind.
+mundo_no_sign_fence | A barbed wire fence and a gate with no sign in the Patagonian desert, loaded trucks enter, dust and wind, a concrete building far away.
+mundo_no_sign_job | A recruiter at a folding table hires welders, drivers and cooks inside a bare warehouse, a bus with dark windows waits outside.
+mundo_radar_room | A dark military radar room, a green radar screen with one red dot approaching, a general holds a red telephone, tense operators.
+mundo_red_valve | A nuclear plant control corridor at night with red emergency light, steam leaks from a big valve, technicians in white suits step back.
+mundo_scrap_glow | A waste picker with a cart at night opens a metal cylinder from old hospital equipment that glows with an eerie blue light on his face, scrapyard.
+mundo_siren_avenue | A big city avenue jammed with abandoned cars, people run to a subway entrance under a loud siren pole, red sky with a missile trail.
+mundo_soup_line | A very long silent queue of ragged people in the grey cold for hot soup from a big pot, two guards in front of a lit warehouse.
+mundo_stranded_ship | A rusty cargo ship crowded with refugees at sea near a grey coast, a small rowing boat approaches with water barrels.
+mundo_the_sphere | A large metallic sphere covered with cables and hexagon panels on a stand in a dim underground laboratory, three scientists look up at it in silence.
+mundo_three_physicists | Three physicists in tweed jackets sit in front of a presidential desk with an untitled folder, one of them looks away, a blackboard with an atom drawing.
+mundo_two_submarines | Two dark submarines facing each other under the ocean, red light in their hulls, a tiny ship above, deep blue water.
+mundo_yellow_mine | An open pit mine with bright yellow rocks, villagers place bottles of murky water in a row on an official desk in the foreground.
+era_black_bread | 1950s Argentine bakery, a baker in a white hat proudly offers a dark loaf, women in period dresses look doubtful, a dry wheat field through the window.
+era_blank_vote | 1950s voting room in a school, men in hats and women in coats put empty white envelopes in a wooden ballot box, a frowning officer watches.
+era_charter_return | 1970s street at dawn, a line of old buses full of people with drums, thermos flasks and flags out of the windows, three generations together.
+era_factory_vote | 1970s factory yard, a union delegate stands on an oil drum, hundreds of workers in blue overalls raise their hands to vote.
+era_first_bonus | 1940s factory pay window, a clerk hands an extra envelope to a surprised worker with a flat cap who counts banknotes again.
+era_lay_or_free | 1950s university stairs, two groups of students in jackets and skirts argue loudly, one on a bench with a raised arm, books in the air.
+era_meat_pact | 1930s meat packing plant, a boss in a pinstripe suit hides an account book behind his back, sides of beef on hooks, three ranchers with wide hats and scarves stand next to him and look suspicious.
+era_new_trains | 1940s railway station, a black steam locomotive decorated with light blue and white garlands arrives, a cheering crowd with hats.
+era_oil_rush | 1950s Patagonian oil field, a well spouts black oil over a dirt road, workers cheer, foreign engineers in helmets with a rolled contract.
+era_price_pact | 1970s grocery store, a shopkeeper shrugs in front of completely empty shelves, housewives with shopping bags complain.
+era_rigged_ballot | 1930s polling station, a thug in a fedora hands back a voting booklet to a humble worker, wooden ballot box, cigarette smoke.
+era_unemployed_camp | 1930s shanty town of tin and burlap beside railway tracks, unemployed men in worn coats boil water in oil cans over a fire, grey port behind.
+event_hist_duhalde_001 | Early 2000s bank with metal plates on the windows, angry savers in ordinary clothes hit the shutters with hammers and pots, one holds a dollar bill.
+event_hist_duhalde_002 | A school gym with long tables, a woman teacher and volunteers register a long queue of poor families, boxes of papers, a blackboard, kind faces.
+event_hist_duhalde_003 | An empty presidential armchair with a sash on it in a dark office, governors in suits stand around as silhouettes and look at a wall calendar, protest lights at the window.
+event_hist_salida_001 | Economists argue around a table with a giant golden padlock with a dollar symbol being opened with a big key, chains fall.
+event_hist_salida_002 | The living room of a retired couple, an old man with a cardigan and an old woman with grey hair and glasses, they look with shock at one long blank paper bill under a single light bulb, an old wooden wardrobe.
+event_hist_salida_003 | A New York courtroom with tall windows and skyscrapers outside, lawyers push a mountain of bond papers over a desk toward an Argentine delegation.
+scenario_cambiemos_2015 | A city street with currency exchange houses opening their shutters, people celebrate and others worry, dollar bills and light blue balloons in the air, obelisk behind.
+scenario_duhalde_2002 | A rainy square in front of a large pink palace with arches and a central balcony, broken metal barriers, in the foreground volunteers serve soup from a big pot to poor families with cardboard carts, grey sky.
+scenario_frondizi_1958 | 1950s landscape with oil towers, a steel mill and a new car assembly line, a group of generals watches from a balcony with crossed arms.
+scenario_peron_1946 | 1940s huge crowd of workers with hats and drums seen from behind in a wide square, in front a large pink palace with arches and a balcony where tiny figures wave, bright afternoon, many flags, the flag has three plain horizontal stripes, light blue on top, white in the middle, light blue at the bottom.
+scenario_peron_1973 | 1970s giant crowd beside an airport highway split in two columns that glare at each other, big drums, many flags, every flag has the same plain design: the flag has three plain horizontal stripes, light blue on top, white in the middle, light blue at the bottom, a white plane lands above.
+scenario_yrigoyen_1930 | 1930 Buenos Aires street, cadets on horses and old cannons advance toward the government house, men in hats watch, grey sky.
+start_brink | Two giant nuclear missiles crossing the sky over the Buenos Aires skyline at night, people on rooftops look up with fear.
+start_cartel | A river port at night with cranes, armed masked men in speedboats and pickup trucks guard containers, a city skyline across the river.
+start_default | A shop window where an employee changes prices on blank tags while a crowd queues, a cracked piggy bank and falling banknotes, stormy sky.
+start_epidemic | An empty city avenue with closed shops, one ambulance and two medics in protective suits, a full hospital with lit windows.
+start_malvinas | Warships on a cold grey South Atlantic sea near rocky green islands with penguins, an Argentine coast guard plane flies over, dramatic clouds.
+start_split | A long trench line divides a dry northern landscape, two armies face each other, one with a light blue and white flag, the other with a red flag.
+start_tailwind | A golden wheat harvest with combines, full trucks and ships, a sunny sky with friendly clouds, smiling farm family and a full safe.
+start_trade_war | Two giant cargo ships loaded with containers, one red and one blue, crash bows in a harbour, a small light blue boat between them.

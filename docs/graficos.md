@@ -29,6 +29,10 @@ El mapa sólo dibuja cuando algo se mueve. Lo que más costaba, y qué se hizo (
 | El mar se calculaba también debajo de la tierra | Se dibuja después de la tierra, que tapa casi todo | `Sea.tsx` |
 | Ruido calculado con cuentas en cada píxel de mar, cielo y niebla | Se lee de una textura de 256×256 hecha una sola vez | `noise.ts`, `seaShader.ts` |
 | Ciudades, árboles y casas fuera de la pantalla | No se dibujan ni se mandan a la placa; sólo se sube lo que cambió | `crowdPlan.ts` |
+| Cada provincia dibujaba sus casas por separado | Un solo lote para todo lo construido: un modelo se dibuja una vez, esté donde esté | `Buildings.tsx`, `Crowd.tsx` |
+| Lugares apenas fuera de la pantalla | El recorte por cámara usa el tamaño real de cada lugar, no un radio fijo | `crowdPlan.ts` |
+| Ciudades y bosques detrás de una montaña | No se dibujan si el terreno los tapa enteros | `occlusion.ts`, `heightGrid.ts` |
+| Tirón al empezar a mover el mapa | El modelo de la placa se pregunta una vez y no con cada material; la peor pausa baja de unos 80 a 50 ms | `quality.ts` |
 | Reflejo del agua rehecho en cada cuadro | Diez veces por segundo mientras se mueve la cámara | `mirror.ts` |
 | Demasiados píxeles para la placa | Si baja de 45 cuadros, dibuja más grueso mientras se mueve y vuelve a nítido al parar | `useSharpness.ts` |
 | Bruma que tapaba el mapa desde arriba | Sólo aparece con la cámara cerca del suelo | `AtmospherePass.ts` |
@@ -40,6 +44,21 @@ Arrastrando el mapa, en cuadros por segundo, antes y después (Core Ultra 9 275H
 | Placa integrada Intel, 1707×960 a 1,5 | 29 → 55 a 68 | 34 → 91 a 98 | 35 → 93 a 101 |
 | La misma placa, tamaño y calidad de celular | 99 → 158 | 44 → 203 | 75 → 202 |
 | NVIDIA RTX 5070 Ti Laptop | 137 → 133 | 126 → 139 | 170 → 157 |
+
+Lotes, recorte por cámara y oclusión (28 de diciembre de 2026), alternando las dos compilaciones, mediana de tres corridas:
+
+| Placa integrada Intel | Vista inicial | De cerca | De lejos |
+|---|---|---|---|
+| Llamadas de dibujo por cuadro | 316 → 212 | 195 → 140 | 189 → 130 |
+| Cuadros por segundo, 1707×960 a 1,5 | 82 → 80 | 107 → 125 | 118 → 134 |
+| Cuadros por segundo, tamaño de celular | 274 → 294 | 329 → 362 | 377 → 395 |
+
+La vista inicial no mejora porque ahí el límite son los píxeles y no las llamadas. En la RTX 5070 Ti las corridas varían
+demasiado entre sí para dar un número. Con la pantalla a 60 Hz, la Intel se mantiene en 60 en todas las vistas.
+
+La oclusión compara la línea de la cámara al lugar con una grilla de alturas que se calcula una vez. Calcular la altura en
+cada paso costaba hasta 12 ms por cuadro; con la grilla, 0,6 ms. Con la cámara alta casi no tapa nada: rinde al mirar los
+Andes de costado.
 
 No se midió en un celular real. En una notebook con dos placas, Windows puede darle al navegador la integrada:
 Configuración, Pantalla, Gráficos, elegir el navegador y "Alto rendimiento".
@@ -65,6 +84,23 @@ Configuración, Pantalla, Gráficos, elegir el navegador y "Alto rendimiento".
 | ACES | En la salida del compositor, o en cada material sin él | `ScreenEffects.tsx` |
 
 La dispersión bajo la superficie es una aproximación barata, no una simulación.
+
+## Arranque del mapa 3D
+
+Medido el 2026-12-27 con Chrome sin ventana, gráficos Intel integrados y servidor local. El teléfono es simulado, con el procesador cuatro veces más lento.
+
+| | Antes | Después |
+|---|---|---|
+| Congelamiento más largo, computadora | 1,3 s | 0,5 s |
+| Congelamiento más largo, teléfono simulado | 6,9 a 7,9 s | 1,8 a 2,0 s |
+
+- `prepare.ts` arma terreno, ciudades y texturas de relieve en porciones de 12 ms (`steps.ts`), mientras bajan los modelos.
+- La pantalla de elegir personaje ya lo empieza cuando la página está libre (`loadMap3D.ts`).
+- Cada ciudad y cada campo se planean una sola vez.
+- `FirstFrame.tsx` no dibuja hasta que la placa compiló los shaders de la escena; `compile.ts` adelanta los de los efectos.
+- Las fotos del suelo se decodifican fuera del hilo principal (`relief.ts`).
+
+Lo que queda: montar la escena entera de una vez y los shaders de sombras, que recién se compilan al primer dibujo.
 
 ## Repositorios sugeridos
 
