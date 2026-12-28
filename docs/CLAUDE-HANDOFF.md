@@ -2,7 +2,7 @@
 
 Leer primero `CLAUDE.md`, después este archivo y `security_best_practices_report.md`.
 
-## 2026-12-28 — Sin pausas al mover el mapa 3D (rama `perf/first-map-move`)
+## 2026-12-28 — Sin pausas al mover el mapa 3D ([PR 234](https://github.com/ilandaniele/republica-en-llamas/pull/234), en producción)
 
 - **`crowdPlan.ts`:** `updateSites` devuelve `false` mientras lo dibujado alcance; dibuja un margen (`MARGIN`) para no reescribir todo en cada cuadro.
 - **`ScreenEffects.tsx`:** sólo `renderTarget2` del compositor tiene suavizado y profundidad. Si se agrega un pase que intercambia imágenes, la escena puede
