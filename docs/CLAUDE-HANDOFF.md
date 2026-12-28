@@ -2,6 +2,15 @@
 
 Leer primero `CLAUDE.md`, después este archivo y `security_best_practices_report.md`.
 
+## 2026-12-28 — Campañas más parejas y recuperación tras publicar
+
+- **Metas:** liderar en 3 y 4 provincias (antes 4 y 6) para gobernador, diputado e intendente; 4 (antes 6) en el capítulo 3 de los presidentes; 60 de
+  aprobación (antes 65) en "El legado". **`STORY_RULES` pasó a 9.**
+- **Medido** con un robot que mira la encuesta antes de postularse, tres partidas por personaje y hasta 140 turnos: terminan las siete campañas, casi siempre
+  entre los turnos 20 y 60. Las que no terminan perdieron la presidencia y no la recuperaron.
+- **`lib/staleBuild.ts`:** una página abierta antes de publicar pide archivos que ya no están. Ahora se recarga sola, una vez por minuto como mucho; si
+  sigue fallando, aparece la pantalla de reintento. Prueba: `e2e/stale-build.spec.ts`.
+
 ## 2026-12-28 — Campañas con metas ([PR 237](https://github.com/ilandaniele/republica-en-llamas/pull/237))
 
 - **Motor:** `conquest/world/campaign/`. `chapters.ts` dice qué pide cada capítulo y qué campaña sigue cada personaje; `measures.ts` mide cada
@@ -16,7 +25,7 @@ Leer primero `CLAUDE.md`, después este archivo y `security_best_practices_repor
 - **Pantalla angosta:** el botón de sonido se oculta con una ventana abierta; el estado del personaje va en su propio renglón.
 - **Prueba:** `e2e/online-room.spec.ts` juega una sala de a dos hasta las posiciones finales. En navegador: 32 presidentes, 16 personajes y todos los
   puntos de partida (3 turnos cada uno), y cinco partidas de 25 a 30 turnos, sin errores. Robots que persiguen las metas terminaron las campañas de gente, familia,
-  organizaciones armadas, fortuna, uniforme y presidentes; la de gobernador, diputado e intendente no pasó del capítulo 3 o 4 en 140 turnos.
+  organizaciones armadas, fortuna, uniforme y presidentes; la de gobernador, diputado e intendente se ajustó después (ver arriba).
 - **Sin probar:** un teléfono real.
 
 ## 2026-12-28 — Pantalla de juego que se explica sola ([PR 236](https://github.com/ilandaniele/republica-en-llamas/pull/236), en producción)

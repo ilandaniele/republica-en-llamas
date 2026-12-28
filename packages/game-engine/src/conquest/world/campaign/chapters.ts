@@ -18,8 +18,8 @@ export const CHAPTERS: Record<ChapterId, ChapterDefinition> = {
   own_country: { goals: { zones: 6, funds: 180, security: 85 } },
   lord_of_the_map: { goals: { zones: 9, bands: 6, renown: 90 } },
 
-  solid_ground: { goals: { renown: 70, funds: 80, strongholds: 4 } },
-  build_party: { goals: { strongholds: 6, allies: 1, renown: 90 } },
+  solid_ground: { goals: { renown: 70, funds: 80, strongholds: 3 } },
+  build_party: { goals: { strongholds: 4, allies: 1, renown: 90 } },
 
   top_brass: { goals: { rank: 4, renown: 45, security: 82 } },
   from_barracks: { goals: { party: 1, funds: 90, office: 1 } },
@@ -30,9 +30,9 @@ export const CHAPTERS: Record<ChapterId, ChapterDefinition> = {
   casa_rosada: { goals: { office: 5, approval: 50, laws: 1 } },
   hundred_days: { goals: { approval: 48, laws: 1, techs: 2 } },
   cool_down: { goals: { calm: 19, reserves: 55, techs: 5 } },
-  small_table: { goals: { treaties: 5, strongholds: 6, approval: 55 } },
+  small_table: { goals: { treaties: 5, strongholds: 4, approval: 55 } },
   second_term: { goals: { reelected: 1, techs: 9, funds: 150 } },
-  legacy: { goals: { calm: 21, treaties: 7, approval: 65 } },
+  legacy: { goals: { calm: 21, treaties: 7, approval: 60 } },
 };
 
 /** The chapters of each campaign, in order. The game goes on after the last one. */
