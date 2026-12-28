@@ -13,10 +13,17 @@ const isKnown = (value: string | null): value is Quality => value === 'high' || 
 /** Browsers without a graphics card draw with the processor, one of these. */
 const SOFTWARE = /swiftshader|llvmpipe|software|basic render/i;
 
+const software = new WeakMap<WebGLRenderer, boolean>();
+
+/** Asked once for each renderer: the answer waits for the graphics card to finish all its work. */
 function isSoftware(gl: WebGLRenderer): boolean {
+  const known = software.get(gl);
+  if (known !== undefined) return known;
   const context = gl.getContext();
   const info = context.getExtension('WEBGL_debug_renderer_info');
-  return info !== null && SOFTWARE.test(String(context.getParameter(info.UNMASKED_RENDERER_WEBGL)));
+  const answer = info !== null && SOFTWARE.test(String(context.getParameter(info.UNMASKED_RENDERER_WEBGL)));
+  software.set(gl, answer);
+  return answer;
 }
 
 export function initialQuality(gl: WebGLRenderer): Quality {

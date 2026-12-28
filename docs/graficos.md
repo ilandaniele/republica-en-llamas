@@ -32,6 +32,7 @@ El mapa sólo dibuja cuando algo se mueve. Lo que más costaba, y qué se hizo (
 | Cada provincia dibujaba sus casas por separado | Un solo lote para todo lo construido: un modelo se dibuja una vez, esté donde esté | `Buildings.tsx`, `Crowd.tsx` |
 | Lugares apenas fuera de la pantalla | El recorte por cámara usa el tamaño real de cada lugar, no un radio fijo | `crowdPlan.ts` |
 | Ciudades y bosques detrás de una montaña | No se dibujan si el terreno los tapa enteros | `occlusion.ts`, `heightGrid.ts` |
+| Tirón al empezar a mover el mapa | El modelo de la placa se pregunta una vez y no con cada material; la peor pausa baja de unos 80 a 50 ms | `quality.ts` |
 | Reflejo del agua rehecho en cada cuadro | Diez veces por segundo mientras se mueve la cámara | `mirror.ts` |
 | Demasiados píxeles para la placa | Si baja de 45 cuadros, dibuja más grueso mientras se mueve y vuelve a nítido al parar | `useSharpness.ts` |
 | Bruma que tapaba el mapa desde arriba | Sólo aparece con la cámara cerca del suelo | `AtmospherePass.ts` |
