@@ -349,15 +349,24 @@ export function triggerConquestEvent(state: ConquestState, cardId: string, provi
   };
 }
 
+/** Turns a card stays away in the living world, unless there is nothing else to deal. */
+const EVENT_REST = 9;
+
+const cameUpLately = ({ world, log, turn }: ConquestState, id: string): boolean =>
+  !!world &&
+  log.some((entry) => entry.kind === 'event' && entry.cardId === id && turn - entry.turn < EVENT_REST);
+
 export function drawConquestEvent(state: ConquestState): ConquestState {
   const [rng, next] = stepRng(state);
   const eligible = CONQUEST_CARDS.map((card) => ({
     card,
     weight: (card.fits?.(state) ?? true) ? card.weight(state) * scenarioEventBias(state, card.id) : 0,
   })).filter(({ card, weight }) => weight > 0 && card.target(state, () => 0) !== null);
-  const total = eligible.reduce((sum, { weight }) => sum + weight, 0);
+  const fresh = eligible.filter(({ card }) => !cameUpLately(state, card.id));
+  const deck = fresh.length ? fresh : eligible;
+  const total = deck.reduce((sum, { weight }) => sum + weight, 0);
   let roll = rng() * total;
-  const chosen = eligible.find(({ weight }) => (roll -= weight) < 0) ?? eligible.at(-1)!;
+  const chosen = deck.find(({ weight }) => (roll -= weight) < 0) ?? deck.at(-1)!;
   return triggerConquestEvent(next, chosen.card.id);
 }
 

@@ -11,6 +11,7 @@ import {
   parseConquestSave,
   shiftOf,
 } from '../../conquest/index.js';
+import { simulateWorld } from '../../conquest/world/simulation.js';
 import type { ConquestPlayer, ConquestState } from '../../conquest/index.js';
 
 const classic = () => createConquestGame(3, { playerName: 'Vera', home: '14' });
@@ -69,5 +70,27 @@ describe('a story saved on the board of 40 turns', () => {
     const finished = { ...classic(), isOver: true };
     expect(joinWorld(joined)).toBe(joined);
     expect(joinWorld(finished)).toBe(finished);
+  });
+});
+
+describe('the deck of the living world', () => {
+  const eventsOf = (character: string, seed: number) => {
+    const dealt: { id: string; turn: number }[] = [];
+    simulateWorld(seed, { character, turnLimit: 40 }, (state, _step, move) => {
+      if (move.type === 'end_turn' && state.pendingEvent)
+        dealt.push({ id: state.pendingEvent.cardId, turn: state.turn });
+    });
+    return dealt;
+  };
+
+  it('does not deal the same event again a few turns later', () => {
+    for (const character of ['governor', 'neighbour', 'milei']) {
+      const dealt = eventsOf(character, 5);
+      expect(dealt.length).toBeGreaterThan(5);
+      const soon = dealt.filter(({ id, turn }, index) =>
+        dealt.slice(0, index).some((earlier) => earlier.id === id && turn - earlier.turn < 9),
+      );
+      expect(soon).toEqual([]);
+    }
   });
 });
