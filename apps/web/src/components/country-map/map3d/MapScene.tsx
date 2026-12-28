@@ -3,6 +3,7 @@ import type { Ref } from 'react';
 import { OrbitControls, useCursor } from '@react-three/drei';
 import { useThree } from '@react-three/fiber';
 import { isStriped, partyColor } from '../palette.js';
+import { lensStep } from '../map/mapLens.js';
 import type { ConquestMapProps } from '../map/ConquestMap.js';
 import { warArrows } from '../map/warMarks.js';
 import { selectionOnly } from '../orders/selectionOnly.js';
@@ -30,7 +31,7 @@ import { NeighbourNames } from './Cities.js';
 import { Daylight } from './Daylight.js';
 import { Roads } from './Roads.js';
 import { Buildings } from './Buildings.js';
-import { coverWithFrost, loadSatellite, showGroundMarks } from './relief.js';
+import { coverWithFrost, showLens, loadSatellite, showGroundMarks } from './relief.js';
 import { FirstFrame } from './graphics/FirstFrame.js';
 import { useMapResources } from './resources.js';
 import { Sea } from './Sea.js';
@@ -73,6 +74,7 @@ export function MapScene({
   armyColors,
   orders = selectionOnly(onSelect),
   world,
+  lens = 'party',
   rig,
   onReady,
 }: MapSceneProps) {
@@ -99,6 +101,10 @@ export function MapScene({
     coverWithFrost(resources.relief, world?.winter ?? 0);
     invalidate();
   }, [resources, world?.winter, invalidate]);
+  useEffect(() => {
+    showLens(resources.relief, lens !== 'party');
+    invalidate();
+  }, [resources, lens, invalidate]);
   const { orderable, targets, order } = orders;
   const yours = useMemo(() => (commanded ? new Set(commanded) : orderable), [commanded, orderable]);
   const withTroops = useMemo(() => {
@@ -184,9 +190,13 @@ export function MapScene({
           <ProvinceBlock
             key={province.id}
             province={province}
-            color={ashen(partyColor(province.governor, game), world?.fallout[province.id])}
+            color={
+              lens === 'party'
+                ? ashen(partyColor(province.governor, game), world?.fallout[province.id])
+                : lensStep(lens, game, province).color
+            }
             razed={razed}
-            striped={isStriped(province.governor, game)}
+            striped={lens === 'party' && isStriped(province.governor, game)}
             height={heights[province.id]!}
             selected={selected === province.id}
             hovered={hovered === province.id}

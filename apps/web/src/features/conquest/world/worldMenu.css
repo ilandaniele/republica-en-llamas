@@ -86,9 +86,6 @@
   .world-menu-notice {
     position: static;
   }
-  .conquest-screen[data-world] {
-    --cq-map-height: clamp(22rem, calc(100dvh - 20.5rem), 64rem);
-  }
 }
 
 @media (hover: hover) and (pointer: fine) {

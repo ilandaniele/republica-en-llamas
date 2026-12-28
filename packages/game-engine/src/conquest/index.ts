@@ -110,7 +110,7 @@ export {
   livingPoints,
 } from './voter.js';
 export type { LivingCondition } from './voter.js';
-export { stepRng } from './support.js';
+export { stepRng, supportLeader } from './support.js';
 export { TRADES, TRADE_GROUPS } from './trades.js';
 export type { TradeGroup } from './trades.js';
 export {

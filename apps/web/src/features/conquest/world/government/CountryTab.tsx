@@ -17,8 +17,10 @@ import { ElectionLine } from '../../ConquestHud.js';
 import { provinceName } from '../../labels.js';
 import type { Translate } from '../../labels.js';
 import { EconomyBills, EconomyTags, economyReadings } from '../../national/economyReadings.js';
+import { useConquestStore } from '../../conquestStore.js';
 import { GovernmentLine } from '../../politics/GovernmentLine.js';
 import { OwnPresidency } from '../../presidency/OwnPresidency.js';
+import { Trend } from '../../Trend.js';
 import { crimeText, isDangerous } from '../crime.js';
 import './country.css';
 
@@ -26,6 +28,8 @@ interface Indicator {
   id: string;
   label: string;
   value: string;
+  /** The figure itself, to tell which way it is going; higher is always worse. */
+  reading: (game: ConquestState) => number | undefined;
   /** What the figure does to the player, in one sentence. */
   meaning: string;
   isAlert: boolean;
@@ -40,7 +44,11 @@ function economyIndicators(t: Translate, game: ConquestState): Indicator[] {
     dollar: t('conquest.country.dollar'),
     unemployment: t('conquest.country.unemployment'),
   };
-  return economyReadings(t, economy).map((reading) => ({ ...reading, meaning: meanings[reading.id] }));
+  return economyReadings(t, economy).map((indicator) => ({
+    ...indicator,
+    meaning: meanings[indicator.id],
+    reading: (state) => nationalEconomy(state)?.[indicator.id],
+  }));
 }
 
 function streetIndicators(t: Translate, game: ConquestState): Indicator[] {
@@ -54,6 +62,7 @@ function streetIndicators(t: Translate, game: ConquestState): Indicator[] {
       id: 'unrest',
       label: t('conquest.panel.unrest'),
       value: t(`conquest.unrest.${unrestLevel({ unrest })}`),
+      reading: nationalUnrest,
       meaning: brink ? t('conquest.country.brink', { count: brink }) : t('conquest.country.noBrink'),
       isAlert: brink > 0,
     },
@@ -61,6 +70,7 @@ function streetIndicators(t: Translate, game: ConquestState): Indicator[] {
       id: 'crime',
       label: t('conquest.country.crime'),
       value: crimeText(t, country),
+      reading: nationalCrime,
       meaning: t('conquest.crime.hint'),
       isAlert: isDangerous(country),
     },
@@ -70,6 +80,7 @@ function streetIndicators(t: Translate, game: ConquestState): Indicator[] {
         province: provinceName(nearestProvince(game.world!.hero.cell)),
       }),
       value: crimeText(t, here),
+      reading: crimeAround,
       meaning:
         game.player.office === 'presidente'
           ? t('conquest.crime.safe')
@@ -79,11 +90,21 @@ function streetIndicators(t: Translate, game: ConquestState): Indicator[] {
   ];
 }
 
+function IndicatorTrend({ game, reading }: { game: ConquestState } & Pick<Indicator, 'reading'>) {
+  const lastTurn = useConquestStore((s) => s.lastTurn);
+  const now = reading(game);
+  const before = lastTurn ? reading(lastTurn) : undefined;
+  if (now === undefined || before === undefined) return null;
+  return <Trend change={Math.round(now) - Math.round(before)} isWorseUp />;
+}
+
 function Group({
+  game,
   id,
   indicators = [],
   children,
 }: {
+  game: ConquestState;
   id: 'politics' | 'economy' | 'street';
   indicators?: Indicator[];
   children?: ReactNode;
@@ -94,10 +115,13 @@ function Group({
       <h3 id={`country-${id}`}>{t(`conquest.country.${id}`)}</h3>
       {indicators.length > 0 && (
         <dl className="country-indicators">
-          {indicators.map(({ id: key, label, value, meaning, isAlert }) => (
+          {indicators.map(({ id: key, label, value, reading, meaning, isAlert }) => (
             <div key={key} data-alert={isAlert || undefined}>
               <dt>{label}</dt>
-              <dd className="country-value">{value}</dd>
+              <dd className="country-value">
+                {value}
+                <IndicatorTrend game={game} reading={reading} />
+              </dd>
               <dd>{meaning}</dd>
             </div>
           ))}
@@ -114,7 +138,7 @@ export function CountryTab({ game }: { game: ConquestState }) {
   const economy = nationalEconomy(game);
   return (
     <div className="country-tab">
-      <Group id="economy" indicators={economyIndicators(t, game)}>
+      <Group game={game} id="economy" indicators={economyIndicators(t, game)}>
         {economy && (
           <>
             <EconomyTags economy={economy} isSiege={!!game.siege} />
@@ -123,8 +147,8 @@ export function CountryTab({ game }: { game: ConquestState }) {
         )}
         {isRunawayEconomy(game) && <p className="conquest-hud-warning">{t('conquest.economy.runaway')}</p>}
       </Group>
-      <Group id="street" indicators={streetIndicators(t, game)} />
-      <Group id="politics">
+      <Group game={game} id="street" indicators={streetIndicators(t, game)} />
+      <Group game={game} id="politics">
         <GovernmentLine game={game} />
         <ElectionLine game={game} />
         <OwnPresidency game={game} />

@@ -1142,7 +1142,7 @@
 /* What an order did: over everything, out of the way of the pointer, and gone by itself. */
 .conquest-outcome {
   position: fixed;
-  inset: auto 12px calc(76px + env(safe-area-inset-bottom));
+  inset: calc(168px + env(safe-area-inset-top)) 12px auto;
   z-index: 60;
   display: grid;
   justify-items: center;
@@ -1169,10 +1169,15 @@
   font-size: 0.92rem;
 }
 
+/* A drawer keeps its title and the way to close it in sight. */
+.conquest-screen:has(.world-panel) .conquest-outcome {
+  inset: auto 12px calc(76px + env(safe-area-inset-bottom));
+}
+
 @media (min-width: 1024px) {
   .conquest-outcome {
     position: absolute;
-    inset: 72px 12px auto;
+    inset: 208px 12px auto;
   }
   .conquest-screen:has(.world-panel) .conquest-outcome {
     position: fixed;

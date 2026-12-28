@@ -63,6 +63,8 @@ export interface ReliefUniforms {
   uReachMix: { value: number };
   /** How much of the land lies under the grey frost of a nuclear winter. */
   uFrost: { value: number };
+  /** 1 while the colours of the provinces tell a figure: they cover the land instead of marking its borders. */
+  uLens: { value: number };
 }
 
 function rasterTexture(data: Uint8Array, cols: number, rows: number): DataTexture {
@@ -144,6 +146,7 @@ export function createRelief(): ReliefUniforms {
     uReachRect: { value: new Vector4(...reachRect()) },
     uReachMix: { value: 0 },
     uFrost: { value: 0 },
+    uLens: { value: 0 },
     uDetailRect: {
       value: new Vector4(
         (DETAIL_BOUNDS.x - TERRAIN_BOUNDS.x) / TERRAIN_BOUNDS.width,
@@ -160,6 +163,10 @@ const FROST = [0, 0.25, 0.55, 0.85] as const;
 /** Greys the land, from a clear day (0) to the worst of the winter (3). */
 export function coverWithFrost(relief: ReliefUniforms, stage: 0 | 1 | 2 | 3) {
   relief.uFrost.value = FROST[stage];
+}
+
+export function showLens(relief: ReliefUniforms, isOn: boolean) {
+  relief.uLens.value = Number(isOn);
 }
 
 /** Paints towns, yards and roads on the ground. */
@@ -231,6 +238,7 @@ uniform float uMarksMix;
 uniform sampler2D uCover;
 uniform sampler2D uEdges;
 uniform float uParty;
+uniform float uLens;
 uniform sampler2D uReach;
 uniform vec4 uReachRect;
 uniform float uReachMix;
@@ -242,7 +250,7 @@ float partyShare(vec2 detailUv, float distance) {
   float fromBorder = texture2D(uEdges, detailUv).r;
   float band = 1.0 - smoothstep(0.0, 1.0, fromBorder);
   float veil = mix(0.02, 0.24, smoothstep(6.0, 30.0, distance));
-  return (veil + band * band * 0.46) * uParty;
+  return max(veil + band * band * 0.46, uLens * 0.6) * uParty;
 }
 
 /** A bright line where the day's march ends, and darker land beyond it. */

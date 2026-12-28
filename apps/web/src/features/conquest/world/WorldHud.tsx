@@ -9,6 +9,7 @@ import { isDangerous } from './crime.js';
 import { figuresOf } from './hudFigures.js';
 import { WalletWarning } from './Wallet.js';
 import { standingOf } from './worldLabels.js';
+import { useConquestStore } from '../conquestStore.js';
 import { useWorldStore } from './worldStore.js';
 import './worldHud.css';
 
@@ -16,6 +17,7 @@ import './worldHud.css';
 export function WorldHud({ game }: { game: ConquestState }) {
   const { t } = useTranslation();
   const open = useWorldStore((s) => s.open);
+  const lastTurn = useConquestStore((s) => s.lastTurn);
   const { player } = game;
   const standing = standingOf(t, game);
   const crime = crimeAround(game);
@@ -29,7 +31,7 @@ export function WorldHud({ game }: { game: ConquestState }) {
           <strong>{player.name}</strong>
           {standing !== player.name && <span>{standing}</span>}
         </p>
-        <HudFigures figures={figuresOf(t, game)} />
+        <HudFigures figures={figuresOf(t, game, lastTurn)} />
         <button
           type="button"
           className="conquest-icon-button world-hud-help"

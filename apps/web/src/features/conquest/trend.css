@@ -1,0 +1,23 @@
+.trend {
+  display: inline-flex;
+  align-items: center;
+  gap: 1px;
+  margin-left: 5px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  vertical-align: baseline;
+}
+
+.trend .icon {
+  width: 12px;
+  height: 12px;
+}
+
+.trend[data-tone='good'] {
+  color: #93e6ae;
+}
+
+.trend[data-tone='bad'] {
+  color: #ff9c8a;
+}
