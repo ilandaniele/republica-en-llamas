@@ -103,7 +103,7 @@ export const SHELL_ES: Record<string, string> = {
   'store.confirmed': 'Compra confirmada — contenido desbloqueado',
   'store.pending': 'Compra pendiente de confirmación. Revisá tu cuenta en unos momentos.',
 
-  'leaderboard.title': 'Tabla de Líderes',
+  'leaderboard.title': 'Tabla de líderes',
   'leaderboard.subtitle': 'Los mejores presidentes de la historia',
   'leaderboard.all': 'Todos',
   'leaderboard.today': 'Desafío de hoy',

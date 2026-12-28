@@ -16,6 +16,7 @@ import { provinceName } from '../../labels.js';
 import { OrderButton } from '../OrderButton.js';
 
 const TRAITS = ['attack', 'defense', 'moves', 'range'] as const;
+const traitKey = (trait: (typeof TRAITS)[number]) => (trait === 'attack' ? 'attackPower' : trait);
 
 function Recruit({ game, type, province }: { game: ConquestState; type: FieldUnitType; province: string }) {
   const { t } = useTranslation();
@@ -36,7 +37,7 @@ function Recruit({ game, type, province }: { game: ConquestState; type: FieldUni
       <dl>
         {TRAITS.map((trait) => (
           <div key={trait}>
-            <dt>{t(`conquest.world.ui.${trait}`)}</dt>
+            <dt>{t(`conquest.world.ui.${traitKey(trait)}`)}</dt>
             <dd>{profile[trait]}</dd>
           </div>
         ))}
@@ -49,7 +50,6 @@ function Recruit({ game, type, province }: { game: ConquestState; type: FieldUni
             game={game}
             action={{ type: 'raise_unit', unit: type, province }}
             cost={raiseCost(game, type)}
-            tone="primary"
           >
             {t('conquest.world.ui.raise')}
           </OrderButton>

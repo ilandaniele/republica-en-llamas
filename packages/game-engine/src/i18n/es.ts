@@ -30,6 +30,7 @@ import { CONQUEST_CHARACTERS_ES } from './conquestCharacters.js';
 import { CONQUEST_ATOM_ES } from './conquestAtomUi.js';
 import { CONQUEST_CRIME_ES } from './conquestCrime.js';
 import { CONQUEST_GROUP_UI_ES } from './conquestGroupUi.js';
+import { CONQUEST_HELP_ES } from './conquestHelp.js';
 import { CONQUEST_MONEY_UI_ES } from './conquestMoneyUi.js';
 import { CONQUEST_WORLD_UI_ES } from './conquestWorldUi.js';
 import { CONQUEST_WORLD_STATE_ES } from './conquestWorldState.js';
@@ -57,6 +58,7 @@ export const es: Record<string, string> = withNewsEs({
   ...CONQUEST_WORLD_CARDS_ES,
   ...CONQUEST_WORLD_NAMES_ES,
   ...CONQUEST_GROUP_UI_ES,
+  ...CONQUEST_HELP_ES,
   ...CONQUEST_MONEY_UI_ES,
   ...CONQUEST_WORLD_UI_ES,
   ...CONQUEST_CHARACTERS_ES,
@@ -860,7 +862,7 @@ export const es: Record<string, string> = withNewsEs({
   'event.scn_009.body':
     'El acuerdo secreto con Irán por el caso AMIA resurgió en los tribunales. La comunidad judía exige explicaciones.',
   'event.scn_009.choice_a': 'Ratificar el memorándum: "La diplomacia no se juzga"',
-  'event.scn_009.choice_b': 'Anularlo y reaperturar la causa con fiscales independientes',
+  'event.scn_009.choice_b': 'Anularlo y reabrir la causa con fiscales independientes',
   'event.scn_009.choice_c': 'Crear comisión de verdad con veedores internacionales',
 
   'event.scn_010.title': 'Vacunas VIP en la madrugada',

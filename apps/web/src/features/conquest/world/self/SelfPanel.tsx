@@ -49,7 +49,9 @@ export function SelfPanel({ game }: { game: ConquestState }) {
           {isRebel ? roleName(t, game) : `${roleName(t, game)}, ${partyName(t, player.party, game)}`}
         </p>
         <dl className="self-traits">
-          <Trait label={t('conquest.path.title')} value={t(`conquest.path.${player.path}`)} />
+          {(player.path !== 'none' || player.office === 'civilian') && (
+            <Trait label={t('conquest.path.title')} value={t(`conquest.path.${player.path}`)} />
+          )}
           <Trait label={t('conquest.world.ui.where')} value={cellName(t, hero.cell)} />
           {jail ? (
             <>
@@ -57,7 +59,10 @@ export function SelfPanel({ game }: { game: ConquestState }) {
               <Trait label={t('conquest.world.jail.respect')} value={jail.respect} />
             </>
           ) : (
-            <Trait label={t('conquest.world.ui.moves')} value={`${hero.moves}/${heroMoves(game)}`} />
+            <Trait
+              label={t('conquest.world.ui.moves')}
+              value={`${Math.round((hero.moves / heroMoves(game)) * 100)}%`}
+            />
           )}
           <Trait label={t('conquest.world.money.title')} value={player.funds} />
           {debt > 0 && <Trait label={t('conquest.world.money.debt')} value={debt} />}

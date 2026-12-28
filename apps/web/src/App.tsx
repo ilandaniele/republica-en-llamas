@@ -137,6 +137,8 @@ function GameOverRoute() {
 
 function PresidentSelectRoute() {
   const gameState = useGameStore((s) => s.gameState);
+  const isUnderWay = useGameStore((s) => s.decisions.length > 0);
   if (!gameState) return <Navigate to="/" replace />;
+  if (isUnderWay && !gameState.isGameOver) return <Navigate to="/game" replace />;
   return <PresidentSelectScreen />;
 }

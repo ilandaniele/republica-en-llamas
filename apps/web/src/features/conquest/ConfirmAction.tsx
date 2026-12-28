@@ -3,6 +3,8 @@ import { useTranslation } from 'react-i18next';
 
 interface Props {
   label: string;
+  /** What it does, said before pressing it. */
+  hint?: string;
   /** What is lost, asked before doing it. */
   question: string;
   confirmLabel: string;
@@ -10,14 +12,17 @@ interface Props {
 }
 
 /** Two-step action: the first press asks, the second does it. */
-export function ConfirmAction({ label, question, confirmLabel, onConfirm }: Props) {
+export function ConfirmAction({ label, hint, question, confirmLabel, onConfirm }: Props) {
   const { t } = useTranslation();
   const [confirming, setConfirming] = useState(false);
   if (!confirming) {
     return (
-      <button type="button" className="conquest-link" onClick={() => setConfirming(true)}>
-        {label}
-      </button>
+      <div className="conquest-leave">
+        <button type="button" className="conquest-button" onClick={() => setConfirming(true)}>
+          {label}
+        </button>
+        {hint && <p className="conquest-muted">{hint}</p>}
+      </div>
     );
   }
   return (

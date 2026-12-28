@@ -190,7 +190,7 @@
 
 .piece-acts {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 13rem), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
   gap: 8px;
 }
 
@@ -205,11 +205,25 @@
 }
 
 .piece-acts small {
-  color: var(--ink-muted);
-  font-size: 0.8rem;
+  color: var(--ink-soft);
+  font-size: 0.85rem;
 }
 
 @media (min-width: 640px) {
+  .piece-bar {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+  }
+  .piece-bar > *,
+  .piece-move:has(.place-list) {
+    grid-column: 1 / -1;
+  }
+  .piece-bar:has(> .piece-move) > .piece-hint {
+    grid-column: 1;
+  }
+  .piece-bar > .piece-move:not(:has(.place-list)) {
+    grid-column: 2;
+  }
   .piece-head {
     grid-template-columns: auto minmax(8rem, auto) minmax(0, 1fr) auto;
   }

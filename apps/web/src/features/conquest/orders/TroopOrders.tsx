@@ -14,7 +14,8 @@ import type { ConquestProvince, ConquestState, UnitType } from '@republica/game-
 import { ActionButton } from '../ActionButton.js';
 import { MoveTroops } from '../MoveTroops.js';
 import { useConquestPlay } from '../conquestPlay.js';
-import { effectChips, errorText } from '../labels.js';
+import { EffectChips } from '../EffectChips.js';
+import { effectMarks, errorText } from '../labels.js';
 import { UnitPicker } from './UnitPicker.js';
 import './orders.css';
 
@@ -62,9 +63,7 @@ function TrainOrder({ game, id, unit }: { game: ConquestState; id: string; unit:
         tone="war"
       >
         {t('conquest.orders.train', { unit: t(`conquest.unit.${unit}`) })}
-        {!game.warMode && (
-          <small className="conquest-action-effects">{effectChips(t, { support, unrest }).join(' · ')}</small>
-        )}
+        {!game.warMode && <EffectChips marks={effectMarks(t, { support, unrest })} />}
       </ActionButton>
       {!game.warMode && (
         <p className="conquest-muted">

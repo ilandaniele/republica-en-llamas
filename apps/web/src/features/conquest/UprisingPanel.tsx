@@ -11,7 +11,8 @@ import {
 import type { ConquestState } from '@republica/game-engine';
 import { ActionButton } from './ActionButton.js';
 import { RisingEdges } from './RisingEdges.js';
-import { effectChips, provinceName } from './labels.js';
+import { EffectChips } from './EffectChips.js';
+import { effectChips, effectMarks, provinceName } from './labels.js';
 
 /** The secret side of a civilian's career: planting cells, the risk of being found, and calling it off. */
 export function UprisingPanel({ game }: { game: ConquestState }) {
@@ -49,7 +50,7 @@ export function UprisingPanel({ game }: { game: ConquestState }) {
         </p>
         <ActionButton game={game} action={{ type: 'organize_cell' }} cost={-funds} tone="war">
           {t('conquest.uprising.organize')}
-          <small className="conquest-action-effects">{effectChips(t, trail).join(' · ')}</small>
+          <EffectChips marks={effectMarks(t, trail)} />
         </ActionButton>
         {cells > 0 && (
           <ActionButton game={game} action={{ type: 'disband_cells' }}>

@@ -11,12 +11,15 @@ import type { Translate } from '../../components/country-map/labels.js';
 
 export {
   effectChips,
+  effectMarks,
   nationChips,
+  nationMarks,
   partyName,
+  plainMarks,
   provinceName,
   signed,
 } from '../../components/country-map/labels.js';
-export type { PartyNames, Translate } from '../../components/country-map/labels.js';
+export type { EffectMark, PartyNames, Translate } from '../../components/country-map/labels.js';
 
 export function officeName(t: Translate, office: ConquestOffice) {
   return t(`conquest.office.${office}`);

@@ -5,13 +5,13 @@ test('moves between home, leaderboard and login with in-app and browser back', a
   await page.goto('/');
   await expect(page).toHaveTitle(/Inicio/);
 
-  await page.getByRole('button', { name: 'Tabla de Líderes' }).click();
+  await page.getByRole('button', { name: 'Tabla de líderes' }).click();
   await expect(page).toHaveURL(/\/leaderboard$/);
-  await expect(page.getByRole('heading', { level: 1, name: 'Tabla de Líderes' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Tabla de líderes' })).toBeVisible();
   await page.goBack();
   await expect(page).toHaveURL(/\/$/);
 
-  await page.getByRole('button', { name: 'Tabla de Líderes' }).click();
+  await page.getByRole('button', { name: 'Tabla de líderes' }).click();
   await page.getByRole('button', { name: /Volver/ }).click();
   await expect(page).toHaveURL(/\/$/);
 
@@ -36,5 +36,5 @@ test('leaderboard shows the empty state or entries without errors', async ({ pag
     .getByRole('button', { name: /^Difícil/ })
     .first()
     .click();
-  await expect(page.getByRole('heading', { level: 1, name: 'Tabla de Líderes' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Tabla de líderes' })).toBeVisible();
 });

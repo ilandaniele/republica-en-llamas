@@ -116,7 +116,7 @@ describe('Conquest training at peace', () => {
   it('lets a commander train, at the peacetime price and with its consequences', () => {
     mount(game({ party: 'pj', office: 'gobernador' }), HOME);
     const train = screen.getByRole('button', { name: /Entrenar: Ejército/ });
-    expect(train.textContent).toMatch(/-3 apoyo · \+4 malestar.*25 de plata/);
+    expect(train.textContent).toMatch(/-3 apoyo.*\+4 malestar.*25 de plata/);
     expect(screen.getByText(/cuesta 25 de plata en lugar de 10/)).toBeTruthy();
     fireEvent.click(train);
     expect(current().player.funds).toBe(75);

@@ -15,7 +15,7 @@ export const CONQUEST_UPRISING_ES: Record<string, string> = {
   'conquest.uprising.cells': 'Células listas: {{cells}} de {{needed}}',
   'conquest.uprising.risk': 'Riesgo de que te descubran al terminar el turno: {{risk}}%',
   'conquest.uprising.riskHint':
-    'El riesgo sube con cada célula y con el calor policial. Baja con el malestar en la provincia y con tu seguridad.',
+    'El riesgo sube con cada célula y con la atención policial. Baja con el malestar en la provincia y con tu custodia.',
   'conquest.uprising.exposed': 'Si te descubren, perdés las células y además: {{effects}}.',
   'conquest.uprising.organize': 'Armar una célula secreta',
   'conquest.uprising.disband': 'Disolver las células',
@@ -66,7 +66,7 @@ export const CONQUEST_UPRISING_EN: Record<string, string> = {
   'conquest.uprising.cells': 'Cells ready: {{cells}} of {{needed}}',
   'conquest.uprising.risk': 'Risk of being found when the turn ends: {{risk}}%',
   'conquest.uprising.riskHint':
-    'Each cell and police heat raise the risk. Unrest in the province and your security lower it.',
+    'Each cell and police attention raise the risk. Unrest in the province and your protection lower it.',
   'conquest.uprising.exposed': 'If they find you, you lose the cells and also: {{effects}}.',
   'conquest.uprising.organize': 'Set up a secret cell',
   'conquest.uprising.disband': 'Disband the cells',

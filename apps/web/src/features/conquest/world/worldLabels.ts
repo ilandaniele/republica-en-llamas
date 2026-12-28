@@ -1,4 +1,4 @@
-import { cityAt, leadsResistance, placeAt, provinceOf, terrainAt } from '@republica/game-engine';
+import { cityAt, leadsResistance, placeAt, provinceOf, terrainAt, walletOf } from '@republica/game-engine';
 import type { ConquestState, OpenStory, WorldCard, WorldError } from '@republica/game-engine';
 import { i18n } from '../../../lib/i18n.js';
 import { officeName, provinceName } from '../labels.js';
@@ -31,6 +31,8 @@ export function standingOf(t: Translate, game: ConquestState): string {
     hasOffice ? roleName(t, game) : t('conquest.standing.noOffice'),
   ].join(' · ');
 }
+
+export const isMoneyShort = (game: ConquestState) => ['debt', 'broke'].includes(walletOf(game));
 
 /** Where a cell is, as a person would say it: a city, a place with a name, or the open country. */
 export const ruinName = (t: Translate, cell: number): string =>

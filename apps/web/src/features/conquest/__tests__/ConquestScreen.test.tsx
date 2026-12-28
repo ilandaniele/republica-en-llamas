@@ -190,21 +190,20 @@ describe('Conquest mode screen', () => {
     expect(screen.getByText(/^Fue en Córdoba, con la inseguridad en \d+/)).toBeInTheDocument();
   });
 
-  it('brings the map and the new card into view when a turn starts', () => {
+  it('goes back to the top, with the map and the new card, when a turn starts', () => {
     stubScreen({ wide: true });
-    const scrollIntoView = vi.fn();
-    vi.stubGlobal('scrollTo', vi.fn());
-    Element.prototype.scrollIntoView = scrollIntoView;
+    const scrollTo = vi.fn();
+    vi.stubGlobal('scrollTo', scrollTo);
     loadGame(triggerConquestEvent(createConquestGame(3, { playerName: 'Ana', home: '14' }), 'flood', '14'));
     const { container } = mount();
     fireEvent.click(container.querySelector('.conquest-deal .conquest-event-choice:not(:disabled)')!);
     expect(container.querySelector('.conquest-turn-banner')).not.toBeInTheDocument();
-    scrollIntoView.mockClear();
+    scrollTo.mockClear();
 
     fireEvent.click(screen.getByRole('button', { name: /Terminar turno/ }));
     expect(container.querySelector('.conquest-turn-band')).toHaveTextContent('Turno 2');
     expect(container.querySelector('.conquest-turn-banner')).toHaveTextContent('Turno 2');
-    expect(scrollIntoView).toHaveBeenCalledTimes(1);
+    expect(scrollTo).toHaveBeenCalledWith({ top: 0 });
   });
 
   it.each([true, false])('deals a card before the first turn, over the map (wide: %s)', (wide) => {
@@ -227,8 +226,13 @@ describe('Conquest mode screen', () => {
 
     fireEvent.click(card.querySelector('.conquest-event-choice:not(:disabled)')!);
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
-    const settled = screen.getByRole('region', { name: 'Cartas de este turno' });
+    const settled = screen.getByRole('region', { name: 'Tu turno' });
     expect(within(settled).getByText(title)).toBeInTheDocument();
+    expect(within(settled).getByText('Respondiste la carta')).toBeInTheDocument();
+    expect(within(settled).getByText('Usá tus acciones').closest('li')).toHaveAttribute(
+      'aria-current',
+      'step',
+    );
     expect(screen.getByRole('button', { name: /Terminar turno/ })).toBeInTheDocument();
   });
 
@@ -352,7 +356,7 @@ describe('Conquest mode screen', () => {
     const game = createConquestGame(3, { playerName: 'Ana', home: '14' });
     loadGame({ ...game, player: { ...game.player, path: 'business', rank: 1, funds: 60, heat: 12 } });
     const { container } = mount();
-    expect(screen.getByText('Calor policial 12')).toBeInTheDocument();
+    expect(screen.getByText('Atención policial 12')).toBeInTheDocument();
     fireEvent.click(container.querySelector('[data-province="14"]')!);
     fireEvent.click(screen.getByRole('button', { name: /Invertir aquí/ }));
     expect(useConquestStore.getState().game!.player.funds).toBe(35);

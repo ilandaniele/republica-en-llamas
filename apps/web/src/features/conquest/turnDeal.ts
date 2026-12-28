@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import type { RefObject } from 'react';
+import { isWorldCardId } from '@republica/game-engine';
 import type { ConquestState, EventCard } from '@republica/game-engine';
 
 export interface Deal {
@@ -10,26 +10,34 @@ export interface Deal {
   total: number;
 }
 
+/** How many of the turn's cards already have an answer. */
+export function answeredCards({ log, turn, pendingEvent, presidency, world }: ConquestState): number {
+  // A province's card enters the log when it is dealt, not when it is answered.
+  const provincial = log.filter((entry) => entry.kind === 'event' && entry.turn === turn).length;
+  const onTable = new Set(world?.cards.map(({ id }) => id));
+  const worldly = Object.entries(world?.dealt ?? {}).filter(
+    ([id, dealtOn]) => dealtOn === turn && isWorldCardId(id) && !onTable.has(id),
+  ).length;
+  const national = presidency && !presidency.cardId && presidency.game.history.length ? 1 : 0;
+  return Math.max(0, provincial - (pendingEvent ? 1 : 0)) + worldly + national;
+}
+
 /** The card on the table and its place among the turn's cards; null when there is nothing left to answer. */
 export function currentDeal(game: ConquestState, nationalCard: EventCard | null): Deal | null {
-  const { log, turn, pendingEvent, isOver, world } = game;
+  const { turn, pendingEvent, isOver, world } = game;
   const worldCards = world?.cards.map(({ id, cell }) => `${id}-${cell}`) ?? [];
   const open = [...worldCards, pendingEvent?.cardId, nationalCard?.id].filter((id) => id !== undefined);
   if (isOver || !open.length) return null;
-  // A province's card enters the log when it is dealt, not when it is answered.
-  const dealt = log.filter((entry) => entry.kind === 'event' && entry.turn === turn).length;
-  const answered = pendingEvent ? Math.max(0, dealt - 1) : dealt;
+  const answered = answeredCards(game);
   return { key: `${turn}-${open[0]}`, step: answered + 1, total: answered + open.length };
 }
 
-/** Brings the map and the card into view when one is dealt: the button that ends a turn is further down. */
-export function useDealInView(deal: Deal | null): RefObject<HTMLDivElement | null> {
-  const ref = useRef<HTMLDivElement>(null);
-  const key = deal?.key;
+/** A new turn starts at the top of the page: the figures, the map and then its card. */
+export function useTopOnNewTurn(turn: number) {
+  const seen = useRef(turn);
   useEffect(() => {
-    if (!key) return;
-    const still = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-    ref.current?.scrollIntoView?.({ block: 'start', behavior: still ? 'auto' : 'smooth' });
-  }, [key]);
-  return ref;
+    if (seen.current === turn) return;
+    seen.current = turn;
+    window.scrollTo({ top: 0 });
+  }, [turn]);
 }

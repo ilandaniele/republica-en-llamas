@@ -9,7 +9,8 @@ import {
 } from '@republica/game-engine';
 import type { ConquestProvince, ConquestState, CrowdUnit } from '@republica/game-engine';
 import { ActionButton } from '../ActionButton.js';
-import { effectChips, nationChips } from '../labels.js';
+import { EffectChips } from '../EffectChips.js';
+import { effectMarks, nationMarks, plainMarks } from '../labels.js';
 
 function RepressAction({
   game,
@@ -23,10 +24,10 @@ function RepressAction({
   const { t } = useTranslation();
   const { effect, approval } = REPRESSION[unit];
   const risk = Math.round(backfireChance(game.player, unit, province.units?.[unit]) * 100);
-  const chips = [
-    ...effectChips(t, effect),
-    ...(game.presidency ? nationChips(t, { approval }) : []),
-    t('conquest.protest.risk', { chance: risk }),
+  const marks = [
+    ...effectMarks(t, effect),
+    ...(game.presidency ? nationMarks(t, { approval }) : []),
+    ...plainMarks([t('conquest.protest.risk', { chance: risk })]),
   ];
   return (
     <ActionButton
@@ -35,7 +36,7 @@ function RepressAction({
       tone="war"
     >
       {t('conquest.protest.repress')}: {t(`conquest.unit.${unit}`)}
-      <small className="conquest-action-effects">{chips.join(' · ')}</small>
+      <EffectChips marks={marks} />
     </ActionButton>
   );
 }
@@ -52,7 +53,7 @@ export function ProtestActions({ game, province }: { game: ConquestState; provin
         action={{ type: 'handle_protest', province: province.id, method: 'negotiate' }}
       >
         {t('conquest.protest.negotiate')}
-        <small className="conquest-action-effects">{effectChips(t, NEGOTIATION).join(' · ')}</small>
+        <EffectChips marks={effectMarks(t, NEGOTIATION)} />
       </ActionButton>
       {crowdUnits(game, province.id).map((unit) => (
         <RepressAction key={unit} game={game} province={province} unit={unit} />

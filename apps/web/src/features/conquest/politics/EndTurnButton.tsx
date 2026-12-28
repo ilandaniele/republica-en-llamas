@@ -12,6 +12,8 @@ export function EndTurnButton({ game }: { game: ConquestState }) {
   const endTurn = useConquestStore((s) => s.endTurn);
   const [voting, setVoting] = useState(false);
   const votes = mustVote(game);
+  const isBlocked =
+    !!game.world?.cards.length || !!game.pendingEvent || !!game.presidency?.cardId || game.isOver;
   const vote = (ballot: ConquestBallot) => {
     act({ type: 'cast_vote', ballot });
     endTurn();
@@ -21,13 +23,16 @@ export function EndTurnButton({ game }: { game: ConquestState }) {
       <button
         type="button"
         className="conquest-button conquest-end-turn"
-        data-tone="primary"
-        disabled={
-          !!game.world?.cards.length || !!game.pendingEvent || !!game.presidency?.cardId || game.isOver
-        }
+        data-tone="end"
+        disabled={isBlocked}
         onClick={votes ? () => setVoting(true) : endTurn}
       >
-        {t(votes ? 'conquest.vote.go' : 'conquest.action.endTurn')}
+        <span>
+          {t(votes ? 'conquest.vote.go' : 'conquest.action.endTurn')}
+          {game.actionPoints > 0 && !isBlocked && (
+            <small aria-hidden="true">{t('conquest.help.actionsLeft', { count: game.actionPoints })}</small>
+          )}
+        </span>
       </button>
       {voting && <BallotDialog game={game} onVote={vote} onClose={() => setVoting(false)} />}
     </>

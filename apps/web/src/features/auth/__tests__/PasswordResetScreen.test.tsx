@@ -43,7 +43,7 @@ describe('password recovery boundary', () => {
   it('changes the password with the email and recovery code', async () => {
     apiSend.mockResolvedValue({ ok: true });
     mount('/reset-password');
-    fireEvent.change(screen.getByLabelText('Mail'), { target: { value: 'rocio@example.test' } });
+    fireEvent.change(screen.getByLabelText('Email'), { target: { value: 'rocio@example.test' } });
     fireEvent.change(screen.getByLabelText('Código de recuperación'), { target: { value: 'REC-AAAA' } });
     fill('a-unique-password', 'a-unique-password', 'Cambiar contraseña');
     expect(await screen.findByRole('status')).toHaveTextContent('Contraseña actualizada');
@@ -58,7 +58,7 @@ describe('password recovery boundary', () => {
     const { ApiError } = await import('../../../lib/api.js');
     apiSend.mockRejectedValue(new ApiError(400, 'Mail o código de recuperación incorrectos'));
     mount('/reset-password');
-    fireEvent.change(screen.getByLabelText('Mail'), { target: { value: 'rocio@example.test' } });
+    fireEvent.change(screen.getByLabelText('Email'), { target: { value: 'rocio@example.test' } });
     fireEvent.change(screen.getByLabelText('Código de recuperación'), { target: { value: 'REC-AAAA' } });
     fill('a-unique-password', 'a-unique-password', 'Cambiar contraseña');
     expect(await screen.findByRole('alert')).toHaveTextContent('incorrectos');

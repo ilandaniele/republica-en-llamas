@@ -36,7 +36,7 @@ export default function AuthScreen() {
               key={d.id}
               onClick={() => setSelectedDifficulty(d.id)}
               aria-pressed={selectedDifficulty === d.id}
-              className={`rounded-lg border p-3 text-left text-xs transition-colors ${d.color} ${
+              className={`rounded-lg border p-3 text-left text-base transition-colors ${d.color} ${
                 selectedDifficulty === d.id
                   ? 'bg-navy-700 ring-2 ring-gold-400'
                   : 'border-navy-600 bg-navy-800'
@@ -69,10 +69,10 @@ export default function AuthScreen() {
             </button>
             <button
               onClick={handleGuest}
-              className="w-full py-2 text-sm text-smoke-500 transition-colors hover:text-smoke-300"
+              className="min-h-[44px] w-full py-2 text-base text-smoke-300 transition-colors hover:text-smoke-100"
             >
               {t('auth.playWithoutAccount')}{' '}
-              <span className="text-xs text-smoke-400">{t('auth.notSaved')}</span>
+              <span className="text-sm text-smoke-400">{t('auth.notSaved')}</span>
             </button>
           </>
         ) : (

@@ -31,7 +31,7 @@ export const NATIONAL_INDICATORS_ES: Record<string, string> = {
   'congress.panel.opposition': 'Oposición',
   'congress.panel.seats': '{{seats}} bancas · quórum {{quorum}}',
   'inflation.open': 'Ver desglose de inflación',
-  'inflation.title': 'Desglose Inflacionario — Turno',
+  'inflation.title': 'Por qué cambió la inflación',
   'inflation.intro':
     'La economía sigue evolucionando aunque la tarjeta no cambie precios directamente. Efecto directo: {{points}} puntos porcentuales.',
   'inflation.deflationWarning': 'Deflación peligrosa',
@@ -126,7 +126,7 @@ export const NATIONAL_INDICATORS_EN: Record<string, string> = {
   'congress.panel.opposition': 'Opposition',
   'congress.panel.seats': '{{seats}} seats · quorum {{quorum}}',
   'inflation.open': 'See inflation breakdown',
-  'inflation.title': 'Inflation Breakdown — Turn',
+  'inflation.title': 'Why inflation changed',
   'inflation.intro':
     'The economy keeps moving even when the card does not change prices directly. Direct effect: {{points}} percentage points.',
   'inflation.deflationWarning': 'Dangerous deflation',

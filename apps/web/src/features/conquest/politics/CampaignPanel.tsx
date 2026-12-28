@@ -2,7 +2,8 @@ import { useTranslation } from 'react-i18next';
 import { ADS_MOMENTUM, CAMPAIGN_COSTS, electionPoll, hasRace, inCampaign } from '@republica/game-engine';
 import type { ConquestState, Contender } from '@republica/game-engine';
 import { ActionButton } from '../ActionButton.js';
-import { effectChips, partyName, signed } from '../labels.js';
+import { EffectChips } from '../EffectChips.js';
+import { effectMarks, partyName, signed } from '../labels.js';
 import { partyColor } from '../../../components/country-map/palette.js';
 
 function PollRow({ game, contender }: { game: ConquestState; contender: Contender }) {
@@ -52,9 +53,7 @@ export function CampaignPanel({ game }: { game: ConquestState }) {
           <p className="conquest-hud-line">{t('conquest.campaign.momentum', { value: signed(momentum) })}</p>
           <ActionButton game={game} action={{ type: 'buy_ads' }} cost={CAMPAIGN_COSTS.ads}>
             {t('conquest.campaign.ads')}
-            <small className="conquest-action-effects">
-              {effectChips(t, { momentum: ADS_MOMENTUM }).join(' · ')}
-            </small>
+            <EffectChips marks={effectMarks(t, { momentum: ADS_MOMENTUM })} />
           </ActionButton>
         </>
       )}

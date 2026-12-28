@@ -40,21 +40,24 @@ function practiceState(id: string, turn: number, seed = FIRST_SEED): GameState {
   return { ...practice, score: calculateScore(practice) };
 }
 
-export default function DebatePracticeScreen() {
+interface PracticeProps {
+  startTurn: number;
+  candidate: string;
+  onCandidate: (id: string) => void;
+  onTallyOnly: () => void;
+}
+
+function Practice({ startTurn, candidate, onCandidate, onTallyOnly }: PracticeProps) {
   const { t } = useTranslation();
   const { entitlements } = useEntitlements();
-  const [searchParams, setSearchParams] = useSearchParams();
-  const startTurn =
-    searchParams.get('view') === 'elecciones' ? PRESIDENTIAL_ELECTION_TURN : DEBATE_START_TURN;
-  const [candidate, setCandidate] = useState('milei');
-  const [state, setState] = useState(() => practiceState('milei', startTurn));
+  const [state, setState] = useState(() => practiceState(candidate, startTurn));
   const [selected, setSelected] = useState<number | null>(null);
   const [showResult, setShowResult] = useState(false);
   const committed = useRef(false);
   const card = drawNextCard(state);
-  function reset(id: string, turn = startTurn) {
-    setCandidate(id);
-    setState(practiceState(id, turn, state.seed + 1));
+  function reset(id: string) {
+    onCandidate(id);
+    setState(practiceState(id, startTurn, state.seed + 1));
     setSelected(null);
     setShowResult(false);
     committed.current = false;
@@ -97,14 +100,7 @@ export default function DebatePracticeScreen() {
         })}
       </p>
       {state.turn < PRESIDENTIAL_ELECTION_TURN && (
-        <button
-          type="button"
-          className="election-skip"
-          onClick={() => {
-            setSearchParams({ view: 'elecciones' });
-            reset(candidate, PRESIDENTIAL_ELECTION_TURN);
-          }}
-        >
+        <button type="button" className="election-skip" onClick={onTallyOnly}>
           {t('debate.practice.tallyOnly')}
         </button>
       )}
@@ -157,5 +153,22 @@ export default function DebatePracticeScreen() {
         />
       )}
     </div>
+  );
+}
+
+/** The address says which part is practised, so going back returns to the other one. */
+export default function DebatePracticeScreen() {
+  const [searchParams, setSearchParams] = useSearchParams();
+  const [candidate, setCandidate] = useState('milei');
+  const startTurn =
+    searchParams.get('view') === 'elecciones' ? PRESIDENTIAL_ELECTION_TURN : DEBATE_START_TURN;
+  return (
+    <Practice
+      key={startTurn}
+      startTurn={startTurn}
+      candidate={candidate}
+      onCandidate={setCandidate}
+      onTallyOnly={() => setSearchParams({ view: 'elecciones' })}
+    />
   );
 }

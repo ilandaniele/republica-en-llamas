@@ -103,7 +103,7 @@ export default function PasswordResetScreen() {
       ) : (
         <RecoverWithCodeForm onDone={() => setSaved(true)} />
       )}
-      <Link to="/login" className="mt-5 inline-block text-xl text-celeste-light">
+      <Link to="/login" className="mt-5 inline-flex min-h-[44px] items-center text-xl text-celeste-light">
         {t('reset.backToLogin')}
       </Link>
     </AuthLayout>

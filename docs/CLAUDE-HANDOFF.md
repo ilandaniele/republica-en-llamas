@@ -2,6 +2,20 @@
 
 Leer primero `CLAUDE.md`, después este archivo y `security_best_practices_report.md`.
 
+## 2026-12-28 — Pantalla de juego que se explica sola (PR pendiente)
+
+- **Números sobre el mapa:** `help/HudFigures.tsx` + `world/hudFigures.tsx`. Tocar uno dice qué es, para qué sirve y cómo cambia. El "?" abre
+  la ayuda completa (`help/HelpPanel.tsx`, panel `help` de `worldStore`). Un número nuevo va en `HUD_ITEMS` y en `i18n/conquestHelp.ts`.
+- **"Tu turno"** (`TurnSteps.tsx`): responder cartas, usar acciones, terminar. El contador de cartas (`turnDeal.ts`) ya cuenta las del mundo vivo.
+- **Efectos:** `effectMarks` + `EffectChips` en cartas, botones y avisos; verde conviene, rosado perjudica. No volver a unirlos con " · ".
+- **Colores:** dorado = acción principal (`data-tone="primary"`), rojo = atacar o terminar el turno (`data-tone="end"`).
+- **Escritorio:** pantalla fija (`world/shell.css`); solo se desliza la columna derecha. En el celular los números quedan arriba.
+- **Nombres:** la "Seguridad" personal ahora es "Custodia", para no confundirla con "Inseguridad".
+- **Motor:** una carta descansa `EVENT_REST` (9) turnos antes de repetirse. **`STORY_RULES` pasó a 7.**
+- **Errores corregidos en las partidas cortas y la cuenta:** "atrás" ya no vuelve a ofrecer presidente con la partida empezada; el debate y el
+  escrutinio siguen a la dirección; cambiar el nombre o borrar la cuenta limpia la tabla de líderes guardada; el nombre inválido explica la regla.
+- **Prueba:** 140 partidas simuladas (75.085 pasos) sin errores y partidas de 25 turnos en navegador, escritorio y celular.
+
 ## 2026-12-28 — Sin pausas al mover el mapa 3D ([PR 234](https://github.com/ilandaniele/republica-en-llamas/pull/234), en producción)
 
 - **`crowdPlan.ts`:** `updateSites` devuelve `false` mientras lo dibujado alcance; dibuja un margen (`MARGIN`) para no reescribir todo en cada cuadro.

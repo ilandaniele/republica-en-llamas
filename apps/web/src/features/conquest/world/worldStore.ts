@@ -3,6 +3,8 @@ import { create } from 'zustand';
 /** The drawers of the living world, in the order of its menu. */
 export const WORLD_PANELS = ['self', 'paper', 'forces', 'science', 'nations', 'government'] as const;
 export type WorldPanelId = (typeof WORLD_PANELS)[number];
+/** What can be open over the map: a drawer of the menu, or the help. */
+export type OpenPanel = WorldPanelId | 'help';
 
 /** What the player holds on the map: their own figure or one of the units they command. */
 export type Piece = 'hero' | number;
@@ -11,7 +13,7 @@ interface WorldUiStore {
   piece: Piece | null;
   /** The cell the picked piece would head for, waiting for a confirmation. */
   goal: number | null;
-  panel: WorldPanelId | null;
+  panel: OpenPanel | null;
   /** Where the map was last asked to go; `take` changes even when the cell does not. */
   look: { cell: number; take: number } | null;
   /** The country open in the globe. */
@@ -19,7 +21,7 @@ interface WorldUiStore {
   pick: (piece: Piece | null) => void;
   aim: (goal: number | null) => void;
   lookAt: (cell: number) => void;
-  open: (panel: WorldPanelId | null) => void;
+  open: (panel: OpenPanel | null) => void;
   visitNation: (nation: string | null) => void;
   reset: () => void;
 }

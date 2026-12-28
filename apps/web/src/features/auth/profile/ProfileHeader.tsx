@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { MIN_USERNAME_LENGTH } from '../useUsernameAvailability.js';
+import { usernameFormatError } from '../register/validateRegistration.js';
 import { Icon } from '../../../components/Icon.js';
 
 interface ProfileHeaderProps {
@@ -34,11 +34,7 @@ function UsernameEditor({
   const [usernameError, setUsernameError] = useState('');
 
   const handleSave = async () => {
-    if (newUsername.trim().length < MIN_USERNAME_LENGTH) {
-      setUsernameError(t('profile.usernameTooShort'));
-      return;
-    }
-    const error = await onRename(newUsername);
+    const error = usernameFormatError(newUsername) ?? (await onRename(newUsername));
     if (error) setUsernameError(error);
     else onClose();
   };

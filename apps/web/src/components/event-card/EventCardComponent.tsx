@@ -26,6 +26,8 @@ interface Props {
   selectedIndex: number | null;
   onSelect: (cardId: string, choiceIndex: number) => void;
   onConfirm: () => void;
+  /** What the button that settles the choice says; closing the turn by default. */
+  confirmLabel?: string;
   disabled?: boolean;
   contextPrefix?: string | null;
   presidentId?: string;
@@ -61,6 +63,7 @@ export function EventCardComponent({
   selectedIndex,
   onSelect,
   onConfirm,
+  confirmLabel,
   disabled,
   contextPrefix,
   presidentId = 'ingeniero',
@@ -267,7 +270,7 @@ export function EventCardComponent({
             className="event-confirm mt-3"
           >
             <button onClick={onConfirm} disabled={disabled} className="play-button w-full">
-              {t('card.confirm')}
+              {confirmLabel ?? t('card.confirm')}
             </button>
             <p className="event-context mt-2 text-center">{t('card.confirmHint')}</p>
           </m.div>
