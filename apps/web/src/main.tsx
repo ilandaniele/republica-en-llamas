@@ -7,11 +7,11 @@ import './app/accountSaves.js';
 import { AuthProvider } from './app/AuthProvider.js';
 import { initI18n } from './lib/i18n.js';
 import { registerOfflineWorker } from './lib/offlineWorker.js';
-import { reloadIfFileIsMissing, watchMissingFiles } from './lib/staleBuild.js';
+import { isRetryingRelease, watchMissingFiles } from './lib/staleBuild.js';
 import { persistOptions, queryClient } from './app/queryClient.js';
 import './styles/theme.css';
 import './styles/fonts.css';
-import { ErrorBoundary, RecoveryScreen } from './components/ErrorBoundary.js';
+import { ErrorBoundary, RecoveryScreen, UpdatingScreen } from './components/ErrorBoundary.js';
 import { UserMotionConfig } from './components/UserMotionConfig.js';
 
 const loadMotionFeatures = () => import('./lib/motionFeatures.js').then((mod) => mod.default);
@@ -39,7 +39,7 @@ void initI18n()
       </React.StrictMode>,
     );
   })
-  .catch((error: unknown) => {
-    if (!reloadIfFileIsMissing(error)) reactRoot.render(<RecoveryScreen />);
-  });
+  .catch((error: unknown) =>
+    reactRoot.render(isRetryingRelease(error) ? <UpdatingScreen /> : <RecoveryScreen />),
+  );
 registerOfflineWorker();

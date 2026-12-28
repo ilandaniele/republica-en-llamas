@@ -1,25 +1,20 @@
-const RELOADED_AT = 'republica-reloaded-at';
-const RETRY_AFTER_MS = 60_000;
+declare global {
+  interface Window {
+    /** Set by `public/release.js`, which loads before the game. */
+    retryRelease?: () => boolean;
+  }
+}
 
-let missingFile: unknown = null;
+const missingFiles = new WeakSet<Error>();
 
-/** A page opened before a release asks for files the release removed; Vite says which import failed. */
+/** Vite says which import failed because the server does not have the file of this release. */
 export function watchMissingFiles() {
   window.addEventListener('vite:preloadError', ({ payload }) => {
-    missingFile = payload;
+    missingFiles.add(payload);
   });
 }
 
-/** Reloads the page when a missing file broke the screen, at most once a minute so it can never loop. */
-export function reloadIfFileIsMissing(error: unknown): boolean {
-  if (!missingFile || error !== missingFile) return false;
-  try {
-    const last = Number(sessionStorage.getItem(RELOADED_AT));
-    if (Date.now() - last < RETRY_AFTER_MS) return false;
-    sessionStorage.setItem(RELOADED_AT, String(Date.now()));
-  } catch {
-    return false;
-  }
-  window.location.reload();
-  return true;
+/** Whether the screen broke over a missing file and the page is about to load again. */
+export function isRetryingRelease(error: unknown): boolean {
+  return error instanceof Error && missingFiles.has(error) && (window.retryRelease?.() ?? false);
 }

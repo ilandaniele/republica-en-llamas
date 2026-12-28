@@ -8,8 +8,9 @@ Leer primero `CLAUDE.md`, después este archivo y `security_best_practices_repor
   aprobación (antes 65) en "El legado". **`STORY_RULES` pasó a 9.**
 - **Medido** con un robot que mira la encuesta antes de postularse, tres partidas por personaje y hasta 140 turnos: terminan las siete campañas, casi siempre
   entre los turnos 20 y 60. Las que no terminan perdieron la presidencia y no la recuperaron.
-- **`lib/staleBuild.ts`:** una página abierta antes de publicar pide archivos que ya no están. Ahora se recarga sola, una vez por minuto como mucho; si
-  sigue fallando, aparece la pantalla de reintento. Prueba: `e2e/stale-build.spec.ts`.
+- **Después de publicar**, durante cerca de un minuto, parte de los servidores de Cloudflare sigue con la versión anterior y contesta 404 a los archivos
+  nuevos (lo documentan como "version skew"). `public/release.js` se carga antes que el juego y vuelve a cargar la página cada 1,5 s, hasta 10 veces en
+  dos minutos. `lib/staleBuild.ts` lo usa cuando lo que falta es una pantalla. Mientras tanto se ve "Llegó una versión nueva". Prueba: `e2e/stale-build.spec.ts`.
 
 ## 2026-12-28 — Campañas con metas ([PR 237](https://github.com/ilandaniele/republica-en-llamas/pull/237))
 

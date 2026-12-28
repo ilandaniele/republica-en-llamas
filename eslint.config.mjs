@@ -73,6 +73,7 @@ export default tseslint.config(
     files: ['apps/web/src/lib/analytics.ts', 'apps/web/src/**/__tests__/**'],
     rules: { 'no-restricted-imports': 'off' },
   },
+  { files: ['apps/web/public/*.js'], languageOptions: { globals: globals.browser } },
   {
     files: ['apps/web/offline/worker.js'],
     languageOptions: { globals: { ...globals.serviceworker, __BUILD__: 'readonly' } },
