@@ -50,7 +50,12 @@ const isGone = (error: unknown): boolean => error instanceof ApiError && [403, 4
 let socket: RoomSocket | null = null;
 
 export const useOnlineStore = create<OnlineStore>((set, get) => {
-  const showView = (room: ConquestRoomView) => set({ room, clockOffset: room.now - Date.now() });
+  /** The reply to a request can land after the socket already told what came next: the older view is dropped. */
+  const showView = (room: ConquestRoomView) => {
+    const shown = get().room;
+    if (shown?.code === room.code && room.now < shown.now) return;
+    set({ room, clockOffset: room.now - Date.now() });
+  };
 
   const disconnect = () => {
     socket?.close();

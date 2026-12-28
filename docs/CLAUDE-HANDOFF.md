@@ -10,6 +10,8 @@ Leer primero `CLAUDE.md`, después este archivo y `security_best_practices_repor
 - **Pantalla:** `features/conquest/campaign/`. Columna derecha en escritorio, barra sobre el mapa en celular, aviso por meta y ventana por
   capítulo. Las medallas quedan en el navegador (`republica-campaign-medals`), no en la cuenta.
 - **Salas online:** el socket lleva el id de sesión; cada 10 s de mensajes se comprueba en D1 y, si la sesión se cerró, se corta con `signed_out`.
+- **Vistas de la sala:** `onlineStore` descarta la que sea más vieja que la mostrada (`room.now`). Antes, la respuesta de Empezar partida podía pisar
+  lo que ya había avisado el socket, y quien enviaba rápido quedaba trabado hasta que vencía el turno.
 - **Stripe:** antes de entregar se consulta el checkout con su cobro; si ya se reembolsó, no se entrega.
 - **Pantalla angosta:** el botón de sonido se oculta con una ventana abierta; el estado del personaje va en su propio renglón.
 - **Prueba:** `e2e/online-room.spec.ts` juega una sala de a dos hasta las posiciones finales. En navegador: 32 presidentes, 16 personajes y todos los

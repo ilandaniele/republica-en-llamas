@@ -12,8 +12,6 @@ async function enterLobby(browser: Browser, name: string): Promise<Page> {
   return page;
 }
 
-const turnTitle = (page: Page, turn: number) => page.getByText(`Turno ${turn} de ${TURNS}`);
-
 /** The turn opens with a card that covers the board until it is answered. */
 async function answerCard(page: Page) {
   const card = page.getByRole('dialog').locator('.conquest-event-choice:not(:disabled)').first();
@@ -27,20 +25,26 @@ async function vote(page: Page) {
   await booth.getByRole('button', { name: /Meter el sobre/ }).click({ timeout: 1000 });
 }
 
+/** The turn on screen, or one past the last when the match is over. */
+async function shownTurn(page: Page): Promise<number> {
+  if (await page.getByText('Posiciones finales').isVisible()) return TURNS + 1;
+  const title = await page.getByText(new RegExp(`^Turno \\d+ de ${TURNS}$`)).allInnerTexts();
+  return Number(title[0]?.match(/\d+/)?.[0] ?? 0);
+}
+
 /** The card and the ballot box arrive when the server says so: each step is tried until the turn is sent. */
 async function playTurn(page: Page, turn: number) {
   const end = page.getByRole('button', { name: /terminar (el )?turno/i }).first();
-  await expect(turnTitle(page, turn)).toBeVisible();
   const isSent = async () =>
-    (await page.getByText(/Turno enviado|Posiciones finales/).isVisible()) ||
-    !(await turnTitle(page, turn).isVisible());
+    (await page.getByText('Turno enviado').isVisible()) || (await shownTurn(page)) > turn;
+  await expect.poll(() => shownTurn(page)).toBeGreaterThanOrEqual(turn);
   await expect(async () => {
     if (await isSent()) return;
     await answerCard(page);
     await vote(page);
-    if (await end.isVisible()) await end.click({ timeout: 1000 });
+    if (!(await isSent()) && (await end.isVisible())) await end.click({ timeout: 1000 });
     expect(await isSent()).toBe(true);
-  }).toPass();
+  }).toPass({ timeout: 30_000 });
 }
 
 test('two friends play a room, one leaves and the other reaches the end', async ({ browser }) => {
@@ -57,7 +61,7 @@ test('two friends play a room, one leaves and the other reaches the end', async 
 
   for (let turn = 1; turn <= TURNS; turn++) {
     if (turn === LEAVES_AT) {
-      await expect(turnTitle(guest, turn)).toBeVisible();
+      await expect.poll(() => shownTurn(guest)).toBe(turn);
       await expect(async () => {
         await answerCard(guest);
         await guest.getByRole('button', { name: leave }).click({ timeout: 1000 });
