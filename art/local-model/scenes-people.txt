@@ -1,0 +1,16 @@
+personaje_doctor | a tired middle-aged male doctor with short dark hair, stubble, white coat, light blue scrubs and a stethoscope, kind look
+personaje_teacher | a woman primary school teacher around forty with curly brown hair in a bun, white smock with a small flower pin, warm smile
+personaje_general | a stern army general around sixty, grey moustache, olive green dress uniform, peaked cap with gold trim, medals
+personaje_tycoon | a rich businessman around fifty-five, slicked back silver hair, pinstripe navy suit, gold tie pin, cigar, smug smile
+personaje_union_leader | a burly union leader around fifty, thick black moustache, dark blue work jacket over an open shirt, defiant look
+personaje_governor | a confident woman provincial governor around fifty, short dark hair, burgundy blazer, pearl earrings
+personaje_mayor | a round friendly small-town mayor around fifty, balding, glasses, beige suit, light blue and white rosette
+personaje_deputy | a young ambitious male congressman around thirty-five, side-parted brown hair, grey suit, red tie, raised eyebrow
+personaje_commissioner | a hard police commissioner around fifty-five, short grey hair, navy blue police uniform and cap, tired suspicious eyes
+personaje_spymaster | a mysterious intelligence chief around sixty, grey trench coat with raised collar, dark fedora hat, tinted glasses, half of the face in shadow
+personaje_kingpin | a dangerous fictional crime boss around forty-five, shaved head, trimmed beard, gold chain, black silk shirt, scar on the eyebrow
+personaje_commander | a woman rebel commander around forty, long black braid, olive cap, red neckerchief, worn field jacket
+personaje_neighbour | an ordinary young neighbour around twenty-five, messy brown hair, light blue hoodie, hopeful look, backpack strap
+personaje_worker | a construction worker around forty, yellow helmet, tanned skin, short beard, orange vest over a grey shirt
+personaje_outlaw | a street hustler around thirty, dark cap, sly grin, stubble, worn leather jacket with raised collar
+personaje_family | exactly three people, a mother with long brown hair, a father with a short beard and between them a little girl with pigtails, one tight bust group, simple everyday clothes, close together, worried but united

@@ -66,3 +66,18 @@ Edit `prompts.json`, then regenerate `PROMPTS.md`:
 ```bash
 uvx --with pillow python scripts/pixel-art.py prompts
 ```
+
+## Local model
+
+The world, era, starting point and character pictures (`mundo_*`, `era_*`, `start_*`, `personaje_*` and a few `event_hist_*`
+and `scenario_*`) are drawn for free on this computer by [FLUX.2 klein 4B](https://huggingface.co/black-forest-labs/FLUX.2-klein-4B)
+(Apache 2.0). One line per picture in `local-model/scenes-cards.txt` and `local-model/scenes-people.txt`.
+
+```bash
+python art/local-model/generate.py <raw folder> [name ...]      # draws the pictures that are missing in the folder
+python art/local-model/generate.py <raw folder> --publish       # pixelates them into apps/web/public/illustrations
+```
+
+Drawing needs `torch`, `diffusers`, `transformers`, `accelerate` and an NVIDIA card with about 8 GB free. To redraw one
+picture, delete its raw file and pass another `--seed`, or change its line. Look at every picture before publishing: no
+lettering, no real people, the Argentine flag in the right order.

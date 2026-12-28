@@ -82,15 +82,7 @@ export function EventIllustration({
       >
         {aiUrl ? (
           <>
-            <image
-              href={aiUrl}
-              x={0}
-              y={0}
-              width={320}
-              height={180}
-              preserveAspectRatio="xMidYMid slice"
-              style={{ imageRendering: 'pixelated' as const }}
-            />
+            <image href={aiUrl} x={0} y={0} width={320} height={180} preserveAspectRatio="xMidYMid slice" />
             <RasterSceneEffects scene={scene} />
           </>
         ) : (

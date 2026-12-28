@@ -8,7 +8,8 @@ Leer primero `CLAUDE.md`, después este archivo y `security_best_practices_repor
 - **Datos:** `assets/world-map.json`, hecho por `scripts/build-world-map.mjs` (origen en `art/geography/README.md`). Se baja aparte (`useAtlas`), 63 KB comprimido.
 - **Código:** `components/country-map/atlas/` (2D y lógica común) y `map3d/atlas/` (3D). `FAR_ZOOM` y `WORLD_FROM` deciden cuándo pasa a vista mundial: ahí no se dibujan piezas, ciudades ni ríos, y los toques eligen países.
 - **Arranque del mapa 3D:** ya no congela la página varios segundos. `map3d/prepare.ts` arma el terreno en porciones cortas y `map/loadMap3D.ts` lo adelanta desde la pantalla de elegir personaje. Medidas en `docs/graficos.md`.
-- **Falta:** las ilustraciones hechas con recortes se ven con el píxel agrandado; se rehacen con un modelo local a 480×270.
+- **Ilustraciones:** las 150 que salían de recortes (se veían con el píxel agrandado) están dibujadas de nuevo, gratis, con un modelo local a 480×270 (`personaje_*`, 100×120). Cómo rehacer una: `art/README.md`, "Local model". `art/composites/` ya no se usa.
+- **Carta del turno:** muestra la imagen entera (antes perdía hasta el 37 % del alto). En pantallas bajas y anchas (hasta 940 px de alto) la imagen va a la izquierda y las respuestas a la derecha; en el celular con tres respuestas, 2:1.
 
 ## 2026-12-27 — Un solo juego, plata, cárcel, bandas y mapa más rápido ([PR 232](https://github.com/ilandaniele/republica-en-llamas/pull/232), en producción)
 
@@ -18,7 +19,7 @@ Leer primero `CLAUDE.md`, después este archivo y `security_best_practices_repor
 - **Pantalla:** la carta es una ventana centrada con tu trabajo; arriba del mapa hay seis números y el resto está en Gobierno, "El país".
 - **Tu personaje** se elige y se mueve desde el mapa o con el botón. Las piezas de una misma ciudad se ponen una al lado de la otra.
 - **3D:** de 2 a 3 veces más cuadros por segundo; medidas y técnicas en `docs/graficos.md`. Las ciudades ya no pisan los ríos.
-- **Ilustraciones:** las 150 de Blender (`mundo_*`, `era_*`, `start_*`, `personaje_*`, `event_hist_duhalde/salida_*` y 6 `scenario_*`) ya son pixel art, gratis y con el mismo nombre de archivo. `python art/composites/compose_cards.py [carpeta de prueba]` las rehace: `crops.py` (escena, detalle, hora del día, qué va delante), `drawn.py` (tren, sobre, esfera, pizarrón, moño), `people.py` (caras del elenco), `canvas.py` (recorte, luz, figuras). `art/blender/keyart/cards/` queda como historia: no volver a correr `cards_finish.py`, las pisaría.
+- **Ilustraciones:** las 150 de Blender (`mundo_*`, `era_*`, `start_*`, `personaje_*`, `event_hist_duhalde/salida_*` y 6 `scenario_*`) pasaron a pixel art con recortes (reemplazadas después por las del modelo local). `python art/composites/compose_cards.py [carpeta de prueba]` las rehace: `crops.py` (escena, detalle, hora del día, qué va delante), `drawn.py` (tren, sobre, esfera, pizarrón, moño), `people.py` (caras del elenco), `canvas.py` (recorte, luz, figuras). `art/blender/keyart/cards/` queda como historia: no volver a correr `cards_finish.py`, las pisaría.
 
 ## 2026-12-27 — Más puntos de partida ([PR 231](https://github.com/ilandaniele/republica-en-llamas/pull/231))
 
