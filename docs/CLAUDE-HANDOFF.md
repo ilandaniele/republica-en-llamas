@@ -2,7 +2,7 @@
 
 Leer primero `CLAUDE.md`, después este archivo y `security_best_practices_report.md`.
 
-## 2026-12-28 — El mapa ocupa la pantalla (ideas de Realpolitiks 4)
+## 2026-12-28 — El mapa ocupa la pantalla (ideas de Realpolitiks 4) ([PR 240](https://github.com/ilandaniele/republica-en-llamas/pull/240), en producción)
 
 - **Escritorio:** el mapa llena la ventana y los paneles flotan encima (`world/shell.css`): menú arriba, tarjeta de la pieza a la izquierda desde
   1280 px (abajo entre 1024 y 1279), columna derecha. `map3d/ViewCentre.tsx` encuadra la cámara en la parte libre (`.conquest-map-free`).

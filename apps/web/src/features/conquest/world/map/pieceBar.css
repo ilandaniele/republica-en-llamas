@@ -248,9 +248,11 @@
 }
 
 @media (min-width: 1280px) and (min-height: 640px) {
-  .piece-head .conquest-end-turn {
+  .piece-turn {
     grid-column: 1 / -1;
     order: 2;
+  }
+  .piece-turn .conquest-end-turn {
     width: 100%;
   }
 }
