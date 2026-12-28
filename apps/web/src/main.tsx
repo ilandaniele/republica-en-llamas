@@ -7,6 +7,7 @@ import './app/accountSaves.js';
 import { AuthProvider } from './app/AuthProvider.js';
 import { initI18n } from './lib/i18n.js';
 import { registerOfflineWorker } from './lib/offlineWorker.js';
+import { reloadIfFileIsMissing, watchMissingFiles } from './lib/staleBuild.js';
 import { persistOptions, queryClient } from './app/queryClient.js';
 import './styles/theme.css';
 import './styles/fonts.css';
@@ -18,6 +19,7 @@ const loadMotionFeatures = () => import('./lib/motionFeatures.js').then((mod) =>
 const root = document.getElementById('root');
 if (!root) throw new Error('Root element not found');
 
+watchMissingFiles();
 const reactRoot = ReactDOM.createRoot(root);
 void initI18n()
   .then(() => {
@@ -37,5 +39,7 @@ void initI18n()
       </React.StrictMode>,
     );
   })
-  .catch(() => reactRoot.render(<RecoveryScreen />));
+  .catch((error: unknown) => {
+    if (!reloadIfFileIsMissing(error)) reactRoot.render(<RecoveryScreen />);
+  });
 registerOfflineWorker();

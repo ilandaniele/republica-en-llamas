@@ -1,6 +1,7 @@
 import { Component, type ErrorInfo, type ReactNode } from 'react';
 import type { Language } from '@republica/game-engine';
 import { storedLanguage } from '../lib/i18n.js';
+import { reloadIfFileIsMissing } from '../lib/staleBuild.js';
 
 // This screen also covers a failed translation download, so it carries its own text.
 const RECOVERY_TEXT: Record<Language, { title: string; body: string; retry: string; home: string }> = {
@@ -43,6 +44,7 @@ export class ErrorBoundary extends Component<{ children: ReactNode }, { failed: 
     return { failed: true };
   }
   componentDidCatch(error: Error, info: ErrorInfo) {
+    if (reloadIfFileIsMissing(error)) return;
     console.error('Game rendering failed', error, info.componentStack);
   }
   render() {

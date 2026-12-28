@@ -27,7 +27,7 @@ const PLAYED = [
  * How the games above end. When this changes, the rules changed: raise STORY_RULES and paste the new value,
  * so that games begun under the old rules are left out of the ranking instead of being refused.
  */
-const RULES_FINGERPRINT = { rules: 8, digest: '1c7417107bb3988b' };
+const RULES_FINGERPRINT = { rules: 9, digest: 'f69b1728dcbf2cbd' };
 
 const throughStorage = <T>(value: T): T => JSON.parse(JSON.stringify(value)) as T;
 const EMPTY = newStoryRecord({ playerName: 'Vera', home: '14', character: 'mayor' }, 'ticket');
