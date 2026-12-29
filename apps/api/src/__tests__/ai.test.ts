@@ -156,8 +156,15 @@ describe('the own answer', () => {
   });
 
   it('makes a cheat pay whatever the model grants', async () => {
-    run.mockResolvedValue(completion({ ...VERDICT, fair: false }));
+    run.mockResolvedValue(completion({ ...VERDICT, fair: false, effects: { ...NO_EFFECTS, renown: 5 } }));
     expect((await call(aiAnswer, context(ANSWER, PAID))).body.effect).toEqual({ renown: -2 });
+  });
+
+  it('keeps the harm of a cheat and none of its gains', async () => {
+    const effects = { ...NO_EFFECTS, funds: 9, renown: -8, heat: 12 };
+    run.mockResolvedValue(completion({ ...VERDICT, fair: false, effects }));
+    const { body } = await call(aiAnswer, context(ANSWER, PAID));
+    expect(body.effect).toEqual({ renown: -8, heat: 12 });
   });
 
   it('fences the text of the player as data', async () => {
@@ -202,6 +209,13 @@ describe('the own answer', () => {
       body: { error: 'ai_bad_output' },
     });
     expect(await callsLeft(db, PAID.id)).toBe(DAILY_CALLS_PER_USER);
+  });
+
+  it('tries once more when the model hangs, for a single call of the player', async () => {
+    run.mockRejectedValueOnce(new DOMException('late', 'TimeoutError'));
+    expect((await call(aiAnswer, context(ANSWER, PAID))).status).toBe(200);
+    expect(run).toHaveBeenCalledTimes(2);
+    expect(await callsLeft(db, PAID.id)).toBe(DAILY_CALLS_PER_USER - 1);
   });
 
   it('gives the call back when the model fails', async () => {

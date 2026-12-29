@@ -8,6 +8,7 @@ import ConquestScreen from '../ConquestScreen.js';
 import { CONQUEST_SAVE_KEY, loadConquestSave, useConquestStore } from '../conquestStore.js';
 
 vi.mock('@gsap/react', () => ({ useGSAP: vi.fn() }));
+vi.mock('../ai/GuideBox.js', () => ({ GuideBox: () => null }));
 vi.mock('../../../lib/analytics.js', () => ({
   trackGameStarted: vi.fn(),
   trackPaywallShown: vi.fn(),

@@ -17,6 +17,7 @@ import { hasWorldCardScene, worldCardScene } from '../worldCardScenes.js';
 import { useWorldStore } from '../worldStore.js';
 
 vi.mock('@gsap/react', () => ({ useGSAP: vi.fn() }));
+vi.mock('../../ai/GuideBox.js', () => ({ GuideBox: () => <p>Guide with AI</p> }));
 vi.mock('../../../../lib/analytics.js', () => ({ trackGameStarted: vi.fn() }));
 vi.mock('../../ai/OwnAnswer.js', () => ({ OwnAnswer: () => null }));
 vi.mock('../../cloud/useTodaysNews.js', () => ({ useTodaysNews: () => null }));
@@ -122,6 +123,13 @@ describe('living world', () => {
     expect(drawers()).toEqual(['Vos', 'Diario', 'País']);
     show(president());
     expect(drawers()).toEqual(['Vos', 'Diario', 'Unidades', 'Ciencia', 'Mundo', 'Gobierno']);
+  });
+
+  it('keeps the guide next to the actions on a desk', () => {
+    show(civilian());
+    mount();
+    const card = screen.getByRole('region', { name: 'Acciones' }).parentElement!;
+    expect(within(card).getByText('Guide with AI')).toBeInTheDocument();
   });
 
   it('sorts by kind on the card of the player everything an action can be spent on', () => {

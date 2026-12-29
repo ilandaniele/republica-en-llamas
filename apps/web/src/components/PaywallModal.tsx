@@ -15,6 +15,7 @@ const FULL_ACCESS_INCLUDES: { key: string; total?: number }[] = [
   { key: 'store.includes.scenarios', total: Object.keys(HISTORICAL_SCENARIOS).length },
   { key: 'store.includes.crisisExpress' },
   { key: 'store.includes.runs' },
+  { key: 'store.includes.ai' },
 ];
 
 interface Props {

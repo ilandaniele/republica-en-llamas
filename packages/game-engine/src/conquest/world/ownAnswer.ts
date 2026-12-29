@@ -54,6 +54,12 @@ export function boundOwnEffect(raw: Readonly<Record<string, unknown>>, held: Own
   return Object.fromEntries(paid.filter(([, amount]) => amount));
 }
 
+/** The harm of an untrusted effect, bounded and without any of its gains. */
+export function harmOfOwnEffect(raw: Readonly<Record<string, unknown>>): OwnEffect {
+  const harm = OWN_EFFECT_KEYS.filter((key) => valueOf([key, boundAmount(key, raw[key])]) < 0);
+  return boundOwnEffect(Object.fromEntries(harm.map((key) => [key, raw[key]])));
+}
+
 /** The bounded effect as this player would feel it: without a party there are no votes to win or lose. */
 export function ownEffectFor({ player }: ConquestState, raw: Readonly<Record<string, unknown>>): OwnEffect {
   const { funds, renown, security, party } = player;

@@ -2,7 +2,9 @@ import { isRecord } from '../http.js';
 
 const AI_MODEL = '@cf/google/gemma-4-26b-a4b-it';
 const MAX_OUTPUT_TOKENS = 300;
-const TIMEOUT_MS = 20_000;
+/** An answer takes one to six seconds; now and then a call hangs and a second one gets through. */
+const TIMEOUT_MS = 9_000;
+const ATTEMPTS = 2;
 
 export interface ModelRequest {
   /** Names the expected answer. */
@@ -20,8 +22,7 @@ function answerOf(result: unknown): unknown {
   return isRecord(message) ? message.content : result.response;
 }
 
-/** Asks for JSON that fits the schema. The answer is untrusted; null means there was none that could be read. */
-export async function askModel(ai: Ai, { name, system, user, schema }: ModelRequest): Promise<unknown> {
+async function tryModel(ai: Ai, { name, system, user, schema }: ModelRequest): Promise<unknown> {
   try {
     const result: unknown = await ai.run(
       AI_MODEL,
@@ -43,4 +44,13 @@ export async function askModel(ai: Ai, { name, system, user, schema }: ModelRequ
     console.error({ event: 'ai_failed', name, error: error instanceof Error ? error.name : 'Unknown' });
     return null;
   }
+}
+
+/** Asks for JSON that fits the schema. The answer is untrusted; null means there was none that could be read. */
+export async function askModel(ai: Ai, request: ModelRequest): Promise<unknown> {
+  for (let attempt = 0; attempt < ATTEMPTS; attempt++) {
+    const answer = await tryModel(ai, request);
+    if (answer) return answer;
+  }
+  return null;
 }

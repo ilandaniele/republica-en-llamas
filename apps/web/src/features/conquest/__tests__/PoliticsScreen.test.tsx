@@ -11,6 +11,7 @@ import { useEmblemStore } from '../politics/emblem/emblemStore.js';
 
 vi.mock('../../../lib/analytics.js', () => ({ trackGameStarted: vi.fn() }));
 vi.mock('@gsap/react', () => ({ useGSAP: vi.fn() }));
+vi.mock('../ai/GuideBox.js', () => ({ GuideBox: () => null }));
 
 const HOME = '14';
 const PICTURE = 'data:image/webp;base64,UklGRg==';

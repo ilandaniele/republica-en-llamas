@@ -21,6 +21,7 @@ export type { Area } from './areas.js';
 export { availableActions } from './advice.js';
 export {
   OWN_EFFECT_KEYS,
+  harmOfOwnEffect,
   boundOwnEffect,
   ownAnswerError,
   ownEffectFor,

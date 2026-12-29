@@ -1,4 +1,4 @@
-import { useId, useMemo } from 'react';
+import { useEffect, useId, useMemo, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { ConquestState } from '@republica/game-engine';
 import { AiForm } from './AiForm.js';
@@ -15,6 +15,11 @@ function OpenGuide({ game, leftToday }: { game: ConquestState; leftToday: number
   const { mutate, data, error, isPending } = useAdvice(game);
   const actions = useMemo(() => guideActions(game), [game]);
   const isStillUseful = !!data && !isPending && actions.includes(data.action);
+
+  const advice = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (isStillUseful) advice.current?.scrollIntoView?.({ block: 'nearest' });
+  }, [isStillUseful, data]);
 
   const ask = (goal: string) => {
     saveGoal(game.seed, goal);
@@ -38,7 +43,7 @@ function OpenGuide({ game, leftToday }: { game: ConquestState; leftToday: number
       />
       <div role="status">
         {isStillUseful && (
-          <div className="ai-advice">
+          <div ref={advice} className="ai-advice">
             <p className="ai-pick">
               {t('conquest.ai.guide.pick', { action: actionName(t, game, data.action) })}
             </p>
