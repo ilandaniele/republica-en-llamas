@@ -1,6 +1,6 @@
 import { isRecord } from '../runValidation.js';
 import type { ScenarioId } from '../types.js';
-import { OFFICE_LADDER } from './constants.js';
+import { higherOffice } from './elections.js';
 import { MAX_CONQUEST_MOVES, applyConquestMove, parseConquestMove } from './moves.js';
 import type { ConquestMove } from './moves.js';
 import { isProvinceId } from './multiplayer/schema.js';
@@ -22,7 +22,7 @@ export interface ConquestSetupRecord {
  * Version of the solo rules. Raise it with any change that makes the same moves end differently: numbers,
  * cards, dice. Games recorded under another version can be played on, but never replayed or ranked.
  */
-export const CONQUEST_RULES = 4;
+export const CONQUEST_RULES = 5;
 
 /** What it takes to play a solo game again, move by move. Only a server-issued ticket can rank. */
 export interface ConquestRecord {
@@ -96,9 +96,6 @@ export function recordConquestMove(record: ConquestRecord | null, move: Conquest
   const recorded = record && parseConquestMove(move);
   return recorded && { ...record, moves: [...record.moves, recorded] };
 }
-
-const higherOffice = (a: ConquestOffice, b: ConquestOffice) =>
-  OFFICE_LADDER.indexOf(b) > OFFICE_LADDER.indexOf(a) ? b : a;
 
 /** Plays the moves in order; throws on any the rules would refuse. */
 export function replayMoves<Move extends { type: string }>(

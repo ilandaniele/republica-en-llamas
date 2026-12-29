@@ -1,6 +1,6 @@
 # Mundo vivo: diseño
 
-Contrato de las fases 14 a 21 del [plan](plan-desarrollo.md). Quien programe una parte lee esto primero.
+Contrato de diseño del mundo vivo (ver el [plan](plan-desarrollo.md)). Quien programe una parte lee esto primero.
 
 ## Idea
 
@@ -104,6 +104,12 @@ Todas son inventadas; el juego no explica cómo se hace ninguna droga.
 - **Quien manda una organización armada:** jefe de cartel o comandante.
 - **Un civil:** vecino, trabajador, docente, médico, fuera de la ley o la familia que vota.
 
+## Carrera política
+
+`conquest/elections.ts` (`openOffices`, `careerStage`) y `conquest/politics/section.ts`. El camino es partido, sección local, concejal,
+intendente, gobernador y, al final, diputado, senador o presidente, a elección. `player.reached` guarda el cargo más alto que tuvo el
+personaje: lo ya ganado queda abierto para volver o variar. Cartas propias: dos de quien preside la sección y dos del Senado.
+
 ## Campaña
 
 `world/campaign/` da un rumbo sin poner un final: siete campañas de 4 o 5 capítulos, según el personaje. Una meta cumplida no se pierde y el último
@@ -203,7 +209,7 @@ terminar una, sale una carta para elegir la siguiente.
 ## Congreso
 
 - El presidente de la computadora manda leyes según su partido y cómo está el país, y negocia para que salgan: aprueba unas dos de cada tres.
-- **Diputado o senador:** la ley te llega como carta. Leés qué hace, ves cómo vienen los bloques, negociás y votás. Después
+- **Diputado o senador:** son dos cargos distintos y se eligen en las urnas; el cargo define en qué cámara votás. La ley te llega como carta. Leés qué hace, ves cómo vienen los bloques, negociás y votás. Después
   se ve la votación banca por banca. Cada bloque y cada legislador indeciso decide con su ideología, su lealtad y lo que le
   prometieron.
 - **Presidente:** además de las cartas clásicas, mandás tus propias leyes y tratados.

@@ -79,6 +79,7 @@ function isPlayer(value: Json): boolean {
     (value.party === null || isParty(value.party)) &&
     isOneOf(OFFICE_LADDER, value.office) &&
     (value.candidacy === null || isOneOf(OFFICE_LADDER, value.candidacy)) &&
+    (value.reached === undefined || isOneOf(OFFICE_LADDER, value.reached)) &&
     Array.isArray(value.allies) &&
     value.allies.every(isParty) &&
     isOneOf(STATUSES, value.status) &&
@@ -218,6 +219,12 @@ function withoutLastTurn(state: ConquestState): ConquestState {
   return endless;
 }
 
+/** Senators used to be deputies who had picked the other chamber. */
+function withSenators(state: ConquestState): ConquestState {
+  const isSenator = state.player.office === 'diputado' && state.world?.chamber === 'senado';
+  return isSenator ? { ...state, player: { ...state.player, office: 'senador' } } : state;
+}
+
 function parseGame(value: unknown): ConquestState | null {
   if (!isRecord(value) || value.version !== 1 || !isRecord(value.player)) return null;
   const { provinces } = value;
@@ -235,7 +242,7 @@ function parseGame(value: unknown): ConquestState | null {
     isEconomy(game.economy as unknown as Json) &&
     isPolitics(game.politics) &&
     isLife(game.life, game.player.path);
-  return isValid ? renewPresidentialCard(withoutLastTurn(game)) : null;
+  return isValid ? renewPresidentialCard(withoutLastTurn(withSenators(game))) : null;
 }
 
 /**

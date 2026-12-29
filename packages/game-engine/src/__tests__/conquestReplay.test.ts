@@ -14,6 +14,7 @@ import {
   createConquestGame,
   createRng,
   newConquestRecord,
+  openOffices,
   parseConquestMatchAction,
   parseConquestMove,
   parseConquestMoves,
@@ -105,6 +106,7 @@ function possibleMoves(game: ConquestState): ConquestMove[] {
     { type: 'fundraise' },
     { type: 'work' },
     { type: 'run_for_office' },
+    ...openOffices(game.player).map((office) => ({ type: 'run_for_office' as const, office })),
     { type: 'hire_security' },
     { type: 'develop_supplies' },
     { type: 'civil_war' },
@@ -178,7 +180,7 @@ const playSeeds = (options: ConquestOptions, seeds: number, taste?: Taste) =>
   seedRange(seeds, 1).map((seed) => ({ seed, ...playRandomly(seed, options, taste) }));
 const played = [
   ...playSeeds(FREE, 6),
-  ...playSeeds(MENEM, 6),
+  ...playSeeds(MENEM, 9),
   ...playSeeds(FALKLANDS_WAR, 6),
   ...playSeeds({ ...FREE, openingCard: true }, 4),
   ...playSeeds(LA_PAMPA, 6, plotter),

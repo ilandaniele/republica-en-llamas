@@ -1,3 +1,4 @@
+import { chairsSection } from '../../../elections.js';
 import type { ConquestOffice, ConquestState } from '../../../types.js';
 import { capitalCell } from '../../grid.js';
 import { leadsResistance } from '../../sides.js';
@@ -16,10 +17,33 @@ const inOffice =
     if (player.office !== office || player.status !== 'active' || leadsResistance(state)) return null;
     return { weight: 2 + provinces[player.home]!.unrest / 50, cell: cell(state) };
   };
+/** The local branch of the party has its own troubles, until an office brings bigger ones. */
+const inSection: Moment['arise'] = (state) => {
+  const occasion = inOffice('civilian')(state);
+  return occasion && chairsSection(state) ? occasion : null;
+};
 const inCongress = () => capitalCell('02');
 
 /** The daily trouble of each elected office. */
 export const OFFICE_MOMENTS: readonly Moment[] = [
+  {
+    id: 'section_leaking_roof',
+    arise: inSection,
+    options: [
+      option('raffle', { funds: 3, renown: 3 }),
+      option('own_pocket', { funds: -5, support: 3, renown: 2 }),
+      option('ask_the_mayor', { support: 1, renown: -1, security: 3 }),
+    ],
+  },
+  {
+    id: 'section_list_night',
+    arise: inSection,
+    options: [
+      option('open_the_list', { renown: 5, support: 1 }),
+      option('reward_loyal', { support: 3, renown: -1 }),
+      option('sell_a_place', { funds: 12, support: -3, renown: -2 }),
+    ],
+  },
   {
     id: 'council_last_bus',
     arise: inOffice('concejal'),
@@ -90,6 +114,24 @@ export const OFFICE_MOMENTS: readonly Moment[] = [
       { id: 'speak_for_hours', ...gamble(0.55, { renown: 9, support: 3 }, { renown: -3, support: -1 }) },
       option('make_a_deal', { funds: -4, momentum: 1, renown: 2 }),
       option('go_home', { security: 4, renown: -1 }),
+    ],
+  },
+  {
+    id: 'senator_province_share',
+    arise: inOffice('senador', inCongress),
+    options: [
+      option('trade_the_vote', { funds: 4, unrest: -6, renown: -2 }),
+      option('hold_the_session', { renown: 7, support: 2, security: -3 }),
+      option('share_with_neighbours', { support: 4, renown: 1 }),
+    ],
+  },
+  {
+    id: 'senator_tied_vote',
+    arise: inOffice('senador', inCongress),
+    options: [
+      { id: 'vote_conscience', ...gamble(0.6, { renown: 8, support: 2 }, { renown: -3, security: -4 }) },
+      option('leave_the_room', { security: 4, renown: -4 }),
+      option('ask_for_works', { funds: 9, support: 2, heat: 3 }),
     ],
   },
 ];

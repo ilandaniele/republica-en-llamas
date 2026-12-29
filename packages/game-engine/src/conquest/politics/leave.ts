@@ -49,7 +49,10 @@ export function leaveParty(state: ConquestState): ConquestState {
   const { support = 0, ...career } = leaveCost(state);
   const name = party === 'player' ? state.playerParty!.name : null;
   const player = { ...shiftCareer(state.player, career), party: null, candidacy: null, allies: [] };
-  const alone = updatePolitics({ ...state, player }, { momentum: 0, pacts: {}, nominees: {} });
+  const alone = updatePolitics(
+    { ...state, player },
+    { momentum: 0, pacts: {}, nominees: {}, section: undefined },
+  );
   const left =
     party === 'player'
       ? dissolveOwnParty(alone)

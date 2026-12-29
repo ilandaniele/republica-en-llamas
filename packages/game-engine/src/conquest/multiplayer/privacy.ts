@@ -47,6 +47,7 @@ const PRIVATE_LINES: readonly ConquestLogEntry['kind'][] = [
   'botched',
   'pact_broken',
   'internal',
+  'section',
 ];
 /** Cards that give away a seat's vote, crimes or party trouble. */
 const PRIVATE_CARDS: readonly string[] = [...VOTE_CARD_IDS, INTERNAL_CARD_ID, 'arrest'];

@@ -1,15 +1,17 @@
 import {
   AI_PARTIES,
+  CAREER_STAGE,
   ELECTION_SWING,
   NOMINATION_MARGIN,
   OFFICE_LADDER,
   RENOWN_REQUIRED,
   SEAT_THRESHOLD,
+  SECTION_PULL,
 } from './constants.js';
 import { presidentialAllies, raceBonus, rivalBonus } from './politics/backing.js';
 import { electedGovernor } from './politics/governors.js';
 import { candidateShare, nationalShare, rivalShare, rollBetween, stepRng } from './support.js';
-import type { ConquestOffice, ConquestPartyId, ConquestState } from './types.js';
+import type { ConquestOffice, ConquestPartyId, ConquestPlayer, ConquestState } from './types.js';
 
 export interface ElectionOutcome {
   won: boolean;
@@ -17,8 +19,34 @@ export interface ElectionOutcome {
   rival: number;
 }
 
+const STRAIGHT_UP: Partial<Record<ConquestOffice, ConquestOffice>> = {
+  civilian: 'concejal',
+  concejal: 'intendente',
+  intendente: 'gobernador',
+};
+
+/** The shortest way up from an office: Congress is a choice, not a step. */
 export function nextOffice(office: ConquestOffice): ConquestOffice | null {
-  return OFFICE_LADDER[OFFICE_LADDER.indexOf(office) + 1] ?? null;
+  return office === 'presidente' ? null : (STRAIGHT_UP[office] ?? 'presidente');
+}
+
+/** The higher of two offices. */
+export const higherOffice = (a: ConquestOffice, b: ConquestOffice): ConquestOffice =>
+  OFFICE_LADDER.indexOf(b) > OFFICE_LADDER.indexOf(a) ? b : a;
+
+type Career = Pick<ConquestPlayer, 'office' | 'reached'>;
+
+/** How far the player ever got, in or out of office. */
+export const careerStage = ({ office, reached = office }: Career): number =>
+  Math.max(CAREER_STAGE[office], CAREER_STAGE[reached]);
+
+/** The offices the player's career lets them run for: any already within reach and the ones a step above. */
+export function openOffices(player: Career): ConquestOffice[] {
+  if (player.office === 'presidente') return [];
+  const reach = careerStage(player) + 1;
+  return OFFICE_LADDER.filter(
+    (office) => office !== 'civilian' && office !== player.office && CAREER_STAGE[office] <= reach,
+  );
 }
 
 type ElectionCalendar = Pick<ConquestState, 'turn' | 'electionEvery' | 'electionsFrom'>;
@@ -41,13 +69,20 @@ export function foundedOwnParty(state: ConquestState): boolean {
   return !!custom && !custom.isOpen;
 }
 
+/** Whether the player chairs the local section of the established party they belong to. */
+export function chairsSection({ player, politics }: ConquestState): boolean {
+  const section = politics?.section;
+  return !!section?.chairs && section.party === player.party;
+}
+
 /**
  * Inside an established party the player only carries its vote once well known;
  * a self-founded party is fully theirs while they lead it.
  */
 export function nominationPull(state: ConquestState, office: ConquestOffice): number {
   if (foundedOwnParty(state) && (state.politics?.leads ?? true)) return 1;
-  return Math.min(1, state.player.renown / (RENOWN_REQUIRED[office] + NOMINATION_MARGIN));
+  const fame = state.player.renown / (RENOWN_REQUIRED[office] + NOMINATION_MARGIN);
+  return Math.min(1, fame + (chairsSection(state) ? SECTION_PULL : 0));
 }
 
 /** Weighted vote share across provinces still under state control. */
@@ -110,8 +145,8 @@ function updateGovernors(state: ConquestState): ConquestState {
 }
 
 /**
- * Election day: a candidacy for the next office is decided; otherwise the current office is
- * up for re-election. Losing a bid for a higher office also costs the seat held.
+ * Election day: a candidacy for another office is decided; otherwise the current office is
+ * up for re-election. Losing a bid for another office also costs the seat held.
  */
 export function holdElections(state: ConquestState): ConquestState {
   const { candidacy, office, status } = state.player;

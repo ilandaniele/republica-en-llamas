@@ -40,6 +40,7 @@ export const CONQUEST_ES: Record<string, string> = {
   'conquest.office.concejal': 'Concejal',
   'conquest.office.intendente': 'Intendente',
   'conquest.office.diputado': 'Diputado',
+  'conquest.office.senador': 'Senador',
   'conquest.office.gobernador': 'Gobernador',
   'conquest.office.presidente': 'Presidente',
 
@@ -173,6 +174,7 @@ export const CONQUEST_ES: Record<string, string> = {
   'conquest.error.needs_candidacy': 'Primero candidateate.',
   'conquest.error.already_candidate': 'Ya sos candidato.',
   'conquest.error.needs_renown': 'Necesitás {{renown}} de fama.',
+  'conquest.error.office_closed': 'Todavía te falta un cargo en el medio.',
   'conquest.error.top_office': 'Ya llegaste a lo más alto.',
   'conquest.error.not_active': 'Sin cargo mientras resistís.',
   'conquest.error.war_disabled': 'Solo con el país en guerra.',
@@ -518,6 +520,7 @@ export const CONQUEST_EN: Record<string, string> = {
   'conquest.office.concejal': 'Councillor',
   'conquest.office.intendente': 'Mayor',
   'conquest.office.diputado': 'Deputy',
+  'conquest.office.senador': 'Senator',
   'conquest.office.gobernador': 'Governor',
   'conquest.office.presidente': 'President',
 
@@ -649,6 +652,7 @@ export const CONQUEST_EN: Record<string, string> = {
   'conquest.error.needs_candidacy': 'Run for office first.',
   'conquest.error.already_candidate': 'You are already a candidate.',
   'conquest.error.needs_renown': 'You need {{renown}} fame.',
+  'conquest.error.office_closed': 'There is still an office in between.',
   'conquest.error.top_office': 'You reached the top.',
   'conquest.error.not_active': 'No office while you resist.',
   'conquest.error.war_disabled': 'Only while the country is at war.',

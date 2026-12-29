@@ -4,6 +4,7 @@ import {
   RENOWN_REQUIRED,
   neighbourCountry,
   nextOffice,
+  sectionReadyAt,
 } from '@republica/game-engine';
 import type { ConquestMatchError, ConquestOffice, ConquestState } from '@republica/game-engine';
 import { provinceName } from '../../components/country-map/labels.js';
@@ -25,12 +26,17 @@ export function officeName(t: Translate, office: ConquestOffice) {
   return t(`conquest.office.${office}`);
 }
 
-export function errorText(t: Translate, error: ConquestMatchError, game: ConquestState) {
-  const target = nextOffice(game.player.office);
+export function errorText(
+  t: Translate,
+  error: ConquestMatchError,
+  game: ConquestState,
+  target = nextOffice(game.player.office),
+) {
   return t(`conquest.error.${error}`, {
     renown: target ? RENOWN_REQUIRED[target] : 0,
     rebelRenown: REBEL_LEADER_RENOWN,
     commandRank: PATH_COMMAND_RANK,
+    sectionTurn: sectionReadyAt(game),
   });
 }
 

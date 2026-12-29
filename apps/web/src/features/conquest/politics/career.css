@@ -1,0 +1,67 @@
+.career-track {
+  display: grid;
+  gap: 10px;
+  padding-block: 4px 6px;
+}
+
+.career-count {
+  color: var(--ink-soft);
+}
+
+.career-track ol {
+  display: flex;
+  align-items: center;
+}
+
+.career-track li {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  color: var(--ink-soft);
+}
+
+.career-track li:last-child {
+  flex: none;
+}
+
+.career-track li:not(:last-child)::after {
+  flex: 1;
+  height: 2px;
+  background: var(--cq-line);
+  content: '';
+}
+
+.career-track li[data-state='done']:not(:last-child)::after {
+  background: var(--gold);
+}
+
+.career-track .icon {
+  box-sizing: border-box;
+  width: 32px;
+  height: 32px;
+  padding: 6px;
+  border: 1.5px solid var(--cq-line);
+  border-radius: 50%;
+}
+
+.career-track li[data-state='done'] .icon {
+  border-color: var(--gold);
+  color: var(--gold);
+}
+
+.career-track li[data-state='now'] .icon {
+  width: 40px;
+  height: 40px;
+  border-color: var(--gold);
+  background: var(--gold);
+  color: #1c1404;
+}
+
+.career-warning {
+  color: var(--ink-soft);
+}
+
+.career-others {
+  display: grid;
+  gap: 8px;
+}

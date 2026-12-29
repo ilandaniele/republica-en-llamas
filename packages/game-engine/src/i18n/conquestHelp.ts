@@ -41,7 +41,7 @@ export const CONQUEST_HELP_ES: Record<string, string> = flattenTexts('conquest.h
     renown: {
       name: 'Fama',
       what: 'Cuánta gente te conoce, de 0 a 100. Abre la puerta de cada cargo.',
-      how: 'Hace falta 5 para concejal, 18 para intendente, 32 para diputado, 45 para gobernador y 60 para presidente. Sube militando, trabajando y con algunas cartas.',
+      how: 'Hace falta 5 para concejal, 18 para intendente, 40 para gobernador, 45 para diputado, 52 para senador y 60 para presidente. Sube militando, trabajando y con algunas cartas.',
     },
     security: {
       name: 'Custodia',
@@ -71,7 +71,7 @@ export const CONQUEST_HELP_ES: Record<string, string> = flattenTexts('conquest.h
     elections: {
       name: 'Elecciones',
       what: 'Cuánto falta para votar. Los cargos cambian de manos ese día.',
-      how: 'Para ganar uno necesitás un partido, la fama que pide el cargo y presentarte antes de que se vote.',
+      how: 'Para ganar uno necesitás un partido, presidir su sección local, la fama que pide el cargo y presentarte antes de que se vote.',
     },
     unrest: {
       name: 'Malestar',
@@ -182,7 +182,7 @@ export const CONQUEST_HELP_EN: Record<string, string> = flattenTexts('conquest.h
     renown: {
       name: 'Fame',
       what: 'How many people know you, from 0 to 100. It opens the door to every office.',
-      how: 'You need 5 for councillor, 18 for mayor, 32 for deputy, 45 for governor and 60 for president. It grows with activism, work and some cards.',
+      how: 'You need 5 for councillor, 18 for mayor, 40 for governor, 45 for deputy, 52 for senator and 60 for president. It grows with activism, work and some cards.',
     },
     security: {
       name: 'Protection',
@@ -212,7 +212,7 @@ export const CONQUEST_HELP_EN: Record<string, string> = flattenTexts('conquest.h
     elections: {
       name: 'Elections',
       what: 'How long until the country votes. Offices change hands that day.',
-      how: 'To win one you need a party, the fame the office asks for, and to run before the vote.',
+      how: 'To win one you need a party, the chair of its local section, the fame the office asks for, and to run before the vote.',
     },
     unrest: {
       name: 'Unrest',

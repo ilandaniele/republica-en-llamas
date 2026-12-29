@@ -2,6 +2,19 @@
 
 Leer primero `CLAUDE.md`, después este archivo y `security_best_practices_report.md`.
 
+## 2026-12-29 — Carrera política por pasos y plan rehecho (rama `feat/political-career`)
+
+- **Escalera:** partido, presidencia de la sección, concejal, intendente, gobernador y después diputado, senador o presidente. `player.reached` recuerda lo ganado y
+  `openOffices` (engine) dice a qué cargos se puede ir. El Senado es un cargo propio.
+- **Sección (`politics/section.ts`):** cuesta 5 de plata, 35 a 95 % de chance, suma 15 % de votos del partido. Sin ella no hay candidaturas (`needs_section`).
+- **Partidas viejas:** `withSenators` completa el Senado al cargar. No hay migración de base.
+- **Reglas:** `CONQUEST_RULES` 5 y `STORY_RULES` 10. Cambió el puntaje online: diputado vale 5.
+- **Pantalla (`features/conquest/politics/`):** `CareerTrack`, `SectionAction` y `OfficeChoice`, primeras en la pestaña Política.
+- **Cartas:** cuatro nuevas (dos de la sección, dos de senador), con tres ilustraciones del modelo local.
+- **Ritmo medido:** 60 partidas con un robot sensato. Mediana: sección en el turno 2, concejal 4, intendente 8, gobernador 12, senador 16, presidente 20.
+- **Plan:** `docs/plan-desarrollo.md` se escribió de nuevo por temas y con lo que falta en orden. La tabla de 30 fases quedó en el historial de git.
+- **Sin probar:** un teléfono real y una partida online con personas.
+
 ## 2026-12-29 — Mapa más lindo y arranque más rápido (rama `feat/prettier-map`)
 
 - **Cielo y suelo:** nubes con volumen que no tapan el país, neblina del color del cielo y praderas más ricas. Sin costo en cuadros por segundo.

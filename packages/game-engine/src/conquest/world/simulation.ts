@@ -1,4 +1,7 @@
 import { canChooseEventOption } from '../events.js';
+import { CAREER_STAGE } from '../constants.js';
+import { careerStage, openOffices } from '../elections.js';
+import { needsSection } from '../politics/section.js';
 import { presidentialCard, presidentialDecisionError } from '../presidency.js';
 import { conquestActionError } from '../rules.js';
 import { createConquestGame } from '../setup.js';
@@ -78,10 +81,13 @@ export function answerCards(
 function careerOrders(state: ConquestState): ConquestAction[] {
   const { party, candidacy, path } = state.player;
   const province = state.player.home;
+  const upwards = openOffices(state.player).filter((o) => CAREER_STAGE[o] >= careerStage(state.player));
+  const target = upwards[state.turn % upwards.length];
   return [
     ...(party ? [] : [{ type: 'join_party', party: 'ucr' } as const]),
     ...(path === 'none' ? [{ type: 'choose_path', path: 'union' } as const] : []),
-    { type: 'run_for_office' },
+    ...(needsSection(state) ? [{ type: 'call_internal' } as const] : []),
+    ...(target ? [{ type: 'run_for_office', office: target } as const] : []),
     ...(candidacy ? [{ type: 'campaign', province } as const] : []),
     { type: 'militate', province },
     { type: 'fundraise' },

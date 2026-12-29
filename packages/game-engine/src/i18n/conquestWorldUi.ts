@@ -17,7 +17,7 @@ const AREAS_ES = flattenTexts('conquest.world.area', {
     science: 'Al llegar a la presidencia.',
     nations:
       'Al llegar a la presidencia, o si el país entra en guerra. Mientras tanto, tocá un país en el mapa para leer sobre él.',
-    congress: 'Al ganar una banca de diputado.',
+    congress: 'Al ganar una gobernación o una banca de diputado o senador.',
     rule: 'Al llegar a la presidencia.',
   },
 });
@@ -38,7 +38,7 @@ const AREAS_EN = flattenTexts('conquest.world.area', {
     science: 'When you reach the presidency.',
     nations:
       'When you reach the presidency, or if the country goes to war. Until then, tap a country on the map to read about it.',
-    congress: 'When you win a seat in the lower house.',
+    congress: 'When you win a governorship or a seat as deputy or senator.',
     rule: 'When you reach the presidency.',
   },
 });

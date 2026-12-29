@@ -102,6 +102,7 @@ const REACH: Record<ConquestOffice, number> = {
   concejal: 1,
   intendente: 0.6,
   diputado: 0.5,
+  senador: 0.5,
   gobernador: 0.25,
   presidente: 0,
 };

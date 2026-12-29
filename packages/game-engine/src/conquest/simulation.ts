@@ -7,6 +7,7 @@ import type { AiPartyId } from './constants.js';
 import { countryStress } from './economy.js';
 import { canChooseEventOption, getConquestCard } from './events.js';
 import { presidentialContenders } from './politics/race.js';
+import { needsSection } from './politics/section.js';
 import { mustVote } from './politics/vote.js';
 import { presidentialCard, presidentialDecisionError } from './presidency.js';
 import { conquestActionError, openParties, reachableProvinces } from './rules.js';
@@ -100,6 +101,8 @@ export function nextAction(state: ConquestState): ConquestAction {
   if (!player.party) return { type: 'join_party', party: strongestJoinableParty(state) };
   if (player.security < LOW_SECURITY && player.funds >= COSTS.security) return { type: 'hire_security' };
   if (player.funds < LOW_FUNDS) return { type: 'fundraise' };
+  const internal: ConquestAction = { type: 'call_internal' };
+  if (needsSection(state) && !conquestActionError(state, internal)) return internal;
   const run: ConquestAction = { type: 'run_for_office' };
   if (!conquestActionError(state, run)) return run;
   if (player.candidacy && player.funds >= COSTS.campaign) return { type: 'campaign', province: player.home };

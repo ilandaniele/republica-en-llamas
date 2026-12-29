@@ -6,6 +6,7 @@ import { shiftSupport, stepRng } from '../support.js';
 import type { ConquestState } from '../types.js';
 import { localFigure } from './figures.js';
 import { breakPacts } from './pacts.js';
+import { contestSection, sectionError } from './section.js';
 import { REGIONS, regionOf } from './regions.js';
 import type { PartyRegion } from './regions.js';
 import { INTERNAL_EVERY, logPolitics, updatePolitics } from './state.js';
@@ -99,13 +100,18 @@ export function holdInternal(state: ConquestState): ConquestState {
   return logPolitics(settled, { kind: 'internal', rival, won });
 }
 
+const isMember = (state: ConquestState): boolean => !!state.player.party && !foundedOwnParty(state);
+
+/** A founder calls the members to win the party back; anyone else, to chair their local section. */
 export function callInternalError(state: ConquestState): ConquestActionError | null {
+  if (state.politics && isMember(state)) return sectionError(state);
   const error = leadershipError(state);
   if (error !== 'not_leader') return error ?? 'already_leader';
   return state.player.funds < INTERNAL_COST ? 'needs_funds' : null;
 }
 
 export function callInternal(state: ConquestState): ConquestState {
+  if (isMember(state)) return contestSection(state);
   return holdInternal({ ...state, player: shiftCareer(state.player, { funds: -INTERNAL_COST }) });
 }
 

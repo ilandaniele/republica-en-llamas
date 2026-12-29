@@ -1,5 +1,5 @@
-import { availableActions, nextOffice, takesSpyCourse, worldActionError } from '@republica/game-engine';
-import type { AiPartyId, ConquestState } from '@republica/game-engine';
+import { availableActions, foundedOwnParty, takesSpyCourse, worldActionError } from '@republica/game-engine';
+import type { AiPartyId, ConquestOffice, ConquestState } from '@republica/game-engine';
 import { officeName, partyName } from '../labels.js';
 import type { Translate } from '../labels.js';
 import { destinations } from '../world/self/destinations.js';
@@ -38,10 +38,9 @@ const NAMERS: Record<string, Namer> = {
   fundraise: (t, { household }) => t(household ? 'conquest.voter.oddJob' : 'conquest.action.fundraise'),
   militate: fixed('conquest.action.militate'),
   campaign: fixed('conquest.action.campaign'),
-  run_for_office: (t, { player }) => {
-    const target = nextOffice(player.office);
-    return t('conquest.action.run', { office: target ? officeName(t, target) : '' });
-  },
+  run_for_office: (t, _game, office) =>
+    t('conquest.action.run', { office: officeName(t, office as ConquestOffice) }),
+  call_internal: (t, game) => t(foundedOwnParty(game) ? 'conquest.own.internal' : 'conquest.career.section'),
   hire_security: fixed('conquest.action.security'),
   march: fixed('conquest.voter.march'),
   volunteer: fixed('conquest.voter.volunteer'),

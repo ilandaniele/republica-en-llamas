@@ -4,8 +4,8 @@ import type { CampaignId, ChapterDefinition, ChapterId } from './types.js';
 export const CHAPTERS: Record<ChapterId, ChapterDefinition> = {
   first_steps: { goals: { trip: 1, renown: 12, funds: 50 } },
   known_face: { goals: { party: 1, renown: 40, home: 20 } },
-  first_office: { goals: { office: 1, funds: 90, home: 35 } },
-  big_league: { goals: { office: 4, renown: 80, strongholds: 3 } },
+  first_office: { goals: { section: 1, office: 1, funds: 90, home: 35 } },
+  big_league: { goals: { office: 3, renown: 80, strongholds: 3 } },
 
   bills_paid: { goals: { trip: 1, funds: 45, turns: 5 } },
   own_voice: { goals: { ballot: 1, renown: 25, turns: 12 } },
@@ -27,7 +27,7 @@ export const CHAPTERS: Record<ChapterId, ChapterDefinition> = {
   fortune: { goals: { rank: 4, funds: 150, renown: 50 } },
   buy_influence: { goals: { party: 1, home: 25, office: 1 } },
 
-  casa_rosada: { goals: { office: 5, approval: 50, laws: 1 } },
+  casa_rosada: { goals: { office: 6, approval: 50, laws: 1 } },
   hundred_days: { goals: { approval: 48, laws: 1, techs: 2 } },
   cool_down: { goals: { calm: 19, reserves: 55, techs: 5 } },
   small_table: { goals: { treaties: 5, strongholds: 4, approval: 55 } },

@@ -1,7 +1,7 @@
-import { AI_PARTIES, CONQUEST_PROVINCE_IDS, PLAYER_PARTY_COLORS } from '../constants.js';
+import { AI_PARTIES, CONQUEST_PROVINCE_IDS, OFFICE_LADDER, PLAYER_PARTY_COLORS } from '../constants.js';
 import type { AiPartyId } from '../constants.js';
 import { MAX_PARTY_NAME } from '../rules.js';
-import type { PlayerParty, PresidentialDecision } from '../types.js';
+import type { ConquestOffice, PlayerParty, PresidentialDecision } from '../types.js';
 import type { ConquestMatchAction, EventChoice } from './types.js';
 
 export const MIN_PARTY_NAME = 2;
@@ -31,13 +31,19 @@ function parseMove({ from, to, amount }: Record<string, unknown>): ConquestMatch
     : null;
 }
 
+function parseCandidacy(office: unknown): ConquestMatchAction | null {
+  if (office === undefined) return { type: 'run_for_office' };
+  return OFFICE_LADDER.includes(office as ConquestOffice)
+    ? { type: 'run_for_office', office: office as ConquestOffice }
+    : null;
+}
+
 /** Rebuilds one of the plainest orders from known fields only; the rest are read with the solo moves. */
 export function parseBasicAction(value: unknown): ConquestMatchAction | null {
   if (!isRecord(value)) return null;
   const { type, province } = value;
   switch (type) {
     case 'fundraise':
-    case 'run_for_office':
     case 'hire_security':
     case 'develop_supplies':
     case 'civil_war':
@@ -46,6 +52,8 @@ export function parseBasicAction(value: unknown): ConquestMatchAction | null {
     case 'campaign':
     case 'train_troops':
       return isProvinceId(province) ? { type, province } : null;
+    case 'run_for_office':
+      return parseCandidacy(value.office);
     case 'move_troops':
       return parseMove(value);
     default:

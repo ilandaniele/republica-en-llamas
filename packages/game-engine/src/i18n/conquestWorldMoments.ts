@@ -3,6 +3,24 @@ import { card } from './worldCardText.js';
 
 /** What comes up at the start of a turn because of an office, a war, a decree or an invention. */
 export const MOMENTS_ES: TextTree = {
+  section_leaking_roof: card(
+    'Gotea el techo del local',
+    'La unidad básica de {{place}} tiene nueve sillas, dos baldes y una reunión en media hora. El techo no aguanta otra lluvia, y todos te miran a vos: ahora la sección es tuya.',
+    {
+      raffle: 'Organizar una rifa',
+      own_pocket: 'Pagarlo de tu bolsillo',
+      ask_the_mayor: 'Pedirle una mano al intendente',
+    },
+  ),
+  section_list_night: card(
+    'La noche de las listas',
+    'Hay que cerrar la lista de la sección antes de medianoche. Sobran nombres, faltan lugares, y alguien ya se llevó la birome para que no se firme nada.',
+    {
+      open_the_list: 'Dar lugar a la gente nueva',
+      reward_loyal: 'Premiar a los de siempre',
+      sell_a_place: 'Cederle un lugar a quien paga la campaña',
+    },
+  ),
   council_last_bus: card(
     'El último colectivo del barrio',
     'La empresa avisa que saca la línea que llega al fondo de {{place}}: dice que viaja vacía. En la parada hay treinta personas y una silla de plástico.',
@@ -73,6 +91,24 @@ export const MOMENTS_ES: TextTree = {
       speak_for_hours: 'Dar el discurso de tu vida',
       make_a_deal: 'Cerrar un acuerdo en el pasillo',
       go_home: 'Pedir la palabra otro día',
+    },
+  ),
+  senator_province_share: card(
+    'La parte de tu provincia',
+    'La ley sale si votás a favor. A cambio, en un papelito doblado, te ofrecen los fondos que tu provincia espera hace dos años.',
+    {
+      trade_the_vote: 'Aceptar el papelito',
+      hold_the_session: 'Frenar la sesión hasta que sea ley',
+      share_with_neighbours: 'Pedir lo mismo para las provincias vecinas',
+    },
+  ),
+  senator_tied_vote: card(
+    'Treinta y seis a treinta y seis',
+    'El tablero quedó empatado y falta tu voto. El recinto entero gira la cabeza, y en tu teléfono hay catorce llamadas perdidas.',
+    {
+      vote_conscience: 'Votar lo que pensás',
+      leave_the_room: 'Salir a tomar aire justo ahora',
+      ask_for_works: 'Preguntar qué obra viene con el voto',
     },
   ),
   war_sealed_letter: card(
@@ -348,6 +384,24 @@ export const MOMENTS_ES: TextTree = {
 };
 
 export const MOMENTS_EN: TextTree = {
+  section_leaking_roof: card(
+    'The branch roof is leaking',
+    'The party branch in {{place}} has nine chairs, two buckets and a meeting in half an hour. The roof will not take another storm, and everyone looks at you: the section is yours now.',
+    {
+      raffle: 'Hold a raffle',
+      own_pocket: 'Pay for it yourself',
+      ask_the_mayor: 'Ask the mayor for a hand',
+    },
+  ),
+  section_list_night: card(
+    'The night of the lists',
+    'The section has to close its list before midnight. There are too many names, too few places, and someone has taken the only pen so that nothing gets signed.',
+    {
+      open_the_list: 'Make room for new people',
+      reward_loyal: 'Reward the old hands',
+      sell_a_place: 'Give a place to whoever pays for the campaign',
+    },
+  ),
   council_last_bus: card(
     'The last bus to the outskirts',
     'The company is dropping the line that reaches the far end of {{place}}: it says the bus runs empty. At the stop there are thirty people and one plastic chair.',
@@ -418,6 +472,24 @@ export const MOMENTS_EN: TextTree = {
       speak_for_hours: 'Give the speech of your life',
       make_a_deal: 'Close a deal in the corridor',
       go_home: 'Speak another day',
+    },
+  ),
+  senator_province_share: card(
+    'What your province is owed',
+    'The law passes if you vote for it. In return, on a folded slip of paper, they offer the funds your province has been waiting two years for.',
+    {
+      trade_the_vote: 'Take the slip of paper',
+      hold_the_session: 'Hold up the session until it is law',
+      share_with_neighbours: 'Ask the same for the provinces next door',
+    },
+  ),
+  senator_tied_vote: card(
+    'Thirty-six to thirty-six',
+    'The board is tied and only your vote is missing. The whole chamber turns to look, and your phone shows fourteen missed calls.',
+    {
+      vote_conscience: 'Vote for what you believe',
+      leave_the_room: 'Step out for some air right now',
+      ask_for_works: 'Ask what gets built for that vote',
     },
   ),
   war_sealed_letter: card(

@@ -9,13 +9,14 @@ import {
 } from './constants.js';
 import { commandError, defaultMarch, defaultRecruit, movableTroops, recruitError } from './command.js';
 import { publicDutyError } from './duty.js';
-import { nextOffice } from './elections.js';
+import { nextOffice, openOffices } from './elections.js';
 import { canChooseEventOption } from './events.js';
 import { changeTradeError } from './life.js';
 import { nationalError } from './national.js';
 import { workCost } from './paths.js';
 import { politicsError } from './politics/actions.js';
 import { ALLIANCE_TERMS, DEFAULT_TERMS, allianceCost } from './politics/pacts.js';
+import { needsSection } from './politics/section.js';
 import type { PoliticsActionError } from './politics/types.js';
 import { voteError } from './politics/vote.js';
 import { presidentialDecisionError } from './presidency.js';
@@ -29,7 +30,7 @@ import type { VoterActionError } from './voter.js';
 import { civilWarStrongholds, commandedProvinces } from './war.js';
 import { nearestProvince } from './world/grid.js';
 import type { AiPartyId } from './constants.js';
-import type { ConquestAction, ConquestState, UnitType } from './types.js';
+import type { ConquestAction, ConquestOffice, ConquestState, UnitType } from './types.js';
 
 export type ConquestActionError =
   | 'game_over'
@@ -47,6 +48,7 @@ export type ConquestActionError =
   | 'already_candidate'
   | 'needs_renown'
   | 'top_office'
+  | 'office_closed'
   | 'not_active'
   | 'war_disabled'
   | 'not_commanded'
@@ -147,8 +149,20 @@ function partyError(state: ConquestState, action: ConquestAction): ConquestActio
   }
 }
 
-function campaignError(state: ConquestState, action: ConquestAction): ConquestActionError | null {
+function candidacyError(state: ConquestState, chosen?: ConquestOffice): ConquestActionError | null {
   const { party, candidacy, office, renown, status } = state.player;
+  if (status !== 'active' || state.world?.outlaw) return 'not_active';
+  if (!party) return 'needs_party';
+  if (candidacy) return 'already_candidate';
+  const target = chosen ?? nextOffice(office);
+  if (!target || office === 'presidente') return 'top_office';
+  if (!openOffices(state.player).includes(target)) return 'office_closed';
+  if (needsSection(state)) return 'needs_section';
+  return renown < RENOWN_REQUIRED[target] ? 'needs_renown' : null;
+}
+
+function campaignError(state: ConquestState, action: ConquestAction): ConquestActionError | null {
+  const { party, candidacy } = state.player;
   switch (action.type) {
     case 'militate':
       if (!party) return 'needs_party';
@@ -157,14 +171,8 @@ function campaignError(state: ConquestState, action: ConquestAction): ConquestAc
       if (!candidacy) return 'needs_candidacy';
       if (!reachableProvinces(state).includes(action.province)) return 'out_of_reach';
       return needFunds(state, COSTS.campaign);
-    case 'run_for_office': {
-      if (status !== 'active' || state.world?.outlaw) return 'not_active';
-      if (!party) return 'needs_party';
-      if (candidacy) return 'already_candidate';
-      const target = nextOffice(office);
-      if (!target) return 'top_office';
-      return renown < RENOWN_REQUIRED[target] ? 'needs_renown' : null;
-    }
+    case 'run_for_office':
+      return candidacyError(state, action.office);
     default:
       return null;
   }

@@ -59,9 +59,12 @@ export { neighbourCountry } from './neighbours.js';
 export { conquestActionError, openParties, reachableProvinces, MAX_PARTY_NAME } from './rules.js';
 export type { ConquestActionError } from './rules.js';
 export {
+  careerStage,
+  chairsSection,
   foundedOwnParty,
   isElectionTurn,
   nextOffice,
+  openOffices,
   projectElection,
   turnsUntilElection,
 } from './elections.js';
@@ -161,6 +164,8 @@ export {
   PATH_COSTS as CONQUEST_PATH_COSTS,
   COSTS as CONQUEST_COSTS,
   SECURITY_HIRE_GAIN,
+  CAREER_STAGE,
+  SEAT_THRESHOLD,
   OFFICE_LADDER,
   OFFICE_POINTS,
   PARTY_COLORS as CONQUEST_PARTY_COLORS,

@@ -49,8 +49,15 @@ describe('AI seat plans', () => {
     expect(planSeatAi(match, 's1', 'passive')).toEqual([]);
   });
 
+  it('sends newcomers through their local section before any list', () => {
+    const match = editSeat(newMatch(), 's1', { renown: 100 });
+    const plan = planSeatAi(match, 's1', 'politician');
+    expect(plan).toContainEqual({ type: 'call_internal' });
+    expect(plan).not.toContainEqual({ type: 'run_for_office' });
+  });
+
   it('never has the caretaker stand for office', () => {
-    const match = editSeat(newMatch(), 's1', { renown: 100, funds: 0 });
+    const match = editSeat(newMatch(), 's1', { renown: 100, funds: 0, reached: 'concejal' });
     expect(planSeatAi(match, 's1', 'politician')).toContainEqual({ type: 'run_for_office' });
     expect(planSeatAi(match, 's1')).not.toContainEqual({ type: 'run_for_office' });
   });

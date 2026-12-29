@@ -240,7 +240,7 @@ describe('resolveConquestRound', () => {
   it('pays points only while holding office', () => {
     const match = editSeat(newMatch(), 's1', { office: 'diputado' });
     const next = resolveConquestRound(match, {});
-    expect(next.seats[0]!.score).toBe(3);
+    expect(next.seats[0]!.score).toBe(5);
     expect(next.seats[1]!.score).toBe(0);
   });
 });
