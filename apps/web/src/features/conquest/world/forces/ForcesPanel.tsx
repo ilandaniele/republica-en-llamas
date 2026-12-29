@@ -1,7 +1,15 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { CONQUEST_PROVINCE_IDS, commandsUnit, provinceOf, raisableTypes } from '@republica/game-engine';
+import {
+  CONQUEST_PROVINCE_IDS,
+  capitalCell,
+  cellDistance,
+  commandsUnit,
+  provinceOf,
+  raisableTypes,
+} from '@republica/game-engine';
 import type { ConquestState, FieldUnit } from '@republica/game-engine';
+import { useConquestStore } from '../../conquestStore.js';
 import { visibleUnits } from '../map/useWorldMap.js';
 import { Recruitment } from './Recruitment.js';
 import { UnitCommands } from './UnitCommands.js';
@@ -11,41 +19,22 @@ import './forces.css';
 
 const idsOf = (units: readonly FieldUnit[]) => new Set(units.map(({ id }) => id));
 
-/** The player's units and the enemies in sight, as pieces to pick, with the orders of the chosen one. */
+/** The player's units, as pieces to pick, with the orders of the chosen one. */
 function Units({ game, canRecruit }: { game: ConquestState; canRecruit: boolean }) {
   const { t } = useTranslation();
-  const units = visibleUnits(game);
-  const enemies = units.filter((unit) => !commandsUnit(game, unit));
-  const groups = [
-    {
-      name: t('conquest.world.ui.yourUnits'),
-      units: units.filter((unit) => commandsUnit(game, unit)),
-      empty: t(`conquest.world.ui.${canRecruit ? 'noUnits' : 'noCommand'}`),
-    },
-    { name: t('conquest.world.ui.otherUnits'), units: enemies, empty: t('conquest.world.ui.noOthers') },
-  ];
-  const [open, setOpen] = useState(0);
+  const visible = visibleUnits(game);
+  const units = visible.filter((unit) => commandsUnit(game, unit));
+  const enemies = visible.filter((unit) => !commandsUnit(game, unit));
   const [chosenId, setChosenId] = useState<number | null>(null);
-  const [known, setKnown] = useState(() => idsOf(units));
-  const shown = groups[open]!;
-  const chosen = shown.units.find(({ id }) => id === chosenId) ?? shown.units[0];
-  const show = (index: number) => {
-    setOpen(index);
-    setKnown(idsOf(units));
-  };
+  const [known] = useState(() => idsOf(units));
+  const chosen = units.find(({ id }) => id === chosenId) ?? units[0];
   return (
-    <section className="forces-units" aria-label={shown.name}>
-      <div className="forces-switch" role="group" aria-label={t('conquest.world.forces.show')}>
-        {groups.map(({ name, units: { length } }, index) => (
-          <button key={name} type="button" aria-pressed={index === open} onClick={() => show(index)}>
-            {name} <strong>{length}</strong>
-          </button>
-        ))}
-      </div>
+    <section className="forces-units" aria-labelledby="forces-yours">
+      <h3 id="forces-yours">{t('conquest.world.ui.yourUnits')}</h3>
       {chosen ? (
         <>
           <ul className="forces-tiles">
-            {shown.units.map((unit) => (
+            {units.map((unit) => (
               <UnitTile
                 key={unit.id}
                 game={game}
@@ -59,21 +48,33 @@ function Units({ game, canRecruit }: { game: ConquestState; canRecruit: boolean 
           <UnitCommands key={chosen.id} game={game} unit={chosen} enemies={enemies} />
         </>
       ) : (
-        <p className="forces-empty">{shown.empty}</p>
+        <p className="forces-empty">{t(`conquest.world.ui.${canRecruit ? 'noUnits' : 'noCommand'}`)}</p>
       )}
     </section>
   );
 }
 
+/** Where units can be raised: first the province being looked at, then the nearest to the player. */
+function recruitingGrounds(game: ConquestState, wanted: string | null): string[] {
+  const { cell } = game.world!.hero;
+  const distance = (id: string) => {
+    if (id === wanted) return -2;
+    return id === provinceOf(cell) ? -1 : cellDistance(cell, capitalCell(id));
+  };
+  return CONQUEST_PROVINCE_IDS.filter((id) => raisableTypes(game, id).length > 0).sort(
+    (a, b) => distance(a) - distance(b),
+  );
+}
+
 /** Every unit under the player's orders and, beside them, where new ones come from. */
 export function ForcesPanel({ game }: { game: ConquestState }) {
-  const provinces = CONQUEST_PROVINCE_IDS.filter((id) => raisableTypes(game, id).length > 0);
-  const near = provinceOf(game.world!.hero.cell);
-  const start = provinces.find((id) => id === near) ?? provinces[0];
+  const selected = useConquestStore((s) => s.selected);
+  const provinces = recruitingGrounds(game, selected);
+  const canRecruit = provinces.length > 0;
   return (
-    <div className="forces-panel world-orders" data-recruits={!!start}>
-      <Units game={game} canRecruit={!!start} />
-      {start && <Recruitment game={game} provinces={provinces} start={start} />}
+    <div className="forces-panel world-orders" data-recruits={canRecruit}>
+      <Units game={game} canRecruit={canRecruit} />
+      {canRecruit && <Recruitment game={game} provinces={provinces} />}
     </div>
   );
 }

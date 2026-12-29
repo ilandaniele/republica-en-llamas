@@ -35,7 +35,7 @@ export function useFlatTaps(
         return { id: piece.id, gap };
       })
       .sort((a, b) => a.gap - b.gap)[0];
-    if (nearest && nearest.gap <= TOUCH_PX) world.onPiece(nearest.id);
+    if (nearest && nearest.gap <= TOUCH_PX) world.onPiece(nearest.id, isOrder);
     else if (cell !== null) world.onCell(cell, isOrder);
   };
   return { onClick: tap(false), onContextMenu: tap(true) };

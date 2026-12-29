@@ -26,6 +26,8 @@ export interface MapPiece {
   slot: number;
   /** It takes the player's orders. */
   isYours: boolean;
+  /** It fights against the player's side. */
+  isEnemy: boolean;
   /** Read out and shown under it when picked. */
   name: string;
 }
@@ -135,8 +137,8 @@ export interface MapWorld {
   look: { cell: number; key: string };
   /** The place the card on the table is about. */
   cardCell: number | null;
-  onPiece: (id: PieceId) => void;
+  onPiece: (id: PieceId, isOrder: boolean) => void;
   onNation: (id: string) => void;
-  /** `isOrder` when the player asked to go there at once. */
+  /** `isOrder` when the player asked the picked piece to go there. */
   onCell: (cell: number, isOrder: boolean) => void;
 }

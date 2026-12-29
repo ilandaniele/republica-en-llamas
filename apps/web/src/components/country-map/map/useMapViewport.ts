@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { PointerEvent as ReactPointerEvent } from 'react';
 import { WORLD_BOUNDS } from '../atlas/atlas.js';
+import { useSteering } from './useSteering.js';
 import { prefersReducedMotion } from '../../../lib/reducedMotion.js';
 
 export interface View {
@@ -161,6 +162,12 @@ export function useMapViewport(width: number, height: number) {
     };
     svg.addEventListener('wheel', onWheel, { passive: false });
     return () => svg.removeEventListener('wheel', onWheel);
+  });
+
+  useSteering(svgRef, (right, down) => {
+    cancelAnimationFrame(frame.current);
+    const { x, y, ...size } = viewRef.current;
+    takeOver(clampView({ ...size, x: x + right * size.h, y: y + down * size.h }, frameNow()));
   });
 
   const onPointerDown = (event: ReactPointerEvent<SVGSVGElement>) => {

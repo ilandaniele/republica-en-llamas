@@ -41,7 +41,7 @@ export function useWorldTaps(world: MapWorld | undefined, atlas: AtlasShapes | n
     if (country) return world.onNation(country);
     if (isFar) return;
     const piece = pieceAt(x, y);
-    if (piece) world.onPiece(piece.id);
+    if (piece) world.onPiece(piece.id, isOrder);
     else if (cell !== null) world.onCell(cell, isOrder);
   };
 }

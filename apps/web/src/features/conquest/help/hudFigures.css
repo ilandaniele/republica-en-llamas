@@ -67,8 +67,8 @@
   width: 28px;
   height: 28px;
   border-radius: 50%;
-  background: color-mix(in srgb, var(--tone) 18%, transparent);
-  color: var(--tone);
+  background: color-mix(in srgb, var(--own, var(--tone)) 20%, transparent);
+  color: var(--own, var(--tone));
 }
 
 .hud-icon .icon {
@@ -197,10 +197,14 @@
   }
 }
 
+/* It hangs from the figure it is about, without leaving the row. */
 @media (min-width: 1024px) and (min-height: 640px) {
   .hud-help {
-    right: 0;
-    width: 22rem;
+    --width: 24rem;
+    left: clamp(0px, calc(var(--at, 0px) - var(--width) / 2), calc(100% - var(--width)));
+    width: var(--width);
+    max-height: calc(100dvh - 9rem);
+    overflow-y: auto;
   }
 }
 
@@ -255,4 +259,30 @@
   .hud-value:has(> .trend) {
     animation: none;
   }
+}
+
+/* Each figure of the country is told apart by the colour of its picture; how it goes is in the word and its colour. */
+.hud-reading[data-item='inflation'] {
+  --own: #ff9f5a;
+}
+.hud-reading[data-item='dollar'] {
+  --own: #6fdc8c;
+}
+.hud-reading[data-item='unemployment'] {
+  --own: #c3a6ff;
+}
+.hud-reading[data-item='unrest'] {
+  --own: #ff7f7a;
+}
+.hud-reading[data-item='crime'] {
+  --own: #6db4ff;
+}
+.hud-reading[data-item='approval'] {
+  --own: #f6cf5f;
+}
+.hud-reading[data-item='alarm'] {
+  --own: #d6f25c;
+}
+.hud-reading[data-item='elections'] {
+  --own: #5fdccb;
 }

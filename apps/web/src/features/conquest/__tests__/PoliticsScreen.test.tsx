@@ -118,6 +118,7 @@ describe('Conquest government and elections', () => {
     const loaded = loadConquestSave()!.game;
     expect(loaded.politics!.government!.name).toBeTruthy();
     mount(loaded);
+    fireEvent.click(screen.getByRole('button', { name: /^Se vota/ }));
     expect(screen.getByText(/Gobierna el país/)).toBeInTheDocument();
   });
 });

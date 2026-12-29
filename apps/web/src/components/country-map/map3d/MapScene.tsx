@@ -2,6 +2,7 @@ import { Suspense, lazy, useEffect, useMemo, useState } from 'react';
 import type { Ref } from 'react';
 import { OrbitControls, useCursor } from '@react-three/drei';
 import { useThree } from '@react-three/fiber';
+import { MOUSE, TOUCH } from 'three';
 import { isStriped, partyColor } from '../palette.js';
 import { lensStep } from '../map/mapLens.js';
 import type { ConquestMapProps } from '../map/ConquestMap.js';
@@ -56,6 +57,9 @@ import { WorldLayer } from './world/WorldLayer.js';
 const ScreenEffects = lazy(() => import('./graphics/ScreenEffects.js'));
 
 const HOME_TARGET_TUPLE = HOME_TARGET.toArray();
+/** Dragging moves the map, like a paper one; the right button or two fingers turn it. */
+const MOUSE_BUTTONS = { LEFT: MOUSE.PAN, MIDDLE: MOUSE.ROTATE, RIGHT: MOUSE.ROTATE };
+const FINGERS = { ONE: TOUCH.PAN, TWO: TOUCH.DOLLY_ROTATE };
 const NO_TROOPS: ReadonlySet<string> = new Set();
 /** Close enough to tell one unit from another. */
 const WORLD_DISTANCE = 3.4;
@@ -174,6 +178,8 @@ export function MapScene({
         minPolarAngle={MIN_TILT}
         maxPolarAngle={MAX_TILT}
         screenSpacePanning={false}
+        mouseButtons={MOUSE_BUTTONS}
+        touches={FINGERS}
       />
       <CameraRig
         focus={look ? cellSpot(look.cell) : focus}

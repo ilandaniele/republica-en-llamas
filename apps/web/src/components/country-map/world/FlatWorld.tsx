@@ -1,14 +1,16 @@
 import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { capitalCell, cellPoint } from '@republica/game-engine';
 import { visibleNames } from '../map/cityLabels.js';
 import { FORCE_BADGE, ZONE_RING } from '../map/warMarks.js';
 import { ASIDE } from './useFlatTaps.js';
 import { asideOf } from './mapWorld.js';
 import type { MapGoal, MapPiece, MapWorld } from './mapWorld.js';
-import { UNIT_GLYPHS } from './unitGlyphs.js';
+import { pieceToken } from './unitPictures.js';
 import './flatWorld.css';
 
 const CELL = 8;
+const HERO_COLOR = '#f7b733';
 /** Zoom factor under which the places show up. */
 const SITES_FROM = 0.6;
 /** Less ash than this is not worth a stain. */
@@ -27,11 +29,18 @@ const line = (cells: readonly number[]) => cells.map((cell) => cellPoint(cell).j
 const onTop = (pieces: readonly MapPiece[]) =>
   [...pieces].sort((a, b) => Number(a.id === 'hero') - Number(b.id === 'hero'));
 
+/** The two sizes of a token, in pixels: the player's own stands taller than the rest. */
+const TOKEN = { hero: 62, unit: 50 } as const;
+/** How much of a token is above the middle of its cell. */
+const TOKEN_RISE = 0.66;
+
 function FlatPiece({ piece, isPicked, k }: { piece: MapPiece; isPicked: boolean; k: number }) {
-  const { side, look, strength, id, cell, name } = piece;
+  const { t } = useTranslation();
+  const { side, look, strength, id, cell, name, isEnemy } = piece;
   const isHero = id === 'hero';
-  const { fill, text } = FORCE_BADGE[side];
+  const size = isHero ? TOKEN.hero : TOKEN.unit;
   const [x, y] = asideOf(piece);
+  const label = isEnemy ? t('conquest.play.enemy', { name }) : name;
   return (
     <g className="flat-piece" style={{ transform: at(cell).replace(/([\d.-]+) ([\d.-]+)/, '$1px, $2px') }}>
       <g
@@ -39,27 +48,41 @@ function FlatPiece({ piece, isPicked, k }: { piece: MapPiece; isPicked: boolean;
         data-picked={isPicked}
         data-piece={id}
         role="img"
-        aria-label={strength ? `${name}, ${strength}` : name}
+        aria-label={strength ? `${label}, ${strength}` : label}
       >
-        {isHero && <circle r="21" className="flat-hero-ring" />}
-        <circle r={isHero ? 16 : 12} fill={isHero ? '#f7b733' : fill} stroke={isHero ? '#0a101d' : text} />
-        <path
-          d={UNIT_GLYPHS[look]}
-          transform={isHero ? 'translate(-10.8 -10.8) scale(0.9)' : 'translate(-8.4 -8.4) scale(0.7)'}
-          fill="none"
-          stroke={isHero ? '#0a101d' : text}
+        {isEnemy && <EnemyRing />}
+        <ellipse
+          cy="12"
+          rx={size * 0.4}
+          ry={size * 0.17}
+          className="flat-base"
+          fill={isHero ? HERO_COLOR : FORCE_BADGE[side].fill}
         />
+        <image href={pieceToken(look)} x={-size / 2} y={-size * TOKEN_RISE} width={size} height={size} />
         {strength !== undefined && (
-          <text y="21" fill={text}>
-            {strength}
-          </text>
+          <g className="flat-strength">
+            <rect x="-10" y="15" width="20" height="14" rx="7" fill={FORCE_BADGE[side].fill} />
+            <text y="25.5" fill={FORCE_BADGE[side].text}>
+              {strength}
+            </text>
+          </g>
         )}
         {isHero && (
-          <text y="35" className="flat-hero-name">
+          <text y="38" className="flat-hero-name">
             {name}
           </text>
         )}
       </g>
+    </g>
+  );
+}
+
+/** Two red rings around whoever fights the player, which throb to be seen at a glance. */
+function EnemyRing() {
+  return (
+    <g className="flat-enemy">
+      <circle r="27" />
+      <circle r="33" />
     </g>
   );
 }

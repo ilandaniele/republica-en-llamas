@@ -28,7 +28,7 @@ function president(): ConquestState {
 
 const units = () => useConquestStore.getState().game!.world!.units;
 const tiles = () => [...document.querySelectorAll<HTMLButtonElement>('.forces-tile')];
-const recruits = () => within(screen.getByRole('region', { name: 'Reclutar' }));
+const recruits = () => within(screen.getByRole('region', { name: /^Reclutar en/ }));
 
 function Host() {
   const game = useConquestStore((s) => s.game);

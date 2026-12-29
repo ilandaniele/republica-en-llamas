@@ -3,6 +3,7 @@ export const HUD_ITEMS = [
   'inflation',
   'dollar',
   'unemployment',
+  'unrest',
   'crime',
   'approval',
   'alarm',
@@ -13,8 +14,8 @@ export const HUD_ITEMS = [
   'dose',
   'actions',
 ] as const;
-export const PLACE_ITEMS = ['unrest', 'support', 'strength', 'moves'] as const;
-export const MAP_MARKS = ['colour', 'badge', 'strength', 'hero', 'red', 'card'] as const;
+export const PLACE_ITEMS = ['support', 'strength', 'moves'] as const;
+export const MAP_MARKS = ['move', 'order', 'hero', 'red', 'colour', 'badge', 'strength', 'card'] as const;
 export const TONES = ['gold', 'red', 'good', 'bad'] as const;
 export const TURN_STEPS = ['cards', 'act', 'end'] as const;
 

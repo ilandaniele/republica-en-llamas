@@ -68,27 +68,22 @@ export function PresidencyStrip({
           </div>
         ))}
       </dl>
-      <p className="conquest-presidency-feedback">
-        <span data-tone={toneOf(supportDelta)}>
+      <ul className="conquest-presidency-feedback">
+        <li data-tone={toneOf(supportDelta)}>
           {t('conquest.presidency.support', { value: signed(supportDelta) })}
-        </span>
+        </li>
         {wallet !== undefined && (
-          <>
-            {' · '}
-            <span data-tone={toneOf(wallet)}>
-              {t('conquest.presidency.wallet', { value: signed(wallet) })}
-            </span>
-          </>
+          <li data-tone={toneOf(wallet)}>{t('conquest.presidency.wallet', { value: signed(wallet) })}</li>
         )}
-        {' · '}
-        {flatPoints
-          ? t('conquest.presidency.flatPoints', { points: flatPoints })
-          : bonus > 0
-            ? t('conquest.presidency.bonus', { bonus })
-            : t('conquest.presidency.noBonus', { threshold: PRESIDENCY_GOOD_APPROVAL })}
-        {' · '}
-        {t('conquest.presidency.risk')}
-      </p>
+        <li>
+          {flatPoints
+            ? t('conquest.presidency.flatPoints', { points: flatPoints })
+            : bonus > 0
+              ? t('conquest.presidency.bonus', { bonus })
+              : t('conquest.presidency.noBonus', { threshold: PRESIDENCY_GOOD_APPROVAL })}
+        </li>
+        <li>{t('conquest.presidency.risk')}</li>
+      </ul>
     </section>
   );
 }

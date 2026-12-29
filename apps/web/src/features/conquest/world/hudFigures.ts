@@ -1,6 +1,10 @@
 import {
   ASSASSINATION_THRESHOLD,
   atomOf,
+  nationalUnrest,
+  provincesOnTheBrink,
+  purchasingPower,
+  unrestLevel,
   costOfLiving,
   crimeAround,
   crimeLevel,
@@ -23,6 +27,7 @@ type Reading = (state: ConquestState) => number | undefined;
 const FEW_GUARDS = 35;
 const CRIME_TONES = { low: 'good', medium: 'warn', high: 'bad', extreme: 'bad' } as const;
 const WALLET_TONES = { debt: 'bad', broke: 'bad', tight: 'warn', steady: 'good', rich: 'good' } as const;
+const UNREST_TONES = { calm: 'good', protest: 'warn', riot: 'bad', revolt: 'bad' } as const;
 const ECONOMY_ICONS = { inflation: 'priceTag', dollar: 'dollar', unemployment: 'briefcase' } as const;
 
 /** How far a figure is from the end of the last turn. */
@@ -49,6 +54,30 @@ function alarmFigure(t: Translate, game: ConquestState): HudFigure[] {
   ];
 }
 
+function economyNotes(t: Translate, game: ConquestState) {
+  const loss = Math.round((1 - purchasingPower(game)) * 100);
+  return {
+    inflation: loss > 0 ? t('conquest.country.priceLoss', { loss }) : t('conquest.country.priceSafe'),
+    dollar: undefined,
+    unemployment: t('conquest.country.unemployment'),
+  };
+}
+
+function unrestFigure(t: Translate, game: ConquestState, change: number): HudFigure {
+  const unrest = nationalUnrest(game);
+  const brink = provincesOnTheBrink(game);
+  const level = unrestLevel({ unrest });
+  return {
+    item: 'unrest',
+    icon: 'fist',
+    value: t(`conquest.play.unrest.${level}`),
+    tone: brink ? 'bad' : UNREST_TONES[level],
+    change,
+    isWorseUp: true,
+    note: brink ? t('conquest.country.brink', { count: brink }) : t('conquest.country.noBrink'),
+  };
+}
+
 /** How the country is doing: the row of icons at the top. */
 export function countryFigures(t: Translate, game: ConquestState, last: ConquestState | null): HudFigure[] {
   const change = changeSince(game, last);
@@ -56,6 +85,7 @@ export function countryFigures(t: Translate, game: ConquestState, last: Conquest
   const crime = crimeAround(game);
   const approval = approvalOf(game);
   const until = turnsUntilElection(game);
+  const notes = economyNotes(t, game);
   return [
     ...(economy ? economyReadings(t, economy) : []).map(({ id, value, tone }): HudFigure => ({
       item: id,
@@ -64,7 +94,9 @@ export function countryFigures(t: Translate, game: ConquestState, last: Conquest
       tone,
       change: change((state) => nationalEconomy(state)?.[id]),
       isWorseUp: true,
+      ...(notes[id] && { note: notes[id] }),
     })),
+    unrestFigure(t, game, change(nationalUnrest)),
     {
       item: 'crime',
       icon: 'siren',

@@ -50,7 +50,7 @@ export function WorldPanel({ game }: { game: ConquestState }) {
         onEscape={close}
       >
         <header className="world-panel-bar">
-          <h2 id="world-panel-title">{t(panelTitle(game, panel))}</h2>
+          <h2 id="world-panel-title">{t(panelTitle(panel))}</h2>
           <button
             ref={closeButton}
             type="button"

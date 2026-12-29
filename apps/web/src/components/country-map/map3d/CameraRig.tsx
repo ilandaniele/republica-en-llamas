@@ -1,9 +1,10 @@
-import { useEffect, useImperativeHandle, useRef } from 'react';
+import { useEffect, useImperativeHandle, useMemo, useRef } from 'react';
 import type { Ref } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import { MathUtils, Spherical, Vector3 } from 'three';
 import type { Camera, Fog, PerspectiveCamera } from 'three';
 import type { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
+import { useSteering } from '../map/useSteering.js';
 import {
   HOME_POSITION,
   HOME_TARGET,
@@ -55,6 +56,7 @@ function clampTarget(controls: OrbitControls) {
 }
 
 const offset = new Vector3();
+const push = new Vector3();
 const orbit = new Spherical();
 /** The camera never goes closer to a mountain than this. */
 const CLEARANCE = 0.14;
@@ -112,6 +114,8 @@ export function CameraRig({
 }) {
   const controls = useThree((state) => state.controls) as OrbitControls | null;
   const invalidate = useThree((state) => state.invalidate);
+  const canvas = useThree((state) => state.gl.domElement);
+  const stage = useMemo(() => ({ current: canvas.parentElement }), [canvas]);
   const flight = useRef<Flight | null>(null);
   const visitedFrom = useRef<Pose | null>(null);
 
@@ -142,6 +146,20 @@ export function CameraRig({
     orbit.radius = clamped;
     return target.clone().add(new Vector3().setFromSpherical(orbit));
   };
+
+  useSteering(stage, (right, down) => {
+    if (!controls) return;
+    flight.current = null;
+    visitedFrom.current = null;
+    const { target, object } = controls;
+    offset.subVectors(object.position, target);
+    const heading = Math.atan2(offset.x, offset.z);
+    push.set(right, 0, down).multiplyScalar(offset.length()).applyAxisAngle(object.up, heading);
+    target.add(push);
+    object.position.add(push);
+    controls.update();
+    invalidate();
+  });
 
   useImperativeHandle(handle, () => ({
     zoom: (factor) => {

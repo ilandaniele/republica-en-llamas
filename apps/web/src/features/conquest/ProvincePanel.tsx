@@ -5,11 +5,14 @@ import {
   CONQUEST_PATH_COSTS,
   crimeLevel,
   gripIn,
+  hasSayIn,
   provinceCrime,
+  raisableTypes,
   unrestLevel,
 } from '@republica/game-engine';
 import type { ConquestProvince, ConquestState } from '@republica/game-engine';
 import { ActionButton } from './ActionButton.js';
+import { CloseButton } from './CloseButton.js';
 import { DutyAction } from './DutyAction.js';
 import { ProtestActions } from './national/ProtestActions.js';
 import { ProvincePolitics } from './politics/ProvincePolitics.js';
@@ -18,6 +21,7 @@ import { SpentActions } from './OutcomeNotice.js';
 import { SignatureAction } from './trades/SignatureAction.js';
 import { TroopOrders } from './orders/TroopOrders.js';
 import { isDangerous } from './world/crime.js';
+import { useWorldStore } from './world/worldStore.js';
 import { partyColor } from '../../components/country-map/palette.js';
 
 function SupportBars({ game, province }: { game: ConquestState; province: ConquestProvince }) {
@@ -98,6 +102,7 @@ function GangPresence({ game, id }: { game: ConquestState; id: string }) {
 
 function ProvinceActions({ game, province }: { game: ConquestState; province: ConquestProvince }) {
   const { t } = useTranslation();
+  const open = useWorldStore((s) => s.open);
   const { path, rank } = game.player;
   return (
     <div className="conquest-panel-actions">
@@ -134,6 +139,11 @@ function ProvinceActions({ game, province }: { game: ConquestState; province: Co
         </ActionButton>
       )}
       <SignatureAction game={game} province={province.id} />
+      {game.world && hasSayIn(game, 'forces') && raisableTypes(game, province.id).length > 0 && (
+        <button type="button" className="conquest-button" onClick={() => open('forces')}>
+          {t('conquest.play.recruitHere')}
+        </button>
+      )}
       <TroopOrders key={province.id} game={game} province={province} />
     </div>
   );
@@ -173,16 +183,7 @@ export function ProvincePanel({
             {game.player.home === id && <span className="conquest-tag">{t('conquest.panel.home')}</span>}
           </p>
         </div>
-        <button
-          type="button"
-          className="conquest-icon-button"
-          onClick={onClose}
-          aria-label={t('conquest.panel.close')}
-        >
-          <svg viewBox="0 0 14 14" width="14" height="14" aria-hidden="true">
-            <path d="M3 3l8 8M11 3l-8 8" stroke="currentColor" strokeWidth="1.6" />
-          </svg>
-        </button>
+        <CloseButton label={t('conquest.panel.close')} onClick={onClose} />
       </header>
       <SupportBars game={game} province={province} />
       <Meter

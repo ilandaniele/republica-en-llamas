@@ -4,7 +4,6 @@ import { hasSayIn } from '@republica/game-engine';
 import type { Area, ConquestState } from '@republica/game-engine';
 import { AtomTab } from '../atom/AtomTab.js';
 import { CongressTab } from './CongressTab.js';
-import { CountryTab } from './CountryTab.js';
 import { DecreesTab } from './DecreesTab.js';
 import { FaithTab } from './FaithTab.js';
 import { TabList } from './TabList.js';
@@ -13,26 +12,24 @@ import '../orders.css';
 import './government.css';
 import './congress.css';
 
-const TABS = ['country', 'congress', 'decrees', 'faith', 'atom'] as const;
+const TABS = ['congress', 'decrees', 'faith', 'atom'] as const;
 type Tab = (typeof TABS)[number];
 
-const AREA_OF: Partial<Record<Tab, Area>> = {
+const AREA_OF: Record<Tab, Area> = {
   congress: 'congress',
   decrees: 'rule',
   faith: 'rule',
   atom: 'atom',
 };
 
-/** How the country is doing, Congress, emergency orders, religion and the bomb: the president decides, everyone else follows. */
+/** Congress, emergency orders, religion and the bomb: the president decides, everyone else follows. */
 export function GovernmentPanel({ game }: { game: ConquestState }) {
   const { t } = useTranslation();
-  const [tab, setTab] = useState<Tab>('country');
+  const [tab, setTab] = useState<Tab | null>(null);
   const [isNewVote, setNewVote] = useState(false);
-  const tabs = TABS.filter((id) => {
-    const area = AREA_OF[id];
-    return !area || hasSayIn(game, area);
-  });
-  if (tabs.length === 1) return <CountryTab game={game} />;
+  const tabs = TABS.filter((id) => hasSayIn(game, AREA_OF[id]));
+  const active = tabs.find((id) => id === tab) ?? tabs[0];
+  if (!active) return null;
   const changeTab = (next: Tab) => {
     setTab(next);
     setNewVote(false);
@@ -46,15 +43,14 @@ export function GovernmentPanel({ game }: { game: ConquestState }) {
       <TabList
         label={t('conquest.world.government.tabs')}
         tabs={tabs.map((id) => ({ id, name: t(`conquest.world.government.tab.${id}`) }))}
-        active={tab}
+        active={active}
         onChange={changeTab}
       />
-      <div role="tabpanel" id={tabPanelId(tab)} aria-labelledby={tabId(tab)}>
-        {tab === 'country' && <CountryTab game={game} />}
-        {tab === 'congress' && <CongressTab game={game} isNewVote={isNewVote} onSent={showVote} />}
-        {tab === 'decrees' && <DecreesTab game={game} />}
-        {tab === 'faith' && <FaithTab game={game} onSent={showVote} />}
-        {tab === 'atom' && <AtomTab game={game} />}
+      <div role="tabpanel" id={tabPanelId(active)} aria-labelledby={tabId(active)}>
+        {active === 'congress' && <CongressTab game={game} isNewVote={isNewVote} onSent={showVote} />}
+        {active === 'decrees' && <DecreesTab game={game} />}
+        {active === 'faith' && <FaithTab game={game} onSent={showVote} />}
+        {active === 'atom' && <AtomTab game={game} />}
       </div>
     </div>
   );

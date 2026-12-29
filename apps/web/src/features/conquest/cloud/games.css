@@ -35,12 +35,13 @@
   display: flex;
   overflow: hidden;
   border-radius: var(--radius-panel);
+  border: 1px solid var(--line);
   background: var(--panel);
-  box-shadow: inset 0 0 0 1px var(--line);
 }
 
 .game-card[data-open] {
-  box-shadow: inset 0 0 0 2px var(--gold);
+  border-color: var(--gold);
+  outline: 1px solid var(--gold);
 }
 
 .game-card-open {
@@ -126,7 +127,7 @@
 
 .game-card-new {
   background: none;
-  box-shadow: none;
+  border-color: transparent;
   outline: 2px dashed var(--line);
   outline-offset: -2px;
 }

@@ -1,27 +1,50 @@
 /* Recruiting: a shelf of pieces with their price, and the one about to be paid for. */
-.forces-recruit-bar {
+.forces-places {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
+  flex-wrap: wrap;
+  gap: 6px;
 }
 
-.forces-recruit-bar .conquest-field {
-  flex: 0 1 220px;
+.forces-places button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 6px 14px;
+  border: 1px solid var(--cq-line);
+  border-radius: 99px;
+  background: var(--raised);
+  color: var(--ink-soft);
+  font-size: 0.95rem;
+  transition: transform 140ms var(--ease-out);
+}
+
+.forces-places button[aria-pressed='true'] {
+  border-color: var(--gold);
+  color: var(--white);
+  font-weight: 700;
+}
+
+.forces-places .forces-place-map {
+  background: none;
+  color: var(--gold);
+  font-weight: 600;
 }
 
 .forces-recruits {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(44px, 1fr));
-  gap: 3px;
+  grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
+  gap: 6px;
 }
 
 .forces-recruit {
   display: grid;
   justify-items: center;
+  align-content: start;
   gap: 2px;
   width: 100%;
-  padding: 5px 0;
+  height: 100%;
+  padding: 4px 4px 6px;
   border: 2px solid transparent;
   border-radius: 12px;
   background: var(--raised);
@@ -35,8 +58,26 @@
   border-color: var(--gold);
 }
 
+.forces-recruit > img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  border-radius: 9px;
+  object-fit: cover;
+}
+
+.forces-recruit-name {
+  color: var(--white);
+  font-size: 0.875rem;
+  line-height: 1.2;
+}
+
 .forces-recruit[data-locked='true'] {
   color: var(--ink-muted);
+}
+
+.forces-recruit[data-locked='true'] > img {
+  filter: grayscale(1) brightness(0.6);
 }
 
 .forces-price {
@@ -65,11 +106,14 @@
 }
 
 .forces-offer {
+  position: sticky;
+  bottom: 0;
   display: grid;
   gap: 4px;
   padding: 8px 10px 10px;
   border-radius: 12px;
   background: var(--raised);
+  box-shadow: 0 -10px 18px -6px rgb(4 10 22 / 70%);
 }
 
 .forces-offer h4 {
@@ -160,15 +204,8 @@
 
 @media (min-width: 760px) {
   .forces-recruits {
-    grid-template-columns: repeat(auto-fill, minmax(78px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
     gap: 8px;
-  }
-  .forces-recruit {
-    padding: 10px 6px;
-  }
-  .forces-recruit .unit-icon {
-    width: 38px;
-    height: 38px;
   }
   .forces-offer {
     gap: 10px;

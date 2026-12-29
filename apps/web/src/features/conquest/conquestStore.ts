@@ -154,12 +154,15 @@ export const useConquestStore = create<ConquestStore>((set, get) => {
       const game = createConquestGame(seed, options);
       update({ game, record: newRecord(options, ticket) });
       forgetGame();
-      set({ selected: isSidePanelLayout() ? game.player.home : null });
+      set({ selected: isSidePanelLayout() && !game.world ? game.player.home : null });
     },
     act: play,
     command: play,
     endTurn: () => play({ type: 'end_turn' }),
-    select: (selected) => set({ selected, order: null }),
+    select: (selected) => {
+      if (selected) useWorldStore.getState().pick(null);
+      set({ selected, order: null });
+    },
     startOrder: (from, unit) => {
       const { game } = get();
       const order = game && startTroopOrder(game, from, unit);

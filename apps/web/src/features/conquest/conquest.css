@@ -1175,7 +1175,9 @@
 }
 
 .conquest-presidency-feedback {
-  font-size: 0.85rem;
+  display: grid;
+  gap: 4px;
+  font-size: 0.9rem;
   color: var(--cq-muted);
 }
 

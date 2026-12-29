@@ -1,0 +1,32 @@
+/* What stands behind a figure of the country, inside its pop-up. */
+.hud-help .conquest-hud-line {
+  margin: 0;
+  padding: 0;
+  color: var(--ink-soft);
+  font-size: 1rem;
+  line-height: 1.45;
+}
+
+.hud-help .conquest-hud-warning {
+  padding: 8px 12px;
+  border-radius: var(--radius);
+  background: #3a1510;
+  color: #ffc4b8;
+}
+
+.hud-help p strong {
+  color: var(--white);
+}
+
+.hud-help .conquest-tag {
+  justify-self: start;
+  margin: 0;
+}
+
+.hud-help .conquest-presidency {
+  margin: 0;
+  padding: 10px 0 0;
+  border: 0;
+  border-top: 1px solid var(--line);
+  background: none;
+}

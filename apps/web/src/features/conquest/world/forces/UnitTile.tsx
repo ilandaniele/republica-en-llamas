@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { MAX_STRENGTH, UNIT_PROFILES } from '@republica/game-engine';
 import type { ConquestState, FieldUnit } from '@republica/game-engine';
 import { Icon } from '../../../../components/Icon.js';
-import { UnitIcon } from '../../../../components/country-map/world/UnitIcon.js';
+import { unitPhoto } from '../../../../components/country-map/world/unitPictures.js';
 import { unitName } from '../unitNames.js';
 import { healthOf } from './health.js';
 
@@ -28,7 +28,7 @@ export function UnitTile({
   onChoose: (id: number) => void;
 }) {
   const { t } = useTranslation();
-  const { id, type, side, strength, moves, target } = unit;
+  const { id, type, strength, moves, target } = unit;
   const max = UNIT_PROFILES[type].moves;
   const health = healthOf(strength);
   const left = stepsLeft(moves, max);
@@ -44,15 +44,12 @@ export function UnitTile({
       <button
         type="button"
         className="forces-tile"
-        data-side={side}
         data-health={health}
         aria-pressed={isChosen}
         aria-label={reading}
         onClick={() => onChoose(id)}
       >
-        <span className="forces-icon">
-          <UnitIcon kind={type} size={28} />
-        </span>
+        <img src={unitPhoto(type)} width={96} height={96} alt="" />
         {target !== undefined && <Icon name="flag" className="forces-tile-flag" />}
         <span className="forces-tile-figures">
           <span className="forces-steps">

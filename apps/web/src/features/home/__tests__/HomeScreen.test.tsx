@@ -7,6 +7,8 @@ import { useGameStore } from '../../../stores/gameStore.js';
 import HomeScreen from '../HomeScreen.js';
 
 const navigate = vi.hoisted(() => vi.fn());
+const accountGames = vi.hoisted(() => ({ data: [] as { id: number }[] }));
+vi.mock('../../../hooks/useSavedGames.js', () => ({ useSavedGames: () => accountGames }));
 vi.mock('@gsap/react', () => ({ useGSAP: () => ({ contextSafe: (run: unknown) => run }) }));
 vi.mock('../../../lib/playtest.js', () => ({ isPlaytestMode: true }));
 vi.mock('react-router', async (importOriginal) => ({
@@ -59,6 +61,23 @@ describe('home menu', () => {
     expect(navigate).toHaveBeenLastCalledWith('/jugar', { state: { group: 'president', fresh: true } });
     pick('Seguir tu historia, turno 12');
     expect(navigate).toHaveBeenLastCalledWith('/jugar');
+  });
+
+  it('counts the open game with the account ones, uploaded or not', () => {
+    const list = () => screen.queryByRole('button', { name: /^Tus partidas/ });
+    const openWith = (ids: number[]) => {
+      cleanup();
+      accountGames.data = ids.map((id) => ({ id }));
+      renderScreen(<HomeScreen />);
+    };
+    localStorage.setItem(STORY_SAVE, JSON.stringify({ game: { seed: 7, turn: 1, isOver: false } }));
+    openWith([7]);
+    expect(list()).toBeNull();
+    openWith([3]);
+    expect(list()).toHaveTextContent('Tus partidas (2)');
+    openWith([7, 3]);
+    expect(list()).toHaveTextContent('Tus partidas (2)');
+    accountGames.data = [];
   });
 
   it('starts a career from the chosen office', async () => {

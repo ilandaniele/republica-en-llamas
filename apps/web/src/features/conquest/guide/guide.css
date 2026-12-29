@@ -80,7 +80,7 @@
 [data-guide='yours'] .hud-figures[data-kind='yours'],
 [data-guide='actions'] :is(.piece-actions, .action-deck),
 [data-guide='end'] .conquest-end-turn,
-[data-guide='done'] :is(.goal-bar, .campaign-panel) {
+[data-guide='done'] .goal-bar {
   border-radius: var(--radius);
   outline: 3px solid var(--gold);
   outline-offset: 3px;
@@ -96,7 +96,7 @@
 @media (min-width: 1024px) and (min-height: 640px) {
   .conquest-screen .conquest-map-column > .guide {
     position: absolute;
-    right: var(--beside-side);
+    right: 12px;
     bottom: 80px;
     left: calc(var(--piece-width) + 24px);
   }
@@ -106,8 +106,7 @@
   .guide-card {
     transition: none;
   }
-  [data-guide]
-    :is(.hud-figures, .piece-actions, .action-deck, .conquest-end-turn, .goal-bar, .campaign-panel) {
+  [data-guide] :is(.hud-figures, .piece-actions, .action-deck, .conquest-end-turn, .goal-bar) {
     animation: none;
   }
 }

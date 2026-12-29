@@ -18,5 +18,8 @@ function onDeskChange(notify: () => void) {
   return () => query?.removeEventListener?.('change', notify);
 }
 
+/** A mouse has a second button for orders; a finger gives them with a plain tap. */
+export const hasMouse = (): boolean => queryOf('(hover: hover) and (pointer: fine)')?.matches ?? true;
+
 /** Whether there is room to lay the panels around the map; it follows the window as it changes. */
 export const useIsDesk = (): boolean => useSyncExternalStore(onDeskChange, isDesk);

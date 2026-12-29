@@ -8,6 +8,8 @@ const AREA_OF: Partial<Record<WorldPanelId, Area>> = {
   science: 'science',
   nations: 'nations',
 };
+/** Any of these gives something to do in the government's drawer. */
+const GOVERNING: readonly Area[] = ['congress', 'rule', 'atom'];
 
 const OWN_TITLES: Partial<Record<OpenPanel, string>> = {
   help: 'conquest.help.title',
@@ -21,12 +23,10 @@ const OWN_TITLES: Partial<Record<OpenPanel, string>> = {
 /** The drawers the player has a use for today; the rest show up as they gain power. */
 export const openPanels = (game: ConquestState): WorldPanelId[] =>
   WORLD_PANELS.filter((id) => {
+    if (id === 'government') return GOVERNING.some((area) => hasSayIn(game, area));
     const area = AREA_OF[id];
     return !area || hasSayIn(game, area);
   });
 
-/** Whoever has no part in Congress or the presidency only reads how the country is doing. */
-export function panelTitle(game: ConquestState, panel: OpenPanel): string {
-  const isReader = panel === 'government' && !hasSayIn(game, 'congress') && !hasSayIn(game, 'rule');
-  return OWN_TITLES[panel] ?? `conquest.world.ui.panel.${isReader ? 'country' : panel}`;
-}
+export const panelTitle = (panel: OpenPanel): string =>
+  OWN_TITLES[panel] ?? `conquest.world.ui.panel.${panel}`;
