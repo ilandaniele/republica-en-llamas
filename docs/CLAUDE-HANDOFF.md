@@ -2,6 +2,19 @@
 
 Leer primero `CLAUDE.md`, después este archivo y `security_best_practices_report.md`.
 
+## 2026-12-29 — Varias partidas por cuenta, pantalla más limpia, personas y ciudades nuevas (rama `feat/many-saved-games`, sin publicar)
+
+- **Partidas:** migración `0019_conquest_games.sql`, hasta `MAX_SAVED_GAMES` por cuenta. `cloud/GamesDialog.tsx` las lista con su cara. Se abre desde la portada y desde Opciones.
+- **Elegir y ordenar:** `world/map/PlayPanel.tsx` (izquierda) muestra pieza, provincia o descanso. Botón derecho: `GoalPrompt`. Teléfono: `GoalOrder`. Se fue `PieceBar`.
+- **Estado del país:** se fue la ventana "El país". Cada ícono de arriba (`help/HudFigures.tsx`) abre su explicación al pasar el mouse o al tocarlo; el detalle sale de `world/CountryDetails.tsx`.
+- **Reclutar:** botones de provincia y fotos en vez de lista desplegable (`world/forces/Recruitment.tsx`). Fichas y fotos en `apps/web/public/units/`, hechas con el modelo local (`art/local-model/units.py`).
+- **Enemigos:** solo en el mapa, con anillo rojo que late (`FlatWorld`, `PieceMarks`).
+- **Mover el mapa:** `map/useSteering.ts`, WASD, flechas y mouse contra el borde. No actúa si hay un campo enfocado o una ventana abierta.
+- **Personas:** `art/blender/human_models.py` + `mapkit/humans.py` reemplazan a `heroes.py`. Usan MPFB 2.0.18 y los paquetes CC0 `makehuman_system_assets` y `suits01`, fuera
+  del repo (`~/.cache/mpfb`). Ver `art/README.md`. Al acercarse, la figura se achica más que los edificios (`FIGURE_FACTOR`).
+- **Ciudades:** paleta más clara, vidrio celeste y afueras con jardines y calles (`suburb` en `mapkit/blocks.py`). El pasto llega hasta las casas (`CLEARED` en `groundMarks.ts`).
+- **Sin probar:** un teléfono real.
+
 ## 2026-12-29 — Carrera política por pasos y plan rehecho ([PR 250](https://github.com/ilandaniele/republica-en-llamas/pull/250), en producción)
 
 - **Escalera:** partido, presidencia de la sección, concejal, intendente, gobernador y después diputado, senador o presidente. `player.reached` recuerda lo ganado y
