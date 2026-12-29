@@ -1,4 +1,4 @@
-import type { TextTree } from './conquestWorldNames.js';
+import type { TextTree } from './flattenTexts.js';
 
 /** What the nuclear age adds to each group of names of the living world. */
 export const ATOM_NAMES_ES: Record<string, TextTree> = {

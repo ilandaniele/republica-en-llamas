@@ -1,5 +1,5 @@
-import { flattenTexts } from './conquestWorldNames.js';
-import type { TextTree } from './conquestWorldNames.js';
+import { flattenTexts } from './flattenTexts.js';
+import type { TextTree } from './flattenTexts.js';
 import { card } from './worldCardText.js';
 
 /** The cards of a dangerous street. */

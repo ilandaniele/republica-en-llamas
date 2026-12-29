@@ -1,4 +1,4 @@
-import { flattenTexts } from './conquestWorldNames.js';
+import { flattenTexts } from './flattenTexts.js';
 
 /** The player's campaign: its chapters, what each goal asks for and how to get there. */
 export const CONQUEST_CAMPAIGN_ES: Record<string, string> = flattenTexts('conquest.saga', {

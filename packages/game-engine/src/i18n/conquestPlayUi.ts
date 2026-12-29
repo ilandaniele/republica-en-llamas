@@ -1,4 +1,4 @@
-import { flattenTexts } from './conquestWorldNames.js';
+import { flattenTexts } from './flattenTexts.js';
 
 /** The frame of the game screen: figures, options, actions by kind and the guided first turn. */
 export const CONQUEST_PLAY_UI_ES: Record<string, string> = flattenTexts('conquest.play', {
@@ -48,7 +48,6 @@ export const CONQUEST_PLAY_UI_ES: Record<string, string> = flattenTexts('conques
     sound: 'Sonido',
     language: 'Idioma',
     game: 'Esta partida',
-    newGame: 'Partida nueva',
     newGameHint: 'Elegís otro personaje. Recién ahí se reemplaza esta partida.',
     leave: 'Salir al inicio',
     leaveHint: 'La partida queda guardada.',
@@ -136,7 +135,6 @@ export const CONQUEST_PLAY_UI_EN: Record<string, string> = flattenTexts('conques
     sound: 'Sound',
     language: 'Language',
     game: 'This game',
-    newGame: 'New game',
     newGameHint: 'You pick another character. Only then is this game replaced.',
     leave: 'Back to the start',
     leaveHint: 'The game stays saved.',

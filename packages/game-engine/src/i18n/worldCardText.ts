@@ -1,4 +1,4 @@
-import type { TextTree } from './conquestWorldNames.js';
+import type { TextTree } from './flattenTexts.js';
 
 /** A card of the living world: its title, what happens and the text of each answer. */
 export const card = (title: string, body: string, option: Record<string, string> = {}): TextTree => ({

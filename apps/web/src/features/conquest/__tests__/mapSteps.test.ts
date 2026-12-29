@@ -20,14 +20,14 @@ describe('long work in steps', () => {
     let now = 0;
     const clock = vi.spyOn(performance, 'now').mockImplementation(() => now);
     let pageTurns = 0;
-    let isDone = false;
-    const page = () => {
+    const { port1: page, port2: queue } = new MessageChannel();
+    page.onmessage = () => {
       pageTurns++;
-      if (!isDone) setTimeout(page);
+      queue.postMessage(null);
     };
-    setTimeout(page);
+    queue.postMessage(null);
     await finishInSlices(count(10, () => (now += 20)));
-    isDone = true;
+    page.close();
     clock.mockRestore();
     expect(pageTurns).toBeGreaterThan(5);
   });

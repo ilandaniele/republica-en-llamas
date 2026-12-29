@@ -1,5 +1,5 @@
-import { flattenTexts } from './conquestWorldNames.js';
-import type { TextTree } from './conquestWorldNames.js';
+import { flattenTexts } from './flattenTexts.js';
+import type { TextTree } from './flattenTexts.js';
 import { ATOM_CARDS_EN, ATOM_CARDS_ES } from './conquestAtomCards.js';
 import { CRIME_CARDS_EN, CRIME_CARDS_ES } from './conquestCrime.js';
 import { GLOBE_CARDS_EN, GLOBE_CARDS_ES } from './conquestGlobeCards.js';

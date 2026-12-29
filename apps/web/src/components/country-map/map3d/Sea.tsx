@@ -12,7 +12,7 @@ import type { ReliefUniforms } from './relief.js';
 import { toWorld } from './world.js';
 
 /** Where the map fades out: sunlit haze over the sea. */
-export const HAZE = '#7d9db0';
+export const HAZE = '#8fb3c8';
 const SEA_SIZE = 1200;
 const ESTUARY = toWorld(...project(-57.3, -35));
 

@@ -1,4 +1,13 @@
 export const SHELL_ES: Record<string, string> = {
+  'conquest.play.options.newGame': 'Partida nueva',
+  'difficulty.easy.label': 'Fácil',
+  'difficulty.normal.label': 'Normal',
+  'difficulty.hard.label': 'Difícil',
+  'difficulty.crisis.label': 'Crisis',
+  'difficulty.easy.flavor': 'El viento sopla a tu favor. Por ahora.',
+  'difficulty.normal.flavor': 'La república tiembla. Vos decidís si cae.',
+  'difficulty.hard.flavor': 'El abismo te mira. ¿Lo vas a mirar vos también?',
+  'difficulty.crisis.flavor': 'Todo está en llamas. Bienvenido.',
   'common.back': 'Volver',
   'common.backHome': 'Volver al inicio',
   'common.retry': 'Probar otra vez',
@@ -135,6 +144,15 @@ export const SHELL_ES: Record<string, string> = {
 };
 
 export const SHELL_EN: Record<string, string> = {
+  'conquest.play.options.newGame': 'New game',
+  'difficulty.easy.label': 'Easy',
+  'difficulty.normal.label': 'Normal',
+  'difficulty.hard.label': 'Hard',
+  'difficulty.crisis.label': 'Crisis',
+  'difficulty.easy.flavor': 'The wind is at your back. For now.',
+  'difficulty.normal.flavor': 'The republic trembles. You decide if it falls.',
+  'difficulty.hard.flavor': 'The abyss stares at you. Will you stare back?',
+  'difficulty.crisis.flavor': 'Everything is on fire. Welcome.',
   'common.back': 'Back',
   'common.backHome': 'Back to home',
   'common.retry': 'Try again',

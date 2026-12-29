@@ -1,4 +1,4 @@
-import type { TextTree } from './conquestWorldNames.js';
+import type { TextTree } from './flattenTexts.js';
 import { card } from './worldCardText.js';
 
 /** What comes up at the start of a turn because of an office, a war, a decree or an invention. */

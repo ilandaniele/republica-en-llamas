@@ -1,4 +1,4 @@
-import { flattenTexts } from './conquestWorldNames.js';
+import { flattenTexts } from './flattenTexts.js';
 
 /** What every figure, mark and colour of the game screen means, and what a turn asks for. */
 export const CONQUEST_HELP_ES: Record<string, string> = flattenTexts('conquest.help', {

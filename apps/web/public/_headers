@@ -15,5 +15,8 @@
 /illustrations/*
   Cache-Control: public, max-age=3600
 
+/textures/*
+  Cache-Control: public, max-age=3600
+
 /scenes/*
   Cache-Control: public, max-age=86400

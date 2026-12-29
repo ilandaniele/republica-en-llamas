@@ -10,7 +10,7 @@ import { useTransientValue } from './hooks/useTransientValue.js';
 import { OldAddressRedirect } from './components/OldAddressRedirect.js';
 import { RouteFocus } from './components/RouteFocus.js';
 import { ClassicCloudSave } from './components/classic-cloud/ClassicCloudSave.js';
-import { prefetchRoutesWhenIdle, screens } from './app/routes.js';
+import { screens } from './app/routes.js';
 
 const {
   DebatePracticeScreen,
@@ -81,7 +81,6 @@ export function PurchaseSuccessToast() {
 export default function App() {
   useEffect(() => {
     initAnalytics();
-    return prefetchRoutesWhenIdle(['presidentSelect', 'game']);
   }, []);
   return (
     <SoundProvider>

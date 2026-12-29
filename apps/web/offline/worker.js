@@ -40,6 +40,15 @@ async function shellResponse(request) {
   return (await findSaved(SHELL_CACHE, request)) ?? fetch(request);
 }
 
+/** The map is large and never changes under the same name: it is saved the first time it is opened. */
+async function packResponse(request) {
+  const saved = await findSaved(SHELL_CACHE, request);
+  if (saved) return saved;
+  const response = await fetch(request);
+  if (response.ok) await (await caches.open(SHELL_CACHE)).put(request, response.clone());
+  return response;
+}
+
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(SHELL_CACHE).then((cache) => cache.addAll(shell)));
 });
@@ -63,5 +72,6 @@ self.addEventListener('fetch', (event) => {
   if (request.method !== 'GET' || origin !== self.location.origin || pathname.startsWith('/api/')) return;
   if (request.mode === 'navigate') event.respondWith(pageResponse(request));
   else if (shell.includes(pathname)) event.respondWith(shellResponse(request));
+  else if (pathname.endsWith('.pack')) event.respondWith(packResponse(request));
   else if (MEDIA_PATHS.some((path) => pathname.startsWith(path))) event.respondWith(mediaResponse(event));
 });

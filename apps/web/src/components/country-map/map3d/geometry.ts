@@ -26,6 +26,12 @@ const NEIGHBOUR_BOTTOM = -0.03;
 const provinces = new Map<string, BufferGeometry>();
 let neighbours: BufferGeometry | null = null;
 
+/** Takes the land already built instead of working it out. */
+export function adoptLand(built: ReadonlyMap<string, BufferGeometry>, abroad: BufferGeometry) {
+  built.forEach((geometry, id) => provinces.set(id, geometry));
+  neighbours = abroad;
+}
+
 /** The province's patch of terrain (group 0, party colour) with its cliffs (group 1). */
 export function provinceGeometry(id: string): BufferGeometry {
   let geometry = provinces.get(id);

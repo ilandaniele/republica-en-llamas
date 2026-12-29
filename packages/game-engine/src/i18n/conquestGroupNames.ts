@@ -1,4 +1,4 @@
-import type { TextTree } from './conquestWorldNames.js';
+import type { TextTree } from './flattenTexts.js';
 
 type Named = Record<'news' | 'act' | 'actHint' | 'error', Record<string, string>>;
 

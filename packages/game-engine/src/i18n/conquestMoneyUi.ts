@@ -1,4 +1,4 @@
-import { flattenTexts } from './conquestWorldNames.js';
+import { flattenTexts } from './flattenTexts.js';
 
 /** How the player's money is doing, and how long they have left in prison. */
 export const CONQUEST_MONEY_UI_ES: Record<string, string> = flattenTexts('conquest.world', {

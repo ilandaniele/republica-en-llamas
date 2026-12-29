@@ -104,15 +104,6 @@ export const en: Record<string, string> = withNewsEn({
   'event.geo_002.choice_c': 'Fund integration with provinces and civil organizations',
   'event.geo_002.choice_d': 'Request foreign aid and restrict new admissions',
   'event.geo_005.choice_d': 'Diversify suppliers and arrange joint purchases',
-  // ─── Difficulty ────────────────────────────────────────────────────────────
-  'difficulty.easy.label': 'Easy',
-  'difficulty.normal.label': 'Normal',
-  'difficulty.hard.label': 'Hard',
-  'difficulty.crisis.label': 'Crisis',
-  'difficulty.easy.flavor': 'The wind is at your back. For now.',
-  'difficulty.normal.flavor': 'The republic trembles. You decide if it falls.',
-  'difficulty.hard.flavor': 'The abyss stares at you. Will you stare back?',
-  'difficulty.crisis.flavor': 'Everything is on fire. Welcome.',
 
   // ─── Shocks ────────────────────────────────────────────────────────────────
   'shock.oilPriceSpike': 'Oil Price Spike',

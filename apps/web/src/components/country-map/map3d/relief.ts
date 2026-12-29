@@ -178,6 +178,11 @@ export function showGroundMarks(relief: ReliefUniforms, marks: Texture) {
 /** Decoded away from the page, which a picture this large would freeze, and with nothing done to its colours. */
 const AS_STORED: ImageBitmapOptions = { premultiplyAlpha: 'none', colorSpaceConversion: 'none' };
 
+/** Asks for the pictures of the ground ahead of time, so they are at hand when the scene wants them. */
+export function prefetchGround() {
+  for (const url of [DETAIL_URL, CONTINENT_URL]) void fetch(url, { priority: 'low' }).catch(() => undefined);
+}
+
 /** Streams the baked ground in after the map is up; the biome tint shows until then. */
 export function loadSatellite(relief: ReliefUniforms, onLoad: () => void): () => void {
   let cancelled = false;
@@ -248,19 +253,31 @@ varying vec2 vReliefUv;
 /** How much of the party colour lies on the ground: a band along the border and a veil that lifts up close. */
 float partyShare(vec2 detailUv, float distance) {
   float fromBorder = texture2D(uEdges, detailUv).r;
-  float band = 1.0 - smoothstep(0.0, 1.0, fromBorder);
-  float veil = mix(0.02, 0.24, smoothstep(6.0, 30.0, distance));
-  return max(veil + band * band * 0.46, uLens * 0.6) * uParty;
+  float far = smoothstep(6.0, 30.0, distance);
+  float band = 1.0 - smoothstep(0.0, mix(0.3, 0.85, far), fromBorder);
+  float veil = mix(0.02, 0.24, far);
+  float stain = band * band * 0.5;
+  return max(veil + stain, uLens * 0.6) * uParty;
 }
 
-/** A bright line where the day's march ends, and darker land beyond it. */
+/** Read between its cells, so the edge bends instead of following their corners. */
+float reachAt(vec2 at) {
+  vec2 uv = (at - uReachRect.xy) * uReachRect.zw;
+  vec2 step = 0.6 / vec2(textureSize(uReach, 0));
+  return 0.25 * (texture2D(uReach, uv + step).r + texture2D(uReach, uv - step).r
+    + texture2D(uReach, uv + vec2(step.x, -step.y)).r + texture2D(uReach, uv + vec2(-step.x, step.y)).r);
+}
+
+/** A fine line that glows inwards where the day's march ends, and darker land beyond it. */
 vec3 withReach(vec3 ground, vec2 at) {
-  float reach = texture2D(uReach, (at - uReachRect.xy) * uReachRect.zw).r;
+  if (uReachMix == 0.0) return ground;
+  float reach = reachAt(at);
   float inside = smoothstep(0.42, 0.58, reach);
-  float line = 1.0 - smoothstep(0.8, 2.2, abs(reach - 0.5) / max(fwidth(reach), 0.004));
+  float core = 1.0 - smoothstep(0.4, 1.3, abs(reach - 0.5) / max(fwidth(reach), 0.002));
+  float line = max(core * 0.85, inside * (1.0 - smoothstep(0.5, 0.62, reach)) * 0.22);
   vec3 beyond = mix(vec3(dot(ground, vec3(0.3, 0.59, 0.11))), ground, 0.7) * 0.72;
   vec3 lit = mix(beyond, ground * 1.1, inside);
-  return mix(ground, mix(lit, vec3(0.62, 0.86, 1.0), line * 0.9), uReachMix);
+  return mix(ground, mix(lit, vec3(0.62, 0.86, 1.0), line), uReachMix);
 }
 `;
 
@@ -326,6 +343,7 @@ float eyeDistance = length(vViewPosition);
 vec3 drawn = texture2D(uBiome, vReliefUv).rgb * clamp(1.0 + (relief.r * 2.0 - 1.0) * 1.3, 0.22, 1.7);
 vec3 ground = mix(drawn, texture2D(uSatellite, vReliefUv).rgb, uSatelliteMix);
 ground = mix(ground, texture2D(uDetail, detailUv).rgb, detail);
+ground = richer(ground);
 float steep = 1.0 - vSlope.y;
 vec3 cover = mix(vec3(0.0), texture2D(uCover, detailUv).rgb, detail);
 vec3 kind = groundKind(cover, steep);
@@ -334,7 +352,7 @@ float paleness = 1.0 - (max(ground.r, max(ground.g, ground.b)) - min(ground.r, m
 ground = mix(ground, bedrock(vGround) * (0.45 + shine * 2.6), kind.y * smoothstep(0.3, 0.6, steep) * 0.75);
 float moss = (kind.y * 0.6 + kind.z) * smoothstep(0.45, 0.7, fbm(vGround.xz * 9.0)) * smoothstep(-0.2, 0.5, vSlope.z + 0.1);
 ground = mix(ground, vec3(0.1, 0.15, 0.035) * (0.5 + shine * 3.0), moss * 0.5 * smoothstep(0.42, 0.2, vGround.y));
-ground *= 1.0 + groundGrain(vGround, kind, eyeDistance);
+ground *= meadow(vGround.xz, kind, eyeDistance) * (1.0 + groundGrain(vGround, kind, eyeDistance));
 float settled = smoothstep(0.16, 0.34, shine + (fbm(vGround.xz * 16.0) - 0.5) * 0.3) * smoothstep(0.2, 0.7, paleness) * smoothstep(0.1, 0.16, vGround.y);
 float beach = (1.0 - smoothstep(0.08, 0.3, relief.a + (noise(vGround.xz * 30.0) - 0.5) * 0.12)) * (1.0 - smoothstep(0.02, 0.05, vGround.y));
 ground = mix(ground, mix(vec3(0.34, 0.27, 0.17), vec3(0.5, 0.42, 0.28), smoothstep(0.0, 0.14, relief.a)) * (0.8 + noise(vGround.xz * 160.0) * 0.3), beach * 0.85);

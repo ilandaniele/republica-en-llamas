@@ -1,4 +1,4 @@
-import { flattenTexts } from './conquestWorldNames.js';
+import { flattenTexts } from './flattenTexts.js';
 
 /** Parts of the game that open with power, and the way into each one. */
 const AREAS_ES = flattenTexts('conquest.world.area', {

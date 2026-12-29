@@ -11,7 +11,16 @@ export function finish<T>(steps: Steps<T>): T {
   return step.value;
 }
 
-const breathe = () => new Promise<void>((resolve) => setTimeout(resolve));
+/** A message instead of a timer: browsers hold back timers that follow one another. */
+const breathe = () =>
+  new Promise<void>((resolve) => {
+    const { port1, port2 } = new MessageChannel();
+    port1.onmessage = () => {
+      port1.close();
+      resolve();
+    };
+    port2.postMessage(null);
+  });
 
 /** Does the work in short slices, with room between them for the page to draw and answer. */
 export async function finishInSlices<T>(steps: Steps<T>): Promise<T> {

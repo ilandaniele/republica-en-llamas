@@ -1,23 +1,32 @@
 import { lazy } from 'react';
+import { loadGameTexts } from '../lib/i18n.js';
 import { whenIdle } from '../lib/whenIdle.js';
+
+/** A screen that speaks of the game waits for its texts too. */
+const withGameTexts =
+  <Screen>(load: () => Promise<Screen>) =>
+  async () => {
+    const [screen] = await Promise.all([load(), loadGameTexts()]);
+    return screen;
+  };
 
 // Single source for route chunks, so React.lazy and prefetching share one import() per screen.
 export const routeLoaders = {
   home: () => import('../features/home/HomeScreen.js'),
-  game: () => import('../features/game/GameScreen.js'),
-  crisis: () => import('../features/game/CrisisScreen.js'),
-  debatePractice: () => import('../features/game/debate/DebatePracticeScreen.js'),
-  gameOver: () => import('../features/game-over/GameOverScreen.js'),
-  leaderboard: () => import('../features/leaderboard/LeaderboardScreen.js'),
-  history: () => import('../features/history/HistoryScreen.js'),
+  game: withGameTexts(() => import('../features/game/GameScreen.js')),
+  crisis: withGameTexts(() => import('../features/game/CrisisScreen.js')),
+  debatePractice: withGameTexts(() => import('../features/game/debate/DebatePracticeScreen.js')),
+  gameOver: withGameTexts(() => import('../features/game-over/GameOverScreen.js')),
+  leaderboard: withGameTexts(() => import('../features/leaderboard/LeaderboardScreen.js')),
+  history: withGameTexts(() => import('../features/history/HistoryScreen.js')),
   presidentSelect: () => import('../features/president-select/PresidentSelectScreen.js'),
   auth: () => import('../features/auth/AuthScreen.js'),
   register: () => import('../features/auth/RegisterScreen.js'),
   login: () => import('../features/auth/LoginScreen.js'),
   passwordReset: () => import('../features/auth/PasswordResetScreen.js'),
   profile: () => import('../features/auth/ProfileScreen.js'),
-  conquest: () => import('../features/conquest/ConquestScreen.js'),
-  conquestOnline: () => import('../features/conquest/online/OnlineScreen.js'),
+  conquest: withGameTexts(() => import('../features/conquest/ConquestScreen.js')),
+  conquestOnline: withGameTexts(() => import('../features/conquest/online/OnlineScreen.js')),
   terms: () => import('../features/legal/TermsScreen.js'),
 };
 

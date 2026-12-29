@@ -10,5 +10,5 @@
     "noUnusedParameters": false,
     "types": ["vite/client"]
   },
-  "include": ["src"]
+  "include": ["src", "bundling/virtual-modules.d.ts"]
 }

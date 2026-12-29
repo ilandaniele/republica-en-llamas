@@ -1,4 +1,4 @@
-import { flattenTexts } from './conquestWorldNames.js';
+import { flattenTexts } from './flattenTexts.js';
 
 /** The newspaper, the player's own organisation and what each army carries. */
 export const CONQUEST_GROUP_UI_ES: Record<string, string> = flattenTexts('conquest.world', {

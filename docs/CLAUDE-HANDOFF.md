@@ -2,7 +2,16 @@
 
 Leer primero `CLAUDE.md`, después este archivo y `security_best_practices_report.md`.
 
-## 2026-12-29 — IA prendida (rama `feat/turn-on-ai`)
+## 2026-12-29 — Mapa más lindo y arranque más rápido (rama `feat/prettier-map`)
+
+- **Cielo y suelo:** nubes con volumen que no tapan el país, neblina del color del cielo y praderas más ricas. Sin costo en cuadros por segundo.
+- **Paquete del mapa:** `bundling/mapPack.ts` junta modelos y terreno ya armado en un archivo comprimido al compilar. Con 4G y teléfono simulado el mapa aparece en unos 7,7 s; antes, 13,4 s.
+  Al cambiar un modelo o `terrainMesh.ts` no hay que hacer nada: se rehace en cada compilación.
+- **Textos en dos partes:** `i18n/front.ts` para portada y cuentas, el resto con cada pantalla del juego (`withGameTexts` en `routes.ts`).
+- **Medidas y detalles:** `docs/graficos.md`, "Arranque del mapa 3D" y "Cielo, nubes y color".
+- **Sin probar:** un teléfono real.
+
+## 2026-12-29 — IA prendida ([PR 249](https://github.com/ilandaniele/republica-en-llamas/pull/249), en producción)
 
 - **Qué:** `"ai": { "binding": "AI" }` en `apps/api/wrangler.jsonc`. Modelo `@cf/google/gemma-4-26b-a4b-it`. Para apagarla alcanza con sacar esa línea y desplegar.
 - **Costo medido:** unas 8 neuronas por respuesta libre y 5 por consejo. Con el tope de 300 por día son unas 2.400 de las 10.000 gratis.

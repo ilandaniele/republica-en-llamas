@@ -38,13 +38,27 @@ vec3 grainAt(vec3 at, float scale) {
 
 /** Light of the grain around 0: the kind of ground decides its texture, and two sizes of it hide the tiling. */
 float groundGrain(vec3 at, vec3 kind, float distance) {
-  float close = 1.0 - smoothstep(1.5, 7.0, distance);
+  float close = 1.0 - smoothstep(2.0, 10.0, distance);
   float middle = 1.0 - smoothstep(9.0, 26.0, distance);
   if (middle == 0.0) return 0.0;
   vec3 strength = kind * vec3(1.15, 2.1, 1.7);
   float grain = dot(grainAt(at.zyx + 0.37, FAR_GRAIN) - 0.5, strength) * middle * 0.6;
   if (close > 0.0) grain += dot(grainAt(at, NEAR_GRAIN) - 0.5, strength) * close;
   return grain * uGrainMix;
+}
+
+/** The satellite sees the ground through a pale veil of air: this takes it off. */
+vec3 richer(vec3 ground) {
+  float light = dot(ground, vec3(0.3, 0.59, 0.11));
+  return max(mix(vec3(light), ground, 1.04), 0.0) * (0.74 + 0.8 * smoothstep(0.0, 0.5, light));
+}
+
+/** Dry and lush stretches of open ground, where the picture taken from space is one flat colour. */
+vec3 meadow(vec2 at, vec3 kind, float distance) {
+  float seen = (1.0 - smoothstep(8.0, 22.0, distance)) * (1.0 - kind.y);
+  if (seen <= 0.0) return vec3(1.0);
+  float lush = fbm(at * 3.4) * 0.6 + noise(at * 14.0) * 0.4;
+  return mix(vec3(1.0), mix(vec3(1.18, 1.06, 0.92), vec3(0.76, 0.92, 0.8), lush), seen * 0.8);
 }
 
 /** Layers of stone that follow the height, bent and broken, from reddish in the north to grey in the south. */

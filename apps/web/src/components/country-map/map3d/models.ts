@@ -5,6 +5,8 @@ import { FORCE_BADGE } from '../map/warMarks.js';
 import type { Mesh } from 'three';
 import { foliageMaterial } from './graphics/foliage.js';
 import { weathered } from './graphics/surface.js';
+import { loadMapPack } from './pack/mapPack.js';
+import { MODEL_FOLDER } from './pack/models.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 
 /** Props built in Blender by `art/blender/map_models.py`; each is one vertex-coloured mesh. */
@@ -92,7 +94,10 @@ let pending: Promise<MapModels | null> | null = null;
 let ready: MapModels | null = null;
 
 async function loadGeometry(loader: GLTFLoader, name: MapModelName): Promise<BufferGeometry> {
-  const gltf = await loader.loadAsync(`${import.meta.env.BASE_URL}models/${name}.glb`);
+  const packed = (await loadMapPack())?.get(MODEL_FOLDER + name);
+  const gltf = packed
+    ? await loader.parseAsync(packed.slice().buffer, '')
+    : await loader.loadAsync(`${import.meta.env.BASE_URL}models/${name}.glb`);
   let geometry: BufferGeometry | null = null;
   gltf.scene.traverse((child) => {
     if ((child as Mesh).isMesh) geometry ??= (child as Mesh).geometry;
