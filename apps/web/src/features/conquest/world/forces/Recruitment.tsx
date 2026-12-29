@@ -1,70 +1,50 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import {
-  UNIT_PROFILES,
-  argentineUnits,
-  columnError,
-  isColumnType,
-  lacksTech,
-  leadsResistance,
-  raisableTypes,
-  raiseCost,
-} from '@republica/game-engine';
+import { lacksTech, raisableTypes, raiseCost } from '@republica/game-engine';
 import type { ConquestState, FieldUnitType } from '@republica/game-engine';
+import { Icon } from '../../../../components/Icon.js';
 import { UnitIcon } from '../../../../components/country-map/world/UnitIcon.js';
 import { provinceName } from '../../labels.js';
-import { OrderButton } from '../OrderButton.js';
+import { RecruitOffer } from './RecruitOffer.js';
+import './recruit.css';
 
-const TRAITS = ['attack', 'defense', 'moves', 'range'] as const;
-const traitKey = (trait: (typeof TRAITS)[number]) => (trait === 'attack' ? 'attackPower' : trait);
-
-function Recruit({ game, type, province }: { game: ConquestState; type: FieldUnitType; province: string }) {
+function RecruitTile({
+  game,
+  type,
+  isChosen,
+  onChoose,
+}: {
+  game: ConquestState;
+  type: FieldUnitType;
+  isChosen: boolean;
+  onChoose: (type: FieldUnitType) => void;
+}) {
   const { t } = useTranslation();
-  const profile = UNIT_PROFILES[type];
+  const cost = raiseCost(game, type);
   const isLocked = lacksTech(game, type);
-  const gear = leadsResistance(game) ? undefined : argentineUnits(type)[0]?.gear;
-  const canForm = isColumnType(type) && columnError(game, type, province) !== 'no_command';
+  const price = t(`conquest.world.forces.${isLocked ? 'locked' : 'price'}`, { cost });
   return (
-    <li className="forces-recruit" data-locked={isLocked}>
-      <span className="forces-icon">
+    <li>
+      <button
+        type="button"
+        className="forces-recruit"
+        data-locked={isLocked}
+        data-short={game.player.funds < cost}
+        aria-pressed={isChosen}
+        aria-label={`${t(`conquest.world.unit.${type}`)}. ${price}`}
+        onClick={() => onChoose(type)}
+      >
         <UnitIcon kind={type} size={30} />
-      </span>
-      <div>
-        <h4>{t(`conquest.world.unit.${type}`)}</h4>
-        <p>{t(`conquest.world.unitHint.${type}`)}</p>
-        {gear && <p>{t('conquest.world.ui.kit', { gear })}</p>}
-      </div>
-      <dl>
-        {TRAITS.map((trait) => (
-          <div key={trait}>
-            <dt>{t(`conquest.world.ui.${traitKey(trait)}`)}</dt>
-            <dd>{profile[trait]}</dd>
-          </div>
-        ))}
-      </dl>
-      <div className="forces-recruit-orders">
-        {isLocked ? (
-          <p>{t('conquest.world.ui.lockedBy', { tech: t(`conquest.world.tech.${profile.tech}`) })}</p>
-        ) : (
-          <OrderButton
-            game={game}
-            action={{ type: 'raise_unit', unit: type, province }}
-            cost={raiseCost(game, type)}
-          >
-            {t('conquest.world.ui.raise')}
-          </OrderButton>
-        )}
-        {canForm && (
-          <OrderButton game={game} action={{ type: 'form_column', unit: type, province }}>
-            {t('conquest.world.ui.formColumn')}
-          </OrderButton>
-        )}
-      </div>
+        <span className="forces-price">
+          <Icon name={isLocked ? 'lock' : 'coins'} />
+          {!isLocked && cost}
+        </span>
+      </button>
     </li>
   );
 }
 
-/** What can be raised in each province, what it is good at and what it costs. */
+/** What can be raised in each province: pick a piece, see what it is worth and pay for it. */
 export function Recruitment({
   game,
   provinces,
@@ -75,15 +55,18 @@ export function Recruitment({
   start: string;
 }) {
   const { t } = useTranslation();
-  const [chosen, setChosen] = useState(start);
-  const province = provinces.includes(chosen) ? chosen : start;
+  const [wantedPlace, setWantedPlace] = useState(start);
+  const [wantedType, setWantedType] = useState<FieldUnitType | null>(null);
+  const province = provinces.includes(wantedPlace) ? wantedPlace : start;
+  const types = raisableTypes(game, province);
+  const chosen = types.find((type) => type === wantedType) ?? types[0]!;
   return (
-    <section aria-labelledby="forces-recruit">
+    <section className="forces-recruitment" aria-labelledby="forces-recruit">
       <div className="forces-recruit-bar">
         <h3 id="forces-recruit">{t('conquest.world.ui.recruit')}</h3>
-        <label className="conquest-field conquest-field-inline">
-          <span>{t('conquest.world.ui.recruitIn')}</span>
-          <select value={province} onChange={(event) => setChosen(event.target.value)}>
+        <label className="conquest-field">
+          <span className="sr-only">{t('conquest.world.ui.recruitIn')}</span>
+          <select value={province} onChange={(event) => setWantedPlace(event.target.value)}>
             {provinces.map((id) => (
               <option key={id} value={id}>
                 {provinceName(id)}
@@ -93,10 +76,17 @@ export function Recruitment({
         </label>
       </div>
       <ul className="forces-recruits">
-        {raisableTypes(game, province).map((type) => (
-          <Recruit key={type} game={game} type={type} province={province} />
+        {types.map((type) => (
+          <RecruitTile
+            key={type}
+            game={game}
+            type={type}
+            isChosen={type === chosen}
+            onChoose={setWantedType}
+          />
         ))}
       </ul>
+      <RecruitOffer game={game} type={chosen} province={province} />
     </section>
   );
 }

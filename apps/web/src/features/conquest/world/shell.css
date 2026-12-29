@@ -1,66 +1,183 @@
-/* A desk with room: the map is the table and everything else lies on it. Only the side column scrolls. */
+/* The game fills the window and never scrolls: the map is the table and everything else lies on it. */
+.conquest-screen[data-world] {
+  --cq-map-height: 100%;
+  --cq-width: none;
+  display: flex;
+  position: relative;
+  flex-direction: column;
+  height: 100dvh;
+  min-height: 0;
+  padding: 0;
+}
+
+.conquest-screen[data-world] > * {
+  flex: none;
+  width: 100%;
+}
+
+/* Sound has its place in the options. */
+body:has(.conquest-screen[data-world]) .sound-toggle {
+  display: none;
+}
+
+.conquest-screen[data-world] > .conquest-layout {
+  position: relative;
+  flex: 1;
+  grid-template-rows: minmax(0, 1fr);
+  min-height: 0;
+}
+
+[data-world] .conquest-map-column {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+[data-world] .conquest-map-column > * {
+  flex: none;
+}
+
+[data-world] .conquest-map-view {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+}
+
+[data-world] .conquest-map-view > .conquest-map {
+  min-height: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 0;
+}
+
+.province-chip {
+  position: relative;
+  z-index: 3;
+  height: 0;
+}
+
+.province-chip > button {
+  display: flex;
+  position: absolute;
+  bottom: 8px;
+  left: 8px;
+  align-items: center;
+  gap: 6px;
+  max-width: calc(100% - 16px);
+  min-height: 44px;
+  padding: 6px 14px 6px 10px;
+  border: 1px solid var(--cq-line);
+  border-radius: 99px;
+  background: var(--panel);
+  color: var(--white);
+  font: 600 0.95rem/1.2 var(--font-readable);
+  touch-action: manipulation;
+  transition: transform 140ms var(--ease-out);
+}
+
+.province-chip > button:active {
+  transform: scale(0.97);
+}
+
+.province-chip .icon {
+  width: 20px;
+  height: 20px;
+  color: var(--gold);
+}
+
+/* On a phone: the figures, the map, what the player has and does, and the drawers under the thumb. */
+@media (max-width: 1023px), (max-height: 639px) {
+  [data-world] .conquest-map-column > .conquest-map-view {
+    flex: 1;
+    min-height: 0;
+  }
+  [data-world] .conquest-map-column > .world-menu {
+    order: 1;
+  }
+  [data-world] .conquest-orderbar {
+    margin: 8px 12px;
+  }
+}
+
+.drawer-stack {
+  display: grid;
+  gap: 16px;
+  padding: 16px;
+}
+.drawer-stack .turn-steps > .side-title,
+.drawer-stack .conquest-panel > header > button {
+  display: none;
+}
+.drawer-stack .turn-steps {
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.world-panel aside.conquest-panel {
+  position: static;
+  max-height: none;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+
+/* A phone on its side: the map on the left and the rest beside it. */
+@media (max-height: 540px) and (min-width: 600px) {
+  [data-world] .conquest-map-column {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 19rem;
+    grid-template-rows: auto auto minmax(0, 1fr) auto;
+  }
+  [data-world] .conquest-map-column > * {
+    grid-column: 2;
+  }
+  [data-world] .conquest-map-column > .conquest-map-view {
+    grid-area: 1 / 1 / -1 / 2;
+  }
+  [data-world] .conquest-map-column > :is(.province-chip, .guide) {
+    grid-area: 4 / 1;
+    align-self: end;
+  }
+  [data-world] .conquest-map-column > .world-menu {
+    grid-row: 4;
+  }
+}
+
+/* A desk with room for panels around the map. Only the side column scrolls. */
 @media (min-width: 1024px) and (min-height: 640px) {
   .conquest-screen[data-world] {
-    --cq-map-height: 100%;
-    --cq-width: none;
     --side-width: clamp(21rem, 28vw, 27rem);
     --piece-width: 25rem;
     --beside-side: calc(var(--side-width) + 24px);
-    display: flex;
-    position: relative;
-    flex-direction: column;
-    height: 100dvh;
-    min-height: 0;
-    padding: 0;
-  }
-  .conquest-screen[data-world] > * {
-    flex: none;
-    width: 100%;
   }
 
-  /* One bar with the way out, who plays and the figures. */
-  [data-world] > .conquest-topbar {
-    position: absolute;
-    top: 6px;
-    left: 12px;
-    z-index: 2;
-    width: auto;
-    margin: 0;
-    padding: 0;
-  }
   [data-world] > .world-hud {
+    grid-template-columns: auto auto minmax(0, 1fr);
     min-height: 56px;
-    margin: 0;
-    padding: 4px 68px 4px 152px;
+    padding: 4px 12px;
     border-bottom: 1px solid var(--cq-line);
     background: var(--panel);
   }
-
-  body:has(.conquest-screen[data-world]) .sound-toggle {
-    top: 6px;
+  [data-world] > .world-hud .hud-figures {
+    grid-column: 3;
+  }
+  [data-world] > .world-hud .hud-line {
+    justify-content: flex-end;
   }
 
   .conquest-screen[data-world] > .conquest-layout {
-    position: relative;
-    flex: 1;
-    grid-template-rows: minmax(0, 1fr);
     grid-template-columns: minmax(0, 1fr) var(--side-width);
     align-items: stretch;
-    min-height: 0;
     padding: 12px;
   }
   [data-world] .conquest-map-column {
-    display: flex;
     position: static;
-    flex-direction: column;
     align-items: flex-start;
     gap: 8px;
-    min-width: 0;
-    min-height: 0;
     pointer-events: none;
   }
   [data-world] .conquest-map-column > * {
-    flex: none;
     z-index: 1;
     pointer-events: auto;
   }
@@ -70,22 +187,20 @@
     pointer-events: none;
   }
   [data-world] .conquest-map-column > .conquest-map-view {
-    display: grid;
     position: absolute;
     inset: 0;
     z-index: 0;
-    grid-template-rows: minmax(0, 1fr);
   }
-  [data-world] .conquest-map-view > .conquest-map {
-    min-height: 0;
-    overflow: hidden;
-    border: 0;
-    border-radius: 0;
+  /* What the player has, as coins in the corner of the free map. */
+  [data-world] .conquest-map-column > .hud-figures {
+    position: absolute;
+    right: var(--beside-side);
+    bottom: 12px;
   }
 
   /* The part of the map that nothing covers: its tools and what the camera looks at go there. */
   [data-world] .conquest-map-free {
-    inset: 64px var(--beside-side) 12px calc(var(--piece-width) + 24px);
+    inset: 64px var(--beside-side) 72px calc(var(--piece-width) + 24px);
   }
   [data-world] .conquest-map-svg {
     height: calc(100% - 76px);
@@ -145,13 +260,10 @@
   [data-world] .piece-bar {
     max-height: 40dvh;
   }
-  [data-world] > .world-hud {
-    column-gap: 12px;
-  }
-  [data-world] > .world-hud .world-hud-who {
-    display: none;
-  }
-  [data-world] > .world-hud .hud-reading {
-    padding-inline: 5px;
+  [data-world] .conquest-map-column > .hud-figures {
+    position: relative;
+    inset: auto;
+    align-self: flex-end;
+    order: -1;
   }
 }

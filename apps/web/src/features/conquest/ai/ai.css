@@ -1,0 +1,140 @@
+.ai-box {
+  --ai-ink: var(--white);
+  --ai-soft: var(--ink-soft);
+  --ai-field: rgb(10 16 29 / 72%);
+  --ai-line: var(--line-strong);
+  --ai-bad: #ffb0a1;
+
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  color: var(--ai-ink);
+  font-family: var(--font-readable);
+}
+
+/* The card is light paper, unlike the panels. */
+.event-card .ai-box {
+  --ai-ink: var(--card-ink);
+  --ai-soft: #4a566c;
+  --ai-field: #fff;
+  --ai-line: #7c899f;
+  --ai-bad: #a3271d;
+
+  margin-top: 8px;
+}
+
+.ai-form,
+.ai-verdict,
+.ai-advice {
+  display: grid;
+  gap: 8px;
+  transition:
+    opacity 180ms var(--ease-out),
+    transform 180ms var(--ease-out);
+}
+
+@starting-style {
+  .ai-form,
+  .ai-verdict,
+  .ai-advice {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+.ai-form label {
+  font-weight: 650;
+}
+
+.ai-form textarea {
+  width: 100%;
+  min-height: 84px;
+  padding: 10px 12px;
+  border: 1px solid var(--ai-line);
+  border-radius: var(--radius);
+  background: var(--ai-field);
+  color: var(--ai-ink);
+  font-size: 16px;
+  line-height: 1.4;
+  overscroll-behavior: contain;
+  resize: none;
+  field-sizing: content;
+  max-height: 180px;
+}
+
+.ai-form textarea:focus {
+  border-color: var(--gold);
+}
+
+.ai-form textarea::placeholder {
+  color: var(--ai-soft);
+  opacity: 1;
+}
+
+.ai-counter,
+.ai-hint,
+.ai-open small {
+  color: var(--ai-soft);
+  font-size: 0.85rem;
+  line-height: 1.45;
+}
+
+.ai-counter {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.ai-status:empty {
+  display: none;
+}
+
+.ai-status[data-failed='true'] {
+  color: var(--ai-bad);
+}
+
+.ai-outcome,
+.ai-pick {
+  font-size: 1.05rem;
+  font-weight: 650;
+  line-height: 1.4;
+  text-wrap: pretty;
+}
+
+.ai-open {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  justify-self: start;
+  gap: 8px;
+  padding: 6px 10px;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--ai-ink);
+  font-weight: 650;
+  text-align: left;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    transform 140ms var(--ease-out),
+    background-color 150ms ease;
+}
+
+.ai-open small {
+  display: block;
+  font-weight: 400;
+}
+
+.ai-open:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.event-card .ai-open:focus-visible {
+  outline-color: var(--card-ink);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .ai-open:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--ai-ink) 9%, transparent);
+  }
+}

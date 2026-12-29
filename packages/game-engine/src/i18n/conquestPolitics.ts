@@ -7,7 +7,7 @@ export const CONQUEST_POLITICS_ES: Record<string, string> = {
   'conquest.vote.go': 'Ir a votar y terminar el turno',
   'conquest.vote.title': 'Cuarto oscuro',
   'conquest.vote.hint':
-    'Elegí presidente. Con tu renombre y tu gente, tu voto arrastra {{points}} puntos en todo el país.',
+    'Elegí presidente. Con tu fama y tu gente, tu voto arrastra {{points}} puntos en todo el país.',
   'conquest.vote.pick': 'Elegí una boleta',
   'conquest.vote.blank': 'Voto en blanco',
   'conquest.vote.blankHint': 'No suma para nadie, pero te van a preguntar por qué.',
@@ -21,8 +21,7 @@ export const CONQUEST_POLITICS_ES: Record<string, string> = {
   'conquest.campaign.momentum': 'Envión de campaña: {{value}} puntos',
   'conquest.campaign.ads': 'Pautar publicidad',
   'conquest.campaign.rally': 'Hacer un acto acá',
-  'conquest.campaign.rallyEffects':
-    '+{{support}} apoyo acá · +{{renown}} renombre · +{{min}} a +{{max}} envión',
+  'conquest.campaign.rallyEffects': '+{{support}} apoyo acá · +{{renown}} fama · +{{min}} a +{{max}} envión',
   'conquest.campaign.poll': 'Encuesta para presidente',
   'conquest.campaign.pollHint':
     'Puede errar varios puntos. Cada mandato le cuesta votos al partido que gobierna.',
@@ -33,10 +32,8 @@ export const CONQUEST_POLITICS_ES: Record<string, string> = {
   'conquest.pact.program': 'Programa común',
   'conquest.pact.treasury': 'Plata por turno',
   'conquest.pact.programHint':
-    'Pagás una sola vez. Se rompe si cambiás la línea del partido o votás contra tu espacio.',
-  'conquest.pact.treasuryHint': 'Entrada más barata y {{upkeep}} de plata por turno. Si no pagás, se van.',
-  'conquest.pact.risk':
-    'Perder una elección puede romper cualquier alianza. Para presidente, un aliado más grande que tu partido lleva su propio candidato.',
+    'Pagás una vez. Se rompe si cambiás la línea del partido, si votás en contra o si perdés.',
+  'conquest.pact.treasuryHint': 'Más barata, con {{upkeep}} de plata por turno. Si no pagás, se van.',
   'conquest.pact.current': 'Alianzas',
   'conquest.pact.open': 'Sin condiciones',
   'conquest.pact.break': 'Romper con {{party}}',
@@ -55,7 +52,7 @@ export const CONQUEST_POLITICS_ES: Record<string, string> = {
   'conquest.own.lineNow': 'Línea actual: {{line}}',
   'conquest.own.newLine': 'Nueva línea',
   'conquest.own.setLine': 'Cambiar de línea',
-  'conquest.own.lineHint': 'Cambiar de línea mueve el apoyo por región. Darse vuelta cuesta renombre.',
+  'conquest.own.lineHint': 'Cambiar de línea mueve el apoyo por región. Darse vuelta cuesta fama.',
   'conquest.own.wins': 'Suma en {{regions}}',
   'conquest.own.loses': 'Resta en {{regions}}',
   'conquest.line.moderate': 'Moderada',
@@ -69,7 +66,7 @@ export const CONQUEST_POLITICS_ES: Record<string, string> = {
   'conquest.region.patagonia': 'la Patagonia',
   'conquest.own.leading': 'Conducís el partido. Próxima interna: turno {{turn}}.',
   'conquest.own.deposed':
-    'Perdiste la interna: otro conduce el partido y sus votos te siguen solo según tu renombre.',
+    'Perdiste la interna: otro conduce el partido y sus votos te siguen solo según tu fama.',
   'conquest.own.internal': 'Pedir una interna',
   'conquest.own.internalChance': '{{chance}}% de ganarla',
   'conquest.own.nominees': 'Candidatos a gobernador',
@@ -182,7 +179,7 @@ export const CONQUEST_POLITICS_EN: Record<string, string> = {
   'conquest.vote.go': 'Go vote and end the turn',
   'conquest.vote.title': 'Voting booth',
   'conquest.vote.hint':
-    'Choose a president. With your renown and your people, your vote moves {{points}} points nationwide.',
+    'Choose a president. With your fame and your people, your vote moves {{points}} points nationwide.',
   'conquest.vote.pick': 'Choose a ballot',
   'conquest.vote.blank': 'Blank vote',
   'conquest.vote.blankHint': 'It helps nobody, but people will ask you why.',
@@ -197,7 +194,7 @@ export const CONQUEST_POLITICS_EN: Record<string, string> = {
   'conquest.campaign.ads': 'Buy ads',
   'conquest.campaign.rally': 'Hold a rally here',
   'conquest.campaign.rallyEffects':
-    '+{{support}} support here · +{{renown}} renown · +{{min}} to +{{max}} momentum',
+    '+{{support}} support here · +{{renown}} fame · +{{min}} to +{{max}} momentum',
   'conquest.campaign.poll': 'Presidential poll',
   'conquest.campaign.pollHint':
     'It can be off by several points. Every term costs the governing party votes.',
@@ -208,11 +205,8 @@ export const CONQUEST_POLITICS_EN: Record<string, string> = {
   'conquest.pact.program': 'Shared programme',
   'conquest.pact.treasury': 'Money every turn',
   'conquest.pact.programHint':
-    "You pay once. It breaks if you change your party's line or vote against your side.",
-  'conquest.pact.treasuryHint':
-    'Cheaper to sign, then {{upkeep}} funds each turn. If you miss one, they leave.',
-  'conquest.pact.risk':
-    'Losing an election can break any alliance. For president, an ally bigger than your party runs its own candidate.',
+    "You pay once. It breaks if you change your party's line, vote against your side or lose.",
+  'conquest.pact.treasuryHint': 'Cheaper, with {{upkeep}} funds each turn. If you miss one, they leave.',
   'conquest.pact.current': 'Alliances',
   'conquest.pact.open': 'No conditions',
   'conquest.pact.break': 'Break with {{party}}',
@@ -231,7 +225,7 @@ export const CONQUEST_POLITICS_EN: Record<string, string> = {
   'conquest.own.lineNow': 'Current line: {{line}}',
   'conquest.own.newLine': 'New line',
   'conquest.own.setLine': 'Change the line',
-  'conquest.own.lineHint': 'Changing the line moves support by region. Turning your coat costs renown.',
+  'conquest.own.lineHint': 'Changing the line moves support by region. Turning your coat costs fame.',
   'conquest.own.wins': 'Gains in {{regions}}',
   'conquest.own.loses': 'Loses in {{regions}}',
   'conquest.line.moderate': 'Moderate',
@@ -245,7 +239,7 @@ export const CONQUEST_POLITICS_EN: Record<string, string> = {
   'conquest.region.patagonia': 'Patagonia',
   'conquest.own.leading': 'You lead the party. Next internal election: turn {{turn}}.',
   'conquest.own.deposed':
-    'You lost the internal election: someone else leads, and its votes follow you only as far as your renown.',
+    'You lost the internal election: someone else leads, and its votes follow you only as far as your fame.',
   'conquest.own.internal': 'Call an internal election',
   'conquest.own.internalChance': '{{chance}}% chance to win it',
   'conquest.own.nominees': 'Candidates for governor',

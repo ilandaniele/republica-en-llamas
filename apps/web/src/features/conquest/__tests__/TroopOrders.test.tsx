@@ -157,7 +157,7 @@ describe('Conquest forces in the province panel', () => {
     mount(game(), HOME);
     expect(screen.getByText('El Ejército responde al presidente y a los militares con rango.')).toBeVisible();
     fireEvent.click(screen.getByRole('radio', { name: /Rebeldes/ }));
-    expect(screen.getByText(/siguen a un civil con partido y 40 de renombre/)).toBeVisible();
+    expect(screen.getByText(/siguen a un civil con partido y 40 de fama/)).toBeVisible();
     expect(screen.getByRole('button', { name: /Entrenar: Rebeldes/ })).toBeDisabled();
   });
 

@@ -1,4 +1,6 @@
 import type { KeyboardEvent } from 'react';
+import { Icon } from '../../../../components/Icon.js';
+import type { IconName } from '../../../../components/Icon.js';
 import { tabId, tabPanelId } from './tabIds.js';
 
 const STEPS: Record<string, (index: number, last: number) => number> = {
@@ -14,11 +16,13 @@ export function TabList<Id extends string>({
   tabs,
   active,
   onChange,
+  className = 'gov-tabs',
 }: {
   label: string;
-  tabs: readonly { id: Id; name: string }[];
+  tabs: readonly { id: Id; name: string; icon?: IconName }[];
   active: Id;
   onChange: (id: Id) => void;
+  className?: string;
 }) {
   const move = (event: KeyboardEvent, index: number) => {
     const step = STEPS[event.key];
@@ -29,8 +33,8 @@ export function TabList<Id extends string>({
     document.getElementById(tabId(id))?.focus();
   };
   return (
-    <div role="tablist" aria-label={label} className="gov-tabs">
-      {tabs.map(({ id, name }, index) => (
+    <div role="tablist" aria-label={label} className={className}>
+      {tabs.map(({ id, name, icon }, index) => (
         <button
           key={id}
           type="button"
@@ -42,6 +46,7 @@ export function TabList<Id extends string>({
           onClick={() => onChange(id)}
           onKeyDown={(event) => move(event, index)}
         >
+          {icon && <Icon name={icon} />}
           {name}
         </button>
       ))}

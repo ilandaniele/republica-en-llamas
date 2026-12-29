@@ -87,7 +87,7 @@ export const CONQUEST_CAMPAIGN_ES: Record<string, string> = flattenTexts('conque
   },
   goal: {
     trip: 'Viajá a otro lugar del mapa',
-    renown: 'Llegá a {{target}} de renombre',
+    renown: 'Llegá a {{target}} de fama',
     funds: 'Juntá {{target}} de plata',
     security: 'Llegá a {{target}} de custodia',
     rank: 'Subí tu oficio al rango {{target}}',
@@ -115,7 +115,7 @@ export const CONQUEST_CAMPAIGN_ES: Record<string, string> = flattenTexts('conque
   },
   hint: {
     trip: 'Tocá tu personaje en el mapa y después un lugar marcado.',
-    renown: 'Hablá con la gente donde estés, militá y elegí cartas que sumen renombre.',
+    renown: 'Hablá con la gente donde estés, militá y elegí cartas que sumen fama.',
     funds: 'Trabajá o recaudá fondos, y cuidá lo que gastás en las cartas.',
     security: 'Contratá custodia desde los botones del turno.',
     rank: 'Trabajá en tu oficio: cada tanto te ascienden.',
@@ -123,7 +123,7 @@ export const CONQUEST_CAMPAIGN_ES: Record<string, string> = flattenTexts('conque
     office: 'Presentate a elecciones y hacé campaña antes de que llegue la votación.',
     home: 'Militá y hacé campaña en tu provincia.',
     strongholds: 'Militá en otras provincias, sobre todo donde nadie te saca mucha ventaja.',
-    allies: 'Tocá «Armar alianza». Pide renombre y algo a cambio.',
+    allies: 'Tocá «Armar alianza». Pide fama y algo a cambio.',
     turns: 'Cuidá tu plata y tu custodia, y terminá el turno.',
     ballot: 'Elegí a quién votar en la sección de elecciones.',
     living: 'Cuentas pagas, ahorros, sueldo, trabajo, calma en tu provincia y que gane quien votaste.',
@@ -227,7 +227,7 @@ export const CONQUEST_CAMPAIGN_EN: Record<string, string> = flattenTexts('conque
   },
   goal: {
     trip: 'Travel somewhere else on the map',
-    renown: 'Reach {{target}} renown',
+    renown: 'Reach {{target}} fame',
     funds: 'Put {{target}} funds together',
     security: 'Reach {{target}} security',
     rank: 'Raise your trade to rank {{target}}',
@@ -255,7 +255,7 @@ export const CONQUEST_CAMPAIGN_EN: Record<string, string> = flattenTexts('conque
   },
   hint: {
     trip: 'Tap your character on the map, then a marked place.',
-    renown: 'Talk to people wherever you are, organize and pick cards that add renown.',
+    renown: 'Talk to people wherever you are, organize and pick cards that add fame.',
     funds: 'Work or raise funds, and watch what the cards cost you.',
     security: 'Hire security from the turn’s buttons.',
     rank: 'Work at your trade: every so often you are promoted.',
@@ -263,7 +263,7 @@ export const CONQUEST_CAMPAIGN_EN: Record<string, string> = flattenTexts('conque
     office: 'Run for office and campaign before the vote arrives.',
     home: 'Organize and campaign in your province.',
     strongholds: 'Organize in other provinces, above all where nobody is far ahead of you.',
-    allies: 'Tap “Build an alliance”. It takes renown and something in return.',
+    allies: 'Tap “Build an alliance”. It takes fame and something in return.',
     turns: 'Look after your money and your security, and end the turn.',
     ballot: 'Pick who to vote for in the elections section.',
     living: 'Bills paid, savings, wages, a job, calm in your province and your candidate in office.',

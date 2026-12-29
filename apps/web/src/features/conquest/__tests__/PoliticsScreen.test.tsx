@@ -133,9 +133,9 @@ describe('Conquest party management', () => {
 
   it('signs an alliance with terms and breaks it', () => {
     mount(founder());
-    fireEvent.change(screen.getByLabelText('Aliado'), { target: { value: 'ucr' } });
-    fireEvent.change(screen.getByLabelText('Condiciones'), { target: { value: 'treasury' } });
-    fireEvent.click(screen.getByRole('button', { name: /Armar alianza/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'UCR' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Plata por turno' }));
+    fireEvent.click(screen.getByRole('button', { name: /Aliarte con UCR/ }));
     expect(current().politics!.pacts).toEqual({ ucr: 'treasury' });
     fireEvent.click(screen.getByRole('button', { name: /Romper con UCR/ }));
     expect(current().player.allies).toEqual([]);
@@ -167,7 +167,7 @@ describe('Conquest party management', () => {
   it('asks before leaving a party and then offers another', () => {
     mount(game({ party: 'pj', renown: 30 }));
     fireEvent.click(screen.getByRole('button', { name: 'Dejar el partido' }));
-    expect(screen.getByText(/Te cuesta -10 renombre/)).toBeInTheDocument();
+    expect(screen.getByText(/Te cuesta -10 fama/)).toBeInTheDocument();
     expect(current().player.party).toBe('pj');
     fireEvent.click(screen.getByRole('button', { name: 'Dejar el partido' }));
     expect(current().player).toMatchObject({ party: null, renown: 20 });

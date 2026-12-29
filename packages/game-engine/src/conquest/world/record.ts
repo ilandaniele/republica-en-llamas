@@ -118,9 +118,9 @@ export function parseStoryRecord(value: unknown): StoryRecord | null {
 
 /** Adds a move, or closes the log when it does not fit; a move that cannot be recorded ends the record. */
 export function recordStoryMove(record: StoryRecord, move: StoryMove): StoryRecord | null {
-  if (record.full) return record;
   const known = parseStoryMove(move);
   if (!known) return null;
+  if (record.full) return record;
   const moves = [...record.moves, packStoryMove(known)];
   return logLength(moves) > MAX_STORY_LOG ? { ...record, full: true } : { ...record, moves };
 }

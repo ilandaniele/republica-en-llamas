@@ -18,6 +18,7 @@ export const USER_LIMITS = {
   'classic-save': 40,
   'conquest-start': 10,
   'conquest-submit': 10,
+  ai: 6,
 } as const;
 
 export type LimitedAction = keyof typeof USER_LIMITS;

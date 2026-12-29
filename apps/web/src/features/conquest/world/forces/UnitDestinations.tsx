@@ -20,21 +20,34 @@ export function UnitDestinations({
 }) {
   const { t } = useTranslation();
   const { targets, stops } = useMemo(() => marchOptions(game, unit, enemies), [game, unit, enemies]);
-  const places = [
-    ...targets.map(({ cell, at, turns }) => {
-      const odds = attackOdds(game, unit, cell);
-      const enemy = enemies.find((other) => other.cell === cell);
-      const place = cellName(t, at);
-      const fight = odds && t('conquest.world.ui.odds', { dealt: odds.dealt, taken: odds.taken });
-      return {
-        cell,
-        turns,
-        name: t('conquest.world.ui.attackAt', { place: enemy ? unitName(t, game, enemy) : place }),
-        detail: [enemy && place, fight].filter(Boolean).join('. '),
-      };
-    }),
-    ...stops.map(({ cell, at, turns }) => ({ cell, turns, name: cellName(t, at) })),
-  ];
-  if (!places.length) return <p className="forces-empty">{t('conquest.world.error.no_way')}</p>;
-  return <PlaceList places={places} onPick={(cell) => showOnMap(unit.id, cell, cell)} />;
+  const fights = targets.map(({ cell, at, turns }) => {
+    const odds = attackOdds(game, unit, cell);
+    const enemy = enemies.find((other) => other.cell === cell);
+    const place = cellName(t, at);
+    const fight = odds && t('conquest.world.ui.odds', { dealt: odds.dealt, taken: odds.taken });
+    return {
+      cell,
+      turns,
+      name: t('conquest.world.ui.attackAt', { place: enemy ? unitName(t, game, enemy) : place }),
+      detail: [enemy && place, fight].filter(Boolean).join('. '),
+    };
+  });
+  const places = stops.map(({ cell, at, turns }) => ({ cell, turns, name: cellName(t, at) }));
+  const go = (cell: number) => showOnMap(unit.id, cell, cell);
+  if (!fights.length && !places.length)
+    return <p className="forces-empty">{t('conquest.world.error.no_way')}</p>;
+  return (
+    <>
+      {fights.length > 0 && (
+        <div className="forces-fights">
+          <PlaceList places={fights} onPick={go} />
+        </div>
+      )}
+      {places.length > 0 && (
+        <div className="forces-stops">
+          <PlaceList places={places} onPick={go} />
+        </div>
+      )}
+    </>
+  );
 }

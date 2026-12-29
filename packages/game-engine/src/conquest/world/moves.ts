@@ -23,6 +23,9 @@ import { FIELD_UNITS } from './units.js';
 /** Everything a player can do in the endless game: the orders of the world and those of any solo game. */
 export type StoryMove = WorldAction | ConquestMove;
 
+/** An answer in the player's own words cannot be replayed, so no record holds it. */
+type RecordedAction = Exclude<WorldAction, { type: 'own_answer' }>;
+
 type Check = (value: unknown) => boolean;
 
 const oneOf =
@@ -37,7 +40,7 @@ const optional =
 const UNIT = { unit: isCount };
 
 /** The fields each order of the world carries, and what they may hold. */
-const WORLD_FIELDS: Record<WorldAction['type'], Record<string, Check>> = {
+const WORLD_FIELDS: Record<RecordedAction['type'], Record<string, Check>> = {
   answer: { choice: isCount },
   walk: { to: isCell },
   stay: {},
@@ -61,11 +64,11 @@ const WORLD_FIELDS: Record<WorldAction['type'], Record<string, Check>> = {
   found_group: { kind: oneOf(GROUP_KINDS), name: isGroupName },
 };
 
-const isWorldOrder = (type: unknown): type is WorldAction['type'] =>
+const isWorldOrder = (type: unknown): type is RecordedAction['type'] =>
   typeof type === 'string' && Object.hasOwn(WORLD_FIELDS, type);
 
 /** Rebuilds an untrusted order of the world from known fields only, or null when it is not one. */
-function parseWorldAction(value: Record<string, unknown>): WorldAction | null {
+function parseWorldAction(value: Record<string, unknown>): RecordedAction | null {
   const { type } = value;
   if (!isWorldOrder(type)) return null;
   const move: Record<string, unknown> = { type };
@@ -73,7 +76,7 @@ function parseWorldAction(value: Record<string, unknown>): WorldAction | null {
     if (!isValid(value[field])) return null;
     if (value[field] !== undefined) move[field] = value[field];
   }
-  return move as WorldAction;
+  return move as RecordedAction;
 }
 
 export const parseStoryMove = (value: unknown): StoryMove | null =>
@@ -122,7 +125,8 @@ export function unpackStoryMove(packed: unknown): StoryMove | null {
 
 /** Applies a move; one that is not allowed right now returns the same state object. */
 export function applyStoryMove(state: ConquestState, move: StoryMove): ConquestState {
-  const next = isWorldOrder(move.type)
+  const isOfWorld = move.type === 'own_answer' || isWorldOrder(move.type);
+  const next = isOfWorld
     ? applyWorldAction(state, move as WorldAction)
     : applyConquestMove(state, move as ConquestMove);
   return next === state ? state : followCampaign(next);

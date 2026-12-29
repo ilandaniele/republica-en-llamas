@@ -6,7 +6,9 @@
 }
 
 .effect-chip {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
   padding: 1px 8px;
   border-radius: 99px;
   background: rgb(8 14 26 / 0.82);
@@ -14,6 +16,12 @@
   font: 600 0.84rem/1.5 var(--font-readable);
   font-variant-numeric: tabular-nums;
   text-align: left;
+}
+
+.effect-chip .icon {
+  flex: none;
+  width: 15px;
+  height: 15px;
 }
 
 .effect-chip[data-tone='good'] {

@@ -12,16 +12,14 @@ export function StoryStart({ group, hasStory }: { group: CharacterGroup; hasStor
     <>
       {hasStory && <p className="home-note">{t('home.storyWaiting')}</p>}
       <div className="home-play-row">
-        {!hasStory && (
-          <button
-            type="button"
-            className="play-button"
-            onClick={() => navigate(PLAY_PATH, { state: { group } })}
-            {...prefetchOnIntent('conquest')}
-          >
-            {t('home.play')}
-          </button>
-        )}
+        <button
+          type="button"
+          className="play-button"
+          onClick={() => navigate(PLAY_PATH, { state: { group, fresh: hasStory } })}
+          {...prefetchOnIntent('conquest')}
+        >
+          {t(hasStory ? 'conquest.play.options.newGame' : 'home.play')}
+        </button>
         <button
           type="button"
           className="play-button"

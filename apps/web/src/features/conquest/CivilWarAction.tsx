@@ -9,6 +9,7 @@ import {
   risingFighters,
 } from '@republica/game-engine';
 import type { ConquestState } from '@republica/game-engine';
+import { Icon } from '../../components/Icon.js';
 import { ActionButton } from './ActionButton.js';
 import { RisingEdges } from './RisingEdges.js';
 import { useConquestPlay } from './conquestPlay.js';
@@ -61,8 +62,8 @@ export function CivilWarAction({ game }: { game: ConquestState }) {
     : t('conquest.action.civilWar', { count: strongholds });
   if (errorOf(game, { type: 'civil_war' })) {
     return (
-      <ActionButton game={game} action={{ type: 'civil_war' }} tone="war">
-        {label}
+      <ActionButton game={game} action={{ type: 'civil_war' }} tone="war" icon="swords">
+        <strong>{label}</strong>
       </ActionButton>
     );
   }
@@ -76,7 +77,10 @@ export function CivilWarAction({ game }: { game: ConquestState }) {
         aria-expanded={confirming}
         onClick={toggle}
       >
-        {label}
+        {game.world && <Icon name="swords" />}
+        <span>
+          <strong>{label}</strong>
+        </span>
       </button>
       {confirming && (
         <div className="conquest-confirm" role="group" aria-labelledby={titleId}>

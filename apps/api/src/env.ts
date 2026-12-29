@@ -12,6 +12,7 @@ export interface Env {
   STRIPE_WEBHOOK_SECRET?: string;
   IMPULTIENDA_WEBHOOK_SECRET?: string;
   EMAIL?: SendEmail;
+  AI?: Ai;
   RESET_EMAIL_FROM?: string;
 }
 

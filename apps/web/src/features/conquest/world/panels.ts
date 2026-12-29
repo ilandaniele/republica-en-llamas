@@ -12,6 +12,10 @@ const AREA_OF: Partial<Record<WorldPanelId, Area>> = {
 const OWN_TITLES: Partial<Record<OpenPanel, string>> = {
   help: 'conquest.help.title',
   campaign: 'conquest.saga.title',
+  options: 'conquest.play.options.title',
+  actions: 'conquest.play.actionsButton',
+  turn: 'conquest.play.turnTitle',
+  province: 'conquest.play.provinceTitle',
 };
 
 /** The drawers the player has a use for today; the rest show up as they gain power. */

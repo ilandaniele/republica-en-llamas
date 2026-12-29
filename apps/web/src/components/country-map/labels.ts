@@ -25,6 +25,8 @@ export const signed = (value: number) => (value > 0 ? `+${value}` : `${value}`);
 export interface EffectMark {
   text: string;
   tone: 'good' | 'bad' | 'plain';
+  /** Which figure moves, when it is one. */
+  key?: string;
 }
 
 const WORSE_WHEN_HIGHER: ReadonlySet<string> = new Set([
@@ -40,6 +42,7 @@ function marks(t: Translate, prefix: string, effect: Omit<ConquestEventChoice, '
   return (Object.entries(effect) as [string, number][])
     .filter(([, value]) => value)
     .map(([key, value]) => ({
+      key,
       text: t(`${prefix}.${key}`, { value: signed(value) }),
       tone: value > 0 === WORSE_WHEN_HIGHER.has(key) ? 'bad' : 'good',
     }));

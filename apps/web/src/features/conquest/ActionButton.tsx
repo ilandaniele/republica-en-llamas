@@ -1,6 +1,8 @@
 import { useId } from 'react';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Icon } from '../../components/Icon.js';
+import type { IconName } from '../../components/Icon.js';
 import type { ConquestAction, ConquestMatchError, ConquestState } from '@republica/game-engine';
 import { errorText } from './labels.js';
 import { useConquestPlay } from './conquestPlay.js';
@@ -18,11 +20,20 @@ interface ActionButtonProps {
   children: ReactNode;
   cost?: number;
   tone?: 'default' | 'war';
+  icon?: IconName | undefined;
   onDone?: () => void;
 }
 
 /** Applies one engine action; when the engine refuses it, the button is disabled and says why. */
-export function ActionButton({ game, action, children, cost, tone = 'default', onDone }: ActionButtonProps) {
+export function ActionButton({
+  game,
+  action,
+  children,
+  cost,
+  tone = 'default',
+  icon,
+  onDone,
+}: ActionButtonProps) {
   const { t } = useTranslation();
   const { act, errorOf } = useConquestPlay();
   const reasonId = useId();
@@ -41,6 +52,7 @@ export function ActionButton({ game, action, children, cost, tone = 'default', o
           onDone?.();
         }}
       >
+        {icon && <Icon name={icon} />}
         <span>{children}</span>
         {cost !== undefined && (
           <span className="conquest-button-cost">{t('conquest.action.cost', { cost })}</span>

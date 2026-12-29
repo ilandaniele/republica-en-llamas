@@ -2,7 +2,23 @@
 
 Leer primero `CLAUDE.md`, después este archivo y `security_best_practices_report.md`.
 
-## 2026-12-28 — Viajes a la vista, menú según quién sos y una sola lista de acciones (rama `feat/clear-actions`, sin publicar)
+## 2026-12-29 — Pantalla más gráfica, tutorial jugable y ayuda con IA apagada (rama `feat/playful-mobile`)
+
+- **Acciones:** `world/actions/` reemplaza a `HeroActions`, `ActsHere` y `MoveSelf`. `actionGroups.ts` dice qué grupos tiene cada personaje; `ActionDeck` los muestra con
+  solapas de íconos. En celular se abre como cajón (`ActionsDrawer`).
+- **Números:** `world/hudFigures.ts` separa los del país (arriba) y los tuyos (abajo); `help/HudFigures.tsx` los dibuja. "Renombre" ahora es "Fama" en los textos; en el
+  motor sigue siendo `renown`.
+- **Opciones:** `options/OptionsPanel.tsx` junta tutorial, ayuda, sonido, idioma y la partida. Si falla el guardado en la cuenta, el aviso sale sobre el mapa.
+- **Partida nueva:** "Partida nueva" abre el armado aunque haya una en curso (`state.fresh`). La anterior se borra recién al tocar "Reemplazar y empezar" (`ReplaceNotice`).
+- **Tutorial:** `guide/`, cinco pasos. Se guarda como visto en el navegador.
+- **Unidades y diplomacia:** `world/forces/` y `world/nations/`: fichas con vida, reclutar en la misma pantalla y barra de íconos.
+- **IA:** `apps/api/src/ai/`, `routes/ai.ts`, migración `0018_ai_usage.sql`, `web/conquest/ai/`. El servidor revisa `full_access`, cuenta las llamadas (6 por minuto, 30 por día
+  por persona, 300 por día en total) y limita los puntos con `boundOwnEffect`. La jugada `own_answer` se vuelve a limitar en el motor, así que el ranking la puede repetir.
+  **Está apagada:** para prenderla, agregar `"ai": { "binding": "AI" }` a `apps/api/wrangler.jsonc` y desplegar. Antes hay que sumar la IA a la lista de compra y a la página de
+  privacidad, y probar una llamada real de cada tipo: con el modelo real no se probó.
+- **Sin probar:** un teléfono real.
+
+## 2026-12-28 — Viajes a la vista, menú según quién sos y una sola lista de acciones ([PR 241](https://github.com/ilandaniele/republica-en-llamas/pull/241), en producción)
 
 - **Viajes:** `PlannedRoute.stops` dice dónde termina cada día. `MapWorld.trips` los dibuja en 2D y 3D hasta llegar. `TripBlock` los muestra en la tarjeta. Orden nueva y gratis: `{ type: 'stay' }`.
 - **Menú:** `engine/world/areas.ts` (`hasSayIn`) decide qué cajones y solapas se ven; `web/world/panels.ts` arma el menú. `suits` en `ACTS` hace lo mismo con las

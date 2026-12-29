@@ -1,169 +1,345 @@
-.forces-panel,
-.forces-side,
-.forces-columns {
+/* The drawer of units: pieces to pick, the orders of the chosen one and, beside them, recruiting. */
+.forces-panel {
   display: grid;
-  gap: 28px;
+  gap: 10px;
+  padding: 8px 16px 12px;
 }
 
-.forces-panel {
-  padding: 20px;
+.forces-units,
+.forces-recruitment {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  min-width: 0;
 }
 
 .forces-panel h3 {
-  margin-bottom: 10px;
-  font-size: 1.05rem;
+  font-size: 1rem;
   font-weight: 700;
+  line-height: 1.25;
 }
 
 .forces-empty {
-  color: var(--ink-muted);
-  font-size: 0.92rem;
+  padding: 8px 0;
+  color: var(--ink-soft);
   line-height: 1.5;
 }
 
-.forces-list {
-  display: grid;
-  gap: 8px;
+.forces-switch {
+  display: flex;
+  gap: 4px;
+  padding: 3px;
+  border-radius: 13px;
+  background: var(--night);
 }
 
-.forces-unit {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 10px 12px;
-  padding: 12px;
-  border-radius: var(--radius);
+.forces-switch button {
+  flex: 1;
+  min-height: 44px;
+  color: var(--ink-soft);
+  font-size: 0.95rem;
+  transition:
+    transform 140ms var(--ease-out),
+    background-color 150ms ease;
+}
+
+.forces-switch button[aria-pressed='true'] {
   background: var(--raised);
+  color: var(--white);
+  font-weight: 700;
+}
+
+.forces-switch strong {
+  margin-left: 4px;
+  font-variant-numeric: tabular-nums;
+}
+
+.forces-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(74px, 1fr));
+  gap: 6px;
+}
+
+.forces-tile {
+  --life: var(--mate-green);
+  --badge: var(--celeste);
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 3px;
+  width: 100%;
+  padding: 4px 8px 7px;
+  border: 2px solid transparent;
+  border-radius: 12px;
+  background: var(--raised);
+  transition:
+    transform 140ms var(--ease-out),
+    border-color 150ms ease;
+}
+
+.forces-tile[aria-pressed='true'] {
+  border-color: var(--white);
+}
+
+.forces-tile[data-health='hurt'] {
+  --life: #ff8f3d;
+}
+
+.forces-tile[data-health='dying'] {
+  --life: #ff6b57;
+}
+
+.forces-tile[data-side='rebels'] {
+  --badge: #ff8a73;
+}
+
+.forces-tile[data-side='foreign'] {
+  --badge: #d9d6cc;
+}
+
+.forces-tile[data-side='resistance'] {
+  --badge: #f7a14a;
 }
 
 .forces-icon {
   display: grid;
   place-items: center;
-  width: 44px;
-  height: 44px;
+  width: 40px;
+  height: 40px;
   border-radius: 50%;
-  background: var(--celeste);
+  background: var(--badge);
   color: var(--night);
 }
 
-.forces-unit[data-side='rebels'] .forces-icon {
-  background: #ff8a73;
+.forces-tile-flag {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 16px;
+  height: 16px;
+  color: var(--gold);
 }
 
-.forces-unit[data-side='foreign'] .forces-icon {
-  background: #d9d6cc;
+.forces-tile-figures {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  font-size: 0.875rem;
+  font-weight: 700;
+  line-height: 1.2;
 }
 
-.forces-unit[data-side='resistance'] .forces-icon {
-  background: #f7a14a;
+.forces-steps {
+  display: flex;
+  margin-left: -3px;
 }
 
-.forces-unit p {
+.forces-steps .icon {
+  width: 13px;
+  height: 13px;
+  margin-right: -5px;
+  color: var(--white);
+  stroke-width: 3;
+}
+
+.forces-steps [data-left='false'] .icon {
+  color: rgb(178 200 232 / 0.28);
+}
+
+.forces-life-figure {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  font-variant-numeric: tabular-nums;
+}
+
+.forces-life-figure .icon {
+  width: 13px;
+  height: 13px;
+  color: var(--life);
+  fill: currentcolor;
+}
+
+.forces-life {
+  width: 100%;
+  height: 6px;
+  overflow: hidden;
+  border-radius: 99px;
+  background: var(--night);
+}
+
+.forces-life > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--life);
+  transform: scaleX(var(--left));
+  transform-origin: left;
+  transition: transform 280ms var(--ease-out);
+}
+
+@starting-style {
+  .forces-life > span {
+    transform: scaleX(0);
+  }
+}
+
+.forces-tiles > [data-new='true'] {
+  animation: forces-arrive 300ms var(--ease-out);
+}
+
+@keyframes forces-arrive {
+  0% {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(1.08);
+  }
+}
+
+.forces-chosen {
   display: grid;
   gap: 1px;
+  padding: 8px 10px 10px;
+  border-radius: 12px;
+  background: var(--raised);
 }
 
-.forces-unit p > span,
-.forces-strength {
+.forces-chosen > p {
   color: var(--ink-soft);
-  font-size: 0.85rem;
+  font-size: 0.875rem;
   line-height: 1.35;
 }
 
-.forces-strength {
-  font-variant-numeric: tabular-nums;
-}
-
-.forces-unit-orders {
+.forces-commands {
   display: flex;
   flex-wrap: wrap;
-  grid-column: 1 / -1;
-  gap: 8px;
+  gap: 6px;
+  margin-top: 6px;
 }
 
-.forces-unit-orders .conquest-button {
-  width: auto;
+.forces-commands > * {
+  flex: 1 1 68px;
+}
+
+.forces-commands > .conquest-action {
+  display: grid;
+}
+
+.forces-commands > .conquest-button,
+.forces-commands > .conquest-action > .conquest-button {
+  min-height: 54px;
+  padding: 6px 4px;
   background: var(--panel);
+  line-height: 1.2;
 }
 
-.forces-recruit-bar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 4px 20px;
-  margin-bottom: 12px;
+.forces-commands > [aria-expanded='true'] {
+  border-color: var(--white);
 }
 
-.forces-recruit-bar h3 {
+.forces-command {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  font-size: 0.8125rem;
+  text-wrap: balance;
+}
+
+.forces-command .icon {
+  width: 22px;
+  height: 22px;
+}
+
+.forces-commands > .conquest-confirm {
+  flex-basis: 100%;
+  grid-template-columns: 1fr 1fr;
   margin: 0;
+  font-size: 0.95rem;
 }
 
-.forces-recruits {
-  display: grid;
-  border-top: 1px solid var(--cq-line);
-}
-
-.forces-recruit {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  align-items: center;
-  gap: 10px 14px;
-  padding: 14px 0;
-  border-bottom: 1px solid var(--cq-line);
-}
-
-.forces-recruit[data-locked='true'] .forces-icon {
-  background: var(--raised);
-  color: var(--ink-muted);
-}
-
-.forces-recruit h4 {
-  font-weight: 700;
-}
-
-.forces-recruit div > p,
-.forces-recruit-orders > p {
-  color: var(--ink-muted);
-  font-size: 0.88rem;
-  line-height: 1.4;
-}
-
-.forces-recruit dl {
-  display: grid;
-  grid-column: 1 / -1;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 8px;
-}
-
-.forces-recruit dt {
-  color: var(--ink-muted);
-  font-size: 0.8rem;
-}
-
-.forces-recruit dd {
-  font-variant-numeric: tabular-nums;
-}
-
-.forces-recruit-orders {
-  display: grid;
-  grid-column: 1 / -1;
-  gap: 8px;
-}
-
-@media (min-width: 1024px) {
-  .forces-panel {
-    padding: 28px;
-  }
-  .forces-columns {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-.forces-destinations {
+.forces-commands > .conquest-confirm > p {
   grid-column: 1 / -1;
 }
 
-.forces-destinations .place-list {
+.forces-chosen .place-list {
+  margin-top: 8px;
   background: var(--panel);
+}
+
+.forces-stops .place-list {
+  grid-template-columns: 1fr 1fr;
+}
+
+.forces-stops .place-list li:nth-child(2) {
+  border-top: 0;
+}
+
+.forces-stops .place-list li:nth-child(even) {
+  border-left: 1px solid var(--cq-line);
+}
+
+.forces-chosen .place-list button {
+  grid-template-columns: minmax(0, 1fr);
+  align-content: center;
+  gap: 0;
+  height: 100%;
+  min-height: 52px;
+  padding: 6px 12px;
+  font-size: 0.95rem;
+  line-height: 1.25;
+}
+
+.forces-chosen .place-time {
+  text-align: left;
+}
+
+.forces-chosen .place-list .icon {
+  display: none;
+}
+
+.forces-fights .place-list {
+  border-color: #ff6a4d;
+}
+
+.forces-tile:active,
+.forces-recruit:active,
+.forces-switch button:active {
+  transform: scale(0.97);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .forces-tile[aria-pressed='false']:hover,
+  .forces-recruit[aria-pressed='false']:hover {
+    border-color: var(--line-strong);
+  }
+}
+
+@media (min-width: 760px) {
+  .forces-panel {
+    gap: 28px;
+    padding: 20px 24px 24px;
+  }
+  .forces-panel[data-recruits='true'] {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  }
+  .forces-units,
+  .forces-recruitment {
+    gap: 12px;
+  }
+  .forces-tiles {
+    grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+    gap: 8px;
+  }
+  .forces-icon {
+    width: 52px;
+    height: 52px;
+  }
+  .forces-icon .unit-icon {
+    width: 34px;
+    height: 34px;
+  }
 }

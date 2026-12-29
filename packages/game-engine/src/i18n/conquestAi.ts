@@ -1,0 +1,88 @@
+import { flattenTexts } from './conquestWorldNames.js';
+
+/** What the AI does in the living world: judging the player's own answers and guiding them to a goal. */
+export const CONQUEST_AI_ES: Record<string, string> = flattenTexts('conquest.ai', {
+  own: {
+    open: 'Otra cosa…',
+    locked: 'Responder con mis palabras',
+    label: '¿Qué hacés vos?',
+    placeholder: 'Los junto a todos y busco un acuerdo',
+    hint: 'Lo evalúa una IA. Si la usás, esta partida no entra en el ranking.',
+    send: 'Hacer esto',
+    back: 'Volver a las opciones',
+    accept: 'Seguir',
+    noEffect: 'No cambió nada.',
+  },
+  guide: {
+    title: 'Guía con IA',
+    locked: 'Pedirle consejo a la IA',
+    label: '¿Qué querés lograr?',
+    placeholder: 'Quiero ser presidente por las buenas',
+    hint: 'Una IA mira tu partida y te dice qué te conviene.',
+    ask: '¿Qué hago ahora?',
+    pick: 'Te conviene: {{action}}',
+    cardFirst: 'Primero respondé la carta que tenés en la mesa.',
+  },
+  counter: '{{used}} de {{max}} letras',
+  thinking: 'La IA está pensando…',
+  left: 'Consultas que te quedan hoy: {{left}}',
+  lockedHint: 'Viene con el juego completo.',
+  error: {
+    outOfCalls: 'Hoy no quedan consultas a la IA. Mañana hay más.',
+    tooFast: 'Preguntaste muchas veces seguidas. Esperá un minuto y probá de nuevo.',
+    locked: 'Para usar la IA necesitás el juego completo en tu cuenta.',
+    failed: 'La IA no pudo responder. Probá de nuevo o escribilo de otra forma.',
+  },
+  action: {
+    join: 'Afiliarte: {{name}}',
+    trade: 'Cambiar de trabajo: {{name}}',
+    decree: 'Firmar: {{name}}',
+    research: 'Investigar: {{name}}',
+    bill: 'Mandar al Congreso: {{name}}',
+    go: 'Viajar: {{name}}',
+    group: 'Fundar tu organización',
+  },
+});
+
+export const CONQUEST_AI_EN: Record<string, string> = flattenTexts('conquest.ai', {
+  own: {
+    open: 'Something else…',
+    locked: 'Answer in my own words',
+    label: 'What do you do?',
+    placeholder: 'I sit everyone down and look for a deal',
+    hint: 'An AI judges it. If you use it, this game does not enter the ranking.',
+    send: 'Do this',
+    back: 'Back to the options',
+    accept: 'Continue',
+    noEffect: 'Nothing changed.',
+  },
+  guide: {
+    title: 'AI guide',
+    locked: 'Ask the AI for advice',
+    label: 'What do you want to achieve?',
+    placeholder: 'I want to be president by fair means',
+    hint: 'An AI looks at your game and tells you what helps most.',
+    ask: 'What do I do now?',
+    pick: 'Best move: {{action}}',
+    cardFirst: 'Answer the card on the table first.',
+  },
+  counter: '{{used}} of {{max}} characters',
+  thinking: 'The AI is thinking…',
+  left: 'Questions left today: {{left}}',
+  lockedHint: 'It comes with the full game.',
+  error: {
+    outOfCalls: 'No AI questions left today. There will be more tomorrow.',
+    tooFast: 'You asked too many times in a row. Wait a minute and try again.',
+    locked: 'You need the full game on your account to use the AI.',
+    failed: 'The AI could not answer. Try again or write it another way.',
+  },
+  action: {
+    join: 'Join a party: {{name}}',
+    trade: 'Change jobs: {{name}}',
+    decree: 'Sign: {{name}}',
+    research: 'Research: {{name}}',
+    bill: 'Send to Congress: {{name}}',
+    go: 'Travel: {{name}}',
+    group: 'Found your organisation',
+  },
+});

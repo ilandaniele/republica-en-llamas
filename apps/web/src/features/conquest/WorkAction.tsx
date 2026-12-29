@@ -18,8 +18,8 @@ export function WorkAction({ game }: { game: ConquestState }) {
     ...plainMarks(promotion ? [t('conquest.path.promotion', { chance: promotion })] : []),
   ];
   return (
-    <ActionButton game={game} action={{ type: 'work' }} {...(cost > 0 && { cost })}>
-      {t(`conquest.action.work.${takesSpyCourse(game.player) ? 'spyCourse' : path}`)}
+    <ActionButton game={game} action={{ type: 'work' }} icon="briefcase" {...(cost > 0 && { cost })}>
+      <strong>{t(`conquest.action.work.${takesSpyCourse(game.player) ? 'spyCourse' : path}`)}</strong>
       <EffectChips marks={gains} />
       {botch > 0 && (
         <small className="conquest-action-effects">{t('conquest.path.botchRisk', { chance: botch })}</small>

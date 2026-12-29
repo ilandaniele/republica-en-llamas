@@ -22,6 +22,7 @@ import { CONQUEST_ES } from './conquest.js';
 import { COUNTRY_MAP_ES } from './countryMap.js';
 import { CONQUEST_CLOUD_ES } from './conquestCloud.js';
 import { CONQUEST_FORCES_ES } from './conquestForces.js';
+import { CONQUEST_FORCES_UI_ES } from './conquestForcesUi.js';
 import { CONQUEST_UPRISING_ES } from './conquestUprising.js';
 import { CONQUEST_VOTER_ES } from './conquestVoter.js';
 import { CONQUEST_WORLD_CARDS_ES } from './conquestWorldCards.js';
@@ -32,7 +33,9 @@ import { CONQUEST_CRIME_ES } from './conquestCrime.js';
 import { CONQUEST_GROUP_UI_ES } from './conquestGroupUi.js';
 import { CONQUEST_CAMPAIGN_ES } from './conquestCampaign.js';
 import { CONQUEST_HELP_ES } from './conquestHelp.js';
+import { CONQUEST_PLAY_UI_ES } from './conquestPlayUi.js';
 import { CONQUEST_MONEY_UI_ES } from './conquestMoneyUi.js';
+import { CONQUEST_AI_ES } from './conquestAi.js';
 import { CONQUEST_WORLD_UI_ES } from './conquestWorldUi.js';
 import { CONQUEST_WORLD_STATE_ES } from './conquestWorldState.js';
 import { CONQUEST_WORLD_NATIONS_ES } from './conquestWorldNations.js';
@@ -61,13 +64,16 @@ export const es: Record<string, string> = withNewsEs({
   ...CONQUEST_GROUP_UI_ES,
   ...CONQUEST_CAMPAIGN_ES,
   ...CONQUEST_HELP_ES,
+  ...CONQUEST_PLAY_UI_ES,
   ...CONQUEST_MONEY_UI_ES,
   ...CONQUEST_WORLD_UI_ES,
+  ...CONQUEST_AI_ES,
   ...CONQUEST_CHARACTERS_ES,
   ...CONQUEST_ATOM_ES,
   ...CONQUEST_CRIME_ES,
   ...CONQUEST_WORLD_STATE_ES,
   ...CONQUEST_WORLD_NATIONS_ES,
+  ...CONQUEST_FORCES_UI_ES,
   ...CONQUEST_ONLINE_ES,
   ...CONQUEST_POLITICS_ES,
   ...CONQUEST_TRADES_ES,

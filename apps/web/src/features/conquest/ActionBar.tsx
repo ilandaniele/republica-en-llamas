@@ -25,7 +25,7 @@ function ActionGroup({ title, children }: { title: string; children: ReactNode }
   );
 }
 
-/** Orders that do not depend on the selected province. In the living world, those of the player themselves are on their card. */
+/** Orders that do not depend on the selected province, for the games without the living world. */
 export function ActionBar({ game, children }: { game: ConquestState; children?: ReactNode }) {
   const { t } = useTranslation();
   if (game.household) {
@@ -34,7 +34,7 @@ export function ActionBar({ game, children }: { game: ConquestState; children?: 
         <SpentActions actionPoints={game.actionPoints} />
         <h2 className="side-title">{t('conquest.help.group.job')}</h2>
         <PathPanel game={game} />
-        {!game.world && <VoterActions game={game} />}
+        <VoterActions game={game} />
         <CampaignPanel game={game} />
         {children}
       </section>
@@ -49,13 +49,13 @@ export function ActionBar({ game, children }: { game: ConquestState; children?: 
         <PathPanel game={game} />
       </ActionGroup>
       <ActionGroup title={t('conquest.help.group.career')}>
-        {!game.world && <CareerSteps game={game} />}
+        <CareerSteps game={game} />
         <CampaignPanel game={game} />
         {party && allies.length < 2 && <AllianceAction game={game} />}
         <PartyPanel game={game} />
       </ActionGroup>
       <ActionGroup title={t('conquest.help.group.money')}>
-        {!game.world && <MoneyActions game={game} />}
+        <MoneyActions game={game} />
       </ActionGroup>
       <ActionGroup title={t('conquest.help.group.government')}>
         <MeasuresPanel game={game} />

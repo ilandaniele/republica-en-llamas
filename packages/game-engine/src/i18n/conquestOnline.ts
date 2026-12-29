@@ -62,7 +62,7 @@ export const CONQUEST_ONLINE_ES: Record<string, string> = {
   'conquest.online.noWinner': 'Nadie sumó puntos.',
   'conquest.online.standings': 'Posiciones finales',
   'conquest.online.tieBreak':
-    'Empataron en puntos. Desempata el renombre y después el apoyo a tu partido en tu provincia.',
+    'Empataron en puntos. Desempata la fama y después el apoyo a tu partido en tu provincia.',
   'conquest.online.newRoom': 'Otra sala',
   'conquest.online.ranking.pending': 'Anotando el resultado en el ranking online…',
   'conquest.online.ranking.counted': 'Esta partida cuenta para tu ranking online.',
@@ -207,7 +207,7 @@ export const CONQUEST_ONLINE_ES: Record<string, string> = {
   'conquest.online.voted': 'Tu voto: {{name}}. Solo lo ves vos.',
   'conquest.online.voteHint': 'Hoy se vota. Si el turno cierra sin tu voto, te quedás sin votar.',
   'conquest.online.tradeHint':
-    'Da plata, renombre y una acción propia. En la partida se elige gastando una acción.',
+    'Da plata, fama y una acción propia. En la partida se elige gastando una acción.',
   'conquest.online.log.turn': 'Turno {{turn}}:',
   'conquest.online.log.rival.trade': 'Turno {{turn}}: {{name}} tiene nuevo trabajo, {{trade}}.',
   'conquest.online.log.rival.strike.called': 'Turno {{turn}}: {{name}} llamó a un paro en {{province}}.',
@@ -298,7 +298,7 @@ export const CONQUEST_ONLINE_EN: Record<string, string> = {
   'conquest.online.noWinner': 'Nobody scored.',
   'conquest.online.standings': 'Final standings',
   'conquest.online.tieBreak':
-    'Tied on points. Renown breaks the tie, then support for your party in your home province.',
+    'Tied on points. Fame breaks the tie, then support for your party in your home province.',
   'conquest.online.newRoom': 'Another room',
   'conquest.online.ranking.pending': 'Saving the result to the online ranking…',
   'conquest.online.ranking.counted': 'This match counts for your online ranking.',
@@ -443,7 +443,7 @@ export const CONQUEST_ONLINE_EN: Record<string, string> = {
   'conquest.online.voted': 'Your vote: {{name}}. Only you see it.',
   'conquest.online.voteHint': 'It is election day. If the turn closes without your ballot, you do not vote.',
   'conquest.online.tradeHint':
-    'It brings money, renown and an action of its own. During the match, picking one costs an action.',
+    'It brings money, fame and an action of its own. During the match, picking one costs an action.',
   'conquest.online.log.turn': 'Turn {{turn}}:',
   'conquest.online.log.rival.trade': 'Turn {{turn}}: {{name}} has a new trade, {{trade}}.',
   'conquest.online.log.rival.strike.called': 'Turn {{turn}}: {{name}} called a strike in {{province}}.',

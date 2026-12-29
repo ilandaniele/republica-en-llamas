@@ -177,9 +177,8 @@
   align-items: center;
   gap: 10px;
   width: 100%;
-  min-height: 52px;
-  margin-bottom: 8px;
-  padding: 6px 12px;
+  min-height: 44px;
+  padding: 4px 10px;
   border-radius: 10px;
   background: var(--panel);
   color: var(--ink-soft);
@@ -207,11 +206,12 @@
 
 .goal-bar-text strong {
   color: var(--white);
+  font-size: 0.95rem;
 }
 
-.goal-bar-text > span {
+.goal-bar-text > * {
   overflow: hidden;
-  font-size: 0.92rem;
+  font-size: 0.85rem;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -223,8 +223,8 @@
 }
 
 .goal-bar-marks > span {
-  width: 12px;
-  height: 12px;
+  width: 10px;
+  height: 10px;
   border: 2px solid var(--line-strong);
   border-radius: 50%;
 }
@@ -239,7 +239,7 @@
   gap: 12px;
 }
 
-@media (min-width: 1024px) {
+@media (min-width: 1024px) and (min-height: 640px) {
   .goal-bar {
     display: none;
   }
@@ -436,5 +436,20 @@
   93% {
     visibility: visible;
     opacity: 1;
+  }
+}
+
+/* On a phone it only names the chapter; its goals are a tap away. */
+@media (max-width: 1023px), (max-height: 639px) {
+  .goal-bar-text > span {
+    display: none;
+  }
+  .goal-bar-text strong {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    font-size: 0.9rem;
+    line-height: 1.2;
+    white-space: normal;
   }
 }

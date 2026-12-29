@@ -6,6 +6,7 @@ import { EventIllustration } from '../../../components/illustrations/EventIllust
 import { CardFrame } from '../CardFrame.js';
 import { useConquestStore } from '../conquestStore.js';
 import { IllustratedCard } from '../IllustratedCard.js';
+import { OwnAnswer } from '../ai/OwnAnswer.js';
 import { EffectChips } from '../EffectChips.js';
 import { effectChips, effectMarks, plainMarks, signed } from '../labels.js';
 import type { EffectMark, Translate } from '../labels.js';
@@ -107,6 +108,7 @@ export function WorldCardDialog({
             );
           })}
         </fieldset>
+        <OwnAnswer game={game} />
       </IllustratedCard>
     </CardFrame>
   );

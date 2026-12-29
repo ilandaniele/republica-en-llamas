@@ -19,6 +19,14 @@ async function openDrawer(page: Page, name: RegExp) {
   await expect(drawer(page)).toBeVisible();
 }
 
+/** The actions are on the player's card or, on a phone, a tap away. */
+async function openActions(page: Page, kind: string) {
+  const deck = page.getByRole('region', { name: 'Acciones' });
+  if (!(await deck.isVisible())) await page.getByRole('button', { name: /^Acciones/ }).click();
+  await deck.getByRole('tab', { name: kind }).click();
+  return deck;
+}
+
 test('a civilian answers cards, travels the map and keeps the game after a reload', async ({ page }) => {
   await page.goto('/jugar');
   await page.getByRole('button', { name: 'Un civil' }).click();
@@ -30,7 +38,9 @@ test('a civilian answers cards, travels the map and keeps the game after a reloa
 
   await openDrawer(page, /^Vos/);
   await expect(drawer(page).getByRole('heading', { name: 'Vera' })).toBeVisible();
-  await drawer(page).locator('.place-list button').last().click();
+  await page.keyboard.press('Escape');
+  const deck = await openActions(page, 'Viajar');
+  await deck.locator('.place-list button').last().click();
   await expect(drawer(page)).toBeHidden();
   await page.getByRole('button', { name: 'Ir', exact: true }).click();
   await clearTable(page);
@@ -65,6 +75,7 @@ test('a signed-in mayor retires and finds their story in the ranking', async ({ 
   await endTurn(page).click();
   await clearTable(page);
 
+  await page.getByRole('button', { name: 'Opciones' }).click();
   await page.getByRole('button', { name: 'Retirarme' }).click();
   await page.getByRole('button', { name: 'Retirarme' }).click();
   const verdict = page.waitForResponse((r) => r.url().endsWith('/api/conquest/stories'));

@@ -1,0 +1,113 @@
+/* It takes no room of its own: the card rests on the lower edge of the map. */
+.guide {
+  position: relative;
+  z-index: 16;
+  height: 0;
+}
+
+.guide-card {
+  display: grid;
+  position: absolute;
+  inset: auto 12px 12px;
+  gap: 4px 12px;
+  max-width: 26rem;
+  margin-inline: auto;
+  padding: 14px 16px;
+  border: 1px solid var(--gold);
+  border-radius: var(--radius-panel);
+  background: var(--raised);
+  color: var(--white);
+  box-shadow: var(--shadow-raised);
+  transition:
+    transform 200ms var(--ease-out),
+    opacity 200ms var(--ease-out);
+}
+
+@starting-style {
+  .guide-card {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+.guide-card h2 {
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+.guide-card p {
+  color: var(--ink-soft);
+  line-height: 1.4;
+}
+
+.guide-card .guide-progress {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  color: var(--ink-muted);
+  font-size: 0.88rem;
+}
+
+.guide-buttons {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.guide-buttons button {
+  min-height: 44px;
+  padding: 8px 16px;
+  border-radius: var(--radius);
+  color: var(--ink-soft);
+  font: inherit;
+  font-weight: 600;
+  touch-action: manipulation;
+  transition: transform 140ms var(--ease-out);
+}
+
+.guide-buttons button:active {
+  transform: scale(0.97);
+}
+
+.guide-buttons button[data-tone='primary'] {
+  background: var(--gold);
+  color: #1c1404;
+}
+
+/* What the step talks about lights up. */
+[data-guide='country'] .hud-figures[data-kind='country'],
+[data-guide='yours'] .hud-figures[data-kind='yours'],
+[data-guide='actions'] :is(.piece-actions, .action-deck),
+[data-guide='end'] .conquest-end-turn,
+[data-guide='done'] :is(.goal-bar, .campaign-panel) {
+  border-radius: var(--radius);
+  outline: 3px solid var(--gold);
+  outline-offset: 3px;
+  animation: guide-glow 1400ms var(--ease-out) 3;
+}
+
+@keyframes guide-glow {
+  50% {
+    outline-color: rgb(230 176 60 / 0.35);
+  }
+}
+
+@media (min-width: 1024px) and (min-height: 640px) {
+  .conquest-screen .conquest-map-column > .guide {
+    position: absolute;
+    right: var(--beside-side);
+    bottom: 80px;
+    left: calc(var(--piece-width) + 24px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .guide-card {
+    transition: none;
+  }
+  [data-guide]
+    :is(.hud-figures, .piece-actions, .action-deck, .conquest-end-turn, .goal-bar, .campaign-panel) {
+    animation: none;
+  }
+}

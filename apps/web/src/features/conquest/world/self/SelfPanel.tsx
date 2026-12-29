@@ -1,4 +1,3 @@
-import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   costOfLiving,
@@ -10,14 +9,13 @@ import {
   turnsInside,
 } from '@republica/game-engine';
 import type { ConquestState } from '@republica/game-engine';
+import { HeroFace } from '../../character/HeroFace.js';
 import { partyName } from '../../labels.js';
-import { ActsHere } from '../map/ActsHere.js';
 import { PlaceList } from '../PlaceList.js';
 import { cellName, roleName, storyName } from '../worldLabels.js';
 import { showOnMap } from '../worldStore.js';
 import { GroupSection } from './GroupSection.js';
 import { NextSteps } from './NextSteps.js';
-import { destinations } from './destinations.js';
 import './self.css';
 
 function Trait({ label, value }: { label: string; value: string | number }) {
@@ -29,12 +27,11 @@ function Trait({ label, value }: { label: string; value: string | number }) {
   );
 }
 
-/** Who the player is, what they can do right here and where else there is something to do. */
+/** Who the player is, how they live and what is still ahead of them. */
 export function SelfPanel({ game }: { game: ConquestState }) {
   const { t } = useTranslation();
   const { player } = game;
   const { hero, arms } = game.world!;
-  const places = useMemo(() => destinations(game), [game]);
   const stories = openStories(game);
   const isRebel = leadsResistance(game);
   const upkeep = fortuneUpkeep(game);
@@ -44,10 +41,15 @@ export function SelfPanel({ game }: { game: ConquestState }) {
   return (
     <div className="self-panel">
       <section aria-labelledby="self-name">
-        <h3 id="self-name">{player.name}</h3>
-        <p className="self-role">
-          {isRebel ? roleName(t, game) : `${roleName(t, game)}, ${partyName(t, player.party, game)}`}
-        </p>
+        <div className="self-card">
+          <HeroFace id={game.character} fallback={null} />
+          <div>
+            <h3 id="self-name">{player.name}</h3>
+            <p className="self-role">
+              {isRebel ? roleName(t, game) : `${roleName(t, game)}, ${partyName(t, player.party, game)}`}
+            </p>
+          </div>
+        </div>
         <dl className="self-traits">
           {(player.path !== 'none' || player.office === 'civilian') && (
             <Trait label={t('conquest.path.title')} value={t(`conquest.path.${player.path}`)} />
@@ -74,12 +76,6 @@ export function SelfPanel({ game }: { game: ConquestState }) {
         </dl>
         {upkeep > 0 && <p className="self-hint">{t('conquest.world.ui.fortune', { funds: upkeep })}</p>}
       </section>
-      <section aria-labelledby="self-here">
-        <h3 id="self-here">{t('conquest.world.ui.here')}</h3>
-        <div className="hero-actions-list">
-          <ActsHere game={game} />
-        </div>
-      </section>
       <GroupSection game={game} />
       {stories.length > 0 && (
         <section aria-labelledby="self-stories">
@@ -92,21 +88,6 @@ export function SelfPanel({ game }: { game: ConquestState }) {
               name: storyName(t, story),
               detail: cellName(t, story.cell),
               kind: t('conquest.world.ui.newsIn', { count: Math.max(1, story.due - game.turn) }),
-            }))}
-          />
-        </section>
-      )}
-      {!jail && (
-        <section aria-labelledby="self-places">
-          <h3 id="self-places">{t('conquest.world.ui.places')}</h3>
-          <PlaceList
-            onPick={(cell) => showOnMap('hero', cell, cell)}
-            places={places.map(({ kind, cell, turns, acts }) => ({
-              cell,
-              turns,
-              name: cellName(t, cell),
-              detail: acts.map((act) => t(`conquest.world.act.${act}`)).join(', '),
-              kind: t(`conquest.world.placeKind.${kind}`),
             }))}
           />
         </section>

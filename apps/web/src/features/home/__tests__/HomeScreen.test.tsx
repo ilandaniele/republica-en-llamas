@@ -44,7 +44,7 @@ describe('home menu', () => {
     ] as const) {
       pick(name);
       pick('Jugar');
-      expect(navigate).toHaveBeenLastCalledWith('/jugar', { state: { group } });
+      expect(navigate).toHaveBeenLastCalledWith('/jugar', { state: { group, fresh: false } });
     }
     pick('Jugar con amigos');
     expect(navigate).toHaveBeenLastCalledWith('/jugar/online');
@@ -55,6 +55,8 @@ describe('home menu', () => {
     localStorage.setItem(STORY_SAVE, JSON.stringify({ game: { turn: 12, isOver: false } }));
     renderScreen(<HomeScreen />);
     expect(screen.queryByRole('button', { name: 'Jugar' })).toBeNull();
+    pick('Partida nueva');
+    expect(navigate).toHaveBeenLastCalledWith('/jugar', { state: { group: 'president', fresh: true } });
     pick('Seguir tu historia, turno 12');
     expect(navigate).toHaveBeenLastCalledWith('/jugar');
   });

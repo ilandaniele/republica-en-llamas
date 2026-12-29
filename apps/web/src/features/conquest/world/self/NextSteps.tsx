@@ -9,8 +9,8 @@ function LockedAreas({ game }: { game: ConquestState }) {
   const locked = AREAS.filter((area) => area !== 'atom' && !hasSayIn(game, area));
   if (!locked.length) return null;
   return (
-    <section aria-labelledby="self-locked">
-      <h3 id="self-locked">{t('conquest.world.area.title')}</h3>
+    <details className="conquest-measures">
+      <summary className="conquest-button">{t('conquest.world.area.title')}</summary>
       <ul className="self-locked">
         {locked.map((area) => (
           <li key={area}>
@@ -19,7 +19,7 @@ function LockedAreas({ game }: { game: ConquestState }) {
           </li>
         ))}
       </ul>
-    </section>
+    </details>
   );
 }
 

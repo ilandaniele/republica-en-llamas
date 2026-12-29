@@ -1,0 +1,157 @@
+/* Diplomacy as a bar of icons: friendly in celeste, deals in white, hostile in red, each group with its name. */
+.nations-diplomacy {
+  display: grid;
+  gap: 8px;
+}
+
+.nations-move-groups {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* What can be done today shares a row; the deals take the next one. */
+.nations-move-groups > div {
+  --tone: var(--celeste);
+  --on-tone: var(--night);
+  flex: var(--count) 1 0;
+}
+
+.nations-move-groups > [data-tone='deals'] {
+  --tone: #d9dfe9;
+  flex-basis: 100%;
+}
+
+.nations-move-groups > [data-tone='hostile'] {
+  --tone: var(--crisis-red);
+  --on-tone: #fff;
+}
+
+.nations .nations-move-groups h4 {
+  padding-left: 4px;
+  color: var(--ink-soft);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.nations-move-groups ul {
+  display: flex;
+  padding: 2px;
+  border-radius: 14px;
+  background: var(--night);
+}
+
+.nations-move-groups li {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.nations-move {
+  display: grid;
+  width: 100%;
+  height: 100%;
+  min-height: 76px;
+  align-content: start;
+  justify-items: center;
+  gap: 2px;
+  padding: 6px 0;
+  border: 2px solid transparent;
+  border-radius: 12px;
+  color: var(--ink-soft);
+  font-size: 0.8125rem;
+  line-height: 1.25;
+  transition:
+    transform 140ms var(--ease-out),
+    background-color 150ms ease,
+    border-color 150ms ease;
+}
+
+.nations-move .nations-disc {
+  background: var(--tone);
+  color: var(--on-tone);
+}
+
+.nations-move[data-blocked='true'] .nations-disc {
+  background: transparent;
+  box-shadow: inset 0 0 0 1.5px var(--tone);
+  color: var(--ink-soft);
+}
+
+.nations-move[aria-pressed='true'] {
+  border-color: var(--white);
+  background: var(--raised);
+  color: var(--white);
+}
+
+/* A signed treaty is a lit medal: there is nothing left to press. */
+.nations-move[data-signed='true'] {
+  color: var(--white);
+}
+
+.nations-move[data-signed='true'] .nations-disc {
+  background: var(--celeste);
+  animation: nations-sign 320ms var(--ease-out);
+}
+
+@keyframes nations-sign {
+  0% {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(1.12);
+  }
+}
+
+.nations-move-price {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  color: var(--gold);
+  font-variant-numeric: tabular-nums;
+}
+
+.nations-move-price .icon {
+  width: 13px;
+  height: 13px;
+}
+
+.nations-move[data-signed='true'] .nations-move-price {
+  color: var(--celeste-light);
+}
+
+.nations-move[data-blocked='true'] .nations-move-price {
+  color: var(--ink-muted);
+}
+
+.nations-move-order {
+  display: grid;
+  gap: 8px;
+  padding: 10px 12px 12px;
+  border-radius: 12px;
+  background: var(--raised);
+}
+
+.nations-move-order > p {
+  color: var(--white);
+  font-size: 0.95rem;
+  line-height: 1.4;
+}
+
+.nations-move-order .effect-chips {
+  margin: 0;
+}
+
+.nations-move-order .conquest-button[data-tone='war']:not(:disabled) {
+  border-color: #ff6a4d;
+  background: var(--crisis-red);
+  color: #fff;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .nations-move[aria-pressed='false']:hover {
+    background: var(--panel);
+  }
+}

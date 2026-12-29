@@ -8,9 +8,10 @@ import { ArmyFacts } from './ArmyFacts.js';
 import { CentredBar } from './CentredBar.js';
 import { DiplomacyMoves } from './DiplomacyMoves.js';
 import { EscalationLadder } from './EscalationLadder.js';
-import { mainFaith } from './mainFaith.js';
+import { NationFacts } from './NationFacts.js';
 import { NationMark } from './NationMark.js';
 import type { Standing } from './standings.js';
+import { Treaties } from './Treaties.js';
 
 /** How Congress voted the treaty the player has just sent. */
 function TreatyVote({ game, nation }: { game: ConquestState; nation: string }) {
@@ -28,6 +29,13 @@ function TreatyVote({ game, nation }: { game: ConquestState; nation: string }) {
   );
 }
 
+function WarScore({ score }: { score: number }) {
+  const { t } = useTranslation();
+  const label = t('conquest.world.nations.war');
+  const name = score ? t(`conquest.world.nations.${score < 0 ? 'losing' : 'winning'}`) : label;
+  return <CentredBar icon="swords" name={name} label={label} value={score} />;
+}
+
 /** One country: how things stand with it and what the president can do. */
 export function NationSheet({
   game,
@@ -39,7 +47,8 @@ export function NationSheet({
   onBack: () => void;
 }) {
   const { t } = useTranslation();
-  const { id, name, mark, relation, tension, treaties, isArmed, isLost } = standing;
+  const { id, name, mark, relation, tension, treaties } = standing;
+  const isPresident = holdsPresidency(game);
   const heading = useRef<HTMLHeadingElement>(null);
   const sheet = useRef<HTMLElement>(null);
   const war = game.world!.wars.find(({ nation }) => nation === id);
@@ -51,75 +60,49 @@ export function NationSheet({
 
   return (
     <article ref={sheet} className="nations-sheet" aria-labelledby="nations-sheet-title">
-      <header>
-        <button type="button" className="nations-back" onClick={onBack}>
+      <header className="nations-sheet-title">
+        <button
+          type="button"
+          className="nations-back"
+          aria-label={t('conquest.world.nations.back')}
+          onClick={onBack}
+        >
           <Icon name="chevronLeft" />
-          {t('conquest.world.nations.back')}
         </button>
-        <div className="nations-sheet-title">
-          <h3 ref={heading} id="nations-sheet-title" tabIndex={-1}>
-            {name}
-          </h3>
-          {mark !== 'neutral' && (
-            <p>
-              <NationMark kind={mark} />
-              {war
-                ? t('conquest.world.nations.warSince', { turn: war.since })
-                : t(`conquest.world.nations.mark.${mark}`)}
-            </p>
-          )}
-        </div>
-      </header>
-
-      {war && (
-        <CentredBar
-          label={t('conquest.world.nations.war')}
-          value={war.score}
-          low={t('conquest.world.nations.losing')}
-          high={t('conquest.world.nations.winning')}
-        />
-      )}
-      <CentredBar
-        label={t('conquest.world.nations.relation')}
-        value={relation}
-        low={t('conquest.world.nations.hostile')}
-        high={t('conquest.world.nations.ally')}
-      />
-      <EscalationLadder tension={tension} />
-      <dl className="nations-facts">
-        <div>
-          <dt>{t('conquest.world.nations.treaties')}</dt>
-          <dd>
-            {treaties.map((treaty) => t(`conquest.world.treaty.${treaty}`)).join(', ') ||
-              t('conquest.world.nations.noTreaties')}
-          </dd>
-        </div>
-        <div>
-          <dt>{t('conquest.world.nations.faith')}</dt>
-          <dd>{t(`conquest.world.faith.${mainFaith(id)}`)}</dd>
-        </div>
-        <div>
-          <dt>{t('conquest.atom.bombFact')}</dt>
-          <dd>{t(`conquest.atom.${isArmed ? 'hasBomb' : 'noBomb'}`)}</dd>
-        </div>
-        {isLost && (
-          <div>
-            <dt>{t('conquest.atom.capital')}</dt>
-            <dd>{t('conquest.atom.capitalGone')}</dd>
-          </div>
+        <h3 ref={heading} id="nations-sheet-title" tabIndex={-1}>
+          {name}
+        </h3>
+        {mark !== 'neutral' && (
+          <p>
+            <NationMark kind={mark} />
+            {war
+              ? t('conquest.world.nations.warSince', { turn: war.since })
+              : t(`conquest.world.nations.mark.${mark}`)}
+          </p>
         )}
-      </dl>
-      <ArmyFacts nation={id} />
-      <TreatyVote game={game} nation={id} />
-      {holdsPresidency(game) ? (
-        <section>
-          <h4>{t('conquest.world.nations.moves')}</h4>
-          <DiplomacyMoves game={game} nation={id} name={name} tension={tension} />
-          <LaunchOrder game={game} nation={id} name={name} />
-        </section>
+      </header>
+      <div className="nations-gauges">
+        {war && <WarScore score={war.score} />}
+        <CentredBar
+          icon="handshake"
+          name={t('conquest.world.nations.relationShort')}
+          label={t('conquest.world.nations.relation')}
+          value={relation}
+        />
+        <EscalationLadder tension={tension} />
+      </div>
+      {isPresident ? (
+        <DiplomacyMoves key={id} game={game} nation={id} name={name} />
       ) : (
-        <p className="nations-note">{t('conquest.world.nations.onlyPresident')}</p>
+        <>
+          <p className="nations-note">{t('conquest.world.nations.onlyPresident')}</p>
+          <Treaties signed={treaties} />
+        </>
       )}
+      <TreatyVote game={game} nation={id} />
+      <NationFacts {...standing} />
+      <ArmyFacts nation={id} />
+      {isPresident && <LaunchOrder game={game} nation={id} name={name} />}
     </article>
   );
 }

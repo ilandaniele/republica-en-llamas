@@ -11,7 +11,7 @@ import ConquestScreen from '../../ConquestScreen.js';
 import { CONQUEST_SAVE_KEY, loadConquestSave, useConquestStore } from '../../conquestStore.js';
 import { EMBLEM_STORAGE } from '../../politics/emblem/emblem.js';
 import { clearEmblem, useEmblemStore } from '../../politics/emblem/emblemStore.js';
-import { flushConquestCloud, leaveConquestCloud } from '../cloudSync.js';
+import { flushConquestCloud, leaveConquestCloud, useCloudSyncStore } from '../cloudSync.js';
 import { SYNC_MARK_KEY } from '../syncMark.js';
 
 vi.mock('@gsap/react', () => ({ useGSAP: vi.fn() }));
@@ -72,7 +72,7 @@ const answerAndEndTurn = () =>
     s.endTurn();
   });
 const turn = () => useConquestStore.getState().game?.turn;
-const synced = () => waitFor(() => expect(screen.getByText(/Guardada en tu cuenta/)).toBeInTheDocument());
+const synced = () => waitFor(() => expect(useCloudSyncStore.getState().status).toBe('synced'));
 
 /** Leaves this browser's storage aside and continues in another one. */
 function switchDevice(storage: Record<string, string> = {}): Record<string, string> {

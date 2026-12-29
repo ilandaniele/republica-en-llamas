@@ -1,3 +1,4 @@
+import { usageDay } from './ai/usage.js';
 import { RATE_LIMIT_WINDOW_MS } from './rateLimit.js';
 import { conquestTicketCutoff } from './tickets.js';
 
@@ -46,6 +47,12 @@ const TASKS: CleanupTask[] = [
     sql: `delete from world_news where rowid in (
       select rowid from world_news where day < ?1 limit ?2)`,
     cutoff: (now) => iso(now - NEWS_DAYS * DAY_MS),
+  },
+  {
+    table: 'ai_usage',
+    sql: `delete from ai_usage where (day, user_id) in (
+      select day, user_id from ai_usage where day < ?1 limit ?2)`,
+    cutoff: (now) => usageDay(now - DAY_MS),
   },
   {
     table: 'conquest_public_rooms',

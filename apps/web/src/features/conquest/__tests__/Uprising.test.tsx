@@ -59,7 +59,7 @@ describe('Conquest uprising', () => {
   it('says why a little-known civilian cannot plant cells', () => {
     mount(game({ renown: 10 }));
     expect(cellButton().disabled).toBe(true);
-    expect(screen.getByText(/siguen a un civil con partido y 40 de renombre/)).toBeTruthy();
+    expect(screen.getByText(/siguen a un civil con partido y 40 de fama/)).toBeTruthy();
   });
 
   it('offers the civil war at peace only with the cells ready, with its odds', () => {

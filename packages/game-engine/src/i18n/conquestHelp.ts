@@ -11,8 +11,23 @@ export const CONQUEST_HELP_ES: Record<string, string> = flattenTexts('conquest.h
   turn: 'Cómo se juega un turno',
   campaign: 'Para qué jugás',
   campaignHint:
-    'Tu personaje tiene una campaña con capítulos. Cada capítulo pide tres metas: cumplir una te da plata, y cerrar el capítulo suma plata, renombre y puntos. Lo que ya cumpliste no se pierde. Cuando termina la campaña podés seguir jugando.',
+    'Tu personaje tiene una campaña con capítulos. Cada capítulo pide tres metas: cumplir una te da plata, y cerrar el capítulo suma plata, fama y puntos. Lo que ya cumpliste no se pierde. Cuando termina la campaña podés seguir jugando.',
   item: {
+    inflation: {
+      name: 'Inflación',
+      what: 'Cuánto suben los precios. Alta, tu plata compra menos.',
+      how: 'Sube al imprimir plata y con el dólar disparado. Baja subiendo las tasas o gastando menos.',
+    },
+    dollar: {
+      name: 'Dólar',
+      what: 'Cuánto aprieta el dólar: tranquilo, inquieto o disparado.',
+      how: 'Sube con la desconfianza y la falta de reservas. Arrastra los precios.',
+    },
+    unemployment: {
+      name: 'Desempleo',
+      what: 'Cuánta gente busca trabajo y no lo encuentra.',
+      how: 'Alto, trae malestar y robos. Baja con obra pública y una economía que crece.',
+    },
     actions: {
       name: 'Acciones',
       what: 'Las órdenes importantes que podés dar en este turno. Cada una gasta un punto.',
@@ -24,7 +39,7 @@ export const CONQUEST_HELP_ES: Record<string, string> = flattenTexts('conquest.h
       how: 'Sube trabajando, recaudando o con el sueldo de un cargo. Si no alcanza, quedás debiendo y la deuda crece.',
     },
     renown: {
-      name: 'Renombre',
+      name: 'Fama',
       what: 'Cuánta gente te conoce, de 0 a 100. Abre la puerta de cada cargo.',
       how: 'Hace falta 5 para concejal, 18 para intendente, 32 para diputado, 45 para gobernador y 60 para presidente. Sube militando, trabajando y con algunas cartas.',
     },
@@ -56,7 +71,7 @@ export const CONQUEST_HELP_ES: Record<string, string> = flattenTexts('conquest.h
     elections: {
       name: 'Elecciones',
       what: 'Cuánto falta para votar. Los cargos cambian de manos ese día.',
-      how: 'Para ganar uno necesitás un partido, el renombre que pide el cargo y presentarte antes de que se vote.',
+      how: 'Para ganar uno necesitás un partido, la fama que pide el cargo y presentarte antes de que se vote.',
     },
     unrest: {
       name: 'Malestar',
@@ -107,8 +122,8 @@ export const CONQUEST_HELP_ES: Record<string, string> = flattenTexts('conquest.h
     end: 'Terminá el turno',
     endHint: 'El país se mueve, cobrás, pagás y llegan cartas nuevas.',
     endHintTrip: 'Seguís viaje a {{place}}, cobrás, pagás y llegan cartas nuevas.',
-    actHintMap_one: 'Te queda una. Están todas en la tarjeta de tu personaje.',
-    actHintMap_other: 'Te quedan {{count}}. Están todas en la tarjeta de tu personaje.',
+    actHintMap_one: 'Te queda una. Elegila en «Acciones».',
+    actHintMap_other: 'Te quedan {{count}}. Elegilas en «Acciones».',
   },
   yourTurn: 'Tu turno',
   group: {
@@ -137,8 +152,23 @@ export const CONQUEST_HELP_EN: Record<string, string> = flattenTexts('conquest.h
   turn: 'How a turn is played',
   campaign: 'What you play for',
   campaignHint:
-    'Your character has a campaign with chapters. Each chapter asks for three goals: meeting one gives you money, and closing the chapter adds money, renown and points. What you already met is never lost. When the campaign ends you can keep playing.',
+    'Your character has a campaign with chapters. Each chapter asks for three goals: meeting one gives you money, and closing the chapter adds money, fame and points. What you already met is never lost. When the campaign ends you can keep playing.',
   item: {
+    inflation: {
+      name: 'Inflation',
+      what: 'How fast prices rise. When it is high, your money buys less.',
+      how: 'Printing money and a soaring dollar push it up. Higher rates and less spending bring it down.',
+    },
+    dollar: {
+      name: 'Dollar',
+      what: 'How hard the dollar presses: calm, uneasy or soaring.',
+      how: 'Distrust and scarce reserves push it up. It drags prices along.',
+    },
+    unemployment: {
+      name: 'Unemployment',
+      what: 'How many people look for work and cannot find it.',
+      how: 'High, it brings unrest and robberies. Public works and a growing economy bring it down.',
+    },
     actions: {
       name: 'Actions',
       what: 'The important orders you can give this turn. Each one spends a point.',
@@ -150,7 +180,7 @@ export const CONQUEST_HELP_EN: Record<string, string> = flattenTexts('conquest.h
       how: 'It grows by working, raising funds or with the salary of an office. If it is not enough you go into debt, and the debt grows.',
     },
     renown: {
-      name: 'Renown',
+      name: 'Fame',
       what: 'How many people know you, from 0 to 100. It opens the door to every office.',
       how: 'You need 5 for councillor, 18 for mayor, 32 for deputy, 45 for governor and 60 for president. It grows with activism, work and some cards.',
     },
@@ -182,7 +212,7 @@ export const CONQUEST_HELP_EN: Record<string, string> = flattenTexts('conquest.h
     elections: {
       name: 'Elections',
       what: 'How long until the country votes. Offices change hands that day.',
-      how: 'To win one you need a party, the renown the office asks for, and to run before the vote.',
+      how: 'To win one you need a party, the fame the office asks for, and to run before the vote.',
     },
     unrest: {
       name: 'Unrest',
@@ -233,8 +263,8 @@ export const CONQUEST_HELP_EN: Record<string, string> = flattenTexts('conquest.h
     end: 'End the turn',
     endHint: 'The country moves, you get paid, you pay, and new cards arrive.',
     endHintTrip: 'You keep travelling to {{place}}, get paid, pay your bills and new cards arrive.',
-    actHintMap_one: 'You have one left. They are all on the card of your character.',
-    actHintMap_other: 'You have {{count}} left. They are all on the card of your character.',
+    actHintMap_one: 'You have one left. Pick it in Actions.',
+    actHintMap_other: 'You have {{count}} left. Pick them in Actions.',
   },
   yourTurn: 'Your turn',
   group: {
