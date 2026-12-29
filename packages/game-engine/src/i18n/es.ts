@@ -99,15 +99,6 @@ export const es: Record<string, string> = withNewsEs({
   ...CONGRESS_ES,
   ...PRESIDENT_STORY_ES,
   ...PRESIDENT_EXPANSION_ES,
-  // ─── Difficulty ────────────────────────────────────────────────────────────
-  'difficulty.easy.label': 'Fácil',
-  'difficulty.normal.label': 'Normal',
-  'difficulty.hard.label': 'Difícil',
-  'difficulty.crisis.label': 'Crisis',
-  'difficulty.easy.flavor': 'El viento sopla a tu favor. Por ahora.',
-  'difficulty.normal.flavor': 'La república tiembla. Vos decidís si cae.',
-  'difficulty.hard.flavor': 'El abismo te mira. ¿Lo vas a mirar vos también?',
-  'difficulty.crisis.flavor': 'Todo está en llamas. Bienvenido.',
 
   // ─── Shocks ────────────────────────────────────────────────────────────────
   'shock.oilPriceSpike': 'Disparo del Precio del Petróleo',

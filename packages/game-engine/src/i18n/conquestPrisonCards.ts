@@ -1,4 +1,4 @@
-import type { TextTree } from './conquestWorldNames.js';
+import type { TextTree } from './flattenTexts.js';
 import { card } from './worldCardText.js';
 
 /** Life behind bars, and in the neighbourhoods where a gang lives. */

@@ -1,4 +1,4 @@
-import { flattenTexts } from './conquestWorldNames.js';
+import { flattenTexts } from './flattenTexts.js';
 
 /** What the AI does in the living world: judging the player's own answers and guiding them to a goal. */
 export const CONQUEST_AI_ES: Record<string, string> = flattenTexts('conquest.ai', {

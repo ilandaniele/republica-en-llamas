@@ -1,4 +1,4 @@
-import { flattenTexts } from './conquestWorldNames.js';
+import { flattenTexts } from './flattenTexts.js';
 
 /** Who the player can be. The presidents carry their own names. */
 export const CONQUEST_CHARACTERS_ES: Record<string, string> = flattenTexts('conquest.character', {

@@ -1,5 +1,5 @@
 import { clamp } from '../utils.js';
-import { COSTS, OFFICE_LADDER, SECURITY_HIRE_GAIN, SUPPLIES_PER_DEVELOPMENT } from './constants.js';
+import { COSTS, OFFICE_WAGE, SECURITY_HIRE_GAIN, SUPPLIES_PER_DEVELOPMENT } from './constants.js';
 import { defaultMarch, defaultRecruit } from './command.js';
 import { applyPublicDuty } from './duty.js';
 import { nextOffice } from './elections.js';
@@ -86,7 +86,7 @@ export function applyCareerAction(state: ConquestState, action: ConquestAction):
       });
     case 'fundraise': {
       const [rng, next] = stepRng(state);
-      const pay = state.household ? ODD_JOB_PAY : 8 + OFFICE_LADDER.indexOf(player.office) * 3;
+      const pay = state.household ? ODD_JOB_PAY : 8 + OFFICE_WAGE[player.office] * 3;
       const raised = realIncome(state, pay + rollBetween(rng, 0, 4));
       return updatePlayer(next, { funds: player.funds + Math.round(raised * donorsWill(state)) });
     }
@@ -96,7 +96,7 @@ export function applyCareerAction(state: ConquestState, action: ConquestAction):
         funds: player.funds - allianceCost(state, action.terms),
       });
     case 'run_for_office':
-      return updatePlayer(state, { candidacy: nextOffice(player.office) });
+      return updatePlayer(state, { candidacy: action.office ?? nextOffice(player.office) });
     case 'hire_security':
       return updatePlayer(state, {
         security: clamp(player.security + SECURITY_HIRE_GAIN, 0, 100),

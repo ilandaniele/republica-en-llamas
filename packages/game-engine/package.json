@@ -6,6 +6,7 @@
   "types": "./src/index.ts",
   "exports": {
     ".": "./src/index.ts",
+    "./i18n/front": "./src/i18n/front.ts",
     "./i18n/es": "./src/i18n/es.ts",
     "./i18n/en": "./src/i18n/en.ts"
   },

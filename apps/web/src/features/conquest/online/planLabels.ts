@@ -1,4 +1,4 @@
-import { nextOffice } from '@republica/game-engine';
+import { foundedOwnParty, nextOffice } from '@republica/game-engine';
 import type { ConquestMatchAction, ConquestState } from '@republica/game-engine';
 import { officeName, partyName, provinceName } from '../labels.js';
 import type { Translate } from '../labels.js';
@@ -16,11 +16,12 @@ const PLAN_LABELS: PlanLabels = {
   develop_supplies: (t) => t('conquest.action.supplies'),
   civil_war: (t) => t('conquest.online.civilWar'),
   buy_ads: (t) => t('conquest.campaign.ads'),
-  call_internal: (t) => t('conquest.own.internal'),
+  call_internal: (t, _action, game) =>
+    t(foundedOwnParty(game) ? 'conquest.own.internal' : 'conquest.career.section'),
   organize_cell: (t) => t('conquest.uprising.organize'),
   disband_cells: (t) => t('conquest.uprising.disband'),
-  run_for_office: (t, _action, { player }) => {
-    const target = player.candidacy ?? nextOffice(player.office);
+  run_for_office: (t, { office }, { player }) => {
+    const target = office ?? player.candidacy ?? nextOffice(player.office);
     return t('conquest.action.run', { office: target ? officeName(t, target) : '' });
   },
   alliance: (t, { party }, game) => t('conquest.online.allyWith', { party: partyName(t, party, game) }),

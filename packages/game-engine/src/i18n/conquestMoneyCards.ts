@@ -1,4 +1,4 @@
-import type { TextTree } from './conquestWorldNames.js';
+import type { TextTree } from './flattenTexts.js';
 import { card } from './worldCardText.js';
 
 /** An empty pocket, a full one, and what each of them pushes people to. */

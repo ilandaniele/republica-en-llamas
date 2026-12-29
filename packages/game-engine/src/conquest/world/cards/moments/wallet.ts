@@ -15,7 +15,7 @@ const EXPENSIVE = 0.9;
 const HEAVY_DEBT = 12;
 /** Monthly prices at which people run to take their money out. */
 const PANIC_INFLATION = 90;
-const GOVERNING = ['concejal', 'intendente', 'diputado', 'gobernador'];
+const GOVERNING = ['concejal', 'intendente', 'gobernador', 'diputado', 'senador'];
 
 const when =
   (weight: number, holds: Test): Moment['arise'] =>

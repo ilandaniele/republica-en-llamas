@@ -1,4 +1,4 @@
-import type { TextTree } from './conquestWorldNames.js';
+import type { TextTree } from './flattenTexts.js';
 import { card } from './worldCardText.js';
 
 /** Life at the head of an armed organisation, next to one, and in the newspaper. */

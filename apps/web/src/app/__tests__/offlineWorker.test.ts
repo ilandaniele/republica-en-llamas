@@ -104,6 +104,16 @@ describe('offline worker', () => {
     );
   });
 
+  it('keeps the map from the first time it is opened until the next version', async () => {
+    expect(await startWorker(stores, online).request('/assets/map-1.pack')).toBe(
+      'network /assets/map-1.pack',
+    );
+    expect(await startWorker(stores, offline).request('/assets/map-1.pack')).toBe(
+      'network /assets/map-1.pack',
+    );
+    expect(stores.get('shell-new')?.has('/assets/map-1.pack')).toBe(true);
+  });
+
   it('paints a plain sky for a picture never seen, and fails for a model', async () => {
     const worker = startWorker(stores, offline);
     expect(await worker.request('/illustrations/new.webp')).toContain('<svg');

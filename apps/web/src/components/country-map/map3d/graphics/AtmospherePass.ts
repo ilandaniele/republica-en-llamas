@@ -19,8 +19,8 @@ const HALF = 0.5;
 const FOG_LIGHT = 0.8;
 const SUN_LIGHT = 0.3;
 /** Mist is something to walk into: from these camera heights up it thins out until nothing veils the map. */
-const MIST = 0.05;
-const MIST_THINS = [1, 3.5] as const;
+const MIST = 0.03;
+const MIST_THINS = [0.6, 2.4] as const;
 
 /** Ambient occlusion, volumetric fog and shafts of light, from the depth of what the previous pass drew. */
 export class AtmospherePass extends Pass {

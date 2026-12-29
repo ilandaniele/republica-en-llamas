@@ -16,7 +16,7 @@ const STRIDE = 0.125;
 /** Seconds they last while the camera stays, for what moves on the map. */
 const STALE = 0.2;
 /** Camera distances between which the shadows of houses and troops fade: beyond, they are under a pixel. */
-const FADE = [13, 8] as const;
+const FADE = [26, 18] as const;
 
 /** The sun, with shadows that follow the camera and get sharper as it comes close. */
 export function Sun({ shadows, intensity, color }: { shadows: boolean; intensity: number; color: string }) {

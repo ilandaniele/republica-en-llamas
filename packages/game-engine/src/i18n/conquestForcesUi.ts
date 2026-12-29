@@ -1,4 +1,4 @@
-import { flattenTexts } from './conquestWorldNames.js';
+import { flattenTexts } from './flattenTexts.js';
 
 /** The short words of the two drawers made of icons: the units and the countries. */
 export const CONQUEST_FORCES_UI_ES: Record<string, string> = flattenTexts('conquest.world', {

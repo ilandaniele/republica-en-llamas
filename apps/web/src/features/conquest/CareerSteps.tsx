@@ -1,20 +1,23 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { nextOffice } from '@republica/game-engine';
+import { needsSection } from '@republica/game-engine';
 import type { ConquestState } from '@republica/game-engine';
 import { Icon } from '../../components/Icon.js';
-import { ActionButton } from './ActionButton.js';
 import { PartyDialog } from './PartyDialog.js';
-import { officeName } from './labels.js';
+import { CareerTrack } from './politics/CareerTrack.js';
+import { OfficeChoice } from './politics/OfficeChoice.js';
+import { SectionAction } from './politics/SectionAction.js';
+import './politics/career.css';
 
-/** The next step of a political career: finding a party, or running for the next office. */
+/** The next step of a political career: a party, its local section, or an office to stand for. */
 export function CareerSteps({ game }: { game: ConquestState }) {
   const { t } = useTranslation();
   const [choosingParty, setChoosingParty] = useState(false);
   const { party, candidacy, status, office } = game.player;
-  const target = nextOffice(office);
+  const canStand = party && !candidacy && status === 'active' && office !== 'presidente';
   return (
     <>
+      {status === 'active' && !candidacy && office !== 'presidente' && <CareerTrack game={game} />}
       {!party && (
         <button
           type="button"
@@ -31,11 +34,7 @@ export function CareerSteps({ game }: { game: ConquestState }) {
           </span>
         </button>
       )}
-      {target && party && !candidacy && status === 'active' && (
-        <ActionButton game={game} action={{ type: 'run_for_office' }} icon="ballot">
-          <strong>{t('conquest.action.run', { office: officeName(t, target) })}</strong>
-        </ActionButton>
-      )}
+      {canStand && (needsSection(game) ? <SectionAction game={game} /> : <OfficeChoice game={game} />)}
       {choosingParty && <PartyDialog game={game} onClose={() => setChoosingParty(false)} />}
     </>
   );

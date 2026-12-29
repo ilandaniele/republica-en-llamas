@@ -9,7 +9,7 @@ import { leadsResistance } from './sides.js';
 export const AREAS = ['forces', 'science', 'nations', 'congress', 'rule', 'atom'] as const;
 export type Area = (typeof AREAS)[number];
 
-const LEGISLATES: readonly ConquestOffice[] = ['diputado', 'gobernador', 'presidente'];
+const LEGISLATES: readonly ConquestOffice[] = ['gobernador', 'diputado', 'senador', 'presidente'];
 const ALARMED = 25;
 
 const leadsForces = (state: ConquestState): boolean =>

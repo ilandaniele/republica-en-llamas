@@ -46,8 +46,8 @@ export function PoliticsActions({ game }: { game: ConquestState }) {
   if (game.household) return <CampaignPanel game={game} />;
   return (
     <>
-      <Militate game={game} />
       <CareerSteps game={game} />
+      <Militate game={game} />
       <CampaignPanel game={game} />
       {party && allies.length < MAX_ALLIES && (
         <Fold icon="handshake" title={t('conquest.pact.current')}>

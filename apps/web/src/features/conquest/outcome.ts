@@ -42,14 +42,23 @@ function nationalChange(before: ConquestState, after: ConquestState): NationalEf
 
 const mark = (text: string, isGood: boolean): EffectMark => ({ text, tone: isGood ? 'good' : 'bad' });
 
+/** How the vote in the party's local section went, when the order was to hold one. */
+function sectionMark(t: Translate, { before, after }: Outcome): EffectMark[] {
+  const vote = after.log.slice(before.log.length).find((entry) => entry.kind === 'section');
+  if (vote?.kind !== 'section') return [];
+  return [mark(t(`conquest.career.section${vote.won ? 'Won' : 'Lost'}`), vote.won)];
+}
+
 /** Everything the player would want to know an order did, in words. */
-export function outcomeMarks(t: Translate, { before, after }: Outcome): EffectMark[] {
+export function outcomeMarks(t: Translate, outcome: Outcome): EffectMark[] {
+  const { before, after } = outcome;
   const own = Object.fromEntries(OWN_FIGURES.map((key) => [key, after.player[key] - before.player[key]]));
   const heat = after.player.heat - before.player.heat;
   const { id, support, unrest } = provinceChange(before, after);
   const province = provinceName(id);
   const hasPromotion = after.player.rank > before.player.rank && after.player.path === before.player.path;
   return [
+    ...sectionMark(t, outcome),
     ...effectMarks(t, own),
     ...nationMarks(t, nationalChange(before, after)),
     ...(heat ? [mark(t('conquest.outcome.heat', { value: signed(heat) }), heat < 0)] : []),

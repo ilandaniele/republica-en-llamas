@@ -116,7 +116,7 @@ void main() {
 
   float fresnel = 0.03 + 0.97 * pow(1.0 - max(dot(normal, toEye), 0.0), 4.2);
   vec3 bounced = reflect(-toEye, normal);
-  vec3 sky = mix(vec3(0.5, 0.6, 0.68), vec3(0.17, 0.32, 0.56), smoothstep(0.0, 0.7, bounced.y));
+  vec3 sky = skyAt(bounced.y);
   vec4 mirror = texture2D(tMirror, vMirror.xy / vMirror.w + normal.xz * 0.055);
   sky = mix(sky, mirror.rgb, mirror.a * uMirror);
   water = mix(water, sky, clamp(fresnel * 1.25, 0.0, 0.85));
@@ -130,8 +130,8 @@ void main() {
   water = mix(water, uFoam * (0.6 + 0.4 * sunny), foam);
   water = mix(water, vec3(0.86, 0.94, 1.0) * dot(water, vec3(0.3, 0.59, 0.11)), uFrost);
   gl_FragColor = vec4(water, 1.0);
-  #include <fog_fragment>
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
+  #include <fog_fragment>
 }
 `;

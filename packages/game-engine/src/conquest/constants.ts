@@ -87,10 +87,33 @@ export const OFFICE_LADDER: readonly ConquestOffice[] = [
   'civilian',
   'concejal',
   'intendente',
-  'diputado',
   'gobernador',
+  'diputado',
+  'senador',
   'presidente',
 ];
+
+/** How far up each office is: the last three are all within reach of whoever got to govern a province. */
+export const CAREER_STAGE: Record<ConquestOffice, number> = {
+  civilian: 0,
+  concejal: 1,
+  intendente: 2,
+  gobernador: 3,
+  diputado: 4,
+  senador: 4,
+  presidente: 4,
+};
+
+/** What each office is worth when it pays and when it asks for donations. */
+export const OFFICE_WAGE: Record<ConquestOffice, number> = {
+  civilian: 0,
+  concejal: 1,
+  intendente: 2,
+  gobernador: 4,
+  diputado: 3,
+  senador: 4,
+  presidente: 5,
+};
 
 /** Troops the player may send in one move from their home province, growing with the office held. */
 export const TROOP_COMMAND: Record<ConquestOffice, number> = {
@@ -98,6 +121,7 @@ export const TROOP_COMMAND: Record<ConquestOffice, number> = {
   concejal: 1,
   intendente: 2,
   diputado: 3,
+  senador: 3,
   gobernador: Number.POSITIVE_INFINITY,
   presidente: Number.POSITIVE_INFINITY,
 };
@@ -106,8 +130,9 @@ export const OFFICE_POINTS: Record<ConquestOffice, number> = {
   civilian: 0,
   concejal: 1,
   intendente: 2,
-  diputado: 3,
   gobernador: 5,
+  diputado: 5,
+  senador: 6,
   presidente: 10,
 };
 
@@ -115,27 +140,36 @@ export const RENOWN_REQUIRED: Record<ConquestOffice, number> = {
   civilian: 0,
   concejal: 5,
   intendente: 18,
-  diputado: 32,
-  gobernador: 45,
+  gobernador: 40,
+  diputado: 45,
+  senador: 52,
   presidente: 60,
 };
 
 /** Renown above an office's requirement needed to carry an established party's full vote. */
 export const NOMINATION_MARGIN = 30;
 
+/** Share of an established party's vote that follows whoever chairs its section at home, on top of their fame. */
+export const SECTION_PULL = 0.15;
+
 /** Support the player's party loses each turn in office: governing wears you down. */
 export const OFFICE_WEAR = 1;
 
 /** Minimum vote share for proportional seats; plurality offices use 0. */
-export const SEAT_THRESHOLD: Partial<Record<ConquestOffice, number>> = { concejal: 10, diputado: 18 };
+export const SEAT_THRESHOLD: Partial<Record<ConquestOffice, number>> = {
+  concejal: 10,
+  diputado: 18,
+  senador: 25,
+};
 
 /** Election-day swing on the projected share; the national race is the least predictable. */
 export const ELECTION_SWING: Record<ConquestOffice, number> = {
   civilian: 6,
   concejal: 6,
   intendente: 6,
-  diputado: 6,
   gobernador: 6,
+  diputado: 6,
+  senador: 6,
   presidente: 10,
 };
 
@@ -144,8 +178,9 @@ export const EXPOSURE: Record<ConquestOffice, number> = {
   civilian: 0,
   concejal: 0,
   intendente: 1,
-  diputado: 1,
   gobernador: 2,
+  diputado: 1,
+  senador: 1,
   presidente: 3,
 };
 

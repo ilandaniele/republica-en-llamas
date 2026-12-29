@@ -34,6 +34,7 @@ const GRASSROOTS_WEIGHT: Record<ConquestState['player']['office'], number> = {
   concejal: 1.2,
   intendente: 0.9,
   diputado: 0.6,
+  senador: 0.5,
   gobernador: 0.3,
   presidente: 0.15,
 };

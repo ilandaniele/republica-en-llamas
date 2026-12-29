@@ -13,7 +13,7 @@ import type { ConquestWorld, TodaysWorld, WorldLogEntry } from './world/types.js
 export type ConquestPartyId = 'libertarios' | 'pj' | 'ucr' | 'pro' | 'izquierda' | 'provinciales' | 'player';
 
 export type ConquestOffice =
-  'civilian' | 'concejal' | 'intendente' | 'diputado' | 'gobernador' | 'presidente';
+  'civilian' | 'concejal' | 'intendente' | 'gobernador' | 'diputado' | 'senador' | 'presidente';
 
 export type ConquestForce = 'state' | 'rebels' | 'foreign' | 'resistance';
 
@@ -162,6 +162,8 @@ export interface ConquestPlayer {
   party: ConquestPartyId | null;
   office: ConquestOffice;
   candidacy: ConquestOffice | null;
+  /** The highest office ever held; losing a seat does not send a career back to the start. */
+  reached?: ConquestOffice;
   allies: ConquestPartyId[];
   funds: number;
   renown: number;
@@ -348,7 +350,8 @@ export type ConquestAction =
   | { type: 'fundraise' }
   | { type: 'alliance'; party: Exclude<ConquestPartyId, 'player'>; terms?: AllianceTerms }
   | { type: 'campaign'; province: string }
-  | { type: 'run_for_office' }
+  /** Without an office, the next one up. */
+  | { type: 'run_for_office'; office?: ConquestOffice }
   | { type: 'hire_security' }
   | { type: 'train_troops'; province: string; unit?: UnitType }
   | { type: 'develop_supplies' }

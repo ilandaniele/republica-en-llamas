@@ -60,7 +60,7 @@ export function ActionButton({
       </button>
       {showReason && error && (
         <p id={reasonId} className="conquest-action-reason">
-          {errorText(t, error, game)}
+          {errorText(t, error, game, action.type === 'run_for_office' ? action.office : undefined)}
         </p>
       )}
     </div>

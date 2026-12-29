@@ -132,3 +132,6 @@ start_malvinas | Warships on a cold grey South Atlantic sea near rocky green isl
 start_split | A long trench line divides a dry northern landscape, two armies face each other, one with a light blue and white flag, the other with a red flag.
 start_tailwind | A golden wheat harvest with combines, full trucks and ships, a sunny sky with friendly clouds, smiling farm family and a full safe.
 start_trade_war | Two giant cargo ships loaded with containers, one red and one blue, crash bows in a harbour, a small light blue boat between them.
+mundo_section_roof | A small shabby neighbourhood party office at night while it rains, water drips from the cracked ceiling into buckets and a cooking pot, folding chairs, light blue and white bunting, five worried neighbours look up at the leak.
+mundo_section_list | A smoky back room of a neighbourhood party office at night, eight people argue around a table under one hanging lamp over a long blank sheet of paper, mate and empanadas on the table, one woman holds a pen.
+mundo_senate_tie | A semicircular senate chamber at night, two equal groups of senators on the left and on the right raise their hands, one lonely senator stands in the middle aisle under a spotlight, everyone stares, a big board with half green and half red lights.

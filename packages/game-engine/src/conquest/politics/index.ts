@@ -11,6 +11,7 @@ export { ALLIANCE_TERMS, BROKEN_WORD } from './pacts.js';
 export { leaveCost } from './leave.js';
 export { BUILT_IN_EMBLEMS, MAX_EMBLEM_BYTES, MAX_EMBLEM_SRC_LENGTH, parseEmblem } from './emblem.js';
 export type { BuiltInEmblem, Emblem } from './emblem.js';
+export { SECTION_COST, needsSection, sectionChance, sectionReadyAt } from './section.js';
 export { INTERNAL_COST, PARTY_LINES, internalChance, leadershipError, lineRegions } from './party.js';
 export { REGIONS, regionOf } from './regions.js';
 export type { PartyRegion } from './regions.js';

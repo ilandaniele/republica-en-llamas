@@ -78,6 +78,12 @@ Andes de costado.
 No se midió en un celular real. En una notebook con dos placas, Windows puede darle al navegador la integrada:
 Configuración, Pantalla, Gráficos, elegir el navegador y "Alto rendimiento".
 
+## Cielo, nubes y color (2026-12-29)
+
+- `graphics/skyShaders.ts` y `Heavens.tsx`: cielo de fondo y nubes con volumen iluminadas por el sol. Nunca tapan el país: se abren sobre una elipse alrededor de él y cerca de la cámara.
+- Neblina del color del cielo a lo lejos, praderas más ricas de cerca, banda partidaria más fina y línea de marcha más lisa.
+- Costo medido: ninguno por encima de la variación entre corridas. RTX en calidad alta, 163 y 162 fps antes, 153 y 159 después. Intel a 1707×960, 63 a 92 antes y 70 a 95 después.
+
 ## Pedido por pedido
 
 | Pedido | Cómo quedó | Archivo |
@@ -102,7 +108,29 @@ La dispersión bajo la superficie es una aproximación barata, no una simulació
 
 ## Arranque del mapa 3D
 
-Medido el 2026-12-27 con Chrome sin ventana, gráficos Intel integrados y servidor local. El teléfono es simulado, con el procesador cuatro veces más lento.
+### El mapa en un solo archivo (2026-12-29)
+
+Medido con Chrome sin ventana, teléfono simulado de 390 px (procesador cuatro veces más lento), 4G de 9 Mbps y 80 ms, gráficos Intel, partida guardada. Dos corridas de cada uno,
+alternadas; entre corridas hay hasta un segundo de diferencia.
+
+| | Antes | Después |
+|---|---|---|
+| Desde abrir `/jugar` hasta ver el mapa | 12,9 y 13,9 s | 7,4 y 7,9 s |
+| Botón de `/jugar` a la vista, 4 Mbps | 3,8 a 4,1 s | 3,6 s |
+| Título de la portada, 4 Mbps | 3,1 s | 2,2 s |
+| Congelamiento más largo mientras se arma | 1,6 y 1,7 s | 1,2 y 1,3 s |
+| Descarga de la portada | 732 KB | 429 KB |
+
+- `bundling/mapPack.ts` junta al compilar los 56 modelos y el terreno ya triangulado en `assets/map-<hash>.pack` (1,9 MB). Los `.glb` sueltos pesaban 3,3 MB y Cloudflare no comprime ese tipo de archivo.
+- El teléfono ya no triangula provincias y vecinos. `pack/surface.ts` guarda cada pieza en pasos de menos de una milésima de unidad de la escena.
+- El navegador lo abre con `DecompressionStream`. Si no existe o la descarga falla, vuelve a los `.glb` y arma el terreno como antes. En desarrollo siempre usa ese camino.
+- Mientras baja el paquete se pintan el relieve y las fronteras (`prepare.ts`).
+- Los textos vienen en dos partes: `i18n/front.ts` tiene los de la portada y las cuentas; el resto lo pide cada pantalla del juego (`withGameTexts`). Una pantalla sin `withGameTexts`
+  solo puede usar textos de `front.ts`; `frontTexts.test.tsx` lo revisa.
+
+### Congelamientos (2026-12-27)
+
+Medido con Chrome sin ventana, gráficos Intel integrados y servidor local. El teléfono es simulado, con el procesador cuatro veces más lento.
 
 | | Antes | Después |
 |---|---|---|

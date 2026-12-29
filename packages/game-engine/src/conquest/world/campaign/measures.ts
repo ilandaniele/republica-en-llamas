@@ -1,4 +1,5 @@
 import { OFFICE_LADDER } from '../../constants.js';
+import { needsSection } from '../../politics/section.js';
 import { holdsPresidency } from '../../presidency.js';
 import { supportLeader } from '../../support.js';
 import type { ConquestLogEntry, ConquestState } from '../../types.js';
@@ -35,6 +36,7 @@ export const MEASURES: Record<GoalId, (state: ConquestState) => number> = {
   security: ({ player }) => player.security,
   rank: ({ player }) => player.rank,
   party: ({ player }) => flag(player.party !== null),
+  section: (state) => flag(state.player.party !== null && !needsSection(state)),
   office: ({ player }) => OFFICE_LADDER.indexOf(player.office),
   home: homeSupport,
   strongholds,

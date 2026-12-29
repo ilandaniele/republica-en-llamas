@@ -88,7 +88,7 @@ const FREQUENT_FIELDS: Partial<Record<ConquestMove['type'], readonly string[]>> 
   resolve_event: ['choice'],
   work: [],
   fundraise: [],
-  run_for_office: [],
+  run_for_office: ['office'],
   hire_security: [],
   militate: ['province'],
   campaign: ['province'],

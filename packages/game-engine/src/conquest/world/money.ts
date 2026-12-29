@@ -14,6 +14,7 @@ const STANDARD_OF_LIVING: Record<ConquestOffice, number> = {
   concejal: 4,
   intendente: 5,
   diputado: 6,
+  senador: 6,
   gobernador: 6,
   presidente: 0,
 };

@@ -36,6 +36,7 @@ export type GoalId =
   | 'security'
   | 'rank'
   | 'party'
+  | 'section'
   | 'office'
   | 'home'
   | 'strongholds'

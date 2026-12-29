@@ -45,6 +45,7 @@ import { initialQuality, rememberQuality } from './graphics/quality.js';
 import { QualityGuard } from './graphics/QualityGuard.js';
 import { SkyDome } from './graphics/SkyDome.js';
 import { Grass } from './graphics/Grass.js';
+import { Heavens } from './graphics/Heavens.js';
 import { LightScreen } from './graphics/LightScreen.js';
 import { SkyClock } from './graphics/SkyClock.js';
 import { EventBeacon } from './EventBeacon.js';
@@ -139,6 +140,7 @@ export function MapScene({
   return (
     <PlaceLabels>
       <Daylight winter={winter} shadows={quality === 'high'} />
+      <Heavens />
       {quality === 'high' ? (
         <Suspense fallback={null}>
           <ScreenEffects />

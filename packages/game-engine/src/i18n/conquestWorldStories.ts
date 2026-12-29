@@ -1,4 +1,4 @@
-import type { TextTree } from './conquestWorldNames.js';
+import type { TextTree } from './flattenTexts.js';
 import { story } from './worldCardText.js';
 
 /** How things the player started went on, some turns later. */

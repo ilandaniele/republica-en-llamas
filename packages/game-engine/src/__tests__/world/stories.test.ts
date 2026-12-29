@@ -88,8 +88,8 @@ describe('stories that come back', () => {
       player: { ...state.player, office: 'diputado' as const },
     };
     const opened = dealTurnCards(deputy);
-    expect(cardIds(opened).slice(0, 2)).toEqual(['chamber_choice', 'bill_vote']);
-    expect(openStories(opened)).toHaveLength(1);
+    expect(cardIds(opened).slice(0, 2)).toEqual(['bill_vote', 'friend_workshop']);
+    expect(opened.world!.chamber).toBe('diputados');
   });
 
   it('are forgotten when they no longer concern the player', () => {
@@ -146,6 +146,11 @@ describe('cards that come up on their own', () => {
     withWorldPart(state, {
       research: { done: TECHNOLOGIES.map(({ id }) => id), current: null, progress: 0 },
     });
+  const chairing = (state: ConquestState): ConquestState => ({
+    ...state,
+    player: { ...state.player, party: 'pj' },
+    politics: { ...state.politics!, section: { party: 'pj', chairs: true, readyAt: 1 } },
+  });
   const inOffice = (office: ConquestState['player']['office']) => {
     const state = answered(civilianGame());
     return { ...state, player: { ...state.player, office } };
@@ -206,6 +211,8 @@ describe('cards that come up on their own', () => {
     ...['70', '82'].map((id) =>
       rich(withWorldPart(commoner, { hero: { cell: capitalCell(id), moves: 9 } }), 100),
     ),
+    chairing(commoner),
+    inOffice('senador'),
     ...[commoner, inOffice('intendente'), president].map((state) => plantGang(state, '14', 2)),
     indebted(plantGang(commoner, '14', 2)),
     ...[5, 40].map((respect) => withWorldPart(commoner, { jail: { until: 9, respect } })),

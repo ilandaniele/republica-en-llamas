@@ -19,7 +19,7 @@ import { isDesperate } from '../money.js';
 import { dealWorldCard, logWorld, placeUnit, unitsOf, updateWorld } from '../state.js';
 import type { Technology } from '../tech.js';
 import type { WorldError } from '../errors.js';
-import type { OpenStory, WorldCard } from '../types.js';
+import type { Chamber, OpenStory, WorldCard } from '../types.js';
 import { AFFAIR_CARDS } from './affairs.js';
 import { ATOM_CARDS } from './atom/index.js';
 import { CRISIS_CARDS } from './crises.js';
@@ -208,13 +208,18 @@ function dealFaith(state: ConquestState): ConquestState {
 
 const BILL_EVERY = 2;
 
+/** The chamber where the player has a seat of their own. */
+function seatedIn({ player: { status, office } }: ConquestState): Chamber | null {
+  if (status !== 'active') return null;
+  return office === 'diputado' ? 'diputados' : office === 'senador' ? 'senado' : null;
+}
+
 /** The government sends a bill: a legislator votes it, everyone else reads how it went. */
 function dealBill(state: ConquestState): ConquestState {
   if (holdsPresidency(state) || state.turn % BILL_EVERY || !currentGovernment(state)) return state;
   const [rng, rolled] = stepRng(state);
   const bill = nextBill(rolled, rng());
-  const isLegislator = rolled.player.status === 'active' && rolled.player.office === 'diputado';
-  return isLegislator
+  return seatedIn(rolled)
     ? dealWorldCard(rolled, { id: 'bill_vote', cell: capitalCell('02'), bill })
     : voteBill(rolled, { bill });
 }
@@ -265,12 +270,12 @@ function dealMoment(state: ConquestState): ConquestState {
 /** What the turn opens with, the most urgent first. */
 export function dealTurnCards(state: ConquestState): ConquestState {
   if (isInside(state)) return dealMoment(dealRaid(state));
-  const { player, world } = state;
+  const { world } = state;
   const here = world!.hero.cell;
   let next = isCornered(state) ? dealWorldCard(state, { id: 'cornered', cell: here }) : state;
   if (holdsPresidency(next)) next = dealWar(next);
-  if (player.status === 'active' && player.office === 'diputado' && !world!.chamber)
-    next = dealWorldCard(next, { id: 'chamber_choice', cell: capitalCell('02') });
+  const chamber = seatedIn(next);
+  if (chamber && world!.chamber !== chamber) next = updateWorld(next, { chamber });
   next = dealBill(dealRaid(next));
   if (holdsPresidency(next) && !next.world!.research.current && openTechnologies(next).length)
     next = dealWorldCard(next, { id: TECH_CARD, cell: here });

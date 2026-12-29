@@ -1,5 +1,6 @@
 import { CONQUEST_TRADES, PLAYER_PARTY_COLORS } from '../constants.js';
 import { ECONOMIC_MEASURE_IDS } from '../measures.js';
+import { openOffices } from '../elections.js';
 import { conquestActionError, openParties, reachableProvinces } from '../rules.js';
 import type { ConquestAction, ConquestState } from '../types.js';
 import { worldActionError } from './actions.js';
@@ -21,7 +22,10 @@ function careerOffers(state: ConquestState): Offer<ConquestAction>[] {
     ['fundraise', { type: 'fundraise' }],
     ['militate', { type: 'militate', province }],
     ['campaign', { type: 'campaign', province }],
-    ['run_for_office', { type: 'run_for_office' }],
+    ['call_internal', { type: 'call_internal' }],
+    ...openOffices(state.player).map(
+      (office) => [`run_for_office:${office}`, { type: 'run_for_office', office }] as const,
+    ),
     ['hire_security', { type: 'hire_security' }],
     ['march', { type: 'march' }],
     ['volunteer', { type: 'volunteer' }],

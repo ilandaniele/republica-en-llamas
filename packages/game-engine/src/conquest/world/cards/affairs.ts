@@ -236,7 +236,10 @@ const FAITH_CARDS: readonly WorldCardDefinition[] = [
 const seat =
   (chamber: Chamber): Apply =>
   (state) =>
-    updateWorld(state, { chamber });
+    updateWorld(
+      { ...state, player: { ...state.player, office: chamber === 'senado' ? 'senador' : 'diputado' } },
+      { chamber },
+    );
 const motionOf = ({ bill, nation, faith }: WorldCard) => ({
   bill: bill!,
   ...(nation && { nation }),
@@ -265,6 +268,7 @@ const HOUSE_CARDS: readonly WorldCardDefinition[] = [
       { id: 'lead_against', effect: { funds: -5, renown: 4 }, apply: cast(-1.6, -0.6) },
     ],
   },
+  /** Only waiting in games saved before each chamber had its own election. */
   {
     id: 'chamber_choice',
     options: [

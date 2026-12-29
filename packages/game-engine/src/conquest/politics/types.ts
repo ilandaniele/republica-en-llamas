@@ -40,6 +40,8 @@ export interface ConquestPolitics {
   /** Turn from which a rival can force an internal election. */
   internalDue: number;
   pacts: Partial<Record<ConquestPartyId, AllianceTerms>>;
+  /** The last vote in the local section of an established party; it only counts while the player is in it. */
+  section?: { party: ConquestPartyId; chairs: boolean; readyAt: number } | undefined;
   /** The party's candidates and governors in other provinces, by province id. */
   nominees: Record<string, string>;
   /** Online only: the mood as this turn's polls see it, since clients never get the seed behind it. */
@@ -53,6 +55,7 @@ export type PoliticsLogEntry =
   | { turn: number; kind: 'interim'; party: ConquestPartyId; name: string }
   | { turn: number; kind: 'debate'; won: boolean }
   | { turn: number; kind: 'internal'; rival: string; won: boolean }
+  | { turn: number; kind: 'section'; rival: string; won: boolean }
   | { turn: number; kind: 'left_party'; party: ConquestPartyId; name: string | null }
   | { turn: number; kind: 'line'; line: PartyLine }
   | { turn: number; kind: 'pact_broken'; party: ConquestPartyId; reason: PactBreakReason }
@@ -78,6 +81,9 @@ export type PoliticsActionError =
   | 'needs_own_party'
   | 'not_leader'
   | 'already_leader'
+  | 'needs_section'
+  | 'chairs_section'
+  | 'section_cooldown'
   | 'party_in_government'
   | 'bad_line'
   | 'line_cooldown'

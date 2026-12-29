@@ -30,10 +30,13 @@ const SQUARE = 0.2;
 const SEAM = 1e-6;
 const UP = new Vector3(0, 1, 0);
 const square = (value: number) => Math.floor(value / SQUARE);
+/** Wide enough for every row of squares of the map. */
+const ROWS = 4096;
+const keyOf = (column: number, row: number) => column * ROWS + row;
 
-let facets: Map<string, Facet[]> | null = null;
+let facets: Map<number, Facet[]> | null = null;
 
-function addFacets(into: Map<string, Facet[]>, geometry: BufferGeometry, province: string | null) {
+function addFacets(into: Map<number, Facet[]>, geometry: BufferGeometry, province: string | null) {
   const { position } = geometry.attributes;
   const index = geometry.index!;
   const corner = (at: number): Corner => {
@@ -47,7 +50,7 @@ function addFacets(into: Map<string, Facet[]>, geometry: BufferGeometry, provinc
     const zs = facet.corners.map(([, , z]) => square(z));
     for (let column = Math.min(...xs); column <= Math.max(...xs); column++) {
       for (let row = Math.min(...zs); row <= Math.max(...zs); row++) {
-        const key = `${column},${row}`;
+        const key = keyOf(column, row);
         const list = into.get(key);
         if (list) list.push(facet);
         else into.set(key, [facet]);
@@ -56,7 +59,7 @@ function addFacets(into: Map<string, Facet[]>, geometry: BufferGeometry, provinc
   }
 }
 
-function drawnFacets(): Map<string, Facet[]> {
+function drawnFacets(): Map<number, Facet[]> {
   if (facets) return facets;
   facets = new Map();
   for (const id of MAP_PROVINCES.keys()) addFacets(facets, provinceGeometry(id), id);
@@ -65,13 +68,17 @@ function drawnFacets(): Map<string, Facet[]> {
 }
 
 /** Height of a facet at a place, or null outside it. */
-function heightOn({ corners: [a, b, c] }: Facet, x: number, z: number): number | null {
+function heightOn({ corners }: Facet, x: number, z: number): number | null {
+  const a = corners[0];
+  const b = corners[1];
+  const c = corners[2];
   const area = (b[2] - c[2]) * (a[0] - c[0]) + (c[0] - b[0]) * (a[2] - c[2]);
   if (area === 0) return null;
   const u = ((b[2] - c[2]) * (x - c[0]) + (c[0] - b[0]) * (z - c[2])) / area;
+  if (u < -SEAM) return null;
   const v = ((c[2] - a[2]) * (x - c[0]) + (a[0] - c[0]) * (z - c[2])) / area;
   const w = 1 - u - v;
-  return Math.min(u, v, w) < -SEAM ? null : u * a[1] + v * b[1] + w * c[1];
+  return v < -SEAM || w < -SEAM ? null : u * a[1] + v * b[1] + w * c[1];
 }
 
 function normalOf({ corners: [a, b, c] }: Facet): Vector3 {
@@ -87,7 +94,7 @@ function normalOf({ corners: [a, b, c] }: Facet): Vector3 {
  */
 export const groundAt: GroundAt = (x, z) => {
   let top: { facet: Facet; y: number } | null = null;
-  for (const facet of drawnFacets().get(`${square(x)},${square(z)}`) ?? []) {
+  for (const facet of drawnFacets().get(keyOf(square(x), square(z))) ?? []) {
     const y = heightOn(facet, x, z);
     if (y !== null && (!top || y > top.y)) top = { facet, y };
   }

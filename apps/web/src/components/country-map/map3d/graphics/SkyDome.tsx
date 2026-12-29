@@ -1,8 +1,8 @@
 import { useEffect } from 'react';
 import { useThree } from '@react-three/fiber';
 import { BackSide, Mesh, PMREMGenerator, Scene, ShaderMaterial, SphereGeometry } from 'three';
-import { SKY_LIGHT } from './sky.js';
-import { NOISE, NOISE_UNIFORMS } from './noise.js';
+import { SKY, SKY_LIGHT } from './sky.js';
+import { NOISE } from './noise.js';
 
 const INTENSITY = 0.3;
 
@@ -38,7 +38,7 @@ export function SkyDome() {
     const material = new ShaderMaterial({
       vertexShader: DOME_VERTEX,
       fragmentShader: DOME_FRAGMENT,
-      uniforms: { uTime: { value: 0 }, uClouds: { value: 0 }, ...NOISE_UNIFORMS },
+      uniforms: { ...SKY, uTime: { value: 0 } },
       side: BackSide,
     });
     const geometry = new SphereGeometry(10, 32, 24);

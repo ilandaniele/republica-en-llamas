@@ -1,18 +1,6 @@
+import { flattenTexts } from './flattenTexts.js';
 import { ATOM_NAMES_EN, ATOM_NAMES_ES } from './conquestAtomNames.js';
 import { FLASH_NAMES_EN, FLASH_NAMES_ES, GROUP_NAMES_EN, GROUP_NAMES_ES } from './conquestGroupNames.js';
-
-export interface TextTree {
-  [key: string]: string | TextTree;
-}
-
-/** Joins the keys of nested texts with dots: `{ a: { b: 'x' } }` under `p` becomes `p.a.b`. */
-export function flattenTexts(prefix: string, tree: TextTree): Record<string, string> {
-  const entries = Object.entries(tree).flatMap(([key, value]) => {
-    const path = `${prefix}.${key}`;
-    return typeof value === 'string' ? [[path, value] as const] : Object.entries(flattenTexts(path, value));
-  });
-  return Object.fromEntries(entries);
-}
 
 /** Names of everything in the living world of Conquest, with a line on what each thing does. */
 export const CONQUEST_WORLD_NAMES_ES: Record<string, string> = {

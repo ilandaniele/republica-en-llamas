@@ -3,7 +3,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { basename, join } from 'node:path';
 import type { Plugin } from 'vite';
 
-/** What the game cannot be played without; the other illustrations and the models are saved as they are seen. */
+/** What the game cannot be played without; the other illustrations, the map and its models are saved as they are seen. */
 const SHELL_FOLDERS = ['fonts', 'icons', 'textures'];
 const SHELL_ART = /^(portrait|char|cr)_/;
 const SHELL_FILES = ['/', '/favicon.svg', '/manifest.webmanifest'];
@@ -18,7 +18,9 @@ export function offlineWorker(): Plugin {
       publicDir = config.publicDir;
     },
     generateBundle(_options, bundle) {
-      const built = Object.keys(bundle).filter((file) => file.startsWith('assets/'));
+      const built = Object.keys(bundle).filter(
+        (file) => file.startsWith('assets/') && !file.endsWith('.pack'),
+      );
       const filesIn = (folder: string) =>
         readdirSync(join(publicDir, folder)).map((file) => `${folder}/${file}`);
       const art = filesIn('illustrations').filter((file) => SHELL_ART.test(basename(file)));

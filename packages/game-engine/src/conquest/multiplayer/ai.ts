@@ -18,6 +18,7 @@ import {
 import { SAFE_SECURITY, conquer, conquerSafely, defend, marchOnCapital, supplies, train } from './aiWar.js';
 import { MATCH_ACTIONS_PER_ROUND } from './constants.js';
 import { defaultEventChoice, eventChoiceError } from './events.js';
+import { needsSection } from '../politics/section.js';
 import { applySeatAction } from './plan.js';
 import { publishedMatch } from './privacy.js';
 import { findSeat } from './seats.js';
@@ -50,7 +51,9 @@ const guard: Candidates = (match, seatId) => {
   return [{ type: 'hire_security' }, { type: 'fundraise' }];
 };
 
-const standForOffice: Candidates = () => [{ type: 'run_for_office' }];
+/** The lists of an established party go through its local section first. */
+const standForOffice: Candidates = (match, seatId) =>
+  needsSection(seatView(match, seatId)) ? [{ type: 'call_internal' }] : [{ type: 'run_for_office' }];
 
 /** The heaviest district within reach: home, or the most populous province once national. */
 function focusProvince(match: ConquestMatch, seatId: string): string {

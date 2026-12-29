@@ -134,7 +134,7 @@ describe('conquest career', () => {
   });
 
   it('requires renown for each step of the ladder', () => {
-    const state = withPlayer(newGame(), { party: 'pj', renown: 4 });
+    const state = withPlayer(newGame(), { party: 'pj', renown: 4, reached: 'concejal' });
     expect(conquestActionError(state, { type: 'run_for_office' })).toBe('needs_renown');
     const known = applyConquestAction(withPlayer(state, { renown: 5 }), { type: 'run_for_office' });
     expect(known.player.candidacy).toBe('concejal');
@@ -151,13 +151,13 @@ describe('conquest career', () => {
       state = withProvince(state, support.id, { support: dominantSupport('player') });
     }
     const ladder: string[] = [];
-    for (let election = 1; election <= 5; election++) {
+    for (let election = 1; election <= 4; election++) {
       state = withPlayer(state, { renown: 100, candidacy: null });
       state = applyConquestAction(state, { type: 'run_for_office' });
       state = playUntil(state, election * state.electionEvery);
       ladder.push(state.player.office);
     }
-    expect(ladder).toEqual(['concejal', 'intendente', 'diputado', 'gobernador', 'presidente']);
+    expect(ladder).toEqual(['concejal', 'intendente', 'gobernador', 'presidente']);
     expect(state.provinces[HOME]!.governor).toBe('player');
   });
 

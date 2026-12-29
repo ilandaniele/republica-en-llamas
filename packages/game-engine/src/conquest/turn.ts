@@ -3,15 +3,15 @@ import {
   AI_PARTIES,
   CONQUEST_DEFAULTS,
   EXPOSURE,
-  OFFICE_LADDER,
   OFFICE_POINTS,
+  OFFICE_WAGE,
   OFFICE_WEAR,
   WAR_UNREST_PRESSURE,
   WORLD_ACTION_POINTS,
 } from './constants.js';
 import { crisisPressure, runCollapse } from './collapse.js';
 import { driftEconomy, economicPressure, realIncome } from './economy.js';
-import { foundedOwnParty, holdElections, isElectionTurn } from './elections.js';
+import { foundedOwnParty, higherOffice, holdElections, isElectionTurn } from './elections.js';
 import { settleMeasures } from './measures.js';
 import { runLife } from './signatures.js';
 import { settlePath } from './paths.js';
@@ -44,13 +44,16 @@ export function turnPoints(state: ConquestState): number {
 export function payOffice(state: ConquestState): ConquestState {
   const player = settlePath(state);
   const inOffice = player.status === 'active' && player.office !== 'civilian';
-  const rank = OFFICE_LADDER.indexOf(player.office);
   return {
     ...state,
     score: state.score + turnPoints(state),
     player: {
       ...player,
-      funds: player.funds + (inOffice ? realIncome(state, rank * 2) : 0) - fortuneUpkeep(state),
+      ...(inOffice && { reached: higherOffice(player.office, player.reached ?? player.office) }),
+      funds:
+        player.funds +
+        (inOffice ? realIncome(state, OFFICE_WAGE[player.office] * 2) : 0) -
+        fortuneUpkeep(state),
       renown: clamp(player.renown + (inOffice ? 1 : 0), 0, 100),
       security: Math.max(0, player.security - EXPOSURE[player.office]),
     },

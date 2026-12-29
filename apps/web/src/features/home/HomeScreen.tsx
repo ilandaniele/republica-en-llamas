@@ -1,7 +1,7 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { useTranslation } from 'react-i18next';
-import { prefetchOnIntent } from '../../app/routes.js';
+import { prefetchOnIntent, prefetchRoutesWhenIdle } from '../../app/routes.js';
 import { AccessibilitySettings } from '../../components/AccessibilitySettings.js';
 import { LanguageSelector } from '../../components/LanguageSelector.js';
 import { OfflineBanner } from '../../components/OfflineBanner.js';
@@ -24,6 +24,7 @@ export default function HomeScreen() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const prefetchLeaderboard = usePrefetchLeaderboard();
+  useEffect(() => prefetchRoutesWhenIdle(['presidentSelect', 'game']), []);
   const saveRecoveryKey = useGameStore((s) => s.saveRecoveryKey);
   const [mode, setMode] = useState<HomeMode>(() =>
     useGameStore.getState().careerStart ? 'career' : 'story.president',

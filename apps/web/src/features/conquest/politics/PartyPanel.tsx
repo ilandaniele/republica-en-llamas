@@ -6,11 +6,13 @@ import {
   GOVERNOR_DUES,
   INTERNAL_COST,
   PARTY_LINES,
+  chairsSection,
   foundedOwnParty,
   heldProvinces,
   internalChance,
   leaveCost,
   lineRegions,
+  needsSection,
 } from '@republica/game-engine';
 import type { ConquestState, PartyLine, PartyRegion } from '@republica/game-engine';
 import { ActionButton } from '../ActionButton.js';
@@ -20,6 +22,7 @@ import { EffectChips } from '../EffectChips.js';
 import { effectChips, effectMarks, partyName, provinceName } from '../labels.js';
 import type { Translate } from '../labels.js';
 import { EmblemPicker } from './emblem/EmblemPicker.js';
+import { SectionAction } from './SectionAction.js';
 import { clearEmblem } from './emblem/emblemStore.js';
 
 const regionList = (t: Translate, regions: readonly PartyRegion[]) =>
@@ -160,6 +163,13 @@ function LeaveSection({ game }: { game: ConquestState }) {
   );
 }
 
+/** The local section is optional once a career is under way, and still brings votes. */
+function SectionSection({ game }: { game: ConquestState }) {
+  const { t } = useTranslation();
+  if (chairsSection(game)) return <p className="conquest-muted">{t('conquest.career.chairs')}</p>;
+  return needsSection(game) ? null : <SectionAction game={game} />;
+}
+
 /** Everything about the player's party, folded until opened. Only founders run theirs. */
 export function PartyPanel({ game }: { game: ConquestState }) {
   const { t } = useTranslation();
@@ -180,6 +190,7 @@ export function PartyPanel({ game }: { game: ConquestState }) {
             <NomineesSection game={game} />
           </>
         )}
+        {!founded && <SectionSection game={game} />}
         <PactsSection game={game} />
         <LeaveSection game={game} />
       </div>

@@ -252,15 +252,23 @@ Además hay una casilla **"Empezar en guerra"**. Si no la marcás, el país arra
 
 ### 4.3 Cargos y acciones básicas
 
-Se sube de a un escalón. Para **candidatearte** necesitás partido y esta fama:
+La carrera, paso a paso:
+
+1. **Afiliarte** a un partido establecido, o fundar el tuyo.
+2. **Presidir la sección local** del partido. Es una votación de afiliados: cuesta 5 de plata y una acción, y tenés entre 35 % y 95 % de chances según tu fama y el apoyo del partido en tu provincia. Si ganás, sumás 4 de fama y 2 de apoyo, y en las elecciones te sigue un 15 % más de los votantes del partido. Si perdés, podés volver a probar a los 2 turnos. Quien fundó su partido, o ya tuvo un cargo, se saltea este paso.
+3. **Concejal**, después **intendente** y después **gobernador**.
+4. **Diputado, senador o presidente**, el que prefieras. Desde ahí se puede variar: pasar de una banca a otra, volver a una gobernación o a una intendencia, o ir por la presidencia.
+
+Se avanza de a un paso, pero los pasos ya ganados quedan abiertos aunque pierdas el cargo. Si tenés un cargo y competís por otro, al perder te quedás sin ninguno: el juego lo avisa antes. Para **candidatearte** necesitás partido y esta fama:
 
 | Cargo | Fama para postularte | Puntos por turno | Sueldo por turno | Seguridad que perdés por turno |
 |---|---|---|---|---|
 | Civil | — | 0 | 0 | 0 |
 | Concejal | 5 | 1 | +2 de plata | 0 |
 | Intendente | 18 | 2 | +4 de plata | −1 |
-| Diputado | 32 | 3 | +6 de plata | −1 |
-| Gobernador | 45 | 5 | +8 de plata | −2 |
+| Gobernador | 40 | 5 | +8 de plata | −2 |
+| Diputado | 45 | 5 | +6 de plata | −1 |
+| Senador | 52 | 6 | +8 de plata | −1 |
 | Presidente | 60 | 10 | +10 de plata | −3 |
 
 - Con cualquier cargo ganás +1 de fama por turno, pero **gobernar desgasta**: tu partido pierde 1 punto de apoyo por turno en tu provincia, o en todo el país si sos presidente.
@@ -273,8 +281,9 @@ Se sube de a un escalón. Para **candidatearte** necesitás partido y esta fama:
 | Fundar partido | 30 de plata | Partido propio, con nombre y uno de 5 colores. +2 fama y +6 de apoyo en tu provincia |
 | Militar | Gratis | +2 a 4 de apoyo (menos si ya tenés mucho) y +2 fama |
 | Hacer campaña | 10 de plata | Con candidatura: +4 a 7 de apoyo y +3 fama |
-| Recaudar fondos | Gratis | 8 de plata, más 3 por escalón de cargo, más 0 a 4 al azar |
-| Candidatearte | Gratis | Te postulás al cargo siguiente |
+| Recaudar fondos | Gratis | 8 de plata, más 3 a 15 según tu cargo, más 0 a 4 al azar |
+| Presidir la sección | 5 de plata | Votan los afiliados de tu provincia (ver arriba) |
+| Candidatearte | Gratis | Elegís a qué cargo ir entre los que tenés abiertos |
 | Contratar custodia | 20 de plata | +25 de seguridad |
 
 Las acciones de tu trabajo, del partido, del gobierno y de las tropas están en las secciones que siguen.

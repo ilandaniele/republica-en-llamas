@@ -15,6 +15,7 @@ const TRAVEL: Record<ConquestOffice, number> = {
   concejal: 22,
   intendente: 24,
   diputado: 32,
+  senador: 34,
   gobernador: 34,
   presidente: 90,
 };

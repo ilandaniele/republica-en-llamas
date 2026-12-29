@@ -1,4 +1,4 @@
-import { flattenTexts } from './conquestWorldNames.js';
+import { flattenTexts } from './flattenTexts.js';
 
 /** How the nuclear age reads on the screen: the clock, the programme, the button and its endings. */
 export const CONQUEST_ATOM_ES: Record<string, string> = flattenTexts('conquest.atom', {

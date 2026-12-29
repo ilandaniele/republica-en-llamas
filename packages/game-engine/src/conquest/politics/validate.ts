@@ -55,7 +55,14 @@ function isNominees(value: unknown): boolean {
   return entries.length <= MAX_NOMINEES && entries.every(([id, name]) => isProvinceId(id) && isName(name));
 }
 
-function hasValidParty({ line, lineReadyAt, leads, internalDue, pacts, nominees }: Json): boolean {
+function isSection(value: unknown): boolean {
+  if (value === undefined) return true;
+  return (
+    isRecord(value) && isParty(value.party) && typeof value.chairs === 'boolean' && isCount(value.readyAt)
+  );
+}
+
+function hasValidParty({ line, lineReadyAt, leads, internalDue, pacts, nominees, section }: Json): boolean {
   return (
     isOneOf(PARTY_LINES, line) &&
     isCount(lineReadyAt) &&
@@ -63,7 +70,8 @@ function hasValidParty({ line, lineReadyAt, leads, internalDue, pacts, nominees 
     isCount(internalDue) &&
     isRecord(pacts) &&
     Object.entries(pacts).every(([party, terms]) => isParty(party) && isTerms(terms)) &&
-    isNominees(nominees)
+    isNominees(nominees) &&
+    isSection(section)
   );
 }
 
