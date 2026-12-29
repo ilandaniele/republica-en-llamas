@@ -1,8 +1,12 @@
 import { memo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { RUNGS } from '@republica/game-engine';
+import type { Treaty } from '@republica/game-engine';
+import { Icon } from '../../../../components/Icon.js';
+import type { IconName } from '../../../../components/Icon.js';
 import { signed } from '../../labels.js';
 import { NationMark } from './NationMark.js';
+import { TREATY_ICONS } from './moves.js';
 import type { Standing } from './standings.js';
 
 type NationRowProps = Pick<
@@ -14,7 +18,7 @@ type NationRowProps = Pick<
   onPick: (id: string) => void;
 };
 
-/** One country in the list: its mark, its name, what is going on and how warm it is. */
+/** One country in the list: its mark, its name, what is going on, what was signed and how warm it is. */
 export const NationRow = memo(function NationRow({
   id,
   name,
@@ -29,9 +33,14 @@ export const NationRow = memo(function NationRow({
   const { t } = useTranslation();
   const news = [
     ...(isLost ? [t('conquest.atom.rowLost')] : []),
-    ...(isArmed ? [t('conquest.atom.rowArmed')] : []),
     ...(tension > 0 ? [t(`conquest.world.rung.${RUNGS[tension]}`)] : []),
-    ...(treaties ? treaties.split(' ').map((treaty) => t(`conquest.world.treaty.${treaty}`)) : []),
+  ];
+  const badges: { icon: IconName; text: string }[] = [
+    ...(treaties ? (treaties.split(' ') as Treaty[]) : []).map((treaty) => ({
+      icon: TREATY_ICONS[treaty],
+      text: t(`conquest.world.treaty.${treaty}`),
+    })),
+    ...(isArmed ? [{ icon: 'bomb' as const, text: t('conquest.atom.rowArmed') }] : []),
   ];
   return (
     <li className="nations-row">
@@ -41,6 +50,16 @@ export const NationRow = memo(function NationRow({
           {name}
           {news.length > 0 && <small>{news.join(', ')}</small>}
         </span>
+        {badges.length > 0 && (
+          <span className="nations-row-badges">
+            {badges.map(({ icon, text }) => (
+              <span key={icon} title={text}>
+                <Icon name={icon} />
+                <span className="sr-only">{text}. </span>
+              </span>
+            ))}
+          </span>
+        )}
         <span className="nations-row-relation" data-side={relation < 0 ? 'low' : 'high'}>
           <span className="sr-only">{t('conquest.world.nations.relation')}: </span>
           {signed(relation)}

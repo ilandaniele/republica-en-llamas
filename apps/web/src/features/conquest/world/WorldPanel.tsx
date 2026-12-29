@@ -12,6 +12,10 @@ import './worldPanel.css';
 const PANELS: Record<OpenPanel, ComponentType<{ game: ConquestState }>> = {
   help: lazy(() => import('../help/HelpPanel.js')),
   campaign: lazy(() => import('../campaign/CampaignDrawer.js')),
+  options: lazy(() => import('../options/OptionsPanel.js')),
+  actions: lazy(() => import('./actions/ActionsDrawer.js')),
+  turn: lazy(() => import('./TurnDrawer.js')),
+  province: lazy(() => import('./ProvinceDrawer.js')),
   self: lazy(() => import('./self/SelfPanel.js')),
   paper: lazy(() => import('./paper/PaperPanel.js')),
   forces: lazy(() => import('./forces/ForcesPanel.js')),
@@ -40,6 +44,7 @@ export function WorldPanel({ game }: { game: ConquestState }) {
       />
       <Modal
         className="world-panel"
+        data-panel={panel}
         aria-labelledby="world-panel-title"
         initialFocusRef={closeButton}
         onEscape={close}

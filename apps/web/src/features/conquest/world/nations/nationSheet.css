@@ -1,45 +1,53 @@
-/* One country: how things stand with it, and what to do. */
+/* One country: how things stand with it, what to do and what it has. */
 .nations-sheet {
   display: grid;
   align-content: start;
-  gap: 18px;
+  gap: 12px;
   overflow-y: auto;
-  padding: 4px 16px calc(20px + env(safe-area-inset-bottom));
+  padding: 4px 16px calc(16px + env(safe-area-inset-bottom));
   overscroll-behavior: contain;
 }
 
-.nations-back {
-  display: inline-flex;
-  min-height: 44px;
+.nations-sheet > * {
+  min-width: 0;
+}
+
+.nations-sheet-title {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
-  gap: 6px;
-  margin-left: -4px;
-  padding-right: 8px;
+  gap: 0 4px;
+  margin-left: -12px;
+}
+
+.nations-back {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
   color: var(--celeste);
-  font-size: 0.95rem;
   transition: transform 140ms var(--ease-out);
+}
+
+.nations-back .icon {
+  width: 22px;
+  height: 22px;
 }
 
 .nations-sheet h3 {
   color: var(--white);
-  font-size: 1.6rem;
+  font-size: 1.4rem;
   line-height: 1.15;
   outline: none;
 }
 
-.nations-sheet-title {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 4px 16px;
-}
-
 .nations-sheet-title p {
   display: flex;
+  max-width: 9.5rem;
   align-items: center;
   gap: 8px;
-  font-size: 0.95rem;
+  font-size: 0.9rem;
+  line-height: 1.25;
 }
 
 .nations-note,
@@ -56,28 +64,64 @@
   position: absolute;
 }
 
-/* From -100 to 100, growing from the middle. */
-.nations-bar-row {
+/* The two figures that decide what can be done: how warm and how tense. */
+.nations-gauges {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.nations-gauge {
+  display: grid;
+  align-content: space-between;
+  gap: 10px;
+  padding: 10px 12px 12px;
+  border-radius: 12px;
+  background: var(--raised);
+}
+
+.nations-gauge:nth-last-child(3) {
+  grid-column: 1 / -1;
+}
+
+.nations-gauge p {
   display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 12px;
-  font-size: 0.9rem;
-  font-variant-numeric: tabular-nums;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.875rem;
+  line-height: 1.25;
 }
 
-.nations-bar-row strong {
+.nations-gauge p .icon {
+  width: 20px;
+  height: 20px;
+  color: var(--celeste);
+}
+
+.nations-gauge strong {
   color: var(--white);
-  font-size: 1.15rem;
+  font-size: 1rem;
+  font-variant-numeric: tabular-nums;
+  animation: nations-bump 260ms var(--ease-out);
 }
 
+.nations-gauge[data-side] strong {
+  margin-left: auto;
+}
+
+@keyframes nations-bump {
+  from {
+    transform: scale(1.2);
+  }
+}
+
+/* From -100 to 100, growing from the middle. */
 .nations-bar-track {
   position: relative;
   height: 10px;
-  margin-top: 8px;
   overflow: hidden;
   border-radius: 99px;
-  background: var(--concrete);
+  background: var(--night);
 }
 
 .nations-bar-track::after {
@@ -96,123 +140,181 @@
   transition: transform 280ms var(--ease-out);
 }
 
-.nations-bar[data-side='low'] .nations-bar-fill {
+[data-side='low'] > .nations-bar-track > .nations-bar-fill {
   inset: 0 50% 0 0;
   background: #ff8f3d;
   transform-origin: right;
 }
 
-.nations-bar-ends {
-  display: flex;
-  justify-content: space-between;
-  margin-top: 4px;
-  color: var(--ink-muted);
-  font-size: 0.82rem;
-}
-
 /* Steps that climb from calm to war. */
-.nations-ladder ol {
+.nations-ladder {
   display: grid;
   grid-template-columns: repeat(8, 1fr);
   align-items: end;
-  gap: 4px;
-  height: 48px;
-  margin: 8px 0 6px;
+  gap: 3px;
 }
 
 .nations-ladder li {
-  height: calc(12px + 4.5px * var(--step));
-  border-radius: 4px;
-  background: var(--concrete);
+  height: calc(6px + 2px * var(--step));
+  border-radius: 3px;
+  background: var(--night);
   transition: background-color 200ms ease;
 }
 
 .nations-ladder li[data-reached='true'] {
-  background: var(--celeste-dark);
+  background: var(--celeste);
 }
 
 .nations-ladder li[data-reached='true'][data-heat='hot'] {
-  background: #c9641f;
+  background: #ff8f3d;
 }
 
 .nations-ladder li[data-reached='true'][data-heat='war'] {
   background: var(--crisis-red);
 }
 
-.nations-ladder li[aria-current='step'] {
-  outline: 2px solid var(--white);
-  outline-offset: 1px;
+.nations-disc {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  border-radius: 50%;
 }
 
-.nations-ladder p {
+.nations-disc .icon {
+  width: 21px;
+  height: 21px;
+}
+
+/* A signed treaty is a lit medal; the rest, an empty ring. */
+.nations-treaties {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
+}
+
+.nations-treaties li {
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  gap: 4px;
+  color: var(--ink-muted);
+  font-size: 0.8125rem;
+  line-height: 1.2;
+  text-align: center;
+  text-wrap: balance;
+}
+
+.nations-treaties .nations-disc {
+  border: 1.5px dashed var(--line-strong);
+}
+
+.nations-treaties li[data-signed='true'] {
+  color: var(--white);
+  font-weight: 700;
+}
+
+.nations-treaties li[data-signed='true'] .nations-disc {
+  border: 0;
+  background: var(--celeste);
+  color: var(--night);
+}
+
+.nations-readings {
   display: flex;
   flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 0 12px;
+  gap: 8px 18px;
   font-size: 0.9rem;
 }
 
-.nations-ladder p strong {
-  color: var(--white);
+.nations-readings li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
 }
 
-.nations-facts {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
+.nations-readings .icon {
+  width: 18px;
+  height: 18px;
+  color: var(--celeste);
 }
 
-.nations-facts dt {
-  color: var(--ink-muted);
-  font-size: 0.85rem;
-}
-
-.nations-facts dd {
-  color: var(--white);
-  font-size: 0.95rem;
-}
-
-.nations-facts dd::first-letter {
+.nations-readings li > span:last-child::first-letter {
   text-transform: uppercase;
 }
 
-.nations-moves {
-  display: grid;
-  gap: 8px;
-  margin-top: 10px;
+.nations-readings li[data-danger='true'],
+.nations-readings li[data-danger='true'] .icon {
+  color: #ffb27d;
 }
 
-.nations-moves .conquest-button {
-  padding: 10px 12px;
-  border-color: var(--line-strong);
+.nations-army {
+  border-top: 1px solid var(--line);
 }
 
-.nations-moves .conquest-button strong,
-.nations-moves .conquest-button small {
-  display: block;
-}
-
-.nations-moves .conquest-button strong {
+.nations-army summary {
+  display: flex;
+  min-height: 48px;
+  align-items: center;
+  gap: 10px;
   color: var(--white);
-  font-size: 0.98rem;
+  font-size: 0.9rem;
+  line-height: 1.25;
+  cursor: pointer;
+  list-style: none;
 }
 
-.nations-moves .conquest-button small {
+.nations-army summary::-webkit-details-marker {
+  display: none;
+}
+
+.nations-army summary > span:first-child {
+  flex: 1;
+}
+
+.nations-army summary > .icon {
   color: var(--ink-muted);
-  font-size: 0.85rem;
-  line-height: 1.4;
+  transition: transform 160ms var(--ease-out);
 }
 
-.nations-moves .conquest-button[data-tone='war'] {
-  border-color: #a4552a;
+.nations-army[open] summary > .icon {
+  transform: rotate(90deg);
 }
 
-.nations-moves .conquest-button:disabled {
-  border-color: var(--line);
-  background: transparent;
-  opacity: 1;
+.nations-army-icons {
+  display: flex;
+  gap: 6px;
+  color: var(--celeste);
 }
 
-.nations-moves .conquest-button:disabled strong {
-  color: var(--ink-muted);
+.nations-army[open] .nations-army-icons {
+  visibility: hidden;
+}
+
+.nations-army dl {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px 14px;
+  padding-bottom: 6px;
+}
+
+.nations-army dl > div {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.nations-army dt {
+  display: flex;
+  color: var(--celeste);
+}
+
+.nations-army dd {
+  color: var(--white);
+  font-size: 0.875rem;
+  line-height: 1.25;
+}
+
+.nations-army dd::first-letter {
+  text-transform: uppercase;
 }

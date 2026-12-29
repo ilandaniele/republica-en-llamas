@@ -28,10 +28,10 @@ export const CONQUEST_TRADES_ES: Record<string, string> = {
   'conquest.path.good.union': 'Lanza paros y cobra al levantarlos a tiempo.',
   'conquest.path.good.criminal': 'Plata rápida, con la policía atrás.',
 
-  'conquest.path.changeCost': 'Cambiar cuesta {{funds}} de plata y {{renown}} de renombre.',
+  'conquest.path.changeCost': 'Cambiar cuesta {{funds}} de plata y {{renown}} de fama.',
   'conquest.path.startsAt': 'Empezás con rango {{rank}} por tu experiencia.',
   'conquest.path.changeWait': 'Podés cambiar de trabajo desde el turno {{turn}}.',
-  'conquest.path.fading': 'La fama se te va: {{renown}} de renombre por turno.',
+  'conquest.path.fading': 'La gente se olvida de vos: perdés {{renown}} de fama por turno.',
 
   'conquest.action.work.doctor': 'Hacer guardia en el hospital',
   'conquest.action.work.teacher': 'Dar clases',
@@ -63,7 +63,7 @@ export const CONQUEST_TRADES_ES: Record<string, string> = {
   'conquest.signature.athlete.hint': 'Rinde más con más rango. Una vez cada {{cooldown}} turnos.',
   'conquest.signature.influencer': 'Salir en vivo',
   'conquest.signature.influencer.hint':
-    'Si te cancelan, perdés renombre y apoyo en todo el país. Con más rango hay menos riesgo.',
+    'Si te cancelan, perdés fama y apoyo en todo el país. Con más rango hay menos riesgo.',
   'conquest.signature.risk.criminal': 'Riesgo de que te denuncien: {{chance}}%',
   'conquest.signature.risk.union': 'Riesgo de que se quiebre este turno: {{chance}}%',
   'conquest.signature.risk.influencer': 'Riesgo de que te cancelen: {{chance}}%',
@@ -291,10 +291,10 @@ export const CONQUEST_TRADES_EN: Record<string, string> = {
   'conquest.path.good.union': 'Calls strikes and cashes in by ending them in time.',
   'conquest.path.good.criminal': 'Fast money, with the police close behind.',
 
-  'conquest.path.changeCost': 'Changing costs {{funds}} funds and {{renown}} renown.',
+  'conquest.path.changeCost': 'Changing costs {{funds}} funds and {{renown}} fame.',
   'conquest.path.startsAt': 'You start at rank {{rank}} thanks to your experience.',
   'conquest.path.changeWait': 'You can change trade from turn {{turn}}.',
-  'conquest.path.fading': 'Your fame is slipping: {{renown}} renown every turn.',
+  'conquest.path.fading': 'People are forgetting you: you lose {{renown}} fame every turn.',
 
   'conquest.action.work.doctor': 'Work a shift at the hospital',
   'conquest.action.work.teacher': 'Teach classes',
@@ -326,7 +326,7 @@ export const CONQUEST_TRADES_EN: Record<string, string> = {
   'conquest.signature.athlete.hint': 'Pays more with more rank. Once every {{cooldown}} turns.',
   'conquest.signature.influencer': 'Go live',
   'conquest.signature.influencer.hint':
-    'If you get cancelled, you lose renown and support across the country. More rank means less risk.',
+    'If you get cancelled, you lose fame and support across the country. More rank means less risk.',
   'conquest.signature.risk.criminal': 'Risk of being reported: {{chance}}%',
   'conquest.signature.risk.union': 'Risk of it breaking this turn: {{chance}}%',
   'conquest.signature.risk.influencer': 'Risk of being cancelled: {{chance}}%',

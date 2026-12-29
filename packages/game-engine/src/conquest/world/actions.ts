@@ -27,6 +27,8 @@ import { isInside } from './jail.js';
 import { canHeroGo, cancelJourney, walkHero } from './hero.js';
 import { canMarch, marchUnit } from './march.js';
 import { isNation } from './nations.js';
+import { answerInOwnWords, ownAnswerError } from './ownAnswer.js';
+import type { OwnEffect } from './ownAnswer.js';
 import { clearTarget, findUnit, removeUnit, updateWorld } from './state.js';
 import { chooseTechnology, openTechnologies } from './tech.js';
 import type { WorldError } from './errors.js';
@@ -34,6 +36,7 @@ import type { Decree, Faith, FieldUnitType, GroupKind } from './types.js';
 
 export type WorldAction =
   | { type: 'answer'; choice: number }
+  | { type: 'own_answer'; effect: OwnEffect }
   | { type: 'walk'; to: number }
   | { type: 'stay' }
   | { type: 'act'; act: ActId }
@@ -63,6 +66,7 @@ const COSTLY: readonly WorldAction['type'][] = [
 /** What reaches the outside from a cell: orders to one's own people. */
 const FROM_INSIDE: readonly WorldAction['type'][] = [
   'answer',
+  'own_answer',
   'act',
   'retire',
   'found_group',
@@ -137,6 +141,8 @@ function orderError(state: ConquestState, action: WorldAction): WorldError | nul
       return isGroupName(action.name) ? foundError(state) : 'bad_name';
     case 'answer':
       return worldOptionError(state, action.choice);
+    case 'own_answer':
+      return ownAnswerError(state);
     default:
       return unitError(state, action);
   }
@@ -146,7 +152,7 @@ function orderError(state: ConquestState, action: WorldAction): WorldError | nul
 export function worldActionError(state: ConquestState, action: WorldAction): WorldError | null {
   if (!state.world) return 'no_world';
   if (state.isOver) return 'game_over';
-  const isAnswer = action.type === 'answer';
+  const isAnswer = action.type === 'answer' || action.type === 'own_answer';
   if (!isAnswer && (state.world.cards.length || state.pendingEvent)) return 'card_pending';
   if (isInside(state) && !FROM_INSIDE.includes(action.type)) return 'in_jail';
   if (state.actionPoints <= 0 && COSTLY.includes(action.type)) return 'no_action_points';
@@ -176,6 +182,8 @@ function carryOut(state: ConquestState, action: WorldAction): ConquestState {
   switch (action.type) {
     case 'answer':
       return answerWorldCard(state, action.choice);
+    case 'own_answer':
+      return answerInOwnWords(state, action.effect);
     case 'retire':
       return retire(state);
     case 'walk':

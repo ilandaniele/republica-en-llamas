@@ -2,30 +2,37 @@ import { useTranslation } from 'react-i18next';
 import type { ConquestEconomy } from '@republica/game-engine';
 import type { Translate } from '../labels.js';
 
-const HIGH_INFLATION = 60;
-const HIGH_UNEMPLOYMENT = 15;
+const INFLATION = { uneasy: 25, high: 60 };
+const UNEMPLOYMENT = { uneasy: 9, high: 15 };
 const DOLLAR_LEVELS = [
   { level: 'soaring', from: 75 },
   { level: 'uneasy', from: 50 },
   { level: 'calm', from: 0 },
 ] as const;
 
+/** How worrying a figure is: the colour that goes with its words. */
+export type Tone = 'good' | 'warn' | 'bad';
+
+const DOLLAR_TONES = { calm: 'good', uneasy: 'warn', soaring: 'bad' } as const;
+
+const toneOf = (value: number, { uneasy, high }: { uneasy: number; high: number }): Tone => {
+  if (value > high) return 'bad';
+  return value > uneasy ? 'warn' : 'good';
+};
+
 const dollarLevel = (dollar: number) => DOLLAR_LEVELS.find(({ from }) => dollar >= from)!.level;
 
 /** Prices, the dollar and jobs as a person would say them. */
 export function economyReadings(t: Translate, { inflation, dollar, unemployment }: ConquestEconomy) {
   const level = dollarLevel(dollar);
-  return [
-    { id: 'inflation', value: `${Math.round(inflation)}%`, isAlert: inflation > HIGH_INFLATION },
-    { id: 'dollar', value: t(`conquest.economy.dollarLevel.${level}`), isAlert: level === 'soaring' },
-    {
-      id: 'unemployment',
-      value: `${Math.round(unemployment)}%`,
-      isAlert: unemployment > HIGH_UNEMPLOYMENT,
-    },
-  ].map((reading) => ({
+  const readings: { id: 'inflation' | 'dollar' | 'unemployment'; value: string; tone: Tone }[] = [
+    { id: 'inflation', value: `${Math.round(inflation)}%`, tone: toneOf(inflation, INFLATION) },
+    { id: 'dollar', value: t(`conquest.economy.dollarLevel.${level}`), tone: DOLLAR_TONES[level] },
+    { id: 'unemployment', value: `${Math.round(unemployment)}%`, tone: toneOf(unemployment, UNEMPLOYMENT) },
+  ];
+  return readings.map((reading) => ({
     ...reading,
-    id: reading.id as 'inflation' | 'dollar' | 'unemployment',
+    isAlert: reading.tone === 'bad',
     label: t(`conquest.economy.${reading.id}`),
   }));
 }

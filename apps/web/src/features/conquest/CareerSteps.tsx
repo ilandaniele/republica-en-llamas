@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { nextOffice } from '@republica/game-engine';
 import type { ConquestState } from '@republica/game-engine';
+import { Icon } from '../../components/Icon.js';
 import { ActionButton } from './ActionButton.js';
 import { PartyDialog } from './PartyDialog.js';
 import { officeName } from './labels.js';
@@ -21,15 +22,18 @@ export function CareerSteps({ game }: { game: ConquestState }) {
           data-tone={game.world ? undefined : 'primary'}
           onClick={() => setChoosingParty(true)}
         >
+          {game.world && <Icon name="podium" />}
           <span>
-            {t('conquest.action.join')} / {t('conquest.action.found')}
+            <strong>
+              {t('conquest.action.join')} / {t('conquest.action.found')}
+            </strong>
             {game.world && <small>{t('conquest.world.ui.partyHint')}</small>}
           </span>
         </button>
       )}
       {target && party && !candidacy && status === 'active' && (
-        <ActionButton game={game} action={{ type: 'run_for_office' }}>
-          {t('conquest.action.run', { office: officeName(t, target) })}
+        <ActionButton game={game} action={{ type: 'run_for_office' }} icon="ballot">
+          <strong>{t('conquest.action.run', { office: officeName(t, target) })}</strong>
         </ActionButton>
       )}
       {choosingParty && <PartyDialog game={game} onClose={() => setChoosingParty(false)} />}

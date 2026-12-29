@@ -1,4 +1,4 @@
-import { useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 import { campaignChapters, campaignProgress, provinceCrime } from '@republica/game-engine';
@@ -11,6 +11,7 @@ import { officeName, provinceName } from './labels.js';
 import { Biography } from './trades/LifeStory.js';
 import { fateIn } from './world/atom/readings.js';
 import { crimeText, murderIn } from './world/crime.js';
+import { useWorldStore } from './world/worldStore.js';
 
 /** Endings before the last turn; any other status means the game ran its course. */
 const ENDINGS: ReadonlySet<ConquestStatus> = new Set(['dead', 'eliminated', 'emigrated']);
@@ -49,6 +50,8 @@ export function ConquestEnd({ game }: { game: ConquestState }) {
   const restartRef = useRef<HTMLButtonElement>(null);
   const submitRef = useRef<HTMLButtonElement>(null);
   const canRank = useRankableRecord() !== null;
+  const closeDrawer = useWorldStore((s) => s.open);
+  useEffect(() => closeDrawer(null), [closeDrawer]);
   const { status } = game.player;
   const lastOffice = [...game.log].reverse().find((entry) => entry.kind === 'election' && entry.won);
   return (

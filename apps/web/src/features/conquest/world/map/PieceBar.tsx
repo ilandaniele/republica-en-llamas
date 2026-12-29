@@ -2,16 +2,18 @@ import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { MAX_STRENGTH, UNIT_PROFILES, commandsUnit, garrisonable, isInside } from '@republica/game-engine';
 import type { ConquestState, FieldUnit } from '@republica/game-engine';
+import { Icon } from '../../../../components/Icon.js';
 import { UnitIcon } from '../../../../components/country-map/world/UnitIcon.js';
 import { HeroFace } from '../../character/HeroFace.js';
 import type { MapPiece, MapWorld } from '../../../../components/country-map/world/mapWorld.js';
 import { useConquestStore } from '../../conquestStore.js';
+import { useIsDesk } from '../../layout.js';
+import { ActionDeck } from '../actions/ActionDeck.js';
+import { ActionDots } from '../actions/ActionDots.js';
 import { OrderButton } from '../OrderButton.js';
 import { unitKit } from '../unitNames.js';
 import { cellName, worldErrorText } from '../worldLabels.js';
 import { showOnMap, useWorldStore } from '../worldStore.js';
-import { HeroActions } from './HeroActions.js';
-import { MoveSelf } from './MoveSelf.js';
 import { goalOf, moveOrder } from './orders.js';
 import { TripBlock } from './TripBlock.js';
 import '../orders.css';
@@ -89,12 +91,24 @@ function UnitOrders({ game, unit }: { game: ConquestState; unit: FieldUnit }) {
   );
 }
 
+/** On a desk the actions are part of the card; on a phone they open over the map. */
 function HeroOrders({ game }: { game: ConquestState }) {
+  const { t } = useTranslation();
+  const isDesk = useIsDesk();
+  const open = useWorldStore((s) => s.open);
+  if (isDesk) return <ActionDeck game={game} />;
   return (
-    <>
-      {game.world!.hero.moves > 0 && <MoveSelf key={game.world!.hero.cell} game={game} />}
-      <HeroActions game={game} />
-    </>
+    <button
+      type="button"
+      className="conquest-button piece-actions"
+      data-tone={game.actionPoints > 0 ? 'primary' : undefined}
+      aria-haspopup="dialog"
+      onClick={() => open('actions')}
+    >
+      <Icon name="bolt" />
+      <span>{t('conquest.play.actionsButton')}</span>
+      <ActionDots game={game} />
+    </button>
   );
 }
 

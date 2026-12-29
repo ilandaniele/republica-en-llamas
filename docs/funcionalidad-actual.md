@@ -236,7 +236,7 @@ La pantalla de inicio (`apps/web/src/features/conquest/ConquestSetup.tsx`) prime
 
 Además hay una casilla **"Empezar en guerra"**. Si no la marcás, el país arranca en paz y la guerra puede estallar sola (ver 4.9).
 
-| Arranque | Fondos | Renombre | Seguridad | Partido |
+| Arranque | Fondos | Fama | Seguridad | Partido |
 |---|---|---|---|---|
 | Civil (Modo historia) | 40 | 0 | 50 | Ninguno |
 | Ciudadano de a pie | 40 | 0 | No se usa | Ninguno, nunca |
@@ -252,9 +252,9 @@ Además hay una casilla **"Empezar en guerra"**. Si no la marcás, el país arra
 
 ### 4.3 Cargos y acciones básicas
 
-Se sube de a un escalón. Para **candidatearte** necesitás partido y este renombre:
+Se sube de a un escalón. Para **candidatearte** necesitás partido y esta fama:
 
-| Cargo | Renombre para postularte | Puntos por turno | Sueldo por turno | Seguridad que perdés por turno |
+| Cargo | Fama para postularte | Puntos por turno | Sueldo por turno | Seguridad que perdés por turno |
 |---|---|---|---|---|
 | Civil | — | 0 | 0 | 0 |
 | Concejal | 5 | 1 | +2 de plata | 0 |
@@ -263,16 +263,16 @@ Se sube de a un escalón. Para **candidatearte** necesitás partido y este renom
 | Gobernador | 45 | 5 | +8 de plata | −2 |
 | Presidente | 60 | 10 | +10 de plata | −3 |
 
-- Con cualquier cargo ganás +1 de renombre por turno, pero **gobernar desgasta**: tu partido pierde 1 punto de apoyo por turno en tu provincia, o en todo el país si sos presidente.
+- Con cualquier cargo ganás +1 de fama por turno, pero **gobernar desgasta**: tu partido pierde 1 punto de apoyo por turno en tu provincia, o en todo el país si sos presidente.
 - Las acciones locales se hacen en tu provincia y sus vecinas. Si sos presidente o candidato a presidente, en todo el país.
 - Los ingresos se achican cuando la inflación está alta (ver 4.5).
 
 | Acción | Costo | Qué hace |
 |---|---|---|
-| Afiliarte | Gratis | Entrás a uno de los 6 partidos establecidos. +3 renombre. No hay acción para irte |
-| Fundar partido | 30 de plata | Partido propio, con nombre y uno de 5 colores. +2 renombre y +6 de apoyo en tu provincia |
-| Militar | Gratis | +2 a 4 de apoyo (menos si ya tenés mucho) y +2 renombre |
-| Hacer campaña | 10 de plata | Con candidatura: +4 a 7 de apoyo y +3 renombre |
+| Afiliarte | Gratis | Entrás a uno de los 6 partidos establecidos. +3 fama. No hay acción para irte |
+| Fundar partido | 30 de plata | Partido propio, con nombre y uno de 5 colores. +2 fama y +6 de apoyo en tu provincia |
+| Militar | Gratis | +2 a 4 de apoyo (menos si ya tenés mucho) y +2 fama |
+| Hacer campaña | 10 de plata | Con candidatura: +4 a 7 de apoyo y +3 fama |
 | Recaudar fondos | Gratis | 8 de plata, más 3 por escalón de cargo, más 0 a 4 al azar |
 | Candidatearte | Gratis | Te postulás al cargo siguiente |
 | Contratar custodia | 20 de plata | +25 de seguridad |
@@ -285,21 +285,21 @@ Hay **12 trabajos** en 4 grupos (`packages/game-engine/src/conquest/trades.ts`).
 
 | Grupo | Trabajo | Cada jornada de trabajo | Chance de ascenso | Lo que lo hace distinto |
 |---|---|---|---|---|
-| Barrio | Laburante | +8 de plata, +1 renombre | No asciende | Sueldo seguro, sin riesgos. **Recuperar una fábrica cerrada**, desde el primer día y cada 4 turnos |
-| Barrio | Médico | +7 de plata, +1 renombre | 40 % | **Abrir una salita:** baja el malestar, y una parte baja para siempre. En guerra es un hospital de campaña gratis |
-| Barrio | Docente | +5 de plata, +1 renombre | 50 % | **Centro de estudiantes:** suma apoyo a tu partido cada turno, aunque cambies de trabajo |
-| Fuerzas | Militar | +2 de plata, +1 renombre | 50 % | Con rango 2 manda al Ejército en su provincia y hace ayuda social en paz |
-| Fuerzas | Policía | +2 de plata, +2 renombre | 50 % | Con rango 2 manda a la Policía, trata las protestas y hace operativos de prevención |
+| Barrio | Laburante | +8 de plata, +1 fama | No asciende | Sueldo seguro, sin riesgos. **Recuperar una fábrica cerrada**, desde el primer día y cada 4 turnos |
+| Barrio | Médico | +7 de plata, +1 fama | 40 % | **Abrir una salita:** baja el malestar, y una parte baja para siempre. En guerra es un hospital de campaña gratis |
+| Barrio | Docente | +5 de plata, +1 fama | 50 % | **Centro de estudiantes:** suma apoyo a tu partido cada turno, aunque cambies de trabajo |
+| Fuerzas | Militar | +2 de plata, +1 fama | 50 % | Con rango 2 manda al Ejército en su provincia y hace ayuda social en paz |
+| Fuerzas | Policía | +2 de plata, +2 fama | 50 % | Con rango 2 manda a la Policía, trata las protestas y hace operativos de prevención |
 | Fuerzas | Espía | El primer turno paga el curso de la SIDE (−15); después, +4 de plata | 40 % | **Espiar al gobernador:** le saca 3 de apoyo y te suma 5 de calor |
-| Fama | Periodista | +5 de plata, +2 renombre, −2 seguridad | 40 % | **Publicar una investigación:** hunde al gobernador y te da 3 de renombre, pero perdés 8 de seguridad |
-| Fama | Deportista | +6 de plata, +5 renombre | 60 % | **Partido a beneficio** cada 4 turnos. A los 10 turnos la fama empieza a apagarse |
-| Fama | Influencer | +9 de plata, +3 renombre | 50 % | **Salir en vivo:** explota (+6 renombre) o te cancelan (−8). Pierde 1 de renombre por turno |
+| Fama | Periodista | +5 de plata, +2 fama, −2 seguridad | 40 % | **Publicar una investigación:** hunde al gobernador y te da 3 de fama, pero perdés 8 de seguridad |
+| Fama | Deportista | +6 de plata, +5 fama | 60 % | **Partido a beneficio** cada 4 turnos. A los 10 turnos la fama empieza a apagarse |
+| Fama | Influencer | +9 de plata, +3 fama | 50 % | **Salir en vivo:** explota (+6 fama) o te cancelan (−8). Pierde 1 de fama por turno |
 | Plata | Empresario | −20 de plata, +1 rango seguro | — | Gana 4 de plata por rango cada turno. Puede **invertir** (25 de plata: −8 malestar, +2 apoyo) |
-| Plata | Sindicalista | +4 de plata, +2 renombre | 50 % | **Llamar al paro:** cada turno que aguanta sube el malestar y mejora lo que cobrás al levantarlo, pero se puede quebrar |
-| Plata | Delincuente | +18 de plata, +2 renombre, +15 de calor | 40 % | Plata rápida. El golpe puede salir mal: más chance cuanto más calor. **Cobrar protección a los comercios**, cada 3 turnos, con el mismo riesgo |
+| Plata | Sindicalista | +4 de plata, +2 fama | 50 % | **Llamar al paro:** cada turno que aguanta sube el malestar y mejora lo que cobrás al levantarlo, pero se puede quebrar |
+| Plata | Delincuente | +18 de plata, +2 fama, +15 de calor | 40 % | Plata rápida. El golpe puede salir mal: más chance cuanto más calor. **Cobrar protección a los comercios**, cada 3 turnos, con el mismo riesgo |
 
 - Las acciones especiales piden **rango 1**, salvo donde dice otra cosa.
-- **Cambiar de trabajo:** el primero es gratis. Después cuesta 10 de plata y 2 de renombre por rango, y hay que esperar 5 turnos. Algunos trabajos se ayudan (por ejemplo, de docente a periodista) y arrancás con rango 1. Si volvés a uno viejo, empezás con la mitad de tu mejor rango.
+- **Cambiar de trabajo:** el primero es gratis. Después cuesta 10 de plata y 2 de fama por rango, y hay que esperar 5 turnos. Algunos trabajos se ayudan (por ejemplo, de docente a periodista) y arrancás con rango 1. Si volvés a uno viejo, empezás con la mitad de tu mejor rango.
 - **Calor policial:** baja 3 por turno. Desde 60 puede caerte la carta de arresto: pagás un abogado o cumplís condena. Con **antecedentes** ya no podés ser militar, policía ni espía.
 - **Empresario grande (rango 3 o más):** puede **inyectar capital** (baja la inflación y el dólar) o **fugar capitales** (cobra, pero suben la inflación, el dólar y el desempleo de todos).
 - **Tu vida:** un panel plegable guarda los trabajos, los rangos y los cargos que tuviste. Al terminar la partida se muestra como **biografía**.
@@ -335,25 +335,25 @@ Subsidios, obra pública y baja de impuestos no se pueden lanzar con el déficit
 
 - Hay **seis partidos establecidos:** Libertarios, PJ, UCR, PRO, Izquierda y Provinciales. Cada uno lleva **candidatos ficticios con nombre** y **siempre hay alguien gobernando el país** (en los escenarios, al principio, el presidente de la época), con un programa que mueve la economía. Por ejemplo, un gobierno del PJ suma 1,2 de inflación por turno y baja 0,3 el desempleo.
 - Cada mandato le cuesta 4 puntos al partido que gobierna, por el resto de la partida. **El bolsillo también vota:** si la economía está mejor que la que recibió, el gobierno suma hasta 6 puntos; si está peor, los pierde. La tira de la presidencia muestra ese número. Además hay un humor del país que cambia de elección en elección (±6).
-- **Si te afiliás**, el voto del partido te sigue de a poco: lo tenés entero recién con 30 de renombre por encima del mínimo del cargo.
+- **Si te afiliás**, el voto del partido te sigue de a poco: lo tenés entero recién con 30 de fama por encima del mínimo del cargo.
 - **Si fundás el tuyo**, todo el voto es tuyo y cada turno en un cargo suma 50 % más de puntos (redondeado para abajo).
 
-- **Podés renunciar a tu partido**, salvo mientras gobernás el país, y después seguir independiente o afiliarte a otro. Cuesta 10 de renombre (15 si tenés un cargo) y 4 de apoyo del partido que dejás en tu provincia; perdés candidatura, alianzas y envión, pero conservás el cargo hasta la próxima elección. Si lo habías fundado, el partido se disuelve.
+- **Podés renunciar a tu partido**, salvo mientras gobernás el país, y después seguir independiente o afiliarte a otro. Cuesta 10 de fama (15 si tenés un cargo) y 4 de apoyo del partido que dejás en tu provincia; perdés candidatura, alianzas y envión, pero conservás el cargo hasta la próxima elección. Si lo habías fundado, el partido se disuelve.
 
 **Manejar tu propio partido** (solo si lo fundaste)
 
-- **Línea política:** moderada, popular, liberal o federal. Cada una suma en unas regiones y resta en otras. Se puede cambiar cada 4 turnos; abandonar una línea que no sea la moderada cuesta 5 de renombre.
+- **Línea política:** moderada, popular, liberal o federal. Cada una suma en unas regiones y resta en otras. Se puede cambiar cada 4 turnos; abandonar una línea que no sea la moderada cuesta 5 de fama.
 - **Internas:** cada 8 turnos te desafían. Podés competir o repartir lugares en las listas (15 de plata y 2 de apoyo). Si perdés, otro conduce el partido, y pedir la revancha cuesta 15 de plata.
 - **Candidatos a gobernador:** hasta 3 en otras provincias, a 12 de plata cada uno y con al menos 8 % de apoyo ahí. Cada gobernación ganada aporta 2 de plata por turno.
 - **Emblema:** 6 dibujos o una imagen tuya (PNG, JPG o WebP de hasta 8 MB). Con cuenta, el emblema viaja con la partida guardada: el servidor vuelve a validar la imagen y, si no entra en los 64 KB, guarda la partida sin ella. Las imágenes elegidas antes de este cambio se quedan en el dispositivo. Los otros jugadores no lo ven.
 
-**Alianzas:** hasta 2, y cada aliado aporta la mitad de su voto. Hay dos tratos: **programa común** (20 de plata una sola vez, se rompe si cambiás de línea o votás en contra) y **plata por turno** (10 de plata de entrada y 3 por turno). Después de una derrota, cada aliado tiene 35 % de chance de irse. Romper vos cuesta 3 de renombre. Para presidente, un aliado más grande que tu partido lleva su propio candidato.
+**Alianzas:** hasta 2, y cada aliado aporta la mitad de su voto. Hay dos tratos: **programa común** (20 de plata una sola vez, se rompe si cambiás de línea o votás en contra) y **plata por turno** (10 de plata de entrada y 3 por turno). Después de una derrota, cada aliado tiene 35 % de chance de irse. Romper vos cuesta 3 de fama. Para presidente, un aliado más grande que tu partido lleva su propio candidato.
 
-**Campaña:** en los últimos 2 turnos antes de votar aparece una **encuesta** que puede errar unos 3 puntos. Si estás en carrera podés hacer **actos** (8 de plata: +2 apoyo, +2 renombre y +1 a 3 de envión) y **pautar publicidad** (18 de plata: +4 de envión). El envión tiene tope de ±6 puntos. Los candidatos y el presidente reciben además una **carta de debate** el turno en que se vota.
+**Campaña:** en los últimos 2 turnos antes de votar aparece una **encuesta** que puede errar unos 3 puntos. Si estás en carrera podés hacer **actos** (8 de plata: +2 apoyo, +2 fama y +1 a 3 de envión) y **pautar publicidad** (18 de plata: +4 de envión). El envión tiene tope de ±6 puntos. Los candidatos y el presidente reciben además una **carta de debate** el turno en que se vota.
 
 **El día de la elección**
 
-- **Votás vos:** elegís la boleta de un candidato a presidente o votás en blanco. Tu voto arrastra más puntos cuanto más renombre y más gente tenés. Al turno siguiente una carta te lo cobra o te lo agradece. Si votás contra los tuyos, se filtra.
+- **Votás vos:** elegís la boleta de un candidato a presidente o votás en blanco. Tu voto arrastra más puntos cuanta más fama y más gente tenés. Al turno siguiente una carta te lo cobra o te lo agradece. Si votás contra los tuyos, se filtra.
 - Si estás candidateado, se juega el cargo nuevo. Si no, la **reelección** del que tenés. **Si perdés por un cargo más alto, también perdés el actual.**
 - Concejal y diputado son por proporción: alcanza con 10 % y 18 %. Intendente, gobernador y presidente se ganan superando al rival más fuerte.
 - Hay sorpresa: tu resultado se mueve hasta ±6 puntos (±10 para presidente) y el rival suma de 2 a 6 de empujón final. La pantalla muestra una proyección antes.
@@ -367,12 +367,12 @@ Con gente en la calle pueden actuar el presidente (en todo el país), el goberna
 
 | Respuesta | Malestar | Costo político | Riesgo base de que salga mal |
 |---|---|---|---|
-| Negociar | −10 | 12 de plata; suma 1 de renombre y 1 de apoyo | No tiene |
-| Reprimir con la Policía | −20 | −3 renombre, −3 apoyo | 35 % |
-| Reprimir con Gendarmería | −22 | −4 renombre, −4 apoyo | 40 % |
-| Reprimir con el Ejército | −28 | −7 renombre, −7 apoyo | 50 % |
+| Negociar | −10 | 12 de plata; suma 1 de fama y 1 de apoyo | No tiene |
+| Reprimir con la Policía | −20 | −3 fama, −3 apoyo | 35 % |
+| Reprimir con Gendarmería | −22 | −4 fama, −4 apoyo | 40 % |
+| Reprimir con el Ejército | −28 | −7 fama, −7 apoyo | 50 % |
 
-- El riesgo baja con tu rango y con más policías en la provincia. Si sale mal: +12 malestar, −6 renombre y −6 apoyo. El presidente, además, pierde aprobación cada vez que reprime.
+- El riesgo baja con tu rango y con más policías en la provincia. Si sale mal: +12 malestar, −6 fama y −6 apoyo. El presidente, además, pierde aprobación cada vez que reprime.
 - **Estado de sitio** (solo el presidente, con al menos una provincia en disturbios): baja 8 el malestar de entrada y 3 por turno, pero cuesta apoyo, aprobación y mercados cada turno que sigue.
 
 ### 4.8 Presidencia
@@ -389,7 +389,7 @@ Al llegar a presidente se abre un **gobierno del modo clásico** dentro de la Co
 - En una presidencia larga (turnos 36 a 40) ya no salen la campaña, los debates ni la elección del modo clásico: esa carrera se juega en el mapa.
 - **La aprobación mueve el mapa:** cada 12 puntos por encima o por debajo de 50 son ±1 de apoyo por turno en todo el país, hasta ±3. Con 55 o más sumás **+4 puntos** por turno.
 - Tenés las medidas económicas (4.5), el estado de sitio (4.7) y el mando del Ejército y la Gendarmería (4.9).
-- **Si el gobierno colapsa** te sacan: volvés a civil, tu partido pierde 6 de apoyo en todo el país y vos 10 de renombre. Si te asesinan en el gobierno clásico, termina la partida.
+- **Si el gobierno colapsa** te sacan: volvés a civil, tu partido pierde 6 de apoyo en todo el país y vos 10 de fama. Si te asesinan en el gobierno clásico, termina la partida.
 
 ### 4.9 Fuerzas, órdenes y guerra
 
@@ -406,7 +406,7 @@ Al llegar a presidente se abre un **gobierno del modo clásico** dentro de la Co
 | Ejército | La mejor: +1 en batalla | El presidente en todo el país; los militares con rango |
 | Gendarmería | Normal; +1 en provincias de frontera | El presidente en todo el país |
 | Policía | Floja: −1 | El gobernador en su provincia; los policías con rango. El presidente no |
-| Rebeldes | Normal; más fuertes al defender con malestar alto | La resistencia o un civil con partido y 40 de renombre |
+| Rebeldes | Normal; más fuertes al defender con malestar alto | La resistencia o un civil con partido y 40 de fama |
 
 - El **gobernador** manda todas las fuerzas del Estado en su provincia. Concejal, intendente y diputado solo mueven 1, 2 o 3 tropas de su provincia, y solo en guerra. Un militar o policía manda desde rango 2, y desde rango 4 también en las vecinas.
 - **Órdenes en el mapa:** elegís la fuerza y la cantidad y tocás el destino. **Dorado mueve, rojo ataca.** Funciona en 2D y en 3D. Siempre queda al menos una tropa.
@@ -419,11 +419,11 @@ Al llegar a presidente se abre un **gobierno del modo clásico** dentro de la Co
 
 ### 4.10 Levantamientos, golpe y resistencia
 
-Un civil sin cargo, con partido y 40 de renombre, puede **preparar un levantamiento en secreto** (`packages/game-engine/src/conquest/uprising.ts`):
+Un civil sin cargo, con partido y 40 de fama, puede **preparar un levantamiento en secreto** (`packages/game-engine/src/conquest/uprising.ts`):
 
 1. **Armar 4 células secretas.** Cada una cuesta 20 de plata y suma 12 de calor policial.
-2. **Que no te descubran.** El riesgo se muestra en pantalla y se tira cada turno, entre 5 % y 75 %. Sube con las células y el calor; baja con el malestar de la provincia y tu seguridad. Si te encuentran perdés las células, 20 de plata, 12 de renombre y 5 de apoyo. Podés disolverlas antes, sin recuperar nada.
-3. **Levantar tu provincia.** Salen 12 rebeldes contra la guarnición. Antes de confirmar ves la **chance de ganar** y qué perdés. Ayudan el malestar, el apoyo a tu partido (30 % y 60 %) y un renombre de 70 o más.
+2. **Que no te descubran.** El riesgo se muestra en pantalla y se tira cada turno, entre 5 % y 75 %. Sube con las células y el calor; baja con el malestar de la provincia y tu seguridad. Si te encuentran perdés las células, 20 de plata, 12 de fama y 5 de apoyo. Podés disolverlas antes, sin recuperar nada.
+3. **Levantar tu provincia.** Salen 12 rebeldes contra la guarnición. Antes de confirmar ves la **chance de ganar** y qué perdés. Ayudan el malestar, el apoyo a tu partido (30 % y 60 %) y una fama de 70 o más.
 4. **Si ganás**, la mitad de la guarnición vencida se pasa a tu lado y se suman las vecinas con 35 de malestar y 25 % de apoyo. Empieza la guerra civil. **Si perdés** y tu partido no gobierna otra provincia, termina la partida.
 
 - **Con el país ya en guerra** no hacen falta células: si tu partido gobierna provincias fuera de la Capital y no sos presidente, podés declarar la guerra civil con ellas.
@@ -451,13 +451,13 @@ Las que más cambian una partida:
 
 | Carta | Al salir | Opción A | Opción B |
 |---|---|---|---|
-| Atentado en un acto | Con seguridad menor a 15, 60 % de que te maten; si no, −10 seguridad | −20 de plata, +30 seguridad | +4 renombre, −5 seguridad |
-| Un empresario quiere "colaborar" | — | +20 de plata, −3 renombre | +2 renombre |
-| Te cayó la cana | — | −30 de plata, −30 calor | −5 renombre, −50 calor, −10 seguridad y quedás con antecedentes |
-| El negocio de tu vida | — | +30 de plata, +5 malestar | +3 renombre |
-| Rebelión en una provincia | Una provincia con 45 o más de malestar pasa a los rebeldes | −15 de plata, −15 malestar | +3 renombre |
-| Familias que cruzan la frontera | +6 malestar | −12 de plata, +4 renombre, −8 malestar | −3 renombre, +3 malestar |
-| Levantamiento en la Capital (golpe) | Siendo presidente, con la Capital en 55 o más: te derrocan | +5 renombre | +10 de plata |
+| Atentado en un acto | Con seguridad menor a 15, 60 % de que te maten; si no, −10 seguridad | −20 de plata, +30 seguridad | +4 fama, −5 seguridad |
+| Un empresario quiere "colaborar" | — | +20 de plata, −3 fama | +2 fama |
+| Te cayó la cana | — | −30 de plata, −30 calor | −5 fama, −50 calor, −10 seguridad y quedás con antecedentes |
+| El negocio de tu vida | — | +30 de plata, +5 malestar | +3 fama |
+| Rebelión en una provincia | Una provincia con 45 o más de malestar pasa a los rebeldes | −15 de plata, −15 malestar | +3 fama |
+| Familias que cruzan la frontera | +6 malestar | −12 de plata, +4 fama, −8 malestar | −3 fama, +3 malestar |
+| Levantamiento en la Capital (golpe) | Siendo presidente, con la Capital en 55 o más: te derrocan | +5 fama | +10 de plata |
 
 ### 4.12 Puntaje, finales, guardado y ranking
 
@@ -484,10 +484,14 @@ Reglas en `packages/game-engine/src/conquest/voter.ts`; pantalla en `apps/web/sr
 
 Es el único modo de un jugador, "Tu historia". Se elige a quién encarnar: un presidente de hoy o de otra época, alguien importante (gobernador, general, empresario) o un civil. Tiene su propio ranking (ver 7.3). La Conquista clásica ya no se puede empezar; las partidas en curso se terminan igual. El diseño completo está en [mundo-vivo.md](mundo-vivo.md).
 
-- **Campaña:** cada personaje tiene la suya, de 4 o 5 capítulos con metas (viajar, juntar plata, fundar un partido, llegar a la Rosada, firmar tratados). Cerrar un capítulo da plata, renombre y puntos; terminarla deja una medalla en la pantalla de elegir. Después se puede seguir jugando.
+- **Campaña:** cada personaje tiene la suya, de 4 o 5 capítulos con metas (viajar, juntar plata, fundar un partido, llegar a la Rosada, firmar tratados). Cerrar un capítulo da plata, fama y puntos; terminarla deja una medalla en la pantalla de elegir. Después se puede seguir jugando.
 - **Tu personaje** está parado en el mapa y camina. Hay que llegar a un lugar para actuar ahí (puerto, campo, universidad, santuario, base). Moverse y llegar traen cartas según el lugar y el cargo.
 - **Viajes:** si no se llega en el día, el viaje queda dibujado en el mapa (línea, noches y cartel con la llegada), sigue solo cada turno y se puede dejar desde la tarjeta sin gastar una acción.
-- **Qué podés hacer:** una sola lista, en la tarjeta del personaje, con todo lo que gasta una acción y qué trae cada cosa.
+- **Acciones:** todo lo que gasta una acción está en un solo lugar, ordenado por tipo con íconos (Trabajo, Gente, Política, Gobierno, Fuerza, Cuidarte, Viajar), y dice qué trae cada cosa. En compu está en la tarjeta del personaje; en celular se abre con el botón dorado «Acciones».
+- **Números a la vista:** arriba, el país (inflación, dólar, desempleo, inseguridad, cuándo se vota), en verde, amarillo o rojo. Abajo, lo tuyo: plata, fama y custodia.
+- **Opciones (engranaje):** tutorial, ayuda, sonido, idioma, partida nueva, salir, retirarse y abandonar.
+- **Tutorial:** cinco pasos que se juegan en la pantalla real. Aparece solo en la primera partida y se puede repetir desde Opciones.
+- **Ayuda con IA (hecha, apagada):** una caja para responder una carta con tus palabras y otra para escribir tu objetivo y recibir un consejo por turno. Es parte del acceso completo. Los puntos los limita el servidor. No se ve hasta que se active en Cloudflare.
 - **Se abre según quién seas:** un civil ve Vos, Diario y País. Unidades aparece con gente a cargo (rango alto en el Ejército o la policía, gobernación, movimiento o cartel); Congreso, con una banca; Ciencia, decretos y religión, en la presidencia; Mundo, en la presidencia o si hay guerra; Nuclear, además, cuando crece la alarma. "Vos" dice qué falta y cómo se llega.
 - **Cartas:** unas 170. Según el lugar, el trabajo, el cargo, las guerras, los decretos, los inventos y la clandestinidad. Algunas respuestas abren una historia que vuelve turnos después; los asuntos abiertos se ven en el panel Vos y en el mapa. Cada respuesta dice antes qué trae.
 - **Unidades:** infantería, gendarmería, policía, blindados, artillería, buques, submarinos, drones y enjambres. Se eligen, se les marca un destino, se ve la ruta y el daño esperado, y siguen solas si el viaje lleva varios turnos. Rodear una ciudad la sitia. También se les puede ordenar desde el panel Unidades, con "Mover o atacar", sin tocar el mapa.
@@ -724,7 +728,7 @@ Lo de esta lista se verificó en el código, salvo donde se aclara otra cosa.
 
 **Conquista online**
 - **Presidente histórico:** suma 3 puntos fijos por turno y el resto empieza con puntos de ventaja según la época. En simulaciones con 4 bots y cartas de evento gana el 47 % de las veces en promedio (de 36 a 58 % según la época). Sin cartas de evento varía de 30 a 63 %. No se midió con otra cantidad de jugadores ni con personas.
-- **Desempate:** a igualdad de puntos define el renombre y después el apoyo al partido en la provincia de cada jugador. Solo se comparte la victoria si también empatan en eso.
+- **Desempate:** a igualdad de puntos define la fama y después el apoyo al partido en la provincia de cada jugador. Solo se comparte la victoria si también empatan en eso.
 - **Un invitado que sacaron de la sala puede volver** si borra las cookies, porque pasa a ser otro invitado. Una cuenta no puede.
 
 **Modo clásico**

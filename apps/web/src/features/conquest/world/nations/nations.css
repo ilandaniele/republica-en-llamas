@@ -10,6 +10,13 @@
   scrollbar-color: var(--line-strong) transparent;
 }
 
+/* An open country needs the room more than the globe does. */
+@media (max-width: 859px) {
+  .nations[data-globe='true']:has(.nations-sheet) {
+    grid-template-rows: 28% minmax(0, 1fr);
+  }
+}
+
 .nations[data-globe='false'] {
   grid-template-rows: minmax(0, 1fr);
 }
@@ -175,6 +182,17 @@
 
 .nations-row-relation[data-side='low'] {
   color: #ffb27d;
+}
+
+.nations-row-badges {
+  display: flex;
+  gap: 8px;
+  color: var(--celeste);
+}
+
+.nations-row-badges .icon {
+  width: 18px;
+  height: 18px;
 }
 
 .nations-empty {

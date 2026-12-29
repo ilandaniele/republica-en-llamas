@@ -3,6 +3,8 @@ import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { worldActionError } from '@republica/game-engine';
 import type { ConquestState, WorldAction, WorldError } from '@republica/game-engine';
+import { Icon } from '../../../components/Icon.js';
+import type { IconName } from '../../../components/Icon.js';
 import { useConquestStore } from '../conquestStore.js';
 import { worldErrorText } from './worldLabels.js';
 
@@ -16,6 +18,7 @@ export function OrderButton({
   children,
   cost,
   tone = 'default',
+  icon,
   onDone,
 }: {
   game: ConquestState;
@@ -24,6 +27,7 @@ export function OrderButton({
   /** Price in funds, shown at the end of the button. */
   cost?: number | undefined;
   tone?: 'default' | 'primary' | 'war';
+  icon?: IconName | undefined;
   onDone?: () => void;
 }) {
   const { t } = useTranslation();
@@ -44,6 +48,7 @@ export function OrderButton({
           onDone?.();
         }}
       >
+        {icon && <Icon name={icon} />}
         <span>{children}</span>
         {!!cost && <span className="conquest-button-cost">{t('conquest.action.cost', { cost })}</span>}
       </button>

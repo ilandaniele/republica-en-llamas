@@ -50,13 +50,13 @@ describe("the turn's cards", () => {
 describe('the figures over the map', () => {
   it('explains one at a press, closes with Escape and leads to the whole help', () => {
     render(<WorldHud game={story()} />);
-    const renown = screen.getByRole('button', { name: /^Renombre/ });
-    fireEvent.click(renown);
-    expect(renown).toHaveAttribute('aria-expanded', 'true');
-    expect(screen.getByText(/Cuánta gente te conoce/)).toBeInTheDocument();
+    const inflation = screen.getByRole('button', { name: /^Inflación/ });
+    fireEvent.click(inflation);
+    expect(inflation).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.getByText(/Cuánto suben los precios/)).toBeInTheDocument();
     fireEvent.keyDown(document, { key: 'Escape' });
-    expect(screen.queryByText(/Cuánta gente te conoce/)).not.toBeInTheDocument();
-    fireEvent.click(renown);
+    expect(screen.queryByText(/Cuánto suben los precios/)).not.toBeInTheDocument();
+    fireEvent.click(inflation);
     fireEvent.click(screen.getByRole('button', { name: 'Ver toda la ayuda' }));
     expect(useWorldStore.getState().panel).toBe('help');
   });

@@ -32,9 +32,11 @@ function president(ties: Record<string, NationTies> = {}): ConquestState {
 const current = () => useConquestStore.getState().game!;
 const text = (key: string) => i18n.t(`conquest.world.${key}`);
 const rows = () => within(screen.getByRole('list', { name: 'Países' })).getAllByRole('button');
+const tile = (id: string) => screen.queryByText(text(`move.${id}`))?.closest('button');
+/** Picks a move in the bar and returns the button that makes it. */
 const move = (id: string) => {
-  const label = screen.getByText(text(`diplomacy.${id}`));
-  return label.closest('button')!;
+  fireEvent.click(tile(id)!);
+  return screen.getByText(text(`diplomacy.${id}`)).closest('button')!;
 };
 
 function Host() {
@@ -112,10 +114,25 @@ describe('the world panel', () => {
   it('hides the moves that make no sense, even with no money', () => {
     const game = president({ fr: { relation: -40, tension: 5, treaties: [] } });
     open({ ...game, player: { ...game.player, funds: 0 } }, 'fr');
-    for (const id of ['visit', 'aid', 'strike', 'peace'])
-      expect(screen.queryByText(text(`diplomacy.${id}`))).not.toBeInTheDocument();
+    for (const id of ['visit', 'aid', 'strike', 'peace']) expect(tile(id)).toBeUndefined();
     expect(move('escalate')).toBeEnabled();
     expect(move('calm_down')).toBeDisabled();
+  });
+
+  it('says what a move does before it is made', () => {
+    open(president(), 'jp');
+    move('visit');
+    expect(tile('visit')).toHaveAttribute('aria-pressed', 'true');
+    const { relation } = tiesWith(current(), 'jp');
+    const promised = Number(/\+(\d+) relación/.exec(document.body.textContent ?? '')?.[1]);
+    fireEvent.click(move('visit'));
+    expect(tiesWith(current(), 'jp').relation - relation).toBe(promised);
+  });
+
+  it('shows a signed treaty as signed instead of offering it again', () => {
+    open(president(), 'br');
+    expect(tile('free_trade')).toBeNull();
+    expect(screen.getByText('Firmado').closest('li')).toHaveTextContent('Comercio');
   });
 
   it('asks before the step that starts a war', () => {

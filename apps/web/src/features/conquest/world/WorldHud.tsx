@@ -1,60 +1,51 @@
 import { useTranslation } from 'react-i18next';
-import { ASSASSINATION_THRESHOLD, crimeAround, robberyChance } from '@republica/game-engine';
 import type { ConquestState } from '@republica/game-engine';
-import { PartyMark } from '../ConquestHud.js';
+import { Icon } from '../../../components/Icon.js';
+import { GoalBar } from '../campaign/CampaignSection.js';
+import { CloudStatus } from '../cloud/CloudStatus.js';
+import { useCloudSyncStore } from '../cloud/cloudSync.js';
+import { useConquestStore } from '../conquestStore.js';
 import { HudFigures } from '../help/HudFigures.js';
 import { turnText } from '../labels.js';
 import { IncomingNotice } from './atom/IncomingNotice.js';
-import { isDangerous } from './crime.js';
-import { figuresOf } from './hudFigures.js';
-import { WalletWarning } from './Wallet.js';
-import { standingOf } from './worldLabels.js';
-import { useConquestStore } from '../conquestStore.js';
+import { countryFigures } from './hudFigures.js';
 import { useWorldStore } from './worldStore.js';
 import './worldHud.css';
 
-/** One line over the map: the turn, who the player is and what they have left to spend. */
+/** Over the map: the turn, the next goal, how the country is doing and the options. */
 export function WorldHud({ game }: { game: ConquestState }) {
   const { t } = useTranslation();
   const open = useWorldStore((s) => s.open);
   const lastTurn = useConquestStore((s) => s.lastTurn);
-  const { player } = game;
-  const standing = standingOf(t, game);
-  const crime = crimeAround(game);
-  const isLow = player.security < ASSASSINATION_THRESHOLD;
+  const isUnsaved = useCloudSyncStore((s) => s.status === 'failed');
   return (
     <>
       <header className="world-hud">
-        <h1>{turnText(t, game)}</h1>
-        <p className="world-hud-who">
-          <PartyMark game={game} />
-          <strong>{player.name}</strong>
-          {standing !== player.name && <span>{standing}</span>}
-        </p>
-        <HudFigures figures={figuresOf(t, game, lastTurn)} />
+        <h1>
+          <button
+            type="button"
+            className="world-hud-turn"
+            aria-haspopup="dialog"
+            onClick={() => open('turn')}
+          >
+            {turnText(t, game)}
+            <Icon name="caretDown" />
+          </button>
+        </h1>
+        <GoalBar game={game} />
         <button
           type="button"
-          className="conquest-icon-button world-hud-help"
-          onClick={() => open('help')}
-          aria-label={t('conquest.help.title')}
+          className="conquest-icon-button world-hud-options"
+          aria-haspopup="dialog"
+          onClick={() => open('options')}
+          aria-label={t('conquest.play.options.title')}
         >
-          <span aria-hidden="true">?</span>
+          <Icon name="gear" />
         </button>
+        <HudFigures kind="country" figures={countryFigures(t, game, lastTurn)} />
       </header>
-      <div className="world-hud-warnings">
-        <IncomingNotice game={game} className="world-hud-warning" />
-        <WalletWarning game={game} />
-        {isLow && !game.isOver && (
-          <p className="world-hud-warning" role="status">
-            {t('conquest.hud.securityLow')}
-          </p>
-        )}
-        {isDangerous(crime) && robberyChance(game) > 0 && !game.isOver && (
-          <p className="world-hud-warning" role="status">
-            {t('conquest.crime.warning')}
-          </p>
-        )}
-      </div>
+      {isUnsaved && <CloudStatus />}
+      <IncomingNotice game={game} className="world-hud-warning" />
     </>
   );
 }

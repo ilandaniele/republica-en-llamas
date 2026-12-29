@@ -15,6 +15,7 @@ import {
 import { enforceIpRateLimit } from './rateLimit.js';
 import { ROOM_LIMITS } from './conquest/limits.js';
 import { listAchievements } from './routes/achievements.js';
+import { AI_ADVICE_MAX_BYTES, aiAdvice, aiAnswer, aiStatus } from './routes/ai.js';
 import {
   CLASSIC_SAVE_BODY_BYTES,
   deleteClassicSave,
@@ -124,6 +125,9 @@ const ROUTES: Record<string, Route> = {
   'GET /api/conquest/leaderboard': { handler: conquestLeaderboard, ipLimited: true },
   'GET /api/conquest/online-leaderboard': { handler: conquestOnlineLeaderboard, ipLimited: true },
   'GET /api/conquest/rooms': { handler: publicConquestRooms, ipLimited: true },
+  'GET /api/ai/status': { handler: aiStatus, ipLimited: true },
+  'POST /api/ai/answer': { handler: aiAnswer, ipLimited: true },
+  'POST /api/ai/advice': { handler: aiAdvice, maxBytes: AI_ADVICE_MAX_BYTES, ipLimited: true },
   'GET /api/health': { handler: health },
 };
 

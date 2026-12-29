@@ -59,7 +59,7 @@ a photographic world, like the cards of a board game.
 
 ## Living world
 
-- The map is the screen: one line of numbers above it, the menu (a tab bar on phones), and the picked piece at its foot. Everything else opens in a drawer.
+- The map is the screen: the figures of the country above it, what is yours (money, fame, guards) at its foot, and the menu (a tab bar on phones). Everything else opens in a drawer.
 - Gold confirms an order. Red is only for attacks and for ending the turn.
 - Every figure over the map is a button that says what it is, what it is for and what moves it. A new figure needs its help text.
 - What an order changes goes in `EffectChips`: green is good for the player, pink is bad, always with the sign and the name.
@@ -68,12 +68,16 @@ a photographic world, like the cards of a board game.
 - The colours of the map can tell something else than who governs (`map/mapLens.ts`). Every colour is named in the legend, and a new one needs its steps in words.
 - A figure that moved since last turn says how much with an arrow (`Trend`): green helps the player, pink hurts.
 - On a desk only the side column scrolls. On a phone the figures stay on top. A notice never covers the title of a drawer.
-- The campaign shows one chapter: its goals, how far each one is, and a hint. A phone gets a bar above the map that opens the rest.
+- The campaign shows one chapter: its goals, how far each one is, and a hint. A phone gets a bar in the top line that opens the rest.
 - A met goal is a short notice. Only a closed chapter stops the game, with a dialog, confetti and what it paid.
 - What a piece can reach is drawn on the ground: a bright edge, and darker land beyond it. Targets carry a red ring.
 - An order always shows its route, how long it takes or the damage it expects, before it is confirmed.
 - A part of the game shows up when the player has a say in it (`engine/world/areas.ts`): units for whoever commands people, science and decrees for a president. The drawer "Vos" says what is still closed and how to get to it.
-- Everything an action can be spent on is in one list, on the card of the player ("Qué podés hacer"), with what each one brings. No other panel repeats it.
+- Everything an action can be spent on is in one deck, sorted by kind under icon tabs (`world/actions/`). On a desk it is on the card of the player; on a phone a gold button opens it. No other panel repeats it.
+- Pictures before words: a choice is an icon, a short name and its effect chips. A hint is one line. A list that would need scrolling becomes tiles or tabs.
+- Units are tiles with a life bar, and recruiting sits on the same screen.
+- What is not a move (tutorial, help, sound, language, this save) goes in the options drawer, behind the gear.
+- The tutorial (`guide/`) is played on the real screen: it lights up one part at a time and goes on by itself when the player does what it asks.
 - A trip of several turns stays drawn in gold until it ends: the line, a ring where each day ends, and a label with the arrival. The card says the same and lets the player call it off.
 - "End turn" is outlined while actions remain and filled when none do.
 - Blue badges are the state, dark red the rebels, white a foreign force, and gold garrisons.

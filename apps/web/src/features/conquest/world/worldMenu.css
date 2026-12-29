@@ -2,9 +2,6 @@
   display: grid;
   grid-auto-columns: minmax(0, 1fr);
   grid-auto-flow: column;
-  position: fixed;
-  inset: auto 0 0;
-  z-index: 20;
   padding: 4px 4px calc(4px + env(safe-area-inset-bottom, 0px));
   border-top: 1px solid var(--cq-line);
   background: var(--panel);
@@ -60,18 +57,7 @@
   color: #fff;
 }
 
-@media (max-width: 1023px) {
-  .conquest-screen[data-world] {
-    --cq-map-height: max(17rem, calc(100svh - 28rem));
-    padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px));
-  }
-  /* Clear of the figures, which stay on top. */
-  [data-world] .conquest-map-view {
-    scroll-margin-block: 112px 84px;
-  }
-}
-
-@media (min-width: 1024px) {
+@media (min-width: 1024px) and (min-height: 640px) {
   .world-menu {
     position: static;
     margin-bottom: 8px;

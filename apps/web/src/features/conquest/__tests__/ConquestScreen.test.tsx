@@ -168,12 +168,29 @@ describe('Conquest mode screen', () => {
     expect(screen.queryAllByRole('option', { name: /bloqueado/ })).toHaveLength(0);
   });
 
-  it('closes the story when the player retires', () => {
+  it('starts another game over the one in progress only once the player says so', () => {
+    const inProgress = createConquestGame(3, { playerName: 'Ana', home: '14', world: true });
+    loadGame(inProgress);
+    render(
+      <MemoryRouter initialEntries={[{ pathname: '/jugar', state: { group: 'civilian', fresh: true } }]}>
+        <ConquestScreen />
+      </MemoryRouter>,
+    );
+    expect(screen.getByRole('heading', { name: /Ana/ })).toBeInTheDocument();
+    expect(useConquestStore.getState().game).toBe(inProgress);
+    fireEvent.click(screen.getByRole('button', { name: 'Reemplazar y empezar' }));
+    expect(useConquestStore.getState().game).not.toBe(inProgress);
+    expect(screen.getByRole('button', { name: 'Opciones' })).toBeInTheDocument();
+  });
+
+  it('closes the story when the player retires', async () => {
     loadGame(createConquestGame(3, { playerName: 'Ana', home: '14', world: true }));
     mount();
-    fireEvent.click(screen.getByRole('button', { name: 'Retirarme' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Opciones' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Retirarme' }));
     fireEvent.click(screen.getByRole('button', { name: 'Retirarme' }));
     expect(screen.getByRole('heading', { name: 'Te retiraste' })).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Opciones' })).not.toBeInTheDocument();
     expect(screen.getByText('Duraste un turno')).toBeInTheDocument();
   });
 

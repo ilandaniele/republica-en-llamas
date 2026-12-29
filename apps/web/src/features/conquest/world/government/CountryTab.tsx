@@ -13,6 +13,8 @@ import {
   unrestLevel,
 } from '@republica/game-engine';
 import type { ConquestState } from '@republica/game-engine';
+import { Icon } from '../../../../components/Icon.js';
+import type { IconName } from '../../../../components/Icon.js';
 import { ElectionLine } from '../../ConquestHud.js';
 import { provinceName } from '../../labels.js';
 import type { Translate } from '../../labels.js';
@@ -34,6 +36,15 @@ interface Indicator {
   meaning: string;
   isAlert: boolean;
 }
+
+const INDICATOR_ICONS: Record<string, IconName> = {
+  inflation: 'priceTag',
+  dollar: 'dollar',
+  unemployment: 'briefcase',
+  unrest: 'fist',
+  crime: 'siren',
+  'crime-here': 'mapPin',
+};
 
 function economyIndicators(t: Translate, game: ConquestState): Indicator[] {
   const economy = nationalEconomy(game);
@@ -117,7 +128,10 @@ function Group({
         <dl className="country-indicators">
           {indicators.map(({ id: key, label, value, reading, meaning, isAlert }) => (
             <div key={key} data-alert={isAlert || undefined}>
-              <dt>{label}</dt>
+              <dt>
+                <Icon name={INDICATOR_ICONS[key]!} />
+                {label}
+              </dt>
               <dd className="country-value">
                 {value}
                 <IndicatorTrend game={game} reading={reading} />

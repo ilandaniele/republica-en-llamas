@@ -18,6 +18,7 @@ import { useWorldStore } from '../worldStore.js';
 
 vi.mock('@gsap/react', () => ({ useGSAP: vi.fn() }));
 vi.mock('../../../../lib/analytics.js', () => ({ trackGameStarted: vi.fn() }));
+vi.mock('../../ai/OwnAnswer.js', () => ({ OwnAnswer: () => null }));
 vi.mock('../../cloud/useTodaysNews.js', () => ({ useTodaysNews: () => null }));
 vi.mock('../../../../hooks/useEntitlements.js', () => ({
   useEntitlements: () => ({ hasEntitlement: () => true }),
@@ -55,6 +56,7 @@ const button = (name: string | RegExp) => screen.getByRole('button', { name });
 beforeEach(async () => {
   localStorage.clear();
   localStorage.setItem('language', 'es');
+  localStorage.setItem('conquest.guide.seen', '1');
   document.documentElement.classList.add('reduce-motion');
   await initI18n();
   useConquestStore.setState({ game: null, record: null, selected: null });
@@ -122,31 +124,50 @@ describe('living world', () => {
     expect(drawers()).toEqual(['Vos', 'Diario', 'Unidades', 'Ciencia', 'Mundo', 'Gobierno']);
   });
 
-  it('gathers on the card of the player everything an action can be spent on', () => {
+  it('sorts by kind on the card of the player everything an action can be spent on', () => {
     const game = civilian();
     show({ ...game, player: { ...game.player, path: 'journalist', party: 'ucr' } });
     mount();
-    const list = screen.getByRole('region', { name: 'Qué podés hacer' });
-    for (const name of [
-      /Salir a buscar la nota/,
-      /Militar en Córdoba/,
-      /Recaudar fondos/,
-      /Contratar custodia/,
-    ])
-      expect(within(list).getByRole('button', { name })).toBeEnabled();
-    expect(screen.getAllByRole('button', { name: /Recaudar fondos/ })).toHaveLength(1);
-    expect(screen.queryByRole('button', { name: /clandestinidad|refugio/ })).not.toBeInTheDocument();
+    const deck = within(screen.getByRole('region', { name: 'Acciones' }));
+    const offers = {
+      Trabajo: [/Salir a buscar la nota/, /Recaudar fondos/],
+      Gente: [/Hablar con la gente/],
+      Política: [/Militar en Córdoba/],
+      Cuidarte: [/Contratar custodia/],
+    };
+    for (const [kind, actions] of Object.entries(offers)) {
+      fireEvent.click(deck.getByRole('tab', { name: kind }));
+      for (const name of actions) expect(deck.getByRole('button', { name })).toBeEnabled();
+    }
+    expect(deck.queryByRole('button', { name: /refugio/ })).not.toBeInTheDocument();
     show({ ...game, actionPoints: 0 });
-    expect(within(list).queryByRole('button')).not.toBeInTheDocument();
-    expect(within(list).getByText(/Ya usaste todas tus acciones|Usaste/)).toBeInTheDocument();
+    expect(deck.getAllByRole('tab').map((tab) => tab.textContent)).toEqual(['Viajar']);
+    expect(deck.getByText(/Ya usaste todas tus acciones|Usaste/)).toBeInTheDocument();
   });
 
   it('says what is still closed and how to get to it', async () => {
     show(civilian());
     mount();
     fireEvent.click(button('Vos'));
-    const locked = await screen.findByRole('region', { name: 'Lo que se abre más adelante' });
+    const locked = (await screen.findByText('Lo que se abre más adelante')).closest('details');
     expect(locked).toHaveTextContent('CienciaAl llegar a la presidencia.');
+  });
+
+  it('walks a new player through a turn', () => {
+    localStorage.removeItem('conquest.guide.seen');
+    const game = civilian();
+    show(game);
+    mount();
+    const guide = within(screen.getByRole('complementary', { name: 'Tutorial' }));
+    expect(guide.getByText('1 de 5')).toBeInTheDocument();
+    fireEvent.click(guide.getByRole('button', { name: 'Siguiente' }));
+    fireEvent.click(guide.getByRole('button', { name: 'Siguiente' }));
+    expect(guide.getByText('3 de 5')).toBeInTheDocument();
+    show({ ...game, actionPoints: game.actionPoints - 1 });
+    expect(guide.getByText('4 de 5')).toBeInTheDocument();
+    show({ ...game, turn: 2 });
+    fireEvent.click(guide.getByRole('button', { name: /Listo|Entendido|jugar/i }));
+    expect(screen.queryByRole('complementary', { name: 'Tutorial' })).not.toBeInTheDocument();
   });
 
   it('puts the world card first and applies the answer', () => {
@@ -269,7 +290,7 @@ describe('living world', () => {
     fireEvent.click(button(/^Unidades/));
     fireEvent.click((await screen.findAllByRole('button', { name: 'Disolver' }))[0]!);
     expect(world().units).toHaveLength(count);
-    fireEvent.click(document.querySelector('.forces-unit [data-tone="war"]')!);
+    fireEvent.click(button('Sí, disolver'));
     expect(world().units).toHaveLength(count - 1);
   });
 

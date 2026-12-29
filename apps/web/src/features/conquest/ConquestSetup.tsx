@@ -10,7 +10,7 @@ import { prefetchMap } from '../../components/country-map/map/loadMap3D.js';
 import { prefetchOnIntent } from '../../app/routes.js';
 import { useAuth } from '../../hooks/useAuth.js';
 import { useEntitlements } from '../../hooks/useEntitlements.js';
-import { ONLINE_PATH } from '../../lib/paths.js';
+import { ONLINE_PATH, PLAY_PATH } from '../../lib/paths.js';
 import { whenIdle } from '../../lib/whenIdle.js';
 import { BackLink } from './BackLink.js';
 import { CAST } from './character/cast.js';
@@ -21,6 +21,7 @@ import { useTodaysNews } from './cloud/useTodaysNews.js';
 import { useConquestStore } from './conquestStore.js';
 import { HomeProvinceMap } from './HomeProvinceMap.js';
 import { provinceName } from './labels.js';
+import { ReplaceNotice } from './ReplaceNotice.js';
 import { ScenarioPicker } from './ScenarioPicker.js';
 import { eraOf, situationOf } from './startingPoint.js';
 import type { StartingPoint } from './startingPoint.js';
@@ -38,12 +39,19 @@ const firstOf = (group: unknown) => CAST.find((member) => member.group === group
 const withNews = (options: ConquestOptions, today: TodaysWorld | null | undefined): ConquestOptions =>
   today ? { ...options, today } : options;
 
+/** What the way in asks for: a kind of character, and a new game even with one in progress. */
+export interface SetupRequest {
+  group?: string;
+  fresh?: boolean;
+}
+
 /** New game: who you are, where and when you start, and whether the country is already at war. */
 export function ConquestSetup() {
   const { t } = useTranslation();
-  const start = useConquestStore((s) => s.start);
+  const startGame = useConquestStore((s) => s.start);
+  const replaced = useConquestStore((s) => (s.game?.isOver ? null : s.game));
   const navigate = useNavigate();
-  const { state } = useLocation() as { state: { group?: string } | null };
+  const { state } = useLocation() as { state: SetupRequest | null };
   const { user } = useAuth();
   const news = useTodaysNews();
   const { hasEntitlement } = useEntitlements();
@@ -76,6 +84,13 @@ export function ConquestSetup() {
   const situation = situationOf(origin);
   const isAtWar = warMode || situation === 'split';
 
+  const startLabel = replaced ? 'conquest.play.replace.start' : 'conquest.character.start';
+  const leaveSetup = () => void navigate(PLAY_PATH, { replace: true });
+  const start: typeof startGame = (options, ticket) => {
+    startGame(options, ticket);
+    if (state?.fresh) leaveSetup();
+  };
+
   const submit = async (event: FormEvent) => {
     event.preventDefault();
     if (isStarting) return;
@@ -92,11 +107,12 @@ export function ConquestSetup() {
       ...(situation && { situation }),
     };
     if (!user) return start(withNews(options, asksForNews ? news : null));
+    const before = useConquestStore.getState().game;
     setIsStarting(true);
     const ticket = await requestConquestTicket(asksForNews);
     if (!isHere.current) return;
     setIsStarting(false);
-    if (!useConquestStore.getState().game) start(withNews(options, ticket?.today), ticket);
+    if (useConquestStore.getState().game === before) start(withNews(options, ticket?.today), ticket);
   };
 
   return (
@@ -105,6 +121,7 @@ export function ConquestSetup() {
       <BackLink />
       <h1 className="conquest-setup-title">{t('conquest.title')}</h1>
       <p className="conquest-setup-intro">{t('conquest.intro')}</p>
+      {replaced && <ReplaceNotice game={replaced} onKeep={leaveSetup} />}
       <form onSubmit={(event) => void submit(event)} className="conquest-setup-form">
         <CharacterPicker
           chosen={character}
@@ -166,7 +183,7 @@ export function ConquestSetup() {
             </div>
           </div>
           <button type="submit" className="play-button" disabled={isStarting}>
-            {t(isStarting ? 'conquest.setup.starting' : 'conquest.character.start')}
+            {t(isStarting ? 'conquest.setup.starting' : startLabel)}
           </button>
           <p className="conquest-muted">{t(user ? 'conquest.cloud.account' : 'conquest.cloud.guest')}</p>
           <button

@@ -5,13 +5,13 @@ export const CONQUEST_UPRISING_ES: Record<string, string> = {
 
   'conquest.uprising.title': 'Preparar un levantamiento',
   'conquest.uprising.hint':
-    'Con {{needed}} células secretas podés levantar {{province}} y empezar la guerra civil. Solo un civil sin cargo, con partido y {{rebelRenown}} de renombre, puede armarlas.',
+    'Con {{needed}} células secretas podés levantar {{province}} y empezar la guerra civil. Solo un civil sin cargo, con partido y {{rebelRenown}} de fama, puede armarlas.',
   'conquest.uprising.edge':
-    'Ventaja al salir: malestar {{unrest}}, militancia {{militancy}}, renombre {{renown}}.',
+    'Ventaja al salir: malestar {{unrest}}, militancia {{militancy}}, fama {{renown}}.',
   'conquest.uprising.neighbours': 'Si ganás, también se levantan: {{provinces}}.',
   'conquest.uprising.alone': 'Por ahora ninguna vecina se levantaría con vos.',
   'conquest.uprising.edgeHint':
-    'El malestar resta por debajo de {{calmUnrest}} y suma por encima. Tu partido suma con {{militants}}% y con {{majority}}% de apoyo en la provincia. Tu nombre suma desde {{famous}} de renombre. Las vecinas se suman con {{calmUnrest}} de malestar y {{neighbour}}% de apoyo a tu partido.',
+    'El malestar resta por debajo de {{calmUnrest}} y suma por encima. Tu partido suma con {{militants}}% y con {{majority}}% de apoyo en la provincia. Tu nombre suma desde {{famous}} de fama. Las vecinas se suman con {{calmUnrest}} de malestar y {{neighbour}}% de apoyo a tu partido.',
   'conquest.uprising.cells': 'Células listas: {{cells}} de {{needed}}',
   'conquest.uprising.risk': 'Riesgo de que te descubran al terminar el turno: {{risk}}%',
   'conquest.uprising.riskHint':
@@ -39,7 +39,7 @@ export const CONQUEST_UPRISING_ES: Record<string, string> = {
   'conquest.uprising.cancel': 'Todavía no',
 
   'conquest.log.cells_exposed':
-    'Turno {{turn}}: la policía descubrió tus células en {{province}}. Perdiste plata y renombre.',
+    'Turno {{turn}}: la policía descubrió tus células en {{province}}. Perdiste plata y fama.',
   'conquest.log.risingWon': 'Turno {{turn}}: {{province}} se levantó y ahora es de la resistencia.',
   'conquest.log.risingLost':
     'Turno {{turn}}: las tropas del Estado aplastaron el levantamiento en {{province}}.',
@@ -56,13 +56,13 @@ export const CONQUEST_UPRISING_EN: Record<string, string> = {
 
   'conquest.uprising.title': 'Prepare an uprising',
   'conquest.uprising.hint':
-    'With {{needed}} secret cells you can raise {{province}} and start the civil war. Only a civilian out of office, with a party and {{rebelRenown}} renown, can set them up.',
+    'With {{needed}} secret cells you can raise {{province}} and start the civil war. Only a civilian out of office, with a party and {{rebelRenown}} fame, can set them up.',
   'conquest.uprising.edge':
-    'Edge when you come out: unrest {{unrest}}, militants {{militancy}}, renown {{renown}}.',
+    'Edge when you come out: unrest {{unrest}}, militants {{militancy}}, fame {{renown}}.',
   'conquest.uprising.neighbours': 'If you win, these rise too: {{provinces}}.',
   'conquest.uprising.alone': 'For now no neighbour would rise with you.',
   'conquest.uprising.edgeHint':
-    'Unrest hurts you below {{calmUnrest}} and helps above it. Your party helps at {{militants}}% and at {{majority}}% support in the province. Your name helps from {{famous}} renown. Neighbours join at {{calmUnrest}} unrest and {{neighbour}}% support for your party.',
+    'Unrest hurts you below {{calmUnrest}} and helps above it. Your party helps at {{militants}}% and at {{majority}}% support in the province. Your name helps from {{famous}} fame. Neighbours join at {{calmUnrest}} unrest and {{neighbour}}% support for your party.',
   'conquest.uprising.cells': 'Cells ready: {{cells}} of {{needed}}',
   'conquest.uprising.risk': 'Risk of being found when the turn ends: {{risk}}%',
   'conquest.uprising.riskHint':
@@ -89,7 +89,7 @@ export const CONQUEST_UPRISING_EN: Record<string, string> = {
   'conquest.uprising.cancel': 'Not yet',
 
   'conquest.log.cells_exposed':
-    'Turn {{turn}}: the police found your cells in {{province}}. You lost funds and renown.',
+    'Turn {{turn}}: the police found your cells in {{province}}. You lost funds and fame.',
   'conquest.log.risingWon': 'Turn {{turn}}: {{province}} rose up and now belongs to the resistance.',
   'conquest.log.risingLost': 'Turn {{turn}}: state troops crushed the uprising in {{province}}.',
   'conquest.log.joined': 'Turn {{turn}}: {{province}} joined the uprising.',

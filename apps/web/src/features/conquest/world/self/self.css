@@ -127,3 +127,15 @@
   font-size: 0.95rem;
   line-height: 1.45;
 }
+
+.self-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.self-card .piece-face {
+  flex: none;
+  width: 72px;
+  height: 72px;
+}

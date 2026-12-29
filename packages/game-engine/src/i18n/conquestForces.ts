@@ -42,7 +42,7 @@ export const CONQUEST_FORCES_ES: Record<string, string> = {
   'conquest.error.gendarmerie_command': 'La Gendarmería responde al presidente.',
   'conquest.error.police_command': 'La Policía responde al gobernador y a los policías con rango.',
   'conquest.error.rebels_need_leader':
-    'Los rebeldes siguen a un civil con partido y {{rebelRenown}} de renombre.',
+    'Los rebeldes siguen a un civil con partido y {{rebelRenown}} de fama.',
   'conquest.error.rebels_need_base':
     'Los rebeldes no controlan tu provincia. Levantala primero con células secretas.',
   'conquest.error.rebels_only': 'La resistencia solo entrena rebeldes.',
@@ -95,7 +95,7 @@ export const CONQUEST_FORCES_EN: Record<string, string> = {
   'conquest.error.army_command': 'The army answers to the president and to ranking soldiers.',
   'conquest.error.gendarmerie_command': 'The gendarmerie answers to the president.',
   'conquest.error.police_command': 'The police answer to the governor and to ranking officers.',
-  'conquest.error.rebels_need_leader': 'Rebels follow a civilian with a party and {{rebelRenown}} renown.',
+  'conquest.error.rebels_need_leader': 'Rebels follow a civilian with a party and {{rebelRenown}} fame.',
   'conquest.error.rebels_need_base': 'Rebels do not hold your province. Raise it first with secret cells.',
   'conquest.error.rebels_only': 'The resistance only trains rebels.',
   'conquest.error.enemy_troops': 'Those troops are not on your side.',

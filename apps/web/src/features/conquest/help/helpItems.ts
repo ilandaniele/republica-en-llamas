@@ -1,14 +1,17 @@
-/** The figures of the line over the map, in its order. */
+/** The figures always in sight: first how the country is doing, then what the player has. */
 export const HUD_ITEMS = [
-  'actions',
-  'money',
-  'renown',
-  'security',
+  'inflation',
+  'dollar',
+  'unemployment',
   'crime',
   'approval',
   'alarm',
-  'dose',
   'elections',
+  'money',
+  'renown',
+  'security',
+  'dose',
+  'actions',
 ] as const;
 export const PLACE_ITEMS = ['unrest', 'support', 'strength', 'moves'] as const;
 export const MAP_MARKS = ['colour', 'badge', 'strength', 'hero', 'red', 'card'] as const;
