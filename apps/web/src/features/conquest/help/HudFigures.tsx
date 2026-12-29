@@ -104,7 +104,7 @@ export function HudFigures({ figures, kind, details }: Props) {
       className="hud-figures"
       data-kind={kind}
       role="group"
-      aria-label={t(`conquest.play.${kind}`)}
+      aria-label={t(`conquest.play.guide.${kind}.title`)}
       style={{ '--at': `${centre}px` } as CSSProperties}
       onPointerLeave={leave}
     >

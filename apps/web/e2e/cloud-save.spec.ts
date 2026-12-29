@@ -80,7 +80,9 @@ test('keeps two games in one account and goes back to the first by its face', as
   const startAs = async (name: string) => {
     await page.getByRole('button', { name: 'Un civil' }).click();
     await page.getByLabel('Tu nombre').fill(name);
-    const saved = page.waitForResponse((r) => r.request().method() === 'PUT' && r.ok());
+    const saved = page.waitForResponse(
+      (r) => r.url().endsWith('/api/conquest/save') && r.request().method() === 'PUT' && r.ok(),
+    );
     await page.getByRole('button', { name: 'Empezar', exact: true }).click();
     await saved;
   };

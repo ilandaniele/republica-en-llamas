@@ -122,7 +122,7 @@ export function countryFigures(t: Translate, game: ConquestState, last: Conquest
       item: 'elections',
       icon: 'ballot',
       value: until ? t('conquest.play.electionIn', { count: until }) : t('conquest.play.electionNow'),
-      note: until ? t('conquest.play.electionInLong', { count: until }) : t('conquest.world.ui.now'),
+      note: until ? t('conquest.hud.electionIn', { count: until }) : t('conquest.world.ui.now'),
     },
   ];
 }

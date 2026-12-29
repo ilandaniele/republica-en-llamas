@@ -13,7 +13,7 @@ function adoptEmblem({ emblem }: SyncedSave): void {
   if (emblem !== undefined) useEmblemStore.getState().setEmblem(emblem);
 }
 
-/** Keeps the account's save up to date: on connecting, at the end of each turn and on abandoning. */
+/** Keeps the account's save up to date: on connecting, on starting, at the end of each turn and on abandoning. */
 const sync = cloudSave.createCloudSync<SyncedSave>({
   api: conquestSaveApi,
   mark: conquestMark,
@@ -36,7 +36,7 @@ const sync = cloudSave.createCloudSync<SyncedSave>({
         if (game === previous) return;
         const isOther = game?.seed !== previous?.seed;
         const endedTurn = game?.turn !== previous?.turn || game?.isOver !== previous?.isOver;
-        onChange(previous !== null && (isOther || endedTurn));
+        onChange(isOther || endedTurn);
       });
       useEmblemStore.subscribe(({ emblem }, { emblem: previous }) => {
         if (emblem !== previous) onChange(false);

@@ -146,6 +146,14 @@ beforeEach(async () => {
 describe('conquest cloud save', () => {
   const games = () => screen.findByRole('dialog', { name: 'Tus partidas' });
 
+  it('puts a game in the account as soon as it starts', async () => {
+    mount();
+    await waitFor(() => expect(api.apiGet).toHaveBeenCalled());
+    await act(() => new Promise<void>((resolve) => setTimeout(resolve)));
+    start(3);
+    await waitFor(() => expect(rowOf(3)?.save.game.turn).toBe(1));
+  });
+
   it('writes once per turn, not on every action', async () => {
     mount();
     start(3);
