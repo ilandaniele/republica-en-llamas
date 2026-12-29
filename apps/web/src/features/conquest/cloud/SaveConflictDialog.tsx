@@ -40,7 +40,7 @@ function SaveOption({ title, save, savedAt, onChoose }: SaveOptionProps) {
   );
 }
 
-/** Two different games, one save: the player decides which one goes on. */
+/** One game that went two ways: the player decides which one goes on. */
 export function SaveConflictDialog({ conflict }: { conflict: SaveConflict }) {
   const { t } = useTranslation();
   const { local, cloud } = conflict;
@@ -52,17 +52,17 @@ export function SaveConflictDialog({ conflict }: { conflict: SaveConflict }) {
         aria-describedby="conquest-conflict-body"
       >
         <h2 id="conquest-conflict-title" className="conquest-dialog-title">
-          {t('conquest.conflict.title')}
+          {t('conquest.version.title')}
         </h2>
-        <p id="conquest-conflict-body">{t('conquest.conflict.body')}</p>
+        <p id="conquest-conflict-body">{t('conquest.version.body')}</p>
         <div className="conquest-event-choices">
           <SaveOption
-            title={t('conquest.conflict.local')}
+            title={t('conquest.version.local')}
             save={local}
             onChoose={() => resolveSaveConflict('local')}
           />
           <SaveOption
-            title={t('conquest.conflict.cloud')}
+            title={t('conquest.version.cloud')}
             save={cloud.save}
             savedAt={cloud.updatedAt}
             onChoose={() => resolveSaveConflict('cloud')}

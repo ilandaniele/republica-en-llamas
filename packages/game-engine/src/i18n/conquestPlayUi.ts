@@ -54,7 +54,9 @@ export const CONQUEST_PLAY_UI_ES: Record<string, string> = flattenTexts('conques
   },
   replace: {
     title: 'Ya tenés una partida: {{name}}, turno {{turn}}',
-    hint: 'Si empezás otra, esta se borra.',
+    kept: 'Si empezás otra, esta queda guardada en Tus partidas.',
+    erased: 'Si empezás otra, esta se borra. Con una cuenta podés tener varias.',
+    unsaved: 'No pudimos guardarla en tu cuenta. Si empezás otra igual, se borra.',
     keep: 'Seguir con esa',
     start: 'Reemplazar y empezar',
   },
@@ -141,7 +143,9 @@ export const CONQUEST_PLAY_UI_EN: Record<string, string> = flattenTexts('conques
   },
   replace: {
     title: 'You already have a game: {{name}}, turn {{turn}}',
-    hint: 'If you begin another one, this one is erased.',
+    kept: 'If you begin another one, this one stays in Your games.',
+    erased: 'If you begin another one, this one is erased. With an account you can have several.',
+    unsaved: 'We could not save it to your account. If you begin another one anyway, it is erased.',
     keep: 'Go on with it',
     start: 'Replace it and start',
   },

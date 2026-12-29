@@ -83,7 +83,7 @@ function createRunSync(mode: RunMode) {
     return run && runModeOf(run.config) === mode ? run : null;
   };
   const sync = createCloudSync<ClassicSave>({
-    api: createSaveApi('classic/save', parseRun, { mode }),
+    api: createSaveApi('classic/save', parseRun, () => ({ mode })),
     mark,
     comparison: { isSame: sameJson, continues: continuesRun },
     local: {

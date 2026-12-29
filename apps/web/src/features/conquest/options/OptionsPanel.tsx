@@ -4,6 +4,7 @@ import type { ConquestState } from '@republica/game-engine';
 import { Icon } from '../../../components/Icon.js';
 import type { IconName } from '../../../components/Icon.js';
 import { LanguageSelector } from '../../../components/LanguageSelector.js';
+import { useAuth } from '../../../hooks/useAuth.js';
 import { useSounds } from '../../../hooks/useSounds.js';
 import { PLAY_PATH } from '../../../lib/paths.js';
 import { AbandonButton } from '../AbandonButton.js';
@@ -39,6 +40,7 @@ function OptionRow({ icon, title, hint, isOn, onClick }: RowProps) {
 export default function OptionsPanel({ game }: { game: ConquestState }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const { user } = useAuth();
   const open = useWorldStore((s) => s.open);
   const startGuide = useGuideStore((s) => s.start);
   const { soundEnabled, toggleSound } = useSounds();
@@ -82,10 +84,21 @@ export default function OptionsPanel({ game }: { game: ConquestState }) {
       <section aria-labelledby="options-game">
         <h3 id="options-game">{t('conquest.play.options.game')}</h3>
         <CloudStatus />
+        {user && (
+          <OptionRow
+            icon="person"
+            title={t('conquest.games.title')}
+            hint={t('conquest.games.hint')}
+            onClick={() => {
+              open(null);
+              void navigate(PLAY_PATH, { state: { games: true } });
+            }}
+          />
+        )}
         <OptionRow
           icon="plus"
           title={t('conquest.play.options.newGame')}
-          hint={t('conquest.play.options.newGameHint')}
+          hint={t(user ? 'conquest.play.replace.kept' : 'conquest.play.options.newGameHint')}
           onClick={() => void navigate(PLAY_PATH, { state: { fresh: true } })}
         />
         <OptionRow

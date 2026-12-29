@@ -191,6 +191,8 @@ export {
 } from './replay.js';
 export type { ConquestRecord, ConquestReplay, ConquestSetupRecord } from './replay.js';
 export { parseConquestSave } from './save.js';
+export { MAX_SAVED_GAMES, savedGameOf } from './savedGames.js';
+export type { SavedGame } from './savedGames.js';
 export type { ConquestSave } from './save.js';
 export type * from './types.js';
 export * from './multiplayer/index.js';

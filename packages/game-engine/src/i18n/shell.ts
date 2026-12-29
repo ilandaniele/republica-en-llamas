@@ -54,6 +54,8 @@ export const SHELL_ES: Record<string, string> = {
     'Elegí quién gobierna y aguantá el mandato. Cada carta mueve la calle, la caja y el Congreso.',
   'home.quick': 'Partidas cortas, solo con cartas',
   'home.storyWaiting': 'Tenés una historia en curso. Si empezás otra, la reemplaza.',
+  'home.storyKept': 'Tenés una historia en curso. Si empezás otra, esa queda en Tus partidas.',
+  'home.games': 'Tus partidas ({{count}})',
   'home.mode.career.name': 'Carrera política',
   'home.mode.career.intro':
     'Arrancá con un cargo chico, cumplí el mandato y ganá elecciones hasta llegar a la presidencia.',
@@ -199,6 +201,8 @@ export const SHELL_EN: Record<string, string> = {
     'Choose who governs and survive the term. Every card moves the streets, the treasury and Congress.',
   'home.quick': 'Short games, cards only',
   'home.storyWaiting': 'You have a story in progress. If you begin another one, it is replaced.',
+  'home.storyKept': 'You have a story in progress. If you begin another one, it stays in Your games.',
+  'home.games': 'Your games ({{count}})',
   'home.mode.career.name': 'Political career',
   'home.mode.career.intro':
     'Start in a small office, serve your term and win elections until you reach the presidency.',

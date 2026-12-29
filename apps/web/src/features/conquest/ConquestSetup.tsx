@@ -17,11 +17,13 @@ import { CAST } from './character/cast.js';
 import type { CastMember } from './character/cast.js';
 import { CharacterPicker } from './character/CharacterPicker.js';
 import { requestConquestTicket } from './cloud/cloudApi.js';
+import { keepOpenGame } from './cloud/cloudSync.js';
 import { useTodaysNews } from './cloud/useTodaysNews.js';
 import { useConquestStore } from './conquestStore.js';
 import { HomeProvinceMap } from './HomeProvinceMap.js';
 import { provinceName } from './labels.js';
 import { ReplaceNotice } from './ReplaceNotice.js';
+import type { ReplaceOutcome } from './ReplaceNotice.js';
 import { ScenarioPicker } from './ScenarioPicker.js';
 import { eraOf, situationOf } from './startingPoint.js';
 import type { StartingPoint } from './startingPoint.js';
@@ -43,6 +45,8 @@ const withNews = (options: ConquestOptions, today: TodaysWorld | null | undefine
 export interface SetupRequest {
   group?: string;
   fresh?: boolean;
+  /** Opens the list of the account's games. */
+  games?: boolean;
 }
 
 /** New game: who you are, where and when you start, and whether the country is already at war. */
@@ -63,6 +67,7 @@ export function ConquestSetup() {
   const [warMode, setWarMode] = useState(false);
   const [picked, setPicked] = useState<StartingPoint>('free');
   const [isStarting, setIsStarting] = useState(false);
+  const [isUnsaved, setIsUnsaved] = useState(false);
   const isHere = useRef(true);
   useEffect(() => {
     isHere.current = true;
@@ -84,7 +89,10 @@ export function ConquestSetup() {
   const situation = situationOf(origin);
   const isAtWar = warMode || situation === 'split';
 
-  const startLabel = replaced ? 'conquest.play.replace.start' : 'conquest.character.start';
+  const accountOutcome: ReplaceOutcome = isUnsaved ? 'unsaved' : 'kept';
+  const outcome: ReplaceOutcome = user ? accountOutcome : 'erased';
+  const startLabel =
+    replaced && outcome !== 'kept' ? 'conquest.play.replace.start' : 'conquest.character.start';
   const leaveSetup = () => void navigate(PLAY_PATH, { replace: true });
   const start: typeof startGame = (options, ticket) => {
     startGame(options, ticket);
@@ -109,6 +117,11 @@ export function ConquestSetup() {
     if (!user) return start(withNews(options, asksForNews ? news : null));
     const before = useConquestStore.getState().game;
     setIsStarting(true);
+    if (replaced && !isUnsaved && !(await keepOpenGame())) {
+      setIsStarting(false);
+      setIsUnsaved(true);
+      return;
+    }
     const ticket = await requestConquestTicket(asksForNews);
     if (!isHere.current) return;
     setIsStarting(false);
@@ -121,7 +134,7 @@ export function ConquestSetup() {
       <BackLink />
       <h1 className="conquest-setup-title">{t('conquest.title')}</h1>
       <p className="conquest-setup-intro">{t('conquest.intro')}</p>
-      {replaced && <ReplaceNotice game={replaced} onKeep={leaveSetup} />}
+      {replaced && <ReplaceNotice game={replaced} outcome={outcome} onKeep={leaveSetup} />}
       <form onSubmit={(event) => void submit(event)} className="conquest-setup-form">
         <CharacterPicker
           chosen={character}

@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { prefetchOnIntent } from '../../app/routes.js';
 import type { ResumableRun } from '../../hooks/useResumableRuns.js';
+import { useSavedGames } from '../../hooks/useSavedGames.js';
 import { PLAY_PATH } from '../../lib/paths.js';
 import { ContinueRuns } from './ContinueRuns.js';
 import { SHORT_GAMES, STORY_ROLES, modeTexts, roleGroup } from './homeModes.js';
@@ -18,6 +19,8 @@ interface Props {
 export function ModeMenu({ mode, onChange, runs, storyTurn }: Props) {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const { data: games = [] } = useSavedGames();
+  const hasMoreGames = games.length > (storyTurn === null ? 0 : 1);
   const [startsOpen] = useState(() => roleGroup(mode) === null);
   const entries = (modes: object, className: string) => (
     <ul className={className}>
@@ -40,6 +43,17 @@ export function ModeMenu({ mode, onChange, runs, storyTurn }: Props) {
           {...prefetchOnIntent('conquest')}
         >
           {t('home.continue.story', { turn: storyTurn })}
+        </button>
+      )}
+      {hasMoreGames && (
+        <button
+          type="button"
+          className="play-button"
+          data-tone="secondary"
+          onClick={() => navigate(PLAY_PATH, { state: { games: true } })}
+          {...prefetchOnIntent('conquest')}
+        >
+          {t('home.games', { count: games.length })}
         </button>
       )}
       <ContinueRuns runs={runs} />

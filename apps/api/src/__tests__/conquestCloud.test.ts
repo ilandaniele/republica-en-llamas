@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { MAX_SAVED_GAMES, savedGameOf } from '@republica/game-engine';
 import type { ConquestRecord } from '@republica/game-engine';
 import type { Auth } from '../auth.js';
 import type { RouteContext } from '../context.js';
@@ -17,6 +18,7 @@ import {
   CONQUEST_SAVE_MAX_BYTES,
   deleteConquestSave,
   getConquestSave,
+  getConquestSaves,
   putConquestSave,
 } from '../routes/conquestSaves.js';
 import { CONQUEST_TICKET_DAYS } from '../tickets.js';
@@ -54,7 +56,8 @@ async function call(handler: Handler, path: string, player: Player, method = 'GE
   return { status: response.status, body: (await response.json()) as any };
 }
 
-const read = (player: Player = ALICE) => call(getConquestSave, 'save', player);
+const read = (player: Player = ALICE, query = '') => call(getConquestSave, `save${query}`, player);
+const list = (player: Player = ALICE) => call(getConquestSaves, 'saves', player);
 const write = (save: unknown, baseRevision: string | null, player: Player = ALICE) =>
   call(putConquestSave, 'save', player, 'PUT', { save, baseRevision });
 const remove = (revision: string, player: Player = ALICE) =>
@@ -123,10 +126,10 @@ describe('conquest cloud save', () => {
       expect((await write(save, null, player)).status).toBe(status);
       expect((await remove(PAST, player)).status).toBe(status);
     }
-    expect(await count('conquest_saves')).toBe(0);
+    expect(await count('conquest_games')).toBe(0);
   });
 
-  it('keeps one save per account, each seen only by its owner', async () => {
+  it('keeps one row per game, seen only by its owner', async () => {
     expect((await read()).body).toEqual({ cloud: null });
     const early = playConquest(1, { turns: 1 });
     const late = playConquest(1, { turns: 2 });
@@ -137,14 +140,15 @@ describe('conquest cloud save', () => {
 
     expect((await read()).body.cloud).toMatchObject({ save: late, revision: second.body.revision });
     expect((await read(BOB)).body).toEqual({ cloud: null });
-    expect(await count('conquest_saves')).toBe(1);
+    expect(await count('conquest_games')).toBe(1);
   });
 
   it('never overwrites or deletes a save the client has not seen', async () => {
     const save = playConquest(1, { turns: 2 });
     const other = playConquest(2, { turns: 1 });
     const { revision } = (await write(save, null)).body;
-    expect((await write(other, null)).status).toBe(409);
+    expect((await write(save, null)).status).toBe(409);
+    expect((await write(save, PAST)).status).toBe(409);
     expect((await write(other, PAST)).status).toBe(409);
     expect((await remove(PAST)).status).toBe(409);
     expect((await remove(revision, BOB)).status).toBe(409);
@@ -155,6 +159,44 @@ describe('conquest cloud save', () => {
     expect((await read()).body).toEqual({ cloud: null });
   });
 
+  it('lists the games of the account, the last one first, and reads the one asked for', async () => {
+    const first = playConquest(1, { turns: 1 });
+    const second = playConquest(2, { turns: 2 });
+    await write(first, null);
+    const { revision } = (await write(second, null)).body;
+    await db.prepare("update conquest_games set updated_at = '2020-01-01' where seed = 1").run();
+
+    const { saves } = (await list()).body;
+    expect(saves.map(({ id }: { id: number }) => id)).toEqual([2, 1]);
+    expect(saves[0]).toEqual({ ...savedGameOf(second.game), revision, updatedAt: expect.any(String) });
+    expect((await list(BOB)).body).toEqual({ saves: [] });
+    expect((await list(GUEST)).status).toBe(403);
+
+    expect((await read(ALICE, '?id=1')).body.cloud.save).toEqual(first);
+    expect((await read(ALICE, `?revision=${revision}`)).body.cloud.save).toEqual(second);
+    expect((await read(BOB, '?id=1')).body).toEqual({ cloud: null });
+    expect((await read(ALICE, '?id=x')).status).toBe(400);
+    expect((await read()).body.cloud.save).toEqual(second);
+  });
+
+  it('stops at the most games an account can keep, and goes on saving those', async () => {
+    let revision = '';
+    for (let seed = 1; seed <= MAX_SAVED_GAMES; seed += 1)
+      ({ revision } = (await write(playConquest(seed, { turns: 0 }), null)).body);
+    expect((await write(playConquest(99, { turns: 0 }), null)).status).toBe(422);
+    expect((await write(playConquest(MAX_SAVED_GAMES, { turns: 1 }), revision)).status).toBe(200);
+    expect(await count('conquest_games')).toBe(MAX_SAVED_GAMES);
+  });
+
+  it('takes over the single save of the previous version, once per revision', async () => {
+    const old = playConquest(7, { turns: 2 });
+    const insert = 'insert into conquest_saves (user_id, revision, save, updated_at) values (?1, ?2, ?3, ?4)';
+    await db.prepare(insert).bind('alice', PAST, JSON.stringify(old), '2026-12-01T00:00:00Z').run();
+    expect((await list()).body.saves).toMatchObject([{ id: 7, revision: PAST, turn: old.game.turn }]);
+    expect((await remove(PAST)).status).toBe(200);
+    expect((await list()).body.saves).toEqual([]);
+  });
+
   it('refuses malformed, damaged and oversized saves', async () => {
     const save = playConquest(1, { turns: 1 });
     expect((await write({ ...save, game: { ...save.game, turn: 99 } }, null)).status).toBe(400);
@@ -163,7 +205,7 @@ describe('conquest cloud save', () => {
     expect((await remove("' or 1=1 --")).status).toBe(400);
     const padded = { ...save, game: { ...save.game, padding: 'x'.repeat(CONQUEST_SAVE_BODY_BYTES) } };
     expect((await write(padded, null)).status).toBe(413);
-    expect(await count('conquest_saves')).toBe(0);
+    expect(await count('conquest_games')).toBe(0);
   });
 
   it('carries a valid party emblem, or the word that there is none', async () => {
@@ -332,7 +374,7 @@ describe('conquest data lifetime', () => {
     await submit(body);
     await write(playConquest(1, { turns: 1 }), null);
     await db.prepare(`delete from "user" where id = 'alice'`).run();
-    for (const table of ['conquest_saves', 'conquest_tickets', 'conquest_runs'])
+    for (const table of ['conquest_games', 'conquest_tickets', 'conquest_runs'])
       expect(await count(table)).toBe(0);
   });
 

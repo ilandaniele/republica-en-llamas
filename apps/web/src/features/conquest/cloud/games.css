@@ -1,0 +1,155 @@
+.games-dialog {
+  width: min(46rem, 100%);
+}
+
+.games-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.games-close,
+.game-card-delete {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  flex: none;
+  place-items: center;
+  border-radius: var(--radius);
+  color: var(--ink-soft);
+  touch-action: manipulation;
+}
+
+.games-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 136px), 1fr));
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.game-card {
+  position: relative;
+  display: flex;
+  overflow: hidden;
+  border-radius: var(--radius-panel);
+  background: var(--panel);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.game-card[data-open] {
+  box-shadow: inset 0 0 0 2px var(--gold);
+}
+
+.game-card-open {
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  color: inherit;
+  text-align: left;
+  touch-action: manipulation;
+  user-select: none;
+  transition: transform 140ms var(--ease-out);
+}
+
+.game-card-open:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.game-card-open:disabled {
+  opacity: 0.6;
+}
+
+.game-card-open:focus-visible {
+  outline: 2px solid var(--white);
+  outline-offset: -4px;
+}
+
+.game-face {
+  display: grid;
+  overflow: hidden;
+  width: 100%;
+  aspect-ratio: 1;
+  flex: none;
+  place-items: center;
+  background: #0e1626;
+}
+
+.game-face > :not(.icon) {
+  width: 100% !important;
+  height: 100% !important;
+}
+
+.game-face img,
+.game-face svg:not(.icon) {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 20%;
+}
+
+.game-face > .icon {
+  width: 40px;
+  height: 40px;
+  color: var(--gold);
+}
+
+.game-card-text {
+  display: grid;
+  gap: 2px;
+  padding: 10px 12px 12px;
+  color: var(--ink-soft);
+  font-size: 0.9rem;
+  line-height: 1.35;
+}
+
+.game-card-text strong {
+  color: var(--white);
+  font-size: 1rem;
+  line-height: 1.2;
+}
+
+.game-card[data-open] .game-card-status {
+  color: var(--gold);
+}
+
+.game-card-delete {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  background: rgb(8 14 26 / 0.78);
+  color: var(--white);
+}
+
+.game-card-new {
+  background: none;
+  box-shadow: none;
+  outline: 2px dashed var(--line);
+  outline-offset: -2px;
+}
+
+.game-card-new .game-face {
+  background: none;
+}
+
+.game-card-question {
+  flex-direction: column;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px;
+}
+
+.game-card-question p {
+  line-height: 1.35;
+}
+
+.game-card-question .conquest-button {
+  justify-content: center;
+}
+
+.games-error {
+  color: #ff8a73;
+}

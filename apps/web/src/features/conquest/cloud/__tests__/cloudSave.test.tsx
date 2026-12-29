@@ -2,7 +2,7 @@ import { act, fireEvent, render, screen, waitFor, within } from '@testing-librar
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter } from 'react-router';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { CONQUEST_RULES, STORY_RULES } from '@republica/game-engine';
+import { CONQUEST_RULES, STORY_RULES, savedGameOf } from '@republica/game-engine';
 import type { ConquestOptions, ConquestRecord, ConquestSave } from '@republica/game-engine';
 import { AuthContext } from '../../../../app/authContext.js';
 import { ApiError } from '../../../../lib/api.js';
@@ -23,24 +23,46 @@ vi.mock('../../../../hooks/useEntitlements.js', () => ({
 const api = vi.hoisted(() => ({ apiGet: vi.fn(), apiSend: vi.fn(), apiDelete: vi.fn() }));
 vi.mock('../../../../lib/api.js', async (original) => ({ ...(await original<object>()), ...api }));
 
-/** The Worker's save endpoint: one slot, written only over the revision it holds. */
+interface Row {
+  save: ConquestSave;
+  revision: string;
+  updatedAt: string;
+}
+
+/** The Worker's save endpoints: one row per game, written only over the revision it holds. */
 const server = {
-  slot: null as { save: ConquestSave; revision: string; updatedAt: string } | null,
+  rows: [] as Row[],
   writes: 0,
+  /** The game written last. */
+  get slot(): Row | null {
+    return this.rows[0] ?? null;
+  },
 };
 
-function assertRevision(revision: string | null) {
-  if ((server.slot?.revision ?? null) !== revision) throw new ApiError(409, 'Save conflict');
+const rowOf = (seed: number) => server.rows.find(({ save }) => save.game.seed === seed);
+const putRow = (row: Row) => {
+  server.rows = [row, ...server.rows.filter(({ save }) => save.game.seed !== row.save.game.seed)];
+};
+
+function readRow(params: URLSearchParams): Row | null {
+  const id = params.get('id');
+  const revision = params.get('revision');
+  const isWanted = (row: Row) =>
+    (id === null || row.save.game.seed === Number(id)) && (revision === null || row.revision === revision);
+  return server.rows.find(isWanted) ?? null;
 }
+
+const listRows = () =>
+  server.rows.map(({ save, revision, updatedAt }) => ({ ...savedGameOf(save.game), revision, updatedAt }));
 
 function store(save: ConquestSave) {
   server.writes += 1;
   const revision = `r${server.writes}`;
-  server.slot = {
+  putRow({
     save: JSON.parse(JSON.stringify(save)) as ConquestSave,
     revision,
     updatedAt: '2026-12-22T10:00:00Z',
-  };
+  });
   return { revision };
 }
 
@@ -98,24 +120,32 @@ beforeEach(async () => {
   await initI18n();
   useConquestStore.setState({ game: null, record: null, selected: null });
   useEmblemStore.setState({ emblem: null, mayTravel: true });
-  server.slot = null;
+  server.rows = [];
   server.writes = 0;
   vi.clearAllMocks();
-  api.apiGet.mockImplementation(async () => ({ cloud: server.slot }));
+  api.apiGet.mockImplementation(async (path: string) =>
+    path === 'conquest/saves'
+      ? { saves: listRows() }
+      : { cloud: readRow(new URLSearchParams(path.split('?')[1])) },
+  );
   api.apiSend.mockImplementation(
     async (path: string, body: { save: ConquestSave; baseRevision: string | null }) => {
       if (path !== 'conquest/save') throw new ApiError(500, 'unexpected');
-      assertRevision(body.baseRevision);
+      if ((rowOf(body.save.game.seed)?.revision ?? null) !== body.baseRevision)
+        throw new ApiError(409, 'Save conflict');
       return store(body.save);
     },
   );
   api.apiDelete.mockImplementation(async (path: string) => {
-    assertRevision(new URLSearchParams(path.split('?')[1]).get('revision'));
-    server.slot = null;
+    const row = readRow(new URLSearchParams(path.split('?')[1]));
+    if (!row) throw new ApiError(409, 'Save conflict');
+    server.rows = server.rows.filter((other) => other !== row);
   });
 });
 
 describe('conquest cloud save', () => {
+  const games = () => screen.findByRole('dialog', { name: 'Tus partidas' });
+
   it('writes once per turn, not on every action', async () => {
     mount();
     start(3);
@@ -149,6 +179,7 @@ describe('conquest cloud save', () => {
 
     const firstDevice = switchDevice();
     const second = mount();
+    fireEvent.click(within(await games()).getByRole('button', { name: /^Ana/ }));
     await waitFor(() => expect(turn()).toBe(2));
     answerAndEndTurn();
     await waitFor(() => expect(server.slot?.save.game.turn).toBe(3));
@@ -159,29 +190,70 @@ describe('conquest cloud save', () => {
     expect(turn()).toBe(2);
     mount();
     await waitFor(() => expect(turn()).toBe(3));
-    expect(screen.queryByRole('dialog', { name: '¿Con qué partida seguís?' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('dialog', { name: '¿Con cuál seguís?' })).not.toBeInTheDocument();
   });
 
-  it.each([
-    ['La de este dispositivo', 'ticket-3'],
-    ['La de tu cuenta', 'ticket-9'],
-  ])('asks before dropping either of two different games: %s', async (choice, kept) => {
+  const secondDeviceWith = async (seed: number | null) => {
     const other = mount();
-    start(9, STORY);
+    start(9, { ...STORY, playerName: 'Beto' });
     play((s) => s.endTurn());
     await waitFor(() => expect(server.slot?.save.game.turn).toBe(2));
+    await synced();
     other.unmount();
     switchDevice();
-    start(3, STORY);
+    if (seed !== null) start(seed, STORY);
     mount();
+    return games();
+  };
 
-    const dialog = await screen.findByRole('dialog', { name: '¿Con qué partida seguís?' });
-    expect(server.slot?.save.record?.ticketId).toBe('ticket-9');
-    expect(loadConquestSave()?.record).toMatchObject({ ticketId: 'ticket-3' });
-    fireEvent.click(within(dialog).getByRole('button', { name: new RegExp(choice) }));
-    await waitFor(() => expect(server.slot?.save.record?.ticketId).toBe(kept));
-    expect(useConquestStore.getState().record?.ticketId).toBe(kept);
-    expect(screen.queryByRole('dialog', { name: '¿Con qué partida seguís?' })).not.toBeInTheDocument();
+  it('shows the games of the account on a new device, with a way to begin another one', async () => {
+    const dialog = await secondDeviceWith(null);
+    expect(within(dialog).getByText(/turno 2/)).toBeInTheDocument();
+    fireEvent.click(within(dialog).getByRole('button', { name: /Empezar una nueva/ }));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Empezar' })).toBeInTheDocument();
+    expect(server.rows).toHaveLength(1);
+  });
+
+  it('keeps the game of this device and those of the account, and goes from one to the other', async () => {
+    const dialog = await secondDeviceWith(3);
+    await waitFor(() => expect(server.rows).toHaveLength(2));
+    fireEvent.click(within(dialog).getByRole('button', { name: /^Beto/ }));
+    await waitFor(() => expect(useConquestStore.getState().game?.seed).toBe(9));
+    expect(server.rows).toHaveLength(2);
+    expect(rowOf(3)?.save.record).toMatchObject({ ticketId: 'ticket-3' });
+    expect(screen.queryByRole('dialog', { name: 'Tus partidas' })).not.toBeInTheDocument();
+  });
+
+  it('stays in the open game when it could not be saved before leaving it', async () => {
+    const dialog = await secondDeviceWith(3);
+    await waitFor(() => expect(server.rows).toHaveLength(2));
+    await synced();
+    play((s) => s.act({ type: 'fundraise' }));
+    api.apiSend.mockRejectedValue(new ApiError(0, 'offline'));
+    fireEvent.click(within(dialog).getByRole('button', { name: /^Beto/ }));
+    expect(await within(dialog).findByRole('alert')).toHaveTextContent('la partida abierta sigue acá');
+    expect(useConquestStore.getState().game?.seed).toBe(3);
+  });
+
+  it('deletes a game only after asking', async () => {
+    const dialog = await secondDeviceWith(3);
+    await waitFor(() => expect(server.rows).toHaveLength(2));
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Borrar la partida de Beto' }));
+    expect(server.rows).toHaveLength(2);
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Borrar' }));
+    await waitFor(() => expect(server.rows.map(({ save }) => save.game.seed)).toEqual([3]));
+    expect(useConquestStore.getState().game?.seed).toBe(3);
+  });
+
+  it('gives a new game its own place in the account', async () => {
+    mount();
+    start(3, STORY);
+    play((s) => s.endTurn());
+    await synced();
+    start(4, STORY);
+    await waitFor(() => expect(server.rows.map(({ save }) => save.game.seed)).toEqual([4, 3]));
+    expect(rowOf(3)?.save.game.turn).toBe(2);
   });
 
   it('takes the party emblem to another device', async () => {
@@ -199,6 +271,7 @@ describe('conquest cloud save', () => {
     switchDevice();
     act(clearEmblem);
     mount();
+    fireEvent.click(within(await games()).getByRole('button', { name: /^Ana/ }));
     await waitFor(() => expect(useEmblemStore.getState().emblem).toEqual(PICTURE));
     expect(JSON.parse(localStorage.getItem(EMBLEM_STORAGE)!)).toMatchObject(PICTURE);
     const { writes } = server;
@@ -231,7 +304,7 @@ describe('conquest cloud save', () => {
     await synced();
     store({ ...elsewhere, record: { ...elsewhere.record!, ticketId: 'ticket-elsewhere' } });
     answerAndEndTurn();
-    expect(await screen.findByRole('dialog', { name: '¿Con qué partida seguís?' })).toBeInTheDocument();
+    expect(await screen.findByRole('dialog', { name: '¿Con cuál seguís?' })).toBeInTheDocument();
     expect(server.slot?.save.record?.ticketId).toBe('ticket-elsewhere');
     expect(loadConquestSave()?.game.turn).toBe(3);
   });
@@ -253,7 +326,7 @@ describe('conquest cloud save', () => {
     start(5);
     await synced();
     first.unmount();
-    server.slot = null;
+    server.rows = [];
     mount({ id: 'beto', email: 'beto@example.test', name: 'Beto' });
     await waitFor(() => expect(useConquestStore.getState().game).toBeNull());
     expect(loadConquestSave()).toBeNull();
@@ -265,7 +338,7 @@ describe('conquest cloud save', () => {
     start(5);
     await synced();
     first.unmount();
-    server.slot = null;
+    server.rows = [];
     const guest = mount(null);
     play((s) => s.abandon());
     start(6);
@@ -334,7 +407,7 @@ describe('conquest cloud save', () => {
 
   it('leaves a cloud save it cannot read untouched', async () => {
     const unreadable = { save: { version: 2 } as unknown as ConquestSave, revision: 'future', updatedAt: '' };
-    server.slot = unreadable;
+    server.rows = [unreadable];
     mount();
     start(3);
     play((s) => s.endTurn());

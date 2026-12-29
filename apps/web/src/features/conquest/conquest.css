@@ -1102,7 +1102,8 @@
   font-size: 0.85rem;
 }
 
-.conquest-cloud-status[data-status='failed'] {
+.conquest-cloud-status[data-status='failed'],
+.conquest-cloud-status[data-status='full'] {
   color: #f0a58f;
 }
 

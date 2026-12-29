@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useLocation } from 'react-router';
+import { useLocation, useNavigate } from 'react-router';
 import { presidentialCard } from '@republica/game-engine';
 import type { ConquestState } from '@republica/game-engine';
 import { ActionBar } from './ActionBar.js';
@@ -18,9 +18,13 @@ import { OutcomeNotice } from './OutcomeNotice.js';
 import { ProvincePanel } from './ProvincePanel.js';
 import { BackLink } from './BackLink.js';
 import { CloudStatus } from './cloud/CloudStatus.js';
+import { GamesDialog } from './cloud/GamesDialog.js';
+import { offerGames, useOfferedGames } from './cloud/offeredGames.js';
 import { SaveConflictDialog } from './cloud/SaveConflictDialog.js';
 import { useCloudSave } from './cloud/useCloudSave.js';
 import { useConquestStore } from './conquestStore.js';
+import { useAuth } from '../../hooks/useAuth.js';
+import { PLAY_PATH } from '../../lib/paths.js';
 import { ConquestMapView } from '../../components/country-map/map/ConquestMapView.js';
 import { ProvincePicker } from '../../components/country-map/map/ProvincePicker.js';
 import { CrisisBanner } from './national/CrisisBanner.js';
@@ -177,9 +181,24 @@ export default function ConquestScreen() {
   const hasGame = useConquestStore((s) => s.game !== null);
   const { state } = useLocation() as { state: SetupRequest | null };
   const conflict = useCloudSave();
+  const { user } = useAuth();
+  const navigate = useNavigate();
+  const isOffered = useOfferedGames((s) => s.isOffered);
+  const showsGames = user && !conflict && !state?.fresh && (state?.games || isOffered);
+  const leaveGames = (next: SetupRequest) => {
+    offerGames(false);
+    void navigate(PLAY_PATH, { replace: true, state: { ...state, games: false, ...next } });
+  };
   return (
     <>
       {hasGame && !state?.fresh ? <ConquestGame /> : <ConquestSetup />}
+      {showsGames && (
+        <GamesDialog
+          isOffer={!state?.games}
+          onClose={() => leaveGames({})}
+          onNew={() => leaveGames({ fresh: hasGame })}
+        />
+      )}
       {conflict && <SaveConflictDialog conflict={conflict} />}
     </>
   );

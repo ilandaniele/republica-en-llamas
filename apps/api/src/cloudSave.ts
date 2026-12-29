@@ -89,5 +89,5 @@ export function cloudSaveRoutes<T extends object>({
     return json({ ok: true });
   }
 
-  return { get, put, remove, bodyBytes };
+  return { get, put, remove, bodyBytes, requireSaveOwner };
 }
