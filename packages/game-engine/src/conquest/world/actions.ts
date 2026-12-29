@@ -24,7 +24,7 @@ import { conductDiplomacy, diplomacyError } from './diplomacy.js';
 import type { Diplomacy } from './diplomacy.js';
 import { isCell } from './grid.js';
 import { isInside } from './jail.js';
-import { canHeroGo, walkHero } from './hero.js';
+import { canHeroGo, cancelJourney, walkHero } from './hero.js';
 import { canMarch, marchUnit } from './march.js';
 import { isNation } from './nations.js';
 import { clearTarget, findUnit, removeUnit, updateWorld } from './state.js';
@@ -35,6 +35,7 @@ import type { Decree, Faith, FieldUnitType, GroupKind } from './types.js';
 export type WorldAction =
   | { type: 'answer'; choice: number }
   | { type: 'walk'; to: number }
+  | { type: 'stay' }
   | { type: 'act'; act: ActId }
   | { type: 'march_unit'; unit: number; to: number }
   | { type: 'halt_unit' | 'garrison_unit' | 'disband_unit'; unit: number }
@@ -111,6 +112,8 @@ function orderError(state: ConquestState, action: WorldAction): WorldError | nul
     case 'walk':
       if (!isCell(action.to)) return 'bad_cell';
       return canHeroGo(state, action.to) ? null : 'no_way';
+    case 'stay':
+      return state.world!.hero.target === undefined ? 'not_here' : null;
     case 'act':
       return actError(state, action.act);
     case 'raise_unit':
@@ -177,6 +180,8 @@ function carryOut(state: ConquestState, action: WorldAction): ConquestState {
       return retire(state);
     case 'walk':
       return walk(state, action.to);
+    case 'stay':
+      return cancelJourney(state);
     case 'act':
       return performAct(state, action.act);
     case 'march_unit':

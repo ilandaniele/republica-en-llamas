@@ -3,6 +3,7 @@ import './icon.css';
 const PATHS = {
   alert: 'M12 3.5 21.5 20h-19zM12 10v4M12 17v.01',
   arrowRight: 'M4 12h16M14 6l6 6-6 6',
+  flag: 'M5 21V4M5 5h12l-2.5 4L17 13H5',
   arrowsHorizontal: 'M3 12h18M7 8l-4 4 4 4M17 8l4 4-4 4',
   arrowUp: 'M12 20V4M6 10l6-6 6 6',
   arrowDown: 'M12 4v16M6 14l6 6 6-6',

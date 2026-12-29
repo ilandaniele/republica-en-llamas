@@ -53,8 +53,12 @@
     column-gap: 40px;
     padding: 28px;
   }
-  .self-panel section:first-child {
-    grid-row: 1 / span 3;
+  .self-panel > * {
+    grid-column: 2;
+  }
+  .self-panel > :first-child {
+    grid-column: 1;
+    grid-row: 1 / span 4;
   }
 }
 
@@ -106,4 +110,20 @@
 
 .self-group-kind strong {
   color: var(--white);
+}
+
+.self-locked {
+  display: grid;
+  gap: 10px;
+}
+
+.self-locked li {
+  display: grid;
+  gap: 2px;
+}
+
+.self-locked span {
+  color: var(--ink-soft);
+  font-size: 0.95rem;
+  line-height: 1.45;
 }

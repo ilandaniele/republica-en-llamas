@@ -68,6 +68,8 @@ export interface Act {
   /** What the government sends after it. */
   answer?: readonly FieldUnitType[];
   error?: (state: ConquestState) => WorldError | null;
+  /** Whether it makes sense for who the player is now; it is not offered otherwise, though it can still be done. */
+  suits?: (state: ConquestState) => boolean;
   apply?: (state: ConquestState, cell: number) => ConquestState;
   news?: WorldNews;
   failure?: WorldNews;
@@ -93,6 +95,14 @@ const canGoUnder = (state: ConquestState): WorldError | null => {
   return state.player.office === 'civilian' && state.player.status === 'active' ? null : 'official_office';
 };
 
+const WANTED = 25;
+/** Somebody the police already look for, or who lives outside the law. */
+const isCornered = ({ player }: ConquestState): boolean =>
+  player.heat >= WANTED || player.path === 'criminal';
+const commandsTroops = (state: ConquestState): boolean =>
+  holdsPresidency(state) || state.player.office === 'gobernador' || state.player.path === 'military';
+const holdsOffice = ({ player }: ConquestState): boolean => player.office !== 'civilian';
+
 export function scarPlace(state: ConquestState, kind: ScarKind, cell: number, turns = 3): ConquestState {
   const scars = [...state.world!.scars, { kind, cell, until: state.turn + turns }];
   return addScene(updateWorld(state, { scars }), { kind: 'blast', from: cell, at: cell });
@@ -117,11 +127,11 @@ export const ACTS: Record<ActId, Act> = {
   },
   harvest: { at: ['farm'], effect: { funds: 9, support: 1 }, error: workerOnly },
   load_ships: { at: ['port'], effect: { funds: 11, security: -2 }, error: workerOnly },
-  visit_troops: { at: ['base', 'naval'], effect: { security: 9, renown: 2 } },
-  inspect_works: { at: ['oil', 'mine'], effect: { renown: 4, unrest: -3 } },
+  visit_troops: { at: ['base', 'naval'], effect: { security: 9, renown: 2 }, suits: commandsTroops },
+  inspect_works: { at: ['oil', 'mine'], effect: { renown: 4, unrest: -3 }, suits: holdsOffice },
   help_migrants: { at: ['border'], effect: { funds: -3, renown: 5, unrest: -2 } },
   meet_people: { at: ['city'], effect: { funds: -2, renown: 3, support: 2 } },
-  go_underground: { effect: { heat: 10 }, error: canGoUnder, apply: goUnderground },
+  go_underground: { effect: { heat: 10 }, error: canGoUnder, suits: isCornered, apply: goUnderground },
   buy_arms: {
     at: ['port', 'border'],
     effect: { funds: -12, heat: 6 },
@@ -226,6 +236,12 @@ export const actsHere = (state: ConquestState): ActId[] =>
     const error = actError(state, id);
     return error === null || error === 'needs_funds' || error === 'needs_arms';
   });
+
+export const suitsPlayer = (state: ConquestState, id: ActId): boolean => ACTS[id].suits?.(state) ?? true;
+
+/** Of what can be done here, what somebody in the player's place would think of. */
+export const actsOffered = (state: ConquestState): ActId[] =>
+  actsHere(state).filter((id) => suitsPlayer(state, id));
 
 /** The computer's president answers with the force it has: drones only when the country makes them. */
 function answerAct(state: ConquestState, answer: readonly FieldUnitType[], cell: number): ConquestState {

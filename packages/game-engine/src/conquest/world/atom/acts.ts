@@ -17,6 +17,7 @@ export const ATOM_ACTS: Record<AtomActId, Act> = {
   dig_shelter: {
     effect: { funds: -18, security: 4 },
     error: (state) => (atomOf(state).refuge === state.world!.hero.cell ? 'in_force' : null),
+    suits: (state) => atomOf(state).alarm >= WORRIED || atomOf(state).used > 0,
     apply: (state, cell) => updateAtom(state, { refuge: cell }),
   },
   take_iodine: {

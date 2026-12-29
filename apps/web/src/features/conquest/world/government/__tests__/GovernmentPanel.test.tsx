@@ -32,11 +32,17 @@ describe('Seats of the chamber', () => {
 
 describe('The country at a glance', () => {
   it('opens first and explains what every figure means', () => {
-    mount(civilianGame());
+    mount(presidentGame());
     expect(screen.getByRole('tab', { name: 'El país' })).toHaveAttribute('aria-selected', 'true');
     for (const name of ['Economía', 'En la calle', 'Política'])
       expect(screen.getByRole('heading', { name })).toBeInTheDocument();
     expect(screen.queryByText(/rinde/)).not.toBeInTheDocument();
+  });
+
+  it('is all that somebody without a post gets to see', () => {
+    mount(civilianGame());
+    expect(screen.getByRole('heading', { name: 'Economía' })).toBeInTheDocument();
+    expect(screen.queryByRole('tab')).not.toBeInTheDocument();
   });
 });
 
@@ -83,7 +89,8 @@ describe('Congress', () => {
   });
 
   it('tells everyone else how they take part', () => {
-    mountCongress(civilianGame());
+    const governor = civilianGame();
+    mountCongress({ ...governor, player: { ...governor.player, office: 'gobernador' } });
     expect(screen.getByText(/Las leyes las manda el presidente/)).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Mandar al Congreso' })).not.toBeInTheDocument();
     act(() => useConquestStore.setState({ game: withWorldPart(civilianGame(), { chamber: 'senado' }) }));
@@ -102,9 +109,9 @@ describe('Emergency orders', () => {
   });
 
   it('cannot be signed by anyone else', () => {
-    mount(civilianGame());
-    openTab('Órdenes de emergencia');
-    expect(screen.queryByRole('button', { name: /^Firmar/ })).not.toBeInTheDocument();
+    mount(withWorldPart(civilianGame(), { chamber: 'diputados' }));
+    expect(screen.getByRole('tab', { name: 'Congreso' })).toBeInTheDocument();
+    expect(screen.queryByRole('tab', { name: 'Órdenes de emergencia' })).not.toBeInTheDocument();
   });
 });
 
@@ -124,7 +131,7 @@ describe('Religion', () => {
 
 describe('Tabs', () => {
   it('follow the arrow keys, Home and End', () => {
-    mount(civilianGame());
+    mount(presidentGame());
     const press = (key: string) => fireEvent.keyDown(document.activeElement!, { key });
     openTab('Congreso');
     screen.getByRole('tab', { name: 'Congreso' }).focus();

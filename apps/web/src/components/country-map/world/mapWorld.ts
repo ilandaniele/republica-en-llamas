@@ -98,6 +98,13 @@ export interface MapGoal {
   isAttack: boolean;
   /** "2 turnos", or what the attack would cost. */
   label: string;
+  /** The order is given: it is a journey and no longer a question. */
+  isUnderWay?: boolean;
+}
+
+/** A journey of more than a turn, drawn until the piece arrives. */
+export interface MapTrip extends MapGoal {
+  id: PieceId;
 }
 
 /** Everything the living world puts on the map, the same for its 3D and its flat version. */
@@ -123,6 +130,7 @@ export interface MapWorld {
   /** Enemies the picked unit can hit this turn. */
   prey: readonly number[];
   goal: MapGoal | null;
+  trips: readonly MapTrip[];
   /** What the camera should look at; it flies there when the key changes. */
   look: { cell: number; key: string };
   /** The place the card on the table is about. */

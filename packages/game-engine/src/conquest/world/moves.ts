@@ -40,6 +40,7 @@ const UNIT = { unit: isCount };
 const WORLD_FIELDS: Record<WorldAction['type'], Record<string, Check>> = {
   answer: { choice: isCount },
   walk: { to: isCell },
+  stay: {},
   act: { act: oneOf(ACT_IDS) },
   march_unit: { ...UNIT, to: isCell },
   halt_unit: UNIT,

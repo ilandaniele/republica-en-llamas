@@ -106,6 +106,9 @@ export const CONQUEST_HELP_ES: Record<string, string> = flattenTexts('conquest.h
     actDone: 'Usaste todas tus acciones',
     end: 'Terminá el turno',
     endHint: 'El país se mueve, cobrás, pagás y llegan cartas nuevas.',
+    endHintTrip: 'Seguís viaje a {{place}}, cobrás, pagás y llegan cartas nuevas.',
+    actHintMap_one: 'Te queda una. Están todas en la tarjeta de tu personaje.',
+    actHintMap_other: 'Te quedan {{count}}. Están todas en la tarjeta de tu personaje.',
   },
   yourTurn: 'Tu turno',
   group: {
@@ -229,6 +232,9 @@ export const CONQUEST_HELP_EN: Record<string, string> = flattenTexts('conquest.h
     actDone: 'You used all your actions',
     end: 'End the turn',
     endHint: 'The country moves, you get paid, you pay, and new cards arrive.',
+    endHintTrip: 'You keep travelling to {{place}}, get paid, pay your bills and new cards arrive.',
+    actHintMap_one: 'You have one left. They are all on the card of your character.',
+    actHintMap_other: 'You have {{count}} left. They are all on the card of your character.',
   },
   yourTurn: 'Your turn',
   group: {

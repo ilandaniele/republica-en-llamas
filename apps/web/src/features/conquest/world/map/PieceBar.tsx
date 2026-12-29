@@ -1,30 +1,19 @@
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import {
-  ACTS,
-  MAX_STRENGTH,
-  UNIT_PROFILES,
-  actOdds,
-  actsHere,
-  commandsUnit,
-  garrisonable,
-  heroMoves,
-  isInside,
-} from '@republica/game-engine';
+import { MAX_STRENGTH, UNIT_PROFILES, commandsUnit, garrisonable, isInside } from '@republica/game-engine';
 import type { ConquestState, FieldUnit } from '@republica/game-engine';
 import { UnitIcon } from '../../../../components/country-map/world/UnitIcon.js';
 import { HeroFace } from '../../character/HeroFace.js';
 import type { MapPiece, MapWorld } from '../../../../components/country-map/world/mapWorld.js';
 import { useConquestStore } from '../../conquestStore.js';
-import { EffectChips } from '../../EffectChips.js';
-import { effectMarks, plainMarks } from '../../labels.js';
 import { OrderButton } from '../OrderButton.js';
 import { unitKit } from '../unitNames.js';
 import { cellName, worldErrorText } from '../worldLabels.js';
 import { showOnMap, useWorldStore } from '../worldStore.js';
-import { jailChips } from '../jail.js';
+import { HeroActions } from './HeroActions.js';
 import { MoveSelf } from './MoveSelf.js';
 import { goalOf, moveOrder } from './orders.js';
+import { TripBlock } from './TripBlock.js';
 import '../orders.css';
 import './pieceBar.css';
 
@@ -52,11 +41,13 @@ function GoalOrder({ game, unit, cell }: { game: ConquestState; unit: FieldUnit 
   const { t } = useTranslation();
   const command = useConquestStore((s) => s.command);
   const aim = useWorldStore((s) => s.aim);
+  const lookAt = useWorldStore((s) => s.lookAt);
   const { error, isAttack, label, route } = goalOf(t, game, unit, cell);
   const place = cellName(t, cell);
   const go = () => {
     command(moveOrder(unit, cell));
     aim(null);
+    lookAt(cell);
   };
   return (
     <div className="piece-goal" role="status">
@@ -85,50 +76,10 @@ function GoalOrder({ game, unit, cell }: { game: ConquestState; unit: FieldUnit 
   );
 }
 
-/** What the player can do right where they stand. */
-export function ActsHere({ game }: { game: ConquestState }) {
-  const { t } = useTranslation();
-  const acts = actsHere(game);
-  if (!acts.length) return null;
-  return (
-    <ul className="piece-acts">
-      {acts.map((act) => {
-        const odds = actOdds(game, act);
-        const { effect, jail } = ACTS[act];
-        const { nation: _nation, ...own } = effect;
-        return (
-          <li key={act}>
-            <OrderButton game={game} action={{ type: 'act', act }}>
-              <strong>{t(`conquest.world.act.${act}`)}</strong>
-              <small>{t(`conquest.world.actHint.${act}`)}</small>
-              <EffectChips
-                marks={[
-                  ...effectMarks(t, own),
-                  ...plainMarks([
-                    ...(odds === null
-                      ? []
-                      : [t('conquest.world.ui.chance', { chance: Math.round(odds * 100) })]),
-                    ...(jail ? jailChips(t, jail) : []),
-                  ]),
-                ]}
-              />
-            </OrderButton>
-          </li>
-        );
-      })}
-    </ul>
-  );
-}
-
 function UnitOrders({ game, unit }: { game: ConquestState; unit: FieldUnit }) {
   const { t } = useTranslation();
   return (
     <div className="piece-orders">
-      {unit.target !== undefined && (
-        <OrderButton game={game} action={{ type: 'halt_unit', unit: unit.id }}>
-          {t('conquest.world.ui.halt')}
-        </OrderButton>
-      )}
       {garrisonable(game, unit) && (
         <OrderButton game={game} action={{ type: 'garrison_unit', unit: unit.id }}>
           {t('conquest.world.ui.garrison')}
@@ -142,17 +93,16 @@ function HeroOrders({ game }: { game: ConquestState }) {
   return (
     <>
       {game.world!.hero.moves > 0 && <MoveSelf key={game.world!.hero.cell} game={game} />}
-      <ActsHere game={game} />
+      <HeroActions game={game} />
     </>
   );
 }
 
-function hintKey(piece: MapPiece, target: number | undefined, moves: number, isJailed: boolean): string {
+function hintKey(piece: MapPiece, moves: number, isJailed: boolean): string {
   if (isJailed && piece.id === 'hero') return 'conquest.world.jail.hint';
   if (!piece.isYours) return 'conquest.world.ui.enemyHint';
-  if (target !== undefined) return 'conquest.world.ui.onTheWay';
-  if (!moves) return 'conquest.world.ui.spentHint';
-  return piece.id === 'hero' ? 'conquest.world.ui.heroHint' : 'conquest.world.ui.unitHint';
+  if (piece.id === 'hero') return moves ? 'conquest.world.ui.heroHint' : 'conquest.world.ui.movedHint';
+  return moves ? 'conquest.world.ui.unitHint' : 'conquest.world.ui.spentHint';
 }
 
 /** The picked piece at the foot of the map: who it is, what is left of it and what it can do now. */
@@ -176,6 +126,8 @@ export function PieceBar({
   const { moves } = unit ?? hero;
   const canOrder = !isWaiting && !game.isOver;
   const isYours = unit ? commandsUnit(game, unit) : true;
+  const isAiming = canOrder && isYours && goal !== null;
+  const isTravelling = canOrder && isYours && !isAiming && target !== undefined;
   const icon = <UnitIcon kind={piece.look} size={28} />;
   return (
     <section className="piece-bar" aria-label={t('conquest.world.ui.pieceBar')}>
@@ -189,23 +141,16 @@ export function PieceBar({
         </div>
         <div className="piece-gauges">
           {unit && <Gauge label={t('conquest.world.ui.strength')} value={unit.strength} max={MAX_STRENGTH} />}
-          {isYours && (unit || !isInside(game)) && (
-            <Gauge
-              label={t('conquest.world.ui.moves')}
-              value={moves}
-              max={unit ? UNIT_PROFILES[unit.type].moves : heroMoves(game)}
-            />
+          {unit && isYours && (
+            <Gauge label={t('conquest.world.ui.moves')} value={moves} max={UNIT_PROFILES[unit.type].moves} />
           )}
         </div>
-        <div className="piece-turn">{children}</div>
       </div>
-      {!isWaiting && isYours && goal !== null ? (
-        <GoalOrder game={game} unit={unit} cell={goal} />
-      ) : (
+      {isAiming && <GoalOrder game={game} unit={unit} cell={goal} />}
+      {isTravelling && <TripBlock game={game} unit={unit} />}
+      {!isAiming && !isTravelling && (
         <p className="piece-hint">
-          {t(isWaiting ? 'conquest.world.ui.cardFirst' : hintKey(piece, target, moves, isInside(game)), {
-            place: target === undefined ? '' : cellName(t, target),
-          })}
+          {t(isWaiting ? 'conquest.world.ui.cardFirst' : hintKey(piece, moves, isInside(game)))}
         </p>
       )}
       {canOrder && isYours && goal === null && (
@@ -220,6 +165,7 @@ export function PieceBar({
           {t('conquest.world.ui.backToSelf')}
         </button>
       )}
+      <div className="piece-turn">{children}</div>
     </section>
   );
 }

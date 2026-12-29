@@ -24,6 +24,7 @@ import type {
   HeroLook,
   MapNation,
   MapPiece,
+  MapTrip,
   MapWorld,
   MapZone,
   PieceId,
@@ -34,7 +35,7 @@ import type { Translate } from '../../labels.js';
 import { unitName } from '../unitNames.js';
 import { nationName, ruinName, storyName } from '../worldLabels.js';
 import { useWorldStore } from '../worldStore.js';
-import { goalOf, moveOrder, preyOf } from './orders.js';
+import { goalOf, moveOrder, preyOf, tripOf } from './orders.js';
 
 const NOWHERE: ReadonlySet<number> = new Set();
 const NO_PREY: readonly number[] = [];
@@ -85,6 +86,11 @@ function piecesOf(t: Translate, game: ConquestState): MapPiece[] {
   }));
   return standAside([you, ...units]);
 }
+
+const tripsOf = (t: Translate, game: ConquestState): MapTrip[] =>
+  [undefined, ...game.world!.units.filter((unit) => commandsUnit(game, unit))]
+    .map((unit) => tripOf(t, game, unit))
+    .filter((trip) => trip !== null);
 
 function aftermathOf(
   t: Translate,
@@ -162,6 +168,7 @@ export function useWorldMap(game: ConquestState): MapWorld | undefined {
   const { world } = game;
 
   const pieces = useMemo(() => (world ? piecesOf(t, game) : []), [t, game, world]);
+  const trips = useMemo(() => (world ? tripsOf(t, game) : []), [t, game, world]);
   const matters = useMemo(
     () => (world ? openStories(game).map((story) => ({ cell: story.cell, name: storyName(t, story) })) : []),
     [t, game, world],
@@ -226,6 +233,7 @@ export function useWorldMap(game: ConquestState): MapWorld | undefined {
     reach,
     prey,
     goal: aimed,
+    trips: aimed ? trips.filter(({ id }) => id !== picked?.id) : trips,
     look: look ? { cell: look.cell, key: `${look.take}` } : { cell: world.hero.cell, key: 'start' },
     cardCell: card?.cell ?? null,
     onPiece,

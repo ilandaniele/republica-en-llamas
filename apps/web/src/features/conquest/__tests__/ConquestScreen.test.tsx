@@ -255,12 +255,11 @@ describe('Conquest mode screen', () => {
     expect(screen.queryByRole('heading', { name: 'CABA' })).not.toBeInTheDocument();
   });
 
-  it('joins a party, militates and explains refused actions', () => {
+  it('joins a party and can militate from then on', () => {
     loadGame(createConquestGame(3, { playerName: 'Ana', home: '14' }));
     const { container } = mount();
     fireEvent.click(container.querySelector('[data-province="14"]')!);
-    expect(screen.getByRole('button', { name: 'Militar aquí' })).toBeDisabled();
-    expect(screen.getByText('Necesitás un partido.')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Militar aquí' })).not.toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: /Afiliarte/ }));
     const dialog = screen.getByRole('dialog', { name: 'Tu partido' });

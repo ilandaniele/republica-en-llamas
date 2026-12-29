@@ -13,7 +13,7 @@ const SIDE_COLORS: Record<ConquestForce | 'hero', string> = {
   hero: '#ffd15c',
 };
 const RING = { inner: 0.066, outer: 0.073, picked: 1.22, lift: 0.004 } as const;
-const MARK = { height: 0.175, bob: 0.008 } as const;
+const MARK = { height: 0.185, bob: 0.008 } as const;
 
 /** Thin ring on the ground in the colour of a side; it breathes while the piece is picked. */
 export function SideRing({

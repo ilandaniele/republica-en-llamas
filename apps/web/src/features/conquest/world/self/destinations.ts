@@ -1,4 +1,4 @@
-import { ACTS, CITIES, PLACES, cellDistance, heroRoute } from '@republica/game-engine';
+import { ACTS, CITIES, PLACES, cellDistance, heroRoute, suitsPlayer } from '@republica/game-engine';
 import type { ActId, ConquestState } from '@republica/game-engine';
 
 type SpotKind = (typeof PLACES)[number]['kind'] | 'city';
@@ -22,7 +22,7 @@ const actsAt = (game: ConquestState, kind: SpotKind): ActId[] =>
   ACT_IDS.filter((id) => {
     const { at, error } = ACTS[id];
     const refusal = error?.(game) ?? null;
-    return at?.includes(kind) && (refusal === null || refusal === 'needs_arms');
+    return at?.includes(kind) && suitsPlayer(game, id) && (refusal === null || refusal === 'needs_arms');
   });
 
 /** The closest place of each kind with something to do in it, the nearest first. */

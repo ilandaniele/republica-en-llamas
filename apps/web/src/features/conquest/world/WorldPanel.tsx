@@ -4,14 +4,10 @@ import { useTranslation } from 'react-i18next';
 import type { ConquestState } from '@republica/game-engine';
 import { Icon } from '../../../components/Icon.js';
 import { Modal } from '../../../components/Modal.js';
+import { panelTitle } from './panels.js';
 import { useWorldStore } from './worldStore.js';
 import type { OpenPanel } from './worldStore.js';
 import './worldPanel.css';
-
-const OWN_TITLES: Partial<Record<OpenPanel, string>> = {
-  help: 'conquest.help.title',
-  campaign: 'conquest.saga.title',
-};
 
 const PANELS: Record<OpenPanel, ComponentType<{ game: ConquestState }>> = {
   help: lazy(() => import('../help/HelpPanel.js')),
@@ -49,7 +45,7 @@ export function WorldPanel({ game }: { game: ConquestState }) {
         onEscape={close}
       >
         <header className="world-panel-bar">
-          <h2 id="world-panel-title">{t(OWN_TITLES[panel] ?? `conquest.world.ui.panel.${panel}`)}</h2>
+          <h2 id="world-panel-title">{t(panelTitle(game, panel))}</h2>
           <button
             ref={closeButton}
             type="button"

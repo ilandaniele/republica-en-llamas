@@ -1,46 +1,14 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import {
-  ARREST_HEAT,
-  MAX_PATH_RANK,
-  botchChance,
-  shiftOf,
-  takesSpyCourse,
-  workCost,
-} from '@republica/game-engine';
+import { ARREST_HEAT, MAX_PATH_RANK } from '@republica/game-engine';
 import type { ConquestState } from '@republica/game-engine';
-import { ActionButton } from './ActionButton.js';
-import { EffectChips } from './EffectChips.js';
-import { effectMarks, plainMarks } from './labels.js';
 import { CapitalActions } from './national/CapitalActions.js';
 import { LifeChapters } from './trades/LifeStory.js';
 import { TradePicker } from './trades/TradePicker.js';
 import { TradeStatus } from './trades/TradeStatus.js';
+import { WorkAction } from './WorkAction.js';
 
-/** A shift of the player's trade: what it pays and what can go wrong. */
-function WorkAction({ game }: { game: ConquestState }) {
-  const { t } = useTranslation();
-  const { path, rank } = game.player;
-  const cost = workCost(game.player);
-  const botch = Math.round(botchChance(game.player) * 100);
-  const shift = shiftOf(game);
-  const promotion = shift?.promotion && rank < MAX_PATH_RANK ? Math.round(shift.promotion * 100) : 0;
-  const gains = [
-    ...(shift ? effectMarks(t, { funds: shift.pay.funds ?? 0, renown: shift.pay.renown ?? 0 }) : []),
-    ...plainMarks(promotion ? [t('conquest.path.promotion', { chance: promotion })] : []),
-  ];
-  return (
-    <ActionButton game={game} action={{ type: 'work' }} {...(cost > 0 && { cost })}>
-      {t(`conquest.action.work.${takesSpyCourse(game.player) ? 'spyCourse' : path}`)}
-      <EffectChips marks={gains} />
-      {botch > 0 && (
-        <small className="conquest-action-effects">{t('conquest.path.botchRisk', { chance: botch })}</small>
-      )}
-    </ActionButton>
-  );
-}
-
-/** The player's trade outside politics: its rank, police heat, the shift of work, the trade picker and the life so far. */
+/** The player's trade: rank, police heat, trade picker and life so far. The living world works from the player's card. */
 export function PathPanel({ game }: { game: ConquestState }) {
   const { t } = useTranslation();
   const [changing, setChanging] = useState(false);
@@ -69,7 +37,7 @@ export function PathPanel({ game }: { game: ConquestState }) {
       {heat >= ARREST_HEAT && <p className="conquest-action-reason">{t('conquest.path.heatHigh')}</p>}
       {path !== 'none' && (
         <div className="conquest-path-actions">
-          <WorkAction game={game} />
+          {!game.world && <WorkAction game={game} />}
           {isSettling ? (
             <p className="conquest-muted">{t('conquest.path.changeWait', { turn: life.changeReadyAt })}</p>
           ) : (
@@ -92,7 +60,7 @@ export function PathPanel({ game }: { game: ConquestState }) {
           {picker}
         </details>
       ) : (
-        (path === 'none' || changing) && picker
+        ((path === 'none' && !game.world) || changing) && picker
       )}
       {!!life?.chapters.length && (
         <details className="conquest-measures conquest-life-details">
