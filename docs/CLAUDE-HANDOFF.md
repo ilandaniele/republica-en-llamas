@@ -2,6 +2,16 @@
 
 Leer primero `CLAUDE.md`, después este archivo y `security_best_practices_report.md`.
 
+## 2026-12-28 — Viajes a la vista, menú según quién sos y una sola lista de acciones (rama `feat/clear-actions`, sin publicar)
+
+- **Viajes:** `PlannedRoute.stops` dice dónde termina cada día. `MapWorld.trips` los dibuja en 2D y 3D hasta llegar. `TripBlock` los muestra en la tarjeta. Orden nueva y gratis: `{ type: 'stay' }`.
+- **Menú:** `engine/world/areas.ts` (`hasSayIn`) decide qué cajones y solapas se ven; `web/world/panels.ts` arma el menú. `suits` en `ACTS` hace lo mismo con las
+  acciones del lugar (`actsOffered`). Es solo lo que se muestra: `actError` no cambió, así que `STORY_RULES` sigue en 9.
+- **Acciones:** `world/map/HeroActions.tsx` reúne trabajo, lugar, partido y plata. `NextSteps.tsx` cuenta en "Vos" lo que falta abrir.
+- **Figura:** `art/blender/mapkit/heroes.py` arma los tres personajes (civil, presidente, rebelde) con las personas de `keyart/cast`. Escala en `pieceLooks.ts`.
+- **Pruebas:** `areas.test.ts` en el motor y cuatro casos en `livingWorld.test.tsx`. Probado con doce personajes, y de 360 a 1920 px de ancho.
+- **Sin probar:** un teléfono real.
+
 ## 2026-12-28 — El mapa ocupa la pantalla (ideas de Realpolitiks 4) ([PR 240](https://github.com/ilandaniele/republica-en-llamas/pull/240), en producción)
 
 - **Escritorio:** el mapa llena la ventana y los paneles flotan encima (`world/shell.css`): menú arriba, tarjeta de la pieza a la izquierda desde

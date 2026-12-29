@@ -12,7 +12,9 @@ const SUGGESTED = 6;
 export function MoveSelf({ game }: { game: ConquestState }) {
   const { t } = useTranslation();
   const [isOpen, setOpen] = useState(false);
-  const { cell } = game.world!.hero;
+  const { cell, target: destination } = game.world!.hero;
+  const isTravelling = destination !== undefined;
+  const label = isTravelling ? 'changeDestination' : 'moveSelf';
   const places = useMemo(
     () =>
       destinations(game)
@@ -29,11 +31,11 @@ export function MoveSelf({ game }: { game: ConquestState }) {
       <button
         type="button"
         className="conquest-button"
-        data-tone={isOpen ? undefined : 'primary'}
+        data-tone={isOpen || isTravelling ? undefined : 'primary'}
         aria-expanded={isOpen}
         onClick={toggle}
       >
-        {t(isOpen ? 'conquest.world.ui.cancel' : 'conquest.world.ui.moveSelf')}
+        {t(`conquest.world.ui.${isOpen ? 'cancel' : label}`)}
       </button>
       {isOpen && (
         <PlaceList

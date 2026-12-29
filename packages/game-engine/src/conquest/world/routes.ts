@@ -12,6 +12,8 @@ export interface PlannedRoute {
   path: number[];
   /** Index in the path of the last cell reached this turn. */
   today: number;
+  /** Index in the path of the cell where each day ends, the arrival last. */
+  stops: number[];
   /** Turns the trip takes, this one included. */
   turns: number;
 }
@@ -28,17 +30,18 @@ interface Pace {
 function schedule(path: number[], { domain, left, full, isExpedition }: Pace): PlannedRoute {
   let points = left;
   let turns = 1;
-  let today = path.length - 1;
+  const stops: number[] = [];
   for (let step = 1; step < path.length; step++) {
     const cost = Math.min(full, stepCost(domain, path[step]!, isExpedition) ?? full);
     if (points < cost) {
-      if (turns === 1) today = step - 1;
+      stops.push(step - 1);
       turns += 1;
       points = full;
     }
     points -= cost;
   }
-  return { path, today, turns };
+  stops.push(path.length - 1);
+  return { path, today: stops[0]!, stops, turns };
 }
 
 /** The way the player would follow to a place and how long it takes, or null when there is none. */

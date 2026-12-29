@@ -104,7 +104,7 @@ function ProvinceActions({ game, province }: { game: ConquestState; province: Co
       <SpentActions actionPoints={game.actionPoints} />
       <ProtestActions game={game} province={province} />
       <DutyAction game={game} province={province} />
-      {!game.household && (
+      {game.player.party && !game.household && (
         <ActionButton game={game} action={{ type: 'militate', province: province.id }}>
           {t('conquest.action.militate')}
         </ActionButton>

@@ -15,7 +15,9 @@ export {
   unpackStoryLog,
 } from './record.js';
 export type { StoryRecord, StorySetup } from './record.js';
-export { ACTS, actError, actOdds, actsHere } from './acts.js';
+export { ACTS, actError, actOdds, actsHere, actsOffered, suitsPlayer } from './acts.js';
+export { AREAS, hasSayIn } from './areas.js';
+export type { Area } from './areas.js';
 export { spotAt } from './spots.js';
 export { GEAR, argentineUnit, argentineUnits, arsenalOf, foreignGear } from './arsenal.js';
 export type { Arsenal, Gear, NamedUnit } from './arsenal.js';

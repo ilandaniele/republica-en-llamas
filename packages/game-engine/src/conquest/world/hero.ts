@@ -91,6 +91,12 @@ export function walkHero(state: ConquestState, to: number): ConquestState {
   return updateWorld(state, { hero: moved });
 }
 
+/** Leaves a journey half way: the player stays where they are. */
+export function cancelJourney(state: ConquestState): ConquestState {
+  const { target: _target, ...hero } = state.world!.hero;
+  return updateWorld(state, { hero });
+}
+
 export const placeHero = (state: ConquestState, cell: number): ConquestState =>
   updateWorld(state, { hero: { cell, moves: 0 } });
 

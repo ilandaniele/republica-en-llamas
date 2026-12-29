@@ -97,6 +97,58 @@ describe('living world', () => {
     expect(useWorldStore.getState().goal).toBeNull();
   });
 
+  it('keeps a long trip in sight until it ends or is called off', () => {
+    show(civilian());
+    mount();
+    act(() => useWorldStore.getState().aim(capitalCell('94')));
+    fireEvent.click(button('Ir'));
+    expect(screen.getByText(/^De viaje a Ushuaia/)).toBeInTheDocument();
+    expect(screen.getByText(/^Llegada en \d+ turnos/)).toBeInTheDocument();
+    expect(document.querySelector('.flat-goal[data-under-way]')).toHaveTextContent(/Ushuaia: llegada en/);
+    fireEvent.click(button('Dejar el viaje'));
+    expect(world().hero.target).toBeUndefined();
+    expect(document.querySelector('.flat-goal')).not.toBeInTheDocument();
+  });
+
+  it('opens each drawer when the player has a use for it', () => {
+    const drawers = () =>
+      within(screen.getByRole('navigation', { name: 'Paneles del país' }))
+        .getAllByRole('button')
+        .map(({ textContent }) => textContent!.replace(/[\d!]/g, ''));
+    show(civilian());
+    mount();
+    expect(drawers()).toEqual(['Vos', 'Diario', 'País']);
+    show(president());
+    expect(drawers()).toEqual(['Vos', 'Diario', 'Unidades', 'Ciencia', 'Mundo', 'Gobierno']);
+  });
+
+  it('gathers on the card of the player everything an action can be spent on', () => {
+    const game = civilian();
+    show({ ...game, player: { ...game.player, path: 'journalist', party: 'ucr' } });
+    mount();
+    const list = screen.getByRole('region', { name: 'Qué podés hacer' });
+    for (const name of [
+      /Salir a buscar la nota/,
+      /Militar en Córdoba/,
+      /Recaudar fondos/,
+      /Contratar custodia/,
+    ])
+      expect(within(list).getByRole('button', { name })).toBeEnabled();
+    expect(screen.getAllByRole('button', { name: /Recaudar fondos/ })).toHaveLength(1);
+    expect(screen.queryByRole('button', { name: /clandestinidad|refugio/ })).not.toBeInTheDocument();
+    show({ ...game, actionPoints: 0 });
+    expect(within(list).queryByRole('button')).not.toBeInTheDocument();
+    expect(within(list).getByText(/Ya usaste todas tus acciones|Usaste/)).toBeInTheDocument();
+  });
+
+  it('says what is still closed and how to get to it', async () => {
+    show(civilian());
+    mount();
+    fireEvent.click(button('Vos'));
+    const locked = await screen.findByRole('region', { name: 'Lo que se abre más adelante' });
+    expect(locked).toHaveTextContent('CienciaAl llegar a la presidencia.');
+  });
+
   it('puts the world card first and applies the answer', () => {
     const game = civilian();
     show({

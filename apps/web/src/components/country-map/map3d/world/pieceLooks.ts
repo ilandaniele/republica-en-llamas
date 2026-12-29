@@ -28,10 +28,13 @@ const pair: readonly Figure[] = [
   { at: [0.03, -0.022], turn: -0.05 },
 ];
 
+/** The player stands out from everybody else at any distance. */
+const HERO_SCALE = 1.9;
+
 export const PIECE_LOOKS: Record<MapPiece['look'], PieceLook> = {
-  hero: { model: 'hero', scale: 1.35, figures: alone },
-  hero_president: { model: 'hero_president', scale: 1.35, figures: alone },
-  hero_rebel: { model: 'hero_rebel', scale: 1.35, figures: alone },
+  hero: { model: 'hero', scale: HERO_SCALE, figures: alone },
+  hero_president: { model: 'hero_president', scale: HERO_SCALE, figures: alone },
+  hero_rebel: { model: 'hero_rebel', scale: HERO_SCALE, figures: alone },
   infantry: { model: 'soldier', scale: 0.72, figures: squad },
   armor: { model: 'tank', scale: 0.72, figures: pair },
   artillery: { model: 'artillery', scale: 0.78, figures: alone },

@@ -1,6 +1,7 @@
 .world-menu {
   display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
   position: fixed;
   inset: auto 0 0;
   z-index: 20;
@@ -63,6 +64,10 @@
   .conquest-screen[data-world] {
     --cq-map-height: max(17rem, calc(100svh - 28rem));
     padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px));
+  }
+  /* Clear of the figures, which stay on top. */
+  [data-world] .conquest-map-view {
+    scroll-margin-block: 112px 84px;
   }
 }
 

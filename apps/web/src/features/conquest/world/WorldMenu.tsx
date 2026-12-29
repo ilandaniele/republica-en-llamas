@@ -4,7 +4,8 @@ import type { ConquestState } from '@republica/game-engine';
 import { Icon } from '../../../components/Icon.js';
 import type { IconName } from '../../../components/Icon.js';
 import { hasFreshNews } from './paper/frontPage.js';
-import { WORLD_PANELS, useWorldStore } from './worldStore.js';
+import { openPanels, panelTitle } from './panels.js';
+import { useWorldStore } from './worldStore.js';
 import type { WorldPanelId } from './worldStore.js';
 import './worldMenu.css';
 
@@ -27,14 +28,14 @@ function noticeOf(game: ConquestState, panel: WorldPanelId): number | '!' | null
   return panel === 'science' && isIdle ? '!' : null;
 }
 
-/** The six drawers of the living world: over the map on a desk, at the thumb's reach on a phone. */
+/** The drawers of the living world the player has a use for: over the map on a desk, at the thumb's reach on a phone. */
 export function WorldMenu({ game }: { game: ConquestState }) {
   const { t } = useTranslation();
   const panel = useWorldStore((s) => s.panel);
   const open = useWorldStore((s) => s.open);
   return (
     <nav className="world-menu" aria-label={t('conquest.world.ui.menu')}>
-      {WORLD_PANELS.map((id) => {
+      {openPanels(game).map((id) => {
         const notice = noticeOf(game, id);
         return (
           <button
@@ -45,7 +46,7 @@ export function WorldMenu({ game }: { game: ConquestState }) {
             onClick={() => open(panel === id ? null : id)}
           >
             <Icon name={ICONS[id]} />
-            <span>{t(`conquest.world.ui.panel.${id}`)}</span>
+            <span>{t(panelTitle(game, id))}</span>
             {notice !== null && (
               <span
                 className="world-menu-notice"

@@ -24,6 +24,7 @@ export function EndTurnButton({ game }: { game: ConquestState }) {
         type="button"
         className="conquest-button conquest-end-turn"
         data-tone="end"
+        data-early={game.actionPoints > 0 && !isBlocked}
         disabled={isBlocked}
         onClick={votes ? () => setVoting(true) : endTurn}
       >

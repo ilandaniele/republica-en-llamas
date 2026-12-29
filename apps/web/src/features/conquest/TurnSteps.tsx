@@ -5,6 +5,7 @@ import { Icon } from '../../components/Icon.js';
 import { SettledCards } from './SettledCards.js';
 import type { Deal } from './turnDeal.js';
 import { answeredCards } from './turnDeal.js';
+import { cellName } from './world/worldLabels.js';
 import './turnSteps.css';
 
 type StepState = 'done' | 'now' | 'later';
@@ -28,6 +29,7 @@ export function TurnSteps({ game, deal }: { game: ConquestState; deal: Deal | nu
   const { t } = useTranslation();
   if (game.isOver) return null;
   const { actionPoints } = game;
+  const trip = game.world?.hero.target;
   const canAct = !deal && actionPoints > 0;
   return (
     <section className="conquest-panel turn-steps" aria-labelledby="turn-steps-title">
@@ -49,10 +51,20 @@ export function TurnSteps({ game, deal }: { game: ConquestState; deal: Deal | nu
           state={canAct ? 'now' : actionPoints ? 'later' : 'done'}
           title={t(actionPoints ? 'conquest.help.step.act' : 'conquest.help.step.actDone')}
         >
-          {actionPoints > 0 && <p>{t('conquest.help.step.actHint', { count: actionPoints })}</p>}
+          {actionPoints > 0 && (
+            <p>
+              {t(game.world ? 'conquest.help.step.actHintMap' : 'conquest.help.step.actHint', {
+                count: actionPoints,
+              })}
+            </p>
+          )}
         </Step>
         <Step state={!deal && !actionPoints ? 'now' : 'later'} title={t('conquest.help.step.end')}>
-          <p>{t('conquest.help.step.endHint')}</p>
+          <p>
+            {trip === undefined
+              ? t('conquest.help.step.endHint')
+              : t('conquest.help.step.endHintTrip', { place: cellName(t, trip) })}
+          </p>
         </Step>
       </ol>
     </section>

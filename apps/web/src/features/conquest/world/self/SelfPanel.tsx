@@ -4,7 +4,6 @@ import {
   costOfLiving,
   debtOf,
   fortuneUpkeep,
-  heroMoves,
   jailOf,
   leadsResistance,
   openStories,
@@ -12,11 +11,12 @@ import {
 } from '@republica/game-engine';
 import type { ConquestState } from '@republica/game-engine';
 import { partyName } from '../../labels.js';
-import { ActsHere } from '../map/PieceBar.js';
+import { ActsHere } from '../map/ActsHere.js';
 import { PlaceList } from '../PlaceList.js';
 import { cellName, roleName, storyName } from '../worldLabels.js';
 import { showOnMap } from '../worldStore.js';
 import { GroupSection } from './GroupSection.js';
+import { NextSteps } from './NextSteps.js';
 import { destinations } from './destinations.js';
 import './self.css';
 
@@ -61,7 +61,7 @@ export function SelfPanel({ game }: { game: ConquestState }) {
           ) : (
             <Trait
               label={t('conquest.world.ui.moves')}
-              value={`${Math.round((hero.moves / heroMoves(game)) * 100)}%`}
+              value={t(hero.moves ? 'conquest.world.ui.canMove' : 'conquest.world.ui.hasMoved')}
             />
           )}
           <Trait label={t('conquest.world.money.title')} value={player.funds} />
@@ -76,7 +76,9 @@ export function SelfPanel({ game }: { game: ConquestState }) {
       </section>
       <section aria-labelledby="self-here">
         <h3 id="self-here">{t('conquest.world.ui.here')}</h3>
-        <ActsHere game={game} />
+        <div className="hero-actions-list">
+          <ActsHere game={game} />
+        </div>
       </section>
       <GroupSection game={game} />
       {stories.length > 0 && (
@@ -109,6 +111,7 @@ export function SelfPanel({ game }: { game: ConquestState }) {
           />
         </section>
       )}
+      <NextSteps game={game} />
     </div>
   );
 }

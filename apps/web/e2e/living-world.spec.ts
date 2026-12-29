@@ -35,7 +35,8 @@ test('a civilian answers cards, travels the map and keeps the game after a reloa
   await page.getByRole('button', { name: 'Ir', exact: true }).click();
   await clearTable(page);
 
-  for (const name of [/^Unidades/, /^Ciencia/, /^Mundo/, /^Gobierno/]) {
+  await expect(page.locator('.world-menu').getByRole('button')).toHaveText([/^Vos/, /^Diario/, /^País/]);
+  for (const name of [/^Diario/, /^País/]) {
     await openDrawer(page, name);
     await page.keyboard.press('Escape');
     await expect(drawer(page)).toBeHidden();

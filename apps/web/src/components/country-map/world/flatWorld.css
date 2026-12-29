@@ -62,6 +62,10 @@
   stroke-dasharray: 5 5;
 }
 
+.flat-goal[data-under-way] polyline {
+  stroke: var(--gold);
+}
+
 .flat-goal circle {
   fill: none;
   stroke: var(--gold);
@@ -70,6 +74,11 @@
 
 .flat-goal text {
   fill: #ffffff;
+}
+
+.flat-goal[data-under-way] text {
+  fill: var(--gold);
+  font-size: 13px;
 }
 
 .flat-goal[data-attack='true'] :is(polyline:not([data-later]), circle),

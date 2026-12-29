@@ -104,9 +104,11 @@ function FlatAftermath({ world, k }: { world: MapWorld; k: number }) {
   );
 }
 
-function FlatGoal({ goal: { cell, route, isAttack, label }, k }: { goal: MapGoal; k: number }) {
+function FlatGoal({ goal, k }: { goal: MapGoal; k: number }) {
+  const { cell, route, isAttack, isUnderWay, label } = goal;
+  const isReachedFromBelow = !!route && cellPoint(route.path[0]!)[1] > cellPoint(cell)[1];
   return (
-    <g className="flat-goal" data-attack={isAttack}>
+    <g className="flat-goal" data-attack={isAttack} data-under-way={isUnderWay}>
       {route && (
         <>
           <polyline points={line(route.path.slice(route.today))} data-later />
@@ -115,7 +117,7 @@ function FlatGoal({ goal: { cell, route, isAttack, label }, k }: { goal: MapGoal
       )}
       <g transform={`${at(cell)} scale(${k})`}>
         <circle r="13" />
-        <text y="28">{label}</text>
+        <text y={isReachedFromBelow ? -20 : 28}>{label}</text>
       </g>
     </g>
   );
@@ -123,7 +125,7 @@ function FlatGoal({ goal: { cell, route, isAttack, label }, k }: { goal: MapGoal
 
 /** The living world over the flat map, drawn at the same size at any zoom. */
 export function FlatWorld({ world, k }: { world: MapWorld; k: number }) {
-  const { reach, prey, goal, picked, scars, sites, matters, zones, garrisons, cardCell } = world;
+  const { reach, prey, goal, trips, picked, scars, sites, matters, zones, garrisons, cardCell } = world;
   const area = useMemo(() => squares(reach), [reach]);
   const showsSites = k < SITES_FROM;
   const named = useMemo(
@@ -183,6 +185,9 @@ export function FlatWorld({ world, k }: { world: MapWorld; k: number }) {
             ?
           </text>
         </g>
+      ))}
+      {trips.map((trip) => (
+        <FlatGoal key={trip.id} goal={trip} k={k} />
       ))}
       {goal && <FlatGoal goal={goal} k={k} />}
       {prey.map((cell) => (

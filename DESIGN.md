@@ -72,6 +72,10 @@ a photographic world, like the cards of a board game.
 - A met goal is a short notice. Only a closed chapter stops the game, with a dialog, confetti and what it paid.
 - What a piece can reach is drawn on the ground: a bright edge, and darker land beyond it. Targets carry a red ring.
 - An order always shows its route, how long it takes or the damage it expects, before it is confirmed.
+- A part of the game shows up when the player has a say in it (`engine/world/areas.ts`): units for whoever commands people, science and decrees for a president. The drawer "Vos" says what is still closed and how to get to it.
+- Everything an action can be spent on is in one list, on the card of the player ("Qué podés hacer"), with what each one brings. No other panel repeats it.
+- A trip of several turns stays drawn in gold until it ends: the line, a ring where each day ends, and a label with the arrival. The card says the same and lets the player call it off.
+- "End turn" is outlined while actions remain and filled when none do.
 - Blue badges are the state, dark red the rebels, white a foreign force, and gold garrisons.
 
 ## Phone and desktop

@@ -1,4 +1,4 @@
-import { Suspense, lazy, useState } from 'react';
+import { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ConquestMap } from './ConquestMap.js';
 import type { ConquestMapProps } from './ConquestMap.js';
@@ -32,13 +32,22 @@ export function ConquestMapView({
   const show3d = mode === '3d' && can3d;
   const map2d = <ConquestMap {...props} />;
 
+  const view = useRef<HTMLDivElement>(null);
+  const lastLook = useRef(props.world?.look.key);
+  const look = props.world?.look.key;
+  useEffect(() => {
+    if (look === lastLook.current) return;
+    lastLook.current = look;
+    view.current?.scrollIntoView?.({ block: 'nearest' });
+  }, [look]);
+
   const choose = (next: MapViewMode) => {
     setMode(next);
     saveMapViewMode(next);
   };
 
   return (
-    <div className="conquest-map-view">
+    <div ref={view} className="conquest-map-view">
       <div className="map-tools">
         <MapViewToggle
           mode={show3d ? '3d' : '2d'}
