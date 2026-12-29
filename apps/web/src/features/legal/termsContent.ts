@@ -17,7 +17,7 @@ const WITHDRAWAL_PAGE = '/api/store/withdraw';
 
 export const TERMS: Record<Language, Terms> = {
   es: {
-    updated: 'Última actualización: 22 de diciembre de 2026.',
+    updated: 'Última actualización: 29 de diciembre de 2026.',
     intro:
       'Estos términos explican en palabras simples cómo funciona República en Llamas. Si no estás de acuerdo con ellos, no uses el juego.',
     sections: [
@@ -47,7 +47,8 @@ export const TERMS: Record<Language, Terms> = {
       {
         title: 'Acceso Total y códigos',
         paragraphs: [
-          'Acceso Total es contenido virtual: desbloquea presidentes, escenarios y modos dentro del juego. No recibís ningún objeto físico.',
+          'Acceso Total es contenido virtual: desbloquea presidentes, escenarios, modos y la ayuda con IA dentro del juego. No recibís ningún objeto físico.',
+          'La ayuda con IA tiene un límite de consultas por día para cada cuenta y otro para todo el juego: si se agota, vuelve al día siguiente. Puede equivocarse; lo que dice es parte del juego, no un consejo real.',
           'Se entrega con un código que se canjea desde el perfil. Cada código sirve para una sola cuenta a la vez y el contenido queda en la cuenta que lo canjeó. Si borrás esa cuenta, el código se puede volver a canjear en otra.',
         ],
       },
@@ -77,7 +78,7 @@ export const TERMS: Record<Language, Terms> = {
     ],
   },
   en: {
-    updated: 'Last updated: 22 December 2026.',
+    updated: 'Last updated: 29 December 2026.',
     intro:
       'These terms explain in plain words how República en Llamas works. If you do not agree with them, do not use the game.',
     sections: [
@@ -107,7 +108,8 @@ export const TERMS: Record<Language, Terms> = {
       {
         title: 'Full Access and codes',
         paragraphs: [
-          'Full Access is virtual content: it unlocks presidents, scenarios and modes inside the game. You do not receive any physical item.',
+          'Full Access is virtual content: it unlocks presidents, scenarios, modes and the AI help inside the game. You do not receive any physical item.',
+          'The AI help has a daily limit of questions for each account and another for the whole game: if it runs out, it is back the next day. It can be wrong; what it says is part of the game, not real advice.',
           'It is delivered as a code that you redeem in your profile. Each code works on one account at a time, and the content stays with the account that redeemed it. If you delete that account, the code can be redeemed again on another one.',
         ],
       },

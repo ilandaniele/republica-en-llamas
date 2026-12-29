@@ -94,6 +94,8 @@ export const SHELL_ES: Record<string, string> = {
   'store.includes.scenarios': 'Los {{total}} escenarios históricos, también en Tu historia',
   'store.includes.crisisExpress': 'El modo Crisis Express',
   'store.includes.runs': 'Hasta 30 partidas guardadas por día',
+  'store.includes.ai':
+    'IA en Tu historia: contestá cartas con tus palabras y pedile consejo, hasta 30 veces por día',
   'store.dailyCap.title': 'Límite diario alcanzado',
   'store.dailyCap.body': 'Las próximas partidas se juegan sin guardar. Volvé más tarde.',
   'store.dailyCap.bodyUnlock':
@@ -229,6 +231,8 @@ export const SHELL_EN: Record<string, string> = {
   'store.includes.scenarios': 'All {{total}} historical scenarios, in Your story too',
   'store.includes.crisisExpress': 'Crisis Express mode',
   'store.includes.runs': 'Up to 30 saved runs per day',
+  'store.includes.ai':
+    'AI in Your story: answer cards in your own words and ask it for advice, up to 30 times a day',
   'store.dailyCap.title': 'Daily limit reached',
   'store.dailyCap.body': 'Your next runs will not be saved. Come back later.',
   'store.dailyCap.bodyUnlock': 'Your next runs will not be saved. Come back later or unlock Full Access.',

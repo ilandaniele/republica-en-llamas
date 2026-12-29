@@ -8,6 +8,7 @@ import { HeroFace } from '../../character/HeroFace.js';
 import type { MapPiece, MapWorld } from '../../../../components/country-map/world/mapWorld.js';
 import { useConquestStore } from '../../conquestStore.js';
 import { useIsDesk } from '../../layout.js';
+import { GuideBox } from '../../ai/GuideBox.js';
 import { ActionDeck } from '../actions/ActionDeck.js';
 import { ActionDots } from '../actions/ActionDots.js';
 import { OrderButton } from '../OrderButton.js';
@@ -96,7 +97,13 @@ function HeroOrders({ game }: { game: ConquestState }) {
   const { t } = useTranslation();
   const isDesk = useIsDesk();
   const open = useWorldStore((s) => s.open);
-  if (isDesk) return <ActionDeck game={game} />;
+  if (isDesk)
+    return (
+      <>
+        <ActionDeck game={game} />
+        <GuideBox game={game} />
+      </>
+    );
   return (
     <button
       type="button"

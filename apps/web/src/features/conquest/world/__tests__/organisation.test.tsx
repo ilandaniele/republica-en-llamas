@@ -11,6 +11,7 @@ import { unitKit, unitName } from '../unitNames.js';
 import { useWorldStore } from '../worldStore.js';
 
 vi.mock('@gsap/react', () => ({ useGSAP: vi.fn() }));
+vi.mock('../../ai/GuideBox.js', () => ({ GuideBox: () => null }));
 vi.mock('../../../../lib/analytics.js', () => ({ trackGameStarted: vi.fn() }));
 vi.mock('../../../../hooks/useEntitlements.js', () => ({
   useEntitlements: () => ({ hasEntitlement: () => true }),

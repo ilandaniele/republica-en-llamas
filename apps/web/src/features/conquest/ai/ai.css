@@ -12,6 +12,20 @@
   font-family: var(--font-readable);
 }
 
+/* Clear of the button that ends the turn, which stays over the foot of the card. */
+.ai-advice {
+  scroll-margin-bottom: 96px;
+}
+
+.world-panel-body > .ai-box {
+  padding: 0 16px 20px;
+}
+
+/* The answer is given: only going on is left. */
+.event-card:has(.ai-verdict) .conquest-event-choices {
+  display: none;
+}
+
 /* The card is light paper, unlike the panels. */
 .event-card .ai-box {
   --ai-ink: var(--card-ink);

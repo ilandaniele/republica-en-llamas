@@ -13,6 +13,7 @@ import { LaunchOrder } from '../atom/LaunchOrder.js';
 import { useWorldStore } from '../worldStore.js';
 
 vi.mock('@gsap/react', () => ({ useGSAP: vi.fn() }));
+vi.mock('../../ai/GuideBox.js', () => ({ GuideBox: () => null }));
 vi.mock('../../../../lib/analytics.js', () => ({ trackGameStarted: vi.fn() }));
 
 const CORDOBA = capitalCell('14');

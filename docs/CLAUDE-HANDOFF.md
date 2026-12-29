@@ -2,7 +2,17 @@
 
 Leer primero `CLAUDE.md`, después este archivo y `security_best_practices_report.md`.
 
-## 2026-12-29 — Partidas largas de punta a punta (rama `fix/playthrough`)
+## 2026-12-29 — IA prendida (rama `feat/turn-on-ai`)
+
+- **Qué:** `"ai": { "binding": "AI" }` en `apps/api/wrangler.jsonc`. Modelo `@cf/google/gemma-4-26b-a4b-it`. Para apagarla alcanza con sacar esa línea y desplegar.
+- **Costo medido:** unas 8 neuronas por respuesta libre y 5 por consejo. Con el tope de 300 por día son unas 2.400 de las 10.000 gratis.
+- **Cuelgues:** alrededor de una de cada veinte llamadas no contesta. `askModel` corta a los 9 segundos y prueba una vez más. Es una sola consulta para quien juega.
+- **Reglas del árbitro (`ai/answer.ts`):** las ganancias necesitan un precio (si no, `boundOwnEffect` las anula). Una trampa conserva sus pérdidas y ninguna ganancia (`harmOfOwnEffect`).
+- **Pantalla:** la guía también está en escritorio (`PieceBar`). Con el resultado a la vista se esconden las otras opciones de la carta.
+- **Textos:** lista de compra, términos y privacidad cuentan qué hace la IA, sus límites y qué se manda.
+- **Probado:** 20 casos reales por ronda (normales, tramposos, violentos, en inglés) y una partida local con cuenta de prueba, en celular y escritorio.
+
+## 2026-12-29 — Partidas largas de punta a punta ([PR 243](https://github.com/ilandaniele/republica-en-llamas/pull/243), en producción)
 
 - **Probado:** ocho partidas de 25 turnos con un robot (civil, dos presidentes, general, jefe de cartel, intendente y gobernador), en celular de 390 y 360 px, apaisado y
   escritorio. Todas llegaron al turno 26, votaron y no dieron errores de consola. La memoria quedó estable en siete minutos de presidente. Fue sin servidor: la cuenta y el
@@ -23,8 +33,7 @@ Leer primero `CLAUDE.md`, después este archivo y `security_best_practices_repor
 - **Unidades y diplomacia:** `world/forces/` y `world/nations/`: fichas con vida, reclutar en la misma pantalla y barra de íconos.
 - **IA:** `apps/api/src/ai/`, `routes/ai.ts`, migración `0018_ai_usage.sql`, `web/conquest/ai/`. El servidor revisa `full_access`, cuenta las llamadas (6 por minuto, 30 por día
   por persona, 300 por día en total) y limita los puntos con `boundOwnEffect`. La jugada `own_answer` se vuelve a limitar en el motor, así que el ranking la puede repetir.
-  **Está apagada:** para prenderla, agregar `"ai": { "binding": "AI" }` a `apps/api/wrangler.jsonc` y desplegar. Antes hay que sumar la IA a la lista de compra y a la página de
-  privacidad, y probar una llamada real de cada tipo: con el modelo real no se probó.
+  Prendida en la rama `feat/turn-on-ai`: ver la sección de arriba.
 - **Sin probar:** un teléfono real.
 
 ## 2026-12-28 — Viajes a la vista, menú según quién sos y una sola lista de acciones ([PR 241](https://github.com/ilandaniele/republica-en-llamas/pull/241), en producción)
