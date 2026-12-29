@@ -2,7 +2,16 @@
 
 Leer primero `CLAUDE.md`, después este archivo y `security_best_practices_report.md`.
 
-## 2026-12-29 — Pantalla más gráfica, tutorial jugable y ayuda con IA apagada (rama `feat/playful-mobile`)
+## 2026-12-29 — Partidas largas de punta a punta (rama `fix/playthrough`)
+
+- **Probado:** ocho partidas de 25 turnos con un robot (civil, dos presidentes, general, jefe de cartel, intendente y gobernador), en celular de 390 y 360 px, apaisado y
+  escritorio. Todas llegaron al turno 26, votaron y no dieron errores de consola. La memoria quedó estable en siete minutos de presidente. Fue sin servidor: la cuenta y el
+  acceso completo estaban simulados.
+- **Corregido:** `Modal` contesta Escape y Tab aunque el foco haya quedado fuera de la ventana (pasaba al deshabilitarse el botón recién tocado).
+- **Corregido:** el cartel de destino del mapa 3D ocupa hasta 11rem y pasa a otro renglón; antes se cortaba bajo los botones.
+- **Para el que escriba otro robot:** los días de elección el botón abre el cuarto oscuro, y las leyes del Congreso usan la misma clase `conquest-ballot`.
+
+## 2026-12-29 — Pantalla más gráfica, tutorial jugable y ayuda con IA apagada ([PR 242](https://github.com/ilandaniele/republica-en-llamas/pull/242), en producción)
 
 - **Acciones:** `world/actions/` reemplaza a `HeroActions`, `ActsHere` y `MoveSelf`. `actionGroups.ts` dice qué grupos tiene cada personaje; `ActionDeck` los muestra con
   solapas de íconos. En celular se abre como cajón (`ActionsDrawer`).

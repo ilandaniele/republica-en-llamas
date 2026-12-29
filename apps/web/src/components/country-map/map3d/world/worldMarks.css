@@ -72,8 +72,12 @@
 }
 
 .conquest-3d-goal {
+  width: max-content;
+  max-width: 11rem;
   background: var(--gold);
   color: var(--night);
+  text-align: center;
+  white-space: normal;
 }
 
 .conquest-3d-goal[data-attack='true'] {

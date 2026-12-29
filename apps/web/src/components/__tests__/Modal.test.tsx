@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { LazyMotion, domAnimation } from 'framer-motion';
 import { Modal } from '../Modal.js';
@@ -49,6 +49,18 @@ describe('Modal', () => {
     fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape' });
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     expect(trigger).toHaveFocus();
+  });
+
+  it('still answers the keyboard when the focused button goes away', () => {
+    render(<Harness />);
+    fireEvent.click(screen.getByText('Abrir'));
+    act(() => (document.activeElement as HTMLElement).blur());
+    fireEvent.keyDown(document.body, { key: 'Tab' });
+    expect(screen.getByText('Primero')).toHaveFocus();
+    act(() => (document.activeElement as HTMLElement).blur());
+    screen.getByText('Abrir').focus();
+    fireEvent.keyDown(screen.getByText('Abrir'), { key: 'Escape' });
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 
   it('calls onEscape only when provided', () => {
