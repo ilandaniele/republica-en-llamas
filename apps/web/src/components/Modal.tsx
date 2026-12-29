@@ -37,6 +37,25 @@ function useDialogFocus(
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 }
 
+/** Pressing a button can disable or remove it, and then the focus is left outside the dialog. */
+function useStrayKeys(dialogRef: RefObject<HTMLElement | null>, onEscape?: () => void) {
+  useEffect(() => {
+    const handleStrayKey = (event: globalThis.KeyboardEvent) => {
+      const dialog = dialogRef.current;
+      const isTopmost = [...document.querySelectorAll('[aria-modal="true"]')].at(-1) === dialog;
+      if (!dialog || !isTopmost || dialog.contains(event.target as Node)) return;
+      if (event.key === 'Escape') onEscape?.();
+      else if (event.key === 'Tab') {
+        event.preventDefault();
+        const focusable = focusableIn(dialog);
+        (focusable.at(event.shiftKey ? -1 : 0) ?? dialog).focus();
+      }
+    };
+    document.addEventListener('keydown', handleStrayKey);
+    return () => document.removeEventListener('keydown', handleStrayKey);
+  }, [dialogRef, onEscape]);
+}
+
 function trapTab(event: KeyboardEvent<HTMLDivElement>, dialog: HTMLElement) {
   const focusable = focusableIn(dialog);
   const first = focusable[0];
@@ -59,6 +78,7 @@ function trapTab(event: KeyboardEvent<HTMLDivElement>, dialog: HTMLElement) {
 export function Modal({ onEscape, initialFocusRef, onKeyDown, children, ...props }: ModalProps) {
   const dialogRef = useRef<HTMLDivElement>(null);
   useDialogFocus(dialogRef, initialFocusRef);
+  useStrayKeys(dialogRef, onEscape);
 
   const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     onKeyDown?.(event);
