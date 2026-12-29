@@ -2,7 +2,7 @@
 
 Leer primero `CLAUDE.md`, después este archivo y `security_best_practices_report.md`.
 
-## 2026-12-29 — Carrera política por pasos y plan rehecho (rama `feat/political-career`)
+## 2026-12-29 — Carrera política por pasos y plan rehecho ([PR 250](https://github.com/ilandaniele/republica-en-llamas/pull/250), en producción)
 
 - **Escalera:** partido, presidencia de la sección, concejal, intendente, gobernador y después diputado, senador o presidente. `player.reached` recuerda lo ganado y
   `openOffices` (engine) dice a qué cargos se puede ir. El Senado es un cargo propio.
@@ -15,7 +15,7 @@ Leer primero `CLAUDE.md`, después este archivo y `security_best_practices_repor
 - **Plan:** `docs/plan-desarrollo.md` se escribió de nuevo por temas y con lo que falta en orden. La tabla de 30 fases quedó en el historial de git.
 - **Sin probar:** un teléfono real y una partida online con personas.
 
-## 2026-12-29 — Mapa más lindo y arranque más rápido (rama `feat/prettier-map`)
+## 2026-12-29 — Mapa más lindo y arranque más rápido ([PR 250](https://github.com/ilandaniele/republica-en-llamas/pull/250), en producción)
 
 - **Cielo y suelo:** nubes con volumen que no tapan el país, neblina del color del cielo y praderas más ricas. Sin costo en cuadros por segundo.
 - **Paquete del mapa:** `bundling/mapPack.ts` junta modelos y terreno ya armado en un archivo comprimido al compilar. Con 4G y teléfono simulado el mapa aparece en unos 7,7 s; antes, 13,4 s.
