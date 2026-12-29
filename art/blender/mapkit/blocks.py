@@ -219,27 +219,41 @@ def tower():
     finish_block(2.0, 4)
 
 
+def garden(points, colour):
+    """A lawn that sinks into the ground around it, so its rim never shows as a step."""
+    ring_at = lambda grow, z: [(x * grow, y * grow, z) for x, y in points]  # noqa: E731
+    loft(colour, [ring_at(1.22, -0.012), ring_at(1, 0.0006)], SMOOTH, (False, True), jitter=0.02)
+
+
+#: The leafy edge of a town: the corners of its ground, uneven so that no two neighbours line up.
+OUTSKIRTS = ((-0.047, -0.036), (-0.02, -0.049), (0.026, -0.046), (0.049, -0.024), (0.046, 0.022), (0.03, 0.048), (-0.018, 0.045), (-0.049, 0.027))
+
+
 def suburb():
-    """Where a town gives way to the country: loose homes on earth tracks, with no pavement around them."""
-    homes = ((-0.031, -0.028, 0.2), (0.004, -0.033, -0.1), (0.033, -0.022, 0.25), (-0.036, 0.008, 1.45), (0.03, 0.014, 1.7),
-             (-0.022, 0.036, 0.1), (0.012, 0.033, -0.2), (0.041, 0.041, 0.4), (-0.004, 0.003, 0.8))
-    roofs = (ZINC, TILE, None, TILE_DARK, ZINC, None, TILE, ZINC, None)
+    """Where a town gives way to the country: homes with gardens along two earth lanes, under plenty of trees."""
+    garden(OUTSKIRTS, GRASS)
+    deck(SOIL, 0.096, 0.005, 0.0009, 0, -0.004)
+    deck(SOIL, 0.005, 0.044, 0.0008, 0.006, 0.02)
+    roofs = (TILE, ZINC, TILE, None, TILE_DARK, TILE, None, TILE, ZINC, TILE)
+    homes = [(-0.038 + i * 0.0185, -0.0165 - (i % 2) * 0.003, 0) for i in range(5)]
+    homes += [(-0.036, 0.0095, BACK), (-0.0165, 0.0105, BACK), (0.0205, 0.0105, BACK), (0.037, 0.0095, BACK), (-0.0055, 0.0315, RIGHT)]
     for index, (x, y, turn) in enumerate(homes):
-        wide, deep = 0.0115 + index % 3 * 0.0012, 0.0085
+        wide, deep = 0.0118 + index % 3 * 0.0012, 0.0092
         with at(x, y, 0, turn):
             block(MODERN[(index * 3) % 8], wide, deep, STOREY + 0.012, z=-0.011)
             with at(0, 0, 0.001):
                 windows(wide, STOREY, 0, -deep / 2, 0, FRONT, 2, 1, (0.45, 0.45))
                 if roofs[index]:
-                    hip_roof(roofs[index], wide, deep, 0.003, STOREY, 0.0008)
+                    hip_roof(roofs[index], wide, deep, 0.0034, STOREY, 0.0008)
                 else:
                     flat_roof(ROOFING, wide, deep, STOREY)
-        side = 1 if index % 2 else -1
-        tree(x + side * 0.0095, y + 0.006, 0.0115 + index % 3 * 0.002, -0.001, spread=1.2)
-        with detail():
-            tree(x - side * 0.009, y - 0.0065, 0.009, -0.001, spread=1.2)
-            if index % 3 == 0:
-                car(x + side * 0.0085, y - 0.004, 0.001, turn, length=0.006)
+            tree((-1) ** index * 0.0088, 0.0095, 0.0105 + index % 3 * 0.0018, -0.001, spread=1.3)
+            with detail():
+                box(LEAF, (wide * 0.8, 0.0012, 0.0016), (0, -deep / 2 - 0.0035, 0.0012))
+                if index % 3 == 0:
+                    car(0.0085, -0.0045, 0.0008, RIGHT, length=0.006)
+    for index, (x, y) in enumerate(((-0.03, 0.033), (0.026, 0.032), (0.04, 0.03), (-0.017, 0.037), (-0.03, -0.036), (0.012, -0.036), (0.036, -0.033))):
+        tree(x, y, 0.013 + index % 3 * 0.002, -0.001, spread=1.35)
 
 
 def square(half, z):

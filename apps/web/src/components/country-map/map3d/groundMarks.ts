@@ -22,15 +22,15 @@ const URBAN = 0;
 const WORN = 1;
 const ROAD_RADIUS = 0.75;
 const ROAD_STEP = 0.5;
-/** Wear above which nothing grows. */
-const CLEARED = 60;
+/** Wear above which nothing grows: grass reaches the last gardens of a town, and keeps clear of roads and yards. */
+const CLEARED = { [URBAN]: 170, [WORN]: 60 } as const;
 
 /** Tells whether people have cleared a spot, in map units, for a town, a road or a yard. */
 export function clearings({ image }: DataTexture): (x: number, y: number) => boolean {
   const data = image.data as Uint8Array;
   return (x, y) => {
     const texel = (Math.floor(y - TOP) * COLS + Math.floor(x - LEFT)) * 2;
-    return Math.max(data[texel + URBAN] ?? 0, data[texel + WORN] ?? 0) > CLEARED;
+    return (data[texel + URBAN] ?? 0) > CLEARED[URBAN] || (data[texel + WORN] ?? 0) > CLEARED[WORN];
   };
 }
 

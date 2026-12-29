@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import type { Vector3 } from 'three';
 import type { PlaceKind } from '@republica/game-engine';
 import type { MapGarrison, MapSite } from '../../world/mapWorld.js';
 import { FORCE_BADGE } from '../../map/warMarks.js';
@@ -8,6 +9,7 @@ import type { MapModelName, MapModels } from '../models.js';
 import { PlaceLabel } from '../PlaceLabel.js';
 import { ZoomGroup } from '../ZoomGroup.js';
 import { BUILDING_FACTOR } from '../zoomScale.js';
+import { harborSpots } from '../campaign.js';
 import { cellSpot } from './cells.js';
 
 interface SitePart {
@@ -40,14 +42,21 @@ const SITE_PARTS: Record<PlaceKind, readonly SitePart[]> = {
   ],
   mine: [{ model: 'silo', at: [0, 0], turn: 0.7, scale: 0.8 }],
 };
+/** A port this close to an anchorage is already drawn there, with its crane on the quay. */
+const HARBOR_REACH = 0.5;
+const hasHarbor = (spot: Vector3) => harborSpots().some(({ quay }) => quay.distanceTo(spot) < HARBOR_REACH);
 /** Seen from the middle views on, under any city. */
 const SITE_RANK = { rank: 30, reach: 7.5 } as const;
 
 function Site({ site, models }: { site: MapSite; models: MapModels }) {
   const spot = useMemo(() => cellSpot(site.cell), [site.cell]);
+  const parts = useMemo(
+    () => (site.kind === 'port' && hasHarbor(spot) ? [] : SITE_PARTS[site.kind as PlaceKind]),
+    [site.kind, spot],
+  );
   return (
     <ZoomGroup position={spot} base={1} max={BUILDING_FACTOR}>
-      {SITE_PARTS[site.kind as PlaceKind].map(({ model, at: [x, z], turn, scale }, index) => (
+      {parts.map(({ model, at: [x, z], turn, scale }, index) => (
         <Model
           key={index}
           name={model}
