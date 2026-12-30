@@ -2,7 +2,7 @@
 
 Leer primero `CLAUDE.md`, después este archivo y `security_best_practices_report.md`.
 
-## 2026-12-29 — Varias partidas por cuenta, pantalla más limpia, personas y ciudades nuevas (rama `feat/many-saved-games`, sin publicar)
+## 2026-12-30 — Varias partidas por cuenta, pantalla más limpia, personas y ciudades nuevas ([PR 251](https://github.com/ilandaniele/republica-en-llamas/pull/251), en producción)
 
 - **Partidas:** migración `0019_conquest_games.sql`, hasta `MAX_SAVED_GAMES` por cuenta. `cloud/GamesDialog.tsx` las lista con su cara. Se abre desde la portada y desde Opciones.
 - **Elegir y ordenar:** `world/map/PlayPanel.tsx` (izquierda) muestra pieza, provincia o descanso. Botón derecho: `GoalPrompt`. Teléfono: `GoalOrder`. Se fue `PieceBar`.
@@ -13,6 +13,7 @@ Leer primero `CLAUDE.md`, después este archivo y `security_best_practices_repor
 - **Personas:** `art/blender/human_models.py` + `mapkit/humans.py` reemplazan a `heroes.py`. Usan MPFB 2.0.18 y los paquetes CC0 `makehuman_system_assets` y `suits01`, fuera
   del repo (`~/.cache/mpfb`). Ver `art/README.md`. Al acercarse, la figura se achica más que los edificios (`FIGURE_FACTOR`).
 - **Ciudades:** paleta más clara, vidrio celeste y afueras con jardines y calles (`suburb` en `mapkit/blocks.py`). El pasto llega hasta las casas (`CLEARED` en `groundMarks.ts`).
+- **Caras:** `character/faces.ts` decide el retrato de cada personaje para el panel y para «Tus partidas». Los presidentes históricos sin retrato usan una escena de su época.
 - **Sin probar:** un teléfono real.
 
 ## 2026-12-29 — Carrera política por pasos y plan rehecho ([PR 250](https://github.com/ilandaniele/republica-en-llamas/pull/250), en producción)
