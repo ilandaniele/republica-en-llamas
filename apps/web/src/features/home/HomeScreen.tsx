@@ -13,7 +13,7 @@ import { usePrefetchLeaderboard } from '../../hooks/useLeaderboard.js';
 import { useResumableRuns } from '../../hooks/useResumableRuns.js';
 import { isOfflineMode } from '../../lib/api.js';
 import { useGameStore } from '../../stores/gameStore.js';
-import { savedStoryTurn } from '../../lib/savedStory.js';
+import { savedStory } from '../../lib/savedStory.js';
 import { sceneOf } from './homeModes.js';
 import type { HomeMode } from './homeModes.js';
 import { ModeMenu } from './ModeMenu.js';
@@ -31,7 +31,7 @@ export default function HomeScreen() {
   );
   const { user } = useAuth();
   const runs = useResumableRuns();
-  const [storyTurn] = useState(savedStoryTurn);
+  const [story] = useState(savedStory);
 
   return (
     <div className="home">
@@ -52,8 +52,8 @@ export default function HomeScreen() {
         </p>
       )}
       <div className="home-board" data-mode={mode}>
-        <ModeMenu mode={mode} onChange={setMode} runs={runs} storyTurn={storyTurn} />
-        <ModePanel mode={mode} runs={runs} hasStory={storyTurn !== null} />
+        <ModeMenu mode={mode} onChange={setMode} runs={runs} story={story} />
+        <ModePanel mode={mode} runs={runs} hasStory={story !== null} />
       </div>
       {!user && !isOfflineMode && (
         <p className="home-note home-guest">

@@ -9,6 +9,7 @@ import { HudFigures } from '../help/HudFigures.js';
 import { turnText } from '../labels.js';
 import { IncomingNotice } from './atom/IncomingNotice.js';
 import { countryFigures } from './hudFigures.js';
+import { CountryDetails } from './CountryDetails.js';
 import { useWorldStore } from './worldStore.js';
 import './worldHud.css';
 
@@ -42,7 +43,11 @@ export function WorldHud({ game }: { game: ConquestState }) {
         >
           <Icon name="gear" />
         </button>
-        <HudFigures kind="country" figures={countryFigures(t, game, lastTurn)} />
+        <HudFigures
+          kind="country"
+          figures={countryFigures(t, game, lastTurn)}
+          details={(item) => <CountryDetails game={game} item={item} />}
+        />
       </header>
       {isUnsaved && <CloudStatus />}
       <IncomingNotice game={game} className="world-hud-warning" />

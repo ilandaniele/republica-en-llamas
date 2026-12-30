@@ -85,8 +85,8 @@ vec4 wornGround(vec2 marks, float distance) {
   float town = smoothstep(0.2, 0.7, marks.r + ragged * 0.55 * step(0.01, marks.r));
   float earth = smoothstep(0.15, 0.7, marks.g + ragged * 0.4 * step(0.01, marks.g));
   float garden = smoothstep(0.45, 0.62, noise(vGround.xz * 48.0)) * broken * 0.75;
-  vec3 lots = mix(vec3(0.2, 0.18, 0.12), vec3(0.11, 0.16, 0.06), garden) * (1.0 + ragged * 0.4);
+  vec3 lots = mix(vec3(0.17, 0.19, 0.09), vec3(0.11, 0.17, 0.055), garden) * (1.0 + ragged * 0.4);
   vec3 soil = vec3(0.33, 0.25, 0.15) * (1.0 + ragged * 0.4);
-  return vec4(mix(soil, lots, town), max(town * 0.6, earth * 0.45));
+  return vec4(mix(soil, lots, town), max(town * 0.5, earth * 0.45));
 }
 `;

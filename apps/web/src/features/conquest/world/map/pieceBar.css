@@ -40,6 +40,13 @@
   object-position: top;
 }
 
+.piece-photo {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
 .piece-icon[data-side='rebels'] {
   background: #ff8a73;
 }
@@ -168,6 +175,62 @@
   gap: 8px;
 }
 
+/* The way back to the player's own figure: a face, a name and where they are. */
+.piece-self {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 52px;
+  padding: 4px;
+  border-radius: var(--radius);
+  text-align: left;
+  transition: background-color 140ms var(--ease-out);
+}
+
+.piece-self > .icon,
+.piece-self > svg {
+  box-sizing: border-box;
+  width: 44px;
+  height: 44px;
+  padding: 8px;
+  border-radius: 50%;
+  background: var(--gold);
+  color: var(--night);
+}
+
+.piece-self-text {
+  display: grid;
+  min-width: 0;
+  color: var(--ink-muted);
+  font-size: 0.9rem;
+  line-height: 1.35;
+}
+
+.piece-self-text strong {
+  overflow: hidden;
+  color: var(--white);
+  font-size: 1.05rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .piece-self:hover {
+    background: var(--raised);
+  }
+}
+
+/* The map is the way to pick a place; the list by name shows up for whoever arrives with the keyboard. */
+.piece-bar > .conquest-picker:not(:focus-within) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
 .piece-hint {
   color: var(--ink-soft);
   font-size: 0.9rem;
@@ -205,13 +268,6 @@
 .piece-orders .conquest-button {
   width: auto;
   min-width: 6.5rem;
-  justify-content: center;
-}
-
-.piece-back {
-  width: auto;
-  min-width: 11rem;
-  justify-self: start;
   justify-content: center;
 }
 

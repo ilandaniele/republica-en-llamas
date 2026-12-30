@@ -42,7 +42,7 @@ export function SelfPanel({ game }: { game: ConquestState }) {
     <div className="self-panel">
       <section aria-labelledby="self-name">
         <div className="self-card">
-          <HeroFace id={game.character} fallback={null} />
+          <HeroFace game={game} fallback={null} />
           <div>
             <h3 id="self-name">{player.name}</h3>
             <p className="self-role">

@@ -1,7 +1,7 @@
 import { parseEmblem, parseTodaysWorld } from '@republica/game-engine';
 import type { ConquestRecord, ConquestSave, Emblem, StoryRecord } from '@republica/game-engine';
 import { apiSend } from '../../../lib/api.js';
-import { createSaveApi } from '../../../lib/cloudSave/saveApi.js';
+import { createSaveApi, readCloudSave } from '../../../lib/cloudSave/saveApi.js';
 import type { ConquestTicket } from '../conquestStore.js';
 import { readSave } from '../readSave.js';
 import type { CloudSave as CloudSaveOf } from '../../../lib/cloudSave/saveApi.js';
@@ -24,7 +24,15 @@ function parseSyncedSave(value: unknown): SyncedSave | null {
   return emblem === undefined ? save : { ...save, emblem: parseEmblem(emblem) };
 }
 
-export const conquestSaveApi = createSaveApi('conquest/save', parseSyncedSave);
+const SAVE_PATH = 'conquest/save';
+
+/** The account keeps several games: this browser asks for the one it has open, or the one it last had. */
+export const conquestSaveApi = createSaveApi(SAVE_PATH, parseSyncedSave, (local, { revision }) => {
+  if (local) return { id: String(local.game.seed) };
+  return revision ? { revision } : null;
+});
+
+export const fetchSavedGame = (id: number) => readCloudSave(SAVE_PATH, { id: String(id) }, parseSyncedSave);
 
 function timeout(ms: number): Promise<null> {
   return new Promise((resolve) => setTimeout(resolve, ms, null));

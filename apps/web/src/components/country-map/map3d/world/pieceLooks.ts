@@ -29,7 +29,7 @@ const pair: readonly Figure[] = [
 ];
 
 /** The player stands out from everybody else at any distance. */
-const HERO_SCALE = 1.9;
+const HERO_SCALE = 1.45;
 
 export const PIECE_LOOKS: Record<MapPiece['look'], PieceLook> = {
   hero: { model: 'hero', scale: HERO_SCALE, figures: alone },

@@ -53,7 +53,7 @@ Lo ganado queda abierto. Un senador puede volver a ser gobernador, pasar a Diput
 | Ayuda | Tutorial jugable y una guía con inteligencia artificial |
 | Cuenta y tienda | Español e inglés, guardado en la nube, ranking y venta por Impultienda |
 
-### Hecho, falta publicar
+### Lo último que se publicó
 
 - La carrera política por pasos, con el Senado como cargo propio y cuatro cartas nuevas.
 - Un mapa más lindo, con nubes y mejor suelo, que abre casi en la mitad del tiempo (de 13,4 a 7,7 segundos en un celular simulado).
@@ -62,13 +62,12 @@ Lo ganado queda abierto. Un senador puede volver a ser gobernador, pasar a Diput
 
 | Orden | Qué | Por qué | Quién |
 |---|---|---|---|
-| 1 | Publicar lo que está listo | Para poder probarlo | Vos das el sí, yo lo publico |
-| 2 | Jugarlo en tu celular | Nunca se probó en un teléfono real, solo simulado | Vos |
-| 3 | Una partida online con amigos | Se probó con jugadores de prueba, no con personas | Vos |
-| 4 | Ajustar según lo que cueste entender o aburra | Es lo que más puede mejorar el juego | Yo, con tus notas |
-| 5 | La primera venta real | Confirma que el cobro y la entrega andan | Quien compre |
-| 6 | Revisión legal de los términos | Están publicados, pero no los leyó nadie de derecho | Un profesional |
-| 7 | Actualizar librerías | Hay cinco actualizaciones esperando. Cuatro son versiones grandes y pueden romper algo | Yo |
+| 1 | Jugarlo en tu celular | Nunca se probó en un teléfono real, solo simulado | Vos |
+| 2 | Una partida online con amigos | Se probó con jugadores de prueba, no con personas | Vos |
+| 3 | Ajustar según lo que cueste entender o aburra | Es lo que más puede mejorar el juego | Yo, con tus notas |
+| 4 | La primera venta real | Confirma que el cobro y la entrega andan | Quien compre |
+| 5 | Revisión legal de los términos | Están publicados, pero no los leyó nadie de derecho | Un profesional |
+| 6 | Actualizar librerías | Hay cinco actualizaciones esperando. Cuatro son versiones grandes y pueden romper algo | Yo |
 
 ### Para más adelante, si querés
 

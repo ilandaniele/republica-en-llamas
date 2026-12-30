@@ -1,4 +1,4 @@
-import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, renderHook, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
@@ -14,6 +14,8 @@ import ConquestScreen from '../../ConquestScreen.js';
 import { loadConquestSave, useConquestStore } from '../../conquestStore.js';
 import manifest from '../../../../assets/image-manifest.json';
 import { hasWorldCardScene, worldCardScene } from '../worldCardScenes.js';
+import { provinceName } from '../../labels.js';
+import { useWorldMap } from '../map/useWorldMap.js';
 import { useWorldStore } from '../worldStore.js';
 
 vi.mock('@gsap/react', () => ({ useGSAP: vi.fn() }));
@@ -52,6 +54,7 @@ const president = () =>
   );
 const show = (game: ConquestState) => act(() => useConquestStore.setState({ game, selected: null }));
 const world = () => useConquestStore.getState().game!.world!;
+const pickSelf = () => act(() => useWorldStore.getState().pick('hero'));
 const button = (name: string | RegExp) => screen.getByRole('button', { name });
 
 beforeEach(async () => {
@@ -92,17 +95,49 @@ describe('living world', () => {
   it('walks the player to the chosen cell after a confirmation', () => {
     show(civilian());
     mount();
+    pickSelf();
     const from = world().hero.cell;
     const to = [...heroReach(useConquestStore.getState().game!).keys()].find((cell) => cell !== from)!;
     act(() => useWorldStore.getState().aim(to));
+    expect(world().hero.cell).toBe(from);
     fireEvent.click(button('Ir'));
     expect(world().hero.cell).toBe(to);
+    expect(useWorldStore.getState().goal).toBeNull();
+  });
+
+  it('starts with nobody picked and shows one thing at a time in the panel', () => {
+    show(civilian());
+    mount();
+    const panel = within(screen.getByRole('region', { name: 'Lo que elegiste' }));
+    expect(panel.queryByRole('region', { name: 'Acciones' })).not.toBeInTheDocument();
+    fireEvent.click(panel.getByRole('button', { name: /^Ana/ }));
+    expect(panel.getByRole('region', { name: 'Acciones' })).toBeInTheDocument();
+    act(() => useConquestStore.getState().select('02'));
+    expect(useWorldStore.getState().piece).toBeNull();
+    expect(panel.getByRole('heading', { name: provinceName('02') })).toBeInTheDocument();
+    expect(panel.queryByRole('region', { name: 'Acciones' })).not.toBeInTheDocument();
+    fireEvent.keyDown(document.body, { key: 'Escape' });
+    expect(useConquestStore.getState().selected).toBeNull();
+  });
+
+  it('shows a place with the left button and orders the picked piece with the right one', () => {
+    show(civilian());
+    const map = renderHook(() => useWorldMap(useConquestStore((s) => s.game)!));
+    const to = capitalCell('02');
+    pickSelf();
+    act(() => map.result.current!.onCell(to, true));
+    expect(useWorldStore.getState()).toMatchObject({ piece: 'hero', goal: to });
+    act(() => map.result.current!.onCell(to, false));
+    expect(useWorldStore.getState()).toMatchObject({ piece: null, goal: null });
+    expect(useConquestStore.getState().selected).toBe('02');
+    act(() => map.result.current!.onCell(to, true));
     expect(useWorldStore.getState().goal).toBeNull();
   });
 
   it('keeps a long trip in sight until it ends or is called off', () => {
     show(civilian());
     mount();
+    pickSelf();
     act(() => useWorldStore.getState().aim(capitalCell('94')));
     fireEvent.click(button('Ir'));
     expect(screen.getByText(/^De viaje a Ushuaia/)).toBeInTheDocument();
@@ -120,7 +155,7 @@ describe('living world', () => {
         .map(({ textContent }) => textContent!.replace(/[\d!]/g, ''));
     show(civilian());
     mount();
-    expect(drawers()).toEqual(['Vos', 'Diario', 'País']);
+    expect(drawers()).toEqual(['Vos', 'Diario']);
     show(president());
     expect(drawers()).toEqual(['Vos', 'Diario', 'Unidades', 'Ciencia', 'Mundo', 'Gobierno']);
   });
@@ -128,6 +163,7 @@ describe('living world', () => {
   it('keeps the guide next to the actions on a desk', () => {
     show(civilian());
     mount();
+    pickSelf();
     const card = screen.getByRole('region', { name: 'Acciones' }).parentElement!;
     expect(within(card).getByText('Guide with AI')).toBeInTheDocument();
   });
@@ -136,6 +172,7 @@ describe('living world', () => {
     const game = civilian();
     show({ ...game, player: { ...game.player, path: 'journalist', party: 'ucr' } });
     mount();
+    pickSelf();
     const deck = within(screen.getByRole('region', { name: 'Acciones' }));
     const offers = {
       Trabajo: [/Salir a buscar la nota/, /Recaudar fondos/],
@@ -279,15 +316,12 @@ describe('living world', () => {
     expect(world().units[0]!.cell).toBe(capitalCell('14'));
   });
 
-  it('takes orders for the player again once the picked unit is gone', () => {
+  it('lets go of a unit that is gone', () => {
     show(civilian());
     act(() => useWorldStore.getState().pick(90));
     mount();
-    const from = world().hero.cell;
-    const to = [...heroReach(useConquestStore.getState().game!).keys()].find((cell) => cell !== from)!;
-    act(() => useWorldStore.getState().aim(to));
-    fireEvent.click(button('Ir'));
-    expect(world().hero.cell).toBe(to);
+    expect(button(/^Ana/)).toBeInTheDocument();
+    expect(document.querySelector('.piece-head')).not.toBeInTheDocument();
   });
 
   it('asks twice before disbanding a unit', async () => {
@@ -309,6 +343,6 @@ describe('living world', () => {
       useWorldStore.getState().open('science');
       useConquestStore.getState().abandon();
     });
-    expect(useWorldStore.getState()).toMatchObject({ piece: 'hero', panel: null, goal: null });
+    expect(useWorldStore.getState()).toMatchObject({ piece: null, panel: null, goal: null });
   });
 });

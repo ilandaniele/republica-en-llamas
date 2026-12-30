@@ -12,25 +12,31 @@ const SIDE_COLORS: Record<ConquestForce | 'hero', string> = {
   resistance: '#f7b733',
   hero: '#ffd15c',
 };
+const ENEMY_COLOR = '#ff3b2e';
+const THROB = { speed: 7, size: 0.13, rest: 1.3 } as const;
 const RING = { inner: 0.066, outer: 0.073, picked: 1.22, lift: 0.004 } as const;
 const MARK = { height: 0.185, bob: 0.008 } as const;
 
-/** Thin ring on the ground in the colour of a side; it breathes while the piece is picked. */
+/** Thin ring on the ground in the colour of a side; it breathes while the piece is picked and throbs in red around an enemy. */
 export function SideRing({
   side,
   isPicked,
+  isEnemy,
   reducedMotion,
 }: {
   side: ConquestForce | 'hero';
   isPicked: boolean;
+  isEnemy: boolean;
   reducedMotion: boolean;
 }) {
   const ring = useRef<Mesh>(null);
-  const color = isPicked ? SIDE_COLORS.hero : SIDE_COLORS[side];
+  const isStrong = isPicked || isEnemy;
+  const ownColor = isPicked ? SIDE_COLORS.hero : SIDE_COLORS[side];
+  const color = isEnemy ? ENEMY_COLOR : ownColor;
   const geometry = useDisposable(
     useMemo(
-      () => new RingGeometry(isPicked ? RING.inner * 0.94 : RING.inner, RING.outer, 48).rotateX(-Math.PI / 2),
-      [isPicked],
+      () => new RingGeometry(isStrong ? RING.inner * 0.94 : RING.inner, RING.outer, 48).rotateX(-Math.PI / 2),
+      [isStrong],
     ),
   );
   const ink = useDisposable(
@@ -39,20 +45,22 @@ export function SideRing({
         new MeshBasicMaterial({
           color,
           transparent: true,
-          opacity: isPicked ? 1 : 0.75,
+          opacity: isStrong ? 1 : 0.75,
           depthWrite: false,
           toneMapped: false,
           polygonOffset: true,
           polygonOffsetFactor: -6,
           polygonOffsetUnits: -6,
         }),
-      [color, isPicked],
+      [color, isStrong],
     ),
   );
   useFrame(({ clock }) => {
     if (!ring.current) return;
-    const breath = isPicked && !reducedMotion ? Math.sin(clock.elapsedTime * 3.4) * 0.05 : 0;
-    ring.current.scale.setScalar((isPicked ? RING.picked : 1) + breath);
+    const time = reducedMotion ? 0 : clock.elapsedTime;
+    if (isEnemy) ring.current.scale.setScalar(THROB.rest + Math.sin(time * THROB.speed) * THROB.size);
+    else if (isPicked) ring.current.scale.setScalar(RING.picked + Math.sin(time * 3.4) * 0.05);
+    else ring.current.scale.setScalar(1);
   });
   return (
     <mesh ref={ring} geometry={geometry} material={ink} position={[0, RING.lift, 0]} raycast={() => null} />

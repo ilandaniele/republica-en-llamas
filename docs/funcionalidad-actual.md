@@ -473,7 +473,7 @@ Las que más cambian una partida:
 - **Sumás puntos mientras tenés un cargo** (tabla de 4.3), más el bono de presidente con buena aprobación y los 60 de tomar la Capital.
 - **Finales:** "Te fuiste del país" (solo el ciudadano de a pie), "Fin del mandato" (turno 40), "Te asesinaron" y "La resistencia cayó". La pantalla final muestra el puntaje, el último cargo ganado y tu biografía.
 - **Crónica:** registra elecciones, votos, batallas, medidas, protestas, trabajos y cartas.
-- **Guardado:** siempre queda en el navegador. **Con sesión iniciada también se guarda en tu cuenta** al terminar cada turno, para seguir en otro dispositivo. Hay una partida por cuenta. Si dos dispositivos tienen partidas distintas, el juego pregunta con cuál seguís y la otra se borra.
+- **Guardado:** siempre queda en el navegador. **Con sesión iniciada también se guarda en tu cuenta** al terminar cada turno, para seguir en otro dispositivo. **Una cuenta guarda hasta doce partidas:** «Tus partidas» las muestra con la cara del personaje, el cargo y el turno, y deja seguir otra, borrar una o empezar una nueva. Solo si la misma partida avanzó en dos dispositivos el juego pregunta con cuál seguís.
 - **Ranking de la Conquista de 40 turnos:** entran las partidas terminadas que empezaste con la sesión iniciada y conexión, hasta 20 por día y dentro de los 90 días. El servidor **vuelve a jugar todas tus jugadas** y calcula el puntaje. Hay dos tablas de 100: desde civil y desde la presidencia. **Las partidas empezadas con reglas anteriores no entran:** el juego lo avisa en pantalla y ofrece empezar una nueva, con confirmación antes de borrar la vieja.
 
 ---
@@ -613,7 +613,9 @@ Está en `apps/web/src/components/country-map/map/`.
 - **La carta del turno se ve en el mapa:** su provincia late con una marca y, al responder, muestra unos segundos cuánto cambiaron el malestar y el apoyo.
 - **En guerra:** insignias con la cantidad de tropas y sus tipos, tramas para rebeldes y extranjeros, y flechas con las batallas recientes.
 - **Órdenes:** los destinos posibles se marcan en dorado (mover) o rojo (atacar).
-- **Zoom y paneo:** arrastrar, rueda del mouse o pellizco (hasta 7×) y botones de acercar, alejar y centrar.
+- **Zoom y paneo:** arrastrar, WASD o flechas, mouse contra el borde de la ventana, rueda o pellizco (hasta 7×) y botones de acercar, alejar y centrar. Vale también para el mapa 3D.
+- **Elegir y ordenar:** arranca sin nadie elegido. Con mouse, el botón izquierdo muestra a la izquierda lo que tocaste y el derecho propone mover o atacar, con «Cancelar» e «Ir». En un teléfono se toca la pieza y después el lugar.
+- **Unidades:** fichas de metal, como las de un juego de mesa. Las enemigas llevan un anillo rojo que late (quieto si el dispositivo pide menos movimiento).
 
 ### 6.3 Mapa 3D
 
@@ -637,6 +639,7 @@ Está en `apps/web/src/components/country-map/map3d/` y usa three.js.
 ### 6.4 Modelos 3D hechos en Blender
 
 - `art/blender/map_models.py` (con el paquete `art/blender/mapkit/`) genera **54 modelos**: manzanas de casas y edificios de cada región, casa de gobierno, iglesia, plaza, estadio, los edificios históricos de la Capital, campo, energía, puertos, árboles, tropas, vehículos, barricada, manifestantes, las unidades del mundo vivo (artillería, buque, submarino, dron, enjambre), los personajes y las marcas de sitio y atentado. Pesan unos 2 MB en total.
+- Los tres personajes (ciudadano, presidente y rebelde) son **personas** hechas con MakeHuman (`art/blender/human_models.py`). Son genéricas: no imitan a nadie real.
 - `art/blender/model_sheet.py` arma una lámina con todos los modelos para revisarlos.
 - Los archivos ya generados viven en `apps/web/public/models/`.
 - Si no cargan, el juego usa formas simples dibujadas por código.

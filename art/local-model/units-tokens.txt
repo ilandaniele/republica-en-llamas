@@ -1,0 +1,13 @@
+hero | an ordinary young man in casual jacket and trousers, walking with one hand raised
+hero_president | a politician in a formal suit with a presidential sash across the chest, one arm raised in greeting
+hero_rebel | a slim guerrilla leader with a beret, beard, field jacket and boots, standing straight with one fist raised, adult human proportions
+infantry | a modern soldier with helmet, backpack and rifle, standing guard
+armor | a modern main battle tank with a long cannon, three quarter view
+artillery | one towed field gun with one single long barrel pointing up to the left, a gun shield and two big spoked wheels, side view
+police | a police patrol car with a light bar on the roof, three quarter view
+gendarmerie | a boxy six wheeled armoured personnel carrier with sloped armour plates and a small round turret, like a military APC, three quarter view
+rebels | an insurgent fighter with a bandana over the face and a rifle held up high
+warship | a modern naval destroyer warship, three quarter view
+submarine | a submarine with its conning tower, three quarter view
+drone | a military surveillance drone aircraft with long straight wings, on a small stand, three quarter view
+swarm | a cluster of five small quadcopter drones joined on one small stand

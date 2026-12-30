@@ -1,10 +1,9 @@
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useLocation } from 'react-router';
+import { useLocation, useNavigate } from 'react-router';
 import { presidentialCard } from '@republica/game-engine';
 import type { ConquestState } from '@republica/game-engine';
 import { ActionBar } from './ActionBar.js';
-import { CampaignSection } from './campaign/CampaignSection.js';
 import { ChapterDialog } from './campaign/ChapterDialog.js';
 import { GoalNotice } from './campaign/GoalNotice.js';
 import { ConquestEnd } from './ConquestEnd.js';
@@ -18,11 +17,14 @@ import { OutcomeNotice } from './OutcomeNotice.js';
 import { ProvincePanel } from './ProvincePanel.js';
 import { BackLink } from './BackLink.js';
 import { CloudStatus } from './cloud/CloudStatus.js';
+import { GamesDialog } from './cloud/GamesDialog.js';
+import { offerGames, useOfferedGames } from './cloud/offeredGames.js';
 import { SaveConflictDialog } from './cloud/SaveConflictDialog.js';
 import { useCloudSave } from './cloud/useCloudSave.js';
 import { useConquestStore } from './conquestStore.js';
+import { useAuth } from '../../hooks/useAuth.js';
+import { PLAY_PATH } from '../../lib/paths.js';
 import { ConquestMapView } from '../../components/country-map/map/ConquestMapView.js';
-import { ProvincePicker } from '../../components/country-map/map/ProvincePicker.js';
 import { CrisisBanner } from './national/CrisisBanner.js';
 import { EconomyStrip } from './national/EconomyStrip.js';
 import { OrderBar } from './orders/OrderBar.js';
@@ -40,8 +42,8 @@ import { TurnBanner } from './TurnBanner.js';
 import { TurnCard } from './TurnCard.js';
 import { TurnSteps } from './TurnSteps.js';
 import { currentDeal, useTopOnNewTurn } from './turnDeal.js';
-import { CountrySummary } from './world/CountrySummary.js';
-import { PieceBar } from './world/map/PieceBar.js';
+import { GoalPrompt } from './world/map/GoalPrompt.js';
+import { PlayPanel } from './world/map/PlayPanel.js';
 import { useWorldMap } from './world/map/useWorldMap.js';
 import { ownFigures } from './world/hudFigures.js';
 import { ProvinceChip } from './world/ProvinceChip.js';
@@ -133,30 +135,28 @@ function ConquestGame() {
               {isFree && !closedChapter && <Guide game={game} />}
               {!isDesk && !guideStep && <ProvinceChip />}
               <HudFigures kind="yours" figures={ownFigures(t, game, lastTurn)} />
-              <PieceBar game={game} map={map}>
+              <PlayPanel game={game} map={map}>
                 {endTurn}
-              </PieceBar>
+              </PlayPanel>
+              {isDesk && <GoalPrompt game={game} map={map} />}
             </>
           )}
           {lens === 'party' && (!map || isDesk) && legend}
           {!closedChapter && <OutcomeNotice />}
         </div>
-        {(!map || isDesk) && (
+        {!map && (
           <div className="conquest-side">
             <TurnSteps game={game} deal={deal} />
-            {map && <CampaignSection game={game} />}
-            {map && <HouseholdStrip game={game} />}
             {selected ? (
               <ProvincePanel game={game} id={selected} onClose={() => select(null)} />
             ) : (
               <section className="conquest-panel conquest-muted">
                 <p>{t('conquest.panel.empty')}</p>
-                {map && <ProvincePicker selected={null} onSelect={select} />}
               </section>
             )}
-            {!map && !game.isOver && <ActionBar game={game}>{endTurn}</ActionBar>}
+            {!game.isOver && <ActionBar game={game}>{endTurn}</ActionBar>}
             <ConquestLog game={game} />
-            {map ? <CountrySummary game={game} /> : <LeaveSection game={game} />}
+            <LeaveSection game={game} />
           </div>
         )}
       </div>
@@ -177,9 +177,24 @@ export default function ConquestScreen() {
   const hasGame = useConquestStore((s) => s.game !== null);
   const { state } = useLocation() as { state: SetupRequest | null };
   const conflict = useCloudSave();
+  const { user } = useAuth();
+  const navigate = useNavigate();
+  const isOffered = useOfferedGames((s) => s.isOffered);
+  const showsGames = user && !conflict && !state?.fresh && (state?.games || isOffered);
+  const leaveGames = (next: SetupRequest) => {
+    offerGames(false);
+    void navigate(PLAY_PATH, { replace: true, state: { ...state, games: false, ...next } });
+  };
   return (
     <>
       {hasGame && !state?.fresh ? <ConquestGame /> : <ConquestSetup />}
+      {showsGames && (
+        <GamesDialog
+          isOffer={!state?.games}
+          onClose={() => leaveGames({})}
+          onNew={() => leaveGames({ fresh: hasGame })}
+        />
+      )}
       {conflict && <SaveConflictDialog conflict={conflict} />}
     </>
   );

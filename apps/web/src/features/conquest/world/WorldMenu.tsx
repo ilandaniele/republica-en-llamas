@@ -46,7 +46,7 @@ export function WorldMenu({ game }: { game: ConquestState }) {
             onClick={() => open(panel === id ? null : id)}
           >
             <Icon name={ICONS[id]} />
-            <span>{t(panelTitle(game, id))}</span>
+            <span>{t(panelTitle(id))}</span>
             {notice !== null && (
               <span
                 className="world-menu-notice"

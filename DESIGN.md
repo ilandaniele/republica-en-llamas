@@ -64,10 +64,13 @@ a photographic world, like the cards of a board game.
 - Every figure over the map is a button that says what it is, what it is for and what moves it. A new figure needs its help text.
 - What an order changes goes in `EffectChips`: green is good for the player, pink is bad, always with the sign and the name.
 - Orders are grouped under the purpose they serve. "Your turn" says which step comes next.
-- On a desk the map fills the window under the bar of figures. The menu, the piece card (left) and the side column (right) lie on it, and the camera frames the part they leave free (`.conquest-map-free`). A new panel narrows that area.
+- On a desk the map fills the window under the bar of figures. The menu and one panel lie on it at the left, and the right stays clear; the camera frames the part they leave free (`.conquest-map-free`). The panel is about what is picked: a place, a piece, or the player when nothing is.
+- The game starts with nobody picked. With a mouse the left button shows and the right one orders, through a small notice with "Cancel" and "Go" beside the target.
+- What the country is like has no window of its own: each coloured icon of the top bar opens a notice right under it, on hover or on a press.
+- An enemy is marked on the map only, with a red ring that throbs (still with reduced motion). No list repeats it.
 - The colours of the map can tell something else than who governs (`map/mapLens.ts`). Every colour is named in the legend, and a new one needs its steps in words.
 - A figure that moved since last turn says how much with an arrow (`Trend`): green helps the player, pink hurts.
-- On a desk only the side column scrolls. On a phone the figures stay on top. A notice never covers the title of a drawer.
+- On a desk only the left panel scrolls. On a phone the figures stay on top. A notice never covers the title of a drawer.
 - The campaign shows one chapter: its goals, how far each one is, and a hint. A phone gets a bar in the top line that opens the rest.
 - A met goal is a short notice. Only a closed chapter stops the game, with a dialog, confetti and what it paid.
 - What a piece can reach is drawn on the ground: a bright edge, and darker land beyond it. Targets carry a red ring.
@@ -75,7 +78,7 @@ a photographic world, like the cards of a board game.
 - A part of the game shows up when the player has a say in it (`engine/world/areas.ts`): units for whoever commands people, science and decrees for a president. The drawer "Vos" says what is still closed and how to get to it.
 - Everything an action can be spent on is in one deck, sorted by kind under icon tabs (`world/actions/`). On a desk it is on the card of the player; on a phone a gold button opens it. No other panel repeats it.
 - Pictures before words: a choice is an icon, a short name and its effect chips. A hint is one line. A list that would need scrolling becomes tiles or tabs.
-- Units are tiles with a life bar, and recruiting sits on the same screen.
+- Units are tiles with a photo and a life bar, and recruiting sits on the same screen. On the flat map they are metal tokens, like board game pieces.
 - What is not a move (tutorial, help, sound, language, this save) goes in the options drawer, behind the gear.
 - The tutorial (`guide/`) is played on the real screen: it lights up one part at a time and goes on by itself when the player does what it asks.
 - A trip of several turns stays drawn in gold until it ends: the line, a ring where each day ends, and a label with the arrival. The card says the same and lets the player call it off.

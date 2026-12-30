@@ -31,11 +31,12 @@ import type {
 } from '../../../../components/country-map/world/mapWorld.js';
 import { nationNames, standingsOf } from '../nations/standings.js';
 import { useConquestStore } from '../../conquestStore.js';
+import { hasMouse } from '../../layout.js';
 import type { Translate } from '../../labels.js';
 import { unitName } from '../unitNames.js';
 import { nationName, ruinName, storyName } from '../worldLabels.js';
 import { useWorldStore } from '../worldStore.js';
-import { goalOf, moveOrder, preyOf, tripOf } from './orders.js';
+import { goalOf, preyOf, tripOf } from './orders.js';
 
 const NOWHERE: ReadonlySet<number> = new Set();
 const NO_PREY: readonly number[] = [];
@@ -63,14 +64,16 @@ function standAside(pieces: MapPiece[]): MapPiece[] {
 
 function piecesOf(t: Translate, game: ConquestState): MapPiece[] {
   const { hero } = game.world!;
+  const ownSide = leadsResistance(game) ? 'resistance' : 'state';
   const you: MapPiece = {
     id: 'hero',
     look: heroLook(game),
-    side: leadsResistance(game) ? 'resistance' : 'state',
+    side: ownSide,
     cell: hero.cell,
     slot: 0,
     trail: hero.trail,
     isYours: true,
+    isEnemy: false,
     name: game.player.name,
   };
   const units = visibleUnits(game).map((unit): MapPiece => ({
@@ -82,6 +85,7 @@ function piecesOf(t: Translate, game: ConquestState): MapPiece[] {
     strength: unit.strength,
     trail: unit.trail,
     isYours: commandsUnit(game, unit),
+    isEnemy: unit.side !== ownSide,
     name: unitName(t, game, unit),
   }));
   return standAside([you, ...units]);
@@ -163,7 +167,6 @@ export function useWorldMap(game: ConquestState): MapWorld | undefined {
       visitNation: s.visitNation,
     })),
   );
-  const command = useConquestStore((s) => s.command);
   const select = useConquestStore((s) => s.select);
   const { world } = game;
 
@@ -181,7 +184,7 @@ export function useWorldMap(game: ConquestState): MapWorld | undefined {
   );
   const nations = useMemo(() => (world ? nationsOf(game, i18n.language) : []), [game, world, i18n.language]);
   const zones = useMemo(() => (world ? allZones(game) : []), [game, world]);
-  const picked = pieces.find(({ id }) => id === piece) ?? pieces[0] ?? null;
+  const picked = pieces.find(({ id }) => id === piece) ?? null;
   const canOrder = !!world && !!picked?.isYours && !world.cards.length && !game.isOver;
   const unit = typeof picked?.id === 'number' ? world!.units.find(({ id }) => id === picked.id) : undefined;
   const reach = useMemo(() => {
@@ -201,20 +204,17 @@ export function useWorldMap(game: ConquestState): MapWorld | undefined {
   const card = currentWorldCard(game);
 
   const onCell = (cell: number, isOrder: boolean) => {
-    if (!canOrder || cell === picked!.cell) {
-      select(provinceOf(cell));
-      return;
-    }
-    if (!isOrder && cell !== goal) return aim(cell);
-    const order = goalOf(t, game, unit, cell);
-    if (!order.error) command(moveOrder(unit, cell));
-    aim(order.error ? cell : null);
+    if (canOrder && cell !== picked!.cell && (isOrder || !hasMouse())) return aim(cell);
+    if (isOrder) return;
+    pick(null);
+    select(provinceOf(cell));
   };
-  const onPiece = (tapped: PieceId) => {
+  const onPiece = (tapped: PieceId, isOrder: boolean) => {
     const target = pieceUnder(pieces, tapped, picked?.id ?? null);
-    if (!target.isYours && unit && canOrder) return onCell(target.cell, false);
-    if (target.id === picked?.id) lookAt(target.cell);
-    else pick(target.id);
+    const isTarget = !target.isYours && unit && canOrder;
+    if (isOrder || (isTarget && !hasMouse())) return onCell(target.cell, isOrder);
+    select(null);
+    pick(target.id);
   };
 
   const onNation = (id: string) => (id === HOME ? lookAt(world.hero.cell) : visitNation(id));

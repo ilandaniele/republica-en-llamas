@@ -17,6 +17,17 @@ python art/blender/keyart_finish.py plaza.png apps/web/public/scenes/plaza-wide.
 `mesa` needs the public height and satellite data that `art/blender/terrain/fetch.sh` downloads; set `KEYART_GEO` to
 that folder.
 
+## People on the map
+
+`hero`, `hero_president` and `hero_rebel` are generic people built with MakeHuman's Blender add-on, MPFB 2.0.18. Install it in a Blender
+profile of its own and unpack the CC0 asset packs `makehuman_system_assets` and `suits01` into one folder, all outside the repo:
+
+```bash
+BLENDER_USER_RESOURCES=<profile> blender -b --factory-startup --python art/blender/human_models.py -- <assets> apps/web/public/models hero_president
+```
+
+Poses, clothes and the sash are in `art/blender/mapkit/humans.py`. Never model the likeness of a real person.
+
 ## Pixel art
 
 Images are generated outside the repo (e.g. with Codex) and then pixelated into the web app by `scripts/pixel-art.py`.

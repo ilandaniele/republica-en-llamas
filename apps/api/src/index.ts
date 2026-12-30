@@ -38,6 +38,7 @@ import {
   CONQUEST_SAVE_BODY_BYTES,
   deleteConquestSave,
   getConquestSave,
+  getConquestSaves,
   putConquestSave,
 } from './routes/conquestSaves.js';
 import {
@@ -102,6 +103,7 @@ const ROUTES: Record<string, Route> = {
     ipLimited: true,
   },
   'DELETE /api/classic/save': { handler: deleteClassicSave, ipLimited: true },
+  'GET /api/conquest/saves': { handler: getConquestSaves, ipLimited: true },
   'GET /api/conquest/save': { handler: getConquestSave, ipLimited: true },
   'PUT /api/conquest/save': {
     handler: putConquestSave,

@@ -20,11 +20,6 @@
   opacity: 0.24;
 }
 
-.flat-hero-ring {
-  fill: rgb(247 183 51 / 0.28);
-  stroke: none;
-}
-
 .flat-hero-name {
   fill: #ffd15c;
   font-size: 12px;
@@ -34,19 +29,39 @@
   transition: transform 700ms cubic-bezier(0.77, 0, 0.175, 1);
 }
 
-.flat-piece circle {
+.flat-base {
+  stroke: #0a101d;
+  stroke-width: 2;
+}
+
+.flat-piece [data-picked='true'] .flat-base {
+  stroke: #fff3c9;
+  stroke-width: 3.5;
+}
+
+.flat-strength text {
+  stroke: none;
+}
+
+.flat-enemy circle {
+  fill: none;
+  stroke: #ff3b2e;
+  stroke-width: 3;
+  animation: flat-enemy-throb 900ms ease-in-out infinite alternate;
+}
+
+.flat-enemy circle + circle {
   stroke-width: 1.5;
+  opacity: 0.6;
 }
 
-.flat-piece path {
-  stroke-width: 2.2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.flat-piece [data-picked='true'] circle:not(.flat-hero-ring) {
-  stroke: #ffd15c;
-  stroke-width: 4;
+@keyframes flat-enemy-throb {
+  from {
+    transform: scale(0.94);
+  }
+  to {
+    transform: scale(1.1);
+  }
 }
 
 .flat-goal polyline {
@@ -183,7 +198,8 @@
   .flat-piece {
     transition: none;
   }
-  .flat-card {
+  .flat-card,
+  .flat-enemy circle {
     animation: none;
   }
 }

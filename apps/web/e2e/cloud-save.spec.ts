@@ -75,3 +75,33 @@ test('asks which run to keep when two devices hold different ones', async ({ pag
   expect(await decisionsPlayed(other)).toBe(0);
   await other.context().close();
 });
+
+test('keeps two games in one account and goes back to the first by its face', async ({ page }, testInfo) => {
+  const startAs = async (name: string) => {
+    await page.getByRole('button', { name: 'Un civil' }).click();
+    await page.getByLabel('Tu nombre').fill(name);
+    const saved = page.waitForResponse(
+      (r) => r.url().endsWith('/api/conquest/save') && r.request().method() === 'PUT' && r.ok(),
+    );
+    await page.getByRole('button', { name: 'Empezar', exact: true }).click();
+    await saved;
+  };
+  const games = page.getByRole('dialog', { name: 'Tus partidas' });
+  await page.goto('/register');
+  await fillRegisterForm(page, newAccount());
+  await expect(page).not.toHaveURL(/\/register$/);
+  await page.goto('/jugar');
+  await startAs('Vera');
+
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Partida nueva' }).click();
+  await startAs('Bruno');
+
+  await page.goto('/');
+  await page.getByRole('button', { name: /^Tus partidas/ }).click();
+  await expect(games.getByRole('listitem')).toHaveCount(3);
+  await page.screenshot({ path: testInfo.outputPath('games.png') });
+  await games.getByRole('button', { name: /^Vera/ }).click();
+  await expect(games).toBeHidden();
+  await expect(page.locator('.piece-bar')).toContainText('Vera');
+});

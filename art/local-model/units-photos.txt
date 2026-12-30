@@ -1,0 +1,10 @@
+infantry | three infantry soldiers in green camouflage uniforms and helmets advancing across the dry grass of the pampas, low sun, one soldier large in the foreground
+armor | a modern battle tank driving fast across the dusty Patagonian steppe towards the camera, dust behind it
+artillery | a towed howitzer firing at dusk in the Andes foothills, bright muzzle flash, crew crouching beside it
+police | a dark blue police patrol car with its blue lights on in a Buenos Aires avenue at night, wet asphalt
+gendarmerie | a green six wheeled armoured personnel carrier on a mountain border road, two gendarmes in green berets beside it
+rebels | three insurgents with scarves over their faces and old rifles in the misty jungle of northern Argentina
+warship | a grey naval destroyer cutting through the rough South Atlantic, seen from the bow, spray flying
+submarine | a black submarine on the surface of a cold grey ocean at sunrise, conning tower close to the camera
+drone | a grey military surveillance drone with long wings flying over snowy mountains
+swarm | a dozen small quadcopter drones flying together against an orange evening sky over a city

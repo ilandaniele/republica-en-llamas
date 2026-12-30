@@ -12,13 +12,15 @@ export interface SaveConflict<T> {
 
 export interface CloudSyncState<T> {
   /** `off` covers guests and games the account does not hold yet. */
-  status: 'off' | 'syncing' | 'synced' | 'failed';
+  status: 'off' | 'syncing' | 'synced' | 'failed' | 'full';
   conflict: SaveConflict<T> | null;
 }
 
 export interface LocalGame<T> {
   /** The game in progress in this browser. */
   read: () => T | null;
+  /** Tells one game from another, where the account keeps several. */
+  idOf?: (save: T) => number;
   load: (save: T) => void;
   /** Takes what travels with a save without being part of the game, when both sides hold the same one. */
   adopt?: (save: T) => void;
@@ -43,12 +45,15 @@ interface Session {
   mark: SyncMark;
   changes: number;
   hasMetCloud: boolean;
+  gameId: number | null;
 }
 
 /** How long the game waits for the server before going on without it. */
 const PATIENCE_MS = 5000;
 
-const isConflictError = (error: unknown) => error instanceof ApiError && error.status === 409;
+const hasStatus = (error: unknown, status: number) => error instanceof ApiError && error.status === status;
+const isConflictError = (error: unknown) => hasStatus(error, 409);
+const isFullError = (error: unknown) => hasStatus(error, 422);
 
 /** Keeps one game of this browser and its copy in the account up to date with each other. */
 export function createCloudSync<T>({ api, mark, local, comparison }: CloudSyncOptions<T>) {
@@ -56,6 +61,11 @@ export function createCloudSync<T>({ api, mark, local, comparison }: CloudSyncOp
   let session: Session | null = null;
   let queue: Promise<void> = Promise.resolve();
   let isReplacing = false;
+
+  function currentId(): number | null {
+    const save = local.read();
+    return save && local.idOf ? local.idOf(save) : null;
+  }
 
   function remember(current: Session, next: SyncMark): void {
     current.mark = next;
@@ -66,6 +76,7 @@ export function createCloudSync<T>({ api, mark, local, comparison }: CloudSyncOp
     isReplacing = true;
     try {
       replace();
+      if (session) session.gameId = currentId();
     } finally {
       isReplacing = false;
     }
@@ -76,14 +87,21 @@ export function createCloudSync<T>({ api, mark, local, comparison }: CloudSyncOp
     remember(current, { revision, dirty: false });
   }
 
+  function settle(current: Session, { save, revision }: CloudSave<T>): void {
+    if (!current.mark.dirty && local.adopt) replaceLocal(() => local.adopt!(save));
+    remember(current, { revision, dirty: false });
+  }
+
   /** Makes the cloud match this browser, provided it still is at the given revision. */
   async function upload(current: Session, baseRevision: string | null): Promise<void> {
     const save = local.read();
+    const id = currentId();
     const { changes } = current;
     let revision: string | null = null;
     if (save) ({ revision } = await api.put(save, baseRevision));
     else if (baseRevision) await api.remove(baseRevision);
-    if (current === session) remember(current, { revision, dirty: current.changes !== changes });
+    if (current === session && currentId() === id)
+      remember(current, { revision, dirty: current.changes !== changes });
   }
 
   function dropIfEndedElsewhere({ revision, dirty }: SyncMark): void {
@@ -92,8 +110,9 @@ export function createCloudSync<T>({ api, mark, local, comparison }: CloudSyncOp
 
   /** Answers whether both sides are settled; a download can be left for later. */
   async function reconcile(current: Session): Promise<boolean> {
-    const cloud = await api.fetch();
-    if (current !== session) return false;
+    const id = currentId();
+    const cloud = await api.fetch(local.read(), current.mark);
+    if (current !== session || (id !== null && currentId() !== id)) return false;
     if (!cloud) dropIfEndedElsewhere(current.mark);
     const save = local.read();
     switch (decideSync(save, cloud, current.mark, comparison)) {
@@ -101,8 +120,7 @@ export function createCloudSync<T>({ api, mark, local, comparison }: CloudSyncOp
         remember(current, { revision: null, dirty: false });
         break;
       case 'in_sync':
-        if (!current.mark.dirty && local.adopt) replaceLocal(() => local.adopt!(cloud!.save));
-        remember(current, { revision: cloud!.revision, dirty: false });
+        settle(current, cloud!);
         break;
       case 'push':
       case 'delete':
@@ -140,7 +158,7 @@ export function createCloudSync<T>({ api, mark, local, comparison }: CloudSyncOp
       useStore.setState({ status: 'syncing' });
       const status = await sync(current).then(
         () => (current.mark.revision ? ('synced' as const) : ('off' as const)),
-        () => 'failed' as const,
+        (error: unknown) => (isFullError(error) ? ('full' as const) : ('failed' as const)),
       );
       if (current === session) useStore.setState({ status });
     });
@@ -165,7 +183,13 @@ export function createCloudSync<T>({ api, mark, local, comparison }: CloudSyncOp
         replaceLocal(local.discard);
         mark.forget();
       }
-      session = { userId, mark: mark.read(userId), changes: 0, hasMetCloud: false };
+      session = {
+        userId,
+        mark: mark.read(userId),
+        changes: 0,
+        hasMetCloud: false,
+        gameId: currentId(),
+      };
       requestSync();
     }
     const opened = session;
@@ -187,9 +211,37 @@ export function createCloudSync<T>({ api, mark, local, comparison }: CloudSyncOp
     requestSync();
   }
 
+  /** Another game is not the next version of the last one: it has its own copy in the account. */
+  function followGame(current: Session): void {
+    const id = currentId();
+    if (id === null || id === current.gameId) return;
+    if (current.gameId !== null) {
+      current.mark = { revision: null, dirty: true };
+      current.hasMetCloud = false;
+    }
+    current.gameId = id;
+  }
+
+  /** Saves what is left. Answers whether the account holds it all, so that this browser can let it go. */
+  async function keep(): Promise<boolean> {
+    requestSync();
+    await settled();
+    if (local.read() === null) return true;
+    return session !== null && !session.mark.dirty && !useStore.getState().conflict;
+  }
+
+  /** Goes on with another game of the account. */
+  function switchTo(save: CloudSave<T>): void {
+    if (!session) return;
+    download(session, save);
+    session.hasMetCloud = true;
+    useStore.setState({ status: 'synced' });
+  }
+
   local.subscribe((isCheckpoint) => {
     if (isReplacing || !session) return;
     session.changes += 1;
+    followGame(session);
     remember(session, { ...session.mark, dirty: true });
     if (isCheckpoint) requestSync();
   });
@@ -201,6 +253,8 @@ export function createCloudSync<T>({ api, mark, local, comparison }: CloudSyncOp
     resolveConflict,
     isConnected: () => session !== null,
     settled,
+    keep,
+    switchTo,
     /** Saves what is left, whether or not it works. */
     flush: () => {
       requestSync();

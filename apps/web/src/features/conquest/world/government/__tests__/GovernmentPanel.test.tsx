@@ -30,22 +30,6 @@ describe('Seats of the chamber', () => {
   });
 });
 
-describe('The country at a glance', () => {
-  it('opens first and explains what every figure means', () => {
-    mount(presidentGame());
-    expect(screen.getByRole('tab', { name: 'El país' })).toHaveAttribute('aria-selected', 'true');
-    for (const name of ['Economía', 'En la calle', 'Política'])
-      expect(screen.getByRole('heading', { name })).toBeInTheDocument();
-    expect(screen.queryByText(/rinde/)).not.toBeInTheDocument();
-  });
-
-  it('is all that somebody without a post gets to see', () => {
-    mount(civilianGame());
-    expect(screen.getByRole('heading', { name: 'Economía' })).toBeInTheDocument();
-    expect(screen.queryByRole('tab')).not.toBeInTheDocument();
-  });
-});
-
 describe('Congress', () => {
   function mountCongress(game: ConquestState) {
     const view = mount(game);
@@ -141,9 +125,9 @@ describe('Tabs', () => {
     press('End');
     expect(screen.getByRole('tabpanel', { name: 'Nuclear' })).toBeInTheDocument();
     press('ArrowRight');
-    expect(screen.getByRole('tab', { name: 'El país' })).toHaveAttribute('aria-selected', 'true');
+    expect(screen.getByRole('tab', { name: 'Congreso' })).toHaveAttribute('aria-selected', 'true');
     press('ArrowLeft');
     press('Home');
-    expect(screen.getByRole('tab', { name: 'El país' })).toHaveFocus();
+    expect(screen.getByRole('tab', { name: 'Congreso' })).toHaveFocus();
   });
 });

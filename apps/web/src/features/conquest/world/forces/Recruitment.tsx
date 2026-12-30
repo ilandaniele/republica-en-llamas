@@ -3,8 +3,9 @@ import { useTranslation } from 'react-i18next';
 import { lacksTech, raisableTypes, raiseCost } from '@republica/game-engine';
 import type { ConquestState, FieldUnitType } from '@republica/game-engine';
 import { Icon } from '../../../../components/Icon.js';
-import { UnitIcon } from '../../../../components/country-map/world/UnitIcon.js';
+import { unitPhoto } from '../../../../components/country-map/world/unitPictures.js';
 import { provinceName } from '../../labels.js';
+import { useWorldStore } from '../worldStore.js';
 import { RecruitOffer } from './RecruitOffer.js';
 import './recruit.css';
 
@@ -34,7 +35,8 @@ function RecruitTile({
         aria-label={`${t(`conquest.world.unit.${type}`)}. ${price}`}
         onClick={() => onChoose(type)}
       >
-        <UnitIcon kind={type} size={30} />
+        <img src={unitPhoto(type)} width={96} height={96} alt="" />
+        <span className="forces-recruit-name">{t(`conquest.world.unit.${type}`)}</span>
         <span className="forces-price">
           <Icon name={isLocked ? 'lock' : 'coins'} />
           {!isLocked && cost}
@@ -44,37 +46,51 @@ function RecruitTile({
   );
 }
 
-/** What can be raised in each province: pick a piece, see what it is worth and pay for it. */
-export function Recruitment({
-  game,
+/** The provinces one tap away; any other is picked on the map. */
+const NEAREST = 4;
+
+function PlaceChips({
   provinces,
-  start,
+  chosen,
+  onChoose,
 }: {
-  game: ConquestState;
   provinces: readonly string[];
-  start: string;
+  chosen: string;
+  onChoose: (province: string) => void;
 }) {
   const { t } = useTranslation();
-  const [wantedPlace, setWantedPlace] = useState(start);
+  const open = useWorldStore((s) => s.open);
+  return (
+    <div className="forces-places" role="group" aria-label={t('conquest.world.forces.where')}>
+      {provinces.slice(0, NEAREST).map((id) => (
+        <button key={id} type="button" aria-pressed={id === chosen} onClick={() => onChoose(id)}>
+          {provinceName(id)}
+        </button>
+      ))}
+      {provinces.length > NEAREST && (
+        <button type="button" className="forces-place-map" onClick={() => open(null)}>
+          <Icon name="mapPin" />
+          {t('conquest.world.forces.onMap')}
+        </button>
+      )}
+    </div>
+  );
+}
+
+/** What can be raised near the player: touch a place, touch a unit, see what it is worth and pay for it. */
+export function Recruitment({ game, provinces }: { game: ConquestState; provinces: readonly string[] }) {
+  const { t } = useTranslation();
+  const [wantedPlace, setWantedPlace] = useState<string | null>(null);
   const [wantedType, setWantedType] = useState<FieldUnitType | null>(null);
-  const province = provinces.includes(wantedPlace) ? wantedPlace : start;
+  const province = provinces.find((id) => id === wantedPlace) ?? provinces[0]!;
   const types = raisableTypes(game, province);
   const chosen = types.find((type) => type === wantedType) ?? types[0]!;
   return (
     <section className="forces-recruitment" aria-labelledby="forces-recruit">
-      <div className="forces-recruit-bar">
-        <h3 id="forces-recruit">{t('conquest.world.ui.recruit')}</h3>
-        <label className="conquest-field">
-          <span className="sr-only">{t('conquest.world.ui.recruitIn')}</span>
-          <select value={province} onChange={(event) => setWantedPlace(event.target.value)}>
-            {provinces.map((id) => (
-              <option key={id} value={id}>
-                {provinceName(id)}
-              </option>
-            ))}
-          </select>
-        </label>
-      </div>
+      <h3 id="forces-recruit">{t('conquest.world.ui.recruitAt', { place: provinceName(province) })}</h3>
+      {provinces.length > 1 && (
+        <PlaceChips provinces={provinces} chosen={province} onChoose={setWantedPlace} />
+      )}
       <ul className="forces-recruits">
         {types.map((type) => (
           <RecruitTile

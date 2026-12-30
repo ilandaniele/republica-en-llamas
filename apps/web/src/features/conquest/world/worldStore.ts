@@ -43,7 +43,7 @@ interface WorldUiStore {
   reset: () => void;
 }
 
-const START = { piece: 'hero', goal: null, panel: null, look: null, group: null, nation: null } as const;
+const START = { piece: null, goal: null, panel: null, look: null, group: null, nation: null } as const;
 
 /** Closes the drawer and leaves a piece in hand with the map over it, heading somewhere or not. */
 export function showOnMap(piece: Piece, cell: number, goal: number | null = null) {

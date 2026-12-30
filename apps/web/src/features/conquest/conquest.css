@@ -1102,7 +1102,8 @@
   font-size: 0.85rem;
 }
 
-.conquest-cloud-status[data-status='failed'] {
+.conquest-cloud-status[data-status='failed'],
+.conquest-cloud-status[data-status='full'] {
   color: #f0a58f;
 }
 
@@ -1174,7 +1175,9 @@
 }
 
 .conquest-presidency-feedback {
-  font-size: 0.85rem;
+  display: grid;
+  gap: 4px;
+  font-size: 0.9rem;
   color: var(--cq-muted);
 }
 

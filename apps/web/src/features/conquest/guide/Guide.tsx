@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { ConquestState } from '@republica/game-engine';
 import { useIsDesk } from '../layout.js';
+import { useWorldStore } from '../world/worldStore.js';
 import { GUIDE_STEPS, hasSeenGuide, useGuideStore } from './guideStore.js';
 import './guide.css';
 
@@ -9,6 +10,7 @@ import './guide.css';
 export function Guide({ game }: { game: ConquestState }) {
   const { t } = useTranslation();
   const isDesk = useIsDesk();
+  const isDeckOpen = useWorldStore((s) => s.piece === 'hero') && isDesk;
   const { step, start, next, follow, close } = useGuideStore();
   useEffect(() => {
     if (game.turn === 1 && !hasSeenGuide()) start(game);
@@ -16,7 +18,7 @@ export function Guide({ game }: { game: ConquestState }) {
   useEffect(() => follow(game), [follow, game]);
   if (!step) return null;
   const isLast = step === 'done';
-  const text = step === 'actions' && !isDesk ? 'open' : 'text';
+  const text = step === 'actions' && !isDeckOpen ? 'open' : 'text';
   return (
     <aside className="guide" aria-label={t('conquest.play.guide.label')}>
       <div key={step} className="guide-card">

@@ -25,35 +25,6 @@
   line-height: 1.5;
 }
 
-.forces-switch {
-  display: flex;
-  gap: 4px;
-  padding: 3px;
-  border-radius: 13px;
-  background: var(--night);
-}
-
-.forces-switch button {
-  flex: 1;
-  min-height: 44px;
-  color: var(--ink-soft);
-  font-size: 0.95rem;
-  transition:
-    transform 140ms var(--ease-out),
-    background-color 150ms ease;
-}
-
-.forces-switch button[aria-pressed='true'] {
-  background: var(--raised);
-  color: var(--white);
-  font-weight: 700;
-}
-
-.forces-switch strong {
-  margin-left: 4px;
-  font-variant-numeric: tabular-nums;
-}
-
 .forces-tiles {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(74px, 1fr));
@@ -62,13 +33,12 @@
 
 .forces-tile {
   --life: var(--mate-green);
-  --badge: var(--celeste);
   position: relative;
   display: grid;
   justify-items: center;
   gap: 3px;
   width: 100%;
-  padding: 4px 8px 7px;
+  padding: 4px 4px 7px;
   border: 2px solid transparent;
   border-radius: 12px;
   background: var(--raised);
@@ -89,34 +59,23 @@
   --life: #ff6b57;
 }
 
-.forces-tile[data-side='rebels'] {
-  --badge: #ff8a73;
-}
-
-.forces-tile[data-side='foreign'] {
-  --badge: #d9d6cc;
-}
-
-.forces-tile[data-side='resistance'] {
-  --badge: #f7a14a;
-}
-
-.forces-icon {
-  display: grid;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  background: var(--badge);
-  color: var(--night);
+.forces-tile > img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  border-radius: 9px;
+  object-fit: cover;
 }
 
 .forces-tile-flag {
   position: absolute;
-  top: 6px;
-  right: 6px;
-  width: 16px;
-  height: 16px;
+  top: 8px;
+  right: 8px;
+  width: 24px;
+  height: 24px;
+  padding: 4px;
+  border-radius: 50%;
+  background: var(--night);
   color: var(--gold);
 }
 
@@ -307,7 +266,7 @@
 
 .forces-tile:active,
 .forces-recruit:active,
-.forces-switch button:active {
+.forces-places button:active {
   transform: scale(0.97);
 }
 
@@ -333,13 +292,5 @@
   .forces-tiles {
     grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
     gap: 8px;
-  }
-  .forces-icon {
-    width: 52px;
-    height: 52px;
-  }
-  .forces-icon .unit-icon {
-    width: 34px;
-    height: 34px;
   }
 }

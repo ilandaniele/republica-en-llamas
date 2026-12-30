@@ -8,7 +8,7 @@ import { Banner } from '../Banner.js';
 import { MapLabel } from '../MapLabel.js';
 import type { MapModels } from '../models.js';
 import { groundAt } from '../ground.js';
-import { useZoomScale } from '../zoomScale.js';
+import { FIGURE_FACTOR, useZoomScale } from '../zoomScale.js';
 import { cellSpot, surfaceAt } from './cells.js';
 import { Formation } from './Formation.js';
 import { marchAlong } from './march.js';
@@ -33,7 +33,7 @@ const heading = new Quaternion();
 /** Walks a group along every new trail and rests it on its cell; `turn` keeps the way it faces. */
 function useMarch({ cell, trail, look }: MapPiece, reducedMotion: boolean) {
   const { floats } = PIECE_LOOKS[look];
-  const group = useZoomScale(PIECE_SCALE);
+  const group = useZoomScale(PIECE_SCALE, undefined, FIGURE_FACTOR);
   const invalidate = useThree((state) => state.invalidate);
   const march = useRef<{ way: March; share: number } | null>(null);
   const turn = useRef(Math.PI * 0.12);
@@ -91,7 +91,7 @@ export function Piece({
   models: MapModels;
   reducedMotion: boolean;
 }) {
-  const { side, strength, look: kind, name, isYours, id } = piece;
+  const { side, strength, look: kind, name, isYours, isEnemy, id } = piece;
   const group = useMarch(piece, reducedMotion);
   const look = PIECE_LOOKS[kind];
   const isHero = id === 'hero';
@@ -105,7 +105,12 @@ export function Piece({
   return (
     <group ref={group} scale={PIECE_SCALE}>
       <group ref={keep} position={[x * ASIDE, 0, z * ASIDE]}>
-        <SideRing side={isHero ? 'hero' : side} isPicked={isPicked} reducedMotion={reducedMotion} />
+        <SideRing
+          side={isHero ? 'hero' : side}
+          isPicked={isPicked}
+          isEnemy={isEnemy}
+          reducedMotion={reducedMotion}
+        />
         <Formation look={look} strength={strength} models={models} material={material} />
         {isHero ? (
           <HeroMark reducedMotion={reducedMotion} />

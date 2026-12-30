@@ -3,7 +3,8 @@ import { flattenTexts } from './flattenTexts.js';
 /** The short words of the two drawers made of icons: the units and the countries. */
 export const CONQUEST_FORCES_UI_ES: Record<string, string> = flattenTexts('conquest.world', {
   forces: {
-    show: 'Qué unidades ver',
+    where: 'Dónde reclutar',
+    onMap: 'Otra, en el mapa',
     chosen: 'Unidad elegida',
     health: { whole: 'Entera', hurt: 'Golpeada', dying: 'Al límite' },
     movesOf: 'Movimiento {{moves}} de {{max}}',
@@ -42,7 +43,8 @@ export const CONQUEST_FORCES_UI_ES: Record<string, string> = flattenTexts('conqu
 
 export const CONQUEST_FORCES_UI_EN: Record<string, string> = flattenTexts('conquest.world', {
   forces: {
-    show: 'Which units to see',
+    where: 'Where to recruit',
+    onMap: 'Another, on the map',
     chosen: 'Chosen unit',
     health: { whole: 'Unhurt', hurt: 'Battered', dying: 'On its last legs' },
     movesOf: 'Movement {{moves}} of {{max}}',

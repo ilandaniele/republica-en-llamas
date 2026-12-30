@@ -99,8 +99,11 @@ export const CONQUEST_HELP_ES: Record<string, string> = flattenTexts('conquest.h
     badge: 'El número dorado sobre una provincia cuenta los soldados que la defienden.',
     strength:
       'Los otros números son la fuerza de una unidad, de 0 a 10: azul si es del Estado, rojo si es rebelde y blanco si es de otro país.',
-    hero: 'El retrato con borde dorado sos vos. La zona clara es lo que alcanzás hoy.',
-    red: 'Los círculos rojos son enemigos que tu unidad puede atacar hoy.',
+    hero: 'La figura con base dorada sos vos. Al elegirla, la zona clara es lo que alcanzás hoy.',
+    red: 'Un círculo rojo que late marca a un enemigo.',
+    move: 'Para mover el mapa, arrastralo, usá W A S D o las flechas, o llevá el mouse al borde. La rueda acerca.',
+    order:
+      'Clic izquierdo muestra qué hay en un lugar. Con tu personaje o una unidad elegida, el clic derecho le da la orden y te pide confirmarla.',
     card: 'El signo de admiración señala dónde pasa la carta de este turno.',
   },
   tone: {
@@ -240,8 +243,11 @@ export const CONQUEST_HELP_EN: Record<string, string> = flattenTexts('conquest.h
     badge: 'The gold number over a province counts the soldiers who defend it.',
     strength:
       'The other numbers are the strength of a unit, from 0 to 10: blue for the state, red for rebels and white for another country.',
-    hero: 'The portrait with a gold edge is you. The bright area is what you can reach today.',
-    red: 'Red circles are enemies your unit can attack today.',
+    hero: 'The figure on a gold base is you. Pick it and the bright area is what you can reach today.',
+    red: 'A red circle that throbs marks an enemy.',
+    move: 'To move the map, drag it, use W A S D or the arrows, or take the mouse to the edge. The wheel zooms in.',
+    order:
+      'Left click shows what is in a place. With your character or a unit picked, right click gives the order and asks you to confirm it.',
     card: "The exclamation mark shows where this turn's card takes place.",
   },
   tone: {
