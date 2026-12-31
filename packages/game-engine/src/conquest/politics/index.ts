@@ -16,6 +16,8 @@ export { INTERNAL_COST, PARTY_LINES, internalChance, leadershipError, lineRegion
 export { REGIONS, regionOf } from './regions.js';
 export type { PartyRegion } from './regions.js';
 export { governorOutlook } from './governors.js';
+export { governorOf, mayorOf } from './officials.js';
+export type { Official } from './officials.js';
 export type { GovernorOutlook } from './governors.js';
 export { GOVERNOR_DUES, MAX_NOMINEES, NOMINEE_BASE, NOMINEE_COST, heldProvinces } from './nominees.js';
 export type * from './types.js';

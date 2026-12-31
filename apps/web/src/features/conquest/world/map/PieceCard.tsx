@@ -1,7 +1,15 @@
 import { useTranslation } from 'react-i18next';
-import { MAX_STRENGTH, UNIT_PROFILES, commandsUnit, garrisonable, isInside } from '@republica/game-engine';
+import {
+  MAX_STRENGTH,
+  UNIT_PROFILES,
+  cityAt,
+  commandsUnit,
+  garrisonable,
+  isInside,
+} from '@republica/game-engine';
 import type { ConquestState, FieldUnit } from '@republica/game-engine';
 import { UnitIcon } from '../../../../components/country-map/world/UnitIcon.js';
+import { Icon } from '../../../../components/Icon.js';
 import { HeroFace } from '../../character/HeroFace.js';
 import type { MapPiece } from '../../../../components/country-map/world/mapWorld.js';
 import { hasMouse, useIsDesk } from '../../layout.js';
@@ -18,6 +26,7 @@ import { unitPhoto } from '../../../../components/country-map/world/unitPictures
 import { CloseButton } from '../../CloseButton.js';
 import '../orders.css';
 import './pieceBar.css';
+import './townCard.css';
 
 function Gauge({ label, value, max }: { label: string; value: number; max: number }) {
   return (
@@ -79,6 +88,8 @@ export function PieceCard({ game, piece }: { game: ConquestState; piece: MapPiec
   const isDesk = useIsDesk();
   const goal = useWorldStore((s) => s.goal);
   const pick = useWorldStore((s) => s.pick);
+  const visitTown = useWorldStore((s) => s.visitTown);
+  const city = cityAt(piece.cell);
   const { hero, units, cards } = game.world!;
   const isWaiting = cards.length > 0;
   const unit = units.find(({ id }) => id === piece.id);
@@ -111,6 +122,12 @@ export function PieceCard({ game, piece }: { game: ConquestState; piece: MapPiec
           )}
         </div>
       </div>
+      {city && !isAiming && (
+        <button type="button" className="conquest-button town-link" onClick={() => visitTown(city.cell)}>
+          <Icon name="building" />
+          {t('conquest.play.province', { place: city.name })}
+        </button>
+      )}
       {isAiming && !isDesk && <GoalOrder game={game} unit={unit} cell={goal} />}
       {isTravelling && <TripBlock game={game} unit={unit} />}
       {!isTravelling && (!isAiming || isDesk) && (

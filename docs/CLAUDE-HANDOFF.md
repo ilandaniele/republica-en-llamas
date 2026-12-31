@@ -2,7 +2,17 @@
 
 Leer primero `CLAUDE.md`, después este archivo y `security_best_practices_report.md`.
 
-## 2026-12-31 — Ciudades distintas entre sí, seis estadios y modelos más realistas (rama `feat/distinct-cities`, sin publicar)
+## 2026-12-31 — Ciudades y unidades que se eligen, y un personaje que camina (rama `feat/pick-cities`, sin publicar)
+
+- **Toques:** `nearestTarget` (`world/mapWorld.ts`) elige la pieza o ciudad más cercana al toque, en 3D y en 2D. En 3D el área de una pieza es su figura en pantalla (`useWorldTaps.ts`) y la de una ciudad, sus manzanas (`townSpots.ts`). Antes eran 26 px fijos y de cerca fallaba.
+- **Quién gobierna (engine):** `politics/officials.ts` da gobernador (`governorOf`) e intendente (`mayorOf`). Son personas inventadas, fijas por semilla, lugar y partido; cambian cuando cambia el partido. Si el cargo es del jugador, aparece el jugador. La Ciudad de Buenos Aires no tiene intendente. No se guardan en la partida.
+- **Tarjetas:** `world/map/TownCard.tsx` (ciudad) y `LandCard.tsx` (provincia, en el teléfono). `politics/Officials.tsx` también está en `ProvincePanel`.
+- **Caminata:** `map3d/world/gait.ts` mueve piernas y brazos en la placa de video, sin huesos ni modelos nuevos. El personaje va más lento que las tropas (`march.ts`), la cámara lo acompaña (`look.follow`) y, si hay una carta abierta, espera a que se cierre.
+- **Modelos más livianos:** la versión de lejos de los árboles de ciudad pasó de 44 a unos 23 triángulos, y `ledge` (`mapkit/common.py`) dibuja balcones y cornisas sin sus costados. Cambian 43 modelos y a la vista son iguales.
+- **Costo:** placa Intel, 2560×1356, tres pares alternados contra lo que había antes de las ciudades nuevas (`0f893433`). Cuadros por segundo, antes y ahora: inicio 69 y 74, cerca 116 y 105, lejos 84 y 86. Triángulos por cuadro, en miles: 2008 y 1757, 1657 y 1612, 2110 y 1859. Quedan 25 a 47 dibujados más por cuadro, uno por cada tipo de edificio a la vista; por eso de cerca rinde algo menos.
+- **Sin probar:** un teléfono real.
+
+## 2026-12-31 — Ciudades distintas entre sí, seis estadios y modelos más realistas ([PR 255](https://github.com/ilandaniele/republica-en-llamas/pull/255), en producción)
 
 - **Estilo de cada ciudad:** `map3d/townStyles.ts` dice rumbo, forma, barrios, fachadas, estadio y lugares propios. `KNOWN` tiene las ciudades conocidas; el resto sale de su región y su nombre, siempre igual.
 - **Trazado:** `townLayout.ts` hace crecer la ciudad sobre una grilla girada y `townPlan.ts` elige qué va en cada manzana. Un estadio ocupa cuatro. Dos ciudades vecinas no se pisan: cada una queda de su lado de la mitad del camino (`isOwnSide`).

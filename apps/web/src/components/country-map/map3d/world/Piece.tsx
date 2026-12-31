@@ -1,4 +1,4 @@
-import { useLayoutEffect, useMemo, useRef } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import { MathUtils, Quaternion, Vector3 } from 'three';
 import type { Group } from 'three';
@@ -11,11 +11,13 @@ import { groundAt } from '../ground.js';
 import { FIGURE_FACTOR, useZoomScale } from '../zoomScale.js';
 import { cellSpot, surfaceAt } from './cells.js';
 import { Formation } from './Formation.js';
+import { gaitOf, isWalker } from './gait.js';
+import type { Gait } from './gait.js';
 import { marchAlong } from './march.js';
 import type { March } from './march.js';
 import { HeroMark, SideRing } from './PieceMarks.js';
 import { PIECE_LOOKS } from './pieceLooks.js';
-import { keepFigure } from './pieceSpots.js';
+import { keepFigure, markWalking } from './pieceSpots.js';
 
 export const PIECE_SCALE = 2.5;
 const UP = new Vector3(0, 1, 0);
@@ -29,9 +31,18 @@ const NAME_AT = [0, 0, 0.09] as const;
 
 const lean = new Quaternion();
 const heading = new Quaternion();
+const before = new Vector3();
 
-/** Walks a group along every new trail and rests it on its cell; `turn` keeps the way it faces. */
-function useMarch({ cell, trail, look }: MapPiece, reducedMotion: boolean) {
+/**
+ * Walks a group along every new trail and rests it on its cell; `turn` keeps the way it faces. While something covers
+ * the map it waits where the trail starts.
+ */
+function useMarch(
+  { id, cell, trail, look }: MapPiece,
+  gait: Gait | null,
+  isWaiting: boolean,
+  reducedMotion: boolean,
+) {
   const { floats } = PIECE_LOOKS[look];
   const group = useZoomScale(PIECE_SCALE, undefined, FIGURE_FACTOR);
   const invalidate = useThree((state) => state.invalidate);
@@ -46,22 +57,28 @@ function useMarch({ cell, trail, look }: MapPiece, reducedMotion: boolean) {
   useLayoutEffect(() => {
     const isNew = trail !== lastTrail.current;
     lastTrail.current = trail;
-    const way = isNew && !reducedMotion && trail ? marchAlong(trail) : null;
+    const way = isNew && !reducedMotion && trail ? marchAlong(trail, gait !== null) : null;
     march.current = way && { way, share: 0 };
+    markWalking(id, way !== null);
+    if (way && group.current) turn.current = way.at(0, group.current.position);
     if (!way && group.current) rest(group.current);
     invalidate();
   }, [trail, cell]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => invalidate(), [isWaiting, invalidate]);
+  useEffect(() => () => void markWalking(id, false), [id]);
 
   useFrame(({ clock }, delta) => {
     const node = group.current;
     if (!node) return;
     let facing = turn.current;
-    if (march.current) {
+    before.copy(node.position);
+    if (march.current && !isWaiting) {
       const { way } = march.current;
       march.current.share = Math.min(1, march.current.share + Math.min(delta, 1 / 20) / way.seconds);
       facing = way.at(march.current.share, node.position);
       if (march.current.share === 1) {
         march.current = null;
+        markWalking(id, false);
         rest(node);
       }
       invalidate();
@@ -69,6 +86,11 @@ function useMarch({ cell, trail, look }: MapPiece, reducedMotion: boolean) {
     const gap = MathUtils.euclideanModulo(facing - turn.current + Math.PI, Math.PI * 2) - Math.PI;
     turn.current += gap * Math.min(1, delta * TURN_SPEED);
     const { x, z } = node.position;
+    const walked = Math.hypot(x - before.x, z - before.z);
+    if (gait && (walked || gait.isMoving())) {
+      gait.step(walked, Math.min(delta, 1 / 20), node.scale.x * PIECE_LOOKS[look].scale);
+      invalidate();
+    }
     lean.setFromUnitVectors(UP, surfaceAt(x, z).normal);
     node.quaternion.copy(lean.multiply(heading.setFromAxisAngle(UP, turn.current)));
     const ground = groundAt(x, z);
@@ -83,21 +105,26 @@ function useMarch({ cell, trail, look }: MapPiece, reducedMotion: boolean) {
 export function Piece({
   piece,
   isPicked,
+  isWaiting,
   models,
   reducedMotion,
 }: {
   piece: MapPiece;
   isPicked: boolean;
+  isWaiting: boolean;
   models: MapModels;
   reducedMotion: boolean;
 }) {
   const { side, strength, look: kind, name, isYours, isEnemy, id } = piece;
-  const group = useMarch(piece, reducedMotion);
   const look = PIECE_LOOKS[kind];
+  const gait = useMemo(() => (isWalker(look.model) ? gaitOf(look.model) : null), [look.model]);
+  useEffect(() => () => gait?.material.dispose(), [gait]);
+  const group = useMarch(piece, gait, isWaiting, reducedMotion);
   const isHero = id === 'hero';
   const [x, z] = asideOf(piece);
   const keep = useMemo(() => keepFigure(id), [id]);
-  const material = side === 'foreign' ? models.forceMaterials.foreign : models.material;
+  const crowd = side === 'foreign' ? models.forceMaterials.foreign : models.material;
+  const material = gait?.material ?? crowd;
   const badge = useMemo(
     () => ({ side, yours: String(isYours), picked: String(isPicked) }),
     [side, isYours, isPicked],

@@ -2,13 +2,16 @@ import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useShallow } from 'zustand/react/shallow';
 import {
+  CITIES,
   CONQUEST_PROVINCE_IDS,
   PLACES,
+  adjacentCells,
   atomOf,
   capitalCell,
   cellDistance,
   commandsUnit,
   currentWorldCard,
+  foreignCityAt,
   heroReach,
   holdsPresidency,
   isHidden,
@@ -24,6 +27,7 @@ import type {
   HeroLook,
   MapNation,
   MapPiece,
+  MapTown,
   MapTrip,
   MapWorld,
   MapZone,
@@ -146,6 +150,10 @@ function nationsOf(game: ConquestState, language: string): MapNation[] {
   return [home, ...standingsOf(game, nationNames(language))];
 }
 
+/** The country whose city is on a cell or right beside it. */
+const foreignTown = (cell: number) =>
+  [cell, ...adjacentCells(cell)].map(foreignCityAt).find((nation) => nation !== undefined);
+
 /** With two pieces on the same ground, a second tap picks the one below. */
 function pieceUnder(pieces: readonly MapPiece[], tapped: PieceId, picked: PieceId | null): MapPiece {
   const first = pieces.find(({ id }) => id === tapped)!;
@@ -153,17 +161,19 @@ function pieceUnder(pieces: readonly MapPiece[], tapped: PieceId, picked: PieceI
   return pieces.find(({ id, cell }) => id !== tapped && cell === first.cell) ?? first;
 }
 
-/** Joins the game and what the player has picked into what the map draws, and turns taps into orders. */
-export function useWorldMap(game: ConquestState): MapWorld | undefined {
+/** Joins the game and what the player has picked into what the map draws, and turns taps into orders. `isCovered` while a card is on the table. */
+export function useWorldMap(game: ConquestState, isCovered = false): MapWorld | undefined {
   const { t, i18n } = useTranslation();
-  const { piece, goal, look, pick, aim, lookAt, visitNation } = useWorldStore(
+  const { piece, goal, town, look, pick, aim, lookAt, visitTown, visitNation } = useWorldStore(
     useShallow((s) => ({
       piece: s.piece,
       goal: s.goal,
+      town: s.town,
       look: s.look,
       pick: s.pick,
       aim: s.aim,
       lookAt: s.lookAt,
+      visitTown: s.visitTown,
       visitNation: s.visitNation,
     })),
   );
@@ -203,11 +213,24 @@ export function useWorldMap(game: ConquestState): MapWorld | undefined {
   if (!world || !aftermath) return undefined;
   const card = currentWorldCard(game);
 
+  /** Whether a tap sent the picked piece somewhere. */
+  const isOrdered = (cell: number, isOrder: boolean) => {
+    const isGoal = canOrder && cell !== picked!.cell && (isOrder || !hasMouse());
+    if (isGoal) aim(cell);
+    return isGoal || isOrder;
+  };
   const onCell = (cell: number, isOrder: boolean) => {
-    if (canOrder && cell !== picked!.cell && (isOrder || !hasMouse())) return aim(cell);
-    if (isOrder) return;
+    if (isOrdered(cell, isOrder)) return;
     pick(null);
-    select(provinceOf(cell));
+    const province = provinceOf(cell);
+    const nation = province ? undefined : foreignTown(cell);
+    select(province);
+    if (nation) visitNation(nation);
+  };
+  const onTown = ({ cell }: MapTown, isOrder: boolean) => {
+    if (isOrdered(cell, isOrder)) return;
+    select(null);
+    visitTown(cell);
   };
   const onPiece = (tapped: PieceId, isOrder: boolean) => {
     const target = pieceUnder(pieces, tapped, picked?.id ?? null);
@@ -223,6 +246,7 @@ export function useWorldMap(game: ConquestState): MapWorld | undefined {
     pieces,
     garrisons,
     sites,
+    towns: CITIES,
     matters,
     nations,
     zones,
@@ -230,13 +254,18 @@ export function useWorldMap(game: ConquestState): MapWorld | undefined {
     scenes: world.scenes,
     ...aftermath,
     picked: picked?.id ?? null,
+    pickedTown: CITIES.find(({ cell }) => cell === town) ?? null,
+    isCovered,
     reach,
     prey,
     goal: aimed,
     trips: aimed ? trips.filter(({ id }) => id !== picked?.id) : trips,
-    look: look ? { cell: look.cell, key: `${look.take}` } : { cell: world.hero.cell, key: 'start' },
+    look: look
+      ? { cell: look.cell, key: `${look.take}`, follow: look.follow }
+      : { cell: world.hero.cell, key: 'start' },
     cardCell: card?.cell ?? null,
     onPiece,
+    onTown,
     onNation,
     onCell,
   };

@@ -1,7 +1,9 @@
 import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
+import { cityAt } from '@republica/game-engine';
 import type { ConquestState, FieldUnit } from '@republica/game-engine';
 import { useConquestStore } from '../../conquestStore.js';
+import { hasMouse } from '../../layout.js';
 import { cellName, worldErrorText } from '../worldLabels.js';
 import { useWorldStore } from '../worldStore.js';
 import { goalOf, moveOrder } from './orders.js';
@@ -20,6 +22,7 @@ export function GoalOrder({
   const command = useConquestStore((s) => s.command);
   const aim = useWorldStore((s) => s.aim);
   const lookAt = useWorldStore((s) => s.lookAt);
+  const visitTown = useWorldStore((s) => s.visitTown);
   const { error, isAttack, label, route } = goalOf(t, game, unit, cell);
   const place = cellName(t, cell);
   const confirm = useRef<HTMLButtonElement>(null);
@@ -27,7 +30,7 @@ export function GoalOrder({
   const go = () => {
     command(moveOrder(unit, cell));
     aim(null);
-    lookAt(cell);
+    lookAt(cell, unit?.id ?? 'hero');
   };
   return (
     <div className="piece-goal" role="status">
@@ -39,6 +42,11 @@ export function GoalOrder({
         )}
       </p>
       <div className="piece-goal-buttons world-orders">
+        {cityAt(cell) && !hasMouse() && (
+          <button type="button" className="conquest-button" onClick={() => visitTown(cell)}>
+            {t('conquest.play.province', { place })}
+          </button>
+        )}
         <button type="button" className="conquest-button" onClick={() => aim(null)}>
           {t('conquest.world.ui.cancel')}
         </button>

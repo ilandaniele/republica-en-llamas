@@ -2,10 +2,9 @@ import type { MouseEvent, RefObject } from 'react';
 import { cellAtPoint, cellPoint } from '@republica/game-engine';
 import { tappedCountry } from '../atlas/atlas.js';
 import type { AtlasShapes } from '../atlas/atlasShapes.js';
-import { asideOf } from './mapWorld.js';
+import { asideOf, nearestTarget } from './mapWorld.js';
 import type { MapWorld } from './mapWorld.js';
 
-const TOUCH_PX = 24;
 /** Pixels between two pieces of the same cell. */
 export const ASIDE = 34;
 
@@ -25,17 +24,17 @@ export function useFlatTaps(
     const { x, y } = new DOMPoint(event.clientX, event.clientY).matrixTransform(matrix.inverse());
     const cell = cellAtPoint(x, y);
     const country = tappedCountry(atlas, [x, y], { isFar, hasCell: cell !== null });
-    if (country) return world.onNation(country);
-    if (isFar) return;
-    const nearest = world.pieces
-      .map((piece) => {
-        const [px, py] = cellPoint(piece.cell);
-        const [right, down] = asideOf(piece);
-        const gap = Math.hypot((px - x) * matrix.a + right * ASIDE, (py - y) * matrix.a + down * ASIDE);
-        return { id: piece.id, gap };
-      })
-      .sort((a, b) => a.gap - b.gap)[0];
-    if (nearest && nearest.gap <= TOUCH_PX) world.onPiece(nearest.id, isOrder);
+    if (isFar) return country ? world.onNation(country) : undefined;
+    const gapTo = (at: number, right = 0, down = 0) => {
+      const [px, py] = cellPoint(at);
+      return Math.hypot((px - x) * matrix.a + right * ASIDE, (py - y) * matrix.a + down * ASIDE);
+    };
+    const target = nearestTarget(world, {
+      piece: (piece) => gapTo(piece.cell, ...asideOf(piece)),
+      town: (town) => gapTo(town.cell),
+    });
+    if (target) target(isOrder);
+    else if (country) world.onNation(country);
     else if (cell !== null) world.onCell(cell, isOrder);
   };
   return { onClick: tap(false), onContextMenu: tap(true) };

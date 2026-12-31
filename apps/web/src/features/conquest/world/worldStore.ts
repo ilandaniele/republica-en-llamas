@@ -27,23 +27,34 @@ interface WorldUiStore {
   piece: Piece | null;
   /** The cell the picked piece would head for, waiting for a confirmation. */
   goal: number | null;
+  /** The cell of the town whose card is open. */
+  town: number | null;
   panel: OpenPanel | null;
-  /** Where the map was last asked to go; `take` changes even when the cell does not. */
-  look: { cell: number; take: number } | null;
+  /** Where the map was last asked to go, or the piece to go along with; `take` changes even when the cell does not. */
+  look: { cell: number; take: number; follow?: Piece | undefined } | null;
   /** The kind of actions the player looked at last. */
   group: ActionGroup | null;
   /** The country open in the globe. */
   nation: string | null;
   pick: (piece: Piece | null) => void;
   aim: (goal: number | null) => void;
-  lookAt: (cell: number) => void;
+  visitTown: (cell: number | null) => void;
+  lookAt: (cell: number, follow?: Piece) => void;
   open: (panel: OpenPanel | null) => void;
   showGroup: (group: ActionGroup) => void;
   visitNation: (nation: string | null) => void;
   reset: () => void;
 }
 
-const START = { piece: null, goal: null, panel: null, look: null, group: null, nation: null } as const;
+const START = {
+  piece: null,
+  goal: null,
+  town: null,
+  panel: null,
+  look: null,
+  group: null,
+  nation: null,
+} as const;
 
 /** Closes the drawer and leaves a piece in hand with the map over it, heading somewhere or not. */
 export function showOnMap(piece: Piece, cell: number, goal: number | null = null) {
@@ -57,9 +68,10 @@ export function showOnMap(piece: Piece, cell: number, goal: number | null = null
 /** What is open and picked on screen: nothing here is part of the saved game. */
 export const useWorldStore = create<WorldUiStore>((set) => ({
   ...START,
-  pick: (piece) => set({ piece, goal: null }),
+  pick: (piece) => set({ piece, goal: null, town: null }),
   aim: (goal) => set({ goal }),
-  lookAt: (cell) => set(({ look }) => ({ look: { cell, take: (look?.take ?? 0) + 1 } })),
+  visitTown: (town) => set({ town, piece: null, goal: null }),
+  lookAt: (cell, follow) => set(({ look }) => ({ look: { cell, follow, take: (look?.take ?? 0) + 1 } })),
   open: (panel) => set({ panel }),
   showGroup: (group) => set({ group }),
   visitNation: (nation) => set(nation ? { nation, panel: 'nations' } : { nation }),

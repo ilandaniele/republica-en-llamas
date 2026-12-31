@@ -1,0 +1,40 @@
+.town-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(6.5rem, 1fr));
+  gap: 8px 16px;
+}
+
+.town-facts dt {
+  color: var(--ink-muted);
+  font-size: 0.85rem;
+}
+
+.town-facts dd {
+  color: var(--white);
+}
+
+.town-facts [data-danger] dd {
+  color: #ffb3a3;
+}
+
+.town-guests,
+.town-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.town-guests .conquest-button {
+  gap: 8px;
+  width: auto;
+}
+
+.town-buttons .conquest-button {
+  flex: 1 1 8rem;
+  justify-content: center;
+}
+
+.piece-bar > .town-link {
+  width: auto;
+  justify-self: start;
+}

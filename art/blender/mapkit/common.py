@@ -67,6 +67,16 @@ def deck(colour, width, depth, z, x=0, y=0):
     slab(colour, [(x + sx * width / 2, y + sy * depth / 2, z) for sx, sy in ((-1, -1), (1, -1), (1, 1), (-1, 1))])
 
 
+def ledge(colour, width, reach, thickness, front, z):
+    """A strip out of a wall that faces -Y: its top and its edge, and its ends up close."""
+    left, right, back, top = -width / 2, width / 2, front + reach, z + thickness
+    slab(colour, [(left, front, z), (right, front, z), (right, front, top), (left, front, top)])
+    slab(colour, [(left, front, top), (right, front, top), (right, back, top), (left, back, top)])
+    with detail():
+        slab(colour, [(right, front, z), (right, back, z), (right, back, top), (right, front, top)])
+        slab(colour, [(left, back, z), (left, front, z), (left, front, top), (left, back, top)])
+
+
 def parapet(colour, width, depth, z, x=0, y=0, thickness=0.0012, height=0.0014, floor=ROOFING):
     """Flat roof with its rim."""
     deck(floor, width - thickness * 3, depth - thickness * 3, z + 0.0002, x, y)
@@ -106,8 +116,8 @@ def tree(x, y, height=0.02, z=0.0, colour=None, spread=1.0):
     """Street tree: a lumpy crown on a thin trunk."""
     colour = colour or sketch.rng.choice((LEAF, LEAF_LIGHT, LEAF_DARK))
     radius = height * 0.36 * spread
-    lathe(colour, [(radius * 0.45, z + height * 0.3), (radius, z + height * 0.55), (radius * 0.72, z + height * 0.84),
-                   (radius * 0.12, z + height)], x, y, 0, 6, SMOOTH, jitter=0.08)
+    lathe(colour, [(radius * 0.55, z + height * 0.3), (radius * 1.04, z + height * 0.64), (radius * 0.3, z + height)],
+          x, y, 0, 5, SMOOTH, jitter=0.08)
     with detail():
         rod(TRUNK, (x, y, z), (x, y, z + height * 0.5), height * 0.035, sides=4)
         for i in range(3):
