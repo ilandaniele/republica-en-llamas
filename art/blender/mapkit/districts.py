@@ -52,9 +52,10 @@ def grid_slab(width, depth, floors, colour, bays):
     for turn, wall, off, count in ((FRONT, width, depth, bays), (BACK, width, depth, bays)):
         with at(0, 0, 0, turn):
             for floor in range(floors + 1):
-                block(colour, wall, 0.0016, 0.0017, 0, -off / 2, floor * STOREY - 0.0008)
-            for i in range(count + 1):
-                box(colour, (0.0009, 0.0018, height), (wall * (i / count - 0.5) * 0.99, -off / 2, height / 2))
+                ledge(colour, wall, 0.0016, 0.0017, -off / 2 - 0.0008, floor * STOREY - 0.0008)
+            with detail() if turn == BACK else nullcontext():
+                for i in range(count + 1):
+                    box(colour, (0.0009, 0.0018, height), (wall * (i / count - 0.5) * 0.99, -off / 2, height / 2))
     for side in (-1, 1):
         block(colour, 0.0016, depth, height + 0.0008, side * width / 2)
     flat_roof(ROOFING, width, depth, height + 0.0006)
@@ -89,7 +90,7 @@ def mansard(width, depth, height, z, colour=SLATE):
     rings = [[(sx * width / 2 * g, sy * depth / 2 * g, z + h) for sx, sy in ((-1, -1), (1, -1), (1, 1), (-1, 1))] for g, h in ((1, 0), (0.86, height), (0.8, height * 1.12))]
     loft(colour, rings, FLAT, (False, True), jitter=0.05)
     for turn in (FRONT, BACK):
-        with at(0, 0, z, turn), (detail() if turn == BACK else nullcontext()):
+        with at(0, 0, z, turn), detail():
             for i in range(3):
                 block(WHITE, 0.0024, 0.0022, height * 0.7, width * ((i + 0.5) / 3 - 0.5) * 0.9, -depth * 0.47)
                 pane(GLASS, 0.0014, height * 0.45, (width * ((i + 0.5) / 3 - 0.5) * 0.9, -depth * 0.47 - 0.0011 - PROUD, height * 0.36))
@@ -129,7 +130,8 @@ def apartment_old():
             for i in range(5):
                 for a in range(5):
                     angle = math.atan2(sy, sx) + (a - 2) * 0.62
-                    pane(GLASS, 0.0017, 0.0036, (math.cos(angle) * 0.0057, math.sin(angle) * 0.0057, 0.0032 + i * STOREY), angle + RIGHT)
+                    with nullcontext() if a % 2 else detail():
+                        pane(GLASS, 0.0017, 0.0036, (math.cos(angle) * 0.0057, math.sin(angle) * 0.0057, 0.0032 + i * STOREY), angle + RIGHT)
             lathe(WHITE, [(0.0063, 0), (0.0063, 0.001)], z=0.0318, sides=10)
             lathe(colour, [(0.0055, 0), (0.0052, 0.003), (0.0036, 0.0066), (0.0012, 0.0088), (0.0009, 0.0112), (0.0002, 0.0148)], z=0.0328, sides=10)
     finish_block(0.5, 5)
@@ -149,7 +151,7 @@ def terrace_flats(index, width, depth):
             foot = floor * STOREY
             pane(GLASS, width * 0.8 * inset, STOREY * 0.66, (0, -reach * inset / 2 - PROUD, foot + STOREY * 0.54))
             if floor:
-                block(WHITE, width * 0.97 * inset, 0.0034, 0.0006, 0, -reach * inset / 2 - 0.0015, foot - 0.0003)
+                ledge(WHITE, width * 0.97 * inset, 0.0034, 0.0006, -reach * inset / 2 - 0.0032, foot - 0.0003)
                 with detail():
                     box(RAIL, (width * 0.95 * inset, 0.0003, 0.0018), (0, -reach * inset / 2 - 0.003, foot + 0.0011))
                     if (floor + index) % 3 == 0:
