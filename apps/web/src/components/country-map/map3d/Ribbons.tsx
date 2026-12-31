@@ -1,10 +1,20 @@
 import { useMemo } from 'react';
-import { DoubleSide, MeshStandardMaterial } from 'three';
+import {
+  CustomBlending,
+  DoubleSide,
+  MeshStandardMaterial,
+  OneMinusSrcAlphaFactor,
+  SrcAlphaFactor,
+} from 'three';
 import { useDisposable } from './resources.js';
 import { ribbonGeometry } from './ribbon.js';
 import type { Ribbon } from './ribbon.js';
+import { ON_LAND } from './drawOrder.js';
 
-/** Rivers or roads: strips with real width that lie on the ground, so they grow as the camera comes close. */
+/**
+ * Roads: strips with real width that lie on the ground, so they grow as the camera comes close. They blend among the
+ * opaque things, after the land and before the buildings, which cover them.
+ */
 export function Ribbons({
   ribbons,
   color,
@@ -31,7 +41,9 @@ export function Ribbons({
           roughness,
           opacity,
           vertexColors: true,
-          transparent: true,
+          blending: CustomBlending,
+          blendSrc: SrcAlphaFactor,
+          blendDst: OneMinusSrcAlphaFactor,
           depthWrite: false,
           side: DoubleSide,
           polygonOffset: true,
@@ -41,5 +53,7 @@ export function Ribbons({
       [color, roughness, opacity],
     ),
   );
-  return <mesh geometry={geometry} material={material} receiveShadow raycast={() => null} />;
+  return (
+    <mesh geometry={geometry} material={material} receiveShadow raycast={() => null} renderOrder={ON_LAND} />
+  );
 }

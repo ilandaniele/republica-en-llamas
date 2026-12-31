@@ -5,6 +5,7 @@ import { BufferGeometry, LineBasicMaterial, MeshStandardMaterial } from 'three';
 import { CONQUEST_MAP } from '../palette.js';
 import { COUNTRY_BORDERS, GEO_LABELS } from '../map/geography.js';
 import { parseRings } from '../map/rings.js';
+import { LAND } from './drawOrder.js';
 import { neighbourGeometry } from './geometry.js';
 import { PlaceLabel } from './PlaceLabel.js';
 import { COUNTRY_RANK, ISLANDS_RANK, SEA_RANK } from './placeRanks.js';
@@ -57,7 +58,7 @@ function Neighbours({ relief }: { relief: ReliefUniforms }) {
     useMemo(() => new MeshStandardMaterial({ color: BANK_COLOR, roughness: 1 }), []),
   );
   const materials = useMemo(() => [top, cliff], [top, cliff]);
-  return <mesh geometry={geometry} material={materials} receiveShadow />;
+  return <mesh geometry={geometry} material={materials} receiveShadow renderOrder={LAND} />;
 }
 
 function GeoLabels() {

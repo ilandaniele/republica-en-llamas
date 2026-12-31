@@ -6,27 +6,21 @@ export const BLOCK = 0.104;
 const MIN_BLOCKS = 4;
 const MAX_BLOCKS = 32;
 /** Farthest block from the centre, in blocks, that a town looks for room at. */
-const REACH = 6;
+const REACH = 7;
 /** How far a block may jump the queue, in blocks, so the edge of a town is ragged instead of round. */
-const RAGGED = 1.1;
-/** Share of a town, right around its towers, that is apartment blocks; the rest are modern houses and the region's own homes. */
-const APARTMENT_SHARE = 0.22;
+const RAGGED = 1.6;
 
-/** Place of a block on the grid of a town, in blocks east and south of its centre. */
-export type Cell = readonly [east: number, south: number];
+/** Place of a block on the grid of a town, in blocks along and across its main street from its centre. */
+export type Cell = readonly [along: number, across: number];
 
-export type BuildingKind = 'tall' | 'apartments' | 'houses' | 'regional';
-
-export interface TownBlock {
-  kind: BuildingKind;
-  cell: Cell;
-  quarterTurns: number;
-}
-
-function kindOf(index: number, count: number, towers: number): BuildingKind {
-  if (index < towers) return 'tall';
-  if (index < towers + Math.ceil(count * APARTMENT_SHARE)) return 'apartments';
-  return index % 3 === 0 ? 'houses' : 'regional';
+/** What makes the plan of a town its own. */
+export interface TownShape {
+  /** Heading of its street grid, in radians. */
+  turn: number;
+  /** How much longer than wide it grows: a town along a river or between hills. */
+  stretch: number;
+  /** Shuffles which blocks are built first. */
+  seed: number;
 }
 
 /** Blocks of a provincial capital, from the province's weight relative to the heaviest one. */
@@ -36,38 +30,55 @@ export const townBlocks = (size: number) =>
 /** How far from its centre a town of so many blocks reaches. */
 export const townRadius = (blocks: number) => BLOCK * (Math.sqrt(blocks / Math.PI) + 0.4);
 
-export const cellMatrix = ([east, south]: Cell, height = 0, quarterTurns = 0, scale = 1) =>
-  placed([east * BLOCK, height, south * BLOCK], (quarterTurns * Math.PI) / 2, scale);
-
-/** How late in the growth of a town a block is built. */
-function remoteness([east, south]: Cell): number {
-  const chance = Math.sin(east * 12.9898 + south * 78.233) * 43758.5453;
-  return Math.hypot(east, south) + (chance - Math.floor(chance)) * RAGGED;
+/** Where a place on a town's grid falls, in blocks east and south of its centre. */
+export function headed([along, across]: Cell, turn: number): readonly [east: number, south: number] {
+  const [cos, sin] = [Math.cos(turn), Math.sin(turn)];
+  return [along * cos + across * sin, across * cos - along * sin];
 }
 
-const LATTICE: readonly Cell[] = Array.from({ length: (2 * REACH + 1) ** 2 }, (_, index): Cell => [
-  (index % (2 * REACH + 1)) - REACH,
-  Math.floor(index / (2 * REACH + 1)) - REACH,
-]).sort((a, b) => remoteness(a) - remoteness(b));
+export function cellMatrix(cell: Cell, turn: number, height = 0, quarterTurns = 0, scale = 1) {
+  const [east, south] = headed(cell, turn);
+  return placed([east * BLOCK, height, south * BLOCK], turn + (quarterTurns * Math.PI) / 2, scale);
+}
+
+/** How late in the growth of a town a block is built. */
+function remoteness([along, across]: Cell, { stretch, seed }: TownShape): number {
+  const chance = Math.sin(along * 12.9898 + across * 78.233 + seed * 0.7311) * 43758.5453;
+  return Math.hypot(along / stretch, across * stretch) + (chance - Math.floor(chance)) * RAGGED;
+}
+
+const SIDE = 2 * REACH + 1;
+const LATTICE: readonly Cell[] = Array.from({ length: SIDE ** 2 }, (_, index): Cell => [
+  (index % SIDE) - REACH,
+  Math.floor(index / SIDE) - REACH,
+]);
+
+/** Every block a town could take, in the order it would. */
+export function growth(shape: TownShape): Cell[] {
+  const late = new Map(LATTICE.map((cell) => [cell, remoteness(cell, shape)]));
+  return [...LATTICE].sort((a, b) => late.get(a)! - late.get(b)!);
+}
 
 /** The camera looks from the south, so the tallest blocks go north of the centre and hide nothing. */
-const lowness = (cell: Cell) => remoteness(cell) + Math.max(0, cell[1] + 0.5) * 3;
+export function tallestFirst(cells: readonly Cell[], shape: TownShape): Cell[] {
+  const lowness = (cell: Cell) =>
+    remoteness(cell, shape) + Math.max(0, headed(cell, shape.turn)[1] + 0.5) * 3;
+  return [...cells].sort((a, b) => lowness(a) - lowness(b));
+}
 
-/** Free blocks around a town, past its last street: where it frays into the country. */
-export const townFringe = (blocks: number, count: number, isFree: (cell: Cell) => boolean): Cell[] =>
-  LATTICE.filter(isFree).slice(blocks, blocks + count);
+/** The four blocks a stadium fills, from their middle. */
+export const lotOf = ([along, across]: Cell): Cell[] =>
+  [-0.5, 0.5].flatMap((dx) => [-0.5, 0.5].map((dy): Cell => [along + dx, across + dy]));
+
+/** Middles of the lots of four blocks around the edge of a town, those in full view of the camera first. */
+export function edgeLots(blocks: number, { turn, stretch }: TownShape): Cell[] {
+  const edge = Math.sqrt(blocks / Math.PI);
+  const unfit = ([along, across]: Cell) =>
+    Math.abs(Math.hypot(along / stretch, across * stretch) - edge) - headed([along, across], turn)[1] * 0.2;
+  return LATTICE.map(([along, across]): Cell => [along + 0.5, across + 0.5]).sort(
+    (a, b) => unfit(a) - unfit(b),
+  );
+}
 
 /** Models with a place of their own in a town, by the block they fill. */
 export type Civic = readonly { model: MapModelName; cell: Cell }[];
-
-/** Blocks on a street grid growing from the centre of a town, its towers first, where there is room for them. */
-export function townLayout(count: number, towers: number, isFree: (cell: Cell) => boolean): TownBlock[] {
-  return LATTICE.filter(isFree)
-    .slice(0, count)
-    .sort((a, b) => lowness(a) - lowness(b))
-    .map((cell, index) => ({
-      kind: kindOf(index, count, towers),
-      cell,
-      quarterTurns: (index * 7) % 4,
-    }));
-}

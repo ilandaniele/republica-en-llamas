@@ -2,6 +2,15 @@
 
 Leer primero `CLAUDE.md`, después este archivo y `security_best_practices_report.md`.
 
+## 2026-12-31 — Ciudades distintas entre sí, seis estadios y modelos más realistas (rama `feat/distinct-cities`, sin publicar)
+
+- **Estilo de cada ciudad:** `map3d/townStyles.ts` dice rumbo, forma, barrios, fachadas, estadio y lugares propios. `KNOWN` tiene las ciudades conocidas; el resto sale de su región y su nombre, siempre igual.
+- **Trazado:** `townLayout.ts` hace crecer la ciudad sobre una grilla girada y `townPlan.ts` elige qué va en cada manzana. Un estadio ocupa cuatro. Dos ciudades vecinas no se pisan: cada una queda de su lado de la mitad del camino (`isOwnSide`).
+- **Modelos (Blender):** 34 nuevos en `mapkit/stadiums.py`, `districts.py`, `civic.py` e `icons.py`. Para agregar uno: función en su `MODELS`, nombre en `models.ts` y, si es alto o plano, en `farModels.ts`.
+- **Lugares del mapa:** las ciudades dejan libre el sitio de bases, puertos y universidades (`leavesPlaces`). Los caminos se pintan antes que los edificios (`drawOrder.ts`), así nunca les pasan por encima.
+- **Costo:** la versión de lejos deja afuera contrafrentes, troncos y losas. En placa Intel, comparado con lo publicado en medidas alternadas, los cuadros por segundo y los tirones quedan empatados dentro del ruido. El paquete del mapa pasó de unos 2,1 a 3,2 MB.
+- **Sin probar:** un teléfono real.
+
 ## 2026-12-31 — Retratos de personajes con el estilo de los presidentes ([PR 253](https://github.com/ilandaniele/republica-en-llamas/pull/253), en producción)
 
 - **Retratos:** los 16 `personaje_*` (civiles y «Alguien importante») están dibujados de nuevo para que hagan juego con los presidentes: caras realistas, píxel fino, 32 colores y el mismo fondo azul. El estilo vive en `PORTRAIT` y `pixelate_portrait` de `art/local-model/generate.py`; las descripciones, en `scenes-people.txt`.
