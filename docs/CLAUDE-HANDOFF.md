@@ -2,10 +2,11 @@
 
 Leer primero `CLAUDE.md`, después este archivo y `security_best_practices_report.md`.
 
-## 2026-12-31 — Retratos de personajes con el estilo de los presidentes (sin publicar)
+## 2026-12-31 — Retratos de personajes con el estilo de los presidentes ([PR 253](https://github.com/ilandaniele/republica-en-llamas/pull/253), en producción)
 
 - **Retratos:** los 16 `personaje_*` (civiles y «Alguien importante») están dibujados de nuevo para que hagan juego con los presidentes: caras realistas, píxel fino, 32 colores y el mismo fondo azul. El estilo vive en `PORTRAIT` y `pixelate_portrait` de `art/local-model/generate.py`; las descripciones, en `scenes-people.txt`.
 - **Pantalla de inicio:** el botón «Empezar» queda siempre a mano sin mezclarse con el texto que pasa por debajo, y el mapa de la provincia es un poco más bajo.
+- **Limpieza:** se quitaron 15 componentes que ya nadie usaba (`PlazaStrollers`, los dibujos SVG viejos de `components/illustrations/` y cinco retratos SVG).
 
 ## 2026-12-30 — Varias partidas por cuenta, pantalla más limpia, personas y ciudades nuevas ([PR 251](https://github.com/ilandaniele/republica-en-llamas/pull/251), en producción)
 
