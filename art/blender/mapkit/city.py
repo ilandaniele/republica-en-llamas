@@ -123,48 +123,4 @@ def horseman(z):
         rod(BRONZE, (0, 0, 0.0084), (0, -0.0034, 0.0098), 0.0003, 4)
 
 
-def stadium():
-    """Football ground: a steep horseshoe of terraces, one tall straight stand, floodlights and a striped pitch."""
-    lot(PAVING, 0.15)
-    sides = 28
-
-    def bowl(rx, ry, z):
-        return [
-            (math.copysign(abs(math.cos(a)) ** 0.62, math.cos(a)) * rx, math.copysign(abs(math.sin(a)) ** 0.62, math.sin(a)) * ry, z)
-            for a in (i * math.tau / sides for i in range(sides))
-        ]
-
-    outer = [bowl(0.066, 0.052, 0.001), bowl(0.068, 0.054, 0.02), bowl(0.07, 0.056, 0.036)]
-    loft(CONCRETE, outer, 40, (False, False))
-    tiers = ((0.07, 0.056, 0.036), (0.056, 0.043, 0.02), (0.055, 0.042, 0.0165), (0.042, 0.03, 0.003))
-    for (rx, ry, z), (nx, ny, nz), colour in zip(tiers, tiers[1:], (SKY, CONCRETE, WHITE)):
-        loft(colour, [bowl(rx, ry, z), bowl(nx, ny, nz)], 40, (False, False), jitter=0.05)
-    for i in range(6):
-        shade = GRASS if i % 2 else LEAF_LIGHT
-        x = -0.03 + i * 0.012
-        deck(shade, 0.012, 0.049, 0.0031, x)
-    deck(GRASS, 0.086, 0.062, 0.0028)
-    block(WHITE, 0.09, 0.008, 0.052, 0, 0.058)
-    windows(0.09, 0.044, 0, 0.054, 0.008, FRONT, 10, 4, (0.72, 0.6))
-    box(WHITE, (0.094, 0.026, 0.0012), (0, 0.047, 0.054), (0.08, 0, 0))
-    for i in range(20):
-        angle = i * math.tau / 20
-        if math.sin(angle) < 0.7:
-            x = math.copysign(abs(math.cos(angle)) ** 0.62, math.cos(angle)) * 0.0685
-            y = math.copysign(abs(math.sin(angle)) ** 0.62, math.sin(angle)) * 0.0545
-            with detail():
-                rod(WHITE, (x, y, 0), (x * 1.035, y * 1.035, 0.036), 0.0009, 4)
-    for sx in (-1, 1):
-        for sy in (-1, 1):
-            x, y = sx * 0.064, sy * 0.05
-            rod(STEEL, (x, y, 0), (x, y, 0.072), 0.0009, 5, 0.0006)
-            box(WHITE, (0.011, 0.0012, 0.0062), (x, y, 0.0735), (-0.35 * sy, 0, sx * sy * 0.5))
-    with detail():
-        lines = 0.0033
-        for width, depth, x, y in ((0.066, 0.0005, 0, 0.023), (0.066, 0.0005, 0, -0.023), (0.0005, 0.046, 0, 0), (0.0005, 0.046, 0.033, 0),
-                                   (0.0005, 0.046, -0.033, 0)):
-            deck(WHITE, width, depth, lines, x, y)
-        torus(WHITE, 0.0066, 0.0002, (0, 0, lines), segments=16, sides=3)
-
-
-MODELS = (statehouse, church, plaza, stadium)
+MODELS = (statehouse, church, plaza)

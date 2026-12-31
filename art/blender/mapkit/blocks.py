@@ -167,10 +167,10 @@ def flats(width, depth, floors, colour, index=0):
         with at(0, 0, STOREY):
             block(colour, width, depth, height)
             windows(width, height, 0, -depth / 2, 0, FRONT, 2, floors, (0.74, 0.56))
-            windows(width, height, 0, depth / 2, 0, BACK, 2, floors, (0.5, 0.45))
             flat_roof(ROOFING, width, depth, height)
             block(STUCCO, width * 0.45, depth * 0.32, 0.0045, (index % 3 - 1) * width * 0.2, depth * 0.12, height)
             with detail():
+                windows(width, height, 0, depth / 2, 0, BACK, 2, floors, (0.5, 0.45))
                 water_tank((index % 3 - 1) * width * 0.2, depth * 0.12, height + 0.0045, 0.0015)
                 windows(width, STOREY, 0, -depth / 2, -STOREY, FRONT, 2, 1, (0.86, 0.7))
                 if index % 3:
@@ -231,7 +231,7 @@ OUTSKIRTS = ((-0.047, -0.036), (-0.02, -0.049), (0.026, -0.046), (0.049, -0.024)
 
 def suburb():
     """Where a town gives way to the country: homes with gardens along two earth lanes, under plenty of trees."""
-    garden(OUTSKIRTS, GRASS)
+    garden(OUTSKIRTS, SUBURB_LAWN)
     deck(SOIL, 0.096, 0.005, 0.0009, 0, -0.004)
     deck(SOIL, 0.005, 0.044, 0.0008, 0.006, 0.02)
     roofs = (TILE, ZINC, TILE, None, TILE_DARK, TILE, None, TILE, ZINC, TILE)

@@ -19,6 +19,7 @@ import { provinceTownRadius } from './townPlan.js';
 import { SPOTLIGHT_COLORS } from '../map/eventSpotlight.js';
 import type { EventSpotlight } from '../map/eventSpotlight.js';
 import type { MapPiece } from './useMapTaps.js';
+import { LAND } from './drawOrder.js';
 import { useDisposable } from './resources.js';
 import type { MapResources } from './resources.js';
 
@@ -118,7 +119,7 @@ export function ProvinceBlock(props: ProvinceBlockProps) {
 
   return (
     <group userData={{ province: id } satisfies MapPiece} {...hover}>
-      <mesh geometry={geometry} material={materials} receiveShadow />
+      <mesh geometry={geometry} material={materials} receiveShadow renderOrder={LAND} />
       {outlines.map((points, index) => (
         <Line
           key={index}

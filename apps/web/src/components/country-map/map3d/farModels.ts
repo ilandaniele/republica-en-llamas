@@ -61,6 +61,9 @@ const PLAIN: Record<Exclude<FarShape, typeof MARK>, readonly [number, number, st
 };
 const PLAIN_TALL: Partial<Record<MapModelName, number>> = {
   tower: 0.14,
+  tower_brick: 0.13,
+  tower_slab: 0.12,
+  skyscraper: 0.2,
   apartment: 0.09,
   street: 0.002,
   plaza: 0.01,
@@ -78,7 +81,14 @@ const ROOFS: Partial<Record<MapModelName, string>> = {
 const HOUSE_GIRTH = 0.55;
 /** Models of buildings include some garden, which their box leaves out; roads fill their tile. */
 const BUILDING_GIRTH = 0.8;
-const FULL_TILE: ReadonlySet<CrowdModel> = new Set(['street', 'plaza']);
+const FULL_TILE: ReadonlySet<CrowdModel> = new Set([
+  'street',
+  'plaza',
+  'plaza_round',
+  'plaza_dry',
+  'park',
+  'quinta',
+]);
 /** Windows, trim and leaves catch light on a real model; a plain shape needs it added. */
 const FAR_LIGHT: Record<Exclude<FarShape, typeof MARK>, number> = { box: 1.1, blob: 0.95, cone: 1.2 };
 

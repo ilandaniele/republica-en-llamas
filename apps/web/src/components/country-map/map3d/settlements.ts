@@ -9,6 +9,8 @@ import { RURAL_HOME, provinceRegion, ruralSpots } from './regions.js';
 import { NOTHING } from './aftermath.js';
 import { cityTown, provinceTown, townBase } from './townPlan.js';
 import type { TownPlan } from './townPlan.js';
+import { FACADE_TONES } from './townStyles.js';
+import type { FacadeTone } from './townStyles.js';
 
 /**
  * From here on towns are drawn with simple shapes. A computer can afford its real streets from the home view; on a
@@ -51,17 +53,18 @@ function mark(kind: keyof typeof MARK_FILL, width: number): CrowdProp[] {
 const CAPITAL_MARK = 0.46;
 const cityMark = (size: number) => 0.28 + size * 0.1;
 
-/** Facade colours multiplied into the light model colours so no two neighbouring buildings match. */
-const FACADES = ['#ffffff', '#fbf3e6', '#f6e6d8', '#eef3f7', '#f5eee2', '#e8ebed', '#f8e9e1'].map(
-  (hex) => new Color(hex),
-);
+const OWN_COLOURS = new Color('#ffffff');
+const FACADES = Object.fromEntries(
+  Object.entries(FACADE_TONES).map(([tone, colours]) => [tone, colours.map((hex) => new Color(hex))]),
+) as Record<FacadeTone, Color[]>;
 
-function townProps({ pieces, suburbs, streets }: TownPlan): CrowdProp[] {
+function townProps({ pieces, sights, facades, suburbs, streets }: TownPlan): CrowdProp[] {
+  const tints = FACADES[facades];
   return [
     ...pieces.map(({ model, matrix }, index) => ({
       model,
       matrix,
-      tint: FACADES[(index * 5) % FACADES.length]!,
+      tint: index < sights ? OWN_COLOURS : tints[(index * 3) % tints.length]!,
       seen: seenFrom(index, pieces.length),
     })),
     ...suburbs.map(({ model, matrix }) => ({ model, matrix, isGround: true, seen: SUBURB_SEEN })),

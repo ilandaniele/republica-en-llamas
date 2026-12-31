@@ -1,33 +1,64 @@
 import { BufferAttribute, BufferGeometry, Vector3 } from 'three';
 import type { Matrix4 } from 'three';
 import { describe, expect, it } from 'vitest';
-import { CAPITAL } from '@republica/game-engine';
+import { CAPITAL, PLACES } from '@republica/game-engine';
+import { CAPITAL_CITIES } from '../../../components/country-map/map/capitals.js';
+import { cellSpot } from '../../../components/country-map/map3d/world/cells.js';
 import { getTerrain, landAt } from '../../../components/country-map/map/terrain.js';
-import { trafficSpots } from '../../../components/country-map/map3d/campaign.js';
+import {
+  argentineCitySpots,
+  neighbourCitySpots,
+  trafficSpots,
+} from '../../../components/country-map/map3d/campaign.js';
 import { groundAt } from '../../../components/country-map/map3d/ground.js';
 import { MODEL_NAMES, lightGeometry } from '../../../components/country-map/map3d/models.js';
 import { provinceRegion } from '../../../components/country-map/map3d/regions.js';
-import { BLOCK } from '../../../components/country-map/map3d/townLayout.js';
-import { provinceTown, townBase } from '../../../components/country-map/map3d/townPlan.js';
+import { BLOCK, headed } from '../../../components/country-map/map3d/townLayout.js';
+import {
+  PLACE_REACH,
+  cityTown,
+  provinceTown,
+  townBase,
+} from '../../../components/country-map/map3d/townPlan.js';
 import { isInRiver } from '../../../components/country-map/map3d/waterways.js';
 import { toMap } from '../../../components/country-map/map3d/world.js';
-import { MIN_FACTOR } from '../../../components/country-map/map3d/zoomScale.js';
+import { BUILDING_FACTOR, MIN_FACTOR } from '../../../components/country-map/map3d/zoomScale.js';
 
 const spot = (matrix: Matrix4) => new Vector3().setFromMatrixPosition(matrix);
 const town = (id: string, size: number) => provinceTown(id, size, provinceRegion(id));
 
+const isStadium = (model: string) => model.startsWith('stadium');
+
+/** Every town of the map with the blocks it covers, as far apart as they are ever drawn. */
+function allTowns() {
+  const plans = [
+    ...Object.keys(CAPITAL_CITIES).map((id) => ({ base: townBase(id), plan: town(id, 0.4) })),
+    ...[...argentineCitySpots(), ...neighbourCitySpots()].map((city) => ({
+      base: city.position,
+      plan: cityTown(city),
+    })),
+  ];
+  return plans.map(({ base, plan }) => ({
+    plan,
+    blocks: [...plan.streets, ...plan.suburbs.map(({ matrix }) => matrix)].map((matrix) =>
+      spot(matrix).multiplyScalar(BUILDING_FACTOR).add(base),
+    ),
+  }));
+}
+
 describe('3D towns', () => {
-  it('lay out one building per paved block and suburbs on the blocks around them', () => {
+  it('lay out one building per paved block, four blocks per stadium and suburbs around them', () => {
     for (const [id, size] of [
       ['14', 0.5],
       ['94', 0.05],
       [CAPITAL, 0.4],
     ] as const) {
-      const { pieces, suburbs, streets } = town(id, size);
-      expect(streets).toHaveLength(pieces.length);
-      const cells = [...pieces, ...suburbs].map(({ matrix }) => {
+      const { pieces, suburbs, streets, turn } = town(id, size);
+      const stadiums = pieces.filter(({ model }) => isStadium(model)).length;
+      expect(streets).toHaveLength(pieces.length + stadiums * 3);
+      const cells = [...streets, ...suburbs.map(({ matrix }) => matrix)].map((matrix) => {
         const { x, z } = spot(matrix).divideScalar(BLOCK);
-        return `${Math.round(x)},${Math.round(z)}`;
+        return headed([x, z], -turn).map(Math.round).join();
       });
       expect(new Set(cells).size).toBe(cells.length);
     }
@@ -37,6 +68,37 @@ describe('3D towns', () => {
     expect(town('14', 0.8).pieces.length).toBeGreaterThan(town('14', 0.1).pieces.length);
     expect(town('14', 0.5).pieces[0]!.model).toBe('statehouse');
     expect(spot(town('14', 0.5).pieces[0]!.matrix).setY(0).length()).toBe(0);
+  });
+
+  it('look different from one another', () => {
+    const towns = allTowns().map(({ plan }) => plan);
+    const looks = towns.map(({ turn, pieces }) => `${turn} ${pieces.map(({ model }) => model).join()}`);
+    expect(new Set(looks).size).toBe(looks.length);
+    const stadiums = towns.flatMap(({ pieces }) => pieces.map(({ model }) => model).filter(isStadium));
+    expect(new Set(stadiums).size).toBeGreaterThanOrEqual(5);
+  });
+
+  it('leave clear the bases, ports and universities of the map', () => {
+    const places = PLACES.map(({ cell }) => cellSpot(cell));
+    const blocks = allTowns().flatMap((town) => town.blocks);
+    const crowded = places.filter((place) =>
+      blocks.some((block) => Math.hypot(block.x - place.x, block.z - place.z) < PLACE_REACH),
+    );
+    expect(crowded).toHaveLength(0);
+  });
+
+  it('never build on one another', () => {
+    const towns = allTowns();
+    const touching = towns.flatMap(({ blocks }, index) =>
+      towns
+        .slice(index + 1)
+        .filter((other) =>
+          blocks.some((a) =>
+            other.blocks.some((b) => Math.hypot(a.x - b.x, a.z - b.z) < BLOCK * BUILDING_FACTOR),
+          ),
+        ),
+    );
+    expect(touching).toHaveLength(0);
   });
 
   it('keep Buenos Aires out of the river and off the avenue of its monuments', () => {
@@ -69,12 +131,14 @@ describe('3D towns', () => {
   });
 });
 
-/** Models that reach under the ground on purpose: foundations, a quay wall in the water, a dam's spillway. */
+/** Models that reach under the ground on purpose: foundations, rocks, a quay wall in the water, a dam's spillway. */
 const FOUNDED = {
   street: 0.0801,
   crane: 0.0126,
   islet: 0.0126,
   suburb: 0.0126,
+  quinta: 0.0126,
+  lighthouse: 0.0095,
   grove: 0.0104,
   firs: 0.0104,
   dam: 0.0051,
@@ -82,9 +146,11 @@ const FOUNDED = {
 const HUB_CENTRED = ['windmill_rotor', 'wind_rotor'];
 
 /** Lowest vertex of a GLB, which its header states. */
-function lowestVertex(glb: string): number {
-  const json = glb.slice(glb.indexOf('{'), glb.lastIndexOf('}', glb.indexOf('BIN\0')) + 1);
-  const { accessors, meshes } = JSON.parse(json) as {
+function lowestVertex(dataUrl: string): number {
+  const bytes = Uint8Array.from(atob(dataUrl.slice(dataUrl.indexOf(',') + 1)), (byte) => byte.charCodeAt(0));
+  const headerLength = new DataView(bytes.buffer).getUint32(12, true);
+  const header = new TextDecoder().decode(bytes.subarray(20, 20 + headerLength));
+  const { accessors, meshes } = JSON.parse(header) as {
     accessors: { min: number[] }[];
     meshes: { primitives: { attributes: { POSITION: number } }[] }[];
   };
@@ -94,7 +160,7 @@ function lowestVertex(glb: string): number {
 describe('Blender models', () => {
   it('stand on their origin: wheels, feet and floors at height zero', () => {
     const files = import.meta.glob<string>('../../../../public/models/*.glb', {
-      query: '?raw',
+      query: '?url&inline',
       import: 'default',
       eager: true,
     });

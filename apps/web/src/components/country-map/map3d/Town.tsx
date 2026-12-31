@@ -3,7 +3,7 @@ import { CAPITAL_NAMES } from '../map/capitals.js';
 import { Banner, POLE_HEIGHT } from './Banner.js';
 import { PlaceLabel } from './PlaceLabel.js';
 import { CITY_NAME_DROP, provincialCapitalRank } from './placeRanks.js';
-import { squareHeight, townBase } from './townPlan.js';
+import { forecourt, townBase } from './townPlan.js';
 import { ZoomGroup } from './ZoomGroup.js';
 import { BUILDING_FACTOR } from './zoomScale.js';
 
@@ -14,10 +14,10 @@ const LABEL_OFFSET = [0, -0.04, 0.22] as const;
 /** The governing party's banner over the provincial capital, and its name. */
 export function Town({ id, size, color }: { id: string; size: number; color: string }) {
   const base = useMemo(() => townBase(id), [id]);
-  const square = useMemo(() => squareHeight(id), [id]);
+  const mast = useMemo(() => forecourt(id, MAST.front), [id]);
   return (
     <ZoomGroup position={base} base={1} max={BUILDING_FACTOR}>
-      <group position={[0, square, MAST.front]} scale={MAST.height / POLE_HEIGHT}>
+      <group position={mast} scale={MAST.height / POLE_HEIGHT}>
         <Banner color={color} />
       </group>
       <PlaceLabel

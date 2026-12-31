@@ -25,7 +25,7 @@ export const ARGENTINE_CITIES: readonly (CityData & { province: string })[] = [
   { name: 'Bariloche', province: '62', at: [-71.31, -41.13], size: 0.25 },
   { name: 'Comodoro Rivadavia', province: '26', at: [-67.48, -45.86], size: 0.3 },
   { name: 'Puerto Madryn', province: '26', at: [-65.04, -42.77], size: 0.2 },
-  { name: 'Trelew', province: '26', at: [-65.3, -43.25], size: 0.2 },
+  { name: 'Trelew', province: '26', at: [-65.6, -43.25], size: 0.2 },
   { name: 'Concordia', province: '30', at: [-58.02, -31.39], size: 0.2 },
   { name: 'San Nicolás', province: '06', at: [-60.22, -33.33], size: 0.2 },
   { name: 'Junín', province: '06', at: [-60.95, -34.59], size: 0.15 },
