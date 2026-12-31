@@ -16,8 +16,12 @@ void main() {
 export const AIR_FRAGMENT = /* glsl */ `
 #define FOLD_SAMPLES 11
 #define FOLD_TURNS 3.0
-#define AIR_STEPS 14
-#define FOG_TOP 1.1
+/** Beyond this the depth is too coarse to tell folds from grain. */
+#define FOLD_REACH 90.0
+#define AIR_STEPS 8
+#define FOG_TOP 0.55
+/** Farther than this the haze already covers the mist. */
+#define FOG_REACH 40.0
 uniform sampler2D tDepth;
 uniform sampler2DShadow tSunShadow;
 uniform mat4 uSunMatrix;
@@ -31,9 +35,11 @@ varying vec2 vUv;
 ${NOISE}
 ${SKY_LIGHT}
 
+/** Only the terms a camera's matrix has: this runs many times for each pixel. */
 vec3 viewAt(vec2 uv) {
-  vec4 at = uFromClip * vec4(vec3(uv, texture2D(tDepth, uv).r) * 2.0 - 1.0, 1.0);
-  return at.xyz / at.w;
+  vec3 at = vec3(uv, textureLod(tDepth, uv, 0.0).r) * 2.0 - 1.0;
+  vec2 across = at.xy * vec2(uFromClip[0][0], uFromClip[1][1]) + uFromClip[3].xy;
+  return vec3(across, -1.0) / (uFromClip[2][3] * at.z + uFromClip[3][3]);
 }
 
 /** The side of an edge that belongs to the same surface. */
@@ -67,21 +73,20 @@ float fogAt(vec3 at) {
 }
 
 float sunAt(vec3 at) {
-  float light = cloudLight(at);
-  if (uSunShadow <= 0.0) return light;
+  if (uSunShadow <= 0.0) return 1.0;
   vec3 place = (uSunMatrix * vec4(at, 1.0)).xyz;
-  if (any(lessThan(place, vec3(0.0))) || any(greaterThan(place, vec3(1.0)))) return light;
-  return light * mix(1.0, texture(tSunShadow, place), uSunShadow);
+  if (any(lessThan(place, vec3(0.0))) || any(greaterThan(place, vec3(1.0)))) return 1.0;
+  return mix(1.0, texture(tSunShadow, place), uSunShadow);
 }
 
 void main() {
-  float depth = texture2D(tDepth, vUv).r;
   vec3 here = viewAt(vUv);
   float jitter = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));
-  float folds = depth < 1.0 ? foldLight(here, jitter) : 1.0;
+  float folds = -here.z < FOLD_REACH ? foldLight(here, jitter) : 1.0;
 
   vec3 ground = (uToWorld * vec4(here, 1.0)).xyz;
   vec3 ray = ground - cameraPosition;
+  ray *= min(1.0, FOG_REACH / length(ray));
   float start = cameraPosition.y > FOG_TOP ? (cameraPosition.y - FOG_TOP) / max(-ray.y, 1e-4) : 0.0;
   float through = 1.0;
   float caught = 0.0;
@@ -95,13 +100,26 @@ void main() {
       caught += through * blocked * sunAt(at) * glow;
       through *= 1.0 - blocked;
     }
+    caught *= cloudLight(ground);
   }
   gl_FragColor = vec4(folds, through, caught, -here.z);
 }
 `;
 
-/** Lays the folds and the fog over the scene, keeping them inside the edges they belong to. */
-export const COMPOSE_FRAGMENT = /* glsl */ `
+/** The film stage writes to the screen by itself, so nothing is added to its shader. */
+export const FILM_VERTEX = /* glsl */ `
+precision highp float;
+attribute vec3 position;
+attribute vec2 uv;
+${SCREEN_VERTEX}`;
+
+/** Lays the folds and the fog over the scene, keeping them inside the edges they belong to, then develops it. */
+export const FILM_FRAGMENT = /* glsl */ `
+precision highp float;
+#define GLOW 0.19
+#include <tonemapping_pars_fragment>
+#include <colorspace_pars_fragment>
+uniform sampler2D tGlow;
 uniform sampler2D tDiffuse;
 uniform sampler2D tDepth;
 uniform sampler2D tAir;
@@ -116,9 +134,11 @@ void main() {
   float here = -clip.z / clip.w;
   vec3 air = vec3(0.0);
   float total = 1e-5;
-  for (int x = -2; x <= 1; x++) {
-    for (int y = -2; y <= 1; y++) {
-      vec4 near = texture2D(tAir, vUv + (vec2(x, y) + 0.5) * uTexel);
+  // Each reading lies where four points meet, so four of them take in all sixteen and their grain evens out.
+  vec2 corner = floor(vUv / uTexel + 0.5) * uTexel;
+  for (int x = -1; x <= 1; x += 2) {
+    for (int y = -1; y <= 1; y += 2) {
+      vec4 near = texture2D(tAir, corner + vec2(x, y) * uTexel);
       float weight = 1.0 / (0.02 + abs(near.a - here) / here * 30.0);
       air += near.rgb * weight;
       total += weight;
@@ -129,6 +149,7 @@ void main() {
   color *= mix(vec3(0.2, 0.17, 0.2), vec3(1.0), air.r);
   color = color * air.g + uFogColor * (1.0 - air.g) + uSunColor * air.b;
   // Film tones wash colours out; this puts back what they take.
-  gl_FragColor = vec4(max(mix(vec3(dot(color, vec3(0.3, 0.59, 0.11))), color, 1.16), 0.0), 1.0);
+  color = max(mix(vec3(dot(color, vec3(0.3, 0.59, 0.11))), color, 1.16), 0.0) + texture2D(tGlow, vUv).rgb * GLOW;
+  gl_FragColor = sRGBTransferOETF(vec4(ACESFilmicToneMapping(color), 1.0));
 }
 `;

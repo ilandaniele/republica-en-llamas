@@ -2,7 +2,18 @@
 
 Leer primero `CLAUDE.md`, después este archivo y `security_best_practices_report.md`.
 
-## 2026-12-31 — Ciudades y unidades que se eligen, y un personaje que camina (rama `feat/pick-cities`, sin publicar)
+## 2026-12-31 — Mapa 3D más rápido y con aire más limpio (rama `perf/map-fps`, sin publicar)
+
+- **Suelo (`relief.ts`, `groundDetail.ts`):** cada textura se lee solo donde se ve. El grano de la roca usa tres lecturas livianas en vez de tres completas.
+- **Aire (`graphics/atmosphereShaders.ts`):** 8 pasos en vez de 14, y la niebla se calcula hasta `FOG_REACH`. Los Andes nevados y el horizonte ya no quedan tapados por una franja blanca.
+- **Pantalla:** `GlowPass` reemplaza a `UnrealBloomPass`, y `FilmPass` junta aire, brillo, color y salida en una sola pasada. Los destinos usan R11F_G11F_B10F (`LIGHT_COLOR`).
+- **Cuidado:** ninguna pasada propia puede tener `needsSwap` en true. Solo un destino tiene profundidad y, si se alternan, el terreno desaparece en cuadros salteados. Hay una prueba.
+- **Reflejo del agua:** las casas bajas van en la capa `UNMIRRORED`. Pasó de 1,54 a 0,91 millones de triángulos por redibujado.
+- **Costo:** placa Intel, 2560×1356, tres pares alternados contra lo publicado, versión de producción. Cuadros por segundo, antes y ahora: inicio 69 y 75, cerca 108 y 152, lejos 83 y 103.
+- **Descartado:** cambiar los edificios por imágenes planas (impostores). Costaban 3,5 ms por cuadro y solo 1,4 dependían de los triángulos; de cerca se verían peor.
+- **Sin probar:** un teléfono real. En tamaño teléfono, que no usa estos efectos de pantalla, la imagen no cambia.
+
+## 2026-12-31 — Ciudades y unidades que se eligen, y un personaje que camina ([PR 256](https://github.com/ilandaniele/republica-en-llamas/pull/256), en producción)
 
 - **Toques:** `nearestTarget` (`world/mapWorld.ts`) elige la pieza o ciudad más cercana al toque, en 3D y en 2D. En 3D el área de una pieza es su figura en pantalla (`useWorldTaps.ts`) y la de una ciudad, sus manzanas (`townSpots.ts`). Antes eran 26 px fijos y de cerca fallaba.
 - **Quién gobierna (engine):** `politics/officials.ts` da gobernador (`governorOf`) e intendente (`mayorOf`). Son personas inventadas, fijas por semilla, lugar y partido; cambian cuando cambia el partido. Si el cargo es del jugador, aparece el jugador. La Ciudad de Buenos Aires no tiene intendente. No se guardan en la partida.
