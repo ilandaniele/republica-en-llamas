@@ -83,6 +83,7 @@ uvx --with pillow python scripts/pixel-art.py prompts
 The world, era, starting point and character pictures (`mundo_*`, `era_*`, `start_*`, `personaje_*` and a few `event_hist_*`
 and `scenario_*`) are drawn for free on this computer by [FLUX.2 klein 4B](https://huggingface.co/black-forest-labs/FLUX.2-klein-4B)
 (Apache 2.0). One line per picture in `local-model/scenes-cards.txt` and `local-model/scenes-people.txt`.
+The people follow the look of the presidents: lifelike faces, fine pixels, 32 colours and the same navy background.
 
 ```bash
 python art/local-model/generate.py <raw folder> [name ...]      # draws the pictures that are missing in the folder

@@ -40,11 +40,14 @@
   min-width: 0;
 }
 
-/* The cast and the choices are long: the way in stays at hand while the player looks through them. */
+/* The cast and the choices are long: the way in stays at hand, and a dark halo hides what passes under it. */
 .conquest-setup-form .play-button {
   position: sticky;
   z-index: 2;
   bottom: calc(12px + env(safe-area-inset-bottom));
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 45%),
+    0 2px 8px 12px #0a101d;
 }
 
 @media (max-width: 1023px) {
@@ -129,7 +132,7 @@
   }
 
   .conquest-home-map {
-    height: min(38svh, 340px);
+    height: min(30svh, 300px);
   }
 }
 

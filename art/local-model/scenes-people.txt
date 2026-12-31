@@ -1,16 +1,16 @@
-personaje_doctor | a tired middle-aged male doctor with short dark hair, stubble, white coat, light blue scrubs and a stethoscope, kind look
-personaje_teacher | a woman primary school teacher around forty with curly brown hair in a bun, white smock with a small flower pin, warm smile
-personaje_general | a stern army general around sixty, grey moustache, olive green dress uniform, peaked cap with gold trim, medals
-personaje_tycoon | a rich businessman around fifty-five, slicked back silver hair, pinstripe navy suit, gold tie pin, cigar, smug smile
-personaje_union_leader | a burly union leader around fifty, thick black moustache, dark blue work jacket over an open shirt, defiant look
-personaje_governor | a confident woman provincial governor around fifty, short dark hair, burgundy blazer, pearl earrings
-personaje_mayor | a round friendly small-town mayor around fifty, balding, glasses, beige suit, light blue and white rosette
-personaje_deputy | a young ambitious male congressman around thirty-five, side-parted brown hair, grey suit, red tie, raised eyebrow
-personaje_commissioner | a hard police commissioner around fifty-five, short grey hair, navy blue police uniform and cap, tired suspicious eyes
-personaje_spymaster | a mysterious intelligence chief around sixty, grey trench coat with raised collar, dark fedora hat, tinted glasses, half of the face in shadow
-personaje_kingpin | a dangerous fictional crime boss around forty-five, shaved head, trimmed beard, gold chain, black silk shirt, scar on the eyebrow
-personaje_commander | a woman rebel commander around forty, long black braid, olive cap, red neckerchief, worn field jacket
-personaje_neighbour | an ordinary young neighbour around twenty-five, messy brown hair, light blue hoodie, hopeful look, backpack strap
-personaje_worker | a construction worker around forty, yellow helmet, tanned skin, short beard, orange vest over a grey shirt
-personaje_outlaw | a street hustler around thirty, dark cap, sly grin, stubble, worn leather jacket with raised collar
-personaje_family | exactly three people, a mother with long brown hair, a father with a short beard and between them a little girl with pigtails, one tight bust group, simple everyday clothes, close together, worried but united
+personaje_doctor | a tired male doctor around forty-five with short dark hair, stubble and bags under the eyes, white coat over light blue scrubs, stethoscope around the neck, kind look
+personaje_teacher | a woman primary school teacher around forty-five with curly brown hair tied in a bun, laugh lines, plain white school smock with a small flower pin, warm smile
+personaje_general | a stern army general around sixty with a weathered face and a grey moustache, olive green dress uniform, peaked cap with gold trim, a row of medals
+personaje_tycoon | a rich businessman around sixty with slicked back silver hair and a tanned face, navy pinstripe suit, white shirt, dark tie, smug half smile
+personaje_union_leader | a burly union leader around fifty-five with a wide face, thick black moustache and greying hair, dark blue work jacket over an open light shirt, defiant look
+personaje_governor | a confident woman provincial governor around fifty-five with short dark hair, burgundy blazer, white blouse, pearl earrings, calm look
+personaje_mayor | a friendly small-town mayor around sixty, balding, with thin glasses and full cheeks, beige suit, light blue tie, light blue and white rosette on the lapel
+personaje_deputy | an ambitious congressman around thirty-eight with side-parted brown hair and a sharp jaw, grey suit, white shirt, red tie, one eyebrow slightly raised
+personaje_commissioner | a hard police commissioner around fifty-five with short grey hair and deep wrinkles, navy blue police uniform and peaked cap, tired suspicious eyes
+personaje_spymaster | an intelligence chief around sixty with a gaunt face, grey trench coat with raised collar, dark fedora hat, tinted glasses, half of the face in shadow
+personaje_kingpin | a dangerous fictional crime boss around forty-five with a shaved head, trimmed beard and a scar across one eyebrow, black silk shirt, gold chain, cold look
+personaje_commander | a woman rebel commander around forty-five with a sunburnt face and a long black braid, olive cap, red neckerchief, worn field jacket, determined look
+personaje_neighbour | an ordinary young man around twenty-five with messy brown hair and light stubble, light blue hooded sweatshirt, the strap of a backpack on one shoulder, hopeful look
+personaje_worker | a construction worker around forty-five with sun-beaten skin and a short dark beard, scratched yellow safety helmet, orange vest over a grey work shirt, steady look
+personaje_outlaw | a street hustler around thirty-five with a lean face and stubble, dark flat baseball cap, worn brown leather jacket with raised collar, sly half smile
+personaje_family | a family of exactly three people close together filling the whole frame, a mother with long brown hair, a father with a short beard, and in front between them their ten-year-old daughter with brown pigtails, simple everyday clothes, worried but united
