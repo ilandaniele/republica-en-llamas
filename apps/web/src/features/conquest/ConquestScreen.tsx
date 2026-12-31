@@ -81,7 +81,7 @@ function ConquestGame() {
   const deal = currentDeal(game, nationalCard);
   const closedChapter = useConquestStore((s) => s.closedChapters[0]);
   useTopOnNewTurn(game.turn);
-  const map = useWorldMap(game);
+  const map = useWorldMap(game, deal !== null);
   const isDesk = useIsDesk();
   const lastTurn = useConquestStore((s) => s.lastTurn);
   const guideStep = useGuideStore((s) => s.step);

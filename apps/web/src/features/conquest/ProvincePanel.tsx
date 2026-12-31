@@ -4,6 +4,7 @@ import {
   CONQUEST_PARTIES,
   CONQUEST_PATH_COSTS,
   crimeLevel,
+  governorOf,
   gripIn,
   hasSayIn,
   provinceCrime,
@@ -15,6 +16,7 @@ import { ActionButton } from './ActionButton.js';
 import { CloseButton } from './CloseButton.js';
 import { DutyAction } from './DutyAction.js';
 import { ProtestActions } from './national/ProtestActions.js';
+import { Officials } from './politics/Officials.js';
 import { ProvincePolitics } from './politics/ProvincePolitics.js';
 import { partyName, provinceName } from './labels.js';
 import { SpentActions } from './OutcomeNotice.js';
@@ -173,18 +175,15 @@ export function ProvincePanel({
           <h2 id="conquest-panel-title" className="conquest-panel-title">
             {provinceName(id)}
           </h2>
-          <p className="conquest-panel-sub">
-            <span
-              className="conquest-swatch"
-              style={{ background: partyColor(province.governor, game) }}
-              aria-hidden="true"
-            />
-            {t('conquest.panel.governor')}: {partyName(t, province.governor, game)}
-            {game.player.home === id && <span className="conquest-tag">{t('conquest.panel.home')}</span>}
-          </p>
+          {game.player.home === id && (
+            <p className="conquest-panel-sub">
+              <span className="conquest-tag">{t('conquest.panel.home')}</span>
+            </p>
+          )}
         </div>
         <CloseButton label={t('conquest.panel.close')} onClick={onClose} />
       </header>
+      <Officials game={game} officials={[governorOf(game, id)]} />
       <SupportBars game={game} province={province} />
       <Meter
         label={t('conquest.panel.unrest')}

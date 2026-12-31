@@ -12,7 +12,9 @@ import { HouseholdStrip } from '../../voter/HouseholdStrip.js';
 import { ActionsButton } from '../actions/ActionsButton.js';
 import { cellName } from '../worldLabels.js';
 import { showOnMap, useWorldStore } from '../worldStore.js';
+import { LandCard } from './LandCard.js';
 import { PieceCard } from './PieceCard.js';
+import { TownCard } from './TownCard.js';
 import { useEscapeToUnpick } from './useEscapeToUnpick.js';
 import '../orders.css';
 import './pieceBar.css';
@@ -42,7 +44,7 @@ function RestCard({ game, map }: { game: ConquestState; map: MapWorld }) {
   );
 }
 
-/** What the player has touched on the map, and only that: their figure, a unit or a province. */
+/** What the player has touched on the map, and only that: their figure, a unit, a town or a province. */
 export function PlayPanel({
   game,
   map,
@@ -59,12 +61,15 @@ export function PlayPanel({
   const select = useConquestStore((s) => s.select);
   const piece = map.pieces.find(({ id }) => id === map.picked);
   useEscapeToUnpick();
-  const province = isDesk && !piece ? selected : null;
+  const town = piece ? null : map.pickedTown;
+  const province = piece || town ? null : selected;
   return (
     <section className="piece-bar" aria-label={t('conquest.play.picked')}>
       {piece && <PieceCard game={game} piece={piece} />}
-      {province && <ProvincePanel game={game} id={province} onClose={() => select(null)} />}
-      {!piece && !province && <RestCard game={game} map={map} />}
+      {town && <TownCard game={game} cell={town.cell} pieces={map.pieces} />}
+      {province && isDesk && <ProvincePanel game={game} id={province} onClose={() => select(null)} />}
+      {province && !isDesk && <LandCard game={game} id={province} />}
+      {!piece && !town && !province && <RestCard game={game} map={map} />}
       <div className="piece-turn">{children}</div>
     </section>
   );

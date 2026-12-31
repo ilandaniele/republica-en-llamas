@@ -18,12 +18,16 @@ import {
   viewDepth,
 } from './camera.js';
 import { terrainY } from './terrainMesh.js';
+import { isPieceWalking, spotOfPiece } from './world/pieceSpots.js';
+import type { PieceId } from '../world/mapWorld.js';
 import { toMap } from './world.js';
 
 const FOCUS_DISTANCE = 5.5;
 /** Wide enough to place the card's province among its neighbours. */
 const VISIT_DISTANCE = 9;
 const FLIGHT_SECONDS = 0.65;
+/** How closely the camera keeps up with whoever it goes with, per second. */
+const ESCORT_PULL = 3.2;
 
 export interface CameraRigHandle {
   zoom: (factor: number) => void;
@@ -99,6 +103,7 @@ export function CameraRig({
   focusDistance = FOCUS_DISTANCE,
   visit,
   visitDistance = VISIT_DISTANCE,
+  escorted,
   reducedMotion,
   handle,
 }: {
@@ -107,6 +112,8 @@ export function CameraRig({
   focusKey?: string | undefined;
   focusDistance?: number;
   visitDistance?: number;
+  /** The piece to go along with, instead of flying ahead to `focus`. */
+  escorted?: PieceId | undefined;
   /** Looked at while set; then the camera returns, unless the player has moved it. */
   visit: Vector3 | null;
   reducedMotion: boolean;
@@ -118,6 +125,7 @@ export function CameraRig({
   const stage = useMemo(() => ({ current: canvas.parentElement }), [canvas]);
   const flight = useRef<Flight | null>(null);
   const visitedFrom = useRef<Pose | null>(null);
+  const escort = useRef<{ piece: PieceId; from: Vector3 } | null>(null);
 
   const pose = (): Pose => ({
     target: controls!.target.clone(),
@@ -126,6 +134,7 @@ export function CameraRig({
 
   const fly = (to: Pose) => {
     if (!controls) return;
+    escort.current = null;
     if (reducedMotion) {
       controls.target.copy(to.target);
       controls.object.position.copy(to.position);
@@ -147,10 +156,32 @@ export function CameraRig({
     return target.clone().add(new Vector3().setFromSpherical(orbit));
   };
 
+  /** Moves along with a piece on its way, coming closer if it is too far to see it walk. */
+  const accompany = (orbit: OrbitControls, delta: number) => {
+    const { target, object } = orbit;
+    const { piece, from } = escort.current!;
+    const spot = spotOfPiece(piece);
+    const pull = 1 - Math.exp(-ESCORT_PULL * Math.min(delta, 1 / 20));
+    if (spot) {
+      push.subVectors(spot, from).add(offset.subVectors(spot, target).multiplyScalar(pull));
+      from.copy(spot);
+      target.add(push);
+      object.position.add(push);
+      offset.subVectors(object.position, target);
+      const distance = offset.length();
+      const closer = MathUtils.lerp(distance, Math.min(distance, focusDistance), pull);
+      object.position.copy(target).add(offset.setLength(closer));
+      orbit.update();
+    }
+    if (!isPieceWalking(piece)) escort.current = null;
+    invalidate();
+  };
+
   useSteering(stage, (right, down) => {
     if (!controls) return;
     flight.current = null;
     visitedFrom.current = null;
+    escort.current = null;
     const { target, object } = controls;
     offset.subVectors(object.position, target);
     const heading = Math.atan2(offset.x, offset.z);
@@ -178,6 +209,7 @@ export function CameraRig({
     const cancel = () => {
       flight.current = null;
       visitedFrom.current = null;
+      escort.current = null;
     };
     let distance = controls.object.position.distanceTo(controls.target);
     const clamp = () => {
@@ -196,7 +228,11 @@ export function CameraRig({
   }, [controls]);
 
   useEffect(() => {
-    if (focus && controls) flyTo(focus, orbitAt(focus, focusDistance));
+    if (!focus || !controls) return;
+    if (escorted === undefined || reducedMotion) return flyTo(focus, orbitAt(focus, focusDistance));
+    flight.current = null;
+    escort.current = { piece: escorted, from: spotOfPiece(escorted) ?? focus };
+    invalidate();
   }, [focusKey, controls]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
@@ -215,6 +251,7 @@ export function CameraRig({
       const distance = camera.position.distanceTo(controls.target);
       fitDepth(camera as PerspectiveCamera, scene.fog as Fog | null, distance);
     }
+    if (escort.current && controls) accompany(controls, delta);
     const current = flight.current;
     if (!current || !controls) return;
     current.t = Math.min(1, current.t + Math.min(delta, 1 / 30) / FLIGHT_SECONDS);

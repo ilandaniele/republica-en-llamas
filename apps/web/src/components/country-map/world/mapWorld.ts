@@ -48,6 +48,14 @@ export interface MapGarrison {
   force: ConquestForce;
 }
 
+/** A city of the country. */
+export interface MapTown {
+  /** The province, for its capital. */
+  id: string;
+  name: string;
+  cell: number;
+}
+
 /** A base, port, university or any other place where something can be done. */
 export interface MapSite {
   id: string;
@@ -114,6 +122,7 @@ export interface MapWorld {
   pieces: readonly MapPiece[];
   garrisons: readonly MapGarrison[];
   sites: readonly MapSite[];
+  towns: readonly MapTown[];
   matters: readonly MapMatter[];
   /** Every country, the most pressing first. */
   nations: readonly MapNation[];
@@ -127,6 +136,10 @@ export interface MapWorld {
   /** Stage of the nuclear winter: 0 while the sky is clear. */
   winter: WinterStage;
   picked: PieceId | null;
+  /** The town the player is looking at. */
+  pickedTown: MapTown | null;
+  /** Something is open over the map: whoever has to walk waits for it to close. */
+  isCovered: boolean;
   /** Cells the picked piece can get to this turn. */
   reach: ReadonlySet<number>;
   /** Enemies the picked unit can hit this turn. */
@@ -134,11 +147,31 @@ export interface MapWorld {
   goal: MapGoal | null;
   trips: readonly MapTrip[];
   /** What the camera should look at; it flies there when the key changes. */
-  look: { cell: number; key: string };
+  look: { cell: number; key: string; follow?: PieceId | undefined };
   /** The place the card on the table is about. */
   cardCell: number | null;
   onPiece: (id: PieceId, isOrder: boolean) => void;
+  onTown: (town: MapTown, isOrder: boolean) => void;
   onNation: (id: string) => void;
   /** `isOrder` when the player asked the picked piece to go there. */
   onCell: (cell: number, isOrder: boolean) => void;
+}
+
+/** Pixels around a piece or a town that count as touching it: a thumb needs more than a mouse. */
+const TOUCH_PX = 26;
+
+/** What a tap picks: the closest piece or town, a piece first when both are under it. */
+export function nearestTarget(
+  world: Pick<MapWorld, 'pieces' | 'towns' | 'onPiece' | 'onTown'>,
+  gapTo: { piece: (piece: MapPiece) => number; town: (town: MapTown) => number },
+): ((isOrder: boolean) => void) | undefined {
+  const pieces = world.pieces.map((piece) => ({
+    gap: gapTo.piece(piece),
+    pick: (isOrder: boolean) => world.onPiece(piece.id, isOrder),
+  }));
+  const towns = world.towns.map((town) => ({
+    gap: gapTo.town(town),
+    pick: (isOrder: boolean) => world.onTown(town, isOrder),
+  }));
+  return [...pieces, ...towns].filter(({ gap }) => gap <= TOUCH_PX).sort((a, b) => a.gap - b.gap)[0]?.pick;
 }

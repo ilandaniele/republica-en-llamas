@@ -7,29 +7,36 @@ import { useZoomScale } from '../zoomScale.js';
 import { cellSpot } from './cells.js';
 
 export const RED = '#ff6247';
+/** Outer radius of a ring of size 1. */
+export const RING_RADIUS = 0.09;
 
 /** A ring on a cell: where a piece is headed, an enemy within range or the target of a missile. */
 export function CellRing({
   cell,
+  at = cellSpot(cell),
   color,
   size = 1.9,
+  inner = 0.075,
+  max,
   isSteady,
 }: {
   cell: number;
+  /** Its middle, when it is not that of the cell. */
+  at?: Vector3;
   color: string;
   size?: number;
+  /** Where the band starts; it ends at `RING_RADIUS`. */
+  inner?: number;
+  /** The most it grows as the camera moves away. */
+  max?: number;
   isSteady: boolean;
 }) {
-  const zoom = useZoomScale(size);
+  const zoom = useZoomScale(size, max);
   const ring = useRef<Mesh>(null);
-  const spot = useMemo(
-    () =>
-      cellSpot(cell)
-        .clone()
-        .add(new Vector3(0, 0.014, 0)),
-    [cell],
+  const spot = useMemo(() => at.clone().add(new Vector3(0, 0.014, 0)), [at]);
+  const geometry = useDisposable(
+    useMemo(() => new RingGeometry(inner, RING_RADIUS, 64).rotateX(-Math.PI / 2), [inner]),
   );
-  const geometry = useDisposable(useMemo(() => new RingGeometry(0.075, 0.09, 48).rotateX(-Math.PI / 2), []));
   const ink = useDisposable(
     useMemo(
       () => new MeshBasicMaterial({ color, transparent: true, depthTest: false, toneMapped: false }),

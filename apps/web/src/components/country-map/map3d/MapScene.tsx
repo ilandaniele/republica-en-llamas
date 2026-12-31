@@ -120,7 +120,7 @@ export function MapScene({
   const atlas = useAtlas();
   const isFar = useFarView();
   const farthest = useThree(({ size }) => farthestFor(size.width / size.height));
-  const onWorldTap = useWorldTaps(world, atlas, isFar);
+  const onWorldTap = useWorldTaps(world, atlas, isFar, sizes);
   const onProvinceTap = useMapTaps({ game, shown: withTroops, counted: labels, heights, orders });
   useCursor(hovered !== null);
 
@@ -184,6 +184,7 @@ export function MapScene({
       <CameraRig
         focus={look ? cellSpot(look.cell) : focus}
         visit={visit}
+        escorted={look?.follow}
         {...(look && { focusKey: look.key, focusDistance: WORLD_DISTANCE, visitDistance: WORLD_DISTANCE })}
         reducedMotion={reducedMotion}
         handle={rig}
@@ -222,7 +223,7 @@ export function MapScene({
       </group>
       {world && isFar && <AtlasNames nations={world.nations} />}
       {world && !isFar && (
-        <WorldLayer world={world} relief={resources.relief} reducedMotion={reducedMotion} />
+        <WorldLayer world={world} sizes={sizes} relief={resources.relief} reducedMotion={reducedMotion} />
       )}
       {cardCell !== null && (
         <EventBeacon spotlight={CARD_BEACON} position={cellSpot(cardCell)} reducedMotion={reducedMotion} />

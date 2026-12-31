@@ -2,11 +2,14 @@ import { act, cleanup, fireEvent, render, renderHook, screen, within } from '@te
 import { MemoryRouter } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
+  CITIES,
   UNIT_PROFILES,
   WORLD_CARDS,
   capitalCell,
   createConquestGame,
+  governorOf,
   heroReach,
+  mayorOf,
 } from '@republica/game-engine';
 import type { ConquestState, FieldUnit } from '@republica/game-engine';
 import { initI18n } from '../../../../lib/i18n.js';
@@ -132,6 +135,57 @@ describe('living world', () => {
     expect(useConquestStore.getState().selected).toBe('02');
     act(() => map.result.current!.onCell(to, true));
     expect(useWorldStore.getState().goal).toBeNull();
+  });
+
+  it('opens a city with whoever governs it, how it is and the way there', () => {
+    show(civilian());
+    mount();
+    const map = renderHook(() => useWorldMap(useConquestStore((s) => s.game)!));
+    const city = CITIES.find(({ name }) => name === 'Mendoza')!;
+    act(() => map.result.current!.onTown(city, false));
+    const panel = within(screen.getByRole('region', { name: 'Lo que elegiste' }));
+    expect(panel.getByRole('heading', { name: 'Mendoza' })).toBeInTheDocument();
+    const game = useConquestStore.getState().game!;
+    const [mayor, governor] = within(panel.getByRole('list', { name: 'Quién gobierna' })).getAllByRole(
+      'listitem',
+    );
+    expect(mayor).toHaveTextContent(mayorOf(game, city)!.name);
+    expect(mayor).toHaveTextContent(/^Intendent[ea]/);
+    expect(governor).toHaveTextContent(governorOf(game, '50').name);
+    fireEvent.click(panel.getByRole('button', { name: 'Ir ahí' }));
+    expect(useWorldStore.getState()).toMatchObject({ piece: 'hero', goal: city.cell, town: null });
+    act(() => map.result.current!.onTown(city, false));
+    fireEvent.click(panel.getByRole('button', { name: 'Ver la provincia' }));
+    expect(useWorldStore.getState().town).toBeNull();
+    expect(useConquestStore.getState().selected).toBe('50');
+  });
+
+  it('finds whoever stands in a city from its card, and the city from theirs', () => {
+    show(civilian());
+    mount();
+    pickSelf();
+    fireEvent.click(button('Ver Córdoba'));
+    expect(useWorldStore.getState()).toMatchObject({ piece: null, town: capitalCell('14') });
+    fireEvent.click(
+      within(screen.getByRole('list', { name: 'Quién está acá' })).getByRole('button', { name: 'Ana' }),
+    );
+    expect(useWorldStore.getState()).toMatchObject({ piece: 'hero', town: null });
+  });
+
+  it('sends the picked piece to a city with an order, and the camera goes along', () => {
+    show(civilian());
+    mount();
+    const map = renderHook(() => useWorldMap(useConquestStore((s) => s.game)!));
+    pickSelf();
+    act(() =>
+      map.result.current!.onTown(
+        CITIES.find(({ name }) => name === 'Mendoza')!,
+        true,
+      ),
+    );
+    expect(useWorldStore.getState()).toMatchObject({ piece: 'hero', goal: capitalCell('50'), town: null });
+    fireEvent.click(button('Ir'));
+    expect(useWorldStore.getState().look).toMatchObject({ follow: 'hero' });
   });
 
   it('keeps a long trip in sight until it ends or is called off', () => {

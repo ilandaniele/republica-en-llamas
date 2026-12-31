@@ -23,6 +23,20 @@ export const CONQUEST_PLAY_UI_ES: Record<string, string> = flattenTexts('conques
   unpick: 'Soltar',
   enemy: 'Enemigo: {{name}}',
   recruitHere: 'Reclutar acá',
+  town: {
+    capital: 'Capital de {{place}}',
+    province: 'Ver la provincia',
+    go: 'Ir ahí',
+    here: 'Quién está acá',
+    close: 'Cerrar la ciudad',
+    troops: '{{count}}, {{force}}',
+  },
+  official: {
+    title: 'Quién gobierna',
+    you: 'Vos',
+    intendente: { f: 'Intendenta', m: 'Intendente' },
+    gobernador: { f: 'Gobernadora', m: 'Gobernador' },
+  },
   rest: 'Tocá un lugar para ver cómo está, o tu personaje para moverlo.',
   order: {
     hero: {
@@ -129,6 +143,20 @@ export const CONQUEST_PLAY_UI_EN: Record<string, string> = flattenTexts('conques
   unpick: 'Let go',
   enemy: 'Enemy: {{name}}',
   recruitHere: 'Recruit here',
+  town: {
+    capital: 'Capital of {{place}}',
+    province: 'See the province',
+    go: 'Go there',
+    here: 'Who is here',
+    close: 'Close the city',
+    troops: '{{count}}, {{force}}',
+  },
+  official: {
+    title: 'Who governs',
+    you: 'You',
+    intendente: { f: 'Mayor', m: 'Mayor' },
+    gobernador: { f: 'Governor', m: 'Governor' },
+  },
   rest: 'Touch a place to see how it is, or your character to move them.',
   order: {
     hero: {

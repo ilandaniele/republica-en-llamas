@@ -4,6 +4,7 @@ import type { ProvinceId } from '../../world/types.js';
 import { CAPITAL } from '../constants.js';
 import { NEWS_PLACES } from '../newsCards.js';
 import { WORLD_PROVINCE_CODES } from '../setup.js';
+import { textHash } from '../textHash.js';
 
 const BUENOS_AIRES = '06';
 const CATAMARCA = '10';
@@ -137,9 +138,6 @@ function simulatedPlace(cardId: string): string | undefined {
   const strongest = deltas.sort(([, a], [, b]) => Math.abs(b) - Math.abs(a))[0];
   return strongest && WORLD_CODES[strongest[0]];
 }
-
-const textHash = (text: string) =>
-  [...text].reduce((hash, letter) => (Math.imul(hash, 31) + letter.charCodeAt(0)) >>> 0, 7);
 
 /** Always the same province for the same text; the more people live there, the likelier. */
 function populatedPlace(text: string): string {
