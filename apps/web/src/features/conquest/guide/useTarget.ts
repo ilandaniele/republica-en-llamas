@@ -10,6 +10,8 @@ const TARGETS: Record<GuideStep, string> = {
   end: '.conquest-end-turn',
   done: '.goal-bar',
 };
+/** A panel the player has opened: the guide waits until they are back at the game. */
+const isCovered = () => document.querySelector('[role="dialog"]') !== null;
 const LOOK_EVERY_MS = 200;
 /** Room for the ring to show whole on something that reaches the edge of the screen. */
 const EDGE = 7;
@@ -30,16 +32,19 @@ const isSame = (a: Box | null, b: Box | null) =>
   a === b ||
   (!!a && !!b && a.left === b.left && a.top === b.top && a.width === b.width && a.height === b.height);
 
-/** Where on the screen the thing the step explains is now; panels open and close while the guide is up. */
-export function useTarget(step: GuideStep | null): Box | null {
+/** Where on the screen the thing the step explains is now, and whether a panel covers it. */
+export function useTarget(step: GuideStep | null): { target: Box | null; isHidden: boolean } {
   const [box, setBox] = useState<Box | null>(null);
+  const [isHidden, setIsHidden] = useState(false);
   useEffect(() => {
     if (!step) return;
-    const look = () =>
+    const look = () => {
+      setIsHidden(isCovered());
       setBox((known) => {
         const found = findTarget(step);
         return isSame(known, found) ? known : found;
       });
+    };
     look();
     const timer = setInterval(look, LOOK_EVERY_MS);
     window.addEventListener('resize', look);
@@ -48,5 +53,5 @@ export function useTarget(step: GuideStep | null): Box | null {
       window.removeEventListener('resize', look);
     };
   }, [step]);
-  return box;
+  return { target: box, isHidden };
 }

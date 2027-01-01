@@ -1,4 +1,4 @@
-import { act, cleanup, fireEvent, render, renderHook, screen, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, renderHook, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
@@ -267,6 +267,19 @@ describe('living world', () => {
     show({ ...game, turn: 2 });
     fireEvent.click(guide.getByRole('button', { name: /Listo|Entendido|jugar/i }));
     expect(screen.queryByRole('complementary', { name: 'Tutorial' })).not.toBeInTheDocument();
+  });
+
+  it('keeps the tutorial out of the way while a panel is open', async () => {
+    localStorage.removeItem('conquest.guide.seen');
+    show(civilian());
+    mount();
+    const tutorial = () => screen.queryByRole('complementary', { name: 'Tutorial' });
+    await waitFor(() => expect(tutorial()).toBeInTheDocument());
+    const panel = document.body.appendChild(document.createElement('div'));
+    panel.setAttribute('role', 'dialog');
+    await waitFor(() => expect(tutorial()).not.toBeInTheDocument());
+    panel.remove();
+    await waitFor(() => expect(tutorial()).toBeInTheDocument());
   });
 
   it('puts the world card first and applies the answer', () => {

@@ -23,15 +23,15 @@ export function Guide({ game }: { game: ConquestState }) {
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => follow(game), [follow, game]);
   const card = useRef<HTMLDivElement>(null);
-  const target = useTarget(step);
+  const { target, isHidden } = useTarget(step);
   const [place, setPlace] = useState<Placement | null>(null);
   const text = step === 'actions' && !isDeckOpen ? 'open' : 'text';
   useLayoutEffect(() => {
     const size = card.current && { width: card.current.offsetWidth, height: card.current.offsetHeight };
     const screen = { width: window.innerWidth, height: window.innerHeight };
     setPlace(target && size ? placeBeside(target, size, screen) : null);
-  }, [target, step, text]);
-  if (!step) return null;
+  }, [target, step, text, isHidden]);
+  if (!step || isHidden) return null;
   const isLast = step === 'done';
   const spot = place && {
     left: place.left,

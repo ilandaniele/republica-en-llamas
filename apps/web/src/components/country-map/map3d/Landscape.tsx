@@ -5,6 +5,8 @@ import { BufferGeometry, LineBasicMaterial, MeshStandardMaterial } from 'three';
 import { CONQUEST_MAP } from '../palette.js';
 import { COUNTRY_BORDERS, GEO_LABELS } from '../map/geography.js';
 import { parseRings } from '../map/rings.js';
+import type { Point, Ring } from '../map/rings.js';
+import { getTerrain, sampleShore } from '../map/terrain.js';
 import { LAND } from './drawOrder.js';
 import { neighbourGeometry } from './geometry.js';
 import { PlaceLabel } from './PlaceLabel.js';
@@ -25,11 +27,18 @@ const LABEL_LIFT = 0.12;
 /** Coastal seas are named beyond the home view, short of the whole continent. */
 const COASTAL_REACH = 30;
 
+/** Nearer to the sea than this, in map units, a border is the coast, and the beach already draws it. */
+const COAST = 2.5;
+const isInland = ([x, y]: Point) => sampleShore(getTerrain(), x, y) > COAST;
+
 function provinceBorders(): BufferGeometry {
   const rings = CONQUEST_MAP.provinces.flatMap(({ d }) => parseRings(d));
+  const sides = rings.flatMap((ring) =>
+    ring.map((point, index): Ring => [point, ring[(index + 1) % ring.length]!]),
+  );
   return new BufferGeometry().setFromPoints(
     drapedSegments(
-      rings.map((ring) => [...ring, ring[0]!]),
+      sides.filter(([from, to]) => isInland(from!) || isInland(to!)),
       LINE_OFFSET,
     ),
   );

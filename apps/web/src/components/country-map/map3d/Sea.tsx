@@ -14,7 +14,12 @@ import { toWorld } from './world.js';
 /** Where the map fades out: sunlit haze over the sea. */
 export const HAZE = '#8fb3c8';
 const SEA_SIZE = 1200;
-const ESTUARY = toWorld(...project(-57.3, -35));
+/** The Río de la Plata, from the delta of the Paraná to the line between Punta del Este and Punta Rasa. */
+const ESTUARY = {
+  head: toWorld(...project(-58.5, -34.1)),
+  mouth: toWorld(...project(-55.0, -35.9)),
+  halfWidth: 0.95,
+};
 
 /** Ocean plane: deep water, a lighter continental shelf, waves that mirror the coast and catch the sun, and surf. */
 export function Sea({ relief, quality }: { relief: ReliefUniforms; quality: Quality }) {
@@ -47,7 +52,7 @@ export function Sea({ relief, quality }: { relief: ReliefUniforms; quality: Qual
             uDeep: { value: new Color('#0f3853') },
             uShelf: { value: new Color('#1d6076') },
             uCoast: { value: new Color('#4fa09f') },
-            uSilt: { value: new Color('#75715a') },
+            uSilt: { value: new Color('#8d7a58') },
             uFoam: { value: new Color('#e6eeee') },
           },
         }),

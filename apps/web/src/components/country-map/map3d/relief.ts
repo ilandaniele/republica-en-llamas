@@ -356,17 +356,19 @@ vec2 inside = smoothstep(vec2(0.0), vec2(DETAIL_FADE), detailUv) * smoothstep(ve
 float detail = inside.x * inside.y * uDetailMix;
 float eyeDistance = length(vViewPosition);
 vec3 ground = groundPicture(detailUv, detail, relief.r);
-ground = richer(ground);
 float steep = 1.0 - vSlope.y;
+float lake = lakeAt(ground, steep) * detail;
 vec3 cover = mix(vec3(0.0), texture2D(uCover, detailUv).rgb, detail);
 vec3 kind = groundKind(cover, steep);
+if (detail > 0.0) ground = unstained(ground, textureLod(uDetail, detailUv, 5.5).rgb, textureLod(uDetail, detailUv, 8.0).rgb, detail * kind.x * 0.75);
+ground = richer(ground);
 float shine = dot(ground, vec3(0.3, 0.59, 0.11));
 float paleness = 1.0 - (max(ground.r, max(ground.g, ground.b)) - min(ground.r, min(ground.g, ground.b))) * 6.0;
 float stone = kind.y * smoothstep(0.3, 0.6, steep) * 0.75;
 if (stone > 0.0) ground = mix(ground, bedrock(vGround) * (0.45 + shine * 2.6), stone);
 float moss = (kind.y * 0.6 + kind.z) * smoothstep(-0.2, 0.5, vSlope.z + 0.1) * smoothstep(0.42, 0.2, vGround.y) * 0.5;
 if (moss > 0.01) ground = mix(ground, vec3(0.1, 0.15, 0.035) * (0.5 + shine * 3.0), moss * smoothstep(0.45, 0.7, fbm(vGround.xz * 9.0)));
-ground *= meadow(vGround.xz, kind, eyeDistance) * (1.0 + groundGrain(vGround, kind, eyeDistance));
+ground *= farmland(vGround.xz, cover.b * kind.x, eyeDistance) * meadow(vGround.xz, kind, eyeDistance) * (1.0 + groundGrain(vGround, kind, eyeDistance));
 float settled = smoothstep(0.2, 0.7, paleness) * smoothstep(0.1, 0.16, vGround.y);
 if (settled > 0.0) settled *= smoothstep(0.16, 0.34, shine + (fbm(vGround.xz * 16.0) - 0.5) * 0.3);
 float beach = 0.0;
@@ -374,8 +376,9 @@ if (relief.a < 0.36 && vGround.y < 0.05) {
   beach = (1.0 - smoothstep(0.08, 0.3, relief.a + (noise(vGround.xz * 30.0) - 0.5) * 0.12)) * (1.0 - smoothstep(0.02, 0.05, vGround.y));
   ground = mix(ground, mix(vec3(0.34, 0.27, 0.17), vec3(0.5, 0.42, 0.28), smoothstep(0.0, 0.14, relief.a)) * (0.8 + noise(vGround.xz * 160.0) * 0.3), beach * 0.85);
 }
-float snow = max(snowAt(vGround, steep), settled);
-ground = mix(ground, vec3(0.78, 0.84, 0.92) * (0.62 + shine * 0.8), snow);
+float snow = max(snowAt(vGround, steep), settled) * (1.0 - lake);
+ground = mix(ground, snowLight(shine), snow);
+ground = mix(ground, vec3(0.018, 0.095, 0.135), lake);
 vec2 marks = texture2D(uMarks, vReliefUv).rg * uMarksMix;
 if (max(marks.r, marks.g) >= 0.01) {
   vec4 worn = wornGround(marks, eyeDistance);
@@ -390,7 +393,7 @@ diffuseColor.rgb = withReach(mix(ground, party, partyShare(detailUv, eyeDistance
       .replace('#include <normal_fragment_maps>', GRAIN_NORMAL)
       .replace(
         '#include <roughnessmap_fragment>',
-        'float roughnessFactor = mix(mix(mix(0.96, 0.8, kind.y), 0.5, snow), 0.35, beach * (1.0 - smoothstep(0.03, 0.12, relief.a)));',
+        'float roughnessFactor = mix(mix(mix(0.96, 0.8, kind.y), 0.5, snow), 0.35, max(lake, beach * (1.0 - smoothstep(0.03, 0.12, relief.a))));',
       )
       .replace('#include <lights_fragment_end>', CLOUDED_SUN);
   };

@@ -21,11 +21,24 @@ void main() {
 }
 `;
 
-/** `estuary` is where the muddy water of the Río de la Plata lies, in world x and z. */
-export const seaFragment = (estuary: readonly [number, number]) => /* glsl */ `
+type Place = readonly [x: number, z: number];
+
+/** Muddy water of a river from its head to the line where it meets the sea, in world units. */
+export interface Estuary {
+  head: Place;
+  mouth: Place;
+  /** From its middle to the farthest water it stains. */
+  halfWidth: number;
+}
+
+const glsl = (place: Place) => `vec2(${place.map((value) => value.toFixed(3)).join(', ')})`;
+
+export const seaFragment = ({ head, mouth, halfWidth }: Estuary) => /* glsl */ `
 #include <common>
 #include <fog_pars_fragment>
-#define ESTUARY vec2(${estuary.map((value) => value.toFixed(3)).join(', ')})
+#define RIVER_HEAD ${glsl(head)}
+#define RIVER_MOUTH ${glsl(mouth)}
+#define RIVER_WIDTH ${halfWidth.toFixed(3)}
 #define FLOW_CYCLE 0.16
 uniform sampler2D uRelief;
 uniform sampler2D tMirror;
@@ -80,9 +93,16 @@ void main() {
   vec3 water = mix(uCoast, uShelf, smoothstep(0.0, 9.0, depth));
   water = mix(water, uDeep, smoothstep(9.0, 70.0, depth));
   water *= 0.92 + drift * 0.18;
-  vec2 river = (vWorld - ESTUARY) * mat2(0.86, 0.5, -0.5, 0.86) / vec2(1.55, 0.62);
-  float silt = 0.72 * (1.0 - smoothstep(0.45, 1.25, length(river) + (drift - 0.5) * 0.5));
-  water = mix(water, uSilt, silt);
+  float silt = 0.0;
+  vec2 course = RIVER_MOUTH - RIVER_HEAD;
+  float reach = dot(vWorld - RIVER_HEAD, course) / dot(course, course);
+  float aside = abs(dot(vWorld - RIVER_HEAD, vec2(-course.y, course.x))) / (length(course) * RIVER_WIDTH);
+  if (reach < 1.6 && aside < 1.6) {
+    float plume = reach + (fbm(vWorld * vec2(1.6, 2.6) + 4.0) - 0.5) * 0.55;
+    silt = (1.0 - smoothstep(0.6, 1.1, plume)) * (1.0 - smoothstep(0.75, 1.15, aside + (drift - 0.5) * 0.3));
+    vec3 mud = mix(uSilt, mix(uSilt, uShelf, 0.5), smoothstep(0.1, 0.95, plume));
+    water = mix(water, mud * (0.9 + drift * 0.2), silt * 0.94);
+  }
 
   vec3 eye = cameraPosition - vec3(vWorld.x, 0.0, vWorld.y);
   float away = length(eye);

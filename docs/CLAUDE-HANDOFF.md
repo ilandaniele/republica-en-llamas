@@ -2,7 +2,18 @@
 
 Leer primero `CLAUDE.md`, después este archivo y `security_best_practices_report.md`.
 
-## 2026-12-31 — Mapa 3D más rápido y con aire más limpio (rama `perf/map-fps`, sin publicar)
+## 2027-01-01 — Vida en un país vecino, cartas que gastan acciones y mapa más lindo (rama `feat/abroad-career`, sin publicar)
+
+- **Vida afuera (engine):** `conquest/world/abroad/` (`state.ts`, `acts.ts`, `turn.ts`) y 16 cartas en `cards/moments/abroad.ts`. La partida guarda `world.abroad[país]`. Las ciudades vecinas salen de `FOREIGN_CITIES` (`grid.ts`) y `nationAt` dice en qué país está una celda. Textos en `i18n/conquestAbroad.ts`; pantallas en `features/conquest/world/abroad/`. Explicación en `docs/mundo-vivo.md`.
+- **Acciones:** contestar una carta gasta una acción; «No hacer nada» es gratis y las cartas obligatorias no gastan. El tutorial lo explica y cada paso señala lo que describe.
+- **Reglas del ranking:** cambió `STORY_RULES` (11). Si se toca una regla, hay que actualizar `RULES_FINGERPRINT` en `storyRecord.test.ts`.
+- **Tutorial:** se esconde mientras hay un panel abierto (`useTarget.ts`); en el teléfono tapaba las pestañas de acciones.
+- **Dibujos:** las cartas se ven enteras en cada tamaño y el diario tiene fotos de prensa propias, hechas con la cuota gratis de Cloudflare.
+- **Mapa 3D:** `groundDetail.ts` dibuja parcelas con surcos donde la máscara `terrain-cover.webp` marca campo (`farmland`), quita las manchas grandes de la foto satelital (`unstained`), ilumina la nieve según la ladera (`snowLight`) y pinta los lagos (`lakeAt`). El barro del Río de la Plata sigue su cauce (`Estuary` en `seaShader.ts`). Los recorridos son flechas (`world/routeMaterial.ts`). La costa ya no lleva línea de límite y los nombres no tapan la figura del jugador (`clearAbove`).
+- **Costo:** placa Intel, 2560×1356, dos pares alternados, versión de producción. Milisegundos de placa por cuadro dibujado, antes y ahora: inicio 15,0 y 14,6, cerca 12,3 y 12,1, lejos 12,3 y 11,5. La diferencia está dentro del ruido: no cuesta más que lo publicado.
+- **Sin probar:** un teléfono real.
+
+## 2026-12-31 — Mapa 3D más rápido y con aire más limpio ([PR 257](https://github.com/ilandaniele/republica-en-llamas/pull/257), en producción)
 
 - **Suelo (`relief.ts`, `groundDetail.ts`):** cada textura se lee solo donde se ve. El grano de la roca usa tres lecturas livianas en vez de tres completas.
 - **Aire (`graphics/atmosphereShaders.ts`):** 8 pasos en vez de 14, y la niebla se calcula hasta `FOG_REACH`. Los Andes nevados y el horizonte ya no quedan tapados por una franja blanca.
