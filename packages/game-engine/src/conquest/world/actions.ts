@@ -6,7 +6,14 @@ import type { ActId } from './acts.js';
 import { alignFlags } from './armies.js';
 import { atomError, conductAtom } from './atom/orders.js';
 import type { AtomMove } from './atom/orders.js';
-import { answerWorldCard, meetSomeone, worldOptionError } from './cards/index.js';
+import {
+  answerCost,
+  answerWorldCard,
+  currentWorldCard,
+  meetSomeone,
+  worldOptionError,
+  worldOptions,
+} from './cards/index.js';
 import {
   columnError,
   commandsUnit,
@@ -53,7 +60,7 @@ export type WorldAction =
   | { type: 'found_group'; kind: GroupKind; name: string };
 type ActionOf<T extends WorldAction['type']> = Extract<WorldAction, { type: T }>;
 
-/** Orders that take one of the turn's actions; moving, deploying and answering are free. */
+/** Orders that take one of the turn's actions; moving and deploying are free. */
 const COSTLY: readonly WorldAction['type'][] = [
   'act',
   'raise_unit',
@@ -168,7 +175,8 @@ function sendBill(state: ConquestState, { bill, faith, lobby }: ActionOf<'send_b
 
 function walk(state: ConquestState, to: number): ConquestState {
   const walked = walkHero(state, to);
-  return walked.world!.hero.target === undefined ? meetSomeone(walked) : walked;
+  const canMeet = walked.world!.hero.target === undefined && walked.actionPoints > 0;
+  return canMeet ? meetSomeone(walked) : walked;
 }
 
 /** Leaving public life closes the game with what was achieved. */
@@ -219,10 +227,17 @@ function carryOut(state: ConquestState, action: WorldAction): ConquestState {
   }
 }
 
+/** How many of the turn's actions an order takes. */
+function orderCost(state: ConquestState, action: WorldAction): number {
+  if (action.type !== 'answer' && action.type !== 'own_answer') return COSTLY.includes(action.type) ? 1 : 0;
+  const card = currentWorldCard(state)!;
+  return answerCost(card.id, action.type === 'answer' ? worldOptions(state, card)[action.choice] : undefined);
+}
+
 /** Gives one order in the living world; an order that cannot be given returns the same state. */
 export function applyWorldAction(state: ConquestState, action: WorldAction): ConquestState {
   if (worldActionError(state, action)) return state;
   const done = carryOut(updateWorld(state, { scenes: [] }), action);
-  const spent = COSTLY.includes(action.type) ? { ...done, actionPoints: done.actionPoints - 1 } : done;
+  const spent = { ...done, actionPoints: done.actionPoints - orderCost(state, action) };
   return renewPresidentialCard(alignFlags(settleResistance(spent)));
 }

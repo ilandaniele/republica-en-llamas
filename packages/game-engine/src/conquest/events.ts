@@ -371,9 +371,31 @@ export function drawConquestEvent(state: ConquestState): ConquestState {
   return triggerConquestEvent(next, chosen.card.id);
 }
 
+/** Cards of the province that cannot be left unanswered, besides those of an election. */
+const PRESSING_EVENTS: ReadonlySet<string> = new Set([
+  'arrest',
+  'scandal',
+  'threat',
+  'coup',
+  'rent_rise',
+  'block_robbery',
+  'council_gossip',
+  'business_inspection',
+  'crime_witness',
+  ...POLITICS_CARDS.map(({ id }) => id),
+]);
+
+/** What answering the card of the province takes from the turn's actions; only the living world charges for it. */
+export const eventCost = ({ world }: ConquestState, cardId: string): number =>
+  world && !PRESSING_EVENTS.has(cardId) ? 1 : 0;
+
+/** Whether the card of the province can be left unanswered. */
+export const canPassEvent = (state: ConquestState): boolean =>
+  !state.isOver && !!state.pendingEvent && eventCost(state, state.pendingEvent.cardId) > 0;
+
 export function canChooseEventOption(state: ConquestState, choice: 0 | 1): boolean {
   const pending = state.pendingEvent;
-  if (!pending || state.isOver) return false;
+  if (!pending || state.isOver || state.actionPoints < eventCost(state, pending.cardId)) return false;
   const cost = getConquestCard(pending.cardId).choices[choice].funds ?? 0;
   return state.player.funds + Math.min(0, cost) >= 0;
 }
@@ -382,6 +404,8 @@ export function resolveConquestEvent(state: ConquestState, choice: 0 | 1): Conqu
   const pending = state.pendingEvent!;
   const { choices, onResolve } = getConquestCard(pending.cardId);
   const effect = choices[choice];
-  const next = recordRank(applyEffect({ ...state, pendingEvent: null }, pending.province, effect));
+  const actionPoints = state.actionPoints - eventCost(state, pending.cardId);
+  const answered = { ...state, pendingEvent: null, actionPoints };
+  const next = recordRank(applyEffect(answered, pending.province, effect));
   return onResolve ? onResolve(next, choice) : next;
 }

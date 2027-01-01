@@ -1,0 +1,18 @@
+.answer-budget {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  margin: 0;
+  color: #3b475c;
+  font: 600 1rem/1.4 var(--font-readable);
+}
+
+.answer-budget .action-dots {
+  color: #8a5a00;
+}
+
+/* Letting a card pass is there, but quieter than the answers that change something. */
+.conquest-event-choice.choice-pass {
+  --choice: #46536a;
+}

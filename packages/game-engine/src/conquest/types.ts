@@ -370,6 +370,7 @@ export type ConquestAction =
   | { type: 'handle_protest'; province: string; method: ProtestMethod; unit?: UnitType }
   | { type: 'public_duty'; province: string }
   | { type: 'resolve_event'; choice: 0 | 1 }
+  | { type: 'pass_event' }
   | { type: 'presidential_decision'; decision: PresidentialDecision }
   | PoliticsAction;
 

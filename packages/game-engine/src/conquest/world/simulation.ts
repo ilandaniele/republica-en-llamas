@@ -61,8 +61,10 @@ export function answerCards(
   if (next.pendingEvent) {
     const cardId = next.pendingEvent.cardId;
     const first = rng() < 0.5 ? 0 : 1;
-    const choice = canChooseEventOption(next, first) ? first : first ? 0 : 1;
-    next = play(next, { type: 'resolve_event', choice }, watch, `event:${cardId}`);
+    const choice = ([first, first ? 0 : 1] as const).find((option) => canChooseEventOption(next, option));
+    const answer =
+      choice === undefined ? ({ type: 'pass_event' } as const) : ({ type: 'resolve_event', choice } as const);
+    next = play(next, answer, watch, `event:${cardId}`);
   }
   const national = presidentialCard(next);
   if (!national) return next;

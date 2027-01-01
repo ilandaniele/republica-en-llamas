@@ -152,6 +152,7 @@ export function applyConquestAction(state: ConquestState, action: ConquestAction
   if (conquestActionError(state, action)) return state;
   if (action.type === 'resolve_event')
     return renewPresidentialCard(resolveConquestEvent(state, action.choice));
+  if (action.type === 'pass_event') return renewPresidentialCard({ ...state, pendingEvent: null });
   if (action.type === 'presidential_decision') return resolvePresidentialDecision(state, action.decision);
   if (action.type === 'cast_vote') return castVote(state, action.ballot);
   const next = applyWarAction(state, action);

@@ -10,7 +10,7 @@ import {
 import { commandError, defaultMarch, defaultRecruit, movableTroops, recruitError } from './command.js';
 import { publicDutyError } from './duty.js';
 import { nextOffice, openOffices } from './elections.js';
-import { canChooseEventOption } from './events.js';
+import { canChooseEventOption, canPassEvent } from './events.js';
 import { changeTradeError } from './life.js';
 import { nationalError } from './national.js';
 import { workCost } from './paths.js';
@@ -289,6 +289,7 @@ export function conquestActionError(
 ): ConquestActionError | null {
   if (state.isOver) return 'game_over';
   if (action.type === 'resolve_event') return canChooseEventOption(state, action.choice) ? null : 'no_event';
+  if (action.type === 'pass_event') return canPassEvent(state) ? null : 'no_event';
   if (action.type === 'presidential_decision') return presidentialDecisionError(state, action.decision);
   if (hasOpenCard(state)) return 'event_pending';
   if (action.type === 'cast_vote') return voteError(state, action.ballot);

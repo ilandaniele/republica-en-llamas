@@ -188,38 +188,43 @@ export function EventCardComponent({
       )}
 
       <CardParticles category={card.category} />
-      {/* Full-bleed illustration — no horizontal padding */}
-      <div className="event-art relative w-full overflow-hidden">
-        {card.characterId && PRESIDENT_IDS.has(card.characterId) ? (
-          <div className="absolute inset-0 flex items-center justify-center border-y border-navy-700 bg-navy-800/60">
-            <PixelPortrait id={card.characterId as PortraitId} mood="neutral" px={112} />
-          </div>
-        ) : card.characterId ? (
-          <div className="absolute inset-0 flex items-center gap-3 border-y border-navy-600 bg-navy-800/60 px-4">
-            <CharacterPortrait characterId={card.characterId} size={72} panic={isCharacterPanicked} />
-            <div className="text-xs italic text-smoke-400 opacity-70">{t('card.recurringCharacter')}</div>
-          </div>
-        ) : (
-          <>
-            <EventIllustration
-              eventCategory={card.category}
-              presidentId={presidentId}
-              eventId={card.id}
-              gameState={gameState}
-            />
-            <EventCharacterBadge card={card} panic={isCharacterPanicked} />
-          </>
+      <div className="event-brief">
+        {/* Full-bleed illustration — no horizontal padding */}
+        <div className="event-art relative w-full overflow-hidden">
+          {card.characterId && PRESIDENT_IDS.has(card.characterId) ? (
+            <div className="absolute inset-0 flex items-center justify-center border-y border-navy-700 bg-navy-800/60">
+              <PixelPortrait id={card.characterId as PortraitId} mood="neutral" px={112} />
+            </div>
+          ) : card.characterId ? (
+            <div className="absolute inset-0 flex items-center gap-3 border-y border-navy-600 bg-navy-800/60 px-4">
+              <CharacterPortrait characterId={card.characterId} size={72} panic={isCharacterPanicked} />
+              <div className="text-xs italic text-smoke-400 opacity-70">{t('card.recurringCharacter')}</div>
+            </div>
+          ) : (
+            <>
+              <EventIllustration
+                eventCategory={card.category}
+                presidentId={presidentId}
+                eventId={card.id}
+                gameState={gameState}
+              />
+              <EventCharacterBadge card={card} panic={isCharacterPanicked} />
+            </>
+          )}
+        </div>
+
+        <CardHeading card={card} contextPrefix={contextPrefix} />
+        {card.requiredParty && (
+          <p className="event-agenda">
+            {t('card.agenda', { party: t(`party.${card.requiredParty}.label`) })}
+          </p>
         )}
+
+        <p className="event-description">{t(card.bodyKey)}</p>
       </div>
 
-      <CardHeading card={card} contextPrefix={contextPrefix} />
-      {card.requiredParty && (
-        <p className="event-agenda">{t('card.agenda', { party: t(`party.${card.requiredParty}.label`) })}</p>
-      )}
-
-      {/* Body + choices + confirm */}
+      {/* Choices + confirm */}
       <div className="event-content">
-        <p className="event-description">{t(card.bodyKey)}</p>
         {gameState && <CardMemory card={card} game={gameState} />}
 
         {advice}

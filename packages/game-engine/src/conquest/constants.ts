@@ -184,8 +184,8 @@ export const EXPOSURE: Record<ConquestOffice, number> = {
   presidente: 3,
 };
 
-/** Actions a turn in the living world, where there is more to do than in the classic game. */
-export const WORLD_ACTION_POINTS = 3;
+/** Actions a turn in the living world, where answering a card takes one too. */
+export const WORLD_ACTION_POINTS = 4;
 /** Longer mandates than the classic game: wars, treaties and inventions take time. */
 export const WORLD_ELECTION_EVERY = 6;
 

@@ -135,7 +135,7 @@ body:has(.conquest-screen[data-world]) .sound-toggle {
   [data-world] .conquest-map-column > .conquest-map-view {
     grid-area: 1 / 1 / -1 / 2;
   }
-  [data-world] .conquest-map-column > :is(.province-chip, .guide) {
+  [data-world] .conquest-map-column > .province-chip {
     grid-area: 4 / 1;
     align-self: end;
   }
@@ -151,14 +151,14 @@ body:has(.conquest-screen[data-world]) .sound-toggle {
   }
 
   [data-world] > .world-hud {
-    grid-template-columns: auto auto minmax(0, 1fr);
+    grid-template-columns: auto minmax(0, 19rem) auto minmax(max-content, 1fr);
     min-height: 56px;
     padding: 4px 12px;
     border-bottom: 1px solid var(--cq-line);
     background: var(--panel);
   }
   [data-world] > .world-hud .hud-figures {
-    grid-column: 3;
+    grid-column: 4;
   }
   [data-world] > .world-hud .hud-line {
     justify-content: flex-end;

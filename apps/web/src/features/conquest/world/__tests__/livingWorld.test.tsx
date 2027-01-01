@@ -282,6 +282,34 @@ describe('living world', () => {
     expect(useConquestStore.getState().game!.player.renown).toBe(renown + 2);
   });
 
+  it('says what a card costs and lets it pass for nothing', () => {
+    const game = civilian();
+    const cards = [{ id: 'market_queue', cell: game.world!.hero.cell }];
+    show({ ...game, actionPoints: 0, world: { ...game.world!, cards } });
+    mount();
+    const [first] = document.querySelectorAll<HTMLButtonElement>('.conquest-event-choice');
+    expect(first).toBeDisabled();
+    expect(first).toHaveTextContent('−1 acción');
+    expect(first).toHaveTextContent('No te quedan acciones este turno.');
+    expect(screen.getByText(/Esta la tenés que dejar pasar/)).toBeInTheDocument();
+    fireEvent.click(button(/No hacer nada/));
+    expect(world().cards).toHaveLength(0);
+    expect(useConquestStore.getState().game!.actionPoints).toBe(0);
+  });
+
+  it('lets the card of a province pass, but not an arrest', () => {
+    const game = civilian();
+    const pending = (cardId: string) => show({ ...game, pendingEvent: { cardId, province: '14' } });
+    pending('arrest');
+    mount();
+    expect(screen.getByText('Esta hay que responderla. No gasta acciones.')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /No hacer nada/ })).not.toBeInTheDocument();
+    pending('school_coop');
+    fireEvent.click(button(/No hacer nada/));
+    expect(useConquestStore.getState().game!.pendingEvent).toBeNull();
+    expect(useConquestStore.getState().game!.actionPoints).toBe(game.actionPoints);
+  });
+
   it('has a scene for every card', () => {
     expect(WORLD_CARDS.filter(({ id }) => !hasWorldCardScene(id))).toEqual([]);
   });

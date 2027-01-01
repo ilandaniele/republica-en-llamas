@@ -74,6 +74,8 @@ export {
   GRASSROOTS_CARD_IDS,
   NOBODY_CARD_IDS,
   canChooseEventOption,
+  canPassEvent,
+  eventCost,
   getConquestCard,
   triggerConquestEvent,
 } from './events.js';

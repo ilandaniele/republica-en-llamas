@@ -93,6 +93,8 @@ export {
   TECH_CARD,
   WORLD_CARDS,
   currentWorldCard,
+  answerCost,
+  mustAnswer,
   worldOptionError,
   worldOptions,
   isWorldCardId,

@@ -48,8 +48,8 @@ function LawDecision({
             gameState={game}
           />
         }
+        body={<p className="event-description">{t(card.bodyKey)}</p>}
       >
-        <p className="event-description">{t(card.bodyKey)}</p>
         <p>{t('conquest.presidency.lawHint')}</p>
         <div className="conquest-dialog-actions">
           <button

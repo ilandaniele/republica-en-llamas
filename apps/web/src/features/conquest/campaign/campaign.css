@@ -240,9 +240,6 @@
 }
 
 @media (min-width: 1024px) and (min-height: 640px) {
-  .goal-bar {
-    display: none;
-  }
   .campaign-panel {
     display: grid;
   }

@@ -444,7 +444,10 @@ html.reduce-motion *::after {
 
   .event-art {
     aspect-ratio: 16 / 9;
-    max-height: 300px;
+  }
+
+  .event-brief .event-description {
+    padding-inline: 20px;
   }
 
   .event-content {
@@ -537,10 +540,6 @@ html.reduce-motion *::after {
   }
 
   @media (min-width: 1024px) {
-    .event-art {
-      max-height: 34dvh;
-    }
-
     .event-card .event-choices {
       grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
       gap: 10px;

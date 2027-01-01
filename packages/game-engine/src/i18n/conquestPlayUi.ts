@@ -91,6 +91,14 @@ export const CONQUEST_PLAY_UI_ES: Record<string, string> = flattenTexts('conques
     keep: 'Seguir con esa',
     start: 'Reemplazar y empezar',
   },
+  answer: {
+    cost: '−1 acción',
+    free: 'No gasta acciones',
+    budget: 'Responder gasta 1 de tus acciones:',
+    spent: 'Ya usaste todas tus acciones. Esta la tenés que dejar pasar.',
+    forced: 'Esta hay que responderla. No gasta acciones.',
+    pass: 'No hacer nada',
+  },
   guide: {
     label: 'Tutorial',
     next: 'Siguiente',
@@ -107,8 +115,8 @@ export const CONQUEST_PLAY_UI_ES: Record<string, string> = flattenTexts('conques
     },
     actions: {
       title: 'Hacé algo',
-      text: 'Elegí un tipo, tocá un botón y listo. Cada uno gasta una acción.',
-      open: 'Tocá «Acciones» para ver todo lo que podés hacer.',
+      text: 'Tenés {{count}} acciones por turno: son los puntitos dorados. Cada botón gasta una, y responder una carta también. Dejar pasar una carta con «No hacer nada» es gratis.',
+      open: 'Tocá «Acciones» para ver qué podés hacer. Tenés {{count}} por turno, y responder una carta gasta una. «No hacer nada» es gratis.',
     },
     end: {
       title: 'Cerrá el turno',
@@ -211,6 +219,14 @@ export const CONQUEST_PLAY_UI_EN: Record<string, string> = flattenTexts('conques
     keep: 'Go on with it',
     start: 'Replace it and start',
   },
+  answer: {
+    cost: '−1 action',
+    free: 'Takes no actions',
+    budget: 'Answering takes 1 of your actions:',
+    spent: 'You have used all your actions. You have to let this one pass.',
+    forced: 'This one has to be answered. It takes no actions.',
+    pass: 'Do nothing',
+  },
   guide: {
     label: 'Tutorial',
     next: 'Next',
@@ -227,8 +243,8 @@ export const CONQUEST_PLAY_UI_EN: Record<string, string> = flattenTexts('conques
     },
     actions: {
       title: 'Do something',
-      text: 'Pick a kind, tap a button and it is done. Each one spends an action.',
-      open: 'Tap “Actions” to see everything you can do.',
+      text: 'You have {{count}} actions a turn: the golden dots. Each button spends one, and so does answering a card. Letting a card pass with “Do nothing” is free.',
+      open: 'Tap “Actions” to see what you can do. You have {{count}} a turn, and answering a card spends one. “Do nothing” is free.',
     },
     end: {
       title: 'Close the turn',

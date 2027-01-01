@@ -23,6 +23,7 @@ import type { Chamber, OpenStory, WorldCard } from '../types.js';
 import { AFFAIR_CARDS } from './affairs.js';
 import { ATOM_CARDS } from './atom/index.js';
 import { CRISIS_CARDS } from './crises.js';
+import { TECH_CARD, answerCost, withPass } from './duty.js';
 import { ENCOUNTERS as PEOPLE } from './encounters.js';
 import { FLASHPOINT_CARDS } from './globe.js';
 import { MOMENTS } from './moments/index.js';
@@ -32,11 +33,11 @@ import { ROBBERY_CARD, ROBBERY_OPTIONS } from '../robbery.js';
 import { TRADE_ENCOUNTERS } from './trades.js';
 import type { WorldCardDefinition, WorldOption } from './types.js';
 
+export { TECH_CARD, answerCost, mustAnswer } from './duty.js';
+
 /** Everyone the player may run into by going somewhere. */
 export const ENCOUNTERS: readonly WorldCardDefinition[] = [...PEOPLE, ...TRADE_ENCOUNTERS];
 
-/** Picking the next project is a card with whatever the tree allows. */
-export const TECH_CARD = 'tech_choice';
 const TECH_OPTIONS = 3;
 
 export const WORLD_CARDS: readonly WorldCardDefinition[] = [
@@ -69,7 +70,7 @@ function techOptions(state: ConquestState): WorldOption[] {
 }
 
 export const worldOptions = (state: ConquestState, card: WorldCard): readonly WorldOption[] =>
-  card.id === TECH_CARD ? techOptions(state) : BY_ID.get(card.id)!.options;
+  withPass(card.id, card.id === TECH_CARD ? techOptions(state) : BY_ID.get(card.id)!.options);
 
 export const currentWorldCard = (state: ConquestState): WorldCard | null => state.world?.cards[0] ?? null;
 
@@ -78,6 +79,7 @@ export function worldOptionError(state: ConquestState, choice: number): WorldErr
   if (!card) return 'no_card';
   const chosen = worldOptions(state, card)[choice];
   if (!chosen) return 'bad_choice';
+  if (state.actionPoints < answerCost(card.id, chosen)) return 'no_action_points';
   if (state.player.funds < -(chosen.effect?.funds ?? 0)) return 'needs_funds';
   return chosen.error?.(state, card) ?? null;
 }

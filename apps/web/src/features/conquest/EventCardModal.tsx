@@ -1,14 +1,15 @@
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { canChooseEventOption, getConquestCard } from '@republica/game-engine';
+import { canChooseEventOption, canPassEvent, eventCost, getConquestCard } from '@republica/game-engine';
 import type { ConquestState } from '@republica/game-engine';
 import { EventIllustration } from '../../components/illustrations/EventIllustration.js';
+import { AnswerBudget } from './AnswerBudget.js';
 import { CardFrame } from './CardFrame.js';
 import { cardScene } from './cardScenes.js';
 import { useConquestStore } from './conquestStore.js';
 import { IllustratedCard } from './IllustratedCard.js';
 import { EffectChips } from './EffectChips.js';
-import { cardPlaces, effectMarks, errorText, eventChoiceLabel } from './labels.js';
+import { cardPlaces, effectMarks, errorText, eventChoiceLabel, costMark } from './labels.js';
 
 const EVENT_CHOICES = [0, 1] as const;
 const CHOICE_COLORS = ['choice-orange', 'choice-blue'] as const;
@@ -18,6 +19,8 @@ interface EventCardDialogProps {
   /** A state whose `pendingEvent` is the card to show. */
   game: ConquestState;
   onChoose: (choice: EventChoice) => void;
+  /** Leaves the card unanswered, where the rules allow it. */
+  onPass?: () => void;
   chosen?: EventChoice | null;
   onEscape?: () => void;
   /** Shown above the title, e.g. which turn it opens. */
@@ -29,6 +32,7 @@ interface EventCardDialogProps {
 export function EventCardDialog({
   game,
   onChoose,
+  onPass,
   chosen = null,
   onEscape,
   header,
@@ -40,6 +44,8 @@ export function EventCardDialog({
   const values = cardPlaces(t, pending.province);
   const key = `conquest.card.${pending.cardId}`;
   const { scene, category } = cardScene(pending.cardId);
+  const cost = eventCost(game, pending.cardId);
+  const isSpent = game.actionPoints < cost;
   return (
     <CardFrame
       className="event-card conquest-event"
@@ -53,10 +59,13 @@ export function EventCardDialog({
         titleId="conquest-event-title"
         title={t(`${key}.title`, values)}
         illustration={<EventIllustration eventCategory={category} scene={scene} />}
+        body={
+          <p id="conquest-event-body" className="event-description">
+            {t(`${key}.body`, values)}
+          </p>
+        }
       >
-        <p id="conquest-event-body" className="event-description">
-          {t(`${key}.body`, values)}
-        </p>
+        {game.world && !game.isOver && <AnswerBudget game={game} isForced={!cost} />}
         {pending.outcome && (
           <p className="conquest-event-outcome" data-outcome={pending.outcome} role="status">
             {t(`conquest.event.${pending.outcome}`)}
@@ -77,13 +86,27 @@ export function EventCardDialog({
                   onClick={() => onChoose(choice)}
                 >
                   <span className="choice-description">{eventChoiceLabel(t, game, choice)}</span>
-                  <EffectChips marks={effectMarks(t, card.choices[choice])} />
+                  <EffectChips
+                    marks={[...(cost ? [costMark(t, cost)] : []), ...effectMarks(t, card.choices[choice])]}
+                  />
                   {!allowed && (
-                    <span className="conquest-event-effects">{errorText(t, 'needs_funds', game)}</span>
+                    <span className="conquest-event-effects">
+                      {errorText(t, isSpent ? 'no_action_points' : 'needs_funds', game)}
+                    </span>
                   )}
                 </button>
               );
             })}
+            {onPass && canPassEvent(game) && (
+              <button
+                type="button"
+                className="pixel-choice-card conquest-event-choice choice-pass"
+                onClick={onPass}
+              >
+                <span className="choice-description">{t('conquest.play.answer.pass')}</span>
+                <EffectChips marks={[costMark(t, 0)]} />
+              </button>
+            )}
           </fieldset>
         )}
         {footer}
@@ -100,6 +123,7 @@ export function EventCardModal({ game, header }: Pick<EventCardDialogProps, 'gam
       game={game}
       header={header}
       onChoose={(choice) => act({ type: 'resolve_event', choice })}
+      onPass={() => act({ type: 'pass_event' })}
     />
   );
 }

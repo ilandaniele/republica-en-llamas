@@ -83,7 +83,7 @@ describe('answering a card in the player’s own words', () => {
     expect(next.world!.cards).toEqual([]);
     expect(next.player.funds).toBe(GAME.player.funds - 20);
     expect(next.player.renown).toBe(GAME.player.renown + 4);
-    expect(next.actionPoints).toBe(GAME.actionPoints);
+    expect(next.actionPoints).toBe(GAME.actionPoints - 1);
     expect(JSON.stringify(GAME)).toBe(before);
   });
 
