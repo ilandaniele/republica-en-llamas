@@ -28,6 +28,7 @@ import { cellsError, cellsReady, disbandError } from './uprising.js';
 import { voterError } from './voter.js';
 import type { VoterActionError } from './voter.js';
 import { civilWarStrongholds, commandedProvinces } from './war.js';
+import { isHeroAbroad } from './world/abroad/state.js';
 import { nearestProvince } from './world/grid.js';
 import type { AiPartyId } from './constants.js';
 import type { ConquestAction, ConquestOffice, ConquestState, UnitType } from './types.js';
@@ -95,7 +96,7 @@ export const MAX_PARTY_NAME = 24;
  * In the living world, the one they are standing in.
  */
 export function reachableProvinces(state: ConquestState): string[] {
-  if (state.world) return [nearestProvince(state.world.hero.cell)];
+  if (state.world) return isHeroAbroad(state) ? [] : [nearestProvince(state.world.hero.cell)];
   const { office, candidacy, home } = state.player;
   if (office === 'presidente' || candidacy === 'presidente') return Object.keys(state.provinces);
   return [home, ...state.provinces[home]!.adjacent];
@@ -282,6 +283,9 @@ function careerError(state: ConquestState, action: ConquestAction): ConquestActi
 const hasOpenCard = ({ pendingEvent, world }: ConquestState): boolean =>
   !!pendingEvent || !!world?.cards.length;
 
+/** Jobs and marches that nobody attends from another country. */
+const HOME_ONLY: readonly ConquestAction['type'][] = ['work', 'march', 'volunteer'];
+
 /** Why an action is not allowed right now, or null when it can be applied. */
 export function conquestActionError(
   state: ConquestState,
@@ -292,6 +296,7 @@ export function conquestActionError(
   if (action.type === 'pass_event') return canPassEvent(state) ? null : 'no_event';
   if (action.type === 'presidential_decision') return presidentialDecisionError(state, action.decision);
   if (hasOpenCard(state)) return 'event_pending';
+  if (isHeroAbroad(state) && HOME_ONLY.includes(action.type)) return 'out_of_reach';
   if (action.type === 'cast_vote') return voteError(state, action.ballot);
   if (state.world?.jail) return 'in_jail';
   if (state.actionPoints <= 0) return 'no_action_points';

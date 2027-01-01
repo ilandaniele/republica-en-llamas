@@ -16,7 +16,7 @@ import { commandsUnit, raisableTypes } from './command.js';
 import { BILLS } from './congress.js';
 import { DECREES } from './decrees.js';
 import { DIPLOMACY } from './diplomacy.js';
-import { capitalCell } from './grid.js';
+import { BORDERING_NATIONS, capitalCell, foreignCityCell } from './grid.js';
 import { heroReach } from './hero.js';
 import { GROUP_KINDS, ZONES, zonesOf } from './group.js';
 import { NATIONS } from './nations.js';
@@ -112,10 +112,19 @@ function worldOrders(state: ConquestState, rng: () => number): WorldAction[] {
   ];
 }
 
+/** How often the player sets off for another country. */
+const ABROAD_TRIPS = 0.12;
+
 function wander(state: ConquestState, rng: () => number, watch: Watcher): ConquestState {
   const reach = [...heroReach(state).keys()];
   if (!reach.length || state.world!.cards.length) return state;
-  const to = rng() < 0.6 ? capitalCell(pick(Object.keys(state.provinces), rng())) : pick(reach, rng());
+  const luck = rng();
+  const to =
+    luck < ABROAD_TRIPS
+      ? foreignCityCell(pick(BORDERING_NATIONS, rng()))!
+      : luck < 0.6
+        ? capitalCell(pick(Object.keys(state.provinces), rng()))
+        : pick(reach, rng());
   return play(state, { type: 'walk', to }, watch);
 }
 

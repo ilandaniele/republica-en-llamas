@@ -66,6 +66,7 @@ export const CONQUEST_PLAY_UI_ES: Record<string, string> = flattenTexts('conques
     force: 'Fuerza',
     shadow: 'Fuera de la ley',
     jail: 'Presos',
+    abroad: 'En este país',
     move: 'Viajar',
   },
   options: {
@@ -194,6 +195,7 @@ export const CONQUEST_PLAY_UI_EN: Record<string, string> = flattenTexts('conques
     force: 'Force',
     shadow: 'Outside the law',
     jail: 'Prison',
+    abroad: 'This country',
     move: 'Travel',
   },
   options: {

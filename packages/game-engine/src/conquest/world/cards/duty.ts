@@ -3,6 +3,7 @@ import { AFFAIR_CARDS } from './affairs.js';
 import { ATOM_CARDS } from './atom/index.js';
 import { CRISIS_CARDS } from './crises.js';
 import { GLOBE_CARDS } from './globe.js';
+import { ABROAD_TURNING_POINTS } from './moments/abroad.js';
 import { FIELD_MOMENTS } from './moments/field.js';
 import { ORGANISATION_MOMENTS } from './moments/organisation.js';
 import { JAIL_GATE, PRISON_MOMENTS } from './moments/prison.js';
@@ -16,6 +17,7 @@ import type { WorldOption } from './types.js';
 export const TECH_CARD = 'tech_choice';
 
 const PRESSING_DECKS = [
+  ABROAD_TURNING_POINTS,
   AFFAIR_CARDS,
   ATOM_CARDS,
   CRISIS_CARDS,
@@ -54,6 +56,8 @@ const PRESSING: ReadonlySet<string> = new Set([
   'bank_closing',
   'tax_letter',
   'press_investigation',
+  'abroad_papers',
+  'abroad_go_home',
 ]);
 
 /** Cards that have to be answered; that takes none of the turn's actions. */

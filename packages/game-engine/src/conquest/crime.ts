@@ -1,6 +1,7 @@
 import { clamp } from '../utils.js';
 import { countryStress, nationalEconomy } from './economy.js';
 import type { ConquestOffice, ConquestProvince, ConquestState } from './types.js';
+import { isHeroAbroad } from './world/abroad/state.js';
 import { inForce } from './world/decrees.js';
 import { nearestProvince } from './world/grid.js';
 import { gripIn } from './world/grip.js';
@@ -117,6 +118,7 @@ export const crimeAround = (state: ConquestState): number =>
 export function robberyChance(state: ConquestState): number {
   const { player, world } = state;
   if (!world || world.outlaw || world.jail || player.status !== 'active') return 0;
+  if (isHeroAbroad(state)) return 0;
   const danger = clamp((crimeAround(state) - SAFE_CRIME) / (100 - SAFE_CRIME), 0, 1);
   return MAX_ROBBERY_CHANCE * danger ** 1.2 * (1 - player.security / 160) * REACH[player.office];
 }

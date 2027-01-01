@@ -2,7 +2,7 @@ import type { ConquestEventChoice, ConquestState } from '../../types.js';
 import type { AtomShift } from '../atom/state.js';
 import type { WorldError } from '../errors.js';
 import type { PlaceKind, Terrain } from '../grid.js';
-import type { FieldUnitType, JailShift, WorldCard } from '../types.js';
+import type { AbroadShift, FieldUnitType, JailShift, WorldCard } from '../types.js';
 
 export interface WorldOption {
   id: string;
@@ -27,6 +27,8 @@ export interface WorldOption {
   prison?: number;
   /** What it does to a sentence. */
   jail?: JailShift;
+  /** What it does to the player's name in the country on the card. */
+  abroad?: AbroadShift;
   /** The card this answer brings back some turns later. */
   leadsTo?: { card: string; turns: number };
   error?: (state: ConquestState, card: WorldCard) => WorldError | null;

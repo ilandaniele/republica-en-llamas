@@ -2,8 +2,10 @@ import { CAPITAL } from '../constants.js';
 import { holdsPresidency } from '../presidency.js';
 import { stepRng } from '../support.js';
 import type { ConquestOffice, ConquestState } from '../types.js';
-import { capitalCell, isAbroad, isSea, provinceCells, terrainAt } from './grid.js';
+import { isBorderClosed } from './abroad/state.js';
+import { capitalCell, isAbroad, isSea, nationAt, provinceCells, terrainAt } from './grid.js';
 import { pathTo, stepCost, travel } from './movement.js';
+import type { Trip } from './movement.js';
 import type { Domain } from './units.js';
 import { updateWorld } from './state.js';
 import { hasTech } from './tech.js';
@@ -30,57 +32,76 @@ export function heroMoves(state: ConquestState): number {
   return TRAVEL[state.player.office] + byRail;
 }
 
+const groundReached = (isExpedition: boolean): ReadonlySet<number> => {
+  const { cost } = travel({ domain: 'land', from: capitalCell(CAPITAL), isExpedition });
+  return new Set([...cost.keys()].filter((id) => cost[id]! >= 0));
+};
 let mainland: ReadonlySet<number> | undefined;
+let continent: ReadonlySet<number> | undefined;
 
 /** Solid ground of the country a person can also leave: islands no road or ferry reaches are out. */
-export function isLanding(cell: number): boolean {
+export function isHomeGround(cell: number): boolean {
   if (isSea(cell) || isAbroad(cell)) return false;
-  if (!mainland) {
-    const { cost } = travel({ domain: 'land', from: capitalCell(CAPITAL) });
-    mainland = new Set([...cost.keys()].filter((id) => cost[id]! >= 0));
-  }
-  return mainland.has(cell);
+  return (mainland ??= groundReached(false)).has(cell);
 }
+
+/** Ground a traveller can stop on, at home or across a border. */
+export const isLanding = (cell: number): boolean =>
+  isAbroad(cell) ? (continent ??= groundReached(true)).has(cell) : isHomeGround(cell);
+
+/** Whether the country of a place lets the player in. */
+const isOpenTo = (state: ConquestState, cell: number): boolean => {
+  const nation = nationAt(cell);
+  return isLanding(cell) && (nation === null || !isBorderClosed(state, nation));
+};
 
 /** Where a life begins: in the province's capital, or out in its fields. */
 export function startingCell(home: string, rng: () => number): number {
   if (rng() >= COUNTRYSIDE_START) return capitalCell(home);
   const fields = provinceCells(home).filter(
-    (cell) => ['plain', 'woods'].includes(terrainAt(cell)) && isLanding(cell),
+    (cell) => ['plain', 'woods'].includes(terrainAt(cell)) && isHomeGround(cell),
   );
   return fields[Math.floor(rng() * fields.length)] ?? capitalCell(home);
 }
 
-const heroTrip = (state: ConquestState) => ({ domain: heroDomain(state), from: state.world!.hero.cell });
+/** The way to a place; one between two points of the country never leaves it. */
+export function heroTrip(state: ConquestState, goal: number): Trip & { isExpedition: boolean } {
+  const from = state.world!.hero.cell;
+  return { domain: heroDomain(state), from, goal, isExpedition: isAbroad(from) || isAbroad(goal) };
+}
 
 /** Cells the player can get to this turn and what each costs. */
 export function heroReach(state: ConquestState): Map<number, number> {
-  const { cost } = travel({ ...heroTrip(state), budget: state.world!.hero.moves });
+  const { cell: from, moves: budget } = state.world!.hero;
+  const trip = { domain: heroDomain(state), from, budget };
+  const crossing = travel({ ...trip, isExpedition: true }).cost;
+  const home = isAbroad(from) ? crossing : travel(trip).cost;
   const reach = new Map<number, number>();
-  cost.forEach((spent, cell) => {
-    if (spent > 0 && isLanding(cell)) reach.set(cell, spent);
+  crossing.forEach((across, cell) => {
+    const spent = isAbroad(cell) ? across : home[cell]!;
+    if (spent > 0 && isOpenTo(state, cell)) reach.set(cell, spent);
   });
   return reach;
 }
 
 export function canHeroGo(state: ConquestState, to: number): boolean {
-  if (!isLanding(to) || to === state.world!.hero.cell) return false;
-  return travel({ ...heroTrip(state), goal: to }).cost[to]! > 0;
+  if (to === state.world!.hero.cell || !isOpenTo(state, to)) return false;
+  return travel(heroTrip(state, to)).cost[to]! > 0;
 }
 
 /** Travels towards a place, as far as this turn allows, and keeps heading there on the next ones. */
 export function walkHero(state: ConquestState, to: number): ConquestState {
   const { hero } = state.world!;
-  const { domain } = heroTrip(state);
-  const path = pathTo(travel({ ...heroTrip(state), goal: to }), to);
+  const trip = heroTrip(state, to);
+  const path = pathTo(travel(trip), to);
   if (!path) return state;
   let spent = 0;
   let stop = 0;
   for (let step = 1; step < path.length; step++) {
-    const cost = stepCost(domain, path[step]!) ?? hero.moves;
+    const cost = stepCost(trip.domain, path[step]!, trip.isExpedition) ?? hero.moves;
     if (spent + cost > hero.moves) break;
     spent += cost;
-    if (isLanding(path[step]!)) stop = step;
+    if (trip.isExpedition ? isOpenTo(state, path[step]!) : isHomeGround(path[step]!)) stop = step;
   }
   const isThere = path[stop] === to;
   const moved: Hero = {
@@ -105,7 +126,8 @@ export const placeHero = (state: ConquestState, cell: number): ConquestState =>
 export function resumeJourney(state: ConquestState): ConquestState {
   const { hero } = state.world!;
   const rested = updateWorld(state, { hero: { ...hero, moves: heroMoves(state) } });
-  return hero.target === undefined ? rested : walkHero(rested, hero.target);
+  if (hero.target === undefined) return rested;
+  return canHeroGo(rested, hero.target) ? walkHero(rested, hero.target) : cancelJourney(rested);
 }
 
 /** A fresh roll for one thing that happens to the player. */

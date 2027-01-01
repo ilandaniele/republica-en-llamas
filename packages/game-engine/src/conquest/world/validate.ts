@@ -2,13 +2,14 @@ import { isRecord } from '../../runValidation.js';
 import { CONQUEST_PARTIES, CONQUEST_PROVINCE_IDS } from '../constants.js';
 import { isProvinceId } from '../multiplayer/schema.js';
 import { isCount, isOneOf } from '../saveChecks.js';
+import { ABROAD_MOVEMENTS, isAbroadCard, isNeighbour } from './abroad/state.js';
 import { isAtom } from './atom/validate.js';
 import { isCampaign, isChapter } from './campaign/validate.js';
 import { STORY_IDS, TECH_CARD, isWorldCardId } from './cards/index.js';
 import { CHAMBER_SEATS, FAITH_BILL, TREATY_BILLS, isBill } from './congress.js';
 import { DECREES } from './decrees.js';
 import { FAITHS } from './faith.js';
-import { CELL_COUNT, isAbroad, isCell, isSea } from './grid.js';
+import { CELL_COUNT, isCell, isSea } from './grid.js';
 import { isGroupName } from './actions.js';
 import { FLASHPOINTS, FLASHPOINT_KINDS, MAX_STAGE } from './flashpoints.js';
 import { MAX_GRIP } from './grip.js';
@@ -116,6 +117,15 @@ const NEWS: Record<WorldNews, true> = {
   flash_worse: true,
   flash_over: true,
   chapter_done: true,
+  abroad_joined: true,
+  abroad_referent: true,
+  abroad_leader: true,
+  abroad_resident: true,
+  abroad_elected: true,
+  abroad_lost: true,
+  abroad_seat_lost: true,
+  abroad_expelled: true,
+  state_visit: true,
 };
 
 const isMissingOr = (check: (value: unknown) => boolean) => (value: unknown) =>
@@ -127,9 +137,10 @@ const isListOf =
   (value: unknown) =>
     Array.isArray(value) && value.length <= max && value.every(check);
 const isFaith = (value: unknown) => isOneOf(FAITHS, value);
-const isGround = (value: unknown) => isCell(value) && !isSea(value) && !isAbroad(value);
+const isGround = (value: unknown) => isCell(value) && !isSea(value);
 const isTrail = isMissingOr(isListOf(isCell, CELL_COUNT));
 const isTurn = isCount;
+const isFlag = (value: unknown) => typeof value === 'boolean';
 
 const isHero = (value: unknown): boolean =>
   isRecord(value) &&
@@ -169,6 +180,20 @@ const isGroup = (value: unknown): boolean =>
 
 const isJail = (value: unknown): boolean =>
   isRecord(value) && isTurn(value.until) && isWithin(0, 100)(value.respect);
+
+const isAbroadLife = (value: unknown): boolean =>
+  isRecord(value) &&
+  isWithin(0, 100)(value.fame) &&
+  isWithin(0, 100)(value.militancy) &&
+  isWithin(0, 100)(value.attention) &&
+  isMissingOr((movement) => isOneOf(ABROAD_MOVEMENTS, movement))(value.movement) &&
+  isMissingOr(isFlag)(value.isResident) &&
+  isMissingOr(isFlag)(value.hasSeat) &&
+  isMissingOr(isTurn)(value.bannedUntil);
+
+const areAbroadLives = (value: unknown): boolean =>
+  isRecord(value) &&
+  Object.entries(value).every(([nation, life]) => isNeighbour(nation) && isAbroadLife(life));
 
 const isPair = (kind: unknown): boolean => !!FLASHPOINTS[kind as FlashpointKind]?.against;
 
@@ -233,6 +258,7 @@ function isCard(value: unknown): boolean {
   const needsNation = /^(nation|peace|war|bomb|globe|street_flash)_/.test(id) || id === EXTRADITION;
   const needsRival = id === RIVAL_CARD || isPair(id.replace(/^(globe|street_flash)_/, ''));
   return (
+    (!isAbroadCard(id) || isNeighbour(nation)) &&
     (needsNation ? isNation(nation) : isMissingOr(isNation)(nation)) &&
     (id.startsWith('faith_') && id !== 'faith_leaders' ? isFaith(faith) : isMissingOr(isFaith)(faith)) &&
     (id === 'bill_vote' ? isMotion(value) : isMissingOr(isBill)(bill)) &&
@@ -298,6 +324,7 @@ const CHECKS: Record<string, (value: unknown, world: Json) => boolean> = {
   debt: isMissingOr(isWithin(1, MAX_DEBT)),
   jail: isMissingOr(isJail),
   campaign: isMissingOr(isCampaign),
+  abroad: isMissingOr(areAbroadLives),
   flashpoints: isMissingOr(isListOf(isFlashpoint, FLASHPOINT_KINDS.length)),
   today: isMissingOr((value) => parseTodaysWorld(value) !== null),
   vote: (value) => value === null || isVote(value),

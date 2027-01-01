@@ -75,6 +75,8 @@ export const capitalAt = (cell: number): string | null => {
   return city && city.id === city.province ? city.id : null;
 };
 export const capitalCell = (province: string): number => CAPITAL_CELLS.get(province)!;
+/** The city of each neighbouring country that can be reached. */
+export const FOREIGN_CITIES: readonly { nation: string; name: string; cell: number }[] = FOREIGN_CITY_DATA;
 export const foreignCityAt = (cell: number): string | undefined => FOREIGN_BY_CELL.get(cell);
 export const foreignCityCell = (nation: string): number | undefined => FOREIGN_CELLS.get(nation);
 export const BORDERING_NATIONS: readonly string[] = [...FOREIGN_CELLS.keys()];
@@ -85,6 +87,17 @@ export function cellPoint(cell: number): [number, number] {
     GRID_ORIGIN.x + ((cell % GRID_COLS) + 0.5) * GRID_CELL,
     GRID_ORIGIN.y + (Math.floor(cell / GRID_COLS) + 0.5) * GRID_CELL,
   ];
+}
+
+/** The neighbouring country of a cell, the one whose city is closest; null at sea and at home. */
+export function nationAt(cell: number): string | null {
+  if (!isAbroad(cell)) return null;
+  const [x, y] = cellPoint(cell);
+  const distance = (nation: string) => {
+    const [cityX, cityY] = cellPoint(foreignCityCell(nation)!);
+    return Math.hypot(cityX - x, cityY - y);
+  };
+  return BORDERING_NATIONS.reduce((best, nation) => (distance(nation) < distance(best) ? nation : best));
 }
 
 /** The cell under a map point, or null off the grid. */

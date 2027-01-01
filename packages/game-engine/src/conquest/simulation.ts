@@ -86,7 +86,8 @@ function militancyTarget(state: ConquestState): string {
     const province = state.provinces[id]!;
     return province.weight * Math.max(0.25, 1 - province.support[party] / 50);
   };
-  return reachableProvinces(state).reduce((best, id) => (value(id) > value(best) ? id : best));
+  const reach = reachableProvinces(state);
+  return reach.reduce((best, id) => (value(id) > value(best) ? id : best), reach[0] ?? state.player.home);
 }
 
 function strongestJoinableParty(state: ConquestState): AiPartyId {

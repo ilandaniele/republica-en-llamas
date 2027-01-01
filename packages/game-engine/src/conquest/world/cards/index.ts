@@ -10,7 +10,7 @@ import { nextBill, voteBill } from '../congress.js';
 import { dispatchState } from '../dispatch.js';
 import { calmDown, escalate, isLosing, isWearyEnemy } from '../diplomacy.js';
 import { CREEDS } from '../faith.js';
-import { PLACES, capitalCell, nearestProvince, terrainAt } from '../grid.js';
+import { PLACES, capitalCell, foreignCityAt, nearestProvince, terrainAt } from '../grid.js';
 import { warmTo } from '../nations.js';
 import { closeStory, openStories, openStory } from '../stories.js';
 import { addScience, chooseTechnology, openTechnologies } from '../tech.js';
@@ -20,12 +20,14 @@ import { dealWorldCard, logWorld, placeUnit, unitsOf, updateWorld } from '../sta
 import type { Technology } from '../tech.js';
 import type { WorldError } from '../errors.js';
 import type { Chamber, OpenStory, WorldCard } from '../types.js';
+import { isHeroAbroad, nationHere, shiftAbroad } from '../abroad/state.js';
 import { AFFAIR_CARDS } from './affairs.js';
 import { ATOM_CARDS } from './atom/index.js';
 import { CRISIS_CARDS } from './crises.js';
 import { TECH_CARD, answerCost, withPass } from './duty.js';
 import { ENCOUNTERS as PEOPLE } from './encounters.js';
 import { FLASHPOINT_CARDS } from './globe.js';
+import { ABROAD_ENCOUNTERS, ABROAD_MOMENTS, ABROAD_TURNING_POINTS } from './moments/abroad.js';
 import { MOMENTS } from './moments/index.js';
 import { JAIL_GATE } from './moments/prison.js';
 import { STORY_CARDS } from './stories.js';
@@ -42,6 +44,9 @@ const TECH_OPTIONS = 3;
 
 export const WORLD_CARDS: readonly WorldCardDefinition[] = [
   ...ENCOUNTERS,
+  ...ABROAD_ENCOUNTERS,
+  ...ABROAD_MOMENTS,
+  ...ABROAD_TURNING_POINTS,
   ...CRISIS_CARDS,
   ...AFFAIR_CARDS,
   ...FLASHPOINT_CARDS,
@@ -94,7 +99,8 @@ export function answerWorldCard(state: ConquestState, choice: number): ConquestS
   const settled = settleTies(felt, card, chosen);
   const learned = chosen.science ? addScience(settled, chosen.science) : settled;
   const moved = chosen.atom ? shiftAtom(learned, chosen.atom) : learned;
-  const served = chosen.jail ? shiftJail(moved, chosen.jail) : moved;
+  const known = chosen.abroad ? shiftAbroad(moved, card.nation!, chosen.abroad) : moved;
+  const served = chosen.jail ? shiftJail(known, chosen.jail) : known;
   const done = chosen.apply?.(served, card) ?? served;
   const sent = chosen.sends ? dispatchState(done, chosen.sends, card.cell) : done;
   return chosen.leadsTo ? openStory(sent, card, chosen.leadsTo) : sent;
@@ -149,19 +155,21 @@ export function meetSomeone(state: ConquestState): ConquestState {
   const waiting = openStories(state).find((story) => story.cell === cell && story.since < state.turn);
   if (waiting) return tellStory(state, waiting);
   const kind = isRuin(state, cell) ? null : spotAt(cell);
+  const nation = nationHere(state);
   const spot = { cell, kind, terrain: terrainAt(cell) };
   const [rng, rolled] = stepRng(state);
   const counter = `${ENCOUNTER_COUNT}:${state.turn}`;
   const met = state.world!.dealt[counter] ?? 0;
   const key = `cell:${cell}`;
   if (met >= MAX_ENCOUNTERS || wasDealtSince(state, key, SPOT_REST)) return state;
-  if (!kind && rng() > ROAD_CHANCE) return rolled;
-  const deck = ENCOUNTERS.filter(({ id }) => !wasDealtSince(rolled, id, CARD_REST))
+  if (!kind && !foreignCityAt(cell) && rng() > ROAD_CHANCE) return rolled;
+  const deck = (nation ? ABROAD_ENCOUNTERS : ENCOUNTERS)
+    .filter(({ id }) => !wasDealtSince(rolled, id, CARD_REST))
     .map((card) => ({ id: card.id, weight: card.when!(rolled, spot) }))
     .filter(({ weight }) => weight > 0);
   if (!deck.length) return rolled;
   const { id } = pickWeighted(deck, rng());
-  const dealt = dealWorldCard(rolled, { id, cell });
+  const dealt = dealWorldCard(rolled, { id, cell, ...(nation && { nation }) });
   return updateWorld(dealt, { dealt: { ...dealt.world!.dealt, [key]: state.turn, [counter]: met + 1 } });
 }
 
@@ -250,6 +258,7 @@ const canComeUp = (state: ConquestState, id: string) =>
 /** Someone with nothing to eat, or nothing to do all day, has things happen to them. */
 function momentChance(state: ConquestState): number {
   if (isInside(state)) return 0.95;
+  if (isHeroAbroad(state)) return 0.6;
   if (holdsPresidency(state)) return 0.35;
   return isDesperate(state) ? 0.8 : 0.45;
 }
@@ -258,12 +267,13 @@ function momentChance(state: ConquestState): number {
 function dealMoment(state: ConquestState): ConquestState {
   const [rng, rolled] = stepRng(state);
   if (rolled.world!.cards.length || rng() > momentChance(rolled)) return rolled;
-  const deck = MOMENTS.filter(
-    (moment) => !!moment.isInside === isInside(rolled) && canComeUp(rolled, moment.id),
-  ).flatMap(({ id, arise }) => {
-    const occasion = arise(rolled);
-    return occasion ? [{ id, ...occasion }] : [];
-  });
+  const isVisitor = isHeroAbroad(rolled) && !holdsPresidency(rolled);
+  const deck = (isVisitor ? ABROAD_MOMENTS : MOMENTS)
+    .filter((moment) => !!moment.isInside === isInside(rolled) && canComeUp(rolled, moment.id))
+    .flatMap(({ id, arise }) => {
+      const occasion = arise(rolled);
+      return occasion ? [{ id, ...occasion }] : [];
+    });
   if (!deck.length) return rolled;
   const { weight: _weight, ...card } = pickWeighted(deck, rng());
   return dealWorldCard(rolled, card);

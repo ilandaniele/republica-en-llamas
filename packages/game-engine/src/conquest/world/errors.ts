@@ -40,4 +40,8 @@ export type WorldError =
   | 'guarded'
   | 'bad_name'
   | 'in_jail'
-  | 'needs_respect';
+  | 'needs_respect'
+  | 'needs_movement'
+  | 'needs_fame'
+  | 'needs_residency'
+  | 'needs_leadership';

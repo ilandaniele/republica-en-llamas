@@ -188,6 +188,28 @@ export interface JailShift {
   respect?: number;
 }
 
+/** Fictional movements of the country next door, one for each way of seeing things. */
+export type AbroadMovement = 'left' | 'centre' | 'right';
+
+/** Who the player is in a neighbouring country. */
+export interface AbroadLife {
+  /** 0 to 100: how many people there know and like them. */
+  fame: number;
+  movement?: AbroadMovement;
+  /** 0 to 100: what they have done for that movement. */
+  militancy: number;
+  /** 0 to 100: how much they bother the authorities; at the top they are thrown out. */
+  attention: number;
+  isResident?: boolean;
+  /** Elected to the council of the city, as far as a foreigner gets. */
+  hasSeat?: boolean;
+  /** Turn from which the border opens again. */
+  bannedUntil?: number;
+}
+
+/** What an answer or an act does to the player's name in another country. */
+export type AbroadShift = Partial<Pick<AbroadLife, 'fame' | 'militancy' | 'attention'>>;
+
 export type FlashpointKind =
   | 'oil_shock'
   | 'trade_war'
@@ -271,6 +293,8 @@ export interface ConquestWorld {
   debt?: number;
   /** Missing while the player is free. */
   jail?: Jail;
+  /** What the player is in each neighbouring country; missing for whoever never left. */
+  abroad?: Record<string, AbroadLife>;
   /** Missing until the first goal is met. */
   campaign?: CampaignProgress;
   vote: VoteCount | null;
@@ -364,7 +388,16 @@ export type WorldNews =
   | 'break_failed'
   | 'flash_began'
   | 'flash_worse'
-  | 'flash_over';
+  | 'flash_over'
+  | 'abroad_joined'
+  | 'abroad_referent'
+  | 'abroad_leader'
+  | 'abroad_resident'
+  | 'abroad_elected'
+  | 'abroad_lost'
+  | 'abroad_seat_lost'
+  | 'abroad_expelled'
+  | 'state_visit';
 
 export interface WorldLogEntry {
   turn: number;

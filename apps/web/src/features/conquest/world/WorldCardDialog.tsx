@@ -19,6 +19,7 @@ import { EffectChips } from '../EffectChips.js';
 import { effectChips, effectMarks, plainMarks, signed, costMark } from '../labels.js';
 import type { EffectMark, Translate } from '../labels.js';
 import { atomChips } from './atom/readings.js';
+import { abroadChips } from './abroad/abroadText.js';
 import { jailChips } from './jail.js';
 import { worldCardScene } from './worldCardScenes.js';
 import { cardNames, worldErrorText } from './worldLabels.js';
@@ -28,7 +29,8 @@ const PASS = 'pass';
 
 /** Everything an answer is known to bring, before giving it. */
 function outcomes(t: Translate, game: ConquestState, card: WorldCard, option: WorldOption): EffectMark[] {
-  const { effect, ties, tension, science, sends, chance, leadsTo, atom, jail, prize, prison } = option;
+  const { effect, ties, tension, science, sends, chance, leadsTo, atom, jail, prize, prison, abroad } =
+    option;
   const { nation } = cardNames(t, card);
   const rest = [
     ...(ties ? [t('conquest.world.ui.outcome.ties', { nation, change: signed(ties) })] : []),
@@ -38,6 +40,7 @@ function outcomes(t: Translate, game: ConquestState, card: WorldCard, option: Wo
     ...(atom ? atomChips(t, game, atom) : []),
     ...(chance ? [t('conquest.world.ui.chance', { chance: Math.round(chance * 100) })] : []),
     ...(jail ? jailChips(t, jail) : []),
+    ...(abroad && card.nation ? abroadChips(t, game, card.nation, abroad) : []),
     ...(prize ? [t('conquest.world.ui.outcome.prize', { prize: effectChips(t, prize).join(', ') })] : []),
     ...(prison ? [t(`conquest.world.ui.outcome.${chance ? 'prison' : 'sentence'}`, { count: prison })] : []),
     ...(leadsTo ? [t('conquest.world.ui.outcome.news')] : []),

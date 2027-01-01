@@ -131,7 +131,10 @@ export {
   cellDistance,
   cellPoint,
   cityAt,
+  FOREIGN_CITIES,
   foreignCityAt,
+  foreignCityCell,
+  nationAt,
   isAbroad,
   isSea,
   nearestProvince,
@@ -142,6 +145,20 @@ export {
 export type { City, Place, PlaceKind, Terrain } from './grid.js';
 export { GRID_COLS } from './gridData.js';
 export { canHeroGo, heroMoves, heroReach } from './hero.js';
+export {
+  ABROAD_MOVEMENTS,
+  ABROAD_RANKS,
+  WARNED_AT,
+  felt,
+  isBanned,
+  isBorderClosed,
+  isHeroAbroad,
+  lifeIn,
+  livesAbroad,
+  nationHere,
+  rankIn,
+} from './abroad/state.js';
+export type { AbroadRank } from './abroad/state.js';
 export { canMarch } from './march.js';
 export { isHidden, reachableCells, unitAt } from './movement.js';
 export { SITUATION_IDS } from './beginningsData.js';

@@ -1,7 +1,7 @@
 import type { ConquestState } from '../types.js';
 import { attackTarget } from './battle.js';
 import { cellDistance } from './grid.js';
-import { heroDomain, heroMoves, isLanding } from './hero.js';
+import { heroMoves, heroTrip, isLanding } from './hero.js';
 import { pathTo, stepCost, travel, unitTrip } from './movement.js';
 import { UNIT_PROFILES } from './units.js';
 import type { Domain } from './units.js';
@@ -48,9 +48,10 @@ function schedule(path: number[], { domain, left, full, isExpedition }: Pace): P
 export function heroRoute(state: ConquestState, to: number): PlannedRoute | null {
   const { cell, moves } = state.world!.hero;
   if (to === cell || !isLanding(to)) return null;
-  const domain = heroDomain(state);
-  const path = pathTo(travel({ domain, from: cell, goal: to }), to);
-  return path && schedule(path, { domain, left: moves, full: heroMoves(state) });
+  const trip = heroTrip(state, to);
+  const path = pathTo(travel(trip), to);
+  const { domain, isExpedition } = trip;
+  return path && schedule(path, { domain, left: moves, full: heroMoves(state), isExpedition });
 }
 
 /** The way a unit would follow: up to its enemy's range when it attacks. */

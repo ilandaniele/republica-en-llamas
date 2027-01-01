@@ -6,7 +6,7 @@ import { stepRng, withProvince } from '../../support.js';
 import type { ConquestState } from '../../types.js';
 import { inForce } from '../decrees.js';
 import { capitalAt, cellDistance, foreignCityCell, nearestCell, nearestProvince } from '../grid.js';
-import { isLanding, placeHero } from '../hero.js';
+import { isHomeGround, placeHero } from '../hero.js';
 import { hasTech } from '../tech.js';
 import { addScene, logWorld, updateWorld } from '../state.js';
 import type { WorldNews } from '../types.js';
@@ -50,7 +50,7 @@ export function survivalBelow(state: ConquestState): number {
 }
 
 export const safeCell = (from: number): number =>
-  nearestCell(from, (cell) => isLanding(cell) && cellDistance(cell, from) >= SAFE_DISTANCE)!;
+  nearestCell(from, (cell) => isHomeGround(cell) && cellDistance(cell, from) >= SAFE_DISTANCE)!;
 
 export const fleeFrom = (state: ConquestState, cell: number): ConquestState =>
   placeHero(state, safeCell(cell));

@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import {
+  FOREIGN_CITIES,
   MAX_STRENGTH,
   UNIT_PROFILES,
   cityAt,
@@ -20,6 +21,7 @@ import { OrderButton } from '../OrderButton.js';
 import { unitKit } from '../unitNames.js';
 import { cellName } from '../worldLabels.js';
 import { useWorldStore } from '../worldStore.js';
+import { Gauge } from './Gauge.js';
 import { GoalOrder } from './GoalOrder.js';
 import { TripBlock } from './TripBlock.js';
 import { unitPhoto } from '../../../../components/country-map/world/unitPictures.js';
@@ -27,25 +29,6 @@ import { CloseButton } from '../../CloseButton.js';
 import '../orders.css';
 import './pieceBar.css';
 import './townCard.css';
-
-function Gauge({ label, value, max }: { label: string; value: number; max: number }) {
-  return (
-    <div className="piece-gauge">
-      <span>{label}</span>
-      <span
-        className="piece-gauge-track"
-        role="meter"
-        aria-label={label}
-        aria-valuemin={0}
-        aria-valuemax={max}
-        aria-valuenow={value}
-      >
-        <span style={{ transform: `scaleX(${Math.min(1, value / max)})` }} />
-      </span>
-      <strong>{Math.round((value / max) * 100)}%</strong>
-    </div>
-  );
-}
 
 function UnitOrders({ game, unit }: { game: ConquestState; unit: FieldUnit }) {
   const { t } = useTranslation();
@@ -89,7 +72,7 @@ export function PieceCard({ game, piece }: { game: ConquestState; piece: MapPiec
   const goal = useWorldStore((s) => s.goal);
   const pick = useWorldStore((s) => s.pick);
   const visitTown = useWorldStore((s) => s.visitTown);
-  const city = cityAt(piece.cell);
+  const city = cityAt(piece.cell) ?? FOREIGN_CITIES.find(({ cell }) => cell === piece.cell);
   const { hero, units, cards } = game.world!;
   const isWaiting = cards.length > 0;
   const unit = units.find(({ id }) => id === piece.id);

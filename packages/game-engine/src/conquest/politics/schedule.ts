@@ -2,6 +2,7 @@ import { foundedOwnParty } from '../elections.js';
 import { drawConquestEvent, triggerConquestEvent } from '../events.js';
 import { holdsPresidency } from '../presidency.js';
 import type { ConquestState } from '../types.js';
+import { isHeroAbroad } from '../world/abroad/state.js';
 import { DEBATE_CARD_IDS, INTERNAL_CARD_ID } from './cards.js';
 import { updatePolitics } from './state.js';
 import { isVotingTurn } from './vote.js';
@@ -24,8 +25,9 @@ function internalCard(state: ConquestState): string | null {
   return turn >= politics.internalDue ? INTERNAL_CARD_ID : null;
 }
 
-/** The living world already put enough on the table: a president also has the national card to answer. */
+/** The living world already put enough on the table, or the player is out of the country: a president also has the national card to answer. */
 const hasFullTable = (state: ConquestState): boolean =>
+  (isHeroAbroad(state) && !holdsPresidency(state)) ||
   (state.world?.cards.length ?? 0) >= (holdsPresidency(state) ? 1 : 2);
 
 /** Deals the turn's card: a political date if one is due, the shuffled deck otherwise. */

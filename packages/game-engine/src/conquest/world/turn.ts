@@ -10,6 +10,7 @@ import {
   runArmies,
   runSieges,
 } from './armies.js';
+import { runAbroad } from './abroad/turn.js';
 import { dealAtomCards } from './atom/cards.js';
 import { seatCell } from './atom/state.js';
 import { runAtom } from './atom/turn.js';
@@ -96,7 +97,7 @@ function setTable(state: ConquestState): ConquestState {
 /** The new turn: whoever was on the way keeps going, and the world puts its cards on the table. */
 export function openWorldTurn(state: ConquestState, before: ConquestState): ConquestState {
   const settled = runJail(relocate(alignFlags(forgetPast(trimChronicle(state))), before));
-  const lived = runAtom(settled);
+  const lived = runAtom(runAbroad(settled));
   if (lived.isOver) return lived;
   const travelled = resumeJourney(continueMarches(lived));
   const hasArrived = before.world!.hero.target !== undefined && travelled.world!.hero.target === undefined;

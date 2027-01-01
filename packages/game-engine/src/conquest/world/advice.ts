@@ -16,7 +16,7 @@ type Offer<T> = readonly [id: string, order: T];
 const ANY_NAME = 'x';
 
 function careerOffers(state: ConquestState): Offer<ConquestAction>[] {
-  const province = reachableProvinces(state)[0]!;
+  const province = reachableProvinces(state)[0] ?? state.player.home;
   return [
     ['work', { type: 'work' }],
     ['fundraise', { type: 'fundraise' }],
