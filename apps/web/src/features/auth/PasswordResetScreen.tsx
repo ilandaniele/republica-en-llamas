@@ -5,7 +5,8 @@ import { Link, useSearchParams } from 'react-router';
 import { authClient } from '../../lib/auth.js';
 import { AuthLayout } from './AuthLayout.js';
 import { RecoverWithCodeForm } from './RecoverWithCodeForm.js';
-import { MAX_PASSWORD, MIN_PASSWORD, passwordProblem } from './recovery.js';
+import { MAX_PASSWORD_LENGTH, MIN_PASSWORD_LENGTH } from '../../lib/passwordRules.js';
+import { passwordProblem } from './recovery.js';
 
 export default function PasswordResetScreen() {
   const { t } = useTranslation();
@@ -69,14 +70,14 @@ export default function PasswordResetScreen() {
           }}
           className="space-y-4"
         >
-          <p>{t('reset.rule', { min: MIN_PASSWORD })}</p>
+          <p>{t('reset.rule', { min: MIN_PASSWORD_LENGTH })}</p>
           <label className="field">
             {t('reset.newPassword')}
             <input
               type="password"
               autoComplete="new-password"
-              minLength={MIN_PASSWORD}
-              maxLength={MAX_PASSWORD}
+              minLength={MIN_PASSWORD_LENGTH}
+              maxLength={MAX_PASSWORD_LENGTH}
               required
               value={password}
               onChange={(event) => setPassword(event.target.value)}
@@ -88,8 +89,8 @@ export default function PasswordResetScreen() {
             <input
               type="password"
               autoComplete="new-password"
-              minLength={MIN_PASSWORD}
-              maxLength={MAX_PASSWORD}
+              minLength={MIN_PASSWORD_LENGTH}
+              maxLength={MAX_PASSWORD_LENGTH}
               required
               value={confirmation}
               onChange={(event) => setConfirmation(event.target.value)}

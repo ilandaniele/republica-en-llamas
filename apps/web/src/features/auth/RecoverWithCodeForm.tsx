@@ -2,7 +2,8 @@ import { useState } from 'react';
 import type { FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ApiError } from '../../lib/api.js';
-import { MAX_PASSWORD, MIN_PASSWORD, passwordProblem, recoverPassword } from './recovery.js';
+import { MAX_PASSWORD_LENGTH, MIN_PASSWORD_LENGTH } from '../../lib/passwordRules.js';
+import { passwordProblem, recoverPassword } from './recovery.js';
 
 const RECOVERY_ERROR_KEYS: Record<number, string> = {
   400: 'reset.error.code',
@@ -74,8 +75,8 @@ export function RecoverWithCodeForm({ onDone }: { onDone: () => void }) {
         <input
           type="password"
           autoComplete="new-password"
-          minLength={MIN_PASSWORD}
-          maxLength={MAX_PASSWORD}
+          minLength={MIN_PASSWORD_LENGTH}
+          maxLength={MAX_PASSWORD_LENGTH}
           required
           value={password}
           onChange={(event) => setPassword(event.target.value)}
@@ -87,8 +88,8 @@ export function RecoverWithCodeForm({ onDone }: { onDone: () => void }) {
         <input
           type="password"
           autoComplete="new-password"
-          minLength={MIN_PASSWORD}
-          maxLength={MAX_PASSWORD}
+          minLength={MIN_PASSWORD_LENGTH}
+          maxLength={MAX_PASSWORD_LENGTH}
           required
           value={confirmation}
           onChange={(event) => setConfirmation(event.target.value)}

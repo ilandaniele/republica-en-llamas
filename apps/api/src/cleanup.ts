@@ -1,4 +1,5 @@
 import { usageDay } from './ai/usage.js';
+import { guestLinkCutoff } from './guestLinks.js';
 import { RATE_LIMIT_WINDOW_MS } from './rateLimit.js';
 import { conquestTicketCutoff } from './tickets.js';
 import { DAY_MS, HOUR_MS } from './time.js';
@@ -40,6 +41,12 @@ const TASKS: CleanupTask[] = [
     sql: `delete from conquest_tickets where rowid in (
       select rowid from conquest_tickets where created_at < ?1 limit ?2)`,
     cutoff: conquestTicketCutoff,
+  },
+  {
+    table: 'guest_links',
+    sql: `delete from guest_links where guest_id in (
+      select guest_id from guest_links where linked_at < ?1 limit ?2)`,
+    cutoff: guestLinkCutoff,
   },
   {
     table: 'world_news',

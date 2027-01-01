@@ -3,7 +3,8 @@ import { betterAuth } from 'better-auth';
 import { anonymous } from 'better-auth/plugins';
 import { findEnvProblems, type Env } from './env.js';
 import { allowedOrigins, RequestError } from './http.js';
-import { hashPassword, verifyPassword } from './password.js';
+import { rememberGuest } from './guestLinks.js';
+import { hashPassword, MAX_PASSWORD, MIN_PASSWORD, verifyPassword } from './password.js';
 import { neutralUsername } from './policy.js';
 import { transferGuestTickets } from './tickets.js';
 import { usernameKey } from './username.js';
@@ -50,7 +51,8 @@ function createAuth(env: Env) {
     },
     emailAndPassword: {
       enabled: true,
-      minPasswordLength: 8,
+      minPasswordLength: MIN_PASSWORD,
+      maxPasswordLength: MAX_PASSWORD,
       password: { hash: hashPassword, verify: verifyPassword },
       revokeSessionsOnPasswordReset: true,
       resetPasswordTokenExpiresIn: RESET_TOKEN_TTL_SECONDS,
@@ -82,7 +84,9 @@ function createAuth(env: Env) {
       anonymous({
         generateName: () => 'Invitado',
         onLinkAccount: async ({ anonymousUser, newUser }) => {
-          await transferGuestTickets(env.DB, anonymousUser.user.id, newUser.user.id);
+          const [guestId, userId] = [anonymousUser.user.id, newUser.user.id];
+          await transferGuestTickets(env.DB, guestId, userId);
+          await rememberGuest(env.DB, guestId, userId);
         },
       }),
     ],

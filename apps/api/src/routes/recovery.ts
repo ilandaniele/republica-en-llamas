@@ -2,12 +2,10 @@ import { requireAccount } from '../context.js';
 import type { RouteContext } from '../context.js';
 import { isRecord, json, readJsonBody, RequestError } from '../http.js';
 import { requireOwnerProof } from '../ownerProof.js';
-import { hashPassword } from '../password.js';
+import { hashPassword, MAX_PASSWORD, MIN_PASSWORD } from '../password.js';
 import { enforceUserRateLimit } from '../rateLimit.js';
 import { RECOVERY_CODE } from '../redeemCode.js';
 
-export const MIN_PASSWORD = 12;
-export const MAX_PASSWORD = 128;
 const INVALID = 'Mail o código de recuperación incorrectos';
 
 const STATUS_SQL = `select r.created_at as createdAt,

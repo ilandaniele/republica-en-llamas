@@ -1,11 +1,19 @@
 import { isSessionOpen } from '../auth.js';
+import { guestsOf } from '../guestLinks.js';
 import { json } from '../http.js';
 import type { Env } from '../env.js';
 import { ROOM_LIMITS, randomSeed } from './limits.js';
 import { publishListing, roomListing, withdrawListing } from './listing.js';
 import type { RoomListing } from './listing.js';
 import { recordRanking } from './ranking.js';
-import { absenceReason, advanceOnDeadline, applyRoomCommand, findMember, upgradeRoom } from './room.js';
+import {
+  absenceReason,
+  adoptSeat,
+  advanceOnDeadline,
+  applyRoomCommand,
+  findMember,
+  upgradeRoom,
+} from './room.js';
 import { parseSocketCommand } from './schema.js';
 import { RoomError } from './types.js';
 import type { RoomCommand, RoomRecord } from './types.js';
@@ -127,7 +135,7 @@ export class ConquestRoom implements DurableObject {
 
   private async acceptSocket(request: Request): Promise<Response> {
     const userId = request.headers.get(ROOM_USER_HEADER);
-    const room = await this.load();
+    const room = await this.loadFor(userId ?? '');
     if (!room) return json({ error: 'room_not_found' }, 404);
     if (!userId || !findMember(room, userId)) return json({ error: absenceReason(room, userId ?? '') }, 403);
     if (request.headers.get('Upgrade')?.toLowerCase() !== 'websocket')
@@ -168,7 +176,7 @@ export class ConquestRoom implements DurableObject {
   }
 
   private async run(userId: string, command: RoomCommand): Promise<RoomRecord | null> {
-    const current = await this.load();
+    const current = await this.loadFor(userId);
     const next = applyRoomCommand(current, userId, command, { now: Date.now(), seed: randomSeed() });
     if (next === current) return current;
     if (next) await this.save(next);
@@ -179,6 +187,21 @@ export class ConquestRoom implements DurableObject {
   private async load(): Promise<RoomRecord | null> {
     const stored = await this.ctx.storage.get<RoomRecord>(ROOM_KEY);
     return stored ? upgradeRoom(stored) : null;
+  }
+
+  /** The room, with the seat this person took as a guest already theirs. */
+  private async loadFor(userId: string): Promise<RoomRecord | null> {
+    const room = await this.load();
+    if (!room || !userId || findMember(room, userId)) return room;
+    const guests = await guestsOf(this.env.DB, userId).catch((error: unknown) => {
+      console.error({ event: 'conquest_guest_links_failed', message: String(error) });
+      return [];
+    });
+    const current = await this.load();
+    const adopted = current && adoptSeat(current, userId, guests);
+    if (!adopted || adopted === current) return current;
+    await this.save(adopted);
+    return this.load();
   }
 
   private async save(room: RoomRecord): Promise<void> {
