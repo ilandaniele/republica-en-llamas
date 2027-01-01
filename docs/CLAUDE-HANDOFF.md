@@ -4,8 +4,10 @@ Leer primero `CLAUDE.md`, después este archivo y `security_best_practices_repor
 
 ## 2027-01-01 — Auditoría completa y laboratorio (rama `feat/abroad-career`, sin publicar)
 
-- **Informe:** [docs/audits/AUDIT-2027-01-01.md](audits/AUDIT-2027-01-01.md): qué se arregló, qué falta borrar (necesita un sí) y qué falta decidir.
+- **Informe:** [docs/audits/AUDIT-2027-01-01.md](audits/AUDIT-2027-01-01.md): qué se arregló, qué se borró y qué falta decidir.
 - **Laboratorio:** [docs/laboratorio.md](laboratorio.md). `npm run lab -- all` (motor) y `npm run lab:map` (mapa). Correrlo después de tocar reglas, movimiento, batallas o el mapa. El juego no puede importar nada de `lab/`.
+- **Invitado que entra a su cuenta:** conserva su lugar en la sala en línea. `auth.ts` anota el paso en `guest_links` (migración 0020, se limpia a los 7 días) y `ConquestRoom.loadFor` entrega el lugar. El navegador nunca manda el id del invitado.
+- **Contraseña:** 12 caracteres al registrarse y al recuperarla (`apps/api/src/password.ts`, `apps/web/src/lib/passwordRules.ts`). Las cortas que ya existen siguen entrando.
 - **Código de recuperación:** pedirlo exige la contraseña (`ownerProof.ts`, `ProofField.tsx`), igual que borrar la cuenta.
 - **Guardado:** una pestaña sigue a la otra por el evento `storage` (`followTab`, `followStored`). `decideSync` nunca manda una copia vieja sobre una más nueva.
 - **Movimiento reducido:** un aviso que hay que leer fija `--time-to-read` y usa `--notice-enters` en sus fotogramas.

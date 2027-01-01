@@ -13,8 +13,6 @@ import { dealWorldCard, logWorld, placeUnit, unitsOf } from './state.js';
 import { hasTech } from './tech.js';
 import type { ScarKind } from './types.js';
 
-type Assault = Exclude<ScarKind, 'strike'>;
-
 const HARM: Record<ScarKind, { unrest: number; nation: NationalEffect }> = {
   bomb: { unrest: 10, nation: { approval: -3, unrest: 1 } },
   hostages: { unrest: 6, nation: { approval: -2 } },
@@ -98,8 +96,6 @@ const ATTACK_CARD: Record<ScarKind, string> = {
   siege: 'attack_siege',
   strike: 'attack_strike',
 };
-export const attackCard = (kind: Assault | 'strike'): string => ATTACK_CARD[kind];
-
 function isStopped(state: ConquestState, kind: ScarKind, luck: number): boolean {
   if (kind === 'cyber') return hasTech(state, 'digital_state') && luck < 0.5;
   if (kind === 'strike')

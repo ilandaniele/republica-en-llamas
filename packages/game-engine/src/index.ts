@@ -41,7 +41,6 @@ export type {
   CardCategory,
   CrisisType,
   GameOverReason,
-  NegotiationType,
   RecurringCharacter,
   CharacterId,
   InflationBreakdown,
@@ -69,7 +68,7 @@ export {
 export type { DifficultyModifiers } from './constants.js';
 
 export { calculateInflation, calculateInflationBreakdown } from './inflation.js';
-export { applyNegotiation, calculateElectionResult } from './congress.js';
+export { calculateElectionResult } from './congress.js';
 export { PRESS_ACTIONS, PRESS_COOLDOWN_TURNS } from './media.js';
 export type { PressAction, PressAftermath } from './media.js';
 export { pressBlock, pressOptions } from './press.js';

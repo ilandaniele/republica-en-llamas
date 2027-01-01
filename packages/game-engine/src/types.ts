@@ -60,9 +60,6 @@ export type Language = 'es' | 'en';
 
 export type CardCategory = 'political' | 'economic' | 'social' | 'international' | 'crisis';
 
-export type NegotiationType =
-  'POLITICAL_DEAL' | 'BUDGET_CONCESSION' | 'EMERGENCY_DECREE' | 'COALITION_BUILDING';
-
 export type CrisisType =
   'debtCrisis' | 'hyperinflationSpiral' | 'socialUnrest' | 'legislativeRebellion' | 'impeachmentAttempt';
 
@@ -105,7 +102,6 @@ export interface CongressState {
   coalitionTurnsRemaining: number; // 0+
   independentSupportBonus: number; // 0-100%
   lawsPassedThisRun: number; // 0+
-  pendingVote: PendingVote | null;
   consultaBonus?: ConsultaBonus;
 }
 
@@ -125,13 +121,6 @@ export interface LawProfile {
   controversial?: boolean;
   initiative?: LawInitiative;
   origin?: ChamberId;
-}
-
-export interface PendingVote {
-  lawId: string;
-  lawTitle: string;
-  requiredSupport: number; // % needed to pass
-  turnsRemaining: number;
 }
 
 export interface MediaState {
@@ -246,7 +235,6 @@ export interface TurnEvent {
   cardId: string;
   choiceIndex: number;
   effectsApplied: ChoiceEffect;
-  negotiationUsed?: NegotiationType;
   crisisTriggered?: CrisisType;
   crisisResolved?: CrisisType;
 }

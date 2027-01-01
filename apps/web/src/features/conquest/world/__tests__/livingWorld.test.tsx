@@ -16,7 +16,7 @@ import { initI18n } from '../../../../lib/i18n.js';
 import ConquestScreen from '../../ConquestScreen.js';
 import { loadConquestSave, useConquestStore } from '../../conquestStore.js';
 import manifest from '../../../../assets/image-manifest.json';
-import { hasWorldCardScene, worldCardScene } from '../worldCardScenes.js';
+import { WORLD_CARD_SCENES, worldCardScene } from '../worldCardScenes.js';
 import { provinceName } from '../../labels.js';
 import { useWorldMap } from '../map/useWorldMap.js';
 import { useWorldStore } from '../worldStore.js';
@@ -324,7 +324,7 @@ describe('living world', () => {
   });
 
   it('has a scene for every card', () => {
-    expect(WORLD_CARDS.filter(({ id }) => !hasWorldCardScene(id))).toEqual([]);
+    expect(WORLD_CARDS.filter(({ id }) => !(id in WORLD_CARD_SCENES))).toEqual([]);
   });
 
   it('draws every card with a picture that only a card like it shares', () => {

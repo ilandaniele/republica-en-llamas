@@ -3,7 +3,7 @@ import { CONQUEST_PROVINCE_IDS } from '../constants.js';
 import { shiftNation } from '../economy.js';
 import { withProvince } from '../support.js';
 import type { ConquestState } from '../types.js';
-import { NATIONS, tiesWith, warmTo } from './nations.js';
+import { NATIONS, warmTo } from './nations.js';
 import { logWorld, updateWorld } from './state.js';
 import type { Faith } from './types.js';
 
@@ -102,8 +102,3 @@ export function runFaiths(state: ConquestState): ConquestState {
     ? growFaithEverywhere(state, official, OFFICIAL_GROWTH)
     : growFaithEverywhere(state, 'none', SECULAR_DRIFT);
 }
-
-/** Countries that share the official religion treat Argentina better. */
-export const isKindredNation = (state: ConquestState, nation: string): boolean =>
-  tiesWith(state, nation).relation >= 0 &&
-  NATIONS.find(({ id }) => id === nation)!.faith === state.world!.official;

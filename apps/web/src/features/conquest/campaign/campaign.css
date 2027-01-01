@@ -234,17 +234,6 @@
   background: var(--gold);
 }
 
-.campaign-panel {
-  display: none;
-  gap: 12px;
-}
-
-@media (min-width: 1024px) and (min-height: 640px) {
-  .campaign-panel {
-    display: grid;
-  }
-}
-
 .goal-notice-place {
   position: fixed;
   /* The sound button keeps its corner. */

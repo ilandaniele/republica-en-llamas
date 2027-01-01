@@ -991,11 +991,6 @@
   border-radius: var(--radius);
 }
 
-.conquest-choice-effects {
-  font-size: 0.82rem;
-  color: var(--gold);
-}
-
 .conquest-event-choice {
   display: grid;
   gap: 4px;
@@ -1507,8 +1502,7 @@
   color: #f0a58f;
 }
 
-.conquest-path-actions,
-.conquest-path-picker {
+.conquest-path-actions {
   display: grid;
   gap: 8px;
   min-width: 0;
@@ -1518,11 +1512,7 @@
 }
 
 @media (min-width: 520px) {
-  .conquest-path-actions,
-  .conquest-path-picker {
+  .conquest-path-actions {
     grid-template-columns: 1fr 1fr;
-  }
-  .conquest-path-picker legend {
-    grid-column: 1 / -1;
   }
 }

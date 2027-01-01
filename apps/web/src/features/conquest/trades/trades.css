@@ -62,23 +62,3 @@
   gap: 6px;
   text-align: left;
 }
-
-.conquest-start-as .conquest-toggle[data-locked='true'] {
-  opacity: 0.6;
-  cursor: not-allowed;
-}
-
-/* The whole card is the target, not only its few words. */
-.conquest-start-as .conquest-toggle {
-  position: relative;
-}
-
-.conquest-start-as label::after {
-  position: absolute;
-  inset: 0;
-  content: '';
-}
-
-.conquest-start-as .conquest-toggle[data-locked='true'] label {
-  cursor: not-allowed;
-}

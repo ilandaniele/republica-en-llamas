@@ -635,44 +635,6 @@ export const SCENARIO_ARCS: Partial<Record<ScenarioId, ScenarioArcPhase[]>> = {
   ],
 };
 
-// ─── Negotiation costs & effects ─────────────────────────────────────────────
-
-export const NEGOTIATION_CONFIG = {
-  POLITICAL_DEAL: {
-    popularityDelta: -5,
-    independentSupportBonus: 20,
-    durationTurns: 1,
-  },
-  BUDGET_CONCESSION: {
-    deficitDelta: 3,
-    independentSupportBonus: 30,
-    durationTurns: 1,
-  },
-  EMERGENCY_DECREE: {
-    emergencyDecreeDelta: 1,
-    instabilityPenaltyThreshold: 2,
-    instabilityPenalty: 5,
-    credibilityPenalty: 10,
-    passesAutomatically: true,
-  },
-  COALITION_BUILDING: {
-    popularityDelta: -8,
-    stabilityDelta: -5,
-    governmentSeatsDelta: 15,
-    durationTurns: 3,
-  },
-} as const;
-
-// ─── Card draw weights ────────────────────────────────────────────────────────
-
-export const BASE_CATEGORY_WEIGHTS: Record<string, number> = {
-  political: 25,
-  economic: 25,
-  social: 25,
-  international: 20,
-  crisis: 5,
-};
-
 // ─── Score multipliers ────────────────────────────────────────────────────────
 
 export const SCORE_CONFIG = {

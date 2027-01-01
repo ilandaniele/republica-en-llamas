@@ -3,7 +3,7 @@ import type { CardScene } from '../cardScenes.js';
 const scene = (name: string, category: CardScene['category']): CardScene => ({ scene: name, category });
 
 /** The illustration and colour of every card of the living world. */
-const WORLD_CARD_SCENES: Record<string, CardScene> = {
+export const WORLD_CARD_SCENES: Record<string, CardScene> = {
   market_queue: scene('event_eco_001', 'economic'),
   old_friend: scene('event_pol_002', 'social'),
   street_march: scene('pol_protest', 'social'),
@@ -265,8 +265,6 @@ const WORLD_CARD_SCENES: Record<string, CardScene> = {
   atom_blue_sky: scene('mundo_first_shadows', 'social'),
   comrade_free: scene('event_pol_002', 'social'),
 };
-
-export const hasWorldCardScene = (cardId: string): boolean => cardId in WORLD_CARD_SCENES;
 
 const UNKNOWN_CARD = scene('pol_congress', 'political');
 

@@ -14,16 +14,7 @@ import {
   terrainAt,
 } from './grid.js';
 import { areEnemies, isHidden, isHostileCity, unitAt } from './movement.js';
-import {
-  addScene,
-  changeUnit,
-  clearTarget,
-  hurtUnit,
-  isAtWarWith,
-  logWorld,
-  removeUnit,
-  updateWorld,
-} from './state.js';
+import { addScene, changeUnit, clearTarget, hurtUnit, isAtWarWith, logWorld, updateWorld } from './state.js';
 import { MAX_STRENGTH, TERRAIN_EDGE, UNIT_PROFILES } from './units.js';
 import type { FieldUnit } from './types.js';
 
@@ -277,4 +268,3 @@ export function attackCell(state: ConquestState, id: number, cell: number): Conq
 }
 
 /** An army can always walk away: disbanding it sends its people home. */
-export const disbandUnit = removeUnit;

@@ -2,24 +2,10 @@ import { useTranslation } from 'react-i18next';
 import type { ConquestState } from '@republica/game-engine';
 import { Icon } from '../../../components/Icon.js';
 import { useWorldStore } from '../world/worldStore.js';
-import { Campaign } from './Campaign.js';
 import { campaignSummary, goalText } from './campaignText.js';
+import './campaign.css';
 
-/** On a desk, the campaign has its place in the side column. */
-export function CampaignSection({ game }: { game: ConquestState }) {
-  const { t } = useTranslation();
-  if (game.isOver) return null;
-  return (
-    <section className="conquest-panel campaign-panel" aria-labelledby="campaign-title">
-      <h2 id="campaign-title" className="side-title">
-        {t('conquest.saga.title')}
-      </h2>
-      <Campaign game={game} />
-    </section>
-  );
-}
-
-/** On a phone, one line over the map: the next goal and how many are met. It opens the campaign. */
+/** One line over the map: the next goal and how many are met. It opens the campaign. */
 export function GoalBar({ game }: { game: ConquestState }) {
   const { t } = useTranslation();
   const open = useWorldStore((s) => s.open);

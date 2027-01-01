@@ -42,14 +42,6 @@ function capture(event: string, props: Props) {
   withClient((ph) => ph.capture(event, props));
 }
 
-export function identifyUser(userId: string, props?: Props) {
-  withClient((ph) => ph.identify(userId, props));
-}
-
-export function resetUser() {
-  withClient((ph) => ph.reset());
-}
-
 export function trackGameStarted(p: { difficulty: string; president: string; mode: string }) {
   capture('game_started', p);
 }
@@ -79,14 +71,6 @@ export function trackPurchaseStarted(p: { entitlement: string; price: number }) 
 // Purchases are delivered as codes, so a redeemed one is the only completed purchase the game sees.
 export function trackPurchaseCompleted(p: { entitlement: string; platform: 'code' }) {
   capture('purchase_completed', p);
-}
-
-export function trackAdShown(p: { placement: string }) {
-  capture('ad_shown', { ...p, rewarded: true });
-}
-
-export function trackAdRewarded(p: { placement: string }) {
-  capture('ad_rewarded', p);
 }
 
 export function trackCongressSession(p: { law: string; turn: number }) {
