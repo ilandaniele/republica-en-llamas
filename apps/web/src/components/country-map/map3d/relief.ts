@@ -27,7 +27,9 @@ const MAX_ELEVATION = 7000;
 /** Texture steps per map unit of the distance to the sea. */
 const SHORE_STEPS = 16;
 /** The camera looks along the ground: without this it blurs a little way off. */
-const GROUND_ANISOTROPY = 8;
+const GROUND_ANISOTROPY = 4;
+/** The grain fades before it blurs, and is read many times for each pixel. */
+const GRAIN_ANISOTROPY = 2;
 /** Satellite colours lit in Blender by art/blender/terrain_bake.py over the same raster. */
 const DETAIL_URL = '/textures/terrain-argentina.webp';
 const CONTINENT_URL = '/textures/terrain.webp';
@@ -186,12 +188,12 @@ export function prefetchGround() {
 /** Streams the baked ground in after the map is up; the biome tint shows until then. */
 export function loadSatellite(relief: ReliefUniforms, onLoad: () => void): () => void {
   let cancelled = false;
-  const load = (url: string, use: (texture: Texture) => void) =>
+  const load = (url: string, use: (texture: Texture) => void, anisotropy = GROUND_ANISOTROPY) =>
     new ImageBitmapLoader().setOptions(AS_STORED).load(url, (picture) => {
       if (cancelled) return picture.close();
       const texture = new Texture(picture);
       texture.flipY = false;
-      texture.anisotropy = GROUND_ANISOTROPY;
+      texture.anisotropy = anisotropy;
       use(texture);
       texture.needsUpdate = true;
       onLoad();
@@ -207,14 +209,15 @@ export function loadSatellite(relief: ReliefUniforms, onLoad: () => void): () =>
     relief.uSatelliteMix.value = 1;
   });
   load(COVER_URL, (cover) => {
-    load(GRAIN_URL, (grain) => {
+    const useGrain = (grain: Texture) => {
       grain.colorSpace = NoColorSpace;
       grain.wrapS = grain.wrapT = RepeatWrapping;
       grain.minFilter = LinearMipmapLinearFilter;
       relief.uCover.value = cover;
       relief.uGrain.value = grain;
       relief.uGrainMix.value = 1;
-    });
+    };
+    load(GRAIN_URL, useGrain, GRAIN_ANISOTROPY);
   });
   return () => {
     cancelled = true;
@@ -249,6 +252,18 @@ uniform vec4 uReachRect;
 uniform float uReachMix;
 uniform float uFrost;
 varying vec2 vReliefUv;
+
+/** The baked ground: the sharper picture over Argentina, that of the continent around it and the biome until they load. */
+vec3 groundPicture(vec2 detailUv, float detail, float shade) {
+  vec3 sharp = texture2D(uDetail, detailUv).rgb;
+  vec2 across = dFdx(vReliefUv);
+  vec2 down = dFdy(vReliefUv);
+  if (detail == 1.0) return sharp;
+  vec3 wide = textureGrad(uSatellite, vReliefUv, across, down).rgb;
+  if (uSatelliteMix < 1.0)
+    wide = mix(textureLod(uBiome, vReliefUv, 0.0).rgb * clamp(1.0 + (shade * 2.0 - 1.0) * 1.3, 0.22, 1.7), wide, uSatelliteMix);
+  return mix(wide, sharp, detail);
+}
 
 /** How much of the party colour lies on the ground: a band along the border and a veil that lifts up close. */
 float partyShare(vec2 detailUv, float distance) {
@@ -294,11 +309,11 @@ const GRAIN_NORMAL = /* glsl */ `
 #ifdef FINE_GROUND
 if (eyeDistance < 9.0) {
   float fine = 0.004 + eyeDistance * 0.0012;
-  float here = groundGrain(vGround, kind, eyeDistance);
   vec2 lean = vec2(
-    groundGrain(vGround + vec3(fine, 0.0, 0.0), kind, eyeDistance),
-    groundGrain(vGround + vec3(0.0, 0.0, fine), kind, eyeDistance)
-  ) - here;
+    grainAbove(vGround.xz + vec2(fine, 0.0), kind),
+    grainAbove(vGround.xz + vec2(0.0, fine), kind)
+  ) - grainAbove(vGround.xz, kind);
+  lean *= uGrainMix * (1.0 - smoothstep(2.0, 10.0, eyeDistance));
   float relief = (0.45 + kind.y * 0.75) * (1.0 - snow * 0.7) * (1.0 - smoothstep(5.0, 9.0, eyeDistance));
   normal = normalize(normal - (viewMatrix * vec4(lean.x, 0.0, lean.y, 0.0)).xyz * relief);
 }
@@ -340,26 +355,32 @@ vec2 detailUv = (vReliefUv - uDetailRect.xy) * uDetailRect.zw;
 vec2 inside = smoothstep(vec2(0.0), vec2(DETAIL_FADE), detailUv) * smoothstep(vec2(0.0), vec2(DETAIL_FADE), 1.0 - detailUv);
 float detail = inside.x * inside.y * uDetailMix;
 float eyeDistance = length(vViewPosition);
-vec3 drawn = texture2D(uBiome, vReliefUv).rgb * clamp(1.0 + (relief.r * 2.0 - 1.0) * 1.3, 0.22, 1.7);
-vec3 ground = mix(drawn, texture2D(uSatellite, vReliefUv).rgb, uSatelliteMix);
-ground = mix(ground, texture2D(uDetail, detailUv).rgb, detail);
+vec3 ground = groundPicture(detailUv, detail, relief.r);
 ground = richer(ground);
 float steep = 1.0 - vSlope.y;
 vec3 cover = mix(vec3(0.0), texture2D(uCover, detailUv).rgb, detail);
 vec3 kind = groundKind(cover, steep);
 float shine = dot(ground, vec3(0.3, 0.59, 0.11));
 float paleness = 1.0 - (max(ground.r, max(ground.g, ground.b)) - min(ground.r, min(ground.g, ground.b))) * 6.0;
-ground = mix(ground, bedrock(vGround) * (0.45 + shine * 2.6), kind.y * smoothstep(0.3, 0.6, steep) * 0.75);
-float moss = (kind.y * 0.6 + kind.z) * smoothstep(0.45, 0.7, fbm(vGround.xz * 9.0)) * smoothstep(-0.2, 0.5, vSlope.z + 0.1);
-ground = mix(ground, vec3(0.1, 0.15, 0.035) * (0.5 + shine * 3.0), moss * 0.5 * smoothstep(0.42, 0.2, vGround.y));
+float stone = kind.y * smoothstep(0.3, 0.6, steep) * 0.75;
+if (stone > 0.0) ground = mix(ground, bedrock(vGround) * (0.45 + shine * 2.6), stone);
+float moss = (kind.y * 0.6 + kind.z) * smoothstep(-0.2, 0.5, vSlope.z + 0.1) * smoothstep(0.42, 0.2, vGround.y) * 0.5;
+if (moss > 0.01) ground = mix(ground, vec3(0.1, 0.15, 0.035) * (0.5 + shine * 3.0), moss * smoothstep(0.45, 0.7, fbm(vGround.xz * 9.0)));
 ground *= meadow(vGround.xz, kind, eyeDistance) * (1.0 + groundGrain(vGround, kind, eyeDistance));
-float settled = smoothstep(0.16, 0.34, shine + (fbm(vGround.xz * 16.0) - 0.5) * 0.3) * smoothstep(0.2, 0.7, paleness) * smoothstep(0.1, 0.16, vGround.y);
-float beach = (1.0 - smoothstep(0.08, 0.3, relief.a + (noise(vGround.xz * 30.0) - 0.5) * 0.12)) * (1.0 - smoothstep(0.02, 0.05, vGround.y));
-ground = mix(ground, mix(vec3(0.34, 0.27, 0.17), vec3(0.5, 0.42, 0.28), smoothstep(0.0, 0.14, relief.a)) * (0.8 + noise(vGround.xz * 160.0) * 0.3), beach * 0.85);
+float settled = smoothstep(0.2, 0.7, paleness) * smoothstep(0.1, 0.16, vGround.y);
+if (settled > 0.0) settled *= smoothstep(0.16, 0.34, shine + (fbm(vGround.xz * 16.0) - 0.5) * 0.3);
+float beach = 0.0;
+if (relief.a < 0.36 && vGround.y < 0.05) {
+  beach = (1.0 - smoothstep(0.08, 0.3, relief.a + (noise(vGround.xz * 30.0) - 0.5) * 0.12)) * (1.0 - smoothstep(0.02, 0.05, vGround.y));
+  ground = mix(ground, mix(vec3(0.34, 0.27, 0.17), vec3(0.5, 0.42, 0.28), smoothstep(0.0, 0.14, relief.a)) * (0.8 + noise(vGround.xz * 160.0) * 0.3), beach * 0.85);
+}
 float snow = max(snowAt(vGround, steep), settled);
 ground = mix(ground, vec3(0.78, 0.84, 0.92) * (0.62 + shine * 0.8), snow);
-vec4 worn = wornGround(texture2D(uMarks, vReliefUv).rg * uMarksMix, eyeDistance);
-ground = mix(ground, worn.rgb, worn.a);
+vec2 marks = texture2D(uMarks, vReliefUv).rg * uMarksMix;
+if (max(marks.r, marks.g) >= 0.01) {
+  vec4 worn = wornGround(marks, eyeDistance);
+  ground = mix(ground, worn.rgb, worn.a);
+}
 float bare = dot(ground, vec3(0.3, 0.59, 0.11));
 ground = mix(ground, vec3(0.66, 0.72, 0.78) * (0.5 + bare * 1.9), uFrost);
 float groundLight = dot(ground, vec3(0.3, 0.59, 0.11));

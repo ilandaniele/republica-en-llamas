@@ -12,6 +12,8 @@ varying vec3 vSlope;
 export const GROUND_DETAIL_FRAGMENT = /* glsl */ `
 #define NEAR_GRAIN 1.9
 #define FAR_GRAIN 0.43
+/** The most that noise lowers the line of the snow. */
+#define MAX_DRIFT 0.08
 uniform sampler2D uGrain;
 uniform float uGrainMix;
 varying vec3 vGround;
@@ -36,12 +38,20 @@ vec3 grainAt(vec3 at, float scale) {
   return vec3(above.r, above.g * facing.y + side, above.b);
 }
 
+/** How much each kind of ground shows its grain. */
+const vec3 GRAIN_STRENGTH = vec3(1.15, 2.1, 1.7);
+
+/** The close-up grain seen from above alone, for the light to lean on. */
+float grainAbove(vec2 at, vec3 kind) {
+  return dot(texture2D(uGrain, at * NEAR_GRAIN).rgb - 0.5, kind * GRAIN_STRENGTH);
+}
+
 /** Light of the grain around 0: the kind of ground decides its texture, and two sizes of it hide the tiling. */
 float groundGrain(vec3 at, vec3 kind, float distance) {
   float close = 1.0 - smoothstep(2.0, 10.0, distance);
   float middle = 1.0 - smoothstep(9.0, 26.0, distance);
   if (middle == 0.0) return 0.0;
-  vec3 strength = kind * vec3(1.15, 2.1, 1.7);
+  vec3 strength = kind * GRAIN_STRENGTH;
   float grain = dot(grainAt(at.zyx + 0.37, FAR_GRAIN) - 0.5, strength) * middle * 0.6;
   if (close > 0.0) grain += dot(grainAt(at, NEAR_GRAIN) - 0.5, strength) * close;
   return grain * uGrainMix;
@@ -74,6 +84,7 @@ vec3 bedrock(vec3 at) {
 /** Snow settles above a line that comes down toward the south, thicker where the ground is flat. */
 float snowAt(vec3 at, float steep) {
   float line = mix(0.56, 0.115, smoothstep(-7.0, 7.5, at.z));
+  if (at.y < line - 0.015 - MAX_DRIFT) return 0.0;
   float drift = (fbm(at.xz * 7.0) - 0.5) * 0.13 + (noise(at.xz * 40.0) - 0.5) * 0.03;
   return smoothstep(line - 0.015, line + 0.05, at.y + drift) * (1.0 - smoothstep(0.42, 0.7, steep + drift));
 }

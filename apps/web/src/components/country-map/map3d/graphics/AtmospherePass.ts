@@ -1,6 +1,4 @@
 import {
-  Color,
-  Fog,
   HalfFloatType,
   MathUtils,
   Matrix4,
@@ -9,15 +7,12 @@ import {
   Vector2,
   WebGLRenderTarget,
 } from 'three';
-import type { DirectionalLight, PerspectiveCamera, Scene, WebGLRenderer } from 'three';
+import type { DirectionalLight, PerspectiveCamera, Scene, Texture, WebGLRenderer } from 'three';
 import { FullScreenQuad, Pass } from 'three/examples/jsm/postprocessing/Pass.js';
-import { AIR_FRAGMENT, COMPOSE_FRAGMENT, SCREEN_VERTEX } from './atmosphereShaders.js';
+import { AIR_FRAGMENT, SCREEN_VERTEX } from './atmosphereShaders.js';
 import { SKY, SUN_NAME } from './sky.js';
 
 const HALF = 0.5;
-/** Share of the haze and of the sun that the fog shows. */
-const FOG_LIGHT = 0.8;
-const SUN_LIGHT = 0.3;
 /** Mist is something to walk into: from these camera heights up it thins out until nothing veils the map. */
 const MIST = 0.03;
 const MIST_THINS = [0.6, 2.4] as const;
@@ -46,29 +41,18 @@ export class AtmospherePass extends Pass {
       uFog: { value: 0 },
     },
   });
-  private readonly compose = new ShaderMaterial({
-    vertexShader: SCREEN_VERTEX,
-    fragmentShader: COMPOSE_FRAGMENT,
-    blending: NoBlending,
-    depthTest: false,
-    depthWrite: false,
-    uniforms: {
-      tDiffuse: { value: null },
-      tDepth: { value: null },
-      tAir: { value: this.air.texture },
-      uFromClip: this.fromClip,
-      uTexel: this.texel,
-      uFogColor: { value: new Color() },
-      uSunColor: { value: new Color() },
-    },
-  });
-  private readonly quad = new FullScreenQuad();
+  private readonly quad = new FullScreenQuad(this.look);
 
   constructor(
     private readonly scene: Scene,
     private readonly camera: PerspectiveCamera,
   ) {
     super();
+    this.needsSwap = false;
+  }
+
+  get texture(): Texture {
+    return this.air.texture;
   }
 
   override setSize(width: number, height: number) {
@@ -76,35 +60,25 @@ export class AtmospherePass extends Pass {
     this.texel.value.set(1 / this.air.width, 1 / this.air.height);
   }
 
-  override render(renderer: WebGLRenderer, writeBuffer: WebGLRenderTarget, readBuffer: WebGLRenderTarget) {
-    const { look, compose, camera, scene, quad } = this;
+  override render(renderer: WebGLRenderer, _write: WebGLRenderTarget, readBuffer: WebGLRenderTarget) {
+    const { look, camera, scene } = this;
     const sun = scene.getObjectByName(SUN_NAME) as DirectionalLight | undefined;
     const shadow = sun?.castShadow ? sun.shadow : undefined;
     this.fromClip.value.copy(camera.projectionMatrixInverse);
-    look.uniforms.tDepth!.value = compose.uniforms.tDepth!.value = readBuffer.depthTexture;
+    look.uniforms.tDepth!.value = readBuffer.depthTexture;
     look.uniforms.uFog!.value = MIST * (1 - MathUtils.smoothstep(camera.position.y, ...MIST_THINS));
     look.uniforms.uProjection!.value = camera.projectionMatrix;
     look.uniforms.uToWorld!.value = camera.matrixWorld;
     look.uniforms.tSunShadow!.value = shadow?.map?.depthTexture ?? null;
     look.uniforms.uSunShadow!.value = shadow?.map ? shadow.intensity : 0;
     if (shadow) look.uniforms.uSunMatrix!.value = shadow.matrix;
-    compose.uniforms.tDiffuse!.value = readBuffer.texture;
-    if (scene.fog instanceof Fog)
-      compose.uniforms.uFogColor!.value.copy(scene.fog.color).multiplyScalar(FOG_LIGHT);
-    if (sun) compose.uniforms.uSunColor!.value.copy(sun.color).multiplyScalar(sun.intensity * SUN_LIGHT);
-
-    quad.material = look;
     renderer.setRenderTarget(this.air);
-    quad.render(renderer);
-    quad.material = compose;
-    renderer.setRenderTarget(this.renderToScreen ? null : writeBuffer);
-    quad.render(renderer);
+    this.quad.render(renderer);
   }
 
   override dispose() {
     this.air.dispose();
     this.look.dispose();
-    this.compose.dispose();
     this.quad.dispose();
   }
 }

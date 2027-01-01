@@ -1,6 +1,10 @@
+import { PerspectiveCamera, Scene } from 'three';
 import type { WebGLRenderer } from 'three';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { crags, ruggedness } from '../../../components/country-map/map3d/crags.js';
+import { AtmospherePass } from '../../../components/country-map/map3d/graphics/AtmospherePass.js';
+import { FilmPass } from '../../../components/country-map/map3d/graphics/FilmPass.js';
+import { GlowPass } from '../../../components/country-map/map3d/graphics/GlowPass.js';
 import {
   SlowFrames,
   initialQuality,
@@ -134,5 +138,14 @@ describe('ring bands', () => {
   it('tell how close the outline passes', () => {
     expect(bands.isNear([5, 1], 1.5)).toBe(true);
     expect(bands.isNear([5, 2], 1.5)).toBe(false);
+  });
+});
+
+describe('screen effects', () => {
+  it('never swap the targets: only one of them has the depth the scene needs', () => {
+    const [scene, camera] = [new Scene(), new PerspectiveCamera()];
+    const [air, glow] = [new AtmospherePass(scene, camera), new GlowPass()];
+    const passes = [air, glow, new FilmPass(scene, camera, air.texture, glow.texture)];
+    expect(passes.map(({ needsSwap }) => needsSwap)).toEqual([false, false, false]);
   });
 });

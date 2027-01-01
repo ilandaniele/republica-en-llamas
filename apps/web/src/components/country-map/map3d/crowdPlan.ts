@@ -42,6 +42,8 @@ export interface CrowdLayer {
   capacity: number;
   /** A real model, which casts and takes shadows, and not one of the shapes seen from afar. */
   isSolid: boolean;
+  /** Too low for the water to show its reflection. */
+  isLow: boolean;
 }
 
 interface Placed {
@@ -83,6 +85,8 @@ const MARGIN = 0.05;
 /** Out of the picture: not drawn at all. */
 export const UNSEEN = -1;
 const bounds = new Sphere();
+/** Houses, streets and parks are lower than this; blocks of flats and trees are not. */
+const LOW = 0.045;
 const WHITE = new Color('#ffffff');
 const PALE = new Color('#e8dcc4');
 const PALEST = 0.55;
@@ -111,8 +115,10 @@ export function planCrowd(sites: readonly CrowdSite[], models: MapModels | null)
   const layers: CrowdLayer[] = [];
   const indexes = new Map<string, number>();
   const stand = (key: string, geometry: BufferGeometry, material: Material, isSolid = false): number => {
-    if (!indexes.has(key))
-      indexes.set(key, layers.push({ key, geometry, material, capacity: 0, isSolid }) - 1);
+    if (!indexes.has(key)) {
+      const isLow = isSolid && (geometry.boundingBox?.max.y ?? Infinity) < LOW;
+      indexes.set(key, layers.push({ key, geometry, material, capacity: 0, isSolid, isLow }) - 1);
+    }
     const index = indexes.get(key)!;
     layers[index]!.capacity++;
     return index;

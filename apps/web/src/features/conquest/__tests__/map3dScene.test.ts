@@ -118,6 +118,22 @@ describe('3D map crowds', () => {
     expect(plan.sites[0]!.level).toBe(UNSEEN);
   });
 
+  it('keeps low houses out of the reflections of the water, but not towers nor distant shapes', () => {
+    const house = new BoxGeometry(0.1, 0.03, 0.1).translate(0, 0.015, 0);
+    house.computeBoundingBox();
+    house.setAttribute('color', house.attributes.normal!.clone());
+    const either = new Proxy({}, { get: (_, name) => (name === 'tower' ? geometry : house) });
+    const mixed = { ...models, geometry: either, light: either } as unknown as MapModels;
+    const props = (['house', 'tower'] as const).map((model) => ({ model, matrix: new Matrix4() }));
+    const { layers } = planCrowd([{ position, zoom: false, near: TOWN_NEAR, props }], mixed);
+    const lowOf = (wanted: BoxGeometry) => layers.find((layer) => layer.geometry === wanted)!.isLow;
+    expect([lowOf(house), lowOf(geometry), layers.find(({ isSolid }) => !isSolid)!.isLow]).toEqual([
+      true,
+      false,
+      false,
+    ]);
+  });
+
   it('has what is about to enter the picture already drawn', () => {
     const town = sites[0]!;
     const { reach, top } = planCrowd([town], models).sites[0]!;

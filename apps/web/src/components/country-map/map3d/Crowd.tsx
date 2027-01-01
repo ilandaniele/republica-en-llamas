@@ -4,6 +4,7 @@ import { Frustum, Matrix4 } from 'three';
 import type { InstancedMesh } from 'three';
 import { fillLayers, planCrowd, updateSites } from './crowdPlan.js';
 import type { CrowdPlan, CrowdSite } from './crowdPlan.js';
+import { UNMIRRORED } from './graphics/mirror.js';
 import { useMapModels } from './models.js';
 
 const frustum = new Frustum();
@@ -20,11 +21,13 @@ export function Crowd({ sites }: { sites: readonly CrowdSite[] }) {
   const filled = useRef<CrowdPlan>(null);
   const meshes = useRef<(InstancedMesh | null)[]>([]);
   const invalidate = useThree((state) => state.invalidate);
+  const camera = useThree((state) => state.camera);
 
   useLayoutEffect(() => {
     meshes.current.length = plan.layers.length;
+    camera.layers.enable(UNMIRRORED);
     invalidate();
-  }, [plan, invalidate]);
+  }, [plan, camera, invalidate]);
 
   useFrame(({ camera }) => {
     camera.updateMatrixWorld();
@@ -39,7 +42,7 @@ export function Crowd({ sites }: { sites: readonly CrowdSite[] }) {
 
   return (
     <group raycast={() => null}>
-      {plan.layers.map(({ key, geometry, material, capacity, isSolid }, index) => (
+      {plan.layers.map(({ key, geometry, material, capacity, isSolid, isLow }, index) => (
         <instancedMesh
           key={`${key}-${geometry.uuid}-${capacity}`}
           ref={(mesh) => void (meshes.current[index] = mesh)}
@@ -48,6 +51,7 @@ export function Crowd({ sites }: { sites: readonly CrowdSite[] }) {
           frustumCulled={false}
           castShadow={isSolid}
           receiveShadow={isSolid}
+          layers={isLow ? UNMIRRORED : 0}
           raycast={() => null}
         />
       ))}

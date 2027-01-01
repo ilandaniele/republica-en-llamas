@@ -2,6 +2,8 @@ import { Matrix4, PlaneGeometry } from 'three';
 import type { Camera, Object3D, Scene, ShaderMaterial, WebGLRenderer } from 'three';
 import { Reflector } from 'three/examples/jsm/objects/Reflector.js';
 
+/** The mirror does not see what is on this layer, which the camera of the map has to turn on. */
+export const UNMIRRORED = 1;
 const TEXELS = 768;
 /** Seen from higher than this over the ground, or from farther, water shows its bed and not what it reflects. */
 const MIN_TILT = 0.72;
@@ -43,6 +45,7 @@ export class WaterMirror {
     if (!isLow || now - this.drawnAt < lasts) return;
     this.drawnFrom.copy(camera.matrixWorld);
     this.drawnAt = now;
+    this.reflector.getReflectionCamera(camera).layers.disable(UNMIRRORED);
     water.visible = false;
     const { geometry, material } = this.reflector;
     this.reflector.onBeforeRender(gl, scene, camera, geometry, material as never, null as never);

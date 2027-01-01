@@ -147,6 +147,8 @@ export function lightGeometry(full: BufferGeometry): BufferGeometry {
   light.setIndex(full.index);
   for (const [name, attribute] of Object.entries(full.attributes)) light.setAttribute(name, attribute);
   light.setDrawRange(0, core);
+  full.computeBoundingBox();
+  light.boundingBox = full.boundingBox;
   return light;
 }
 
