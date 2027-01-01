@@ -14,6 +14,8 @@ const FEATURES = readdirSync(`${WEB_SRC}/features`, { withFileTypes: true })
   .map((entry) => entry.name);
 const SHARED_DIRS = ['components', 'hooks', 'lib', 'stores'];
 
+const LAB_STAYS_OUT = { group: ['**/lab/**'], message: 'The game never depends on the lab.' };
+
 // A feature never imports another feature; shared code never imports a feature.
 const featureBoundaryZones = [
   ...FEATURES.map((feature) => ({
@@ -31,7 +33,19 @@ const featureBoundaryZones = [
 
 export default tseslint.config(
   {
-    ignores: ['**/dist/**', '**/node_modules/**', '**/coverage/**', '**/playwright-report/**', '**/test-results/**', '**/.expo/**', '**/.wrangler/**', '.claude/**', 'apps/mobile/**', 'art/raw/**', 'scripts/**'],
+    ignores: [
+      '**/dist/**',
+      '**/node_modules/**',
+      '**/coverage/**',
+      '**/playwright-report/**',
+      '**/test-results/**',
+      '**/.expo/**',
+      '**/.wrangler/**',
+      '.claude/**',
+      'apps/mobile/**',
+      'art/raw/**',
+      'scripts/**',
+    ],
   },
   js.configs.recommended,
   ...tseslint.configs.recommended,
@@ -63,8 +77,16 @@ export default tseslint.config(
       'no-restricted-imports': [
         'error',
         {
-          paths: [{ name: 'posthog-js', message: 'Use the wrappers in lib/analytics.ts (posthog-js is lazy-loaded).' }],
-          patterns: [{ group: ['@engine/*'], message: 'Import from @republica/game-engine instead.' }],
+          paths: [
+            {
+              name: 'posthog-js',
+              message: 'Use the wrappers in lib/analytics.ts (posthog-js is lazy-loaded).',
+            },
+          ],
+          patterns: [
+            { group: ['@engine/*'], message: 'Import from @republica/game-engine instead.' },
+            LAB_STAYS_OUT,
+          ],
         },
       ],
     },
@@ -85,7 +107,15 @@ export default tseslint.config(
     rules: {
       'no-restricted-imports': [
         'error',
-        { patterns: [{ group: ['react', 'react-*', 'better-auth', 'better-auth/*', 'posthog-js'], message: 'game-engine must stay pure: no UI or IO imports.' }] },
+        {
+          patterns: [
+            {
+              group: ['react', 'react-*', 'better-auth', 'better-auth/*', 'posthog-js'],
+              message: 'game-engine must stay pure: no UI or IO imports.',
+            },
+            LAB_STAYS_OUT,
+          ],
+        },
       ],
       'no-restricted-properties': [
         'error',
@@ -94,8 +124,14 @@ export default tseslint.config(
     },
   },
   {
-    files: ['packages/game-engine/src/events/**', 'packages/game-engine/src/i18n/**', '**/__tests__/**', '**/*.test.{ts,tsx}'],
+    files: [
+      'packages/game-engine/src/events/**',
+      'packages/game-engine/src/i18n/**',
+      '**/__tests__/**',
+      '**/*.test.{ts,tsx}',
+    ],
     rules: { 'max-lines-per-function': 'off' },
   },
+  { files: ['**/lab/**/*.{ts,tsx}'], rules: { 'no-console': 'off' } },
   prettier,
 );

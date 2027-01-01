@@ -2,6 +2,15 @@
 
 Leer primero `CLAUDE.md`, después este archivo y `security_best_practices_report.md`.
 
+## 2027-01-01 — Auditoría completa y laboratorio (rama `feat/abroad-career`, sin publicar)
+
+- **Informe:** [docs/audits/AUDIT-2027-01-01.md](audits/AUDIT-2027-01-01.md): qué se arregló, qué falta borrar (necesita un sí) y qué falta decidir.
+- **Laboratorio:** [docs/laboratorio.md](laboratorio.md). `npm run lab -- all` (motor) y `npm run lab:map` (mapa). Correrlo después de tocar reglas, movimiento, batallas o el mapa. El juego no puede importar nada de `lab/`.
+- **Código de recuperación:** pedirlo exige la contraseña (`ownerProof.ts`, `ProofField.tsx`), igual que borrar la cuenta.
+- **Guardado:** una pestaña sigue a la otra por el evento `storage` (`followTab`, `followStored`). `decideSync` nunca manda una copia vieja sobre una más nueva.
+- **Movimiento reducido:** un aviso que hay que leer fija `--time-to-read` y usa `--notice-enters` en sus fotogramas.
+- **Sin probar:** un teléfono real.
+
 ## 2027-01-01 — Vida en un país vecino, cartas que gastan acciones y mapa más lindo (rama `feat/abroad-career`, sin publicar)
 
 - **Vida afuera (engine):** `conquest/world/abroad/` (`state.ts`, `acts.ts`, `turn.ts`) y 16 cartas en `cards/moments/abroad.ts`. La partida guarda `world.abroad[país]`. Las ciudades vecinas salen de `FOREIGN_CITIES` (`grid.ts`) y `nationAt` dice en qué país está una celda. Textos en `i18n/conquestAbroad.ts`; pantallas en `features/conquest/world/abroad/`. Explicación en `docs/mundo-vivo.md`.
@@ -115,7 +124,7 @@ Leer primero `CLAUDE.md`, después este archivo y `security_best_practices_repor
 - **Tutorial:** `guide/`, cinco pasos. Se guarda como visto en el navegador.
 - **Unidades y diplomacia:** `world/forces/` y `world/nations/`: fichas con vida, reclutar en la misma pantalla y barra de íconos.
 - **IA:** `apps/api/src/ai/`, `routes/ai.ts`, migración `0018_ai_usage.sql`, `web/conquest/ai/`. El servidor revisa `full_access`, cuenta las llamadas (6 por minuto, 30 por día
-  por persona, 300 por día en total) y limita los puntos con `boundOwnEffect`. La jugada `own_answer` se vuelve a limitar en el motor, así que el ranking la puede repetir.
+  por persona, 300 por día en total) y limita los puntos con `boundOwnEffect`. La jugada `own_answer` se vuelve a limitar en el motor, pero una partida que la usa no entra al ranking: el servidor no puede comprobar los puntos que dio el modelo.
   Prendida en la rama `feat/turn-on-ai`: ver la sección de arriba.
 - **Sin probar:** un teléfono real.
 

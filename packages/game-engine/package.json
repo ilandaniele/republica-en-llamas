@@ -14,7 +14,7 @@
     "build": "tsc -p tsconfig.json",
     "test": "vitest run",
     "test:watch": "vitest",
-    "type-check": "tsc --noEmit",
+    "type-check": "tsc --noEmit && tsc --noEmit -p lab",
     "clean": "rm -rf dist",
     "lint": "eslint src"
   },
