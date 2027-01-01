@@ -23,6 +23,13 @@ const isWriting = (target: EventTarget | null) =>
   target instanceof Element &&
   target.closest('input, textarea, select, [contenteditable], [role="tab"], [role="radio"]') !== null;
 const isCovered = () => document.querySelector('[role="dialog"]') !== null;
+/** A map that fills the window has the keys for itself; beside other things, only while it is pointed at or focused. */
+function ownsKeys(map: Element | null): boolean {
+  if (!map) return false;
+  const { width, height } = map.getBoundingClientRect();
+  const fillsWindow = width >= window.innerWidth * 0.9 && height >= window.innerHeight * 0.7;
+  return fillsWindow || map.matches(':hover') || map.contains(document.activeElement);
+}
 const hasModifier = ({ ctrlKey, metaKey, altKey }: KeyboardEvent) => ctrlKey || metaKey || altKey;
 
 const sideOf = (at: number, length: number) => (at <= EDGE ? -1 : Number(at >= length - EDGE));
@@ -75,7 +82,8 @@ export function useSteering(
       frame = requestAnimationFrame(step);
     };
     const onKeyDown = (event: KeyboardEvent) => {
-      if (!KEYS[event.code] || hasModifier(event) || isWriting(event.target) || isCovered()) return;
+      if (!KEYS[event.code] || hasModifier(event) || isWriting(event.target)) return;
+      if (isCovered() || !ownsKeys(map.current)) return;
       event.preventDefault();
       held.add(event.code);
       start();

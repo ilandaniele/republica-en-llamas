@@ -266,7 +266,8 @@
   color: var(--night);
   box-shadow: 0 12px 32px rgb(0 0 0 / 0.5);
   visibility: hidden;
-  animation: goal-notice 4600ms var(--ease-out);
+  --time-to-read: 4600ms;
+  animation: goal-notice var(--time-to-read) var(--ease-out);
 }
 
 .goal-notice .icon {
@@ -289,7 +290,7 @@
   0% {
     visibility: visible;
     opacity: 0;
-    transform: translateY(-14px) scale(0.96);
+    transform: var(--notice-enters, translateY(-14px) scale(0.96));
   }
   6%,
   93% {
@@ -415,24 +416,8 @@
   .chapter-goals li {
     animation: none;
   }
-  .goal-notice {
-    animation-name: goal-notice-still;
-  }
   .campaign-goal-track > span {
     transition: none;
-  }
-}
-
-@keyframes goal-notice-still {
-  0%,
-  100% {
-    visibility: visible;
-    opacity: 0;
-  }
-  6%,
-  93% {
-    visibility: visible;
-    opacity: 1;
   }
 }
 

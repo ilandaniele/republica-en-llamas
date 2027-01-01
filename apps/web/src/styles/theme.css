@@ -2,11 +2,15 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Notices that go away by themselves set --time-to-read: without motion they still last as long, but stay in place. */
 @media (prefers-reduced-motion: reduce) {
+  :root {
+    --notice-enters: none;
+  }
   *,
   *::before,
   *::after {
-    animation-duration: 0.01ms !important;
+    animation-duration: var(--time-to-read, 0.01ms) !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
@@ -23,10 +27,14 @@ html.reduce-motion .ticker-text {
   }
 }
 
+html.reduce-motion {
+  --notice-enters: none;
+}
+
 html.reduce-motion *,
 html.reduce-motion *::before,
 html.reduce-motion *::after {
-  animation-duration: 0.01ms !important;
+  animation-duration: var(--time-to-read, 0.01ms) !important;
   animation-iteration-count: 1 !important;
   transition-duration: 0.01ms !important;
   scroll-behavior: auto !important;
@@ -666,24 +674,15 @@ html.reduce-motion *::after {
     font-weight: 550;
   }
 
-  .choice-safest,
-  .choice-vote {
+  .choice-safest {
+    flex: none;
+    margin-left: auto;
     padding: 2px 10px;
     border-radius: 99px;
     background: #dfe4ec;
     color: #1a2233;
     font-size: 14px;
     font-weight: 600;
-  }
-
-  .choice-safest {
-    flex: none;
-    margin-left: auto;
-  }
-
-  .choice-vote {
-    display: inline-block;
-    margin: 8px 0 0 40px;
   }
 
   .choice-orange {

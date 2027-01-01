@@ -64,6 +64,12 @@ describe('decideSync', () => {
     expect(decideSync(late, cloudOf(late, SEEN), dirty)).toBe('push');
   });
 
+  it('never sends an old copy over the newer one this browser already knows of', () => {
+    expect(decideSync(early, cloudOf(late, SEEN), clean)).toBe('pull');
+    expect(decideSync(withoutRecord(early), cloudOf(withoutRecord(late), SEEN), clean)).toBe('pull');
+    expect(decideSync(late, cloudOf(early, SEEN), clean)).toBe('push');
+  });
+
   it('asks when the games split or are different, however far each one got', () => {
     expect(decideSync(otherBranch, cloudOf(late), dirty)).toBe('ask');
     expect(decideSync(late, cloudOf(otherBranch), clean)).toBe('ask');

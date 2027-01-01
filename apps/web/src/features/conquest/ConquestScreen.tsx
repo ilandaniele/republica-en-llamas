@@ -163,7 +163,7 @@ function ConquestGame() {
         ) : (
           <GoalNotice />
         ))}
-      {map && <WorldPanel game={game} />}
+      {map && isFree && !closedChapter && <WorldPanel game={game} />}
       {game.isOver && <ConquestEnd game={game} />}
     </div>
   );

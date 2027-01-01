@@ -262,7 +262,6 @@ export function EventCardComponent({
                     </span>
                   )}
                 </div>
-                {choice.requiresVote && <div className="choice-vote">{t('card.requiresCongress')}</div>}
               </m.button>
             );
           })}

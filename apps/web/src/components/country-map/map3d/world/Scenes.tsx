@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import {
   AdditiveBlending,
@@ -68,7 +68,17 @@ function useBurstParts() {
 }
 
 /** One blow: whatever flies from the attacker, then fire, dust and a ring on the ground. */
-function Burst({ scene, delay, models }: { scene: Blow; delay: number; models: MapModels }) {
+function Burst({
+  scene,
+  delay,
+  isWaiting,
+  models,
+}: {
+  scene: Blow;
+  delay: number;
+  isWaiting: boolean;
+  models: MapModels;
+}) {
   const { puff, band, smoke, flash } = useBurstParts();
   const [from, at] = useMemo(() => [cellSpot(scene.from), cellSpot(scene.at)], [scene]);
   const age = useRef(-delay);
@@ -81,8 +91,9 @@ function Burst({ scene, delay, models }: { scene: Blow; delay: number; models: M
   const [isOver, setIsOver] = useState(false);
   const flight = FLIGHT[scene.kind];
 
+  useEffect(() => invalidate(), [isWaiting, invalidate]);
   useFrame((_, delta) => {
-    if (isOver || !root.current) return;
+    if (isOver || isWaiting || !root.current) return;
     age.current += Math.min(delta, 1 / 20);
     const flown = flight ? age.current / flight : 1;
     const isFlying = age.current >= 0 && flown < 1;
@@ -136,9 +147,9 @@ function Burst({ scene, delay, models }: { scene: Blow; delay: number; models: M
   );
 }
 
-/** Plays each blow of the last order or turn once, after whoever strikes it has arrived. */
+/** Plays each blow of the last order or turn once: no card covers the map and whoever strikes it has arrived. */
 export function Scenes({ world, models }: { world: MapWorld; models: MapModels }) {
-  const { scenes, pieces } = world;
+  const { scenes, pieces, isCovered: isWaiting } = world;
   const [show, setShow] = useState({ scenes, take: 0 });
   if (show.scenes !== scenes) setShow({ scenes, take: show.take + 1 });
   if (show.take === 0) return null;
@@ -147,7 +158,8 @@ export function Scenes({ world, models }: { world: MapWorld; models: MapModels }
     const arrival = trail ? marchSeconds(trail.length) : 0;
     const key = `${show.take}-${index}`;
     const delay = arrival + index * STAGGER;
-    if (scene.kind === 'nuke') return <Mushroom key={key} cell={scene.at} delay={delay} />;
-    return <Burst key={key} scene={scene as Blow} delay={delay} models={models} />;
+    if (scene.kind === 'nuke')
+      return <Mushroom key={key} cell={scene.at} delay={delay} isWaiting={isWaiting} />;
+    return <Burst key={key} scene={scene as Blow} delay={delay} isWaiting={isWaiting} models={models} />;
   });
 }

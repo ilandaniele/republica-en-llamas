@@ -894,7 +894,8 @@
   text-align: center;
   pointer-events: none;
   visibility: hidden;
-  animation: conquest-turn-banner 2600ms var(--cq-ease-out);
+  --time-to-read: 2600ms;
+  animation: conquest-turn-banner var(--time-to-read) var(--cq-ease-out);
 }
 
 .conquest-turn-banner strong {
@@ -907,7 +908,7 @@
   0% {
     visibility: visible;
     opacity: 0;
-    transform: translateY(10px);
+    transform: var(--notice-enters, translateY(10px));
   }
   12%,
   82% {
@@ -918,12 +919,6 @@
   100% {
     visibility: visible;
     opacity: 0;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .conquest-turn-banner {
-    animation-timing-function: step-end;
   }
 }
 
@@ -1209,7 +1204,8 @@
   box-shadow: 0 12px 32px rgb(0 0 0 / 0.5);
   text-align: center;
   visibility: hidden;
-  animation: conquest-outcome 4200ms var(--cq-ease-out);
+  --time-to-read: 4200ms;
+  animation: conquest-outcome var(--time-to-read) var(--cq-ease-out);
 }
 
 .conquest-outcome p > span:last-child {
@@ -1241,7 +1237,7 @@
   0% {
     visibility: visible;
     opacity: 0;
-    transform: translateY(12px);
+    transform: var(--notice-enters, translateY(12px));
   }
   5%,
   92% {
@@ -1261,12 +1257,6 @@
   background: rgb(246 180 14 / 0.12);
   color: var(--gold);
   font-size: 0.92rem;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .conquest-outcome p {
-    animation-timing-function: step-end;
-  }
 }
 
 /* A turn's card pops up in the middle, over the map. */

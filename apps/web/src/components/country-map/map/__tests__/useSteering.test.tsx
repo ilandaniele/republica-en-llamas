@@ -10,13 +10,17 @@ function Harness({ isCovered = false }: { isCovered?: boolean }) {
   useSteering(map, pan);
   return (
     <>
-      <div ref={map} data-testid="map" />
+      <div ref={map} data-testid="map" tabIndex={-1} />
       <input aria-label="Nombre" />
       {isCovered && <div role="dialog" />}
     </>
   );
 }
 
+const fillWindow = () =>
+  vi
+    .spyOn(screen.getByTestId('map'), 'getBoundingClientRect')
+    .mockReturnValue(new DOMRect(0, 0, window.innerWidth, window.innerHeight));
 const lastPan = () => pan.mock.lastCall!;
 const pointAt = (clientX: number, clientY: number, buttons = 0) =>
   fireEvent(
@@ -41,6 +45,7 @@ describe('useSteering', () => {
 
   it('moves with WASD and the arrows while they are held, and then stops', () => {
     render(<Harness />);
+    fillWindow();
     fireEvent.keyDown(window, { code: 'KeyD' });
     vi.advanceTimersByTime(200);
     expect(lastPan()[0]).toBeGreaterThan(0);
@@ -52,8 +57,26 @@ describe('useSteering', () => {
     expectStill();
   });
 
+  it('leaves the keys to the rest of the screen when it is one part of it, until it is pointed at', () => {
+    render(<Harness />);
+    const answers = vi.fn((event: KeyboardEvent) => event.defaultPrevented);
+    window.addEventListener('keydown', answers);
+    fireEvent.keyDown(window, { code: 'KeyA' });
+    vi.advanceTimersByTime(300);
+    expect(pan).not.toHaveBeenCalled();
+    expect(answers).toHaveLastReturnedWith(false);
+    window.removeEventListener('keydown', answers);
+    screen.getByTestId('map').focus();
+    fireEvent.keyDown(window, { code: 'KeyA' });
+    vi.advanceTimersByTime(300);
+    expect(lastPan()[0]).toBeLessThan(0);
+    fireEvent.keyUp(window, { code: 'KeyA' });
+    expectStill();
+  });
+
   it('leaves the keys to a field and to an open window', () => {
     const { rerender } = render(<Harness />);
+    fillWindow();
     fireEvent.keyDown(screen.getByLabelText('Nombre'), { code: 'KeyW' });
     rerender(<Harness isCovered />);
     fireEvent.keyDown(window, { code: 'KeyW' });

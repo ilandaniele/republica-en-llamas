@@ -28,6 +28,8 @@ const VISIT_DISTANCE = 9;
 const FLIGHT_SECONDS = 0.65;
 /** How closely the camera keeps up with whoever it goes with, per second. */
 const ESCORT_PULL = 3.2;
+/** Under this much movement the escort needs no new frame. */
+const STILL = 1e-4;
 
 export interface CameraRigHandle {
   zoom: (factor: number) => void;
@@ -172,9 +174,9 @@ export function CameraRig({
       const closer = MathUtils.lerp(distance, Math.min(distance, focusDistance), pull);
       object.position.copy(target).add(offset.setLength(closer));
       orbit.update();
+      if (push.length() + distance - closer > STILL) invalidate();
     }
     if (!isPieceWalking(piece)) escort.current = null;
-    invalidate();
   };
 
   useSteering(stage, (right, down) => {

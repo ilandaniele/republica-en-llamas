@@ -105,7 +105,13 @@ function createRunSync(mode: RunMode) {
     else mark.markLocalChange();
   });
 
-  return { ...sync, forget: mark.forget };
+  /** Whether this browser holds decisions that the account does not. */
+  const isOnlyHere = () => {
+    const owner = mark.owner();
+    return owner !== null && mark.read(owner).dirty && Boolean(readRun(mode)?.decisions.length);
+  };
+
+  return { ...sync, forget: mark.forget, isOnlyHere };
 }
 
 migrateSharedMark(useGameStore.getState().runConfig);
@@ -159,15 +165,16 @@ export function useRunConflict(): RunConflict | null {
   }, [classic, career]);
 }
 
-/** Clears the account's runs from this browser and leaves the ones in the cloud. */
+/** Clears the account's runs from this browser, unless the cloud does not have their last moves. */
 export function leaveClassicCloud(): void {
   for (const sync of allSyncs) sync.disconnect();
-  const { resetGame, setUserId } = useGameStore.getState();
-  resetGame();
-  useGameStore.setState({ parkedRun: null });
+  const safe = RUN_MODES.filter((mode) => !syncs[mode].isOnlyHere());
+  safe.forEach(discardRun);
+  const { runConfig, resetGame, setUserId } = useGameStore.getState();
+  if (!runConfig) resetGame();
   setUserId(null);
   // Last, because it tells the other tabs that the stored runs changed owner.
-  for (const sync of allSyncs) sync.forget();
+  for (const mode of safe) syncs[mode].forget();
 }
 
 // Other tabs still hold the old runs in memory: they take whatever is stored now.

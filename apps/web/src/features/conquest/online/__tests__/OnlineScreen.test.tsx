@@ -122,6 +122,18 @@ describe('order of the room views', () => {
 });
 
 describe('online entry', () => {
+  it('does not connect with an answer that lands after leaving the screen, and remembers the room', async () => {
+    let answer = (_: Response) => {};
+    fetchMock.mockReturnValueOnce(new Promise<Response>((resolve) => (answer = resolve)));
+    const joining = useOnlineStore.getState().join(CODE, 'Ana');
+    useOnlineStore.getState().disconnect();
+    answer(new Response(JSON.stringify(lobbyView())));
+    await joining;
+    expect(useOnlineStore.getState()).toMatchObject({ room: null, connection: 'idle', busy: false });
+    expect(FakeSocket.instances).toHaveLength(0);
+    expect(localStorage.getItem(ONLINE_ROOM_KEY)).toBe(CODE);
+  });
+
   it('needs a name and a full code before joining, then opens the room socket', async () => {
     mount(`/jugar/online?code=${CODE.toLowerCase()}`);
     const join = screen.getByRole('button', { name: 'Entrar' });
@@ -326,7 +338,9 @@ describe('online match', () => {
     view.match.seats[1]!.score = 12;
     show(view);
     mount();
-    expect(screen.getByRole('dialog', { name: 'Ganó Beto' })).toBeInTheDocument();
+    expect(screen.getByRole('dialog', { name: 'Ganó Beto' })).toContainElement(
+      document.activeElement as HTMLElement,
+    );
     expect(screen.queryByText(/ranking online/)).toBeNull();
     expect(screen.queryByText(/Empataron en puntos/)).toBeNull();
   });

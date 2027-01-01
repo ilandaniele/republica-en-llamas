@@ -48,6 +48,8 @@ const CLOSE_REASONS = ['not_member', 'removed', 'signed_out'];
 const isGone = (error: unknown): boolean => error instanceof ApiError && [403, 404].includes(error.status);
 
 let socket: RoomSocket | null = null;
+/** Counts the times the screen was left: an answer asked for before that must not connect again. */
+let departures = 0;
 
 export const useOnlineStore = create<OnlineStore>((set, get) => {
   /** The reply to a request can land after the socket already told what came next: the older view is dropped. */
@@ -58,6 +60,7 @@ export const useOnlineStore = create<OnlineStore>((set, get) => {
   };
 
   const disconnect = () => {
+    departures += 1;
     socket?.close();
     socket = null;
     set({ room: null, connection: 'idle', busy: false });
@@ -95,22 +98,24 @@ export const useOnlineStore = create<OnlineStore>((set, get) => {
     });
   };
 
-  const enter = (room: ConquestRoomView) => {
-    showView(room);
+  const enter = (room: ConquestRoomView, askedAt: number) => {
     browserStorage.setItem(ONLINE_ROOM_KEY, room.code);
+    if (askedAt !== departures) return;
+    showView(room);
     if (!socket) connect(room.code);
   };
 
   const request = async (call: () => Promise<RoomReply>) => {
+    const askedAt = departures;
     set({ busy: true, error: null });
     try {
       const reply = await call();
       if ('closed' in reply) exit();
-      else enter(reply);
+      else enter(reply, askedAt);
     } catch (error) {
-      refuse(error);
+      if (askedAt === departures) refuse(error);
     } finally {
-      set({ busy: false });
+      if (askedAt === departures) set({ busy: false });
     }
   };
 
@@ -140,9 +145,11 @@ export const useOnlineStore = create<OnlineStore>((set, get) => {
     resume: async () => {
       const code = browserStorage.getItem(ONLINE_ROOM_KEY);
       if (!code || get().room) return;
+      const askedAt = departures;
       try {
-        enter(await getRoom(code));
+        enter(await getRoom(code), askedAt);
       } catch (error) {
+        if (askedAt !== departures) return;
         if (isGone(error)) exit();
         refuse(error);
       }

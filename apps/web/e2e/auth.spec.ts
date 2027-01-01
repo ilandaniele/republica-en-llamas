@@ -43,6 +43,28 @@ test('rejects a wrong password', async ({ page }) => {
   await expect(page).toHaveURL(/\/login$/);
 });
 
+test('gives a recovery code only to whoever knows the password', async ({ page }, testInfo) => {
+  const account = newAccount();
+  await page.goto('/register');
+  await fillRegisterForm(page, account);
+  await expect(page).toHaveURL(/\/president$/);
+
+  await page.goto('/profile');
+  const panel = page.locator('section', { has: page.locator('#recovery-title') });
+  const proof = panel.getByLabel('Escribí tu contraseña para generar el código');
+  const ask = panel.getByRole('button', { name: /código/ });
+  await expect(ask).toBeDisabled();
+  await proof.fill('no-es-esta-clave');
+  await ask.click();
+  await expect(panel.getByText('La contraseña no es correcta.')).toBeVisible();
+  await expect(panel.locator('code')).toHaveCount(0);
+  await panel.screenshot({ path: testInfo.outputPath('recovery-code.png') });
+
+  await proof.fill(account.password);
+  await ask.click();
+  await expect(panel.locator('code')).toBeVisible();
+});
+
 test('deletes the account for good, only with the right password', async ({ page }, testInfo) => {
   const account = newAccount();
   await page.goto('/register');

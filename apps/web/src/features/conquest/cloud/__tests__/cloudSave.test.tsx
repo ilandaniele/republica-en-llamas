@@ -2,7 +2,13 @@ import { act, fireEvent, render, screen, waitFor, within } from '@testing-librar
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter } from 'react-router';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { CONQUEST_RULES, STORY_RULES, savedGameOf } from '@republica/game-engine';
+import {
+  CONQUEST_RULES,
+  STORY_RULES,
+  endConquestTurn,
+  recordConquestMove,
+  savedGameOf,
+} from '@republica/game-engine';
 import type { ConquestOptions, ConquestRecord, ConquestSave } from '@republica/game-engine';
 import { AuthContext } from '../../../../app/authContext.js';
 import { ApiError } from '../../../../lib/api.js';
@@ -93,6 +99,8 @@ const answerAndEndTurn = () =>
     s.act({ type: 'resolve_event', choice: 0 });
     s.endTurn();
   });
+const recordStep = (record: ConquestSave['record']) =>
+  recordConquestMove(record as ConquestRecord, { type: 'end_turn' });
 const turn = () => useConquestStore.getState().game?.turn;
 const synced = () => waitFor(() => expect(useCloudSyncStore.getState().status).toBe('synced'));
 
@@ -400,6 +408,57 @@ describe('conquest cloud save', () => {
     await waitFor(() => expect(server.slot?.save.game.turn).toBe(2));
     play((s) => s.abandon());
     await waitFor(() => expect(server.slot).toBeNull());
+  });
+
+  it('deletes a game abandoned while its first save was still on its way', async () => {
+    mount();
+    await act(() => new Promise<void>((resolve) => setTimeout(resolve)));
+    let answer = () => {};
+    const answered = new Promise<void>((resolve) => (answer = resolve));
+    api.apiSend.mockImplementationOnce(async (_path: string, body: { save: ConquestSave }) => {
+      await answered;
+      return store(body.save);
+    });
+    start(3);
+    await waitFor(() => expect(api.apiSend).toHaveBeenCalled());
+    play((s) => s.abandon());
+    await act(async () => answer());
+    await waitFor(() => expect(api.apiDelete).toHaveBeenCalled());
+    expect(server.slot).toBeNull();
+  });
+
+  it('follows the game played in another tab, and goes on from there', async () => {
+    mount();
+    start(3);
+    await synced();
+    const { game, record } = useConquestStore.getState();
+    const played = { game: endConquestTurn(game!), record: recordStep(record) };
+    localStorage.setItem(CONQUEST_SAVE_KEY, JSON.stringify(played));
+    const { revision } = store(played);
+    localStorage.setItem(SYNC_MARK_KEY, JSON.stringify({ userId: USER.id, revision, dirty: false }));
+    act(() => {
+      for (const key of [CONQUEST_SAVE_KEY, SYNC_MARK_KEY])
+        window.dispatchEvent(new StorageEvent('storage', { key }));
+    });
+    expect(turn()).toBe(2);
+    const before = server.writes;
+    answerAndEndTurn();
+    await waitFor(() => expect(server.slot?.save.game.turn).toBe(3));
+    expect(server.writes).toBe(before + 1);
+    expect(useCloudSyncStore.getState().conflict).toBeNull();
+  });
+
+  it('warns when the browser has no room for the game', async () => {
+    mount(null);
+    start(3);
+    const full = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new DOMException('full', 'QuotaExceededError');
+    });
+    play((s) => s.act({ type: 'fundraise' }));
+    full.mockRestore();
+    expect(screen.getByText(/No se pudo guardar/)).toBeInTheDocument();
+    play((s) => s.act({ type: 'fundraise' }));
+    expect(screen.getByText('Guardada en este navegador')).toBeInTheDocument();
   });
 
   it('says the game is only in this browser until the account holds it', async () => {

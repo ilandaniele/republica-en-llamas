@@ -18,8 +18,8 @@ export function recoveryStatusQuery(userId: string | undefined) {
   });
 }
 
-export async function createRecoveryCode(): Promise<string> {
-  return (await apiSend<{ code: string }>('recovery-code', {})).code;
+export async function createRecoveryCode(proof: string): Promise<string> {
+  return (await apiSend<{ code: string }>('recovery-code', { proof })).code;
 }
 
 export function recoverPassword(email: string, code: string, password: string): Promise<{ ok: true }> {

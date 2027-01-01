@@ -24,6 +24,7 @@ import { featBetween, hasFinishedCampaign } from './campaign/feats.js';
 import type { Feat } from './campaign/feats.js';
 import { awardMedal } from './campaign/medals.js';
 import { markLocalChange } from './cloud/syncMark.js';
+import { useGuideStore } from './guide/guideStore.js';
 import { isSidePanelLayout } from './layout.js';
 import type { Outcome } from './outcome.js';
 import { readSave } from './readSave.js';
@@ -43,9 +44,11 @@ export function loadConquestSave(): ConquestSave | null {
   }
 }
 
-function persist(save: ConquestSave | null) {
-  if (save) browserStorage.setItem(CONQUEST_SAVE_KEY, JSON.stringify(save));
-  else browserStorage.removeItem(CONQUEST_SAVE_KEY);
+/** Answers whether this browser holds the game as it is now. */
+function persist(save: ConquestSave | null): boolean {
+  if (save) return browserStorage.setItem(CONQUEST_SAVE_KEY, JSON.stringify(save));
+  browserStorage.removeItem(CONQUEST_SAVE_KEY);
+  return true;
 }
 
 const NO_SAVE = { game: null, record: null };
@@ -76,6 +79,8 @@ interface ConquestStore extends TroopOrderControls {
   game: ConquestState | null;
   /** The moves played so far; null in games that cannot rank. */
   record: GameRecord;
+  /** False when the browser could not store the last move. */
+  isStored: boolean;
   selected: string | null;
   order: TroopOrder | null;
   /** What the last order changed; a new turn wipes it. */
@@ -98,22 +103,28 @@ interface ConquestStore extends TroopOrderControls {
   abandon: () => void;
   /** Replaces the game with one that is already in the cloud. */
   load: (save: ConquestSave) => void;
+  /** Takes the game another tab of this browser left stored. */
+  followStored: () => void;
   /** Drops the game from this browser only. */
   clear: () => void;
 }
 
 /** What belongs to the game being left, and not to the next one. */
 function forgetGame() {
-  clearEmblem();
   useConquestStore.setState({ outcome: null, lastTurn: null, feat: null, closedChapters: [] });
+  useGuideStore.setState({ step: null, from: null });
   useWorldStore.getState().reset();
 }
 
 export const useConquestStore = create<ConquestStore>((set, get) => {
   const update = (save: ConquestSave | null) => {
-    persist(save);
+    const isStored = persist(save);
     markLocalChange();
-    set({ ...(save ?? NO_SAVE), order: null });
+    set({ ...(save ?? NO_SAVE), isStored, order: null });
+  };
+  const show = (save: ConquestSave | null) => {
+    if (save?.game.seed !== get().game?.seed) forgetGame();
+    set({ ...(save ?? NO_SAVE), selected: null, order: null });
   };
   const tellCampaign = (before: ConquestState, after: ConquestState) => {
     const feat = featBetween(before, after);
@@ -136,6 +147,7 @@ export const useConquestStore = create<ConquestStore>((set, get) => {
   };
   return {
     ...(loadConquestSave() ?? NO_SAVE),
+    isStored: true,
     selected: null,
     order: null,
     outcome: null,
@@ -153,6 +165,7 @@ export const useConquestStore = create<ConquestStore>((set, get) => {
       const seed = ticket?.seed ?? Math.floor(Date.now() % 2147483647);
       const game = createConquestGame(seed, options);
       update({ game, record: newRecord(options, ticket) });
+      clearEmblem();
       forgetGame();
       set({ selected: isSidePanelLayout() && !game.world ? game.player.home : null });
     },
@@ -180,19 +193,21 @@ export const useConquestStore = create<ConquestStore>((set, get) => {
     },
     cancelOrder: () => set({ order: null }),
     abandon: () => {
+      clearEmblem();
       forgetGame();
       update(null);
       set({ selected: null });
     },
     load: (save) => {
-      if (save.game.seed !== get().game?.seed) forgetGame();
-      persist(save);
-      set({ ...save, selected: null, order: null });
+      if (save.game.seed !== get().game?.seed) clearEmblem();
+      set({ isStored: persist(save) });
+      show(save);
     },
+    followStored: () => show(loadConquestSave()),
     clear: () => {
-      forgetGame();
+      clearEmblem();
       persist(null);
-      set({ ...NO_SAVE, selected: null, order: null });
+      show(null);
     },
   };
 });
