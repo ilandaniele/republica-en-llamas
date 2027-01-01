@@ -1,9 +1,9 @@
 import { parseTodaysWorld } from '@republica/game-engine';
 import type { RealTopic, TodaysWorld } from '@republica/game-engine';
 import { articlesOf, filesOfTheDay } from './gdelt.js';
+import { DAY_MS } from '../time.js';
 import { createTally } from './topics.js';
 
-const DAY_MS = 86_400_000;
 /** Older news than this is no longer today's: the game invents its own. */
 const FRESH_DAYS = 3;
 

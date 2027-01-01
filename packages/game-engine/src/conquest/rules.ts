@@ -107,7 +107,7 @@ function needFunds(state: ConquestState, cost: number): ConquestActionError | nu
 }
 
 /** Whether a party existed when the game takes place. */
-const existsIn = ({ scenarioId }: ConquestState, party: AiPartyId): boolean =>
+export const existsIn = ({ scenarioId }: ConquestState, party: AiPartyId): boolean =>
   !scenarioId || CONQUEST_SCENARIOS[scenarioId].support[party] > 0;
 
 /** Parties open to anyone: not one somebody founded, the 1982 junta or one from a later time. */
@@ -126,7 +126,8 @@ function allianceError(
 ): ConquestActionError | null {
   const { party, allies } = state.player;
   if (!party) return 'needs_party';
-  if (!AI_PARTIES.includes(ally) || ally === party || allies.includes(ally)) return 'bad_party';
+  if (!AI_PARTIES.includes(ally) || !existsIn(state, ally)) return 'bad_party';
+  if (ally === party || allies.includes(ally)) return 'bad_party';
   if (allies.length >= MAX_ALLIES || !Object.hasOwn(ALLIANCE_TERMS, terms)) return 'bad_party';
   return needFunds(state, allianceCost(state, terms));
 }

@@ -1,3 +1,4 @@
+import { byText } from '../../utils.js';
 import { unrestLevel } from '../crisis.js';
 import { nationalEconomy } from '../economy.js';
 import { crowdUnits, policesProvince } from '../protests.js';
@@ -24,7 +25,7 @@ const seenBy =
 const hottest = (view: ConquestState) =>
   Object.values(view.provinces)
     .filter(({ id }) => policesProvince(view, id))
-    .sort((a, b) => b.unrest - a.unrest || a.id.localeCompare(b.id))[0];
+    .sort((a, b) => b.unrest - a.unrest || byText(a.id, b.id))[0];
 
 /** Rounds on the brink of war a president puts up with before sending troops to the streets. */
 const PATIENCE = 2;

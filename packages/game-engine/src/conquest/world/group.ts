@@ -11,7 +11,8 @@ import { spotAt } from './spots.js';
 import type { Spot } from './spots.js';
 import { logWorld, placeUnit, unitsOf, updateWorld } from './state.js';
 import type { WorldError } from './errors.js';
-import type { ArmedGroup, FieldUnitType, GroupKind } from './types.js';
+import { UNIT_PROFILES } from './units.js';
+import type { ArmedGroup, FieldUnit, FieldUnitType, GroupKind } from './types.js';
 
 export const GROUP_KINDS: readonly GroupKind[] = ['cartel', 'guerrilla'];
 export const GROUP_COST = 15;
@@ -155,12 +156,15 @@ export function groupForces(state: ConquestState): readonly FieldUnitType[] {
   return existsBy(state, FIRST_SMUGGLED_DRONE) ? forces : forces.filter((type) => type !== 'drone');
 }
 
+const onFoot = (state: ConquestState, side: FieldUnit['side']): FieldUnit[] =>
+  unitsOf(state, side).filter(({ type }) => UNIT_PROFILES[type].holds);
+
 /** Whoever has people on the ground at the end of the turn keeps it. */
 function settleGround(state: ConquestState, side: GroupSide): ConquestState {
   const group = groupOf(state, side);
   if (!group || (side === 'rebels' && !group.zones.length)) return state;
-  const held = unitsOf(state, side).reduce((next, { cell }) => takeZone(next, side, cell), state);
-  const patrolled = new Set(unitsOf(held, 'state').map(({ cell }) => cell));
+  const held = onFoot(state, side).reduce((next, { cell }) => takeZone(next, side, cell), state);
+  const patrolled = new Set(onFoot(held, 'state').map(({ cell }) => cell));
   return zonesOf(held, side)
     .filter((cell) => patrolled.has(cell))
     .reduce((next, cell) => loseZone(next, side, cell), held);

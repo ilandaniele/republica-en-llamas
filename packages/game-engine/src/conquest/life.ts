@@ -6,6 +6,8 @@ import { existsBy } from './scenarios.js';
 import { TRADES } from './trades.js';
 import type { ConquestLife, ConquestState, ConquestTrade, LifeLogEntry, TradeChapter } from './types.js';
 
+/** An endless life keeps its latest chapters; saves with more are refused. */
+export const MAX_CHAPTERS = 40;
 /** Turns a new trade ties the player down before they can leave it. */
 export const TRADE_COOLDOWN = 5;
 /** Leaving a trade costs the retraining, and part of the name made in it. */
@@ -107,7 +109,7 @@ export function changeTrade(state: ConquestState, trade: ConquestTrade): Conques
   const changed = updateLife(
     { ...state, player: { ...paid, path: trade, rank } },
     {
-      chapters: [...past, { trade, from: turn, to: null, rank }],
+      chapters: [...past.slice(1 - MAX_CHAPTERS), { trade, from: turn, to: null, rank }],
       changeReadyAt: turn + TRADE_COOLDOWN,
       signatureReadyAt: 0,
     },
@@ -127,7 +129,5 @@ export function convict(state: ConquestState): ConquestState {
   return updateLife(state, { convicted: true });
 }
 
-/** Generous bound for untrusted saves: the cooldown leaves room for far fewer. */
-export const MAX_CHAPTERS = 40;
 export const isRank = (value: unknown) =>
   Number.isInteger(value) && (value as number) >= 0 && (value as number) <= MAX_PATH_RANK;

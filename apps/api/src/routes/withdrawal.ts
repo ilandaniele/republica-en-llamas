@@ -1,6 +1,7 @@
 import type { RouteContext } from '../context.js';
 import { json } from '../http.js';
 import { readOrderProof } from '../orderForm.js';
+import { DAY_MS } from '../time.js';
 import {
   alreadyRefundedPage,
   WITHDRAWAL_DAYS,
@@ -10,8 +11,6 @@ import {
   withdrawalNotFoundPage,
   withdrawalRequestedPage,
 } from '../withdrawalPage.js';
-
-const DAY_MS = 86_400_000;
 
 const ORDER_SQL = `select o.order_id, o.created_at, c.revoked_at, w.request_number
   from store_orders o

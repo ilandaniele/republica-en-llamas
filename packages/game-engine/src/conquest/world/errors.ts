@@ -14,6 +14,7 @@ export type WorldError =
   | 'needs_tech'
   | 'needs_arms'
   | 'too_many_units'
+  | 'arms_full'
   | 'thin_garrison'
   | 'not_here'
   | 'not_president'

@@ -129,7 +129,7 @@ export function contest(state: ConquestState, office: ConquestOffice): [Election
   );
   const rival = projected.rival + rollBetween(rng, 2, 6);
   const threshold = SEAT_THRESHOLD[office];
-  const won = threshold !== undefined ? share >= threshold : share > rival;
+  const won = !!state.player.party && (threshold !== undefined ? share >= threshold : share > rival);
   return [{ won, share, rival }, next];
 }
 

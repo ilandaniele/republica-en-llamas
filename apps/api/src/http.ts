@@ -1,3 +1,5 @@
+import { DAY_MS } from './time.js';
+
 export class RequestError extends Error {
   constructor(
     public status: number,
@@ -42,8 +44,6 @@ export function isRecord(value: unknown): value is Record<string, unknown> {
 export function json(body: unknown, status = 200, headers: Record<string, string> = {}): Response {
   return new Response(JSON.stringify(body), { status, headers: { ...API_HEADERS, ...headers } });
 }
-
-const DAY_MS = 86_400_000;
 
 export function secondsUntilUtcMidnight(now = Date.now()): number {
   return Math.ceil((DAY_MS - (now % DAY_MS)) / 1000);

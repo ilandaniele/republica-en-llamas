@@ -6,9 +6,8 @@ import {
 } from 'cloudflare:test';
 import { describe, expect, it, vi } from 'vitest';
 import worker from '../index.js';
+import { DAY_MS, HOUR_MS } from '../time.js';
 
-const HOUR_MS = 3_600_000;
-const DAY_MS = 24 * HOUR_MS;
 const iso = (ms: number) => new Date(ms).toISOString();
 
 function insertUser(id: string, isAnonymous: boolean, now: number): D1PreparedStatement {

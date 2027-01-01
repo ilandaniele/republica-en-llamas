@@ -1,5 +1,5 @@
-import { CAPITAL } from '../constants.js';
 import type { ConquestState } from '../types.js';
+import { seatProvince } from './atom/state.js';
 import { capitalCell, cellDistance, nearestProvince } from './grid.js';
 import { commandsUnit } from './command.js';
 import { changeUnit, logWorld, placeUnit, unitsOf } from './state.js';
@@ -14,15 +14,16 @@ export function dispatchState(state: ConquestState, type: FieldUnitType, cell: n
   const closest = unitsOf(state, 'state')
     .filter((unit) => unit.type === type && cellDistance(unit.cell, cell) <= NEARBY)
     .sort((a, b) => cellDistance(a.cell, cell) - cellDistance(b.cell, cell) || a.id - b.id)[0];
-  const told = logWorld(state, 'dispatched', { unit: type, province });
-  if (closest) return changeUnit(told, closest.id, { target: cell });
-  const from = state.provinces[province]!.force === 'state' ? province : CAPITAL;
-  return placeUnit(told, capitalCell(from), {
-    type,
-    side: 'state',
-    moves: UNIT_PROFILES[type].moves,
-    target: cell,
-  });
+  const from = state.provinces[province]!.force === 'state' ? province : seatProvince(state);
+  const sent = closest
+    ? changeUnit(state, closest.id, { target: cell })
+    : placeUnit(state, capitalCell(from), {
+        type,
+        side: 'state',
+        moves: UNIT_PROFILES[type].moves,
+        target: cell,
+      });
+  return sent === state ? state : logWorld(sent, 'dispatched', { unit: type, province });
 }
 
 /** Whether the computer moves the state's army, because the player does not command that unit. */

@@ -1,8 +1,8 @@
-import { clamp } from '../../../utils.js';
+import { byText, clamp } from '../../../utils.js';
 import { holdsPresidency } from '../../presidency.js';
 import type { ConquestState } from '../../types.js';
 import { BORDERING_NATIONS, nationAt } from '../grid.js';
-import { logWorld, updateWorld } from '../state.js';
+import { isAtWarWith, logWorld, updateWorld } from '../state.js';
 import type { AbroadLife, AbroadMovement, AbroadShift } from '../types.js';
 
 export const ABROAD_MOVEMENTS: readonly AbroadMovement[] = ['left', 'centre', 'right'];
@@ -29,7 +29,7 @@ export const lifeIn = (state: ConquestState, nation: string): AbroadLife =>
 
 /** The countries where the player already is somebody, the one that knows them best first. */
 export const livesAbroad = (state: ConquestState): [nation: string, life: AbroadLife][] =>
-  Object.entries(state.world!.abroad ?? {}).sort((a, b) => b[1].fame - a[1].fame || a[0].localeCompare(b[0]));
+  Object.entries(state.world!.abroad ?? {}).sort((a, b) => b[1].fame - a[1].fame || byText(a[0], b[0]));
 
 export function rankIn(state: ConquestState, nation: string): AbroadRank {
   const { movement, militancy, hasSeat } = lifeIn(state, nation);
@@ -41,8 +41,6 @@ export function rankIn(state: ConquestState, nation: string): AbroadRank {
 
 export const isBanned = (state: ConquestState, nation: string): boolean =>
   (lifeIn(state, nation).bannedUntil ?? 0) > state.turn;
-const isAtWarWith = (state: ConquestState, nation: string): boolean =>
-  state.world!.wars.some((war) => war.nation === nation);
 
 /** Neither an enemy nor somebody thrown out gets past the border. */
 export const isBorderClosed = (state: ConquestState, nation: string): boolean =>

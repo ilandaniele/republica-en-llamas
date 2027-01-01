@@ -4,6 +4,8 @@ export const CONQUEST_CLOUD_ES: Record<string, string> = {
   'conquest.cloud.account':
     'Se guarda en tu cuenta al terminar cada turno, para que sigas en otro dispositivo.',
   'conquest.cloud.local': 'Guardada en este navegador',
+  'conquest.cloud.nowhere':
+    'No se pudo guardar: este navegador no tiene lugar. Si cerrás la página, perdés lo último que hiciste',
   'conquest.cloud.syncing': 'Guardando en tu cuenta…',
   'conquest.cloud.synced': 'Guardada en tu cuenta',
   'conquest.cloud.failed':
@@ -88,6 +90,8 @@ export const CONQUEST_CLOUD_EN: Record<string, string> = {
   'conquest.cloud.account':
     'Saved to your account at the end of each turn, so you can continue on another device.',
   'conquest.cloud.local': 'Saved in this browser',
+  'conquest.cloud.nowhere':
+    'Could not save: this browser has no room. If you close the page you lose your last moves',
   'conquest.cloud.syncing': 'Saving to your account…',
   'conquest.cloud.synced': 'Saved to your account',
   'conquest.cloud.failed': 'Not saved to your account: it stays in this browser and we retry next turn',

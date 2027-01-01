@@ -94,6 +94,7 @@ export const ACCOUNT_ES: Record<string, string> = {
   'recovery.intro':
     'Si olvidás tu contraseña, con tu mail y este código podés poner una nueva. Sirve una sola vez.',
   'recovery.saveNow': 'Guardalo ahora en un lugar seguro: no lo vas a poder ver de nuevo.',
+  'recovery.password': 'Escribí tu contraseña para generar el código',
   'recovery.copy': 'Copiar',
   'recovery.copied': 'Copiado',
   'recovery.activeSince': 'Tenés un código activo desde el {{date}}.',
@@ -216,6 +217,7 @@ export const ACCOUNT_EN: Record<string, string> = {
   'recovery.intro':
     'If you forget your password, your email and this code let you set a new one. It works only once.',
   'recovery.saveNow': 'Save it now in a safe place: you will not be able to see it again.',
+  'recovery.password': 'Type your password to create the code',
   'recovery.copy': 'Copy',
   'recovery.copied': 'Copied',
   'recovery.activeSince': 'You have an active code since {{date}}.',

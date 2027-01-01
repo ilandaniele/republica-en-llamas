@@ -102,8 +102,6 @@ export const MALVINAS_CARDS: EventCard[] = [
           mediaCredibilityDelta: 14,
           foreignReservesDelta: 2,
         },
-        requiresVote: true,
-        voteChance: 0.55,
       },
       {
         id: 'malvinas_002_d',

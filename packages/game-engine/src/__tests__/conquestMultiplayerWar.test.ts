@@ -23,6 +23,8 @@ import {
   turnPoints,
 } from '../index.js';
 import type { ConquestMatch, ConquestMatchLogEntry, ConquestSeatOptions } from '../index.js';
+import { holdMatchElections } from '../conquest/multiplayer/elections.js';
+import { settleWar, toppleSeat } from '../conquest/multiplayer/war.js';
 import { editSeat, editProvince, seat } from './matchEdits.js';
 
 const HOME_1 = '50';
@@ -305,6 +307,36 @@ describe('event cards online', () => {
     expect(toppled).not.toBeNull();
     expect(seat(toppled!, 's1').career.status).toBe('resistance');
     expect(seat(toppled!, 's1').event).toMatchObject({ province: CAPITAL, outcome: 'uprising' });
+  });
+});
+
+describe('a coup on a president who holds the capital', () => {
+  const toppled = () => {
+    const match = editSeat(warMatch(), 's1', { office: 'presidente' });
+    return toppleSeat(withHolders(match, { [CAPITAL]: 's1', [HOME_1]: 's1', [HOME_2]: 's2' }), 's1');
+  };
+
+  it('takes the capital with it, so that power has to be won back', () => {
+    const match = toppled();
+    expect(match.provinces[CAPITAL]!.force).toBe('rebels');
+    expect(provinceHolder(match, CAPITAL)).toBeNull();
+    expect(provinceHolder(match, HOME_1)).toBe('s1');
+    expect(seat(settleWar(match), 's1').career).toMatchObject({ status: 'resistance', office: 'civilian' });
+  });
+
+  it('puts out whoever has nowhere left to resist from', () => {
+    const match = editSeat(warMatch(), 's1', { office: 'presidente' });
+    const taken = Object.fromEntries(Object.keys(match.provinces).map((id) => [id, 's2']));
+    const ousted = toppleSeat(withHolders(match, taken), 's1');
+    expect(seat(ousted, 's1').career.status).toBe('eliminated');
+    expect(provinceHolder(ousted, HOME_1)).toBe('s2');
+  });
+
+  it('keeps rebels off the ballot', () => {
+    const rebel = editSeat(warMatch(), 's1', { office: 'gobernador', status: 'resistance' });
+    const voted = holdMatchElections(rebel);
+    expect(seat(voted, 's1').career.office).toBe('civilian');
+    expect(voted.log.some((entry) => entry.kind === 'reelection' && entry.seat === 's1')).toBe(false);
   });
 });
 

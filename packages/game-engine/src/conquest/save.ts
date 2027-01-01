@@ -1,3 +1,4 @@
+import { ECONOMIC_MEASURE_IDS } from './measures.js';
 import { CARD_REGISTRY } from '../events/index.js';
 import { isRecord } from '../runValidation.js';
 import { CONQUEST_PARTIES, CONQUEST_PROVINCE_IDS, CONQUEST_TRADES, OFFICE_LADDER } from './constants.js';
@@ -9,7 +10,7 @@ import { withLifeDefaults } from './life.js';
 import { isLife, isLifeEntry } from './lifeChecks.js';
 import { isProvinceId } from './multiplayer/schema.js';
 import { withCareerDefaults } from './paths.js';
-import { renewPresidentialCard } from './presidency.js';
+import { holdsPresidency, renewPresidentialCard, syncPresidency } from './presidency.js';
 import { withPoliticsDefaults } from './politics/state.js';
 import { isPolitics } from './politics/validate.js';
 import { parseConquestRecord } from './replay.js';
@@ -116,7 +117,10 @@ function isNationalGovernment(value: unknown): boolean {
       'gdpGrowth',
     ]) &&
     areNumbers(value.congress as Json, ['governmentSeats', 'oppositionSeats', 'independentSeats']) &&
-    areLists(value, ['activeCrises', 'activeShocks', 'drawnCardIds', 'history', 'characters'])
+    areLists(value, ['activeCrises', 'activeShocks', 'drawnCardIds', 'history', 'characters']) &&
+    ['activeCrises', 'activeShocks', 'history', 'characters'].every((key) =>
+      (value[key] as unknown[]).every(isRecord),
+    )
   );
 }
 
@@ -137,7 +141,9 @@ function isEconomy(value: Json): boolean {
     isRecord(value.readyAt) &&
     Object.values(value.readyAt).every(Number.isFinite) &&
     Array.isArray(value.bills) &&
-    value.bills.every((bill) => isRecord(bill) && typeof bill.measure === 'string' && isCount(bill.due))
+    value.bills.every(
+      (bill) => isRecord(bill) && isOneOf(ECONOMIC_MEASURE_IDS, bill.measure) && isCount(bill.due),
+    )
   );
 }
 
@@ -225,6 +231,10 @@ function withSenators(state: ConquestState): ConquestState {
   return isSenator ? { ...state, player: { ...state.player, office: 'senador' } } : state;
 }
 
+/** A president without the office can neither answer the waiting card nor close the turn. */
+const settlePresidency = (state: ConquestState): ConquestState =>
+  holdsPresidency(state) ? renewPresidentialCard(state) : syncPresidency(state);
+
 function parseGame(value: unknown): ConquestState | null {
   if (!isRecord(value) || value.version !== 1 || !isRecord(value.player)) return null;
   const { provinces } = value;
@@ -242,7 +252,7 @@ function parseGame(value: unknown): ConquestState | null {
     isEconomy(game.economy as unknown as Json) &&
     isPolitics(game.politics) &&
     isLife(game.life, game.player.path);
-  return isValid ? renewPresidentialCard(withoutLastTurn(withSenators(game))) : null;
+  return isValid ? settlePresidency(withoutLastTurn(withSenators(game))) : null;
 }
 
 /**

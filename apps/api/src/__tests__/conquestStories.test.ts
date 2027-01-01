@@ -5,6 +5,7 @@ import type { RouteContext } from '../context.js';
 import { StoryReferee } from '../conquest/StoryReferee.js';
 import type { Env } from '../env.js';
 import { errorResponse } from '../http.js';
+import { enforceDailyLimit } from '../rateLimit.js';
 import { startConquest } from '../routes/conquestRuns.js';
 import {
   CONQUEST_STORIES_SQL,
@@ -166,6 +167,13 @@ describe('ranking of endless games', () => {
     expect((await submit(record)).body).toEqual({ ...first.body, duplicate: true });
     expect(judge).toHaveBeenCalledTimes(1);
     expect((await submit({ ...record, moves: record.moves.slice(0, -1) })).status).toBe(409);
+  });
+
+  it('replays so many games a day for each account, broken ones included', async () => {
+    const { record } = await played();
+    for (let replay = 0; replay < 30; replay++) await enforceDailyLimit(db, 'alice', 'story-replay');
+    expect((await submit(record)).status).toBe(429);
+    expect(judge).not.toHaveBeenCalled();
   });
 
   it('refuses what it cannot replay', async () => {

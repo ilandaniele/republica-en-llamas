@@ -193,8 +193,6 @@ export interface Choice {
   id: string;
   textKey: string; // i18n key
   effects: ChoiceEffect;
-  requiresVote?: boolean;
-  voteChance?: number; // 0-1, probability of passing without negotiation
   instantGameOver?: GameOverReason; // triggers immediate game over instead of normal effect
 }
 

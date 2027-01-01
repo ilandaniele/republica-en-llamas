@@ -55,6 +55,11 @@ export const ANIBAL_RULES: RadioRule[] = [
     condition: (s) => s.economic.foreignReserves < 20,
   },
   {
+    id: 'finalStretch',
+    lineCount: 3,
+    condition: (s) => s.turn >= 45,
+  },
+  {
     id: 'lateTerm',
     lineCount: 3,
     condition: (s) => s.turn > 30,
@@ -63,11 +68,6 @@ export const ANIBAL_RULES: RadioRule[] = [
     id: 'firstTurns',
     lineCount: 3,
     condition: (s) => s.turn <= 5,
-  },
-  {
-    id: 'finalStretch',
-    lineCount: 3,
-    condition: (s) => s.turn >= 45,
   },
   {
     id: 'general',

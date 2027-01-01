@@ -1,3 +1,4 @@
+import { byText } from '../../utils.js';
 import { CONQUEST_PROVINCE_IDS } from '../constants.js';
 import { shiftNation } from '../economy.js';
 import { holdsPresidency } from '../presidency.js';
@@ -8,9 +9,8 @@ import { atomOf } from './atom/state.js';
 import { voteBill } from './congress.js';
 import { BORDERING_NATIONS } from './grid.js';
 import { NATIONS, WAR_RUNG, changeTies, nationOf, nationsNow, tiesWith, warmTo } from './nations.js';
-import { isAtWarWith } from './battle.js';
 import { hasTech } from './tech.js';
-import { addScene, dealWorldCard, logWorld, unitsOf, updateWorld } from './state.js';
+import { addScene, dealWorldCard, isAtWarWith, logWorld, unitsOf, updateWorld } from './state.js';
 import type { WorldError } from './errors.js';
 import type { War } from './types.js';
 
@@ -74,9 +74,8 @@ function peaceError(war: War | undefined, turn: number): WorldError | null {
   return isWearyEnemy(war, turn) ? null : 'unwilling';
 }
 
-/** Threats and attacks on the same country, once a turn. */
-const HARSH: readonly Diplomacy[] = ['escalate', 'strike'];
-const harshKey = (nation: string): string => `harsh:${nation}`;
+/** An embassy handles one matter a turn. */
+const talksKey = (nation: string): string => `talks:${nation}`;
 
 function strikeError(state: ConquestState, tension: number): WorldError | null {
   if (tension < CLASH_RUNG) return 'wrong_rung';
@@ -86,7 +85,7 @@ function strikeError(state: ConquestState, tension: number): WorldError | null {
 export function diplomacyError(state: ConquestState, nation: string, move: Diplomacy): WorldError | null {
   if (!holdsPresidency(state)) return 'not_president';
   if (state.player.funds < (DIPLOMACY_COST[move] ?? 0)) return 'needs_funds';
-  if (HARSH.includes(move) && state.world!.dealt[harshKey(nation)] === state.turn) return 'not_ready';
+  if (state.world!.dealt[talksKey(nation)] === state.turn) return 'not_ready';
   const war = warWith(state, nation);
   const { tension } = tiesWith(state, nation);
   if (move === 'peace') return peaceError(war, state.turn);
@@ -168,7 +167,7 @@ export function rallyAlly(state: ConquestState, enemy: string): ConquestState {
   const ally = Object.keys(nations)
     .filter((id) => id !== enemy && !isAtWarWith(state, id) && !nations[id]!.treaties.includes('defense'))
     .filter((id) => nations[id]!.relation >= FRIEND_RELATION)
-    .sort((a, b) => nations[b]!.relation - nations[a]!.relation || a.localeCompare(b))[0];
+    .sort((a, b) => nations[b]!.relation - nations[a]!.relation || byText(a, b))[0];
   if (!ally) return state;
   const joined = changeTies(state, ally, ({ treaties }) => ({ treaties: [...treaties, 'defense'] }));
   return logWorld(joined, 'ally_joined', { nation: ally });
@@ -210,9 +209,7 @@ export function signPeace(state: ConquestState, nation: string): ConquestState {
 
 export function conductDiplomacy(before: ConquestState, nation: string, move: Diplomacy): ConquestState {
   const { player, world, turn } = before;
-  const state = HARSH.includes(move)
-    ? updateWorld(before, { dealt: { ...world!.dealt, [harshKey(nation)]: turn } })
-    : before;
+  const state = updateWorld(before, { dealt: { ...world!.dealt, [talksKey(nation)]: turn } });
   const cost = DIPLOMACY_COST[move] ?? 0;
   const paid = cost ? { ...state, player: { ...player, funds: player.funds - cost } } : state;
   switch (move) {

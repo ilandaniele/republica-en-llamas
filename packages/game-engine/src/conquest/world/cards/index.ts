@@ -1,3 +1,4 @@
+import { byText } from '../../../utils.js';
 import { applyEffect } from '../../effects.js';
 import { currentGovernment } from '../../politics/government.js';
 import { holdsPresidency } from '../../presidency.js';
@@ -66,7 +67,7 @@ export const isWorldCardId = (id: unknown): id is string =>
 function techOptions(state: ConquestState): WorldOption[] {
   const isAtomic = ({ branch }: Technology) => Number(branch === 'atomic');
   const open = openTechnologies(state).sort(
-    (a, b) => isAtomic(a) - isAtomic(b) || a.cost - b.cost || a.id.localeCompare(b.id),
+    (a, b) => isAtomic(a) - isAtomic(b) || a.cost - b.cost || byText(a.id, b.id),
   );
   const firsts = open.filter(({ branch }, i) => open.findIndex((other) => other.branch === branch) === i);
   return [...new Set([...firsts, ...open])]

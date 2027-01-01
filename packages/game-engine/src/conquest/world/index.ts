@@ -75,7 +75,8 @@ export type { Hold } from './atom/programme.js';
 export { READY as ATOM_READY, atomOf, isRuin, winterOf } from './atom/state.js';
 export type { AtomShift, WinterStage } from './atom/state.js';
 export { isInDanger, survivalBelow } from './atom/strike.js';
-export { attackOdds, attackTarget, isAtWarWith, isInRange } from './battle.js';
+export { attackOdds, attackTarget, isInRange } from './battle.js';
+export { isAtWarWith } from './state.js';
 export type { AttackTarget, Odds } from './battle.js';
 export {
   CHAPTER_POINTS,

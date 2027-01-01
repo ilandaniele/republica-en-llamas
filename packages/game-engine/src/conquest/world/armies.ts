@@ -17,14 +17,25 @@ import {
   capitalCell,
   cellDistance,
   foreignCityCell,
+  isAbroad,
   isSea,
   nearestCell,
+  nearestProvince,
 } from './grid.js';
 import { marchUnit } from './march.js';
 import { isHidden } from './movement.js';
 import { nationOf, withTreaty } from './nations.js';
 import { hasTech } from './tech.js';
-import { findUnit, isBesieged, placeUnit, unitsOf, updateWorld } from './state.js';
+import {
+  changeUnit,
+  clearTarget,
+  findUnit,
+  freeCellNear,
+  isBesieged,
+  placeUnit,
+  unitsOf,
+  updateWorld,
+} from './state.js';
 import { MAX_STRENGTH, UNIT_PROFILES } from './units.js';
 import type { ConquestWorld, FieldUnit, FieldUnitType, War } from './types.js';
 
@@ -255,6 +266,17 @@ export function isCornered(state: ConquestState): boolean {
   return units.some((unit) => unit.side === 'state' && cellDistance(unit.cell, hero.cell) <= 1);
 }
 
+/** With no war left, nobody has business on foreign soil: whoever is still there goes back to barracks. */
+export function recallArmies(state: ConquestState): ConquestState {
+  if (state.world!.wars.length) return state;
+  return unitsOf(state, 'state')
+    .filter(({ cell }) => isAbroad(cell))
+    .reduce((next, unit) => {
+      const cell = freeCellNear(next, unit, capitalCell(nearestProvince(unit.cell)));
+      return cell === null ? next : changeUnit(clearTarget(next, unit.id), unit.id, { cell, trail: [] });
+    }, state);
+}
+
 /** A change of regime moves every flag: the units follow the provinces they came from. */
 export function alignFlags(state: ConquestState): ConquestState {
   const world = state.world!;
@@ -284,8 +306,5 @@ function hasArrived({ units }: ConquestWorld, { id, side, cell, target }: FieldU
 export function clearArrivals(state: ConquestState): ConquestState {
   return state
     .world!.units.filter((unit) => hasArrived(state.world!, unit))
-    .reduce((next, { id }) => {
-      const { target: _target, ...idle } = findUnit(next, id)!;
-      return updateWorld(next, { units: next.world!.units.map((unit) => (unit.id === id ? idle : unit)) });
-    }, state);
+    .reduce((next, { id }) => clearTarget(next, id), state);
 }

@@ -446,7 +446,6 @@ export const SCANDAL_CARDS: EventCard[] = [
       {
         id: 'scn_014_a',
         textKey: 'event.scn_014.choice_a',
-        requiresVote: true,
         effects: { marketConfidenceDelta: 12, deficitDelta: -6, stabilityDelta: -5, popularityDelta: -6 },
       },
       {
@@ -606,7 +605,6 @@ export const SCANDAL_CARDS: EventCard[] = [
       {
         id: 'scn_019_a',
         textKey: 'event.scn_019.choice_a',
-        requiresVote: true,
         effects: { popularityDelta: 13, stabilityDelta: 10, deficitDelta: 10 },
       },
       {

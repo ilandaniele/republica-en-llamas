@@ -1,3 +1,4 @@
+import { byText } from '../../../utils.js';
 import { stepRng } from '../../support.js';
 import type { ConquestState } from '../../types.js';
 import { nationOf, nationsNow, tiesWith } from '../nations.js';
@@ -124,7 +125,7 @@ const DRAGGED_CHANCE = 0.3;
 function dragArgentina(state: ConquestState, luck: number): ConquestState {
   const foe = ableNations(state)
     .map((id) => ({ id, relation: tiesWith(state, id).relation }))
-    .sort((a, b) => a.relation - b.relation || a.id.localeCompare(b.id))[0];
+    .sort((a, b) => a.relation - b.relation || byText(a.id, b.id))[0];
   return foe && luck < DRAGGED_CHANCE ? launchAt(state, foe.id) : state;
 }
 

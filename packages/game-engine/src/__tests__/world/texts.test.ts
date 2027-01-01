@@ -158,6 +158,7 @@ const ERRORS: Record<WorldError, true> = {
   needs_tech: true,
   needs_arms: true,
   too_many_units: true,
+  arms_full: true,
   thin_garrison: true,
   not_here: true,
   not_president: true,

@@ -1,3 +1,4 @@
+import { byText } from '../../utils.js';
 import { getConquestCard } from '../events.js';
 import { presidentialContenders } from '../politics/race.js';
 import type { ConquestBallot } from '../politics/types.js';
@@ -59,8 +60,7 @@ const standForOffice: Candidates = (match, seatId) =>
 function focusProvince(match: ConquestMatch, seatId: string): string {
   const { home, office, candidacy } = career(match, seatId);
   if (office !== 'presidente' && candidacy !== 'presidente') return home;
-  return Object.values(match.provinces).sort((a, b) => b.weight - a.weight || a.id.localeCompare(b.id))[0]!
-    .id;
+  return Object.values(match.provinces).sort((a, b) => b.weight - a.weight || byText(a.id, b.id))[0]!.id;
 }
 
 const campaign: Candidates = (match, seatId) => [

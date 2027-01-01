@@ -82,7 +82,7 @@ export function raiseUnit(state: ConquestState, type: FieldUnitType, province: s
     ...state,
     player: { ...state.player, funds: state.player.funds - raiseCost(state, type) },
   };
-  return placeUnit(paid, at, { type, side });
+  return placeUnit(paid, at, { type, side, hasFought: true });
 }
 
 export const COLUMN_TYPES = ['infantry', 'police', 'gendarmerie', 'rebels'] as const;
@@ -122,7 +122,7 @@ export function garrisonable(state: ConquestState, unit: FieldUnit): string | nu
 
 export function joinGarrison(state: ConquestState, unit: FieldUnit): ConquestState {
   const province = garrisonable(state, unit)!;
-  const troops = Math.max(1, Math.round((COLUMN_TROOPS * unit.strength) / MAX_STRENGTH));
+  const troops = Math.max(1, Math.floor((COLUMN_TROOPS * unit.strength) / MAX_STRENGTH));
   return withProvince(removeUnit(state, unit.id), province, (p) =>
     recruit(p, troops, UNIT_PROFILES[unit.type].garrison!),
   );

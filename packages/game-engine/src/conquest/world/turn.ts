@@ -1,9 +1,11 @@
+import { byText } from '../../utils.js';
 import { holdsPresidency } from '../presidency.js';
 import type { ConquestLogEntry, ConquestState } from '../types.js';
 import { rebelBase } from '../war.js';
 import {
   alignFlags,
   clearArrivals,
+  recallArmies,
   continueMarches,
   musterArmies,
   restUnits,
@@ -39,9 +41,7 @@ const isMilestone = (entry: ConquestLogEntry) => entry.kind === 'election' && en
 function directResearch(state: ConquestState): ConquestState {
   const open = openTechnologies(state).filter(({ branch }) => branch !== 'atomic');
   if (holdsPresidency(state) || state.world!.research.current || !open.length) return state;
-  const next = [...open].sort((a, b) => a.cost - b.cost || a.id.localeCompare(b.id))[
-    state.turn % open.length
-  ]!;
+  const next = [...open].sort((a, b) => a.cost - b.cost || byText(a.id, b.id))[state.turn % open.length]!;
   return chooseTechnology(state, next.id);
 }
 
@@ -49,7 +49,7 @@ function directResearch(state: ConquestState): ConquestState {
 export function runWorld(state: ConquestState): ConquestState {
   const quiet = updateWorld(state, { scenes: [] });
   const fought = runTurf(
-    runZones(runSieges(clearArrivals(runArmies(musterArmies(restUnits(alignFlags(quiet))))))),
+    runZones(runSieges(clearArrivals(runArmies(musterArmies(restUnits(recallArmies(alignFlags(quiet)))))))),
   );
   return runRelations(runFaiths(runDecrees(runResearch(directResearch(fought)))));
 }

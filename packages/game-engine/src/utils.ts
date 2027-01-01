@@ -2,6 +2,9 @@ export function clamp(value: number, min: number, max: number): number {
   return Math.max(min, Math.min(max, value));
 }
 
+/** Orders ids the same in every browser: a ranked game is played again on the server. */
+export const byText = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0);
+
 /**
  * Seeded pseudo-random number generator (mulberry32).
  * Returns a function that yields numbers in [0, 1).

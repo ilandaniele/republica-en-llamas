@@ -1,9 +1,8 @@
 import { usageDay } from './ai/usage.js';
 import { RATE_LIMIT_WINDOW_MS } from './rateLimit.js';
 import { conquestTicketCutoff } from './tickets.js';
+import { DAY_MS, HOUR_MS } from './time.js';
 
-const HOUR_MS = 3_600_000;
-const DAY_MS = 24 * HOUR_MS;
 const NEWS_DAYS = 30;
 export const CLEANUP_BATCH_SIZE = 2000;
 /** Every batch is a query, and one run of the Worker has a limit of them. */

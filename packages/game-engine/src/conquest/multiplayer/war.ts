@@ -1,3 +1,4 @@
+import { byText } from '../../utils.js';
 import { CAPITAL, SUPPLIES_PER_BATTLE } from '../constants.js';
 import { runCollapse } from '../collapse.js';
 import { defaultMarch, isFriendlyGround } from '../command.js';
@@ -195,20 +196,28 @@ export function dropLostHolders(match: ConquestMatch): ConquestMatch {
   });
 }
 
-function pickBase(match: ConquestMatch, seat: ConquestSeat): string {
+/** Where a toppled seat can still raise an army: never in a province of somebody else. */
+function pickBase(match: ConquestMatch, seat: ConquestSeat): string | undefined {
   const candidates = [seat.career.home, '06', ...Object.keys(match.provinces).sort()];
-  return (
-    candidates.find(
-      (id) => id !== CAPITAL && match.provinces[id]!.force !== 'foreign' && !provinceHolder(match, id),
-    ) ?? seat.career.home
+  return candidates.find(
+    (id) => id !== CAPITAL && match.provinces[id]!.force !== 'foreign' && !provinceHolder(match, id),
   );
+}
+
+/** The regime that topples a president keeps the capital, whoever's army was in it. */
+function loseCapital(match: ConquestMatch): ConquestMatch {
+  const isHostile = HOSTILE.includes(match.provinces[CAPITAL]!.force);
+  const next = isHostile ? match : updateProvince(match, CAPITAL, () => ({ force: 'rebels' }));
+  return withHolders(next, (holders) => void delete holders[CAPITAL]);
 }
 
 /**
  * A coup topples a seat: like the solo uprising, the unheld state apparatus joins the new regime
- * (rebels) and the seat resists from its army's provinces, or from a fresh base.
+ * (rebels) and the seat resists from its army's provinces, or from a fresh base; with nowhere left
+ * to go it is out.
  */
-export function toppleSeat(match: ConquestMatch, seatId: string): ConquestMatch {
+export function toppleSeat(before: ConquestMatch, seatId: string): ConquestMatch {
+  const match = loseCapital(before);
   const holders = match.war?.holders ?? {};
   const provinces = Object.fromEntries(
     Object.entries(match.provinces).map(([id, p]) => {
@@ -219,6 +228,7 @@ export function toppleSeat(match: ConquestMatch, seatId: string): ConquestMatch 
   let next: ConquestMatch = { ...match, provinces };
   if (!Object.values(holders).includes(seatId)) {
     const base = pickBase(next, findSeat(next, seatId)!);
+    if (!base) return eliminate(next, seatId);
     next = updateProvince(next, base, (p) => ({ force: 'resistance', ...risingGarrison(p) }));
     next = withHolders(next, (h) => void (h[base] = seatId));
   }
@@ -303,7 +313,7 @@ function fallbackBases(match: ConquestMatch, { career: { home, party } }: Conque
       (a, b) =>
         Number(adjacent.includes(b.id)) - Number(adjacent.includes(a.id)) ||
         b.support[party] - a.support[party] ||
-        a.id.localeCompare(b.id),
+        byText(a.id, b.id),
     )
     .map((province) => province.id);
 }

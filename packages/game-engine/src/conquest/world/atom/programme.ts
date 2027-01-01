@@ -1,3 +1,4 @@
+import { byText } from '../../../utils.js';
 import { shiftNation } from '../../economy.js';
 import { holdsPresidency } from '../../presidency.js';
 import { stepRng } from '../../support.js';
@@ -72,7 +73,7 @@ const enemyOf = (state: ConquestState): string | null =>
   greatPowers
     .filter(({ id }) => !atomOf(state).lost.includes(id))
     .map(({ id }) => ({ id, relation: tiesWith(state, id).relation }))
-    .sort((a, b) => a.relation - b.relation || a.id.localeCompare(b.id))[0]?.id ?? null;
+    .sort((a, b) => a.relation - b.relation || byText(a.id, b.id))[0]?.id ?? null;
 
 /** Someone would rather bomb the laboratory than wait; once the bomb works it is too late for that. */
 function suffersRaid(state: ConquestState, luck: number): ConquestState {

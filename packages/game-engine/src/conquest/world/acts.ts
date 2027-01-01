@@ -10,7 +10,7 @@ import { isRuin } from './atom/state.js';
 import { dispatchState } from './dispatch.js';
 import { growFaith } from './faith.js';
 import { disbandGroup, protectionError, takeZone, zoneError } from './group.js';
-import { gainArms, goUnderground, hidLately } from './hiding.js';
+import { MAX_ARMS, gainArms, goUnderground, hidLately } from './hiding.js';
 import { isInside, shiftJail } from './jail.js';
 import { JAIL_ACTS } from './jailActs.js';
 import { leadsResistance } from './sides.js';
@@ -89,6 +89,8 @@ export const shrineFaith = (cell: number): Faith =>
 
 const outlawOnly = (state: ConquestState): WorldError | null => (leadsResistance(state) ? null : 'not_here');
 /** Whoever is outside the law and can still lead one more unit. */
+const armsBuyer = (state: ConquestState): WorldError | null =>
+  outlawOnly(state) ?? (state.world!.arms >= MAX_ARMS ? 'arms_full' : null);
 const recruiterOnly = (state: ConquestState): WorldError | null =>
   outlawOnly(state) ?? roomError(state, 'resistance');
 const armedOnly = (state: ConquestState): WorldError | null =>
@@ -143,7 +145,7 @@ export const ACTS: Record<ActId, Act> = {
   buy_arms: {
     at: ['port', 'border'],
     effect: { funds: -12, heat: 6 },
-    error: outlawOnly,
+    error: armsBuyer,
     risk: { chance: 0.8, caught: { heat: 15, security: -8 } },
     apply: (state) => gainArms(state, 2),
     news: 'arms_stolen',
@@ -152,7 +154,7 @@ export const ACTS: Record<ActId, Act> = {
   steal_arms: {
     at: ['base', 'naval'],
     effect: { heat: 14, renown: 3 },
-    error: outlawOnly,
+    error: armsBuyer,
     risk: { chance: 0.6, caught: { heat: 20, security: -15 } },
     apply: (state) => gainArms(state, 2),
     answer: ['police', 'gendarmerie'],
