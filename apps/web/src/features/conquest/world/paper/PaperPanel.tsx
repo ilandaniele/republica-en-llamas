@@ -1,12 +1,10 @@
 import { useTranslation } from 'react-i18next';
-import { MAX_STAGE, flashpointCard } from '@republica/game-engine';
+import { MAX_STAGE } from '@republica/game-engine';
 import type { ConquestLogEntry, ConquestState, Flashpoint } from '@republica/game-engine';
-import { EventIllustration } from '../../../../components/illustrations/EventIllustration.js';
 import { currentLocale } from '../../../../lib/locale.js';
 import { chronicleText } from '../../chronicle.js';
-import { worldCardScene } from '../worldCardScenes.js';
 import { headlineText } from '../worldNews.js';
-import { homeNews, openTroubles, settledNews } from './frontPage.js';
+import { homeNews, openTroubles, pressPhoto, settledNews } from './frontPage.js';
 import './paper.css';
 
 /** How bad it got, in words and in steps. */
@@ -27,15 +25,17 @@ function Severity({ stage }: { stage: number }) {
 function Trouble({ game, trouble, isLead }: { game: ConquestState; trouble: Flashpoint; isLead?: boolean }) {
   const { t } = useTranslation();
   const { kind, stage, since, real } = trouble;
-  const { scene, category } = worldCardScene(flashpointCard(kind, false));
   const Heading = isLead ? 'h3' : 'h4';
   return (
     <article className="paper-story" data-lead={isLead}>
-      {isLead && (
-        <div className="paper-picture">
-          <EventIllustration eventCategory={category} scene={scene} />
-        </div>
-      )}
+      <img
+        className="paper-picture"
+        src={pressPhoto(kind)}
+        alt=""
+        width={1024}
+        height={576}
+        decoding="async"
+      />
       <div>
         <Heading>{headlineText(t, trouble)}</Heading>
         <p>{t(`conquest.world.flashEffect.${kind}`)}</p>
