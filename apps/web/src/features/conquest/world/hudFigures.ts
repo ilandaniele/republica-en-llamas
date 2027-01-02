@@ -1,5 +1,6 @@
 import {
   ASSASSINATION_THRESHOLD,
+  TIRED,
   atomOf,
   nationalUnrest,
   provincesOnTheBrink,
@@ -9,6 +10,8 @@ import {
   crimeAround,
   crimeLevel,
   debtOf,
+  energyOf,
+  hasGuards,
   nationalEconomy,
   turnsUntilElection,
   walletOf,
@@ -24,7 +27,8 @@ import { isMoneyShort } from './worldLabels.js';
 
 type Reading = (state: ConquestState) => number | undefined;
 
-const FEW_GUARDS = 35;
+const EXPOSED = 35;
+const HALF_WAY = 50;
 const CRIME_TONES = { low: 'good', medium: 'warn', high: 'bad', extreme: 'bad' } as const;
 const WALLET_TONES = { debt: 'bad', broke: 'bad', tight: 'warn', steady: 'good', rich: 'good' } as const;
 const UNREST_TONES = { calm: 'good', protest: 'warn', riot: 'bad', revolt: 'bad' } as const;
@@ -133,9 +137,19 @@ function walletNote(t: Translate, game: ConquestState): string {
   return t(`conquest.world.money.${isMoneyShort(game) ? 'warning' : 'level'}.${level}`, amounts);
 }
 
-function guardsTone(security: number): 'good' | 'warn' | 'bad' {
+function safetyTone(security: number): 'good' | 'warn' | 'bad' {
   if (security < ASSASSINATION_THRESHOLD) return 'bad';
-  return security < FEW_GUARDS ? 'warn' : 'good';
+  return security < EXPOSED ? 'warn' : 'good';
+}
+
+function safetyNote(t: Translate, game: ConquestState): string {
+  if (game.player.security < ASSASSINATION_THRESHOLD) return t('conquest.hud.securityLow');
+  return t(hasGuards(game) ? 'conquest.hud.guarded' : 'conquest.hud.unguarded');
+}
+
+function energyTone(energy: number): 'good' | 'warn' | 'bad' {
+  if (energy < TIRED) return 'bad';
+  return energy < HALF_WAY ? 'warn' : 'good';
 }
 
 /** What the player has: the coins beside their name. */
@@ -143,6 +157,7 @@ export function ownFigures(t: Translate, game: ConquestState, last: ConquestStat
   const change = changeSince(game, last);
   const { funds, renown, security } = game.player;
   const { dose } = atomOf(game);
+  const energy = energyOf(game);
   return [
     {
       item: 'money',
@@ -155,11 +170,19 @@ export function ownFigures(t: Translate, game: ConquestState, last: ConquestStat
     { item: 'renown', icon: 'personStar', value: renown, change: change(({ player }) => player.renown) },
     {
       item: 'security',
-      icon: 'guards',
+      icon: hasGuards(game) ? 'guards' : 'shield',
       value: security,
-      tone: guardsTone(security),
+      tone: safetyTone(security),
       change: change(({ player }) => player.security),
-      ...(security < ASSASSINATION_THRESHOLD && { note: t('conquest.hud.securityLow') }),
+      note: safetyNote(t, game),
+    },
+    {
+      item: 'energy',
+      icon: 'battery',
+      value: energy,
+      tone: energyTone(energy),
+      change: change(energyOf),
+      ...(energy < TIRED && { note: t('conquest.hud.tired') }),
     },
     ...(dose > 0
       ? [

@@ -29,6 +29,7 @@ import { voterError } from './voter.js';
 import type { VoterActionError } from './voter.js';
 import { civilWarStrongholds, commandedProvinces } from './war.js';
 import { isHeroAbroad } from './world/abroad/state.js';
+import { effortOf, isTooTired } from './world/energy.js';
 import { nearestProvince } from './world/grid.js';
 import type { AiPartyId } from './constants.js';
 import type { ConquestAction, ConquestOffice, ConquestState, UnitType } from './types.js';
@@ -38,6 +39,7 @@ export type ConquestActionError =
   | 'event_pending'
   | 'no_event'
   | 'no_action_points'
+  | 'needs_energy'
   | 'in_jail'
   | 'has_party'
   | 'needs_party'
@@ -301,6 +303,7 @@ export function conquestActionError(
   if (action.type === 'cast_vote') return voteError(state, action.ballot);
   if (state.world?.jail) return 'in_jail';
   if (state.actionPoints <= 0) return 'no_action_points';
+  if (isTooTired(state, effortOf(state, action))) return 'needs_energy';
   if (action.type === 'hire_security') return needFunds(state, COSTS.security);
   if (action.type === 'fundraise') return null;
   return (

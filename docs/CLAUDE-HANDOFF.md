@@ -2,7 +2,17 @@
 
 Leer primero `CLAUDE.md`, después este archivo y `security_best_practices_report.md`.
 
-## 2027-01-01 — Auditoría completa y laboratorio (rama `feat/abroad-career`, sin publicar)
+## 2027-01-01 — Energía, seguridad sin custodia y clic derecho directo (rama `feat/energy-and-direct-orders`, sin publicar)
+
+- **Energía (engine):** `conquest/world/energy.ts` tiene los números. Trabajar, militar, hacer campaña o marchar cansan; dormir y la acción nueva `rest` la devuelven. Si no alcanza, la orden devuelve `needs_energy`. Una partida vieja arranca descansada.
+- **Seguridad y custodia (engine):** el número sigue siendo `player.security`. `guards.ts` dice si hay custodia: la contratada (`world.hasGuards`) o la del cargo (gobernador y presidente). Las cartas que cansan restan energía, no seguridad.
+- **Clic derecho (web):** `world/map/useSendPiece.ts` manda la pieza elegida en el acto, o al personaje si no hay ninguna. Solo pregunta antes de atacar o si no se puede ir. Con el dedo se sigue confirmando.
+- **Reglas del ranking:** `STORY_RULES` pasó a 12.
+- **Laboratorio:** `npm run lab -- energy` mide que la energía obligue a elegir sin trabar el juego.
+- **Descartado con medición:** dibujar solo el pasto que ve la cámara. En la RTX, a ras del suelo, 31,2 ms antes y 32,5 ms después, con 2 % menos de triángulos. Los edificios ya se recortan así en `crowdPlan.ts`.
+- **Sin probar:** un teléfono real.
+
+## 2027-01-01 — Auditoría completa y laboratorio ([PR 258](https://github.com/ilandaniele/republica-en-llamas/pull/258), en producción)
 
 - **Informe:** [docs/audits/AUDIT-2027-01-01.md](audits/AUDIT-2027-01-01.md): qué se arregló, qué se borró y qué falta decidir.
 - **Laboratorio:** [docs/laboratorio.md](laboratorio.md). `npm run lab -- all` (motor) y `npm run lab:map` (mapa). Correrlo después de tocar reglas, movimiento, batallas o el mapa. El juego no puede importar nada de `lab/`.
@@ -13,7 +23,7 @@ Leer primero `CLAUDE.md`, después este archivo y `security_best_practices_repor
 - **Movimiento reducido:** un aviso que hay que leer fija `--time-to-read` y usa `--notice-enters` en sus fotogramas.
 - **Sin probar:** un teléfono real.
 
-## 2027-01-01 — Vida en un país vecino, cartas que gastan acciones y mapa más lindo (rama `feat/abroad-career`, sin publicar)
+## 2027-01-01 — Vida en un país vecino, cartas que gastan acciones y mapa más lindo ([PR 258](https://github.com/ilandaniele/republica-en-llamas/pull/258), en producción)
 
 - **Vida afuera (engine):** `conquest/world/abroad/` (`state.ts`, `acts.ts`, `turn.ts`) y 16 cartas en `cards/moments/abroad.ts`. La partida guarda `world.abroad[país]`. Las ciudades vecinas salen de `FOREIGN_CITIES` (`grid.ts`) y `nationAt` dice en qué país está una celda. Textos en `i18n/conquestAbroad.ts`; pantallas en `features/conquest/world/abroad/`. Explicación en `docs/mundo-vivo.md`.
 - **Acciones:** contestar una carta gasta una acción; «No hacer nada» es gratis y las cartas obligatorias no gastan. El tutorial lo explica y cada paso señala lo que describe.

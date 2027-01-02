@@ -100,7 +100,7 @@ export const ABROAD_ENCOUNTERS: readonly WorldCardDefinition[] = [
     options: [
       answer('rent_the_room', { funds: -5, security: 7 }, { fame: 3 }),
       answer('pay_with_repairs', { security: 3 }, { fame: 2, attention: 2 }),
-      option('sleep_at_the_station', { security: -5 }),
+      option('sleep_at_the_station', { security: -2, energy: -15 }),
     ],
   },
 ];

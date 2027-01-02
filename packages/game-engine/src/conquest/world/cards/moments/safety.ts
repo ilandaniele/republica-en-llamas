@@ -1,4 +1,5 @@
 import { crimeAround, nationalCrime } from '../../../crime.js';
+import { hireGuards } from '../../../guards.js';
 import { holdsPresidency } from '../../../presidency.js';
 import type { ConquestState } from '../../../types.js';
 import { capitalCell } from '../../grid.js';
@@ -22,7 +23,7 @@ export const SAFETY_MOMENTS: readonly Moment[] = [
     },
     options: [
       option('join_watch', { security: 9, renown: 2, unrest: -2 }),
-      option('hire_guard', { funds: -9, security: 18 }),
+      option('hire_guard', { funds: -9, security: 18 }, hireGuards),
       { ...option('march_for_safety', { renown: 6, unrest: 2 }), sends: 'police' },
     ],
   },

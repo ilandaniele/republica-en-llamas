@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { CONQUEST_COSTS, SECURITY_HIRE_GAIN } from '@republica/game-engine';
+import { CONQUEST_COSTS, SECURITY_HIRE_GAIN, hasGuards } from '@republica/game-engine';
 import type { ConquestState } from '@republica/game-engine';
 import { ActionButton } from '../../ActionButton.js';
 import { EffectChips } from '../../EffectChips.js';
@@ -24,10 +24,10 @@ import './actionDeck.css';
 
 function HireGuards({ game }: { game: ConquestState }) {
   const { t } = useTranslation();
-  if (!isFreeCitizen(game) || game.household) return null;
+  if (!isFreeCitizen(game)) return null;
   return (
     <ActionButton game={game} action={{ type: 'hire_security' }} cost={CONQUEST_COSTS.security} icon="guards">
-      <strong>{t('conquest.action.security')}</strong>
+      <strong>{t(hasGuards(game) ? 'conquest.action.moreSecurity' : 'conquest.action.security')}</strong>
       <EffectChips marks={effectMarks(t, { security: SECURITY_HIRE_GAIN })} />
     </ActionButton>
   );

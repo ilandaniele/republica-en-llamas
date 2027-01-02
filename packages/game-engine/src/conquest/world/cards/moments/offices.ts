@@ -76,7 +76,7 @@ export const OFFICE_MOMENTS: readonly Moment[] = [
     arise: inOffice('intendente'),
     options: [
       option('meet_drivers', { funds: -6, unrest: -6 }),
-      option('grab_a_shovel', { renown: 7, security: -2 }),
+      option('grab_a_shovel', { renown: 7, energy: -12 }),
       option('hire_others', { funds: -3, unrest: 5, renown: 1 }),
     ],
   },

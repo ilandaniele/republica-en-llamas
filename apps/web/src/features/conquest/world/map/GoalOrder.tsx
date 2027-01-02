@@ -2,11 +2,11 @@ import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { cityAt } from '@republica/game-engine';
 import type { ConquestState, FieldUnit } from '@republica/game-engine';
-import { useConquestStore } from '../../conquestStore.js';
 import { hasMouse } from '../../layout.js';
 import { cellName, worldErrorText } from '../worldLabels.js';
 import { useWorldStore } from '../worldStore.js';
-import { goalOf, moveOrder } from './orders.js';
+import { goalOf } from './orders.js';
+import { useSendPiece } from './useSendPiece.js';
 
 /** Where the piece would go, how long it takes or what the fight looks like, and the button that sends it. */
 export function GoalOrder({
@@ -19,19 +19,13 @@ export function GoalOrder({
   cell: number;
 }) {
   const { t } = useTranslation();
-  const command = useConquestStore((s) => s.command);
+  const send = useSendPiece();
   const aim = useWorldStore((s) => s.aim);
-  const lookAt = useWorldStore((s) => s.lookAt);
   const visitTown = useWorldStore((s) => s.visitTown);
   const { error, isAttack, label, route } = goalOf(t, game, unit, cell);
   const place = cellName(t, cell);
   const confirm = useRef<HTMLButtonElement>(null);
   useEffect(() => confirm.current?.focus({ preventScroll: true }), [cell]);
-  const go = () => {
-    command(moveOrder(unit, cell));
-    aim(null);
-    lookAt(cell, unit?.id ?? 'hero');
-  };
   return (
     <div className="piece-goal" role="status">
       <p>
@@ -56,7 +50,7 @@ export function GoalOrder({
           className="conquest-button"
           data-tone={isAttack ? 'end' : 'primary'}
           disabled={!!error}
-          onClick={go}
+          onClick={() => send(unit, cell)}
         >
           {t(isAttack ? 'conquest.world.ui.attack' : 'conquest.world.ui.go')}
         </button>

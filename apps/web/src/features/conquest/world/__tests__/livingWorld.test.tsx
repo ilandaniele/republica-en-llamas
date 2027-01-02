@@ -129,12 +129,41 @@ describe('living world', () => {
     const to = capitalCell('02');
     pickSelf();
     act(() => map.result.current!.onCell(to, true));
-    expect(useWorldStore.getState()).toMatchObject({ piece: 'hero', goal: to });
+    expect(useWorldStore.getState()).toMatchObject({ piece: 'hero', goal: null });
+    expect(world().hero.target ?? world().hero.cell).toBe(to);
     act(() => map.result.current!.onCell(to, false));
     expect(useWorldStore.getState()).toMatchObject({ piece: null, goal: null });
     expect(useConquestStore.getState().selected).toBe('02');
-    act(() => map.result.current!.onCell(to, true));
-    expect(useWorldStore.getState().goal).toBeNull();
+  });
+
+  it('sends the player off with the right button even with nothing picked, and turns them round', () => {
+    show(civilian());
+    const map = renderHook(() => useWorldMap(useConquestStore((s) => s.game)!));
+    const from = world().hero.cell;
+    act(() => map.result.current!.onCell(capitalCell('94'), true));
+    expect(world().hero).toMatchObject({ target: capitalCell('94') });
+    expect(world().hero.cell).not.toBe(from);
+    act(() => map.result.current!.onCell(capitalCell('50'), true));
+    expect(world().hero.target).toBe(capitalCell('50'));
+  });
+
+  it('asks before an attack and says why a place is closed', () => {
+    const game = president();
+    const unit: FieldUnit = {
+      ...game.world!.units.find(({ side }) => side === 'state')!,
+      moves: 3,
+      hasFought: false,
+    };
+    const enemy: FieldUnit = { ...unit, id: 9001, side: 'rebels', cell: unit.cell + 1, strength: 2 };
+    show({ ...game, world: { ...game.world!, units: [unit, enemy] } });
+    const map = renderHook(() => useWorldMap(useConquestStore((s) => s.game)!));
+    act(() => useWorldStore.getState().pick(unit.id));
+    act(() => map.result.current!.onPiece(enemy.id, true));
+    expect(useWorldStore.getState()).toMatchObject({ piece: unit.id, goal: enemy.cell });
+    expect(world().units).toHaveLength(2);
+    act(() => useWorldStore.getState().pick(null));
+    act(() => map.result.current!.onCell(0, true));
+    expect(useWorldStore.getState()).toMatchObject({ piece: 'hero', goal: 0 });
   });
 
   it('opens a city with whoever governs it, how it is and the way there', () => {
@@ -183,8 +212,8 @@ describe('living world', () => {
         true,
       ),
     );
-    expect(useWorldStore.getState()).toMatchObject({ piece: 'hero', goal: capitalCell('50'), town: null });
-    fireEvent.click(button('Ir'));
+    expect(useWorldStore.getState()).toMatchObject({ piece: 'hero', goal: null, town: null });
+    expect(world().hero.target ?? world().hero.cell).toBe(capitalCell('50'));
     expect(useWorldStore.getState().look).toMatchObject({ follow: 'hero' });
   });
 

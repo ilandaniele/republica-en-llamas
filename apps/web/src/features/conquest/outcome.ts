@@ -1,3 +1,4 @@
+import { energyOf } from '@republica/game-engine';
 import type { ConquestState, NationalEffect } from '@republica/game-engine';
 import { effectMarks, nationMarks, provinceName, signed } from './labels.js';
 import type { EffectMark, Translate } from './labels.js';
@@ -53,13 +54,14 @@ function sectionMark(t: Translate, { before, after }: Outcome): EffectMark[] {
 export function outcomeMarks(t: Translate, outcome: Outcome): EffectMark[] {
   const { before, after } = outcome;
   const own = Object.fromEntries(OWN_FIGURES.map((key) => [key, after.player[key] - before.player[key]]));
+  const energy = energyOf(after) - energyOf(before);
   const heat = after.player.heat - before.player.heat;
   const { id, support, unrest } = provinceChange(before, after);
   const province = provinceName(id);
   const hasPromotion = after.player.rank > before.player.rank && after.player.path === before.player.path;
   return [
     ...sectionMark(t, outcome),
-    ...effectMarks(t, own),
+    ...effectMarks(t, { ...own, energy }),
     ...nationMarks(t, nationalChange(before, after)),
     ...(heat ? [mark(t('conquest.outcome.heat', { value: signed(heat) }), heat < 0)] : []),
     ...(support

@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 import {
   costOfLiving,
   debtOf,
+  energyOf,
   fortuneUpkeep,
   jailOf,
   leadsResistance,
@@ -72,6 +73,7 @@ export function SelfPanel({ game }: { game: ConquestState }) {
           {cost > 0 && <Trait label={t('conquest.world.money.cost')} value={cost} />}
           <Trait label={t('conquest.hud.renown')} value={player.renown} />
           <Trait label={t('conquest.hud.security')} value={player.security} />
+          <Trait label={t('conquest.play.short.energy')} value={energyOf(game)} />
           {player.heat > 0 && <Trait label={t('conquest.world.ui.heat')} value={player.heat} />}
           {isRebel && <Trait label={t('conquest.world.ui.arms')} value={arms} />}
         </dl>

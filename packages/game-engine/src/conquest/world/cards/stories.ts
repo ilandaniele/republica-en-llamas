@@ -119,7 +119,7 @@ export const STORY_CARDS: readonly WorldCardDefinition[] = [
     id: 'stream_overflows',
     options: [
       option('open_shelters', { funds: -5, support: 5, unrest: -5 }),
-      option('carry_sandbags', { renown: 6, security: -5 }),
+      option('carry_sandbags', { renown: 6, energy: -20 }),
       option('ask_province', { renown: -1, unrest: 2 }),
     ],
   },

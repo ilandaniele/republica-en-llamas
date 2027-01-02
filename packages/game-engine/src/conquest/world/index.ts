@@ -160,6 +160,7 @@ export {
   rankIn,
 } from './abroad/state.js';
 export type { AbroadRank } from './abroad/state.js';
+export { TIRED, effortOf, energyOf } from './energy.js';
 export { canMarch } from './march.js';
 export { isHidden, reachableCells, unitAt } from './movement.js';
 export { SITUATION_IDS } from './beginningsData.js';

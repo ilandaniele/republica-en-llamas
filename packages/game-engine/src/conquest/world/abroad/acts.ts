@@ -65,7 +65,7 @@ export const ABROAD_ACTS: Record<AbroadActId, Act> = {
   meet_locals: { isAbroad: true, effect: { funds: -2 }, abroad: { fame: 6 }, error: inTown() },
   work_abroad: {
     isAbroad: true,
-    effect: { funds: 9 },
+    effect: { funds: 9, energy: -14 },
     abroad: { fame: 1, attention: 5 },
     error: inTown(asPrivatePerson),
     suits: isCommoner,
@@ -83,14 +83,14 @@ export const ABROAD_ACTS: Record<AbroadActId, Act> = {
   },
   militate_abroad: {
     isAbroad: true,
-    effect: { funds: -1 },
+    effect: { funds: -1, energy: -8 },
     abroad: { fame: 4, militancy: 10, attention: 8 },
     error: inTown(asPrivatePerson, withMovement),
     suits: (state) => isCommoner(state) && !!lifeHere(state).movement,
   },
   speak_abroad: {
     isAbroad: true,
-    effect: { funds: -6, renown: 3 },
+    effect: { funds: -6, renown: 3, energy: -6 },
     abroad: { fame: 11, militancy: 4, attention: 16 },
     error: inTown(),
   },

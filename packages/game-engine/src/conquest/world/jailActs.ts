@@ -20,7 +20,7 @@ const markDone = (state: ConquestState, id: JailActId): ConquestState =>
 export const JAIL_ACTS: Record<JailActId, Act> = {
   work_inside: {
     isInside: true,
-    effect: { funds: 5 },
+    effect: { funds: 5, energy: -10 },
     error: onceATurn('work_inside'),
     apply: (state) => markDone(state, 'work_inside'),
   },

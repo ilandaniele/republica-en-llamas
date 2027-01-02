@@ -153,7 +153,7 @@ const STREET_CARDS: readonly WorldCardDefinition[] = [
   {
     id: 'street_flash_bad_harvest',
     options: [
-      option('work_harvest', { funds: 8, security: -2 }),
+      option('work_harvest', { funds: 8, energy: -18 }),
       option('community_oven', { funds: -4, support: 3, unrest: -4 }),
       option('hoard_flour', { funds: 9, renown: -5 }),
     ],

@@ -11,6 +11,8 @@ export type WorldError =
   | 'no_moves'
   | 'bad_cell'
   | 'needs_funds'
+  | 'needs_energy'
+  | 'rested'
   | 'needs_tech'
   | 'needs_arms'
   | 'too_many_units'

@@ -19,6 +19,7 @@ import { runAtom } from './atom/turn.js';
 import { runAttacks } from './attacks.js';
 import { MAX_TURN_CARDS, dealTurnCards, isFirstTime, meetSomeone } from './cards/index.js';
 import { runDecrees } from './decrees.js';
+import { sleep } from './energy.js';
 import { runNations, runRelations } from './diplomacy.js';
 import { runFaiths } from './faith.js';
 import { runFlashpoints } from './flashpoints.js';
@@ -96,7 +97,8 @@ function setTable(state: ConquestState): ConquestState {
 
 /** The new turn: whoever was on the way keeps going, and the world puts its cards on the table. */
 export function openWorldTurn(state: ConquestState, before: ConquestState): ConquestState {
-  const settled = runJail(relocate(alignFlags(forgetPast(trimChronicle(state))), before));
+  const slept = sleep(state, before.actionPoints);
+  const settled = runJail(relocate(alignFlags(forgetPast(trimChronicle(slept))), before));
   const lived = runAtom(runAbroad(settled));
   if (lived.isOver) return lived;
   const travelled = resumeJourney(continueMarches(lived));

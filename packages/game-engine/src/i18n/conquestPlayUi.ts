@@ -14,7 +14,8 @@ export const CONQUEST_PLAY_UI_ES: Record<string, string> = flattenTexts('conques
     elections: 'Se vota',
     money: 'Plata',
     renown: 'Fama',
-    security: 'Custodia',
+    security: 'Seguridad',
+    energy: 'Energía',
     actions: 'Acciones',
   },
   electionNow: 'Hoy',
@@ -40,11 +41,11 @@ export const CONQUEST_PLAY_UI_ES: Record<string, string> = flattenTexts('conques
   rest: 'Tocá un lugar para ver cómo está, o tu personaje para moverlo.',
   order: {
     hero: {
-      click: 'Clic derecho en el mapa para viajar. Hacés un viaje gratis por turno.',
-      tap: 'Tocá en el mapa adónde ir. Hacés un viaje gratis por turno.',
+      click: 'Clic derecho en el mapa y salís para ahí. Si queda lejos, seguís solo cada turno. Es gratis.',
+      tap: 'Tocá en el mapa adónde ir. Si queda lejos, seguís solo cada turno. Es gratis.',
     },
     unit: {
-      click: 'Clic derecho en el mapa para moverla, o en un enemigo para atacarlo.',
+      click: 'Clic derecho en el mapa y sale para ahí. En un enemigo, lo ataca.',
       tap: 'Tocá en el mapa adónde va, o a un enemigo para atacarlo.',
     },
   },
@@ -112,7 +113,7 @@ export const CONQUEST_PLAY_UI_ES: Record<string, string> = flattenTexts('conques
     },
     yours: {
       title: 'Esto es tuyo',
-      text: 'Plata para gastar, fama para llegar a un cargo y custodia para seguir vivo.',
+      text: 'Plata para gastar, fama para llegar a un cargo, seguridad para seguir vivo y energía para trabajar.',
     },
     actions: {
       title: 'Hacé algo',
@@ -143,7 +144,8 @@ export const CONQUEST_PLAY_UI_EN: Record<string, string> = flattenTexts('conques
     elections: 'Vote',
     money: 'Funds',
     renown: 'Fame',
-    security: 'Guards',
+    security: 'Safety',
+    energy: 'Energy',
     actions: 'Actions',
   },
   electionNow: 'Today',
@@ -169,11 +171,12 @@ export const CONQUEST_PLAY_UI_EN: Record<string, string> = flattenTexts('conques
   rest: 'Touch a place to see how it is, or your character to move them.',
   order: {
     hero: {
-      click: 'Right click on the map to travel. You get one free trip a turn.',
-      tap: 'Tap on the map where to go. You get one free trip a turn.',
+      click:
+        'Right click on the map and you leave for it. If it is far, you keep going every turn. It is free.',
+      tap: 'Tap on the map where to go. If it is far, you keep going every turn. It is free.',
     },
     unit: {
-      click: 'Right click on the map to move it, or on an enemy to attack.',
+      click: 'Right click on the map and it leaves for it. On an enemy, it attacks.',
       tap: 'Tap on the map where it goes, or on an enemy to attack.',
     },
   },
@@ -241,7 +244,7 @@ export const CONQUEST_PLAY_UI_EN: Record<string, string> = flattenTexts('conques
     },
     yours: {
       title: 'This is yours',
-      text: 'Funds to spend, fame to reach an office and guards to stay alive.',
+      text: 'Funds to spend, fame to reach an office, safety to stay alive and energy to work.',
     },
     actions: {
       title: 'Do something',

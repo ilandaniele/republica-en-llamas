@@ -3,10 +3,11 @@ import type { Options, Scenario } from './scenario.js';
 import { abroad } from './scenarios/abroad.js';
 import { battle } from './scenarios/battle.js';
 import { crowd } from './scenarios/crowd.js';
+import { energy } from './scenarios/energy.js';
 import { lives } from './scenarios/lives.js';
 import { orders } from './scenarios/orders.js';
 
-const SCENARIOS: Record<string, Scenario> = { lives, orders, crowd, battle, abroad };
+const SCENARIOS: Record<string, Scenario> = { lives, orders, crowd, battle, abroad, energy };
 const USAGE = `npm run lab -- [${Object.keys(SCENARIOS).join(' | ')} | all] [--set option=number]`;
 
 function readOptions(args: readonly string[]): Options {

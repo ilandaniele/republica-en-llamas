@@ -8,6 +8,7 @@ import { nationHere, shiftAbroad } from './abroad/state.js';
 import { ATOM_ACTS } from './atom/acts.js';
 import { isRuin } from './atom/state.js';
 import { dispatchState } from './dispatch.js';
+import { REST_GAIN, isFresh, isTooTired } from './energy.js';
 import { growFaith } from './faith.js';
 import { disbandGroup, protectionError, takeZone, zoneError } from './group.js';
 import { MAX_ARMS, gainArms, goUnderground, hidLately } from './hiding.js';
@@ -24,6 +25,7 @@ import type { WorldError } from './errors.js';
 import type { AbroadShift, Faith, FieldUnitType, JailShift, ScarKind, WorldNews } from './types.js';
 
 export type ActId =
+  | 'rest'
   | 'study'
   | 'pray'
   | 'harvest'
@@ -63,6 +65,8 @@ export interface Act {
   isInside?: boolean;
   /** Only in the country next door. */
   isAbroad?: boolean;
+  /** At home, behind bars or in another country. */
+  isAnywhere?: boolean;
   /** What it does to the player's name there. */
   abroad?: AbroadShift;
   /** Chance from 0 to 1 that it goes well, for what is against the law. */
@@ -125,9 +129,14 @@ export function grantAmnesty(state: ConquestState): ConquestState {
 
 /** Everything a person can do on the spot, whoever they are; each one costs an action. */
 export const ACTS: Record<ActId, Act> = {
+  rest: {
+    isAnywhere: true,
+    effect: { energy: REST_GAIN },
+    error: (state) => (isFresh(state) ? 'rested' : null),
+  },
   study: {
     at: ['university'],
-    effect: { funds: -4, renown: 4 },
+    effect: { funds: -4, renown: 4, energy: -6 },
     apply: (state) => (holdsPresidency(state) ? addScience(state, 5) : state),
   },
   pray: {
@@ -135,12 +144,12 @@ export const ACTS: Record<ActId, Act> = {
     effect: { unrest: -5, security: 3 },
     apply: (state, cell) => growFaith(state, nearestProvince(cell), shrineFaith(cell), 1),
   },
-  harvest: { at: ['farm'], effect: { funds: 9, support: 1 }, error: workerOnly },
-  load_ships: { at: ['port'], effect: { funds: 11, security: -2 }, error: workerOnly },
+  harvest: { at: ['farm'], effect: { funds: 9, support: 1, energy: -14 }, error: workerOnly },
+  load_ships: { at: ['port'], effect: { funds: 11, energy: -20 }, error: workerOnly },
   visit_troops: { at: ['base', 'naval'], effect: { security: 9, renown: 2 }, suits: commandsTroops },
   inspect_works: { at: ['oil', 'mine'], effect: { renown: 4, unrest: -3 }, suits: holdsOffice },
-  help_migrants: { at: ['border'], effect: { funds: -3, renown: 5, unrest: -2 } },
-  meet_people: { at: ['city'], effect: { funds: -2, renown: 3, support: 2 } },
+  help_migrants: { at: ['border'], effect: { funds: -3, renown: 5, unrest: -2, energy: -8 } },
+  meet_people: { at: ['city'], effect: { funds: -2, renown: 3, support: 2, energy: -4 } },
   go_underground: { effect: { heat: 10 }, error: canGoUnder, suits: isCornered, apply: goUnderground },
   buy_arms: {
     at: ['port', 'border'],
@@ -232,19 +241,27 @@ export function actOdds(state: ConquestState, id: ActId): number | null {
   return ACTS[id].risk ? Math.max(0.05, chanceOf(state, ACTS[id], state.world!.hero.cell)) : null;
 }
 
+/** Some things are done at home, others across the border and others between four walls. */
+function isWithinReach(state: ConquestState, act: Act): boolean {
+  if (act.isAnywhere) return true;
+  if (isInside(state) || act.isInside) return isInside(state) === !!act.isInside;
+  return (nationHere(state) !== null) === !!act.isAbroad;
+}
+
 export function actError(state: ConquestState, id: ActId): WorldError | null {
   const { at, effect, error } = ACTS[id];
-  if (isInside(state) !== !!ACTS[id].isInside) return 'not_here';
-  if ((nationHere(state) !== null) !== !!ACTS[id].isAbroad && !isInside(state)) return 'not_here';
+  if (!isWithinReach(state, ACTS[id])) return 'not_here';
   const spot = spotAt(state.world!.hero.cell);
   if (at && (!spot || !at.includes(spot))) return 'not_here';
   if (at && id !== 'search_ruins' && isRuin(state, state.world!.hero.cell)) return 'ruined';
-  return error?.(state) ?? (state.player.funds < -(effect.funds ?? 0) ? 'needs_funds' : null);
+  const refused = error?.(state) ?? (state.player.funds < -(effect.funds ?? 0) ? 'needs_funds' : null);
+  return refused ?? (isTooTired(state, -(effect.energy ?? 0)) ? 'needs_energy' : null);
 }
 
 /** What is missing for something that does belong here, for the player to know what to look for. */
 const WITHIN_REACH: readonly WorldError[] = [
   'needs_funds',
+  'needs_energy',
   'needs_arms',
   'needs_fame',
   'needs_residency',

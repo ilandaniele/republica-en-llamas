@@ -31,6 +31,7 @@ interface ActLook {
 }
 
 export const ACT_LOOKS: Record<ActId, ActLook> = {
+  rest: { group: 'care', icon: 'moon' },
   study: { group: 'work', icon: 'graduation' },
   harvest: { group: 'work', icon: 'crate' },
   load_ships: { group: 'work', icon: 'crate' },
@@ -100,7 +101,7 @@ function hasMore(game: ConquestState, group: ActionGroup): boolean {
     case 'people':
       return isCitizenAtHome(game) && !!game.household;
     case 'care':
-      return isFreeCitizen(game) && !game.household;
+      return isFreeCitizen(game);
     case 'government':
       return !!game.economy && holdsPresidency(game);
     case 'force':
