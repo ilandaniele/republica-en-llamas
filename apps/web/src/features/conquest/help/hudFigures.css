@@ -252,6 +252,33 @@
   }
 }
 
+/* On a phone the four coins share the width: the name on top, the picture next to the amount. */
+@media (max-width: 479px) {
+  .hud-figures[data-kind='yours'] .hud-line {
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .hud-figures[data-kind='yours'] .hud-reading {
+    flex: 1 0 auto;
+    gap: 0 5px;
+    padding: 4px 8px;
+    border-radius: var(--radius);
+  }
+  .hud-figures[data-kind='yours'] .hud-label {
+    grid-column: 1 / -1;
+  }
+  .hud-figures[data-kind='yours'] .hud-icon {
+    grid-area: 2 / 1;
+    width: 18px;
+    height: 20px;
+    border: 0;
+    background: none;
+  }
+  .hud-figures[data-kind='yours'] .hud-value {
+    grid-area: 2 / 2;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .hud-help {
     transition: none;

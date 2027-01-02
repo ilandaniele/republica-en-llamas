@@ -36,7 +36,7 @@ export const STREET_MOMENTS: readonly Moment[] = [
     arise: reaching(4, war),
     options: [
       option('sign_up', { renown: 8, security: -14 }),
-      option('work_in_supplies', { funds: 5, renown: 2, security: -2 }),
+      option('work_in_supplies', { funds: 5, renown: 2, energy: -12 }),
       option('ask_for_peace', { renown: 4, unrest: 4 }),
     ],
   },
@@ -46,7 +46,7 @@ export const STREET_MOMENTS: readonly Moment[] = [
     options: [
       option('open_your_home', { funds: -4, renown: 5, support: 2 }),
       option('guide_people', { renown: 6, security: -6 }),
-      option('stay_inside', { security: 4 }),
+      option('stay_inside', { security: 4, energy: 8 }),
     ],
   },
   {
@@ -94,7 +94,7 @@ export const STREET_MOMENTS: readonly Moment[] = [
     options: [
       option('light_one', { unrest: -3, support: 2 }),
       leads(option('demand_truth', { renown: 5, unrest: 3 }), 'inquiry_result', 4),
-      option('give_blood', { security: -2, renown: 4 }),
+      option('give_blood', { renown: 4, energy: -10 }),
     ],
   },
   {

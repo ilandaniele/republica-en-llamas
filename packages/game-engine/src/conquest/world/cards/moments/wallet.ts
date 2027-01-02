@@ -43,7 +43,7 @@ export const WALLET_MOMENTS: readonly Moment[] = [
     options: [
       option('buy_together', { renown: 3, funds: 2 }),
       { id: 'ask_for_raise', ...gamble(0.5, { funds: 9, renown: 2 }, { security: -5 }) },
-      option('second_job', { funds: 7, security: -5 }),
+      option('second_job', { funds: 7, energy: -18 }),
     ],
   },
   {
@@ -51,7 +51,7 @@ export const WALLET_MOMENTS: readonly Moment[] = [
     arise: when(3, (state) => isCivilian(state) && has('tight', 'broke', 'debt')(state)),
     options: [
       option('pay_the_rise', { funds: -9, security: 3 }),
-      option('move_far_away', { renown: -3, security: -4 }),
+      option('move_far_away', { renown: -3, energy: -10 }),
       { id: 'fight_the_rise', ...gamble(0.55, { renown: 6 }, { funds: -6, security: -8 }) },
     ],
   },
@@ -60,7 +60,7 @@ export const WALLET_MOMENTS: readonly Moment[] = [
     arise: when(4, (state) => isCivilian(state) && isShort(state)),
     options: [
       option('soup_kitchen', { security: 3, renown: 1 }),
-      option('sell_the_tv', { funds: 8, security: -3 }),
+      option('sell_the_tv', { funds: 8, renown: -1 }),
       {
         ...option('borrow_from_lender', { funds: 14 }, lend(18)),
         error: (state) => (state.household ? 'not_here' : null),

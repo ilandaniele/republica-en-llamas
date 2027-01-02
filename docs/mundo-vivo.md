@@ -60,6 +60,7 @@ Ninguna función existe suelta: cada sistema produce cartas y recibe sus efectos
 | Enjambre | Aire | 12 | 5 | Golpea a todo lo que rodea el blanco; se gasta al usarlo |
 
 - Mover no gasta acciones: cada unidad tiene pasos por turno. Un destino lejano queda como rumbo y sigue sola.
+- Con el mouse, el clic derecho la manda en el acto y solo pregunta antes de atacar o si no se puede ir. Con el dedo se confirma siempre.
 - Se pelea contra lo que hay en la celda de destino. Una ciudad cae cuando cae su guarnición.
 - Una ciudad con enemigos al lado está **sitiada**: pierde gente y le sube el malestar.
 - Manda quien corresponde: el presidente a todas las del Estado, el gobernador a las de su provincia, el oficial a las de su
@@ -163,13 +164,21 @@ Los asaltos empiezan en el turno 5: antes, nadie puede perder la partida en una 
 provincias sin Estado. Baja con policía o gendarmería en la zona, toque de queda y policía comunitaria. Se ve arriba del mapa
 (donde estás parado), en el panel de cada provincia y en el del personaje.
 
-- **Asalto** (`world/robbery.ts`): la chance depende de la inseguridad del lugar, tu custodia y tu cargo. Al presidente no lo
+- **Asalto** (`world/robbery.ts`): la chance depende de la inseguridad del lugar, tu seguridad y tu cargo. Al presidente no lo
   asaltan. Pasan al menos 6 turnos entre uno y otro.
 - Entregar todo sale bien el 94 % de las veces, correr el 75 % y resistirse el 50 %. Si sale mal hay un disparo, que mata el
   55 % de las veces, o el 30 % con seguridad de 60 o más.
 - **Cartas:** `crime_alarm` (el barrio se organiza) y `crime_wave` (el gobierno tiene que responder).
 - **Medido con bots que eligen al azar:** la inseguridad típica va de 27 a 44. Las partidas duraron de 36 a 243 turnos, unas 120 en
   promedio, y todas terminaron con la muerte del personaje. El guardado no pasó de 30 KB.
+
+## Energía, seguridad y custodia
+
+- **Energía** (`world/energy.ts`), de 0 a 100: trabajar, militar, hacer campaña o marchar la gastan. Cada noche devuelve 18, más 8
+  por cada acción sin usar. «Descansar» gasta una acción y devuelve 35. Sin energía suficiente, la orden no se puede dar.
+- **Seguridad:** qué tan a salvo está tu personaje. La tiene todo el mundo, con custodia o sin ella.
+- **Custodia** (`guards.ts`): gente que te cuida. La contratás con plata o viene con el cargo de gobernador o presidente, y sube la
+  seguridad. Un civil sin custodia nunca ve esa palabra en un costo.
 
 ## Personaje
 

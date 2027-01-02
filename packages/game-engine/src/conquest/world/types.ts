@@ -289,6 +289,10 @@ export interface ConquestWorld {
   flashpoints?: Flashpoint[];
   /** The real news the game began with, and what of it has not happened here yet. */
   today?: TodaysWorld;
+  /** 0 to 100: what the player has left to give; missing while they are rested. */
+  energy?: number;
+  /** The player pays for guards of their own. */
+  hasGuards?: true;
   /** What the player owes; missing when nothing. */
   debt?: number;
   /** Missing while the player is free. */

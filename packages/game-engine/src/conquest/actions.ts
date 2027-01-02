@@ -5,6 +5,7 @@ import { applyPublicDuty } from './duty.js';
 import { nextOffice } from './elections.js';
 import { resolveConquestEvent } from './events.js';
 import { realIncome } from './economy.js';
+import { hireGuards } from './guards.js';
 import { changeTrade, recordRank } from './life.js';
 import { applyNationalAction } from './national.js';
 import { applyInvest, applySpyOn, applyWork } from './paths.js';
@@ -18,6 +19,7 @@ import { rollBetween, shiftSupport, stepRng, withProvince } from './support.js';
 import { applyTraining } from './training.js';
 import { startCivilWar } from './rising.js';
 import { disbandCells, organizeCell } from './uprising.js';
+import { effortOf, shiftEnergy } from './world/energy.js';
 import { ODD_JOB_PAY, marchInProtest, volunteerAtKitchen } from './voter.js';
 import { advanceTroops, commandedProvinces, settleResistance } from './war.js';
 import { donorsWill } from './world/wealth.js';
@@ -98,7 +100,7 @@ export function applyCareerAction(state: ConquestState, action: ConquestAction):
     case 'run_for_office':
       return updatePlayer(state, { candidacy: action.office ?? nextOffice(player.office) });
     case 'hire_security':
-      return updatePlayer(state, {
+      return updatePlayer(hireGuards(state), {
         security: clamp(player.security + SECURITY_HIRE_GAIN, 0, 100),
         funds: player.funds - COSTS.security,
       });
@@ -156,6 +158,7 @@ export function applyConquestAction(state: ConquestState, action: ConquestAction
   if (action.type === 'presidential_decision') return resolvePresidentialDecision(state, action.decision);
   if (action.type === 'cast_vote') return castVote(state, action.ballot);
   const next = applyWarAction(state, action);
-  const spent = recordRank({ ...next, actionPoints: next.actionPoints - 1 });
+  const tired = shiftEnergy(next, -effortOf(state, action));
+  const spent = recordRank({ ...tired, actionPoints: tired.actionPoints - 1 });
   return renewPresidentialCard(settleResistance(spent));
 }

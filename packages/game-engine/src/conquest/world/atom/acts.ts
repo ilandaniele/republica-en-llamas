@@ -15,7 +15,7 @@ export const ATOM_ACTS: Record<AtomActId, Act> = {
     apply: (state) => shiftAtom(state, { alarm: -3 }),
   },
   dig_shelter: {
-    effect: { funds: -18, security: 4 },
+    effect: { funds: -18, security: 4, energy: -12 },
     error: (state) => (atomOf(state).refuge === state.world!.hero.cell ? 'in_force' : null),
     suits: (state) => atomOf(state).alarm >= WORRIED || atomOf(state).used > 0,
     apply: (state, cell) => updateAtom(state, { refuge: cell }),
@@ -28,7 +28,7 @@ export const ATOM_ACTS: Record<AtomActId, Act> = {
   },
   search_ruins: {
     at: ['city'],
-    effect: { funds: 14, heat: 2 },
+    effect: { funds: 14, heat: 2, energy: -12 },
     error: (state: ConquestState) => (isRuin(state, state.world!.hero.cell) ? null : 'not_here'),
     apply: (state) => shiftAtom(state, { dose: 18 }),
   },

@@ -42,6 +42,7 @@ import { unitName } from '../unitNames.js';
 import { nationName, ruinName, storyName } from '../worldLabels.js';
 import { useWorldStore } from '../worldStore.js';
 import { goalOf, preyOf, tripOf } from './orders.js';
+import { useSendPiece } from './useSendPiece.js';
 
 const NOWHERE: ReadonlySet<number> = new Set();
 const NO_PREY: readonly number[] = [];
@@ -181,6 +182,7 @@ export function useWorldMap(game: ConquestState, isCovered = false): MapWorld | 
     })),
   );
   const select = useConquestStore((s) => s.select);
+  const send = useSendPiece();
   const { world } = game;
 
   const pieces = useMemo(() => (world ? piecesOf(t, game) : []), [t, game, world]);
@@ -198,7 +200,8 @@ export function useWorldMap(game: ConquestState, isCovered = false): MapWorld | 
   const nations = useMemo(() => (world ? nationsOf(game, i18n.language) : []), [game, world, i18n.language]);
   const zones = useMemo(() => (world ? allZones(game) : []), [game, world]);
   const picked = pieces.find(({ id }) => id === piece) ?? null;
-  const canOrder = !!world && !!picked?.isYours && !world.cards.length && !game.isOver;
+  const isFreeToMove = !!world && !world.cards.length && !game.isOver;
+  const canOrder = isFreeToMove && !!picked?.isYours;
   const unit = typeof picked?.id === 'number' ? world!.units.find(({ id }) => id === picked.id) : undefined;
   const reach = useMemo(() => {
     if (!canOrder) return NOWHERE;
@@ -216,10 +219,20 @@ export function useWorldMap(game: ConquestState, isCovered = false): MapWorld | 
   if (!world || !aftermath) return undefined;
   const card = currentWorldCard(game);
 
-  /** Whether a tap sent the picked piece somewhere. */
+  /** The right button sends whoever is picked, or the player, at once; an attack or a closed way is asked first. */
+  const order = (cell: number) => {
+    if (!isFreeToMove) return;
+    const { error, isAttack } = goalOf(t, game, unit, cell);
+    if (!error && !isAttack) return send(unit, cell);
+    if (!canOrder) pick('hero');
+    aim(cell);
+  };
+  /** Whether a tap was for the picked piece; a finger says where and then confirms. */
   const isOrdered = (cell: number, isOrder: boolean) => {
-    const isGoal = canOrder && cell !== picked!.cell && (isOrder || !hasMouse());
-    if (isGoal) aim(cell);
+    const from = canOrder ? picked!.cell : world.hero.cell;
+    const isGoal = cell !== from && (isOrder || (canOrder && !hasMouse()));
+    if (isGoal && isOrder) order(cell);
+    else if (isGoal) aim(cell);
     return isGoal || isOrder;
   };
   const onCell = (cell: number, isOrder: boolean) => {

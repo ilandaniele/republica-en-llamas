@@ -19,7 +19,7 @@ export const TRADE_ENCOUNTERS: readonly WorldCardDefinition[] = [
     id: 'worker_night_shift',
     when: inTrade('worker', 'oil', 'mine', 'port', 'farm'),
     options: [
-      option('cover_shift', { funds: 10, security: -4 }),
+      option('cover_shift', { funds: 10, energy: -18 }),
       option('teach_newcomer', { renown: 4, unrest: -2 }),
       option('stop_line', { renown: 5, unrest: 3, funds: -2 }),
     ],

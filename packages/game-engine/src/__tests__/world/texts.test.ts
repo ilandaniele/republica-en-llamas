@@ -155,6 +155,8 @@ const ERRORS: Record<WorldError, true> = {
   no_moves: true,
   bad_cell: true,
   needs_funds: true,
+  needs_energy: true,
+  rested: true,
   needs_tech: true,
   needs_arms: true,
   too_many_units: true,

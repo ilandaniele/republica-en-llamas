@@ -3,8 +3,10 @@ import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Icon } from '../../components/Icon.js';
 import type { IconName } from '../../components/Icon.js';
+import { effortOf } from '@republica/game-engine';
 import type { ConquestAction, ConquestMatchError, ConquestState } from '@republica/game-engine';
-import { errorText } from './labels.js';
+import { EffectChips } from './EffectChips.js';
+import { effectMarks, errorText } from './labels.js';
 import { useConquestPlay } from './conquestPlay.js';
 
 const QUIET_ERRORS: ReadonlySet<string> = new Set<ConquestMatchError>([
@@ -53,7 +55,10 @@ export function ActionButton({
         }}
       >
         {icon && <Icon name={icon} />}
-        <span>{children}</span>
+        <span>
+          {children}
+          <EffectChips marks={effectMarks(t, { energy: -effortOf(game, action) })} />
+        </span>
         {cost !== undefined && (
           <span className="conquest-button-cost">{t('conquest.action.cost', { cost })}</span>
         )}

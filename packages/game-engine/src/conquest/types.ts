@@ -181,6 +181,8 @@ export interface ConquestEventChoice {
   funds?: number;
   renown?: number;
   security?: number;
+  /** How much it tires or rests the player; only the living world keeps count. */
+  energy?: number;
   support?: number;
   unrest?: number;
   supplies?: number;

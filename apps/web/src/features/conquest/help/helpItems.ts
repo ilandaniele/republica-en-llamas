@@ -11,6 +11,7 @@ export const HUD_ITEMS = [
   'money',
   'renown',
   'security',
+  'energy',
   'dose',
   'actions',
 ] as const;

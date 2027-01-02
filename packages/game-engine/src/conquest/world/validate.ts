@@ -8,6 +8,7 @@ import { isCampaign, isChapter } from './campaign/validate.js';
 import { STORY_IDS, TECH_CARD, isWorldCardId } from './cards/index.js';
 import { CHAMBER_SEATS, FAITH_BILL, TREATY_BILLS, isBill } from './congress.js';
 import { DECREES } from './decrees.js';
+import { MAX_ENERGY } from './energy.js';
 import { FAITHS } from './faith.js';
 import { CELL_COUNT, isCell, isSea } from './grid.js';
 import { isGroupName } from './actions.js';
@@ -321,6 +322,8 @@ const CHECKS: Record<string, (value: unknown, world: Json) => boolean> = {
   atom: isMissingOr(isAtom),
   group: isMissingOr(isGroup),
   rival: isMissingOr(isGroup),
+  energy: isMissingOr(isWithin(0, MAX_ENERGY)),
+  hasGuards: isMissingOr((value) => value === true),
   debt: isMissingOr(isWithin(1, MAX_DEBT)),
   jail: isMissingOr(isJail),
   campaign: isMissingOr(isCampaign),

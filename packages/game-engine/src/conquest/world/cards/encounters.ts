@@ -351,7 +351,7 @@ export const ENCOUNTERS: readonly WorldCardDefinition[] = [
     id: 'farm_shelter',
     when: outlawAt(({ kind }) => kind === null || kind === 'farm'),
     options: [
-      option('rest', { heat: -12, security: 6 }),
+      option('rest', { heat: -12, energy: 25 }),
       {
         id: 'train_people',
         effect: { renown: 2, heat: 4 },

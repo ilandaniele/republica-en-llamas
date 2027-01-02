@@ -9,6 +9,7 @@ const PATHS = {
   arrowDown: 'M12 4v16M6 14l6 6 6-6',
   arrowUpDouble: 'M7 20V5M3 9l4-4 4 4M17 20V5M13 9l4-4 4 4',
   arrowDownDouble: 'M7 4v15M3 15l4 4 4-4M17 4v15M13 15l4 4 4-4',
+  battery: 'M2 8h17v8H2zM19 10.5h3v3h-3M5.5 11v2M9 11v2M12.5 11v2',
   ballot: 'M4 11h16v9H4zM8 11V4h8v7M10 7.5l1.5 1.5L14 6',
   bank: 'M3 9l9-5 9 5zM5 12v6M10 12v6M14 12v6M19 12v6M3 21h18',
   banknote: 'M3 6h18v12H3zM12 9.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5M6.5 12h.01M17.5 12h.01',

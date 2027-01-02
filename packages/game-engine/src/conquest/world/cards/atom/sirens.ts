@@ -76,7 +76,7 @@ export const AFTERMATH_CARDS: readonly WorldCardDefinition[] = [
     options: [
       { ...option('seal_the_windows', { funds: -3 }), atom: { dose: -4 } },
       { ...option('look_for_the_missing', { renown: 9, support: 3 }), atom: { dose: 16 } },
-      { ...option('walk_away', { funds: -5, security: -5 }), atom: { dose: 5 } },
+      { ...option('walk_away', { funds: -5, energy: -20 }), atom: { dose: 5 } },
     ],
   },
   {
@@ -91,7 +91,7 @@ export const AFTERMATH_CARDS: readonly WorldCardDefinition[] = [
     id: 'atom_sick',
     options: [
       { ...option('hospital_bed', { funds: -9 }), atom: { dose: -45 } },
-      { ...option('home_remedies', { security: -3 }), atom: { dose: -12 } },
+      { ...option('home_remedies', { energy: -10 }), atom: { dose: -12 } },
       option('tell_nobody', { renown: 2, security: -8 }),
     ],
   },

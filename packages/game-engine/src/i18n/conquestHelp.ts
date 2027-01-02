@@ -31,7 +31,7 @@ export const CONQUEST_HELP_ES: Record<string, string> = flattenTexts('conquest.h
     actions: {
       name: 'Acciones',
       what: 'Las órdenes importantes que podés dar en este turno. Cada una gasta un punto.',
-      how: 'Trabajar, militar, reclutar o firmar un decreto gastan. Responder cartas y moverte por el mapa, no. Se renuevan al terminar el turno.',
+      how: 'Trabajar, militar, reclutar, firmar un decreto o responder una carta gastan. Moverte por el mapa y dejar pasar una carta, no. Se renuevan al terminar el turno.',
     },
     money: {
       name: 'Plata',
@@ -44,9 +44,14 @@ export const CONQUEST_HELP_ES: Record<string, string> = flattenTexts('conquest.h
       how: 'Hace falta 5 para concejal, 18 para intendente, 40 para gobernador, 45 para diputado, 52 para senador y 60 para presidente. Sube militando, trabajando y con algunas cartas.',
     },
     security: {
-      name: 'Custodia',
-      what: 'Qué tan protegida está tu vida, de 0 a 100. Con menos de 15, un atentado puede matarte.',
-      how: 'Se gasta con los cargos altos y con algunas cartas. Contratar custodia suma 25.',
+      name: 'Tu seguridad',
+      what: 'Qué tan a salvo estás, de 0 a 100. Con menos de 15, un atentado puede matarte.',
+      how: 'Baja cuando te exponés y con los cargos altos. Si juntás plata podés contratar custodia, que suma 25. Gobernadores y presidentes ya la tienen.',
+    },
+    energy: {
+      name: 'Energía',
+      what: 'Cuánto te queda en el cuerpo, de 0 a 100. Sin energía no podés trabajar ni militar.',
+      how: 'La gastan los trabajos pesados, militar y hacer campaña. Vuelve cada noche, más si te guardás acciones, y mucho si gastás una en descansar.',
     },
     crime: {
       name: 'Inseguridad',
@@ -103,7 +108,7 @@ export const CONQUEST_HELP_ES: Record<string, string> = flattenTexts('conquest.h
     red: 'Un círculo rojo que late marca a un enemigo.',
     move: 'Para mover el mapa, arrastralo, usá W A S D o las flechas, o llevá el mouse al borde. La rueda acerca.',
     order:
-      'Clic izquierdo muestra qué hay en un lugar. Con tu personaje o una unidad elegida, el clic derecho le da la orden y te pide confirmarla.',
+      'Clic izquierdo muestra qué hay en un lugar. Con tu personaje o una unidad elegida, el clic derecho lo manda ahí: sale en el momento y sigue solo cada turno. Solo pregunta antes de atacar.',
     card: 'El signo de admiración señala dónde pasa la carta de este turno.',
   },
   tone: {
@@ -132,7 +137,7 @@ export const CONQUEST_HELP_ES: Record<string, string> = flattenTexts('conquest.h
   group: {
     job: 'Tu trabajo',
     career: 'Tu carrera política',
-    money: 'Plata y custodia',
+    money: 'Plata y seguridad',
     force: 'Fuerza propia',
     government: 'Desde la presidencia',
     game: 'Esta partida',
@@ -175,7 +180,7 @@ export const CONQUEST_HELP_EN: Record<string, string> = flattenTexts('conquest.h
     actions: {
       name: 'Actions',
       what: 'The important orders you can give this turn. Each one spends a point.',
-      how: 'Working, campaigning on the street, recruiting or signing a decree spend one. Answering cards and moving on the map do not. They come back when the turn ends.',
+      how: 'Working, campaigning on the street, recruiting, signing a decree or answering a card spend one. Moving on the map and letting a card pass do not. They come back when the turn ends.',
     },
     money: {
       name: 'Money',
@@ -188,9 +193,14 @@ export const CONQUEST_HELP_EN: Record<string, string> = flattenTexts('conquest.h
       how: 'You need 5 for councillor, 18 for mayor, 40 for governor, 45 for deputy, 52 for senator and 60 for president. It grows with activism, work and some cards.',
     },
     security: {
-      name: 'Protection',
-      what: 'How well guarded your life is, from 0 to 100. Below 15, an attack can kill you.',
-      how: 'High offices and some cards wear it down. Hiring bodyguards adds 25.',
+      name: 'Your safety',
+      what: 'How safe you are, from 0 to 100. Below 15, an attack can kill you.',
+      how: 'It falls when you expose yourself and with high offices. With enough money you can hire bodyguards, who add 25. Governors and presidents already have them.',
+    },
+    energy: {
+      name: 'Energy',
+      what: 'How much your body has left, from 0 to 100. Without it you can neither work nor campaign.',
+      how: 'Heavy jobs, activism and campaigning spend it. It comes back every night, more if you keep actions unspent, and a lot if you spend one resting.',
     },
     crime: {
       name: 'Crime',
@@ -247,7 +257,7 @@ export const CONQUEST_HELP_EN: Record<string, string> = flattenTexts('conquest.h
     red: 'A red circle that throbs marks an enemy.',
     move: 'To move the map, drag it, use W A S D or the arrows, or take the mouse to the edge. The wheel zooms in.',
     order:
-      'Left click shows what is in a place. With your character or a unit picked, right click gives the order and asks you to confirm it.',
+      'Left click shows what is in a place. With your character or a unit picked, right click sends them there: they leave at once and keep going every turn. It only asks before an attack.',
     card: "The exclamation mark shows where this turn's card takes place.",
   },
   tone: {
@@ -276,7 +286,7 @@ export const CONQUEST_HELP_EN: Record<string, string> = flattenTexts('conquest.h
   group: {
     job: 'Your job',
     career: 'Your political career',
-    money: 'Money and protection',
+    money: 'Money and safety',
     force: 'Your own force',
     government: 'From the presidency',
     game: 'This game',

@@ -53,6 +53,7 @@ export {
 } from './command.js';
 export type { TroopDestination } from './command.js';
 export { WAR_COUNTDOWN, crisisStage, turnsUntilWar } from './collapse.js';
+export { hasGuards } from './guards.js';
 export { PUBLIC_DUTY, publicDutyError } from './duty.js';
 export type { DutyPath } from './duty.js';
 export { neighbourCountry } from './neighbours.js';
