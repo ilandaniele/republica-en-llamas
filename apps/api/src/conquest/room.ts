@@ -36,6 +36,12 @@ export function findMember(room: RoomRecord, userId: string): RoomMember | undef
   return humans(room).find((member) => member.userId === userId);
 }
 
+/** A guest who signed in keeps the seat: it goes to the account. Returns the same room if there is none. */
+export function adoptSeat(room: RoomRecord, userId: string, guests: readonly string[]): RoomRecord {
+  const seat = humans(room).find((member) => guests.includes(member.userId))?.seat;
+  return seat ? updateMember(room, seat, { userId }) : room;
+}
+
 /** Brings a room stored by an earlier version up to date; returns the same one if it already is. */
 export function upgradeRoom(room: RoomRecord): RoomRecord {
   const match = room.match && migrateConquestMatch(room.match);

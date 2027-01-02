@@ -1,6 +1,7 @@
 import { applyEffect } from '../effects.js';
 import type { ConquestState } from '../types.js';
-import { WORLD_CARDS, currentWorldCard } from './cards/index.js';
+import { isAbroadCard } from './abroad/state.js';
+import { WORLD_CARDS, answerCost, currentWorldCard } from './cards/index.js';
 import type { WorldOption } from './cards/types.js';
 import type { WorldError } from './errors.js';
 import { nearestProvince } from './grid.js';
@@ -67,11 +68,11 @@ export function ownEffectFor({ player }: ConquestState, raw: Readonly<Record<str
   return boundOwnEffect(felt, { funds, renown, security });
 }
 
-const isPlain = ({ apply, sends, tension, atom, jail }: WorldOption): boolean =>
-  !apply && !sends && !tension && !atom && !jail;
+const isPlain = ({ apply, sends, tension, atom, jail, abroad }: WorldOption): boolean =>
+  !apply && !sends && !tension && !atom && !jail && !abroad;
 
 const OPEN_CARDS: ReadonlySet<string> = new Set(
-  WORLD_CARDS.filter(({ options }) => options.some(isPlain)).map(({ id }) => id),
+  WORLD_CARDS.filter(({ id, options }) => !isAbroadCard(id) && options.some(isPlain)).map(({ id }) => id),
 );
 
 /** Whether a card can be answered in other words; bombs, robberies, wars and votes only end in their own ways. */
@@ -80,7 +81,8 @@ export const takesOwnAnswer = (cardId: string): boolean => OPEN_CARDS.has(cardId
 export function ownAnswerError(state: ConquestState): WorldError | null {
   const card = currentWorldCard(state);
   if (!card) return 'no_card';
-  return takesOwnAnswer(card.id) ? null : 'bad_choice';
+  if (!takesOwnAnswer(card.id)) return 'bad_choice';
+  return state.actionPoints < answerCost(card.id) ? 'no_action_points' : null;
 }
 
 /** Answers the card on the table with what the player thought of. */

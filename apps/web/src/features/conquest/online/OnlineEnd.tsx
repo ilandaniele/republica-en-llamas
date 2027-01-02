@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { matchStandings } from '@republica/game-engine';
 import type { ConquestRoomView, ConquestState } from '@republica/game-engine';
+import { Modal } from '../../../components/Modal.js';
 import { officeName } from '../labels.js';
 import { LifeChapters } from '../trades/LifeStory.js';
 import { useOnlineStore } from './onlineStore.js';
@@ -22,7 +23,7 @@ export function OnlineEnd({ room, game }: { room: ConquestRoomView; game: Conque
       : t('conquest.online.noWinner');
   return (
     <div className="conquest-backdrop">
-      <div className="conquest-dialog" role="dialog" aria-modal="true" aria-labelledby="online-end-title">
+      <Modal className="conquest-dialog" aria-labelledby="online-end-title">
         <p className="conquest-muted">{t('conquest.online.finished')}</p>
         <h2 id="online-end-title" className="conquest-panel-title">
           {title}
@@ -66,7 +67,7 @@ export function OnlineEnd({ room, game }: { room: ConquestRoomView; game: Conque
         <button type="button" className="conquest-button" data-tone="primary" onClick={exit}>
           {t('conquest.online.newRoom')}
         </button>
-      </div>
+      </Modal>
     </div>
   );
 }

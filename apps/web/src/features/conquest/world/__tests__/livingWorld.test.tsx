@@ -1,4 +1,4 @@
-import { act, cleanup, fireEvent, render, renderHook, screen, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, renderHook, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
@@ -16,7 +16,7 @@ import { initI18n } from '../../../../lib/i18n.js';
 import ConquestScreen from '../../ConquestScreen.js';
 import { loadConquestSave, useConquestStore } from '../../conquestStore.js';
 import manifest from '../../../../assets/image-manifest.json';
-import { hasWorldCardScene, worldCardScene } from '../worldCardScenes.js';
+import { WORLD_CARD_SCENES, worldCardScene } from '../worldCardScenes.js';
 import { provinceName } from '../../labels.js';
 import { useWorldMap } from '../map/useWorldMap.js';
 import { useWorldStore } from '../worldStore.js';
@@ -269,6 +269,19 @@ describe('living world', () => {
     expect(screen.queryByRole('complementary', { name: 'Tutorial' })).not.toBeInTheDocument();
   });
 
+  it('keeps the tutorial out of the way while a panel is open', async () => {
+    localStorage.removeItem('conquest.guide.seen');
+    show(civilian());
+    mount();
+    const tutorial = () => screen.queryByRole('complementary', { name: 'Tutorial' });
+    await waitFor(() => expect(tutorial()).toBeInTheDocument());
+    const panel = document.body.appendChild(document.createElement('div'));
+    panel.setAttribute('role', 'dialog');
+    await waitFor(() => expect(tutorial()).not.toBeInTheDocument());
+    panel.remove();
+    await waitFor(() => expect(tutorial()).toBeInTheDocument());
+  });
+
   it('puts the world card first and applies the answer', () => {
     const game = civilian();
     show({
@@ -282,8 +295,36 @@ describe('living world', () => {
     expect(useConquestStore.getState().game!.player.renown).toBe(renown + 2);
   });
 
+  it('says what a card costs and lets it pass for nothing', () => {
+    const game = civilian();
+    const cards = [{ id: 'market_queue', cell: game.world!.hero.cell }];
+    show({ ...game, actionPoints: 0, world: { ...game.world!, cards } });
+    mount();
+    const [first] = document.querySelectorAll<HTMLButtonElement>('.conquest-event-choice');
+    expect(first).toBeDisabled();
+    expect(first).toHaveTextContent('−1 acción');
+    expect(first).toHaveTextContent('No te quedan acciones este turno.');
+    expect(screen.getByText(/Esta la tenés que dejar pasar/)).toBeInTheDocument();
+    fireEvent.click(button(/No hacer nada/));
+    expect(world().cards).toHaveLength(0);
+    expect(useConquestStore.getState().game!.actionPoints).toBe(0);
+  });
+
+  it('lets the card of a province pass, but not an arrest', () => {
+    const game = civilian();
+    const pending = (cardId: string) => show({ ...game, pendingEvent: { cardId, province: '14' } });
+    pending('arrest');
+    mount();
+    expect(screen.getByText('Esta hay que responderla. No gasta acciones.')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /No hacer nada/ })).not.toBeInTheDocument();
+    pending('school_coop');
+    fireEvent.click(button(/No hacer nada/));
+    expect(useConquestStore.getState().game!.pendingEvent).toBeNull();
+    expect(useConquestStore.getState().game!.actionPoints).toBe(game.actionPoints);
+  });
+
   it('has a scene for every card', () => {
-    expect(WORLD_CARDS.filter(({ id }) => !hasWorldCardScene(id))).toEqual([]);
+    expect(WORLD_CARDS.filter(({ id }) => !(id in WORLD_CARD_SCENES))).toEqual([]);
   });
 
   it('draws every card with a picture that only a card like it shares', () => {

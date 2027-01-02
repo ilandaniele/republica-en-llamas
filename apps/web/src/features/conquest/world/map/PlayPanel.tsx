@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
+import { nationAt } from '@republica/game-engine';
 import type { ConquestState } from '@republica/game-engine';
 import { ProvincePicker } from '../../../../components/country-map/map/ProvincePicker.js';
 import type { MapWorld } from '../../../../components/country-map/world/mapWorld.js';
@@ -14,6 +15,7 @@ import { cellName } from '../worldLabels.js';
 import { showOnMap, useWorldStore } from '../worldStore.js';
 import { LandCard } from './LandCard.js';
 import { PieceCard } from './PieceCard.js';
+import { ForeignTownCard } from '../abroad/ForeignTownCard.js';
 import { TownCard } from './TownCard.js';
 import { useEscapeToUnpick } from './useEscapeToUnpick.js';
 import '../orders.css';
@@ -62,11 +64,13 @@ export function PlayPanel({
   const piece = map.pieces.find(({ id }) => id === map.picked);
   useEscapeToUnpick();
   const town = piece ? null : map.pickedTown;
+  const nation = town && nationAt(town.cell);
   const province = piece || town ? null : selected;
   return (
     <section className="piece-bar" aria-label={t('conquest.play.picked')}>
       {piece && <PieceCard game={game} piece={piece} />}
-      {town && <TownCard game={game} cell={town.cell} pieces={map.pieces} />}
+      {town && nation && <ForeignTownCard game={game} town={town} nation={nation} pieces={map.pieces} />}
+      {town && !nation && <TownCard game={game} cell={town.cell} pieces={map.pieces} />}
       {province && isDesk && <ProvincePanel game={game} id={province} onClose={() => select(null)} />}
       {province && !isDesk && <LandCard game={game} id={province} />}
       {!piece && !town && !province && <RestCard game={game} map={map} />}

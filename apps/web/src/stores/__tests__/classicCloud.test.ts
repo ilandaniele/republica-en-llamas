@@ -335,9 +335,28 @@ describe('changing accounts on one device', () => {
     answer();
     await classicCloudSettled();
     expect(cloudRun()?.decisions).toHaveLength(1);
-    expect(localStorage.getItem(CLASSIC_MARK_NAME)).toBeNull();
     await connect();
     expect(game().decisions).toHaveLength(1);
+  });
+
+  it('keeps in the browser what could not be saved before signing out, only for its owner', async () => {
+    await connect();
+    await startRun('normal');
+    await play(1);
+    api.apiSend.mockRejectedValue(new Error('offline'));
+    await play(1);
+    leaveClassicCloud();
+    expect(game().decisions).toHaveLength(2);
+
+    api.apiSend.mockImplementation((path: string, body: unknown) => server.apiSend(path, body));
+    await connect();
+    expect(cloudRun()?.decisions).toHaveLength(2);
+    api.apiSend.mockRejectedValue(new Error('offline'));
+    await play(1);
+    leaveClassicCloud();
+    server = createFakeRunServer();
+    await connect('beto');
+    expect(game().gameState).toBeNull();
   });
 
   it('never gives a run left by an expired session to another account', async () => {

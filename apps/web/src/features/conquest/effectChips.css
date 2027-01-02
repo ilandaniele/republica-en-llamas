@@ -32,6 +32,10 @@
   color: #ffb0a1;
 }
 
+.effect-chip[data-tone='cost'] {
+  color: #ffd777;
+}
+
 .effect-chip[data-tone='plain'] {
   border-radius: 6px;
 }

@@ -197,6 +197,6 @@ export const GEO_LABELS: readonly GeoLabel[] = [
   label('pacific', 'Océano Pacífico', 'Pacific Ocean', 'sea', [-77.6, -36], { rotate: -90, regional: true }),
   label('pacific-north', 'Océano Pacífico', 'Pacific Ocean', 'sea', [-82.5, -17]),
   label('caribbean', 'Mar Caribe', 'Caribbean Sea', 'sea', [-72, 13.6]),
-  label('plata', 'Río de la Plata', 'Río de la Plata', 'sea', [-54.7, -36.3], { regional: true }),
+  label('plata', 'Río de la Plata', 'Río de la Plata', 'sea', [-56.6, -35.45], { regional: true }),
   label('malvinas', 'Islas Malvinas', 'Malvinas Islands', 'islands', [-59.3, -52.75]),
 ];

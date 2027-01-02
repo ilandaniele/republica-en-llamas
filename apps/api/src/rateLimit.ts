@@ -3,6 +3,9 @@ import { isD1Error, RequestError, sha256Hex } from './http.js';
 export const RATE_LIMIT_WINDOW_MS = 60_000;
 const IP_LIMIT = 120;
 
+/** For what an attacker would repeat slowly: guessing an order, or making the server replay long games. */
+const DAILY_LIMITS = { 'store-order': 20, 'story-replay': 30 } as const;
+
 export const USER_LIMITS = {
   'start-run': 10,
   'submit-run': 15,
@@ -23,9 +26,12 @@ export const USER_LIMITS = {
 
 export type LimitedAction = keyof typeof USER_LIMITS;
 
-async function consume(db: D1Database, bucketKey: string, limit: number): Promise<void> {
+const DAY_MINUTES = 24 * 60;
+
+/** `minutes` is how long a window lasts; it goes by its last minute, which the nightly cleanup respects. */
+async function consume(db: D1Database, bucketKey: string, limit: number, minutes = 1): Promise<void> {
   const now = Date.now();
-  const windowStart = Math.floor(now / RATE_LIMIT_WINDOW_MS);
+  const windowStart = (Math.floor(now / RATE_LIMIT_WINDOW_MS / minutes) + 1) * minutes - 1;
   const row = await db
     .prepare(
       `insert into api_rate_limits (bucket_key, window_start, request_count) values (?1, ?2, 1)
@@ -60,4 +66,13 @@ export async function enforceIpRateLimit(
 
 export function enforceUserRateLimit(db: D1Database, userId: string, action: LimitedAction): Promise<void> {
   return consume(db, `user:${action}:${userId}`, USER_LIMITS[action]);
+}
+
+/** `who` is an account or the hash of an email. */
+export function enforceDailyLimit(
+  db: D1Database,
+  who: string,
+  action: keyof typeof DAILY_LIMITS,
+): Promise<void> {
+  return consume(db, `day:${action}:${who}`, DAILY_LIMITS[action], DAY_MINUTES);
 }

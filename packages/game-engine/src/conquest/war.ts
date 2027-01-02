@@ -1,3 +1,4 @@
+import { byText } from '../utils.js';
 import {
   CAPITAL,
   MAX_BATTLE_CLASHES,
@@ -228,7 +229,7 @@ export function hostileTurn(state: ConquestState, id: string): ConquestState {
   const target = attacker.adjacent
     .map((adjacentId) => next.provinces[adjacentId]!)
     .filter((p) => isEnemy(attacker.force, p.force))
-    .sort((a, b) => a.troops - b.troops || a.id.localeCompare(b.id))[0];
+    .sort((a, b) => a.troops - b.troops || byText(a.id, b.id))[0];
   if (attacker.troops >= 4 && target && attacker.troops > target.troops + 1) {
     next = advanceTroops(next, id, target.id, attacker.troops - 1);
   }

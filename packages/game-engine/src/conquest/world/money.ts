@@ -38,7 +38,7 @@ const paysBills = (state: ConquestState): boolean =>
 
 /** What living costs a turn at today's prices. */
 export function costOfLiving(state: ConquestState): number {
-  if (state.household) return livingCost(state);
+  if (state.household) return state.world?.jail ? 0 : livingCost(state);
   if (!paysBills(state)) return 0;
   const { office, funds } = state.player;
   const standard = STANDARD_OF_LIVING[office];

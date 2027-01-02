@@ -1,3 +1,4 @@
+import { byText } from '../../../../utils.js';
 import { holdsPresidency } from '../../../presidency.js';
 import { provinceCrime } from '../../../crime.js';
 import type { ConquestState } from '../../../types.js';
@@ -50,7 +51,7 @@ function rivalGround(state: ConquestState): Occasion | null {
   if (state.world!.rival?.zones.length || state.turn < FIRST_RIVAL_TURN) return null;
   const rough = Object.keys(state.provinces)
     .filter((id) => id !== '02' && provinceCrime(state, id) >= ROUGH)
-    .sort((a, b) => provinceCrime(state, b) - provinceCrime(state, a) || a.localeCompare(b))[0];
+    .sort((a, b) => provinceCrime(state, b) - provinceCrime(state, a) || byText(a, b))[0];
   if (!rough) return null;
   const cell = nearestZone(state.world!.hero.cell);
   return { weight: 1.5, cell: nearestProvince(cell) === '02' ? state.world!.hero.cell : cell };

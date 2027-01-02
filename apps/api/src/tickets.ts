@@ -1,9 +1,8 @@
-import { dailyChallengeSeed } from '@republica/game-engine';
+import { FREE_TIER, dailyChallengeSeed } from '@republica/game-engine';
 import { RequestError } from './http.js';
 import { latestNewsSql, oldestFreshDay } from './news/worldNews.js';
+import { DAY_MS } from './time.js';
 
-const DAY_MS = 86_400_000;
-const FREE_DAILY_RUNS = 3;
 const FULL_ACCESS_DAILY_RUNS = 30;
 const CONQUEST_DAILY_RUNS = 20;
 /** An endless game can be played over weeks and devices before it is submitted. */
@@ -11,7 +10,7 @@ export const CONQUEST_TICKET_DAYS = 90;
 const MAX_CONQUEST_SEED = 2 ** 31;
 
 const DAILY_CAP_SQL = `(case when exists(select 1 from user_entitlements where user_id = ?1 and entitlement = 'full_access')
-  then ${FULL_ACCESS_DAILY_RUNS} else ${FREE_DAILY_RUNS} end)`;
+  then ${FULL_ACCESS_DAILY_RUNS} else ${FREE_TIER.maxRunsPerDay} end)`;
 
 export function dayAgo(): string {
   return new Date(Date.now() - DAY_MS).toISOString();

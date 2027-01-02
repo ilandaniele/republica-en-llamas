@@ -135,3 +135,52 @@ start_trade_war | Two giant cargo ships loaded with containers, one red and one 
 mundo_section_roof | A small shabby neighbourhood party office at night while it rains, water drips from the cracked ceiling into buckets and a cooking pot, folding chairs, light blue and white bunting, five worried neighbours look up at the leak.
 mundo_section_list | A smoky back room of a neighbourhood party office at night, eight people argue around a table under one hanging lamp over a long blank sheet of paper, mate and empanadas on the table, one woman holds a pen.
 mundo_senate_tie | A semicircular senate chamber at night, two equal groups of senators on the left and on the right raise their hands, one lonely senator stands in the middle aisle under a spotlight, everyone stares, a big board with half green and half red lights.
+arg_fmi_negocio | A long negotiation table seen from the side in a wood-panelled ministry, three foreign officials in grey suits with open briefcases face three tired Argentine officials, coffee cups, tall stacks of blank papers, a wall clock past midnight, everyone fully inside the frame.
+crisis_impeachment | Wide view of a full congress chamber in uproar, rows of curved desks, lawmakers standing and pointing at an empty presidential armchair on the central podium, papers flying, tall columns.
+eco_dollar_blue | A downtown pedestrian street at dusk, a street money changer in a long coat shows bundles of banknotes to a passer-by with a briefcase, both seen whole from head to shoes, street lamps, a closed kiosk, an old building behind.
+event_arg_009 | Wide view of a senate hall, three judges behind a tall carved wooden bench, the one in the middle strikes a gavel, red curtains, marble columns, people on benches seen from behind.
+event_con_001 | Wide view of a senate chamber, a party boss at the top podium holds puppet strings tied to the rows of senators below, who all raise the same blank card.
+event_con_002 | The grand staircase of a courthouse with columns, three supreme court judges in black robes stop a huge roll of paper with their hands, a crowd with blank signs watches below, daylight.
+event_con_005 | A woman politician with short grey hair speaks from a lectern in a packed hall, behind her two big banners: workers with tools and glasses of champagne, listeners seen from behind.
+event_con_006 | A giant cracked golden coin falls apart over a public square, small investors with phones hold their heads, everyone seen whole, dark evening sky, neon reflections.
+event_eco_002 | A minister's office seen whole, a businessman opens a briefcase full of banknotes on a desk beside a scale model of a bridge, the minister stands at the window looking away, both fully inside the frame.
+event_eco_003 | A long street of small bank buildings that crack and lean like dominoes, one already fallen in a cloud of dust, savers run with bags, a stormy sky.
+event_eco_004 | A wide avenue in front of a government building, hundreds of demonstrators with drums and blank banners, one banner shows giant scissors, a line of police at the far end.
+event_eco_006 | A ministry meeting room, a foreign envoy unrolls a very long blank list with small icons of a school, a hospital and a train across the table, next to an open case of banknotes, a worried minister reads it, both whole in the frame.
+event_geo_001 | A poor tenement courtyard at night seen from the front, three lit windows, a family shares bread at a table in one, a man counts coins in another, laundry hanging, the bright city skyline behind.
+event_geo_003 | A rural grain depot, two old farmers with hats and crossed arms watch a businessman in a suit shake hands with a politician beside piles of grain sacks, all seen from head to boots.
+event_geo_004 | A war room with a big world globe in the middle and an Argentine flag, officers around a table with maps, helmets and green crates in a corner, a wide room seen whole.
+event_hist_mal_001 | A windswept rocky island hill at dawn with a weathered flag of three horizontal stripes, light blue, white and light blue, with nothing drawn on it, grey sea, distant ships and low clouds, a small group of soldiers with long coats looks at the horizon.
+event_int_002 | A bank hall with columns, a smiling foreign banker and an Argentine official shake hands over a table with an open case of gold bars, a security guard at the door, all seen whole.
+event_int_006 | A tall balcony with five foreign diplomats with crossed arms under five plain coloured flags, below them a cargo port with every crane stopped and a chained gate, a lonely docker looks up.
+event_int_007 | A cargo port at sunset, dock workers cheer while a crane unloads wooden crates, a big pile of banknotes on a pallet, gulls, a ship behind.
+event_life_mkt_001 | Five business people around a large table throw a red and white lifebuoy to a tiny model of a sinking factory, a map of crops and oil wells on the table, the whole table in view, tall windows.
+event_life_pop_001 | A giant popular rally at sunset in front of a domed congress building, a sea of raised arms and light blue and white flags, a small lit stage far away.
+event_life_res_001 | A solemn office, two officials seen whole shake hands beside a table with stacks of banknotes on one side and gold bars on the other, a vase of white flowers, heavy curtains.
+event_malvinas_003 | A naval battle near rocky islands, three jet fighters fly low over grey waves, water columns, a warship with smoke, dramatic clouds.
+event_malvinas_004 | A command room at night, generals seen whole around a big sea map with islands, one of them sits with his head in his hands, a dim lamp, rain on the window.
+event_scn_003 | People in front of a shop window with one huge television screen that shows a red line plunging down from the upper left corner to the lower right corner, hands on their heads, broken golden coins on the sidewalk, all seen whole, night.
+event_scn_005 | The iron gates of a presidential garden at night, a crowd with pots and blank signs outside, four police officers seen from behind inside, a fountain, palm trees.
+event_soc_005 | A newsroom wall with nine old television sets, in most of them a black bar covers the picture, a journalist stands in front holding cut cables, desks with typewriters.
+guerra_nuke_threat | A dark underground command room seen whole, a giant green radar screen shows the outline of South America and a red missile path, three operators at consoles seen from behind, red alarm light.
+int_conflicto_iran | A desert oil field at dusk, several missiles cross an orange sky, one refinery burns with black smoke, oil pumps in silhouette, a small convoy of trucks flees.
+int_imf | A large office with a view of a white domed capitol, two old financiers in dark suits behind a tall pile of blank papers offer a pen to a nervous visitor on a low chair, all seen whole.
+int_war | A war room seen from above and the side, a huge table with a world map and small toy ships, tanks and planes, a president with a light blue and white sash and two generals lean over it, all seen whole.
+pol_scandal | A press ambush on courthouse steps, a politician seen whole covers his face with a folder while an open suitcase spills banknotes down the stairs, reporters with cameras and microphones around.
+pol_veto | The presidential desk seen whole from the front, a president with a light blue and white sash stamps a thick law with a big red stamp, two worried aides at the sides, an Argentine flag.
+ext_consulate | A small crowded consulate waiting room, people on plastic chairs hold folders, a clerk behind a glass window, a potted plant, a ticket machine.
+ext_football_bar | A neighbourhood bar in a South American city, locals and one visitor in a light blue and white striped shirt argue and laugh in front of an old television, a plate of fries.
+ext_border_workers | Dawn at a river border bridge, day labourers with backpacks and bicycles wait in line beside a small customs booth, mist over the water.
+ext_radio | A tiny neighbourhood radio booth, a host with headphones points at a guest in front of a microphone, egg cartons on the walls, a red light on.
+ext_shopping_bags | A busy border street market, tourists load a car roof with tyres, blankets and a television, street sellers count banknotes.
+ext_asado | Emigrants around a smoking grill in a small backyard of a foreign city, a guitar, mate gourds, a light blue and white flag tied to a fence, mountains behind.
+ext_student_march | A student march along an avenue lined with palm trees, blank banners and drums, a visitor with a backpack walks in the first row, mountains behind the towers.
+ext_papers | Two police officers check the papers of a traveller at night beside a patrol car with blue lights, a quiet street with old colonial houses.
+ext_boarding_house | A landlady shows a tiny boarding house room with a narrow bed and a window over red roofs, the new tenant puts down a suitcase.
+ext_union_hall | A union hall full of workers in overalls on benches, a visitor on the small stage raises a hand to speak, a hanging lamp, blank placards.
+ext_three_movements | A square with three rival campaign tables under a green, an orange and a purple umbrella, volunteers from each one wave at the same newcomer with a suitcase.
+ext_tv_debate | A television studio with four candidates at lecterns, one chair further apart for the foreign guest, cameras and spotlights, a tense moderator.
+ext_go_home | A wall with torn posters, a hostile man points to a road that leads to the border while neighbours step in to defend the newcomer, daylight.
+ext_deported | A lonely traveller in a brown coat with a suitcase climbs the steps of a small plane on a wet runway at dawn, two officers in uniform watch from behind, a few supporters behind a fence hold candles.
+ext_council_night | Election night in a small foreign committee, volunteers hug and throw confetti around a newcomer standing on a chair, ballot boxes, balloons.
+ext_embassy_offer | A discreet café table, a diplomat in a raincoat slides a sealed envelope to a well-known emigrant, a window with rain, an umbrella.

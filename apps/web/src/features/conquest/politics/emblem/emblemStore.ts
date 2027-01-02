@@ -26,4 +26,7 @@ export function cloudEmblem(): Emblem | null | undefined {
   return mayTravel ? emblem : undefined;
 }
 
+/** Takes the emblem another tab stored. */
+export const followStoredEmblem = () => useEmblemStore.setState(loadEmblem());
+
 export const clearEmblem = () => useEmblemStore.getState().setEmblem(null);

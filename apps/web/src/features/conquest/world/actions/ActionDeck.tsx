@@ -12,6 +12,7 @@ import { TabList } from '../government/TabList.js';
 import { tabId, tabPanelId } from '../government/tabIds.js';
 import { useWorldStore } from '../worldStore.js';
 import type { ActionGroup } from '../worldStore.js';
+import { WayToTown } from '../abroad/WayToTown.js';
 import { ActButton } from './ActButton.js';
 import { ActionDots } from './ActionDots.js';
 import { GROUP_ICONS, actionGroups, actsIn, isFreeCitizen } from './actionGroups.js';
@@ -34,6 +35,7 @@ function HireGuards({ game }: { game: ConquestState }) {
 
 /** What each kind offers besides what depends on the place. */
 const MORE: Partial<Record<ActionGroup, (game: ConquestState) => ReactNode>> = {
+  abroad: (game) => <WayToTown game={game} />,
   work: (game) => <WorkActions game={game} />,
   people: (game) => game.household && isFreeCitizen(game) && <VoterActions game={game} />,
   politics: (game) => <PoliticsActions game={game} />,

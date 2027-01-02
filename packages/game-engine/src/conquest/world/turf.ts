@@ -1,3 +1,4 @@
+import { byText } from '../../utils.js';
 import { provinceCrime } from '../crime.js';
 import { holdsPresidency } from '../presidency.js';
 import { existsBy } from '../scenarios.js';
@@ -77,7 +78,7 @@ function runCorner(state: ConquestState, province: string, luck: number): Conque
 
 const roughest = (state: ConquestState): string =>
   Object.keys(state.provinces).sort(
-    (a, b) => provinceCrime(state, b) - provinceCrime(state, a) || a.localeCompare(b),
+    (a, b) => provinceCrime(state, b) - provinceCrime(state, a) || byText(a, b),
   )[0]!;
 
 /** Where nobody answers for the street, somebody ends up selling its safety. */

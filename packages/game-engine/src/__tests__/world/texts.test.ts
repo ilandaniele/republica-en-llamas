@@ -1,8 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import {
+  ABROAD_MOVEMENTS,
+  ABROAD_RANKS,
   ACTS,
   ATOM_MOVES,
   BILLS,
+  BORDERING_NATIONS,
   DECREES,
   DIPLOMACY,
   FAITHS,
@@ -129,6 +132,15 @@ const NEWS_FIELDS: Record<WorldNews, readonly string[]> = {
   vaporized: ['province'],
   irradiated: ['province'],
   starved: ['province'],
+  abroad_joined: ['nation'],
+  abroad_referent: ['nation'],
+  abroad_leader: ['nation'],
+  abroad_resident: ['nation'],
+  abroad_elected: ['nation'],
+  abroad_lost: ['nation'],
+  abroad_seat_lost: ['nation'],
+  abroad_expelled: ['nation'],
+  state_visit: ['nation'],
 };
 
 const ERRORS: Record<WorldError, true> = {
@@ -146,6 +158,7 @@ const ERRORS: Record<WorldError, true> = {
   needs_tech: true,
   needs_arms: true,
   too_many_units: true,
+  arms_full: true,
   thin_garrison: true,
   not_here: true,
   not_president: true,
@@ -173,6 +186,10 @@ const ERRORS: Record<WorldError, true> = {
   bad_name: true,
   in_jail: true,
   needs_respect: true,
+  needs_movement: true,
+  needs_fame: true,
+  needs_residency: true,
+  needs_leadership: true,
 };
 
 const TERRAINS: Record<Terrain, true> = {
@@ -236,6 +253,8 @@ const GROUPS: Record<string, readonly string[]> = {
   atomHint: ATOM_MOVES,
   launchNeed: LAUNCH_NEEDS,
   error: Object.keys(ERRORS),
+  movement: BORDERING_NATIONS.flatMap((id) => ABROAD_MOVEMENTS.map((movement) => `${id}_${movement}`)),
+  abroadRank: ABROAD_RANKS,
   flash: FLASHPOINT_KINDS,
   flashEffect: FLASHPOINT_KINDS,
   headline: FLASHPOINT_KINDS.flatMap((kind) => [1, 2, MAX_STAGE].map((stage) => `${kind}_${stage}`)),
@@ -257,13 +276,14 @@ const NATION_CARDS = ['cartel_extradition', 'guerrilla_foreign_friend'];
 
 /** The names a card may use, by what the engine puts on it. */
 function allowedNames(cardId: string): string[] {
+  if (cardId === 'abroad_join') return ['{{nation}}', '{{left}}', '{{centre}}', '{{right}}', '{{place}}'];
   if (cardId === 'nation_asks_strike') return ['{{nation}}', '{{rival}}', '{{place}}'];
   if (cardId === 'bomb_brink') return ['{{nation}}', '{{rival}}'];
   if (/^(globe|street_flash)_/.test(cardId)) {
     const { against } = FLASHPOINTS[cardId.replace(/^(globe|street_flash)_/, '') as FlashpointKind];
     return ['{{nation}}', '{{place}}', ...(against ? ['{{rival}}'] : [])];
   }
-  if (/^(nation|peace|war|bomb)_/.test(cardId) || NATION_CARDS.includes(cardId))
+  if (/^(nation|peace|war|bomb|abroad)_/.test(cardId) || NATION_CARDS.includes(cardId))
     return ['{{nation}}', '{{place}}'];
   if (cardId.startsWith('faith_') && cardId !== 'faith_leaders') return ['{{faith}}', '{{place}}'];
   return cardId === 'bill_vote' ? ['{{bill}}'] : ['{{place}}'];

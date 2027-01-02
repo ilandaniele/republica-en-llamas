@@ -21,6 +21,8 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "prepare": "husky",
+    "lab": "tsx packages/game-engine/lab/run.ts",
+    "lab:map": "tsx apps/web/lab/judge.ts",
     "verify:content": "tsx scripts/verify-content.ts",
     "deploy": "npm run build --workspace=apps/web && npm run deploy --workspace=apps/api",
     "db:migrate": "npm run db:migrate --workspace=apps/api"
@@ -29,7 +31,6 @@
     "@commitlint/cli": "^21.3.0",
     "@commitlint/config-conventional": "^21.2.4",
     "@eslint/js": "^10.0.1",
-    "esbuild": "^0.28.2",
     "eslint": "^10.17.0",
     "eslint-config-prettier": "^10.2.0",
     "eslint-import-resolver-typescript": "^4.4.6",

@@ -46,7 +46,7 @@ const SITE_PARTS: Record<PlaceKind, readonly SitePart[]> = {
 const HARBOR_REACH = 0.5;
 const hasHarbor = (spot: Vector3) => harborSpots().some(({ quay }) => quay.distanceTo(spot) < HARBOR_REACH);
 /** Seen from the middle views on, under any city. */
-const SITE_RANK = { rank: 30, reach: 7.5 } as const;
+const SITE_RANK = { rank: 30, reach: 3.2 } as const;
 
 function Site({ site, models }: { site: MapSite; models: MapModels }) {
   const spot = useMemo(() => cellSpot(site.cell), [site.cell]);

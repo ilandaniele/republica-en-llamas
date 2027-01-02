@@ -59,6 +59,16 @@ afterEach(() => {
 });
 
 describe('cleanupStaleRows', () => {
+  it('forgets which guest became which account after a week', async () => {
+    await addUser('ana', false);
+    await db
+      .prepare(`insert into guest_links values ('old', 'ana', ?1), ('recent', 'ana', ?2)`)
+      .bind(iso(NOW - 8 * DAY_MS), iso(NOW - DAY_MS))
+      .run();
+    await cleanupStaleRows(db, NOW);
+    expect(await ids('select guest_id as id from guest_links')).toEqual(['recent']);
+  });
+
   it('keeps only the current API rate limit window', async () => {
     const currentWindow = Math.floor(NOW / RATE_LIMIT_WINDOW_MS);
     await db

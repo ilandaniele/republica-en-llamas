@@ -32,7 +32,7 @@ function castBallots(match: ConquestMatch): [Ballot[], ConquestMatch] {
   let next = match;
   for (const seat of match.seats) {
     const { candidacy, office } = seat.career;
-    if (!isSeatActive(seat) || seat.ai || (!candidacy && office === 'civilian')) continue;
+    if (seat.career.status !== 'active' || seat.ai || (!candidacy && office === 'civilian')) continue;
     const contested = candidacy ?? office;
     const [outcome, view] = contest(ballotView(next, seat.id), contested);
     next = { ...next, rngStep: view.rngStep };
@@ -71,7 +71,7 @@ function updateGovernors(match: ConquestMatch): ConquestMatch {
   const provinces = Object.fromEntries(
     Object.entries(match.provinces).map(([id, p]) => {
       const holder = match.seats.find(
-        (seat) => isSeatActive(seat) && seat.career.office === 'gobernador' && seat.career.home === id,
+        ({ career }) => career.status === 'active' && career.office === 'gobernador' && career.home === id,
       );
       const governor = holder?.career.party ?? electedNominee(match, p) ?? supportLeader(p.support);
       return [id, { ...p, governor }];
@@ -82,7 +82,7 @@ function updateGovernors(match: ConquestMatch): ConquestMatch {
 
 /**
  * Election day for every player: candidacies and re-elections, then clashes for single-holder seats.
- * Seats run by the AI never stand: an office they kept falls vacant. Then the presidency goes to an
+ * Seats run by the AI or up in arms never stand: an office they kept falls vacant. Then the presidency goes to an
  * established party if no player won it, and each seat's campaign closes.
  */
 export function holdMatchElections(match: ConquestMatch): ConquestMatch {
@@ -90,7 +90,8 @@ export function holdMatchElections(match: ConquestMatch): ConquestMatch {
   const ballots = settleSharedSeats(cast);
   const seats = next.seats.map((seat) => {
     const ballot = ballots.find((entry) => entry.seat.id === seat.id);
-    if (seat.ai) return { ...seat, career: { ...seat.career, office: 'civilian' as const, candidacy: null } };
+    if (seat.ai || seat.career.status === 'resistance')
+      return { ...seat, career: { ...seat.career, office: 'civilian' as const, candidacy: null } };
     if (!ballot) return seat;
     const office = ballot.outcome.won ? ballot.office : 'civilian';
     return { ...seat, career: { ...seat.career, office, candidacy: null } };

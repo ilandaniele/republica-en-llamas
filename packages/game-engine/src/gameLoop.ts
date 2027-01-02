@@ -105,7 +105,6 @@ export function initGame(
       coalitionTurnsRemaining: 0,
       independentSupportBonus: 0,
       lawsPassedThisRun: 0,
-      pendingVote: null,
     },
     media: {
       currentHeadline: '',

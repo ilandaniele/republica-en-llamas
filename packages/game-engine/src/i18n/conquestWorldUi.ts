@@ -1,3 +1,4 @@
+import { ABROAD_UI_EN, ABROAD_UI_ES } from './conquestAbroad.js';
 import { flattenTexts } from './flattenTexts.js';
 
 /** Parts of the game that open with power, and the way into each one. */
@@ -46,6 +47,7 @@ const AREAS_EN = flattenTexts('conquest.world.area', {
 /** The screen of the living world: its menu, the bar of the picked piece and its own two drawers. */
 export const CONQUEST_WORLD_UI_ES: Record<string, string> = {
   ...AREAS_ES,
+  ...flattenTexts('conquest.abroad', ABROAD_UI_ES),
   ...flattenTexts('conquest.world.ui', {
     panel: {
       self: 'Vos',
@@ -157,6 +159,7 @@ export const CONQUEST_WORLD_UI_ES: Record<string, string> = {
 
 export const CONQUEST_WORLD_UI_EN: Record<string, string> = {
   ...AREAS_EN,
+  ...flattenTexts('conquest.abroad', ABROAD_UI_EN),
   ...flattenTexts('conquest.world.ui', {
     panel: {
       self: 'You',

@@ -3,6 +3,7 @@ import { stepRng } from '../support.js';
 import { shiftCareer } from '../paths.js';
 import type { CareerDelta } from '../trades.js';
 import type { ConquestState } from '../types.js';
+import { isHeroAbroad } from './abroad/state.js';
 import type { WorldOption } from './cards/types.js';
 import { nearestProvince } from './grid.js';
 import { roll } from './hero.js';
@@ -77,7 +78,7 @@ export const ROBBERY_OPTIONS: readonly WorldOption[] = [
 
 /** The more dangerous the place, the likelier somebody is waiting around the corner. */
 export function dealRobbery(state: ConquestState): ConquestState {
-  if (state.turn < FIRST_ROBBERY_TURN) return state;
+  if (state.turn < FIRST_ROBBERY_TURN || isHeroAbroad(state)) return state;
   const [rng, rolled] = stepRng(state);
   const { dealt, hero } = rolled.world!;
   const isRecent = rolled.turn - (dealt[ROBBERY_CARD] ?? -ROBBERY_REST) < ROBBERY_REST;

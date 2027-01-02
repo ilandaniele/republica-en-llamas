@@ -3,8 +3,9 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { CHAPTER_REWARD, createConquestGame } from '@republica/game-engine';
 import type { CampaignProgress, ConquestState } from '@republica/game-engine';
 import { initI18n } from '../../../lib/i18n.js';
-import { CampaignSection, GoalBar } from '../campaign/CampaignSection.js';
+import { Campaign } from '../campaign/Campaign.js';
 import { ChapterDialog } from '../campaign/ChapterDialog.js';
+import { GoalBar } from '../campaign/GoalBar.js';
 import { GoalNotice } from '../campaign/GoalNotice.js';
 import { campaignMedals } from '../campaign/medals.js';
 import { useConquestStore } from '../conquestStore.js';
@@ -37,7 +38,7 @@ beforeEach(async () => {
 
 describe('the campaign on screen', () => {
   it('shows the chapter, its goals and how to meet each one', () => {
-    render(<CampaignSection game={story({ ...PEOPLE, met: ['trip'] })} />);
+    render(<Campaign game={story({ ...PEOPLE, met: ['trip'] })} />);
     expect(screen.getByRole('heading', { name: 'Los primeros pasos' })).toBeInTheDocument();
     expect(screen.getByText('Capítulo 1 de 5')).toBeInTheDocument();
     expect(screen.getByText('Meta cumplida')).toBeInTheDocument();

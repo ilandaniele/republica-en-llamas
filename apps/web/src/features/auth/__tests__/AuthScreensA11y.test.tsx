@@ -111,7 +111,7 @@ describe('RegisterScreen when the username cannot be saved', () => {
     mount(<RegisterScreen />);
     fireEvent.change(screen.getByLabelText('Nombre de usuario'), { target: { value: 'ilan' } });
     fireEvent.change(screen.getByLabelText('Email'), { target: { value: 'a@b.com' } });
-    fireEvent.change(screen.getByLabelText('Contraseña'), { target: { value: 'password123' } });
+    fireEvent.change(screen.getByLabelText('Contraseña'), { target: { value: 'a-unique-password' } });
     fireEvent.click(screen.getByRole('button', { name: 'Registrarse y jugar' }));
     expect(await screen.findByRole('alert')).toHaveTextContent('Username not saved');
     expect(mocks.routeAfterSignIn).not.toHaveBeenCalled();

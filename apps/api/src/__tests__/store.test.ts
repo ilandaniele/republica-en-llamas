@@ -3,7 +3,8 @@ import type { Auth } from '../auth.js';
 import type { RouteContext } from '../context.js';
 import type { Env } from '../env.js';
 import { errorResponse } from '../http.js';
-import { GAME_PRODUCT_ID, orderCode } from '../impultienda.js';
+import { GAME_PRODUCT_ID, emailHash, orderCode } from '../impultienda.js';
+import { enforceDailyLimit } from '../rateLimit.js';
 import { claimCode, impultiendaWebhook } from '../routes/store.js';
 import { requestWithdrawal, withdrawalsPending } from '../routes/withdrawal.js';
 import { redeemCode } from '../routes/redeem.js';
@@ -139,6 +140,15 @@ describe('impultienda store delivery', () => {
     expect((await redeem(code, 'u1')).status).toBe(200);
     expect(await owned('u1')).toEqual(['full_access']);
     expect((await redeem(code, 'u1')).status).toBe(400);
+  });
+
+  it('stops whoever tries order numbers for one email all day long', async () => {
+    await webhook(event('order.approved'));
+    const hash = await emailHash('buyer@example.test');
+    for (let tries = 0; tries < 20; tries++) await enforceDailyLimit(db, hash, 'store-order');
+    await expect(claim('buyer@example.test', '1042')).rejects.toMatchObject({ status: 429 });
+    await expect(withdraw()).rejects.toMatchObject({ status: 429 });
+    expect((await claim('other@example.test', '1042')).status).toBe(404);
   });
 
   it('does not reveal codes for a wrong email or invalid input', async () => {

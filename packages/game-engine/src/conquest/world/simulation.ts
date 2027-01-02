@@ -16,7 +16,7 @@ import { commandsUnit, raisableTypes } from './command.js';
 import { BILLS } from './congress.js';
 import { DECREES } from './decrees.js';
 import { DIPLOMACY } from './diplomacy.js';
-import { capitalCell } from './grid.js';
+import { BORDERING_NATIONS, capitalCell, foreignCityCell } from './grid.js';
 import { heroReach } from './hero.js';
 import { GROUP_KINDS, ZONES, zonesOf } from './group.js';
 import { NATIONS } from './nations.js';
@@ -61,8 +61,10 @@ export function answerCards(
   if (next.pendingEvent) {
     const cardId = next.pendingEvent.cardId;
     const first = rng() < 0.5 ? 0 : 1;
-    const choice = canChooseEventOption(next, first) ? first : first ? 0 : 1;
-    next = play(next, { type: 'resolve_event', choice }, watch, `event:${cardId}`);
+    const choice = ([first, first ? 0 : 1] as const).find((option) => canChooseEventOption(next, option));
+    const answer =
+      choice === undefined ? ({ type: 'pass_event' } as const) : ({ type: 'resolve_event', choice } as const);
+    next = play(next, answer, watch, `event:${cardId}`);
   }
   const national = presidentialCard(next);
   if (!national) return next;
@@ -110,10 +112,19 @@ function worldOrders(state: ConquestState, rng: () => number): WorldAction[] {
   ];
 }
 
+/** How often the player sets off for another country. */
+const ABROAD_TRIPS = 0.12;
+
 function wander(state: ConquestState, rng: () => number, watch: Watcher): ConquestState {
   const reach = [...heroReach(state).keys()];
   if (!reach.length || state.world!.cards.length) return state;
-  const to = rng() < 0.6 ? capitalCell(pick(Object.keys(state.provinces), rng())) : pick(reach, rng());
+  const luck = rng();
+  const to =
+    luck < ABROAD_TRIPS
+      ? foreignCityCell(pick(BORDERING_NATIONS, rng()))!
+      : luck < 0.6
+        ? capitalCell(pick(Object.keys(state.provinces), rng()))
+        : pick(reach, rng());
   return play(state, { type: 'walk', to }, watch);
 }
 
@@ -154,10 +165,11 @@ export function simulateWorld(
   seed: number,
   options: Partial<ConquestOptions> = {},
   watch: Watcher = () => {},
+  turnsToPlay = options.turnLimit ?? 80,
 ): ConquestState {
   const rng = createRng(seed ^ 0x5bd1);
   let state = createConquestGame(seed, { playerName: 'Bot', home: '14', world: true, ...options });
-  for (let turns = 0; turns < (options.turnLimit ?? 80) && !state.isOver; turns++) {
+  for (let turns = 0; turns < turnsToPlay && !state.isOver; turns++) {
     const before = state.turn;
     state = playTurn(state, rng, watch);
     if (state.turn === before && !state.isOver) throw new Error(`Stuck on turn ${before}`);

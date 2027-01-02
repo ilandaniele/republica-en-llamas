@@ -129,6 +129,9 @@ export function placeUnit(state: ConquestState, near: number, unit: NewUnit): Co
 export const unitsWithin = (state: ConquestState, cell: number, reach: number): FieldUnit[] =>
   state.world!.units.filter((unit) => cellDistance(unit.cell, cell) <= reach);
 
+export const isAtWarWith = (state: ConquestState, nation: string): boolean =>
+  state.world!.wars.some((war) => war.nation === nation);
+
 /** Whether an enemy army stands at the gates of a place. */
 export function isBesieged(state: ConquestState, cell: number, holder: FieldUnit['side']): boolean {
   const gates = new Set(adjacentCells(cell));

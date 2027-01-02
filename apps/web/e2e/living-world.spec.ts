@@ -107,6 +107,7 @@ test('the map keeps its tools in sight and explains its colours', async ({ page 
 
   const boxOf = async (selector: string) => (await page.locator(selector).first().boundingBox())!;
   const screen = page.viewportSize()!;
+  await expect(page.locator('.conquest-map').first()).toBeVisible();
   const map = await boxOf('.conquest-map');
   if (screen.width >= 1024) expect(map.width).toBe(screen.width);
   const parts = ['.world-hud', '.world-menu', '.map-tools', '.conquest-map-controls', '.piece-bar'];

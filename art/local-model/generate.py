@@ -1,13 +1,17 @@
-"""Draws the game's cards with FLUX.2 klein 4B (Apache 2.0) on this computer, at their own pixel size.
+"""Draws the game's cards and press photographs with FLUX.2 klein 4B (Apache 2.0), cards at their own pixel size.
 
-Run: python art/local-model/generate.py <folder for the raw pictures> [--publish] [name ...]
-Without names it draws every scene of the two lists. A raw picture that exists is not drawn again.
-With --publish it also writes apps/web/public/illustrations/<name>.webp.
+Run: python art/local-model/generate.py <folder for the raw pictures> [--publish] [--desk URL] [name ...]
+Without names it draws every picture of the lists. A raw picture that exists is not drawn again.
+With --publish it also writes apps/web/public/illustrations/<name>.webp, or public/press for the photographs.
+It draws on this computer unless --desk names the Worker of art/local-model/worker, run with "wrangler dev":
+that one uses the free daily quota of Workers AI, about 104 neurons a picture of 10,000.
 """
 
 import argparse
 import gc
+import json
 import sys
+import urllib.request
 import zlib
 from pathlib import Path
 
@@ -19,8 +23,10 @@ ROOT = HERE.parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 from pixel_core import pixelate_scene  # noqa: E402
 
-ILLUSTRATIONS = ROOT / "apps/web/public/illustrations"
+PUBLIC = ROOT / "apps/web/public"
 MODEL = "black-forest-labs/FLUX.2-klein-4B"
+DESK_MODEL = "@cf/black-forest-labs/flux-2-klein-4b"
+DESK_SCALE = 0.7
 STYLE = (
     "16-bit SNES era pixel art, crisp square pixels, dark pixel outlines, flat cel shading with three tones, "
     "limited rich palette, detailed adventure game illustration of a satirical Argentine political game. "
@@ -34,6 +40,11 @@ PORTRAIT = (
     "hair, soft side light, muted natural colours. Head and shoulders facing the viewer, the shoulders are cut by "
     "the edges of the frame, small space above the head, plain dark navy background. An invented Argentine person: "
     "{}. No text, no letters, no logos."
+)
+PRESS = (
+    "Documentary press photograph from a news agency, real camera, 35 mm lens, natural light, natural muted colours, "
+    "fine grain, honest composition with one clear subject: {}. No recognisable faces. No text, no letters, no logos, "
+    "no watermark, no border."
 )
 PORTRAIT_BACKGROUND = (24, 26, 48)
 BACKGROUND_TOLERANCE = 24
@@ -56,6 +67,8 @@ def pixelate_portrait(picture, grid, colors):
 class Kind:
     """A list of pictures that share a look: the prompt, the size, the pixel grid and how much each pixel grows."""
 
+    folder = "illustrations"
+
     def __init__(self, scenes, size, grid, zoom, colors, frame, pixelate):
         lines = (HERE / scenes).read_text(encoding="utf8").splitlines()
         self.scenes = dict(line.split(" | ", 1) for line in lines if line)
@@ -65,10 +78,28 @@ class Kind:
     def prompt(self, name):
         return self.frame.format(self.scenes[name])
 
+    def finish(self, picture):
+        small = self.pixelate(picture, self.grid, self.colors)
+        size = (self.grid[0] * self.zoom, self.grid[1] * self.zoom)
+        return small.resize(size, Image.Resampling.NEAREST), {"lossless": True}
+
+
+class Photos(Kind):
+    """Pictures of the newspaper: as the camera gives them, without pixels."""
+
+    folder = "press"
+
+    def __init__(self, scenes, size, printed, frame):
+        super().__init__(scenes, size, grid=printed, zoom=1, colors=0, frame=frame, pixelate=None)
+
+    def finish(self, picture):
+        return ImageOps.fit(picture.convert("RGB"), self.grid, Image.Resampling.LANCZOS), {"quality": 82}
+
 
 KINDS = [
     Kind("scenes-cards.txt", (1456, 816), (480, 270), 4, 64, SCENE, pixelate_scene),
     Kind("scenes-people.txt", (1008, 1200), (100, 120), 4, 32, PORTRAIT, pixelate_portrait),
+    Photos("press-photos.txt", (1456, 816), (1024, 576), PRESS),
 ]
 
 
@@ -115,10 +146,22 @@ def draw(jobs):
         torch.cuda.empty_cache()
 
 
+def draw_at_desk(url, jobs):
+    """Asks the local Worker for every (prompt, size, seed, file)."""
+    for prompt, size, seed, file in jobs:
+        width, height = (round(side * DESK_SCALE / 16) * 16 for side in size)
+        order = {"model": DESK_MODEL, "prompt": prompt, "width": width, "height": height, "seed": seed}
+        request = urllib.request.Request(url, json.dumps(order).encode(), {"content-type": "application/json"})
+        with urllib.request.urlopen(request, timeout=120) as answer:
+            file.write_bytes(answer.read())
+        print(file.stem, flush=True)
+
+
 def publish(raw, kind, name):
-    small = kind.pixelate(Image.open(raw), kind.grid, kind.colors)
-    size = (kind.grid[0] * kind.zoom, kind.grid[1] * kind.zoom)
-    small.resize(size, Image.Resampling.NEAREST).save(ILLUSTRATIONS / f"{name}.webp", lossless=True, method=6)
+    finished, quality = kind.finish(Image.open(raw))
+    folder = PUBLIC / kind.folder
+    folder.mkdir(exist_ok=True)
+    finished.save(folder / f"{name}.webp", method=6, **quality)
 
 
 def main():
@@ -127,6 +170,7 @@ def main():
     parser.add_argument("names", nargs="*")
     parser.add_argument("--publish", action="store_true")
     parser.add_argument("--seed", type=int, default=0)
+    parser.add_argument("--desk", help="address of the local Worker that draws with Workers AI")
     args = parser.parse_args()
     args.folder.mkdir(parents=True, exist_ok=True)
     chosen = [
@@ -140,7 +184,9 @@ def main():
         for kind, name, raw in chosen
         if not raw.exists()
     ]
-    if jobs:
+    if jobs and args.desk:
+        draw_at_desk(args.desk, jobs)
+    elif jobs:
         draw(jobs)
     if args.publish:
         for kind, name, raw in chosen:

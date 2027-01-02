@@ -4,18 +4,19 @@ import { useShallow } from 'zustand/react/shallow';
 import {
   CITIES,
   CONQUEST_PROVINCE_IDS,
+  FOREIGN_CITIES,
   PLACES,
-  adjacentCells,
   atomOf,
   capitalCell,
   cellDistance,
   commandsUnit,
   currentWorldCard,
-  foreignCityAt,
+  foreignCityCell,
   heroReach,
   holdsPresidency,
   isHidden,
   leadsResistance,
+  nationAt,
   openStories,
   provinceOf,
   reachableCells,
@@ -150,9 +151,11 @@ function nationsOf(game: ConquestState, language: string): MapNation[] {
   return [home, ...standingsOf(game, nationNames(language))];
 }
 
-/** The country whose city is on a cell or right beside it. */
-const foreignTown = (cell: number) =>
-  [cell, ...adjacentCells(cell)].map(foreignCityAt).find((nation) => nation !== undefined);
+/** Every town that can be touched, the neighbours' included. */
+const TOWNS: readonly MapTown[] = [
+  ...CITIES,
+  ...FOREIGN_CITIES.map(({ nation, name, cell }) => ({ id: nation, name, cell })),
+];
 
 /** With two pieces on the same ground, a second tap picks the one below. */
 function pieceUnder(pieces: readonly MapPiece[], tapped: PieceId, picked: PieceId | null): MapPiece {
@@ -222,10 +225,9 @@ export function useWorldMap(game: ConquestState, isCovered = false): MapWorld | 
   const onCell = (cell: number, isOrder: boolean) => {
     if (isOrdered(cell, isOrder)) return;
     pick(null);
-    const province = provinceOf(cell);
-    const nation = province ? undefined : foreignTown(cell);
-    select(province);
-    if (nation) visitNation(nation);
+    const nation = nationAt(cell);
+    select(provinceOf(cell));
+    if (nation) visitTown(foreignCityCell(nation)!);
   };
   const onTown = ({ cell }: MapTown, isOrder: boolean) => {
     if (isOrdered(cell, isOrder)) return;
@@ -246,7 +248,7 @@ export function useWorldMap(game: ConquestState, isCovered = false): MapWorld | 
     pieces,
     garrisons,
     sites,
-    towns: CITIES,
+    towns: TOWNS,
     matters,
     nations,
     zones,
@@ -254,7 +256,7 @@ export function useWorldMap(game: ConquestState, isCovered = false): MapWorld | 
     scenes: world.scenes,
     ...aftermath,
     picked: picked?.id ?? null,
-    pickedTown: CITIES.find(({ cell }) => cell === town) ?? null,
+    pickedTown: TOWNS.find(({ cell }) => cell === town) ?? null,
     isCovered,
     reach,
     prey,

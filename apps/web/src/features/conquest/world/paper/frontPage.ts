@@ -3,6 +3,9 @@ import type { ConquestLogEntry, ConquestState, Flashpoint } from '@republica/gam
 
 const HOME_NEWS = 8;
 
+/** The press photo of a trouble abroad; each kind has its own. */
+export const pressPhoto = (kind: Flashpoint['kind']): string => `/press/${kind}.webp`;
+
 type WorldEntry = Extract<ConquestLogEntry, { kind: 'world' }>;
 
 const isFlash = (entry: ConquestLogEntry): entry is WorldEntry =>

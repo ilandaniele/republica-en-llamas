@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import type { ConquestState } from '@republica/game-engine';
 import { Icon } from '../../../components/Icon.js';
-import { GoalBar } from '../campaign/CampaignSection.js';
+import { GoalBar } from '../campaign/GoalBar.js';
 import { CloudStatus } from '../cloud/CloudStatus.js';
 import { useCloudSyncStore } from '../cloud/cloudSync.js';
 import { useConquestStore } from '../conquestStore.js';

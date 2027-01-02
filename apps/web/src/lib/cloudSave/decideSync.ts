@@ -16,9 +16,15 @@ export const sameJson = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.s
 export const startsWith = (longer: readonly unknown[], shorter: readonly unknown[]) =>
   sameJson(longer.slice(0, shorter.length), shorter);
 
+/** With a game on one side only, the browser is right when only it moved since they last agreed. */
+function decideAlone<T>(local: T | null, cloud: CloudSave<T> | null, mark: SyncMark): SyncDecision {
+  if (!cloud) return local && mark.dirty ? 'push' : 'none';
+  return mark.dirty && cloud.revision === mark.revision ? 'delete' : 'pull';
+}
+
 /**
  * What to do when the game in this browser and the one in the account meet:
- * - the cloud has not changed since this browser last saw it: this browser is right, deletions included;
+ * - only this browser moved since they last agreed: this browser is right, deletions included;
  * - both are the same game at the same point: only something picked since then is worth sending;
  * - one is the other played further: the one played further wins;
  * - anything else: the player chooses.
@@ -29,12 +35,13 @@ export function decideSync<T>(
   mark: SyncMark,
   { isSame, continues, looksFurther }: SaveComparison<T>,
 ): SyncDecision {
-  if (!cloud) return local && mark.dirty ? 'push' : 'none';
+  if (!local || !cloud) return decideAlone(local, cloud, mark);
   const seen = cloud.revision === mark.revision;
   const onlyLocalMoved = seen && mark.dirty;
-  if (!local) return onlyLocalMoved ? 'delete' : 'pull';
   if (isSame(local, cloud.save)) return onlyLocalMoved ? 'push' : 'in_sync';
-  if (seen || continues(local, cloud.save)) return 'push';
-  const isBehind = continues(cloud.save, local) || (!mark.dirty && looksFurther?.(cloud.save, local));
-  return isBehind ? 'pull' : 'ask';
+  if (onlyLocalMoved || continues(local, cloud.save)) return 'push';
+  if (continues(cloud.save, local)) return 'pull';
+  if (mark.dirty) return 'ask';
+  if (looksFurther?.(cloud.save, local)) return 'pull';
+  return seen ? 'push' : 'ask';
 }

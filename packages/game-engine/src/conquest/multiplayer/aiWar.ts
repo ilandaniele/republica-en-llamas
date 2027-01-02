@@ -1,3 +1,4 @@
+import { byText } from '../../utils.js';
 import { ASSASSINATION_THRESHOLD, CAPITAL } from '../constants.js';
 import { movableTroops } from '../command.js';
 import { UNIT_TYPES } from '../forces.js';
@@ -27,7 +28,7 @@ export const train: Candidates = (match, seatId) => {
   const ranked = commandedBy(match, seatId)
     .map((id) => match.provinces[id]!)
     .map((p) => ({ id: p.id, gap: enemyPressure(match, seatId, p) - p.troops }))
-    .sort((a, b) => b.gap - a.gap || a.id.localeCompare(b.id));
+    .sort((a, b) => b.gap - a.gap || byText(a.id, b.id));
   return ranked.map(({ id }) => ({ type: 'train_troops', province: id }));
 };
 
@@ -61,7 +62,7 @@ function strikes(match: ConquestMatch, seatId: string, rivals: boolean, margin =
       (a, b) =>
         Number(b.target.id === CAPITAL) - Number(a.target.id === CAPITAL) ||
         a.target.troops - b.target.troops ||
-        a.target.id.localeCompare(b.target.id),
+        byText(a.target.id, b.target.id),
     )
     .map(({ column, target }) => ({ type: 'move_troops', ...column, to: target.id }));
 }

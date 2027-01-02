@@ -39,7 +39,8 @@ function tourStop(state: ConquestState): string {
   const support = (id: string) => state.provinces[id]!.support.player;
   if (office === 'civilian' && support(home) < HOME_BASE) return home;
   const value = (id: string) => state.provinces[id]!.weight * (1 - support(id) / 50);
-  return reachableProvinces(state).reduce((best, id) => (value(id) > value(best) ? id : best));
+  const reach = reachableProvinces(state);
+  return reach.reduce((best, id) => (value(id) > value(best) ? id : best), reach[0] ?? home);
 }
 
 /** Everything a founder set on the presidency would like to do now, best first. */

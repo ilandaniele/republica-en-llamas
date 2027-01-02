@@ -71,7 +71,7 @@ describe('PasswordField accessibility', () => {
     const input = renderPassword('abc');
     expect(input).toHaveAttribute('aria-invalid', 'true');
     const hint = document.getElementById(input.getAttribute('aria-describedby')!);
-    expect(hint).toHaveTextContent('3/8');
+    expect(hint).toHaveTextContent('3/12');
     expect(hint).toHaveTextContent('caracteres');
   });
 

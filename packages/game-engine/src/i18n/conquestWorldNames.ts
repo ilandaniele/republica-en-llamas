@@ -1,4 +1,5 @@
 import { flattenTexts } from './flattenTexts.js';
+import { ABROAD_NAMES_EN, ABROAD_NAMES_ES } from './conquestAbroad.js';
 import { ATOM_NAMES_EN, ATOM_NAMES_ES } from './conquestAtomNames.js';
 import { FLASH_NAMES_EN, FLASH_NAMES_ES, GROUP_NAMES_EN, GROUP_NAMES_ES } from './conquestGroupNames.js';
 
@@ -45,6 +46,7 @@ export const CONQUEST_WORLD_NAMES_ES: Record<string, string> = {
       murdered: 'Turno {{turn}}: te mataron en un asalto en {{province}}.',
       ...ATOM_NAMES_ES.news,
       ...GROUP_NAMES_ES.news,
+      ...ABROAD_NAMES_ES.news,
     },
     unit: {
       infantry: 'Infantería',
@@ -250,6 +252,7 @@ export const CONQUEST_WORLD_NAMES_ES: Record<string, string> = {
       seek_amnesty: 'Pedir la amnistía',
       ...ATOM_NAMES_ES.act,
       ...GROUP_NAMES_ES.act,
+      ...ABROAD_NAMES_ES.act,
     },
     actHint: {
       study: 'Cuesta plata y da fama. Si gobernás el país, también suma ciencia.',
@@ -270,6 +273,7 @@ export const CONQUEST_WORLD_NAMES_ES: Record<string, string> = {
       seek_amnesty: 'Entregás armas y bandas, perdés fama y volvés a la vida legal.',
       ...ATOM_NAMES_ES.actHint,
       ...GROUP_NAMES_ES.actHint,
+      ...ABROAD_NAMES_ES.actHint,
     },
     place: {
       campo_de_mayo: 'Campo de Mayo',
@@ -359,6 +363,7 @@ export const CONQUEST_WORLD_NAMES_ES: Record<string, string> = {
       needs_tech: 'Falta investigar la tecnología necesaria.',
       needs_arms: 'No te quedan armas guardadas.',
       too_many_units: 'Llegaste al máximo de unidades en el mapa.',
+      arms_full: 'Ya no tenés dónde esconder más armas.',
       thin_garrison: 'Faltan tropas de ese tipo en la guarnición.',
       not_here: 'Acá no se puede.',
       not_president: 'Solo puede hacerlo quien preside el país.',
@@ -377,7 +382,10 @@ export const CONQUEST_WORLD_NAMES_ES: Record<string, string> = {
       official_office: 'Solo sin cargo público y en libertad.',
       ...ATOM_NAMES_ES.error,
       ...GROUP_NAMES_ES.error,
+      ...ABROAD_NAMES_ES.error,
     },
+    movement: ABROAD_NAMES_ES.movement,
+    abroadRank: ABROAD_NAMES_ES.abroadRank,
   }),
 };
 
@@ -422,6 +430,7 @@ export const CONQUEST_WORLD_NAMES_EN: Record<string, string> = {
       murdered: 'Turn {{turn}}: you were killed in a robbery in {{province}}.',
       ...ATOM_NAMES_EN.news,
       ...GROUP_NAMES_EN.news,
+      ...ABROAD_NAMES_EN.news,
     },
     unit: {
       infantry: 'Infantry',
@@ -626,6 +635,7 @@ export const CONQUEST_WORLD_NAMES_EN: Record<string, string> = {
       seek_amnesty: 'Ask for amnesty',
       ...ATOM_NAMES_EN.act,
       ...GROUP_NAMES_EN.act,
+      ...ABROAD_NAMES_EN.act,
     },
     actHint: {
       study: 'Costs funds and brings fame. If you govern the country, it adds science too.',
@@ -646,6 +656,7 @@ export const CONQUEST_WORLD_NAMES_EN: Record<string, string> = {
       seek_amnesty: 'You hand over weapons and bands, lose fame and return to a legal life.',
       ...ATOM_NAMES_EN.actHint,
       ...GROUP_NAMES_EN.actHint,
+      ...ABROAD_NAMES_EN.actHint,
     },
     place: {
       campo_de_mayo: 'Campo de Mayo',
@@ -735,6 +746,7 @@ export const CONQUEST_WORLD_NAMES_EN: Record<string, string> = {
       needs_tech: 'The technology it needs has not been researched.',
       needs_arms: 'You have no weapons put away.',
       too_many_units: 'You have reached the limit of units on the map.',
+      arms_full: 'You have nowhere left to hide more weapons.',
       thin_garrison: 'The garrison is short of troops of that kind.',
       not_here: 'Not possible here.',
       not_president: 'Only whoever holds the presidency can do it.',
@@ -753,6 +765,9 @@ export const CONQUEST_WORLD_NAMES_EN: Record<string, string> = {
       official_office: 'Only if you hold no public office and are free.',
       ...ATOM_NAMES_EN.error,
       ...GROUP_NAMES_EN.error,
+      ...ABROAD_NAMES_EN.error,
     },
+    movement: ABROAD_NAMES_EN.movement,
+    abroadRank: ABROAD_NAMES_EN.abroadRank,
   }),
 };

@@ -1,12 +1,11 @@
 import { requireAccount } from '../context.js';
 import type { RouteContext } from '../context.js';
 import { isRecord, json, readJsonBody, RequestError } from '../http.js';
-import { hashPassword } from '../password.js';
+import { requireOwnerProof } from '../ownerProof.js';
+import { hashPassword, MAX_PASSWORD, MIN_PASSWORD } from '../password.js';
 import { enforceUserRateLimit } from '../rateLimit.js';
 import { RECOVERY_CODE } from '../redeemCode.js';
 
-export const MIN_PASSWORD = 12;
-export const MAX_PASSWORD = 128;
 const INVALID = 'Mail o código de recuperación incorrectos';
 
 const STATUS_SQL = `select r.created_at as createdAt,
@@ -49,6 +48,7 @@ export async function createRecoveryCode(ctx: RouteContext): Promise<Response> {
   await enforceUserRateLimit(ctx.env.DB, user.id, 'recovery-code');
   const { hasPassword } = await recoveryStatus(ctx.env.DB, user.id);
   if (hasPassword !== 1) throw new RequestError(400, 'Tu cuenta entra con Google: no necesita código');
+  await requireOwnerProof(ctx, user.id);
   const code = RECOVERY_CODE.generate();
   await ctx.env.DB.prepare(UPSERT_SQL)
     .bind(user.id, await RECOVERY_CODE.hash(RECOVERY_CODE.normalize(code)!))

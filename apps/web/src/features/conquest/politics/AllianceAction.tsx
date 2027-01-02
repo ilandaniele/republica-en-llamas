@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { AI_PARTIES, ALLIANCE_TERMS } from '@republica/game-engine';
+import { AI_PARTIES, ALLIANCE_TERMS, existsIn } from '@republica/game-engine';
 import type { AiPartyId, AllianceTerms, ConquestState } from '@republica/game-engine';
 import { partyColor } from '../../../components/country-map/palette.js';
 import { ActionButton } from '../ActionButton.js';
@@ -38,7 +38,11 @@ export function AllianceAction({ game }: { game: ConquestState }) {
   const { errorOf } = useConquestPlay();
   const isTaken = (party: AiPartyId) => errorOf(game, { type: 'alliance', party }) === 'party_taken';
   const candidates = AI_PARTIES.filter(
-    (party) => party !== game.player.party && !game.player.allies.includes(party) && !isTaken(party),
+    (party) =>
+      existsIn(game, party) &&
+      party !== game.player.party &&
+      !game.player.allies.includes(party) &&
+      !isTaken(party),
   );
   const [ally, setAlly] = useState<AiPartyId>(candidates[0] ?? 'pj');
   const [terms, setTerms] = useState<AllianceTerms>('program');

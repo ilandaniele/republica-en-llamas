@@ -10,7 +10,7 @@ import { requireAccount, userEntitlements } from '../context.js';
 import type { RouteContext } from '../context.js';
 import type { StoryCase, StoryVerdict } from '../conquest/StoryReferee.js';
 import { isRecord, isUuid, json, readJsonBody, RequestError, sha256Hex } from '../http.js';
-import { enforceUserRateLimit } from '../rateLimit.js';
+import { enforceDailyLimit, enforceUserRateLimit } from '../rateLimit.js';
 import { latestNews, readNews } from '../news/worldNews.js';
 import { conquestTicket } from '../tickets.js';
 
@@ -86,6 +86,7 @@ export async function submitConquestStory(ctx: RouteContext): Promise<Response> 
   const existing = await db.prepare(EXISTING_STORY_SQL).bind(ticketId, user.id).first<StoredStory>();
   if (existing) return repeated(existing, movesHash);
 
+  await enforceDailyLimit(db, user.id, 'story-replay');
   const { score, turns, status, bestOffice } = await askReferee(ctx, user.id, {
     seed,
     setup,

@@ -8,6 +8,15 @@ const STORAGE = 'conquest.graphics.v1';
 /** Fewer than these processor cores and the graphics card is not up to it either. */
 const MIN_CORES = 4;
 
+/** The session's storage, or nothing where the browser has it blocked. */
+function sessionStore(): Storage | null {
+  try {
+    return window.sessionStorage;
+  } catch {
+    return null;
+  }
+}
+
 const isKnown = (value: string | null): value is Quality => value === 'high' || value === 'light';
 
 /** Browsers without a graphics card draw with the processor, one of these. */
@@ -27,7 +36,7 @@ function isSoftware(gl: WebGLRenderer): boolean {
 }
 
 export function initialQuality(gl: WebGLRenderer): Quality {
-  const saved = sessionStorage.getItem(STORAGE);
+  const saved = sessionStore()?.getItem(STORAGE) ?? null;
   if (isKnown(saved)) return saved;
   if (isSoftware(gl)) return 'light';
   return hasFinePointer() && (navigator.hardwareConcurrency ?? MIN_CORES) >= MIN_CORES ? 'high' : 'light';
@@ -35,7 +44,7 @@ export function initialQuality(gl: WebGLRenderer): Quality {
 
 /** What the machine could not keep up with is not tried again until the browser is closed. */
 export function rememberQuality(quality: Quality) {
-  sessionStorage.setItem(STORAGE, quality);
+  sessionStore()?.setItem(STORAGE, quality);
 }
 
 /** Dense screens draw no finer than this: light and effects cost by the pixel. */

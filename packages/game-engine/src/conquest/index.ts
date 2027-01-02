@@ -56,7 +56,7 @@ export { WAR_COUNTDOWN, crisisStage, turnsUntilWar } from './collapse.js';
 export { PUBLIC_DUTY, publicDutyError } from './duty.js';
 export type { DutyPath } from './duty.js';
 export { neighbourCountry } from './neighbours.js';
-export { conquestActionError, openParties, reachableProvinces, MAX_PARTY_NAME } from './rules.js';
+export { conquestActionError, existsIn, openParties, reachableProvinces, MAX_PARTY_NAME } from './rules.js';
 export type { ConquestActionError } from './rules.js';
 export {
   careerStage,
@@ -74,6 +74,8 @@ export {
   GRASSROOTS_CARD_IDS,
   NOBODY_CARD_IDS,
   canChooseEventOption,
+  canPassEvent,
+  eventCost,
   getConquestCard,
   triggerConquestEvent,
 } from './events.js';

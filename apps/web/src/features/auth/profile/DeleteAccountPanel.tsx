@@ -4,6 +4,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { deleteAccount } from '../deleteAccount.js';
 import { recoveryStatusQuery } from '../recovery.js';
+import { ProofField } from './ProofField.js';
 
 interface DeleteAccountPanelProps {
   userId: string;
@@ -19,7 +20,6 @@ export function DeleteAccountPanel({ userId, email, onDeleted }: DeleteAccountPa
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const titleId = useId();
-  const proofId = useId();
   const errorId = useId();
   const proofRef = useRef<HTMLInputElement>(null);
 
@@ -55,23 +55,14 @@ export function DeleteAccountPanel({ userId, email, onDeleted }: DeleteAccountPa
       {open ? (
         <form onSubmit={(event) => void submit(event)}>
           <p className="mb-4 text-base text-smoke-300">{t('deleteAccount.purchase')}</p>
-          <label htmlFor={proofId} className="mb-2 block break-words text-base text-smoke-100">
-            {hasPassword ? t('deleteAccount.password') : t('deleteAccount.email', { email })}
-          </label>
-          <input
-            id={proofId}
+          <ProofField
             ref={proofRef}
-            type={hasPassword ? 'password' : 'email'}
+            label={hasPassword ? t('deleteAccount.password') : t('deleteAccount.email', { email })}
+            isPassword={hasPassword}
             value={proof}
-            onChange={(event) => setProof(event.target.value)}
-            autoComplete={hasPassword ? 'current-password' : 'off'}
-            autoCapitalize="none"
-            spellCheck={false}
-            required
-            maxLength={320}
-            aria-invalid={error !== null}
-            aria-describedby={errorId}
-            className="mb-3 min-h-[44px] w-full rounded-lg border border-navy-500 bg-navy-900 px-3 py-2 text-base text-smoke-100 focus:border-gold-500 focus:outline-none"
+            onChange={setProof}
+            isWrong={error !== null}
+            errorId={errorId}
           />
           <div className="flex flex-wrap gap-3">
             <button

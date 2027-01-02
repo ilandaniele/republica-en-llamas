@@ -1,6 +1,6 @@
 import { clamp } from '../../utils.js';
 import { convict } from '../life.js';
-import { holdsPresidency } from '../presidency.js';
+import { holdsPresidency, syncPresidency } from '../presidency.js';
 import type { ConquestState } from '../types.js';
 import { capitalCell, nearestProvince } from './grid.js';
 import { heroMoves, placeHero } from './hero.js';
@@ -25,11 +25,13 @@ export const turnsInside = (state: ConquestState): number =>
 export function imprison(state: ConquestState, turns: number): ConquestState {
   const { player, turn } = state;
   const province = nearestProvince(state.world!.hero.cell);
-  const sentenced = convict({
-    ...state,
-    pendingEvent: null,
-    player: { ...player, office: 'civilian', candidacy: null, heat: Math.min(player.heat, HEAT_INSIDE) },
-  });
+  const sentenced = convict(
+    syncPresidency({
+      ...state,
+      pendingEvent: null,
+      player: { ...player, office: 'civilian', candidacy: null, heat: Math.min(player.heat, HEAT_INSIDE) },
+    }),
+  );
   const jailed = updateWorld(placeHero(sentenced, capitalCell(province)), {
     cards: [],
     jail: { until: turn + turns, respect: NEWCOMER_RESPECT },

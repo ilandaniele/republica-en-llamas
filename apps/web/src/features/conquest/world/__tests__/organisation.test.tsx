@@ -1,12 +1,12 @@
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { PLACES, createConquestGame } from '@republica/game-engine';
+import { FLASHPOINT_KINDS, PLACES, createConquestGame } from '@republica/game-engine';
 import type { ConquestState, ConquestWorld, FieldUnit } from '@republica/game-engine';
 import { i18n, initI18n } from '../../../../lib/i18n.js';
 import ConquestScreen from '../../ConquestScreen.js';
 import { useConquestStore } from '../../conquestStore.js';
-import { openTroubles } from '../paper/frontPage.js';
+import { openTroubles, pressPhoto } from '../paper/frontPage.js';
 import { unitKit, unitName } from '../unitNames.js';
 import { useWorldStore } from '../worldStore.js';
 
@@ -98,6 +98,16 @@ describe('the newspaper', () => {
     expect(stories).toHaveLength(2);
     expect(within(stories[0]!).getByRole('heading')).toHaveTextContent(/Francia.*Alemania/);
     expect(openTroubles(outlaw({ flashpoints }))[0]!.kind).toBe('border_clash');
+  });
+
+  it('has a press photo for every kind of trouble', async () => {
+    const photos = Object.keys(import.meta.glob('../../../../../public/press/*.webp', { query: '?url' })).map(
+      (path) => path.replace('../../../../../public', ''),
+    );
+    expect(photos.sort()).toEqual(FLASHPOINT_KINDS.map(pressPhoto).sort());
+    open(outlaw({ flashpoints }), 'paper');
+    const stories = await screen.findAllByRole('article');
+    expect(stories[0]!.querySelector('img')).toHaveAttribute('src', '/press/border_clash.webp');
   });
 
   it('tells the topics of the real news from the invented ones, and where they come from', async () => {

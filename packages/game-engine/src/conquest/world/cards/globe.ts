@@ -21,7 +21,7 @@ const cross =
 const warm = (answer: WorldOption, ties: number): WorldOption => ({ ...answer, ties });
 
 /** What happens elsewhere, on the desk of whoever governs. */
-const GLOBE_CARDS: readonly WorldCardDefinition[] = [
+export const GLOBE_CARDS: readonly WorldCardDefinition[] = [
   {
     id: 'globe_oil_shock',
     options: [

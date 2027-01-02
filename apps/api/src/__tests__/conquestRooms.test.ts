@@ -12,6 +12,7 @@ import type { RoomView } from '../conquest/view.js';
 import { roomView } from '../conquest/view.js';
 import type { RouteContext } from '../context.js';
 import type { Env } from '../env.js';
+import { rememberGuest } from '../guestLinks.js';
 import { errorResponse } from '../http.js';
 import { conquestRooms } from '../routes/conquestRooms.js';
 import { publicName } from '../username.js';
@@ -781,6 +782,30 @@ describe('ConquestRoom durable object', () => {
     vi.advanceTimersByTime(ROOM_LIMITS.messageWindowMs);
     await message(alice, { type: 'get' });
     expect(alice.closed).toEqual({ code: 1008, reason: 'signed_out' });
+  });
+
+  it('gives the seat of a guest to the account they signed in with, and to nobody else', async () => {
+    const db = createTestDb();
+    for (const id of ['ana', 'mallory'])
+      await db
+        .prepare(
+          `insert into "user" (id, name, email, emailVerified, createdAt, updatedAt) values (?1, 'x', ?1, 0, '', '')`,
+        )
+        .bind(id)
+        .run();
+    const object = await startedObject({ DB: db } as Env);
+    const before = (await object.command('bob', { type: 'get' })).body;
+    await rememberGuest(db, 'bob', 'ana');
+
+    expect((await object.command('mallory', { type: 'get' })).status).toBe(403);
+    const after = await object.command('ana', { type: 'get' });
+    expect(after.status).toBe(200);
+    expect(after.body.you).toBe(before.you);
+    expect((await object.command('ana', { type: 'plan', actions: [{ type: 'fundraise' }] })).status).toBe(
+      200,
+    );
+    expect((await object.command('bob', { type: 'get' })).status).toBe(403);
+    expect(object.bob.closed).toEqual({ code: 1000, reason: 'not_member' });
   });
 
   it('stores the room, answers members only and schedules the lobby cleanup', async () => {

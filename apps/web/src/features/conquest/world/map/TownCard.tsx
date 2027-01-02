@@ -2,7 +2,6 @@ import { useTranslation } from 'react-i18next';
 import { cityAt, governorOf, mayorOf, provinceCrime, unrestLevel } from '@republica/game-engine';
 import type { City, ConquestState } from '@republica/game-engine';
 import type { MapPiece } from '../../../../components/country-map/world/mapWorld.js';
-import { UnitIcon } from '../../../../components/country-map/world/UnitIcon.js';
 import { provinceName } from '../../labels.js';
 import { useIsDesk } from '../../layout.js';
 import { Officials } from '../../politics/Officials.js';
@@ -10,6 +9,7 @@ import { crimeText, isDangerous } from '../crime.js';
 import { showProvince } from '../showProvince.js';
 import { showOnMap, useWorldStore } from '../worldStore.js';
 import { PlaceHead } from './PlaceHead.js';
+import { TownGuests } from './TownGuests.js';
 import './townCard.css';
 
 const TROUBLED = ['riot', 'revolt'];
@@ -47,25 +47,6 @@ function TownFacts({ game, city }: { game: ConquestState; city: City }) {
         </div>
       )}
     </dl>
-  );
-}
-
-/** Whoever stands in the town, each one a tap away. */
-function TownGuests({ pieces }: { pieces: readonly MapPiece[] }) {
-  const { t } = useTranslation();
-  const pick = useWorldStore((s) => s.pick);
-  if (!pieces.length) return null;
-  return (
-    <ul className="town-guests" aria-label={t('conquest.play.town.here')}>
-      {pieces.map(({ id, look, name, isEnemy }) => (
-        <li key={id}>
-          <button type="button" className="conquest-button" onClick={() => pick(id)}>
-            <UnitIcon kind={look} size={22} />
-            {isEnemy ? t('conquest.play.enemy', { name }) : name}
-          </button>
-        </li>
-      ))}
-    </ul>
   );
 }
 

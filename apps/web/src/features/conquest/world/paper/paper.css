@@ -54,9 +54,15 @@
   max-width: 62ch;
 }
 
-.paper-story[data-lead] {
+.paper-story {
   display: grid;
-  gap: 14px;
+  grid-template-columns: 8.5rem minmax(0, 1fr);
+  align-items: start;
+  gap: 14px 16px;
+}
+
+.paper-story[data-lead] {
+  grid-template-columns: minmax(0, 1fr);
 }
 
 .paper-story[data-lead] h3 {
@@ -70,10 +76,15 @@
 }
 
 .paper-picture {
-  position: relative;
-  overflow: hidden;
-  aspect-ratio: 16 / 9;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
   border-radius: var(--radius);
+}
+
+.paper-story[data-lead] .paper-picture {
+  aspect-ratio: 16 / 9;
 }
 
 .paper-stage {

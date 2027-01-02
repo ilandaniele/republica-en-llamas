@@ -1,15 +1,18 @@
+import { byText } from '../../utils.js';
 import { holdsPresidency } from '../presidency.js';
 import type { ConquestLogEntry, ConquestState } from '../types.js';
 import { rebelBase } from '../war.js';
 import {
   alignFlags,
   clearArrivals,
+  recallArmies,
   continueMarches,
   musterArmies,
   restUnits,
   runArmies,
   runSieges,
 } from './armies.js';
+import { runAbroad } from './abroad/turn.js';
 import { dealAtomCards } from './atom/cards.js';
 import { seatCell } from './atom/state.js';
 import { runAtom } from './atom/turn.js';
@@ -38,9 +41,7 @@ const isMilestone = (entry: ConquestLogEntry) => entry.kind === 'election' && en
 function directResearch(state: ConquestState): ConquestState {
   const open = openTechnologies(state).filter(({ branch }) => branch !== 'atomic');
   if (holdsPresidency(state) || state.world!.research.current || !open.length) return state;
-  const next = [...open].sort((a, b) => a.cost - b.cost || a.id.localeCompare(b.id))[
-    state.turn % open.length
-  ]!;
+  const next = [...open].sort((a, b) => a.cost - b.cost || byText(a.id, b.id))[state.turn % open.length]!;
   return chooseTechnology(state, next.id);
 }
 
@@ -48,7 +49,7 @@ function directResearch(state: ConquestState): ConquestState {
 export function runWorld(state: ConquestState): ConquestState {
   const quiet = updateWorld(state, { scenes: [] });
   const fought = runTurf(
-    runZones(runSieges(clearArrivals(runArmies(musterArmies(restUnits(alignFlags(quiet))))))),
+    runZones(runSieges(clearArrivals(runArmies(musterArmies(restUnits(recallArmies(alignFlags(quiet)))))))),
   );
   return runRelations(runFaiths(runDecrees(runResearch(directResearch(fought)))));
 }
@@ -96,7 +97,7 @@ function setTable(state: ConquestState): ConquestState {
 /** The new turn: whoever was on the way keeps going, and the world puts its cards on the table. */
 export function openWorldTurn(state: ConquestState, before: ConquestState): ConquestState {
   const settled = runJail(relocate(alignFlags(forgetPast(trimChronicle(state))), before));
-  const lived = runAtom(settled);
+  const lived = runAtom(runAbroad(settled));
   if (lived.isOver) return lived;
   const travelled = resumeJourney(continueMarches(lived));
   const hasArrived = before.world!.hero.target !== undefined && travelled.world!.hero.target === undefined;

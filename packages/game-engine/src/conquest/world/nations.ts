@@ -1,4 +1,4 @@
-import { clamp } from '../../utils.js';
+import { byText, clamp } from '../../utils.js';
 import type { ConquestState } from '../types.js';
 import { existsBy } from '../scenarios.js';
 import { FOUNDED_ROWS, NATION_ROWS } from './nationsData.js';
@@ -120,5 +120,5 @@ export const withTreaty = (state: ConquestState, treaty: NationTies['treaties'][
 export const tenseNations = (state: ConquestState, rung: number): string[] =>
   Object.entries(state.world!.nations)
     .filter(([, { tension }]) => tension >= rung)
-    .sort((a, b) => b[1].tension - a[1].tension || a[0].localeCompare(b[0]))
+    .sort((a, b) => b[1].tension - a[1].tension || byText(a[0], b[0]))
     .map(([id]) => id);

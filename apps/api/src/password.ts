@@ -1,5 +1,8 @@
 import { verifyPassword as verifyLegacyScrypt } from 'better-auth/crypto';
 
+export const MIN_PASSWORD = 12;
+export const MAX_PASSWORD = 128;
+
 export const PBKDF2_ITERATIONS = 50_000;
 const PREFIX = 'pbkdf2_sha256';
 const SALT_BYTES = 16;

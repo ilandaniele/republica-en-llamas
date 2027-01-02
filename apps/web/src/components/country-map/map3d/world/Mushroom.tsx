@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import {
   AdditiveBlending,
@@ -97,7 +97,7 @@ function useParts() {
 const grow = (t: number) => 1 - (1 - MathUtils.clamp(t, 0, 1)) ** 3;
 
 /** The bomb: a streak from the sky, a light that whitens everything and a cloud that keeps climbing. */
-export function Mushroom({ cell, delay }: { cell: number; delay: number }) {
+export function Mushroom({ cell, delay, isWaiting }: { cell: number; delay: number; isWaiting: boolean }) {
   const { puff, streak, band, cloud, light, glare } = useParts();
   const spot = useMemo(() => cellSpot(cell), [cell]);
   const age = useRef(-delay);
@@ -110,8 +110,9 @@ export function Mushroom({ cell, delay }: { cell: number; delay: number }) {
   const invalidate = useThree((state) => state.invalidate);
   const [isOver, setIsOver] = useState(false);
 
+  useEffect(() => invalidate(), [isWaiting, invalidate]);
   useFrame((_, delta) => {
-    if (isOver || !falling.current) return;
+    if (isOver || isWaiting || !falling.current) return;
     age.current += Math.min(delta, 1 / 20);
     const fallen = age.current / FALL_SECONDS;
     falling.current.visible = fallen >= 0 && fallen < 1;

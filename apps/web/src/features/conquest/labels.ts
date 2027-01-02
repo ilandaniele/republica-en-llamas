@@ -8,7 +8,7 @@ import {
 } from '@republica/game-engine';
 import type { ConquestMatchError, ConquestOffice, ConquestState } from '@republica/game-engine';
 import { provinceName } from '../../components/country-map/labels.js';
-import type { Translate } from '../../components/country-map/labels.js';
+import type { EffectMark, Translate } from '../../components/country-map/labels.js';
 
 export {
   effectChips,
@@ -57,3 +57,10 @@ export function eventChoiceLabel(t: Translate, game: ConquestState, choice: 0 | 
   const pending = game.pendingEvent!;
   return t(`conquest.card.${pending.cardId}.${choice === 0 ? 'a' : 'b'}`, cardPlaces(t, pending.province));
 }
+
+/** What an answer takes from the turn's actions, as the first of its chips. */
+export const costMark = (t: Translate, cost: number): EffectMark => ({
+  key: 'action',
+  text: t(cost ? 'conquest.play.answer.cost' : 'conquest.play.answer.free'),
+  tone: cost ? 'cost' : 'plain',
+});

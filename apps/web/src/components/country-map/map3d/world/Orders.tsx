@@ -8,6 +8,7 @@ import { useDisposable } from '../resources.js';
 import { areaGeometry } from './areaGeometry.js';
 import { CellRing, RED } from './CellRing.js';
 import { cellSpot, surfaceAt } from './cells.js';
+import { routeMaterial } from './routeMaterial.js';
 
 const GOLD = '#f7c948';
 const PALE = '#dfe8f4';
@@ -17,11 +18,11 @@ const NIGHT_SIZE = 0.8;
 /** The label stands on the far side of the goal, clear of whoever is on the way. */
 const LABEL_GAP = 0.24;
 
-const flat = (color: string, opacity: number, vertexColors = false) =>
+const waterTint = () =>
   new MeshBasicMaterial({
-    color,
-    opacity,
-    vertexColors,
+    color: '#a9dcff',
+    opacity: 0.8,
+    vertexColors: true,
     transparent: true,
     depthWrite: false,
     toneMapped: false,
@@ -33,7 +34,7 @@ const flat = (color: string, opacity: number, vertexColors = false) =>
 /** The water the picked piece can cover today; land is marked by its own material. */
 function SeaReach({ reach }: { reach: ReadonlySet<number> }) {
   const geometry = useDisposable(useMemo(() => areaGeometry([...reach].filter(isSea), '#ffffff'), [reach]));
-  const ink = useDisposable(useMemo(() => flat('#a9dcff', 0.8, true), []));
+  const ink = useDisposable(useMemo(() => waterTint(), []));
   return <mesh geometry={geometry} material={ink} raycast={() => null} renderOrder={1} />;
 }
 
@@ -50,7 +51,7 @@ function RouteLine({ cells, color, opacity }: { cells: readonly number[]; color:
       [cells],
     ),
   );
-  const ink = useDisposable(useMemo(() => flat(color, opacity, true), [color, opacity]));
+  const ink = useDisposable(useMemo(() => routeMaterial(color, opacity), [color, opacity]));
   return <mesh geometry={geometry} material={ink} raycast={() => null} renderOrder={2} />;
 }
 

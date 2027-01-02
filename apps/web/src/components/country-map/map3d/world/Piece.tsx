@@ -28,6 +28,8 @@ const SWELL = 0.0012;
 const FLAG = { at: [-0.062, 0, -0.035], scale: 0.6 } as const;
 const BADGE_AT = [0, 0.19, 0] as const;
 const NAME_AT = [0, 0, 0.09] as const;
+/** Height on screen of a figure over its name, in pixels. */
+const FIGURE_PX = 54;
 
 const lean = new Quaternion();
 const heading = new Quaternion();
@@ -161,6 +163,7 @@ export function Piece({
             text={name}
             className="conquest-3d-piece-name"
             layer={3}
+            clearAbove={FIGURE_PX}
             data={badge}
           />
         )}

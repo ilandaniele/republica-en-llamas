@@ -100,8 +100,10 @@ export function createCloudSync<T>({ api, mark, local, comparison }: CloudSyncOp
     let revision: string | null = null;
     if (save) ({ revision } = await api.put(save, baseRevision));
     else if (baseRevision) await api.remove(baseRevision);
-    if (current === session && currentId() === id)
-      remember(current, { revision, dirty: current.changes !== changes });
+    if (current !== session) return;
+    const wasAbandoned = id !== null && local.read() === null;
+    if (currentId() === id || wasAbandoned)
+      remember(current, { revision, dirty: wasAbandoned || current.changes !== changes });
   }
 
   function dropIfEndedElsewhere({ revision, dirty }: SyncMark): void {
@@ -230,6 +232,14 @@ export function createCloudSync<T>({ api, mark, local, comparison }: CloudSyncOp
     return session !== null && !session.mark.dirty && !useStore.getState().conflict;
   }
 
+  /** Another tab of this browser went on with the game: this one takes what it left, mark included. */
+  function followTab(replace: () => void): void {
+    replaceLocal(replace);
+    if (!session) return;
+    if (mark.owner() === session.userId) session.mark = mark.read(session.userId);
+    else disconnect();
+  }
+
   /** Goes on with another game of the account. */
   function switchTo(save: CloudSave<T>): void {
     if (!session) return;
@@ -255,6 +265,7 @@ export function createCloudSync<T>({ api, mark, local, comparison }: CloudSyncOp
     settled,
     keep,
     switchTo,
+    followTab,
     /** Saves what is left, whether or not it works. */
     flush: () => {
       requestSync();

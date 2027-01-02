@@ -24,7 +24,7 @@ export const signed = (value: number) => (value > 0 ? `+${value}` : `${value}`);
 /** One thing an order changes, and whether that is good news. */
 export interface EffectMark {
   text: string;
-  tone: 'good' | 'bad' | 'plain';
+  tone: 'good' | 'bad' | 'plain' | 'cost';
   /** Which figure moves, when it is one. */
   key?: string;
 }

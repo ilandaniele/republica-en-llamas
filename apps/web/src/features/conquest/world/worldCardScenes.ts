@@ -3,7 +3,7 @@ import type { CardScene } from '../cardScenes.js';
 const scene = (name: string, category: CardScene['category']): CardScene => ({ scene: name, category });
 
 /** The illustration and colour of every card of the living world. */
-const WORLD_CARD_SCENES: Record<string, CardScene> = {
+export const WORLD_CARD_SCENES: Record<string, CardScene> = {
   market_queue: scene('event_eco_001', 'economic'),
   old_friend: scene('event_pol_002', 'social'),
   street_march: scene('pol_protest', 'social'),
@@ -45,6 +45,23 @@ const WORLD_CARD_SCENES: Record<string, CardScene> = {
   attack_cyber: scene('eco_cyberattack', 'crisis'),
   attack_siege: scene('soc_unrest', 'crisis'),
   attack_strike: scene('guerra_nuke_threat', 'crisis'),
+  abroad_consulate: scene('ext_consulate', 'social'),
+  abroad_football_bar: scene('ext_football_bar', 'social'),
+  abroad_radio: scene('ext_radio', 'social'),
+  abroad_shopping_bags: scene('ext_shopping_bags', 'economic'),
+  abroad_asado: scene('ext_asado', 'social'),
+  abroad_student_march: scene('ext_student_march', 'social'),
+  abroad_boarding_house: scene('ext_boarding_house', 'social'),
+  abroad_border_workers: scene('ext_border_workers', 'social'),
+  abroad_papers: scene('ext_papers', 'crisis'),
+  abroad_union_hall: scene('ext_union_hall', 'political'),
+  abroad_tv_debate: scene('ext_tv_debate', 'political'),
+  abroad_go_home: scene('ext_go_home', 'crisis'),
+  abroad_council_night: scene('ext_council_night', 'political'),
+  abroad_embassy_offer: scene('ext_embassy_offer', 'international'),
+  abroad_deported: scene('ext_deported', 'crisis'),
+  abroad_join: scene('ext_three_movements', 'political'),
+
   robbery: scene('mundo_robbery', 'crisis'),
   crime_alarm: scene('mundo_crime_alarm', 'social'),
   crime_wave: scene('mundo_crime_wave', 'crisis'),
@@ -248,8 +265,6 @@ const WORLD_CARD_SCENES: Record<string, CardScene> = {
   atom_blue_sky: scene('mundo_first_shadows', 'social'),
   comrade_free: scene('event_pol_002', 'social'),
 };
-
-export const hasWorldCardScene = (cardId: string): boolean => cardId in WORLD_CARD_SCENES;
 
 const UNKNOWN_CARD = scene('pol_congress', 'political');
 

@@ -1,7 +1,7 @@
 import type { RouteContext } from './context.js';
 import { readLimitedText } from './http.js';
 import { emailHash, normalizeEmail, normalizeOrderNumber } from './impultienda.js';
-import { enforceIpRateLimit } from './rateLimit.js';
+import { enforceDailyLimit, enforceIpRateLimit } from './rateLimit.js';
 
 const LIMIT_PER_MINUTE = 10;
 
@@ -17,5 +17,7 @@ export async function readOrderProof(ctx: RouteContext, bucket: string): Promise
   const email = normalizeEmail(form.get('email'));
   const orderNumber = normalizeOrderNumber(form.get('order_number'));
   if (!email || orderNumber === null) return null;
-  return { orderNumber, emailHash: await emailHash(email) };
+  const proof = { orderNumber, emailHash: await emailHash(email) };
+  await enforceDailyLimit(ctx.env.DB, proof.emailHash, 'store-order');
+  return proof;
 }

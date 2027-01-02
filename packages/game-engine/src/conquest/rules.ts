@@ -10,7 +10,7 @@ import {
 import { commandError, defaultMarch, defaultRecruit, movableTroops, recruitError } from './command.js';
 import { publicDutyError } from './duty.js';
 import { nextOffice, openOffices } from './elections.js';
-import { canChooseEventOption } from './events.js';
+import { canChooseEventOption, canPassEvent } from './events.js';
 import { changeTradeError } from './life.js';
 import { nationalError } from './national.js';
 import { workCost } from './paths.js';
@@ -28,6 +28,7 @@ import { cellsError, cellsReady, disbandError } from './uprising.js';
 import { voterError } from './voter.js';
 import type { VoterActionError } from './voter.js';
 import { civilWarStrongholds, commandedProvinces } from './war.js';
+import { isHeroAbroad } from './world/abroad/state.js';
 import { nearestProvince } from './world/grid.js';
 import type { AiPartyId } from './constants.js';
 import type { ConquestAction, ConquestOffice, ConquestState, UnitType } from './types.js';
@@ -95,7 +96,7 @@ export const MAX_PARTY_NAME = 24;
  * In the living world, the one they are standing in.
  */
 export function reachableProvinces(state: ConquestState): string[] {
-  if (state.world) return [nearestProvince(state.world.hero.cell)];
+  if (state.world) return isHeroAbroad(state) ? [] : [nearestProvince(state.world.hero.cell)];
   const { office, candidacy, home } = state.player;
   if (office === 'presidente' || candidacy === 'presidente') return Object.keys(state.provinces);
   return [home, ...state.provinces[home]!.adjacent];
@@ -106,7 +107,7 @@ function needFunds(state: ConquestState, cost: number): ConquestActionError | nu
 }
 
 /** Whether a party existed when the game takes place. */
-const existsIn = ({ scenarioId }: ConquestState, party: AiPartyId): boolean =>
+export const existsIn = ({ scenarioId }: ConquestState, party: AiPartyId): boolean =>
   !scenarioId || CONQUEST_SCENARIOS[scenarioId].support[party] > 0;
 
 /** Parties open to anyone: not one somebody founded, the 1982 junta or one from a later time. */
@@ -125,7 +126,8 @@ function allianceError(
 ): ConquestActionError | null {
   const { party, allies } = state.player;
   if (!party) return 'needs_party';
-  if (!AI_PARTIES.includes(ally) || ally === party || allies.includes(ally)) return 'bad_party';
+  if (!AI_PARTIES.includes(ally) || !existsIn(state, ally)) return 'bad_party';
+  if (ally === party || allies.includes(ally)) return 'bad_party';
   if (allies.length >= MAX_ALLIES || !Object.hasOwn(ALLIANCE_TERMS, terms)) return 'bad_party';
   return needFunds(state, allianceCost(state, terms));
 }
@@ -282,6 +284,9 @@ function careerError(state: ConquestState, action: ConquestAction): ConquestActi
 const hasOpenCard = ({ pendingEvent, world }: ConquestState): boolean =>
   !!pendingEvent || !!world?.cards.length;
 
+/** Jobs and marches that nobody attends from another country. */
+const HOME_ONLY: readonly ConquestAction['type'][] = ['work', 'march', 'volunteer'];
+
 /** Why an action is not allowed right now, or null when it can be applied. */
 export function conquestActionError(
   state: ConquestState,
@@ -289,8 +294,10 @@ export function conquestActionError(
 ): ConquestActionError | null {
   if (state.isOver) return 'game_over';
   if (action.type === 'resolve_event') return canChooseEventOption(state, action.choice) ? null : 'no_event';
+  if (action.type === 'pass_event') return canPassEvent(state) ? null : 'no_event';
   if (action.type === 'presidential_decision') return presidentialDecisionError(state, action.decision);
   if (hasOpenCard(state)) return 'event_pending';
+  if (isHeroAbroad(state) && HOME_ONLY.includes(action.type)) return 'out_of_reach';
   if (action.type === 'cast_vote') return voteError(state, action.ballot);
   if (state.world?.jail) return 'in_jail';
   if (state.actionPoints <= 0) return 'no_action_points';

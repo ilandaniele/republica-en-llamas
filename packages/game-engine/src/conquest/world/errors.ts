@@ -14,6 +14,7 @@ export type WorldError =
   | 'needs_tech'
   | 'needs_arms'
   | 'too_many_units'
+  | 'arms_full'
   | 'thin_garrison'
   | 'not_here'
   | 'not_president'
@@ -40,4 +41,8 @@ export type WorldError =
   | 'guarded'
   | 'bad_name'
   | 'in_jail'
-  | 'needs_respect';
+  | 'needs_respect'
+  | 'needs_movement'
+  | 'needs_fame'
+  | 'needs_residency'
+  | 'needs_leadership';

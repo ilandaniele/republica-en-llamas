@@ -442,10 +442,10 @@
 
 .conquest-3d-place {
   display: block;
-  font: 0.72rem/1 var(--font-readable);
-  letter-spacing: 0.18em;
+  font: 500 0.75rem/1 var(--font-readable);
+  letter-spacing: 0.06em;
   white-space: nowrap;
-  color: #cdd8cf;
+  color: #dbe3dc;
   opacity: 0;
   text-shadow:
     0 0 3px rgb(4 10 18 / 0.9),
@@ -466,13 +466,14 @@
 
 .conquest-3d-place[data-kind='city'],
 .conquest-3d-place[data-kind='capital'] {
-  color: #d5dcd6;
-  font-size: 0.82rem;
+  color: #f0f3ee;
+  font-size: 0.84rem;
 }
 
 .conquest-3d-place[data-kind='capital'] {
-  color: #f3ead0;
-  font-size: 0.82rem;
+  color: #ffe9b0;
+  font-size: 0.88rem;
+  font-weight: 700;
 }
 
 .conquest-3d-place[data-kind='ruin'] {

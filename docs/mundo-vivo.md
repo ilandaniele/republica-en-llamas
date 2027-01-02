@@ -110,6 +110,19 @@ Todas son inventadas; el juego no explica cómo se hace ninguna droga.
 intendente, gobernador y, al final, diputado, senador o presidente, a elección. `player.reached` guarda el cargo más alto que tuvo el
 personaje: lo ya ganado queda abierto para volver o variar. Cartas propias: dos de quien preside la sección y dos del Senado.
 
+## Vida en un país vecino
+
+Código en `conquest/world/abroad/`. Se puede ir a Santiago, Montevideo, Asunción, Tarija y Porto Alegre, a pie, por agua o en avión, y hacerse un
+nombre allá. Cada país guarda por separado tu fama, tu militancia y cuánto te miran las autoridades.
+
+- **Qué se hace:** ocho acciones, en la pestaña «En este país»: conocer gente, trabajar por el día, militar, hablar en la plaza, pedir la residencia
+  y presentarse a concejal, entre otras. Las que son de la Argentina (trabajar, marchar, ofrecerse) no se pueden hacer desde afuera.
+- **Movimientos:** tres por país, de izquierda, centro y derecha, con nombres inventados. Una carta los presenta cuando ya te conocen.
+- **Rangos:** visitante, militante, referente (30 de militancia), dirigente (70) y concejal. Un extranjero no llega a presidente.
+- **Riesgo:** con 65 de atención llega un aviso y con 100 te expulsan y la frontera queda cerrada por 12 turnos. Tampoco se entra a un país en guerra
+  con la Argentina.
+- **Presidente:** no milita afuera; hace visitas de Estado.
+
 ## Campaña
 
 `world/campaign/` da un rumbo sin poner un final: siete campañas de 4 o 5 capítulos, según el personaje. Una meta cumplida no se pierde y el último
@@ -182,7 +195,10 @@ Reglas en `world/money.ts`, `world/jail.ts` y `world/turf.ts`.
 
 ## Cartas
 
-Hay unas 170. Llegan por cinco caminos:
+Hay unas 250. Contestar una gasta una acción de las que tenés en el turno. «No hacer nada» no gasta ninguna. Las que hay que responder sí o sí,
+como una detención o un ultimátum, tampoco gastan.
+
+Llegan por cinco caminos:
 
 - **Encuentros:** al llegar a un lugar. Cada trabajo tiene además uno propio, tres veces más probable en los lugares donde se trabaja.
 - **Crisis y países:** atentados, robos de armas, propuestas, quejas y guerras. Son lo primero que se ve al abrir el turno.

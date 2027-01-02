@@ -1,3 +1,4 @@
+import { byText } from '../../../utils.js';
 import { applyEffect } from '../../effects.js';
 import { currentGovernment } from '../../politics/government.js';
 import { holdsPresidency } from '../../presidency.js';
@@ -10,7 +11,7 @@ import { nextBill, voteBill } from '../congress.js';
 import { dispatchState } from '../dispatch.js';
 import { calmDown, escalate, isLosing, isWearyEnemy } from '../diplomacy.js';
 import { CREEDS } from '../faith.js';
-import { PLACES, capitalCell, nearestProvince, terrainAt } from '../grid.js';
+import { PLACES, capitalCell, foreignCityAt, nearestProvince, terrainAt } from '../grid.js';
 import { warmTo } from '../nations.js';
 import { closeStory, openStories, openStory } from '../stories.js';
 import { addScience, chooseTechnology, openTechnologies } from '../tech.js';
@@ -20,11 +21,14 @@ import { dealWorldCard, logWorld, placeUnit, unitsOf, updateWorld } from '../sta
 import type { Technology } from '../tech.js';
 import type { WorldError } from '../errors.js';
 import type { Chamber, OpenStory, WorldCard } from '../types.js';
+import { isHeroAbroad, nationHere, shiftAbroad } from '../abroad/state.js';
 import { AFFAIR_CARDS } from './affairs.js';
 import { ATOM_CARDS } from './atom/index.js';
 import { CRISIS_CARDS } from './crises.js';
+import { TECH_CARD, answerCost, withPass } from './duty.js';
 import { ENCOUNTERS as PEOPLE } from './encounters.js';
 import { FLASHPOINT_CARDS } from './globe.js';
+import { ABROAD_ENCOUNTERS, ABROAD_MOMENTS, ABROAD_TURNING_POINTS } from './moments/abroad.js';
 import { MOMENTS } from './moments/index.js';
 import { JAIL_GATE } from './moments/prison.js';
 import { STORY_CARDS } from './stories.js';
@@ -32,15 +36,18 @@ import { ROBBERY_CARD, ROBBERY_OPTIONS } from '../robbery.js';
 import { TRADE_ENCOUNTERS } from './trades.js';
 import type { WorldCardDefinition, WorldOption } from './types.js';
 
+export { TECH_CARD, answerCost, mustAnswer } from './duty.js';
+
 /** Everyone the player may run into by going somewhere. */
 export const ENCOUNTERS: readonly WorldCardDefinition[] = [...PEOPLE, ...TRADE_ENCOUNTERS];
 
-/** Picking the next project is a card with whatever the tree allows. */
-export const TECH_CARD = 'tech_choice';
 const TECH_OPTIONS = 3;
 
 export const WORLD_CARDS: readonly WorldCardDefinition[] = [
   ...ENCOUNTERS,
+  ...ABROAD_ENCOUNTERS,
+  ...ABROAD_MOMENTS,
+  ...ABROAD_TURNING_POINTS,
   ...CRISIS_CARDS,
   ...AFFAIR_CARDS,
   ...FLASHPOINT_CARDS,
@@ -60,7 +67,7 @@ export const isWorldCardId = (id: unknown): id is string =>
 function techOptions(state: ConquestState): WorldOption[] {
   const isAtomic = ({ branch }: Technology) => Number(branch === 'atomic');
   const open = openTechnologies(state).sort(
-    (a, b) => isAtomic(a) - isAtomic(b) || a.cost - b.cost || a.id.localeCompare(b.id),
+    (a, b) => isAtomic(a) - isAtomic(b) || a.cost - b.cost || byText(a.id, b.id),
   );
   const firsts = open.filter(({ branch }, i) => open.findIndex((other) => other.branch === branch) === i);
   return [...new Set([...firsts, ...open])]
@@ -69,7 +76,7 @@ function techOptions(state: ConquestState): WorldOption[] {
 }
 
 export const worldOptions = (state: ConquestState, card: WorldCard): readonly WorldOption[] =>
-  card.id === TECH_CARD ? techOptions(state) : BY_ID.get(card.id)!.options;
+  withPass(card.id, card.id === TECH_CARD ? techOptions(state) : BY_ID.get(card.id)!.options);
 
 export const currentWorldCard = (state: ConquestState): WorldCard | null => state.world?.cards[0] ?? null;
 
@@ -78,6 +85,7 @@ export function worldOptionError(state: ConquestState, choice: number): WorldErr
   if (!card) return 'no_card';
   const chosen = worldOptions(state, card)[choice];
   if (!chosen) return 'bad_choice';
+  if (state.actionPoints < answerCost(card.id, chosen)) return 'no_action_points';
   if (state.player.funds < -(chosen.effect?.funds ?? 0)) return 'needs_funds';
   return chosen.error?.(state, card) ?? null;
 }
@@ -92,7 +100,8 @@ export function answerWorldCard(state: ConquestState, choice: number): ConquestS
   const settled = settleTies(felt, card, chosen);
   const learned = chosen.science ? addScience(settled, chosen.science) : settled;
   const moved = chosen.atom ? shiftAtom(learned, chosen.atom) : learned;
-  const served = chosen.jail ? shiftJail(moved, chosen.jail) : moved;
+  const known = chosen.abroad ? shiftAbroad(moved, card.nation!, chosen.abroad) : moved;
+  const served = chosen.jail ? shiftJail(known, chosen.jail) : known;
   const done = chosen.apply?.(served, card) ?? served;
   const sent = chosen.sends ? dispatchState(done, chosen.sends, card.cell) : done;
   return chosen.leadsTo ? openStory(sent, card, chosen.leadsTo) : sent;
@@ -147,19 +156,21 @@ export function meetSomeone(state: ConquestState): ConquestState {
   const waiting = openStories(state).find((story) => story.cell === cell && story.since < state.turn);
   if (waiting) return tellStory(state, waiting);
   const kind = isRuin(state, cell) ? null : spotAt(cell);
+  const nation = nationHere(state);
   const spot = { cell, kind, terrain: terrainAt(cell) };
   const [rng, rolled] = stepRng(state);
   const counter = `${ENCOUNTER_COUNT}:${state.turn}`;
   const met = state.world!.dealt[counter] ?? 0;
   const key = `cell:${cell}`;
   if (met >= MAX_ENCOUNTERS || wasDealtSince(state, key, SPOT_REST)) return state;
-  if (!kind && rng() > ROAD_CHANCE) return rolled;
-  const deck = ENCOUNTERS.filter(({ id }) => !wasDealtSince(rolled, id, CARD_REST))
+  if (!kind && !foreignCityAt(cell) && rng() > ROAD_CHANCE) return rolled;
+  const deck = (nation ? ABROAD_ENCOUNTERS : ENCOUNTERS)
+    .filter(({ id }) => !wasDealtSince(rolled, id, CARD_REST))
     .map((card) => ({ id: card.id, weight: card.when!(rolled, spot) }))
     .filter(({ weight }) => weight > 0);
   if (!deck.length) return rolled;
   const { id } = pickWeighted(deck, rng());
-  const dealt = dealWorldCard(rolled, { id, cell });
+  const dealt = dealWorldCard(rolled, { id, cell, ...(nation && { nation }) });
   return updateWorld(dealt, { dealt: { ...dealt.world!.dealt, [key]: state.turn, [counter]: met + 1 } });
 }
 
@@ -248,6 +259,7 @@ const canComeUp = (state: ConquestState, id: string) =>
 /** Someone with nothing to eat, or nothing to do all day, has things happen to them. */
 function momentChance(state: ConquestState): number {
   if (isInside(state)) return 0.95;
+  if (isHeroAbroad(state)) return 0.6;
   if (holdsPresidency(state)) return 0.35;
   return isDesperate(state) ? 0.8 : 0.45;
 }
@@ -256,12 +268,13 @@ function momentChance(state: ConquestState): number {
 function dealMoment(state: ConquestState): ConquestState {
   const [rng, rolled] = stepRng(state);
   if (rolled.world!.cards.length || rng() > momentChance(rolled)) return rolled;
-  const deck = MOMENTS.filter(
-    (moment) => !!moment.isInside === isInside(rolled) && canComeUp(rolled, moment.id),
-  ).flatMap(({ id, arise }) => {
-    const occasion = arise(rolled);
-    return occasion ? [{ id, ...occasion }] : [];
-  });
+  const isVisitor = isHeroAbroad(rolled) && !holdsPresidency(rolled);
+  const deck = (isVisitor ? ABROAD_MOMENTS : MOMENTS)
+    .filter((moment) => !!moment.isInside === isInside(rolled) && canComeUp(rolled, moment.id))
+    .flatMap(({ id, arise }) => {
+      const occasion = arise(rolled);
+      return occasion ? [{ id, ...occasion }] : [];
+    });
   if (!deck.length) return rolled;
   const { weight: _weight, ...card } = pickWeighted(deck, rng());
   return dealWorldCard(rolled, card);

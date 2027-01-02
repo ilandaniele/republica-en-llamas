@@ -2,6 +2,7 @@ import { ConquestRoom } from '../conquest/ConquestRoom.js';
 import type { RoomCommand } from '../conquest/types.js';
 import type { RoomView } from '../conquest/view.js';
 import type { Env } from '../env.js';
+import { createTestDb } from './d1.js';
 
 export class FakeSocket {
   sent: unknown[] = [];
@@ -27,7 +28,7 @@ export class FakeSocket {
   }
 }
 
-export function fakeRoomObject(env = {} as Env) {
+export function fakeRoomObject(env = { DB: createTestDb() } as Env) {
   const store = new Map<string, unknown>();
   const sockets: { ws: FakeSocket; tags: string[] }[] = [];
   let alarm: number | null = null;

@@ -91,11 +91,7 @@ function ConquestGame() {
   const endTurn = <EndTurnButton game={game} />;
   const legend = <MapLegend game={game} lens={lens} />;
   return (
-    <div
-      className="conquest-screen"
-      data-world={map ? true : undefined}
-      data-guide={(isFree && guideStep) || undefined}
-    >
+    <div className="conquest-screen" data-world={map ? true : undefined}>
       {map ? (
         <WorldHud game={game} />
       ) : (
@@ -167,7 +163,7 @@ function ConquestGame() {
         ) : (
           <GoalNotice />
         ))}
-      {map && <WorldPanel game={game} />}
+      {map && isFree && !closedChapter && <WorldPanel game={game} />}
       {game.isOver && <ConquestEnd game={game} />}
     </div>
   );

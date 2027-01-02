@@ -1,17 +1,16 @@
-/* It takes no room of its own: the card rests on the lower edge of the map. */
+/* It takes no room of its own: the card goes beside what it explains, or low on the screen when that is not there. */
 .guide {
-  position: relative;
-  z-index: 16;
-  height: 0;
+  position: fixed;
+  z-index: 30;
 }
 
 .guide-card {
   display: grid;
-  position: absolute;
-  inset: auto 12px 12px;
+  position: fixed;
+  bottom: 88px;
+  left: max(12px, 50vw - 13rem);
   gap: 4px 12px;
-  max-width: 26rem;
-  margin-inline: auto;
+  width: min(26rem, 100vw - 24px);
   padding: 14px 16px;
   border: 1px solid var(--gold);
   border-radius: var(--radius-panel);
@@ -21,6 +20,10 @@
   transition:
     transform 200ms var(--ease-out),
     opacity 200ms var(--ease-out);
+}
+
+.guide-card[data-side] {
+  bottom: auto;
 }
 
 @starting-style {
@@ -76,14 +79,12 @@
 }
 
 /* What the step talks about lights up. */
-[data-guide='country'] .hud-figures[data-kind='country'],
-[data-guide='yours'] .hud-figures[data-kind='yours'],
-[data-guide='actions'] :is(.piece-actions, .action-deck),
-[data-guide='end'] .conquest-end-turn,
-[data-guide='done'] .goal-bar {
+.guide-ring {
+  position: fixed;
   border-radius: var(--radius);
   outline: 3px solid var(--gold);
   outline-offset: 3px;
+  pointer-events: none;
   animation: guide-glow 1400ms var(--ease-out) 3;
 }
 
@@ -93,20 +94,50 @@
   }
 }
 
-@media (min-width: 1024px) and (min-height: 640px) {
-  .conquest-screen .conquest-map-column > .guide {
-    position: absolute;
-    right: 12px;
-    bottom: 80px;
-    left: calc(var(--piece-width) + 24px);
-  }
+/* The arrow: a corner of the card turned towards what it explains. */
+.guide-card[data-side]::after {
+  content: '';
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  border: 1px solid var(--gold);
+  border-width: 0 1px 1px 0;
+  background: inherit;
+}
+
+.guide-card:is([data-side='above'], [data-side='below'])::after {
+  left: calc(var(--arrow) - 9px);
+}
+
+.guide-card:is([data-side='left'], [data-side='right'])::after {
+  top: calc(var(--arrow) - 9px);
+}
+
+.guide-card[data-side='above']::after {
+  bottom: -10px;
+  transform: rotate(45deg);
+}
+
+.guide-card[data-side='below']::after {
+  top: -10px;
+  transform: rotate(-135deg);
+}
+
+.guide-card[data-side='left']::after {
+  right: -10px;
+  transform: rotate(-45deg);
+}
+
+.guide-card[data-side='right']::after {
+  left: -10px;
+  transform: rotate(135deg);
 }
 
 @media (prefers-reduced-motion: reduce) {
   .guide-card {
     transition: none;
   }
-  [data-guide] :is(.hud-figures, .piece-actions, .action-deck, .conquest-end-turn, .goal-bar) {
+  .guide-ring {
     animation: none;
   }
 }

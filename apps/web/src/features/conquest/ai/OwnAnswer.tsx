@@ -1,11 +1,11 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { currentWorldCard, ownAnswerError, ownEffectFor } from '@republica/game-engine';
+import { answerCost, currentWorldCard, ownAnswerError, ownEffectFor } from '@republica/game-engine';
 import type { ConquestState, WorldCard } from '@republica/game-engine';
 import { Icon } from '../../../components/Icon.js';
 import { useConquestStore } from '../conquestStore.js';
 import { EffectChips } from '../EffectChips.js';
-import { effectMarks, plainMarks } from '../labels.js';
+import { costMark, effectMarks, plainMarks } from '../labels.js';
 import { cardNames } from '../world/worldLabels.js';
 import { AiForm } from './AiForm.js';
 import { AiLocked } from './AiLocked.js';
@@ -17,7 +17,15 @@ const MAX_ANSWER = 280;
 const MAX_CARD = 700;
 
 /** What came of it; the game only moves once the player has read it. */
-function Verdict({ game, verdict }: { game: ConquestState; verdict: OwnAnswerVerdict }) {
+function Verdict({
+  game,
+  card,
+  verdict,
+}: {
+  game: ConquestState;
+  card: WorldCard;
+  verdict: OwnAnswerVerdict;
+}) {
   const { t } = useTranslation();
   const command = useConquestStore((s) => s.command);
   const effect = ownEffectFor(game, verdict.effect);
@@ -27,7 +35,12 @@ function Verdict({ game, verdict }: { game: ConquestState; verdict: OwnAnswerVer
       <p className="ai-outcome" role="status">
         {verdict.outcome}
       </p>
-      <EffectChips marks={marks.length ? marks : plainMarks([t('conquest.ai.own.noEffect')])} />
+      <EffectChips
+        marks={[
+          costMark(t, answerCost(card.id)),
+          ...(marks.length ? marks : plainMarks([t('conquest.ai.own.noEffect')])),
+        ]}
+      />
       <button
         type="button"
         className="conquest-button"
@@ -46,7 +59,7 @@ function OpenAnswer({ game, card, leftToday }: { game: ConquestState; card: Worl
   const { t } = useTranslation();
   const [isOpen, setIsOpen] = useState(false);
   const { mutate, data, error, isPending } = useOwnAnswer(game);
-  if (data) return <Verdict game={game} verdict={data} />;
+  if (data) return <Verdict game={game} card={card} verdict={data} />;
   if (!isOpen)
     return (
       <button type="button" className="ai-open" onClick={() => setIsOpen(true)}>

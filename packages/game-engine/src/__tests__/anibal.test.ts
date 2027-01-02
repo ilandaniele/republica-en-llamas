@@ -14,6 +14,11 @@ describe('radio comments', () => {
     expect(getAnibalLineKey({ ...state, turn: 1, score: 0 })).toBe('radio.hyperinflation.1');
   });
 
+  it('says goodbye in the last stretch of the term', () => {
+    expect(getAnibalLineKey({ ...calm, turn: 40 })).toMatch(/^radio\.lateTerm/);
+    expect(getAnibalLineKey({ ...calm, turn: 45 })).toMatch(/^radio\.finalStretch/);
+  });
+
   it('rotates with the turn and the score', () => {
     const state = { ...calm, economic: { ...calm.economic, inflation: 90 } };
     expect(getAnibalLineKey({ ...state, turn: 2, score: 5 })).toBe('radio.hyperinflation.3');

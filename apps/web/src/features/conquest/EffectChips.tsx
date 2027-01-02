@@ -4,6 +4,7 @@ import type { IconName } from '../../components/Icon.js';
 import './effectChips.css';
 
 const FIGURE_ICONS: Record<string, IconName> = {
+  action: 'circle',
   funds: 'coins',
   renown: 'personStar',
   security: 'guards',

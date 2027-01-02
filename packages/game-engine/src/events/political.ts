@@ -110,8 +110,6 @@ export const POLITICAL_CARDS: EventCard[] = [
         id: 'pol_004_c',
         textKey: 'event.pol_004.choice_c',
         effects: { lawsPassedDelta: 2, stabilityDelta: 5, popularityDelta: -2 },
-        requiresVote: true,
-        voteChance: 0.5,
       },
       {
         id: 'pol_004_d',
@@ -255,8 +253,6 @@ export const POLITICAL_CARDS: EventCard[] = [
         id: 'pol_009_a',
         textKey: 'event.pol_009.choice_a',
         effects: { lawsPassedDelta: 2, popularityDelta: 8, stabilityDelta: 6 },
-        requiresVote: true,
-        voteChance: 0.4,
       },
       {
         id: 'pol_009_b',
@@ -579,8 +575,6 @@ export const POLITICAL_CHAINED_CARDS: EventCard[] = [
         id: 'pol_chain_001_c',
         textKey: 'event.pol_chain_001.choice_c',
         effects: { stabilityDelta: 4, popularityDelta: 5, mediaCredibilityDelta: 8 },
-        requiresVote: true,
-        voteChance: 0.55,
       },
       {
         id: 'pol_chain_001_d',
@@ -651,8 +645,6 @@ export const POLITICAL_CHAINED_CARDS: EventCard[] = [
         id: 'pol_chain_003_d',
         textKey: 'event.pol_chain_003.choice_d',
         effects: { foreignReservesDelta: 2, stabilityDelta: 5, popularityDelta: 5 },
-        requiresVote: true,
-        voteChance: 0.6,
       },
     ],
   },

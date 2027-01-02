@@ -99,6 +99,7 @@ const FREQUENT_FIELDS: Partial<Record<ConquestMove['type'], readonly string[]>> 
 const PACKED_FIELDS: ReadonlyMap<string, readonly string[]> = new Map([
   ...Object.entries(FREQUENT_FIELDS),
   ...Object.entries(WORLD_FIELDS).map(([type, fields]): [string, string[]] => [type, Object.keys(fields)]),
+  ['pass_event', []],
 ]);
 const PACKED_TYPES = [...PACKED_FIELDS.keys()];
 

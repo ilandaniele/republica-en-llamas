@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 import {
   crimeAround,
   isRunawayEconomy,
+  nationHere,
   nationalEconomy,
   nearestProvince,
   robberyChance,
@@ -14,6 +15,7 @@ import { EconomyBills, EconomyTags } from '../national/economyReadings.js';
 import { GovernmentLine } from '../politics/GovernmentLine.js';
 import { OwnPresidency } from '../presidency/OwnPresidency.js';
 import { crimeText } from './crime.js';
+import { nationName } from './worldLabels.js';
 import './countryDetails.css';
 
 function PriceDetails({ game }: { game: ConquestState }) {
@@ -30,6 +32,8 @@ function PriceDetails({ game }: { game: ConquestState }) {
 
 function CrimeDetails({ game }: { game: ConquestState }) {
   const { t } = useTranslation();
+  const nation = nationHere(game);
+  if (nation) return <p>{t('conquest.abroad.noCrime', { nation: nationName(nation) })}</p>;
   const province = provinceName(nearestProvince(game.world!.hero.cell));
   const chance = Math.round(robberyChance(game) * 100);
   return (

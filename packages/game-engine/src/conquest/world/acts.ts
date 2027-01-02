@@ -2,12 +2,15 @@ import { applyEffect } from '../effects.js';
 import { holdsPresidency } from '../presidency.js';
 import type { ConquestEventChoice, ConquestState } from '../types.js';
 import { capitalAt, nearestProvince, placeAt } from './grid.js';
+import { ABROAD_ACTS } from './abroad/acts.js';
+import type { AbroadActId } from './abroad/acts.js';
+import { nationHere, shiftAbroad } from './abroad/state.js';
 import { ATOM_ACTS } from './atom/acts.js';
 import { isRuin } from './atom/state.js';
 import { dispatchState } from './dispatch.js';
 import { growFaith } from './faith.js';
 import { disbandGroup, protectionError, takeZone, zoneError } from './group.js';
-import { gainArms, goUnderground, hidLately } from './hiding.js';
+import { MAX_ARMS, gainArms, goUnderground, hidLately } from './hiding.js';
 import { isInside, shiftJail } from './jail.js';
 import { JAIL_ACTS } from './jailActs.js';
 import { leadsResistance } from './sides.js';
@@ -18,7 +21,7 @@ import { addScene, logWorld, placeUnit, roomError, unitsWithin, updateWorld } fr
 import { addScience, hasTech } from './tech.js';
 import { shiftGrip } from './turf.js';
 import type { WorldError } from './errors.js';
-import type { Faith, FieldUnitType, JailShift, ScarKind, WorldNews } from './types.js';
+import type { AbroadShift, Faith, FieldUnitType, JailShift, ScarKind, WorldNews } from './types.js';
 
 export type ActId =
   | 'study'
@@ -47,7 +50,8 @@ export type ActId =
   | 'study_inside'
   | 'win_respect'
   | 'pay_guard'
-  | 'escape_jail';
+  | 'escape_jail'
+  | AbroadActId;
 
 export interface Act {
   /** Where it can be done; everywhere when missing. */
@@ -57,6 +61,10 @@ export interface Act {
   jail?: JailShift;
   /** Only behind bars. */
   isInside?: boolean;
+  /** Only in the country next door. */
+  isAbroad?: boolean;
+  /** What it does to the player's name there. */
+  abroad?: AbroadShift;
   /** Chance from 0 to 1 that it goes well, for what is against the law. */
   risk?: {
     chance: number;
@@ -81,6 +89,8 @@ export const shrineFaith = (cell: number): Faith =>
 
 const outlawOnly = (state: ConquestState): WorldError | null => (leadsResistance(state) ? null : 'not_here');
 /** Whoever is outside the law and can still lead one more unit. */
+const armsBuyer = (state: ConquestState): WorldError | null =>
+  outlawOnly(state) ?? (state.world!.arms >= MAX_ARMS ? 'arms_full' : null);
 const recruiterOnly = (state: ConquestState): WorldError | null =>
   outlawOnly(state) ?? roomError(state, 'resistance');
 const armedOnly = (state: ConquestState): WorldError | null =>
@@ -135,7 +145,7 @@ export const ACTS: Record<ActId, Act> = {
   buy_arms: {
     at: ['port', 'border'],
     effect: { funds: -12, heat: 6 },
-    error: outlawOnly,
+    error: armsBuyer,
     risk: { chance: 0.8, caught: { heat: 15, security: -8 } },
     apply: (state) => gainArms(state, 2),
     news: 'arms_stolen',
@@ -144,7 +154,7 @@ export const ACTS: Record<ActId, Act> = {
   steal_arms: {
     at: ['base', 'naval'],
     effect: { heat: 14, renown: 3 },
-    error: outlawOnly,
+    error: armsBuyer,
     risk: { chance: 0.6, caught: { heat: 20, security: -15 } },
     apply: (state) => gainArms(state, 2),
     answer: ['police', 'gendarmerie'],
@@ -204,6 +214,7 @@ export const ACTS: Record<ActId, Act> = {
   },
   ...ATOM_ACTS,
   ...JAIL_ACTS,
+  ...ABROAD_ACTS,
 };
 export const ACT_IDS = Object.keys(ACTS) as ActId[];
 
@@ -224,17 +235,27 @@ export function actOdds(state: ConquestState, id: ActId): number | null {
 export function actError(state: ConquestState, id: ActId): WorldError | null {
   const { at, effect, error } = ACTS[id];
   if (isInside(state) !== !!ACTS[id].isInside) return 'not_here';
+  if ((nationHere(state) !== null) !== !!ACTS[id].isAbroad && !isInside(state)) return 'not_here';
   const spot = spotAt(state.world!.hero.cell);
   if (at && (!spot || !at.includes(spot))) return 'not_here';
   if (at && id !== 'search_ruins' && isRuin(state, state.world!.hero.cell)) return 'ruined';
   return error?.(state) ?? (state.player.funds < -(effect.funds ?? 0) ? 'needs_funds' : null);
 }
 
+/** What is missing for something that does belong here, for the player to know what to look for. */
+const WITHIN_REACH: readonly WorldError[] = [
+  'needs_funds',
+  'needs_arms',
+  'needs_fame',
+  'needs_residency',
+  'needs_leadership',
+];
+
 /** What can be done where the player stands, affordable or not. */
 export const actsHere = (state: ConquestState): ActId[] =>
   ACT_IDS.filter((id) => {
     const error = actError(state, id);
-    return error === null || error === 'needs_funds' || error === 'needs_arms';
+    return error === null || WITHIN_REACH.includes(error);
   });
 
 export const suitsPlayer = (state: ConquestState, id: ActId): boolean => ACTS[id].suits?.(state) ?? true;
@@ -250,6 +271,11 @@ function answerAct(state: ConquestState, answer: readonly FieldUnitType[], cell:
   return dispatchState(rolled, ready[Math.floor(luck * ready.length)]!, cell);
 }
 
+const newsPlace = (state: ConquestState, province: string) => {
+  const nation = nationHere(state);
+  return nation ? { nation } : { province };
+};
+
 export function performAct(state: ConquestState, id: ActId): ConquestState {
   const act = ACTS[id];
   const { cell } = state.world!.hero;
@@ -258,8 +284,9 @@ export function performAct(state: ConquestState, id: ActId): ConquestState {
   const isCaught = !!act.risk && luck > Math.max(0.05, chanceOf(state, act, cell));
   const paid = applyEffect(rolled, province, isCaught ? act.risk!.caught : act.effect);
   const served = act.jail && !isCaught ? shiftJail(paid, act.jail) : paid;
-  const done = (isCaught ? act.risk!.fail?.(served) : act.apply?.(served, cell)) ?? served;
+  const known = act.abroad && !isCaught ? shiftAbroad(served, nationHere(state)!, act.abroad) : served;
+  const done = (isCaught ? act.risk!.fail?.(known) : act.apply?.(known, cell)) ?? known;
   const news = isCaught ? act.failure : act.news;
-  const told = news ? logWorld(done, news, { province }) : done;
+  const told = news ? logWorld(done, news, newsPlace(state, province)) : done;
   return act.answer ? answerAct(told, act.answer, cell) : told;
 }

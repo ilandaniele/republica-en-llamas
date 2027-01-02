@@ -14,7 +14,7 @@ import {
   terrainAt,
 } from './grid.js';
 import { areEnemies, isHidden, isHostileCity, unitAt } from './movement.js';
-import { addScene, changeUnit, clearTarget, hurtUnit, logWorld, removeUnit, updateWorld } from './state.js';
+import { addScene, changeUnit, clearTarget, hurtUnit, isAtWarWith, logWorld, updateWorld } from './state.js';
 import { MAX_STRENGTH, TERRAIN_EDGE, UNIT_PROFILES } from './units.js';
 import type { FieldUnit } from './types.js';
 
@@ -111,9 +111,6 @@ export function attackTarget(state: ConquestState, unit: FieldUnit, cell: number
   return target && canHit(unit, cell, target) ? target : null;
 }
 
-export const isAtWarWith = (state: ConquestState, nation: string): boolean =>
-  state.world!.wars.some((war) => war.nation === nation);
-
 export const isInRange = (unit: FieldUnit, cell: number): boolean =>
   cellDistance(unit.cell, cell) <= UNIT_PROFILES[unit.type].range;
 
@@ -141,11 +138,10 @@ function tellFall(state: ConquestState, winner: FieldUnit['side'], fallen: Field
   return leadsPlayerSide(state, fallen.side) ? logWorld(state, 'clash_lost', place) : state;
 }
 
-function scoreKill(before: ConquestState, winner: FieldUnit['side'], fallen: FieldUnit): ConquestState {
-  const state = tellFall(before, winner, fallen);
-  const invader = fallen.side === 'foreign' ? fallen.nation : undefined;
-  if (fallen.side === 'foreign') return shiftWar(state, invader, WAR_SCORE.kill);
-  return winner === 'foreign' ? shiftWar(state, undefined, -WAR_SCORE.kill) : state;
+function scoreKill(before: ConquestState, winner: FieldUnit, fallen: FieldUnit): ConquestState {
+  const state = tellFall(before, winner.side, fallen);
+  if (fallen.side === 'foreign') return shiftWar(state, fallen.nation, WAR_SCORE.kill);
+  return winner.side === 'foreign' ? shiftWar(state, winner.nation, -WAR_SCORE.kill) : state;
 }
 
 const HOLDERS: Record<FieldUnit['side'], UnitType> = {
@@ -165,8 +161,13 @@ function riseInArms(state: ConquestState): ConquestState {
   };
 }
 
-/** The province changes hands with its capital. */
-export function takeCity(state: ConquestState, province: string, side: FieldUnit['side']): ConquestState {
+/** The province changes hands with its capital, and the war of whichever country took it moves. */
+export function takeCity(
+  state: ConquestState,
+  province: string,
+  side: FieldUnit['side'],
+  nation?: string,
+): ConquestState {
   const lost = state.provinces[province]!.force;
   const held = withProvince(state, province, (p) => ({
     force: side,
@@ -175,7 +176,7 @@ export function takeCity(state: ConquestState, province: string, side: FieldUnit
   }));
   const news = side === 'state' || side === 'resistance' ? 'city_taken' : 'city_lost';
   let next = logWorld(held, news, { province });
-  if (side === 'foreign') next = shiftWar(next, undefined, -WAR_SCORE.city);
+  if (side === 'foreign') next = shiftWar(next, nation, -WAR_SCORE.city);
   if (side === 'state' && lost === 'foreign') next = shiftWar(next, undefined, WAR_SCORE.city);
   return side === 'resistance' ? riseInArms(next) : next;
 }
@@ -218,7 +219,7 @@ function strikeTarget(
     case 'unit': {
       const struck = hurtUnit(state, target.unit.id, damage);
       const hasFallen = damage >= target.unit.strength;
-      return [hasFallen ? scoreKill(struck, attacker.side, target.unit) : struck, hasFallen];
+      return [hasFallen ? scoreKill(struck, attacker, target.unit) : struck, hasFallen];
     }
     case 'garrison': {
       const struck = hitGarrison(state, attacker, target.province, damage, luck);
@@ -237,7 +238,8 @@ function advance(state: ConquestState, unit: FieldUnit, cell: number): ConquestS
   const province = capitalAt(cell);
   if (isHostileCity(state, unit.side, cell)) {
     if (!holds || !province || state.provinces[province]!.troops > 0) return state;
-    return takeCity(changeUnit(state, unit.id, { cell, trail: [unit.cell, cell] }), province, unit.side);
+    const inside = changeUnit(state, unit.id, { cell, trail: [unit.cell, cell] });
+    return takeCity(inside, province, unit.side, unit.nation);
   }
   return changeUnit(state, unit.id, { cell, trail: [unit.cell, cell] });
 }
@@ -261,9 +263,8 @@ export function attackCell(state: ConquestState, id: number, cell: number): Conq
   next = answer ? hurtUnit(struck, id, hasFallen ? Math.floor(answer / 2) : answer) : struck;
   if (attacker.type === 'swarm') next = spreadSwarm(next, attacker, cell);
   const survivor = next.world!.units.find((unit) => unit.id === id);
-  if (!survivor) return target.kind === 'unit' ? scoreKill(next, target.unit.side, attacker) : next;
+  if (!survivor) return target.kind === 'unit' ? scoreKill(next, target.unit, attacker) : next;
   return hasFallen && isMelee ? advance(next, survivor, cell) : next;
 }
 
 /** An army can always walk away: disbanding it sends its people home. */
-export const disbandUnit = removeUnit;

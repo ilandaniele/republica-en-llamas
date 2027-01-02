@@ -63,7 +63,7 @@ export const livingPoints = (state: ConquestState): number =>
 /** Closes a voter's month: scores how they live, pays the bills and counts the ones they could not. */
 export function settleHousehold(state: ConquestState): ConquestState {
   const { household, player } = state;
-  if (!household || player.status !== 'active') return state;
+  if (!household || player.status !== 'active' || state.world?.jail) return state;
   const cost = livingCost(state);
   const unpaidTurns = player.funds >= cost ? 0 : household.unpaidTurns + 1;
   const settled: ConquestState = {

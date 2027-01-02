@@ -2,7 +2,9 @@ import {
   actsOffered,
   cellsReady,
   commandedProvinces,
+  foreignCityAt,
   holdsPresidency,
+  isHeroAbroad,
   isInside,
 } from '@republica/game-engine';
 import type { ActId, ConquestState } from '@republica/game-engine';
@@ -12,6 +14,7 @@ import type { ActionGroup } from '../worldStore.js';
 
 export const GROUP_ICONS: Record<ActionGroup, IconName> = {
   jail: 'lock',
+  abroad: 'globe',
   work: 'briefcase',
   people: 'handshake',
   politics: 'podium',
@@ -55,6 +58,14 @@ export const ACT_LOOKS: Record<ActId, ActLook> = {
   win_respect: { group: 'jail', icon: 'fist' },
   pay_guard: { group: 'jail', icon: 'banknote' },
   escape_jail: { group: 'jail', icon: 'tunnel' },
+  state_visit: { group: 'abroad', icon: 'handshake' },
+  meet_locals: { group: 'abroad', icon: 'handshake' },
+  work_abroad: { group: 'abroad', icon: 'briefcase' },
+  seek_movement: { group: 'abroad', icon: 'flag' },
+  militate_abroad: { group: 'abroad', icon: 'megaphone' },
+  speak_abroad: { group: 'abroad', icon: 'podium' },
+  seek_residency: { group: 'abroad', icon: 'clipboard' },
+  run_abroad: { group: 'abroad', icon: 'ballot' },
 };
 
 export const actsIn = (game: ConquestState, group: ActionGroup): ActId[] =>
@@ -63,6 +74,9 @@ export const actsIn = (game: ConquestState, group: ActionGroup): ActId[] =>
 /** Whoever is neither inside nor on the run keeps a job, a party and an open door. */
 export const isFreeCitizen = (game: ConquestState): boolean =>
   game.player.status === 'active' && !game.world!.outlaw && !isInside(game);
+
+/** A job, a party and the neighbours wait at home while the player is in another country. */
+const isCitizenAtHome = (game: ConquestState): boolean => isFreeCitizen(game) && !isHeroAbroad(game);
 
 /** Whether there are cells to plant, a war to start or provinces to supply. */
 function hasForce(game: ConquestState): boolean {
@@ -78,11 +92,13 @@ function hasForce(game: ConquestState): boolean {
 
 function hasMore(game: ConquestState, group: ActionGroup): boolean {
   switch (group) {
+    case 'abroad':
+      return isHeroAbroad(game) && !foreignCityAt(game.world!.hero.cell);
     case 'work':
     case 'politics':
-      return isFreeCitizen(game);
+      return isCitizenAtHome(game);
     case 'people':
-      return isFreeCitizen(game) && !!game.household;
+      return isCitizenAtHome(game) && !!game.household;
     case 'care':
       return isFreeCitizen(game) && !game.household;
     case 'government':

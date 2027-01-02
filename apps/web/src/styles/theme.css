@@ -2,11 +2,15 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Notices that go away by themselves set --time-to-read: without motion they still last as long, but stay in place. */
 @media (prefers-reduced-motion: reduce) {
+  :root {
+    --notice-enters: none;
+  }
   *,
   *::before,
   *::after {
-    animation-duration: 0.01ms !important;
+    animation-duration: var(--time-to-read, 0.01ms) !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
@@ -23,10 +27,14 @@ html.reduce-motion .ticker-text {
   }
 }
 
+html.reduce-motion {
+  --notice-enters: none;
+}
+
 html.reduce-motion *,
 html.reduce-motion *::before,
 html.reduce-motion *::after {
-  animation-duration: 0.01ms !important;
+  animation-duration: var(--time-to-read, 0.01ms) !important;
   animation-iteration-count: 1 !important;
   transition-duration: 0.01ms !important;
   scroll-behavior: auto !important;
@@ -444,7 +452,10 @@ html.reduce-motion *::after {
 
   .event-art {
     aspect-ratio: 16 / 9;
-    max-height: 300px;
+  }
+
+  .event-brief .event-description {
+    padding-inline: 20px;
   }
 
   .event-content {
@@ -537,10 +548,6 @@ html.reduce-motion *::after {
   }
 
   @media (min-width: 1024px) {
-    .event-art {
-      max-height: 34dvh;
-    }
-
     .event-card .event-choices {
       grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
       gap: 10px;
@@ -579,15 +586,10 @@ html.reduce-motion *::after {
 
   /* ─── Framed panels ───────────────────────── */
   .pixel-border,
-  .pixel-border-gold,
   .pixel-border-crisis {
     border: 1px solid var(--line-strong);
     border-radius: var(--radius-panel);
     box-shadow: var(--shadow-raised);
-  }
-
-  .pixel-border-gold {
-    border-color: rgb(247 183 51 / 55%);
   }
 
   .pixel-border-crisis {
@@ -667,24 +669,15 @@ html.reduce-motion *::after {
     font-weight: 550;
   }
 
-  .choice-safest,
-  .choice-vote {
+  .choice-safest {
+    flex: none;
+    margin-left: auto;
     padding: 2px 10px;
     border-radius: 99px;
     background: #dfe4ec;
     color: #1a2233;
     font-size: 14px;
     font-weight: 600;
-  }
-
-  .choice-safest {
-    flex: none;
-    margin-left: auto;
-  }
-
-  .choice-vote {
-    display: inline-block;
-    margin: 8px 0 0 40px;
   }
 
   .choice-orange {
@@ -742,14 +735,6 @@ html.reduce-motion *::after {
     @apply flex flex-col gap-1;
   }
 
-  .meter-bar {
-    @apply h-2 overflow-hidden bg-navy-600;
-  }
-
-  .meter-fill {
-    @apply h-full transition-all duration-700 ease-out;
-  }
-
   /* ─── Crisis vignette overlay ─────────────── */
   .crisis-vignette {
     position: fixed;
@@ -760,30 +745,7 @@ html.reduce-motion *::after {
     z-index: 50;
   }
 
-  /* ─── Newspaper layout (game over) ─────────── */
-  .newspaper-header {
-    @apply mb-6 border-b-4 border-smoke-800 pb-4;
-    background: repeating-linear-gradient(
-      0deg,
-      transparent,
-      transparent 1px,
-      rgba(255, 255, 255, 0.02) 1px,
-      rgba(255, 255, 255, 0.02) 2px
-    );
-  }
-
   /* ─── Pixel ticker ─────────────────────────── */
-  .ticker-container {
-    background: var(--crisis-red);
-    overflow: hidden;
-    white-space: nowrap;
-    position: relative;
-  }
-
-  .ticker-container.crisis-flash {
-    animation: crisis-ticker-flash 1s ease-in-out infinite;
-  }
-
   .ticker-text {
     display: inline-block;
     animation: ticker-scroll 18s linear infinite;
@@ -881,40 +843,8 @@ html.reduce-motion *::after {
 }
 
 @layer utilities {
-  .font-mono.text-xs {
-    font-size: 16px;
-    line-height: 1.4;
-  }
-  .font-mono.text-sm {
-    font-size: 18px;
-    line-height: 1.4;
-  }
-  .text-shadow-gold {
-    text-shadow: 0 2px 24px rgb(247 183 51 / 35%);
-  }
-
-  .text-shadow-crimson {
-    text-shadow: 0 2px 24px rgb(214 58 47 / 40%);
-  }
-
-  .glow-gold {
-    box-shadow: var(--shadow-raised);
-  }
-
-  .glow-crimson {
-    box-shadow: var(--shadow-raised);
-  }
-
   .glow-celeste {
     box-shadow: var(--shadow-raised);
-  }
-
-  .font-pixel {
-    font-family: 'Press Start 2P', monospace;
-  }
-
-  .font-vt323 {
-    font-family: 'VT323', monospace;
   }
 }
 

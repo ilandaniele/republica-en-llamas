@@ -2,6 +2,7 @@ import { create } from 'zustand';
 
 export const ACTION_GROUPS = [
   'jail',
+  'abroad',
   'work',
   'people',
   'politics',

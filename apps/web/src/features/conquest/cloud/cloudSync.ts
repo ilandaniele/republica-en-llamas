@@ -1,11 +1,11 @@
 import * as cloudSave from '../../../lib/cloudSave/createCloudSync.js';
-import { useConquestStore } from '../conquestStore.js';
-import { cloudEmblem, useEmblemStore } from '../politics/emblem/emblemStore.js';
+import { CONQUEST_SAVE_KEY, useConquestStore } from '../conquestStore.js';
+import { cloudEmblem, followStoredEmblem, useEmblemStore } from '../politics/emblem/emblemStore.js';
 import { conquestSaveApi, fetchSavedGame } from './cloudApi.js';
 import type { SyncedSave } from './cloudApi.js';
 import { conquestComparison } from './conflict.js';
 import { offerGames } from './offeredGames.js';
-import { conquestMark } from './syncMark.js';
+import { SYNC_MARK_KEY, conquestMark } from './syncMark.js';
 
 export type SaveConflict = cloudSave.SaveConflict<SyncedSave>;
 
@@ -71,6 +71,15 @@ useConquestStore.subscribe(({ game }, { game: previous }) => {
   const isNewGame = game !== null && game.seed !== previous?.seed;
   if (isNewGame) offerGames(false);
   if (isNewGame && !sync.isConnected()) conquestMark.forget();
+});
+
+// Two tabs hold the same game: whatever one of them stores, the other takes, or its next move would undo it.
+window.addEventListener('storage', ({ key }) => {
+  if (key !== CONQUEST_SAVE_KEY && key !== SYNC_MARK_KEY) return;
+  sync.followTab(() => {
+    useConquestStore.getState().followStored();
+    followStoredEmblem();
+  });
 });
 
 /** Sends the last moves of the account's game, wherever in the app the player is. */

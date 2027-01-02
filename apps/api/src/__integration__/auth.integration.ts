@@ -1,3 +1,4 @@
+import { env } from 'cloudflare:test';
 import { describe, expect, it } from 'vitest';
 import { ApiClient, PASSWORD, signInAsGuest, signUp, uniqueEmail } from './client.js';
 
@@ -26,6 +27,15 @@ describe('guest sign-in', () => {
 
     const rename = await guest.request('/api/profile', { method: 'PATCH', body: { username: 'guest_name' } });
     expect(rename.status).toBe(403);
+  });
+
+  it('remembers which account a guest became', async () => {
+    const guest = await signInAsGuest();
+    await signUp(guest);
+    const { results } = await env.DB.prepare(
+      `select l.guest_id from guest_links l join "user" u on u.id = l.user_id where u.isAnonymous is not 1`,
+    ).all();
+    expect(results).toHaveLength(1);
   });
 
   it('rejects session endpoints without a session', async () => {

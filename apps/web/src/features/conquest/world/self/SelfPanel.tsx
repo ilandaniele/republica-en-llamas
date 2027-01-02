@@ -14,6 +14,7 @@ import { partyName } from '../../labels.js';
 import { PlaceList } from '../PlaceList.js';
 import { cellName, roleName, storyName } from '../worldLabels.js';
 import { showOnMap } from '../worldStore.js';
+import { LivesAbroad } from '../abroad/LivesAbroad.js';
 import { GroupSection } from './GroupSection.js';
 import { NextSteps } from './NextSteps.js';
 import './self.css';
@@ -77,6 +78,7 @@ export function SelfPanel({ game }: { game: ConquestState }) {
         {upkeep > 0 && <p className="self-hint">{t('conquest.world.ui.fortune', { funds: upkeep })}</p>}
       </section>
       <GroupSection game={game} />
+      <LivesAbroad game={game} />
       {stories.length > 0 && (
         <section aria-labelledby="self-stories">
           <h3 id="self-stories">{t('conquest.world.ui.stories')}</h3>

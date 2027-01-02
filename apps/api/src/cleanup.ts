@@ -1,9 +1,9 @@
 import { usageDay } from './ai/usage.js';
+import { guestLinkCutoff } from './guestLinks.js';
 import { RATE_LIMIT_WINDOW_MS } from './rateLimit.js';
 import { conquestTicketCutoff } from './tickets.js';
+import { DAY_MS, HOUR_MS } from './time.js';
 
-const HOUR_MS = 3_600_000;
-const DAY_MS = 24 * HOUR_MS;
 const NEWS_DAYS = 30;
 export const CLEANUP_BATCH_SIZE = 2000;
 /** Every batch is a query, and one run of the Worker has a limit of them. */
@@ -41,6 +41,12 @@ const TASKS: CleanupTask[] = [
     sql: `delete from conquest_tickets where rowid in (
       select rowid from conquest_tickets where created_at < ?1 limit ?2)`,
     cutoff: conquestTicketCutoff,
+  },
+  {
+    table: 'guest_links',
+    sql: `delete from guest_links where guest_id in (
+      select guest_id from guest_links where linked_at < ?1 limit ?2)`,
+    cutoff: guestLinkCutoff,
   },
   {
     table: 'world_news',

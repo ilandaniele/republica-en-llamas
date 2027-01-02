@@ -14,4 +14,4 @@ export function toMap(x: number, z: number): [number, number] {
 }
 
 /** Earth of the banks where land meets the sea, or a province stands over its neighbours. */
-export const BANK_COLOR = '#7d7364';
+export const BANK_COLOR = '#b8ab94';

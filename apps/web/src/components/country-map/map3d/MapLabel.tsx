@@ -20,6 +20,7 @@ export function MapLabel({
   text,
   className,
   layer = 1,
+  clearAbove = 0,
   style,
   data,
 }: {
@@ -28,6 +29,8 @@ export function MapLabel({
   className: string;
   /** Stacking order among labels. */
   layer?: number;
+  /** Pixels over the text, such as the figure it names, that place names keep clear of too. */
+  clearAbove?: number;
   style?: CSSProperties;
   data?: Readonly<Record<string, string>>;
 }) {
@@ -75,7 +78,9 @@ export function MapLabel({
     const y = ((1 - point.y) / 2) * view.height;
     holder.current.style.display = point.z > 1 ? 'none' : '';
     holder.current.style.transform = labelTransform(x, y);
-    box.current = style?.opacity === 0 ? null : { x, y, ...size.current };
+    const { width, height } = size.current;
+    box.current =
+      style?.opacity === 0 ? null : { x, y: y - clearAbove / 2, width, height: height + clearAbove };
   });
 
   return <group ref={anchor} position={position} />;
